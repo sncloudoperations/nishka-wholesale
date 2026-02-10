@@ -6,6 +6,8 @@ const accountingReportsController = require('../controllers/accountingReportsCon
 const authMiddleware = require('../middleware/authMiddleware');
 const checkFinancialYear = require('../middleware/checkFinancialYear');
 
+router.use(authMiddleware);
+
 // ==================== POSTING SETUP ====================
 console.log('Registering Posting Setup Routes...');
 router.get('/posting-setup/metadata', postingSetupController.getSchemaMetadata);

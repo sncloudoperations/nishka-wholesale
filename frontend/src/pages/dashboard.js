@@ -1,29 +1,38 @@
 import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
 import {
-  FiDollarSign, FiShoppingBag, FiBox, FiUsers, FiTrendingUp, FiArrowUpRight, FiPrinter
+  FiDollarSign, FiShoppingBag, FiBox, FiUsers, FiTrendingUp, FiArrowUpRight, FiPrinter, FiGift
 } from 'react-icons/fi';
 import { HiOutlineReceiptRefund } from 'react-icons/hi';
 import { TbBusinessplan } from 'react-icons/tb';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import DynamicInvoice from '@/components/DynamicInvoice';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Dashboard() {
+  const { theme } = useTheme();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null);
   const [printSale, setPrintSale] = useState(null);
   const [companyProfile, setCompanyProfile] = useState(null);
   const [invoiceSettings, setInvoiceSettings] = useState(null);
+  // Metal rates moved to Layout.js
   const componentRef = useRef();
 
   useEffect(() => {
     fetchDashboardData();
     fetchCompanyData();
-    const interval = setInterval(fetchDashboardData, 30000);
+    fetchCompanyData();
+    // fetchMetalRates(); // Moved to Layout
+    const interval = setInterval(() => {
+      fetchDashboardData();
+    }, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  // Metal rates fetch moved to Layout.js
 
   const fetchCompanyData = async () => {
     try {
@@ -136,6 +145,8 @@ export default function Dashboard() {
         </div>
       </header>
 
+      {/* Metal Rates moved to Global Footer in Layout.js */}
+
       {/* Top Stats Grid - Dark Theme */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {hasAccess('SALES') && (
@@ -177,9 +188,9 @@ export default function Dashboard() {
         {/* Recent Sales */}
         {hasAccess('SALES') && (
           <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 flex flex-col transition-all hover:shadow-md">
-            <div className="flex items-center space-x-2 mb-6 text-slate-800">
-              <FiShoppingBag className="text-primary" />
-              <h3 className="text-lg font-bold">Recent Sales</h3>
+            <div className="flex items-center space-x-2 mb-6" style={{ color: theme.primaryColor }}>
+              <FiShoppingBag />
+              <h3 className="text-lg font-bold text-slate-800">Recent Sales</h3>
             </div>
             <div className="space-y-4 flex-1">
               {data.recentSales.length === 0 ? (
@@ -192,10 +203,13 @@ export default function Dashboard() {
                       <p className="text-xs text-slate-400 mt-0.5">{new Date(sale.createdAt).toLocaleDateString()}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-bold text-primary text-sm">₹{Number(sale.totalAmount).toFixed(2)}</span>
+                      <span className="font-bold text-sm" style={{ color: theme.primaryColor }}>₹{Number(sale.totalAmount).toFixed(2)}</span>
                       <button
                         onClick={() => triggerPrint(sale)}
-                        className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary-light rounded-md transition-all opacity-0 group-hover:opacity-100"
+                        className="p-1.5 text-slate-400 hover:text-white rounded-md transition-all opacity-0 group-hover:opacity-100"
+                        style={{ '--hover-bg': theme.primaryColor }}
+                        onMouseEnter={(e) => { e.target.closest('button').style.backgroundColor = theme.primaryColor; }}
+                        onMouseLeave={(e) => { e.target.closest('button').style.backgroundColor = 'transparent'; }}
                         title="Print Invoice"
                       >
                         <FiPrinter size={14} />
@@ -211,9 +225,9 @@ export default function Dashboard() {
         {/* Stock Balance (Low Stock) */}
         {hasAccess('INVENTORY') && (
           <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 flex flex-col transition-all hover:shadow-md">
-            <div className="flex items-center space-x-2 mb-6 text-slate-800">
-              <FiBox className="text-blue-500" />
-              <h3 className="text-lg font-bold">Stock Balance</h3>
+            <div className="flex items-center space-x-2 mb-6">
+              <FiBox style={{ color: theme.primaryColor }} />
+              <h3 className="text-lg font-bold text-slate-800">Stock Balance</h3>
             </div>
             <div className="space-y-4 flex-1">
               {data.inventory.stockBalance.length === 0 ? (
@@ -239,9 +253,9 @@ export default function Dashboard() {
         {/* Fast Moving Products */}
         {(hasAccess('SALES') || hasAccess('REPORTS')) && (
           <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 flex flex-col transition-all hover:shadow-md">
-            <div className="flex items-center space-x-2 mb-6 text-slate-800">
-              <FiTrendingUp className="text-purple-500" />
-              <h3 className="text-lg font-bold">Fast Moving</h3>
+            <div className="flex items-center space-x-2 mb-6">
+              <FiTrendingUp style={{ color: theme.primaryColor }} />
+              <h3 className="text-lg font-bold text-slate-800">Fast Moving</h3>
             </div>
             <div className="space-y-4 flex-1">
               {!data.fastMovingProducts || data.fastMovingProducts.length === 0 ? (
@@ -250,7 +264,14 @@ export default function Dashboard() {
                 data.fastMovingProducts.map((item, idx) => (
                   <div key={idx} className="flex justify-between items-center py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50/50 rounded-lg px-2 -mx-2 transition-colors">
                     <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 rounded-full bg-purple-50 flex items-center justify-center text-xs font-bold text-purple-600 border border-purple-100">
+                      <div
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border"
+                        style={{
+                          backgroundColor: `${theme.primaryColor}20`,
+                          color: theme.primaryColor,
+                          borderColor: `${theme.primaryColor}30`
+                        }}
+                      >
                         {idx + 1}
                       </div>
                       <div className="max-w-[120px]">
@@ -260,7 +281,7 @@ export default function Dashboard() {
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-slate-800 text-sm">{item.sold} Sold</p>
-                      <div className="flex items-center justify-end text-[10px] text-primary font-bold mt-0.5">
+                      <div className="flex items-center justify-end text-[10px] font-bold mt-0.5" style={{ color: theme.primaryColor }}>
                         <FiArrowUpRight className="mr-0.5" />
                         TOP SELLER
                       </div>
@@ -271,6 +292,7 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+
       </div>
 
       {/* Financial Summary */}
@@ -281,26 +303,26 @@ export default function Dashboard() {
             <FinanceCard
               label="Total Receipts"
               value={data.finance.receipts}
-              color="text-primary"
-              bgColor="bg-primary-light"
+              colorStyle={{ color: theme.primaryColor }}
+              bgStyle={{ backgroundColor: `${theme.primaryColor}10`, borderColor: `${theme.primaryColor}20` }}
             />
             <FinanceCard
               label="Total Expenses"
               value={data.finance.expenses}
-              color="text-red-500"
-              bgColor="bg-red-50"
+              colorStyle={{ color: '#ef4444' }}
+              bgStyle={{ backgroundColor: '#fef2f2', borderColor: '#fee2e2' }}
             />
             <FinanceCard
               label="Total Purchases"
               value={data.finance.purchases}
-              color="text-blue-600"
-              bgColor="bg-blue-50"
+              colorStyle={{ color: theme.secondaryColor }}
+              bgStyle={{ backgroundColor: `${theme.secondaryColor}10`, borderColor: `${theme.secondaryColor}20` }}
             />
             <FinanceCard
               label="Net Profit"
               value={data.finance.netProfit}
-              color="text-purple-600"
-              bgColor="bg-purple-50"
+              colorStyle={{ color: theme.primaryColor }}
+              bgStyle={{ backgroundColor: `${theme.primaryColor}10`, borderColor: `${theme.primaryColor}20` }}
             />
           </div>
         </div>
@@ -320,8 +342,15 @@ export default function Dashboard() {
 }
 
 function DarkStatCard({ title, value, subtext, icon }) {
+  const { theme } = useTheme();
+
   return (
-    <div className="bg-gradient-to-br from-primary to-primary-dark rounded-xl p-6 relative overflow-hidden group hover:shadow-xl transition-shadow shadow-lg">
+    <div
+      className="rounded-xl p-6 relative overflow-hidden group hover:shadow-xl transition-shadow shadow-lg"
+      style={{
+        background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
+      }}
+    >
       <div className="relative z-10 flex justify-between items-start">
         <div>
           <p className="text-white/90 text-sm font-medium mb-2">{title}</p>
@@ -338,11 +367,14 @@ function DarkStatCard({ title, value, subtext, icon }) {
   );
 }
 
-function FinanceCard({ label, value, color, bgColor }) {
+function FinanceCard({ label, value, colorStyle, bgStyle }) {
   return (
-    <div className={`rounded-xl p-6 flex flex-col items-center justify-center text-center ${bgColor} border-2 border-white shadow-sm`}>
+    <div
+      className="rounded-xl p-6 flex flex-col items-center justify-center text-center border-2 shadow-sm"
+      style={bgStyle}
+    >
       <p className="text-slate-500 text-xs font-bold uppercase tracking-wider mb-2">{label}</p>
-      <p className={`text-2xl font-bold ${color}`}>
+      <p className="text-2xl font-bold" style={colorStyle}>
         {Number(value) < 0 ? '-' : ''}₹{Math.abs(Number(value)).toFixed(2)}
       </p>
     </div>

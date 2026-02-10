@@ -3,7 +3,11 @@ const prisma = require('../utils/prismaClient');
 // Get all terminals
 exports.getTerminals = async (req, res) => {
     try {
+        const isAdmin = req.user.role === 'admin';
+        const where = isAdmin ? {} : { branchId: req.user.branchId };
+
         const terminals = await prisma.terminal.findMany({
+            where,
             include: {
                 branch: true,
                 users: {
@@ -20,6 +24,9 @@ exports.getTerminals = async (req, res) => {
 
 // Create/Register a terminal
 exports.registerTerminal = async (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Only administrators can register terminals' });
+    }
     const { terminalCode, name, branchId, isManual = false } = req.body;
     try {
         // If branchId is provided, check for duplicate name in that branch
@@ -99,6 +106,9 @@ exports.bulkCreateTerminals = async (req, res) => {
 
 // Update terminal (Approve/Deactivate/Rename/Link User)
 exports.updateTerminal = async (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Only administrators can update terminals' });
+    }
     const { id } = req.params;
     const { name, branchId, isActive, userIds } = req.body;
     try {
@@ -119,6 +129,9 @@ exports.updateTerminal = async (req, res) => {
 
 // Delete terminal
 exports.deleteTerminal = async (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Only administrators can delete terminals' });
+    }
     const { id } = req.params;
     try {
         await prisma.terminal.delete({
@@ -144,6 +157,9 @@ exports.getSettings = async (req, res) => {
 
 // Update terminal lock setting
 exports.updateSettings = async (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Only administrators can update system settings' });
+    }
     const { terminalLock } = req.body;
     try {
         const setting = await prisma.systemSetting.upsert({

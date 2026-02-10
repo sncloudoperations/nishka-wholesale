@@ -20,13 +20,23 @@ exports.createPurchase = async (req, res) => {
   const { supplierName, items, paymentMethod, branchId: bodyBranchId } = req.body;
   const user = req.user;
 
-  // Use branchId from body if provided, otherwise fallback to user's branch
-  const branchId = bodyBranchId ? parseInt(bodyBranchId) : (user?.branchId || null);
+  // Determine branchId with role-based restriction
+  let branchId;
+  if (user?.role === 'admin') {
+    // Admin can use provided branchId or fallback to their own
+    branchId = bodyBranchId ? parseInt(bodyBranchId) : (user?.branchId || null);
+  } else {
+    // Non-admins are strictly limited to their mapped branch
+    branchId = user?.branchId || null;
 
-  console.log('Purchase Debug:', { bodyBranchId, userBranchId: user?.branchId, finalBranchId: branchId });
+    // Safety check: if they tried to provide a different branchId, it's ignored
+    if (bodyBranchId && parseInt(bodyBranchId) !== user?.branchId) {
+      console.warn(`Non-admin user ${user?.username} attempted to post to branch ${bodyBranchId}. Strictly using mapped branch ${user?.branchId}.`);
+    }
+  }
 
   if (!branchId) {
-    return res.status(400).json({ error: 'Branch ID is required. Please ensure you are logged in with a valid branch assignment.' });
+    return res.status(403).json({ error: 'Unauthorized: You must be assigned to a branch to perform this action.' });
   }
 
   if (!items || items.length === 0) {
@@ -41,6 +51,14 @@ exports.createPurchase = async (req, res) => {
     }
 
     const result = await prisma.$transaction(async (tx) => {
+      // Fetch System Date (Bill Date)
+      const company = await tx.companyProfile.findFirst();
+      const billDate = company?.billDate || new Date();
+
+      const now = new Date();
+      const effectiveDate = new Date(billDate);
+      effectiveDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+
       // 1. Ensure Supplier & Get Ledger
       let supplierId = null;
       let supplierLedgerId = null;
@@ -119,24 +137,57 @@ exports.createPurchase = async (req, res) => {
           supplierId,
           subTotal: subTotal,
           taxAmount: taxAmount,
-          totalAmount: totalAmount, // Grand Total
+          totalAmount: parseFloat(totalAmount) + (parseFloat(req.body.roundOffAmount) || 0), // Grand Total + Round Off
+          roundOffAmount: parseFloat(req.body.roundOffAmount) || 0,
           paidAmount,
           balanceAmount,
           paymentMethod: paymentMethod || 'Cash',
-          purchaseDate: req.body.purchaseDate ? new Date(req.body.purchaseDate) : new Date(),
+          purchaseDate: req.body.purchaseDate ? new Date(req.body.purchaseDate) : effectiveDate,
           status: balanceAmount > 0 ? 'partial' : 'completed',
           branchId: branchId,
+          purchaseTypeId: req.body.purchaseTypeId ? parseInt(req.body.purchaseTypeId) : null,
+          transactionTypeId: req.body.transactionTypeId ? parseInt(req.body.transactionTypeId) : null,
           items: {
-            create: processedItems.map((item, idx) => ({
-              productId: item.productId,
-              quantity: item.quantity,
-              unitCost: item.unitCost,
-              totalCost: item.unitCost * item.quantity // Storing Basic Total in Item
-            }))
+            create: processedItems.map((item, idx) => {
+              // Standard Calculation Logic
+              const gross = parseFloat(item.grossWeight) || 0;
+              const stone = parseFloat(item.stoneWeight) || 0;
+              const net = parseFloat(item.netWeight) || (gross - stone); // Trust frontend or recalc
+              const purity = parseFloat(item.purity) || 0;
+              const pure = parseFloat(item.pureWeight) || (net * (purity / 100));
+
+              const making = parseFloat(item.makingCharges) || 0;
+              const stoneVal = parseFloat(item.stoneValue) || 0;
+              const other = parseFloat(item.otherCharges) || 0;
+              const taxPct = parseFloat(item.taxPercent) || 0;
+              const basicCost = parseFloat(item.totalAmount) || 0; // Item Total from frontend (Metal + MC + Stone)
+
+              // Calculate Item Tax if not provided
+              const taxAmt = basicCost * (taxPct / 100);
+
+              return {
+                productId: item.productId,
+                quantity: item.quantity,
+                grossWeight: gross,
+                stoneWeight: stone,
+                netWeight: net,
+                purity: purity,
+                pureWeight: pure,
+                makingCharges: making,
+                stoneValue: stoneVal,
+                taxPercent: taxPct,
+                taxAmount: taxAmt,
+                // tdsPercent: 0, // Implement if needed
+                unitCost: item.unitCost, // Board Rate or Rate/g
+                totalCost: basicCost // Storing Item Total as totalCost
+              };
+            })
           }
         },
         include: {
           supplier: true,
+          purchaseType: true,
+          transactionType: true,
           items: { include: { product: true } }
         }
       });
@@ -191,7 +242,7 @@ exports.getPurchases = async (req, res) => {
 
     const purchases = await prisma.purchase.findMany({
       where,
-      include: { supplier: true, items: { include: { product: true } } },
+      include: { supplier: true, purchaseType: true, transactionType: true, items: { include: { product: true } } },
       orderBy: { purchaseDate: 'desc' }
     });
     res.json(purchases);

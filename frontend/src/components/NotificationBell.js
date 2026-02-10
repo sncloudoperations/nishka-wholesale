@@ -1,17 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IoNotificationsOutline } from 'react-icons/io5';
-import axios from 'axios';
+import api from '@/lib/api';
 import { getSocket } from '@/utils/socket';
 import { useRouter } from 'next/router';
 
-const NotificationBell = ({ variant = 'default' }) => {
+import { getServerUrl } from '@/lib/api';
+
+const NotificationBell = ({ variant = 'default', celebrations = [] }) => {
     const [notifications, setNotifications] = useState([]);
     const [showDropdown, setShowDropdown] = useState(false);
     const dropdownRef = useRef(null);
     const router = useRouter();
 
     useEffect(() => {
-        fetchNotifications();
+        const token = localStorage.getItem('token');
+        if (token && token !== 'null' && token !== 'undefined') {
+            fetchNotifications();
+        }
 
         // Listen for new notifications via socket
         const socket = getSocket();
@@ -37,10 +42,7 @@ const NotificationBell = ({ variant = 'default' }) => {
 
     const fetchNotifications = async () => {
         try {
-            const token = localStorage.getItem('token');
-            const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/notifications`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+            const res = await api.get('/notifications');
             setNotifications(res.data);
         } catch (error) {
             console.error('Error fetching notifications:', error);
@@ -49,10 +51,7 @@ const NotificationBell = ({ variant = 'default' }) => {
 
     const markAsRead = async (id) => {
         try {
-            const token = localStorage.getItem('token');
-            await axios.put(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/notifications/${id}/read`, {}, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+            await api.put(`/notifications/${id}/read`);
             setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
         } catch (error) {
             console.error('Error marking notification as read:', error);
@@ -69,7 +68,7 @@ const NotificationBell = ({ variant = 'default' }) => {
         setShowDropdown(false);
     };
 
-    const unreadCount = notifications.filter(n => !n.isRead).length;
+    const unreadCount = notifications.filter(n => !n.isRead).length + (celebrations?.length || 0);
 
     return (
         <div className="relative" ref={dropdownRef}>
@@ -115,6 +114,42 @@ const NotificationBell = ({ variant = 'default' }) => {
                             </div>
                         )}
                     </div>
+
+                    {/* 0. Celebrations Section */}
+                    {celebrations && celebrations.length > 0 && (
+                        <div className="bg-gradient-to-r from-pink-50 to-purple-50 dark:from-gray-700 dark:to-gray-800 border-b border-gray-100 dark:border-gray-700">
+                            <div className="px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-pink-500">
+                                Today's Special Moments
+                            </div>
+                            {celebrations.map((celeb, idx) => (
+                                <div key={`celeb-${idx}`} className="px-4 py-3 flex items-center gap-3 hover:bg-white/50 dark:hover:bg-gray-700/50 transition-colors">
+                                    <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-white shadow-sm">
+                                        {celeb.imageUrl ? (
+                                            <img src={`${getServerUrl()}${celeb.imageUrl}`} alt={celeb.name} className="w-full h-full object-cover" />
+                                        ) : (
+                                            <div className="w-full h-full bg-pink-100 flex items-center justify-center text-pink-600 font-bold text-xs">
+                                                {(celeb.name || 'U').charAt(0)}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-gray-800 dark:text-gray-200 leading-tight">
+                                            {celeb.name}
+                                            <span className="text-[10px] font-normal text-gray-500 ml-1">
+                                                {celeb.type === 'BIRTHDAY' ? '🎂 Birthday' :
+                                                    celeb.type === 'WEDDING_ANNIVERSARY' ? '💍 Anniversary' : '🏆 Work Anniversary'}
+                                            </span>
+                                        </p>
+                                        <p className="text-xs text-pink-500 font-medium">
+                                            {celeb.type === 'BIRTHDAY' ? 'Wish them a Happy Birthday!' :
+                                                celeb.type === 'WEDDING_ANNIVERSARY' ? `Celebrating ${celeb.years} Years Together!` :
+                                                    `Celebrating ${celeb.years} Years with us!`}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
 
                     <button
                         className="p-3 text-center text-xs text-blue-500 font-semibold border-t border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 rounded-b-xl"

@@ -3,7 +3,10 @@ import api from '@/lib/api';
 import { FiPlus, FiTrash2, FiEdit2, FiUsers, FiMapPin, FiPhone, FiSearch, FiCheck, FiLoader } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
+import { useTheme } from '@/context/ThemeContext';
+
 export default function Customers() {
+  const { theme } = useTheme();
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -226,26 +229,36 @@ export default function Customers() {
             </div>
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               {/* GSTIN Verification Section */}
-              <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
-                <label className="block text-sm font-semibold text-blue-800 mb-2">
+              <div
+                className="border rounded-xl p-4"
+                style={{
+                  backgroundColor: `${theme.primaryColor}10`, // 10% opacity for bg
+                  borderColor: `${theme.primaryColor}30` // 30% opacity for border
+                }}
+              >
+                <label
+                  className="block text-sm font-semibold mb-2"
+                  style={{ color: theme.primaryColor }}
+                >
                   🔍 GST Number Lookup
                 </label>
                 <div className="flex gap-2">
                   <input
-                    className="input flex-1 font-mono uppercase"
+                    className="input flex-1 font-mono uppercase focus:ring-opacity-50"
                     placeholder="Enter 15-digit GSTIN"
                     value={formData.gstin}
                     onChange={e => handleGSTINChange(e.target.value)}
                     maxLength={15}
+                    style={{ borderColor: `${theme.primaryColor}30` }}
                   />
                   <button
                     type="button"
                     onClick={verifyGSTIN}
                     disabled={verifyingGST || formData.gstin.length !== 15}
-                    className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-all ${gstVerified
-                      ? 'bg-green-500 text-white'
-                      : 'bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 disabled:cursor-not-allowed'
-                      }`}
+                    className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-all text-white disabled:opacity-50 disabled:cursor-not-allowed`}
+                    style={{
+                      backgroundColor: gstVerified ? theme.secondaryColor : theme.primaryColor
+                    }}
                   >
                     {verifyingGST ? (
                       <><FiLoader className="animate-spin" /> Verifying...</>
@@ -256,7 +269,10 @@ export default function Customers() {
                     )}
                   </button>
                 </div>
-                <p className="text-xs text-blue-600 mt-2">
+                <p
+                  className="text-xs mt-2"
+                  style={{ color: theme.primaryColor }}
+                >
                   Enter GSTIN to auto-fill business details from GST portal
                 </p>
               </div>

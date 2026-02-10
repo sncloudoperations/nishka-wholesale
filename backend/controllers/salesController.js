@@ -3,11 +3,26 @@ const { ensureLedger, postVoucher, getLedgerByRole, evaluateFormula, processSale
 
 // Create new sale
 exports.createSale = async (req, res) => {
-  const { customerId, items, paymentMethod, paidAmount, discount = 0, saleDate, branchId, salesmanId, terminalId } = req.body;
+  const { customerId, items, paymentMethod, paidAmount, discount = 0, saleDate, salesmanId, terminalId } = req.body;
+  let bodyBranchId = req.body.branchId;
 
-  if (!branchId) {
+  // Enforce branch restriction for non-admin users
+  if (req.user.role !== 'admin') {
+    if (!req.user.branchId) {
+      return res.status(403).json({ error: 'User is not assigned to any branch' });
+    }
+    // Strict enforcement: ignore what the body says, use the user's mapped branch
+    if (bodyBranchId && parseInt(bodyBranchId) !== req.user.branchId) {
+      console.warn(`Unauthorized branch access attempt by user ${req.user.username}`);
+    }
+    bodyBranchId = req.user.branchId;
+  }
+
+  if (!bodyBranchId) {
     return res.status(400).json({ error: 'Branch selection is required' });
   }
+
+  const branchId = bodyBranchId;
 
   try {
     let customer = null;
@@ -19,6 +34,15 @@ exports.createSale = async (req, res) => {
     }
 
     const result = await prisma.$transaction(async (tx) => {
+      // Fetch System Date (Bill Date)
+      const company = await tx.companyProfile.findFirst();
+      const billDate = company?.billDate || new Date();
+
+      // Combine billDate with current time
+      const now = new Date();
+      const effectiveDate = new Date(billDate);
+      effectiveDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+
       // 1. Calculate Totals
       let subTotal = 0;
       let taxAmount = 0;
@@ -75,7 +99,16 @@ exports.createSale = async (req, res) => {
           discountAmount: parseFloat(item.discountAmount || 0),
           total: parseFloat((lineTotal + (!isTaxInclusive ? lineTax : 0)).toFixed(2)),
           taxAmount: parseFloat(lineTax.toFixed(2)),
-          taxRate: parseFloat(taxRate)
+          taxRate: parseFloat(taxRate),
+          // Jewellery Specific Fields
+          grossWeight: item.grossWeight ? parseFloat(item.grossWeight) : null,
+          netWeight: item.netWeight ? parseFloat(item.netWeight) : null,
+          stoneWeight: item.stoneWeight ? parseFloat(item.stoneWeight) : null,
+          purity: item.purity || null,
+          makingCharge: item.makingCharge ? parseFloat(item.makingCharge) : null,
+          makingChargeType: item.makingChargeType || null,
+          stoneCharges: item.stoneCharges ? parseFloat(item.stoneCharges) : null,
+          metalRate: item.metalRate ? parseFloat(item.metalRate) : null
         });
       }
 
@@ -107,7 +140,7 @@ exports.createSale = async (req, res) => {
           roundOffAmount,
           paidAmount: finalPaidAmount,
           balanceAmount: grandTotal - finalPaidAmount,
-          saleDate: saleDate ? new Date(saleDate) : new Date(),
+          saleDate: effectiveDate,
           branchId: parseInt(branchId),
           salesmanId: validSalesmanId,
           terminalId: terminalId ? parseInt(terminalId) : null,
@@ -195,7 +228,14 @@ exports.createSale = async (req, res) => {
 };
 
 exports.getAllSales = async (req, res) => {
-  const { branchId, startDate, endDate, terminalId } = req.query;
+  const { startDate, endDate, terminalId } = req.query;
+  let branchId = req.query.branchId;
+
+  // Enforce branch filter for non-admin users
+  if (req.user.role !== 'admin') {
+    branchId = req.user.branchId;
+  }
+
   try {
     const where = {};
     if (branchId) where.branchId = parseInt(branchId);

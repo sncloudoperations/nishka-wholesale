@@ -1,11 +1,17 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
+const authMiddleware = require('../middleware/authMiddleware');
+
+router.use(authMiddleware);
+
+const upload = require('../middleware/uploadMiddleware');
 
 router.get('/', userController.getUsers);
 router.post('/', userController.createUser);
 router.put('/:id', userController.updateUser);
 router.put('/:id/password', userController.updatePassword);
+router.post('/:id/profile-image', upload.single('image'), userController.uploadProfileImage);
 router.delete('/:id', userController.deleteUser);
 
 module.exports = router;

@@ -16,8 +16,8 @@ export default function TabBar() {
           onClick={() => router.push(tab.path)}
           className={`
             group flex items-center gap-2 px-3 py-1.5 rounded-t-lg cursor-pointer border-t border-l border-r text-xs font-medium transition-all min-w-[100px] max-w-[180px]
-            ${router.pathname === tab.path 
-              ? 'bg-white border-gray-200 text-emerald-600 border-b-white -mb-px relative z-10' 
+            ${router.pathname === tab.path
+              ? 'bg-white border-gray-200 text-slate-800 border-b-white -mb-px relative z-10'
               : 'bg-gray-50 border-transparent text-slate-500 hover:bg-gray-100'
             }
           `}
@@ -35,13 +35,13 @@ export default function TabBar() {
           </button>
         </div>
       ))}
-      
+
       {tabs.length > 2 && (
-        <button 
-            onClick={closeAllTabs}
-            className="ml-auto text-xs text-slate-400 hover:text-red-500 px-2 whitespace-nowrap"
+        <button
+          onClick={closeAllTabs}
+          className="ml-auto text-xs text-slate-400 hover:text-red-500 px-2 whitespace-nowrap"
         >
-            Close All
+          Close All
         </button>
       )}
     </div>

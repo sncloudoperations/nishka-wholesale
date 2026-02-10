@@ -42,13 +42,16 @@ exports.getCompanyProfile = async (req, res) => {
 
 // Update Company Profile
 exports.updateCompanyProfile = async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators can update company profile' });
+  }
   console.log('Update Body:', req.body);
 
   // Extract fields - undefined if not present in JSON/FormData
   const {
     companyName, address, city, state, pincode, phone, email, website, registrationNumber,
     currencyCode, currencySymbol, country, taxSystem, bankId,
-    primaryColor, secondaryColor, gradientType
+    primaryColor, secondaryColor, gradientType, billDate
   } = req.body;
 
   let logoUrl = req.body.logoUrl;
@@ -89,6 +92,11 @@ exports.updateCompanyProfile = async (req, res) => {
     if (country !== undefined) data.country = country;
     if (taxSystem !== undefined) data.taxSystem = taxSystem;
 
+    // Date Fields
+    if (billDate !== undefined) {
+      data.billDate = new Date(billDate);
+    }
+
     // Computed / Boolean fields
     if (req.body.showOnlyLogoOnDashboard !== undefined) {
       data.showOnlyLogoOnDashboard = req.body.showOnlyLogoOnDashboard === 'true' || req.body.showOnlyLogoOnDashboard === true;
@@ -128,6 +136,106 @@ exports.updateCompanyProfile = async (req, res) => {
     }
   } catch (error) {
     console.error("Update failed:", error);
+    res.status(500).json({ error: error.message });
+  }
+};
+
+// Perform Day Closing
+exports.performDayClosing = async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators can perform day closing' });
+  }
+  try {
+    const company = await prisma.companyProfile.findFirst();
+    if (!company) {
+      return res.status(404).json({ error: 'Company profile not found' });
+    }
+
+    const currentBillDate = new Date(company.billDate);
+    // Normalize to start of day for comparison
+    const startOfDay = new Date(currentBillDate);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    // Normalize to end of day
+    const endOfDay = new Date(currentBillDate);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    console.log(`Checking Day Closing for: ${startOfDay.toISOString()} to ${endOfDay.toISOString()}`);
+
+    // 1. Check for Pending Sales
+    const pendingSales = await prisma.sale.count({
+      where: {
+        saleDate: {
+          gte: startOfDay,
+          lte: endOfDay
+        },
+        status: { not: 'completed' }
+      }
+    });
+
+    if (pendingSales > 0) {
+      return res.status(400).json({
+        error: 'Day Closing Failed',
+        reason: `There are ${pendingSales} pending sales for ${currentBillDate.toDateString()}. Please complete or cancel them.`
+      });
+    }
+
+    // 2. Check for Pending Purchases
+    const pendingPurchases = await prisma.purchase.count({
+      where: {
+        purchaseDate: {
+          gte: startOfDay,
+          lte: endOfDay
+        },
+        status: { not: 'completed' }
+      }
+    });
+
+    if (pendingPurchases > 0) {
+      return res.status(400).json({
+        error: 'Day Closing Failed',
+        reason: `There are ${pendingPurchases} pending purchases. Please complete them.`
+      });
+    }
+
+    // 3. Check for Pending Stock Transfers
+    const pendingTransfers = await prisma.stockTransfer.count({
+      where: {
+        transferDate: {
+          gte: startOfDay,
+          lte: endOfDay
+        },
+        status: 'PENDING'
+      }
+    });
+
+    if (pendingTransfers > 0) {
+      return res.status(400).json({
+        error: 'Day Closing Failed',
+        reason: `There are ${pendingTransfers} pending stock transfers given today.`
+      });
+    }
+
+    // If all checks pass, advance the date
+    const nextDate = new Date(currentBillDate);
+    nextDate.setDate(nextDate.getDate() + 1);
+
+    const updatedCompany = await prisma.companyProfile.update({
+      where: { id: company.id },
+      data: {
+        billDate: nextDate
+      }
+    });
+
+    res.json({
+      success: true,
+      message: 'Day Closed Successfully',
+      newDate: nextDate,
+      previousDate: currentBillDate
+    });
+
+  } catch (error) {
+    console.error("Day closing error:", error);
     res.status(500).json({ error: error.message });
   }
 };

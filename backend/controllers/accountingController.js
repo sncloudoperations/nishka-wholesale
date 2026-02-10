@@ -43,7 +43,11 @@ exports.getLedgers = async (req, res) => {
   try {
     const ledgers = await prisma.ledger.findMany({
       include: {
-        group: true
+        group: {
+          include: {
+            parent: true
+          }
+        }
       },
       orderBy: { name: 'asc' }
     });
@@ -413,6 +417,18 @@ exports.getVouchers = async (req, res) => {
     const where = {};
     if (voucherType) where.voucherType = voucherType;
     if (status) where.status = status;
+
+    // Enforce branch filter for non-admins
+    if (req.user.role !== 'admin') {
+      where.OR = [
+        { creator: { branchId: req.user.branchId } },
+        { entries: { some: { debitLedger: { name: { contains: req.user.branch?.name || '' } } } } } // fallback if needed
+      ];
+      // Better yet, Voucher doesn't have a branchId. 
+      // Most vouchers are created by a user, we can filter by creator's branch.
+      where.creator = { branchId: req.user.branchId };
+    }
+
     if (startDate && endDate) {
       where.date = {
         gte: new Date(startDate),

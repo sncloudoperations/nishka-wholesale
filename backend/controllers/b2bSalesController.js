@@ -6,7 +6,7 @@ const generateInvoiceNumber = async (prefix = 'INV') => {
   const today = new Date();
   const year = today.getFullYear().toString().slice(-2);
   const month = (today.getMonth() + 1).toString().padStart(2, '0');
-  
+
   const lastInvoice = await prisma.sale.findFirst({
     where: {
       invoiceNumber: {
@@ -30,7 +30,7 @@ const generateInvoiceNumber = async (prefix = 'INV') => {
 const determineTaxType = async (placeOfSupply) => {
   const company = await prisma.companyProfile.findFirst();
   if (!company || !company.state) return 'INTRA'; // Default to INTRA
-  
+
   // Compare company state with place of supply
   if (company.state.toLowerCase() === placeOfSupply?.toLowerCase()) {
     return 'INTRA'; // Same state - CGST + SGST
@@ -47,7 +47,6 @@ exports.createB2BInvoice = async (req, res) => {
       paymentMethod,
       paidAmount,
       saleDate,
-      branchId,
       salesmanId,
       placeOfSupply,
       transportMode,
@@ -56,10 +55,24 @@ exports.createB2BInvoice = async (req, res) => {
       transporterId,
       roundOffAmount
     } = req.body;
+    let bodyBranchId = req.body.branchId;
 
-    if (!branchId) {
+    // Enforce branch restriction for non-admin users
+    if (req.user.role !== 'admin') {
+      if (!req.user.branchId) {
+        return res.status(403).json({ error: 'User is not assigned to any branch' });
+      }
+      if (bodyBranchId && parseInt(bodyBranchId) !== req.user.branchId) {
+        console.warn(`Unauthorized B2B branch access attempt by user ${req.user.username}`);
+      }
+      bodyBranchId = req.user.branchId;
+    }
+
+    if (!bodyBranchId) {
       return res.status(400).json({ error: 'Branch is required' });
     }
+
+    const branchId = bodyBranchId;
 
     if (!customerId) {
       return res.status(400).json({ error: 'Customer is required for B2B invoice' });
@@ -69,10 +82,10 @@ exports.createB2BInvoice = async (req, res) => {
       return res.status(400).json({ error: 'At least one item is required' });
     }
 
-    const customer = await prisma.customer.findUnique({ 
-      where: { id: parseInt(customerId) } 
+    const customer = await prisma.customer.findUnique({
+      where: { id: parseInt(customerId) }
     });
-    
+
     if (!customer) {
       return res.status(404).json({ error: 'Customer not found' });
     }
@@ -83,6 +96,14 @@ exports.createB2BInvoice = async (req, res) => {
     const taxType = await determineTaxType(placeOfSupply || customer.state);
 
     const result = await prisma.$transaction(async (tx) => {
+      // Fetch System Date (Bill Date)
+      const company = await tx.companyProfile.findFirst();
+      const billDate = company?.billDate || new Date();
+
+      const now = new Date();
+      const effectiveDate = new Date(billDate);
+      effectiveDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+
       // Calculate totals
       let subTotal = 0;
       let taxAmount = 0;
@@ -91,7 +112,7 @@ exports.createB2BInvoice = async (req, res) => {
       for (const item of items) {
         const productId = parseInt(item.productId);
         const product = await tx.product.findUnique({ where: { id: productId } });
-        
+
         if (!product) {
           throw new Error(`Product with ID ${productId} not found`);
         }
@@ -116,7 +137,7 @@ exports.createB2BInvoice = async (req, res) => {
         const discountAmount = (unitPrice * discountPercent) / 100;
         const netPrice = unitPrice - discountAmount;
         const taxRate = parseFloat(product.taxRate || 0);
-        
+
         const lineTotal = quantity * netPrice;
         const lineTax = (lineTotal * taxRate) / 100;
 
@@ -154,7 +175,7 @@ exports.createB2BInvoice = async (req, res) => {
           roundOffAmount: parseFloat(roundOffAmount || 0),
           paidAmount: finalPaidAmount,
           balanceAmount: grandTotal - finalPaidAmount,
-          saleDate: saleDate ? new Date(saleDate) : new Date(),
+          saleDate: effectiveDate,
           branchId: parseInt(branchId),
           salesmanId: salesmanId ? parseInt(salesmanId) : null,
           status: (grandTotal - finalPaidAmount) > 0.5 ? 'partial' : 'completed',
@@ -200,17 +221,17 @@ exports.createB2BInvoice = async (req, res) => {
 
         if (taxAmount > 0) {
           entries.push({ ledgerId: salesLedger.id, type: 'CREDIT', amount: subTotal });
-          
+
           if (taxType === 'INTER') {
             const igstLedger = await ensureLedger(tx, 'Output IGST', 'Duties & Taxes');
             entries.push({ ledgerId: igstLedger.id, type: 'CREDIT', amount: taxAmount });
           } else {
             const halfTax = parseFloat((taxAmount / 2).toFixed(2));
             const otherHalf = taxAmount - halfTax;
-            
+
             const cgstLedger = await ensureLedger(tx, 'Output CGST', 'Duties & Taxes');
             const sgstLedger = await ensureLedger(tx, 'Output SGST', 'Duties & Taxes');
-            
+
             entries.push({ ledgerId: cgstLedger.id, type: 'CREDIT', amount: halfTax });
             entries.push({ ledgerId: sgstLedger.id, type: 'CREDIT', amount: otherHalf });
           }
@@ -232,7 +253,7 @@ exports.createB2BInvoice = async (req, res) => {
           const cashLedger = await ensureLedger(tx, 'Cash', 'Cash-in-Hand');
           await postVoucher(tx, {
             type: 'RECEIPT',
-            date: saleDate ? new Date(saleDate) : new Date(),
+            date: effectiveDate,
             amount: finalPaidAmount,
             narration: `Payment for B2B Invoice #${invoiceNumber}`,
             reference: invoiceNumber,
@@ -259,8 +280,14 @@ exports.createB2BInvoice = async (req, res) => {
 // Get B2B Invoices
 exports.getB2BInvoices = async (req, res) => {
   try {
-    const { branchId, startDate, endDate } = req.query;
-    
+    const { startDate, endDate } = req.query;
+    let branchId = req.query.branchId;
+
+    // Enforce branch filter for non-admin users
+    if (req.user.role !== 'admin') {
+      branchId = req.user.branchId;
+    }
+
     const where = { isB2B: true };
     if (branchId) where.branchId = parseInt(branchId);
     if (startDate && endDate) {
@@ -325,7 +352,7 @@ exports.getInvoiceForPrint = async (req, res) => {
       }
       const taxable = parseFloat(item.total) - parseFloat(item.taxAmount);
       const tax = parseFloat(item.taxAmount);
-      
+
       hsnSummary[hsn].taxableValue += taxable;
       if (taxType === 'INTER') {
         hsnSummary[hsn].igst += tax;

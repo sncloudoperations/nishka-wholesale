@@ -2,12 +2,33 @@ const prisma = require('../utils/prismaClient');
 const { postTransaction } = require('../services/dynamicPostingService');
 
 exports.createTransfer = async (req, res) => {
-  const { fromBranchId, toBranchId, items, remarks } = req.body;
+  const { toBranchId, items, remarks } = req.body;
+  let fromBranchId = req.body.fromBranchId;
   const user = req.user || { id: 1 };
+
+  // Enforce branch restriction for non-admin users
+  if (user.role !== 'admin') {
+    if (!user.branchId) {
+      return res.status(403).json({ error: 'User is not assigned to any branch' });
+    }
+    // Non-admin can only transfer FROM their own branch
+    if (fromBranchId && parseInt(fromBranchId) !== user.branchId) {
+      console.warn(`Unauthorized stock transfer attempt from branch ${fromBranchId} by user ${user.username}`);
+    }
+    fromBranchId = user.branchId;
+  }
 
   try {
     const result = await prisma.$transaction(async (tx) => {
       // 1. Create Transfer Record
+      // Fetch Bill Date
+      const company = await tx.companyProfile.findFirst();
+      const billDate = company?.billDate || new Date();
+
+      const now = new Date();
+      const effectiveDate = new Date(billDate);
+      effectiveDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+
       let totalAmount = 0;
       const transferItems = [];
 
@@ -36,6 +57,7 @@ exports.createTransfer = async (req, res) => {
           fromBranchId: parseInt(fromBranchId),
           toBranchId: parseInt(toBranchId),
           remarks,
+          transferDate: effectiveDate,
           status: 'PENDING',
           items: {
             create: transferItems
@@ -75,7 +97,14 @@ exports.createTransfer = async (req, res) => {
 };
 
 exports.getTransfers = async (req, res) => {
-  const { branchId, type } = req.query; // type: 'outgoing' or 'incoming'
+  const { type } = req.query; // type: 'outgoing' or 'incoming'
+  let branchId = req.query.branchId;
+
+  // Enforce branch filter for non-admin users
+  if (req.user.role !== 'admin') {
+    branchId = req.user.branchId;
+  }
+
   try {
     const where = {};
     if (type === 'outgoing') where.fromBranchId = parseInt(branchId);

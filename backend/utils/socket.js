@@ -1,4 +1,5 @@
 const { Server } = require("socket.io");
+const prisma = require('./prismaClient');
 
 let io;
 
@@ -13,9 +14,21 @@ const initSocket = (server) => {
     io.on("connection", (socket) => {
         console.log(`User connected: ${socket.id}`);
 
-        socket.on("join_room", (userId) => {
+        socket.on("join_room", async (userId) => {
             socket.join(`user_${userId}`);
+            socket.userId = userId; // Store userId in socket session
             console.log(`User ${userId} joined room user_${userId}`);
+
+            // Update Online Status to ONLINE
+            try {
+                await prisma.user.update({
+                    where: { id: parseInt(userId) },
+                    data: { isOnline: true }
+                });
+                io.emit("user_status_update", { userId: parseInt(userId), isOnline: true });
+            } catch (error) {
+                console.error("Error updating online status:", error);
+            }
         });
 
         socket.on("send_message", (data) => {
@@ -32,8 +45,22 @@ const initSocket = (server) => {
             });
         });
 
-        socket.on("disconnect", () => {
+        socket.on("disconnect", async () => {
             console.log("User disconnected", socket.id);
+
+            if (socket.userId) {
+                // Update Online Status to OFFLINE
+                try {
+                    const lastSeen = new Date();
+                    await prisma.user.update({
+                        where: { id: parseInt(socket.userId) },
+                        data: { isOnline: false, lastSeen: lastSeen }
+                    });
+                    io.emit("user_status_update", { userId: parseInt(socket.userId), isOnline: false, lastSeen: lastSeen });
+                } catch (error) {
+                    console.error("Error updating offline status:", error);
+                }
+            }
         });
     });
 

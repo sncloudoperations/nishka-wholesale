@@ -26,22 +26,28 @@ export default function StockTransfer() {
   const [endDate, setEndDate] = useState('');
 
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem('user'));
-    setCurrentUser(user);
-    fetchInitialData(user.branchId);
-  }, []);
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      const parsed = JSON.parse(storedUser);
+      setCurrentUser(parsed);
+      if (parsed.role !== 'admin') {
+        setFilterBranchId(parsed.branchId?.toString() || '');
+      }
+      fetchInitialData(parsed.branchId); // Pass branchId to fetch initial data
+    }
+  }, []); // Run once on mount
 
-  const fetchInitialData = async (branchId) => {
+  const fetchInitialData = async (userBranchId) => {
     try {
       const [{ data: branchData }, { data: productData }, { data: companyData }] = await Promise.all([
         api.get('/branches'),
-        api.get('/products', { params: { branchId } }),
+        api.get('/products', { params: { branchId: userBranchId } }), // Use userBranchId for products
         api.get('/company')
       ]);
-      setBranches(branchData.filter(b => b.id !== branchId));
+      setBranches(branchData.filter(b => b.id !== userBranchId));
       setProducts(productData);
       setCompany(companyData);
-      fetchHistory(branchId);
+      fetchHistory(userBranchId); // Fetch history for the user's branch
     } catch (err) {
       toast.error('Failed to load data');
     }

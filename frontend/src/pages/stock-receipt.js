@@ -12,6 +12,7 @@ export default function StockReceipt() {
   const [branches, setBranches] = useState([]);
   const [selectedForPrint, setSelectedForPrint] = useState(null);
   const [company, setCompany] = useState(null);
+  const [user, setUser] = useState(null);
 
   const stockPrintRef = useRef();
   const handlePrint = useReactToPrint({ contentRef: stockPrintRef });
@@ -22,6 +23,14 @@ export default function StockReceipt() {
   const [endDate, setEndDate] = useState('');
 
   useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      const u = JSON.parse(storedUser);
+      setUser(u);
+      if (u.role !== 'admin') {
+        setFilterBranchId(u.branchId?.toString() || '');
+      }
+    }
     fetchIncoming();
     fetchBranches();
     fetchCompany();
@@ -37,8 +46,14 @@ export default function StockReceipt() {
   const fetchBranches = async () => {
     try {
       const { data } = await api.get('/branches');
-      const user = JSON.parse(localStorage.getItem('user'));
-      setBranches(data.filter(b => b.id !== user.branchId));
+      const currentUser = JSON.parse(localStorage.getItem('user')); // Use currentUser to avoid stale closure if user state isn't updated immediately
+      if (currentUser?.role !== 'admin') {
+        // If not admin, only show the user's branch in the filter options
+        setBranches(data.filter(b => b.id === currentUser.branchId));
+      } else {
+        // If admin, show all branches except the user's own branch (as per original logic)
+        setBranches(data.filter(b => b.id !== currentUser.branchId));
+      }
     } catch (err) {
       console.error(err);
     }
@@ -47,10 +62,16 @@ export default function StockReceipt() {
   const fetchIncoming = async () => {
     try {
       setLoading(true);
-      const user = JSON.parse(localStorage.getItem('user'));
-      const { data } = await api.get('/transfers', {
-        params: { branchId: user.branchId, type: 'incoming' }
-      });
+      const currentUser = JSON.parse(localStorage.getItem('user'));
+      const params = { type: 'incoming' };
+
+      if (currentUser?.role !== 'admin') {
+        params.branchId = currentUser.branchId;
+      } else {
+        params.branchId = currentUser.branchId; // Still fetch for current user's branch by default
+      }
+
+      const { data } = await api.get('/transfers', { params });
 
       if (activeTab === 'pending') {
         setIncomingTransfers(data.filter(t => t.status === 'PENDING'));
@@ -116,7 +137,12 @@ export default function StockReceipt() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-4 flex flex-wrap gap-4 items-end">
         <div className="flex-1 min-w-[200px]">
           <label className="block text-xs font-bold text-slate-400 uppercase mb-2">From Branch</label>
-          <select className="input w-full" value={filterBranchId} onChange={e => setFilterBranchId(e.target.value)}>
+          <select
+            className="input w-full"
+            value={filterBranchId}
+            onChange={(e) => setFilterBranchId(e.target.value)}
+            disabled={user?.role !== 'admin'}
+          >
             <option value="">All Branches</option>
             {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>

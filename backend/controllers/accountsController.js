@@ -3,7 +3,13 @@ const { postTransaction } = require('../services/dynamicPostingService');
 
 // Get Expenses
 exports.getExpenses = async (req, res) => {
-  const { branchId } = req.query;
+  let branchId = req.query.branchId;
+
+  // Enforce branch filter for non-admin users
+  if (req.user.role !== 'admin') {
+    branchId = req.user.branchId;
+  }
+
   try {
     const where = branchId ? { branchId: parseInt(branchId) } : {};
     const expenses = await prisma.expense.findMany({
@@ -18,7 +24,24 @@ exports.getExpenses = async (req, res) => {
 
 // Create Expense
 exports.createExpense = async (req, res) => {
-  const { title, amount, category, description, date, branchId } = req.body;
+  const { title, amount, category, description, date } = req.body;
+  let branchId = req.body.branchId;
+
+  // Enforce branch restriction for non-admin users
+  if (req.user.role !== 'admin') {
+    if (!req.user.branchId) {
+      return res.status(403).json({ error: 'User is not assigned to any branch' });
+    }
+    if (branchId && parseInt(branchId) !== req.user.branchId) {
+      console.warn(`Unauthorized expense attempt for branch ${branchId} by user ${req.user.username}`);
+    }
+    branchId = req.user.branchId;
+  }
+
+  if (!branchId) {
+    return res.status(400).json({ error: 'Branch is required' });
+  }
+
   try {
     const result = await prisma.$transaction(async (tx) => {
       const expense = await tx.expense.create({
@@ -55,7 +78,13 @@ exports.createExpense = async (req, res) => {
 
 // Get Payments & Receipts
 exports.getPayments = async (req, res) => {
-  const { branchId } = req.query;
+  let branchId = req.query.branchId;
+
+  // Enforce branch filter for non-admin users
+  if (req.user.role !== 'admin') {
+    branchId = req.user.branchId;
+  }
+
   try {
     const where = branchId ? { branchId: parseInt(branchId) } : {};
     const payments = await prisma.payment.findMany({
@@ -70,7 +99,24 @@ exports.getPayments = async (req, res) => {
 
 // Create Payment/Receipt
 exports.createPayment = async (req, res) => {
-  const { type, amount, method, reference, description, date, branchId, customerId, supplierId } = req.body;
+  const { type, amount, method, reference, description, date, customerId, supplierId } = req.body;
+  let branchId = req.body.branchId;
+
+  // Enforce branch restriction for non-admin users
+  if (req.user.role !== 'admin') {
+    if (!req.user.branchId) {
+      return res.status(403).json({ error: 'User is not assigned to any branch' });
+    }
+    if (branchId && parseInt(branchId) !== req.user.branchId) {
+      console.warn(`Unauthorized payment attempt for branch ${branchId} by user ${req.user.username}`);
+    }
+    branchId = req.user.branchId;
+  }
+
+  if (!branchId) {
+    return res.status(400).json({ error: 'Branch is required' });
+  }
+
   try {
     const result = await prisma.$transaction(async (tx) => {
       const payment = await tx.payment.create({
@@ -112,7 +158,13 @@ exports.createPayment = async (req, res) => {
 
 // Get Outstanding Balances
 exports.getOutstanding = async (req, res) => {
-  const { branchId } = req.query;
+  let branchId = req.query.branchId;
+
+  // Enforce branch filter for non-admin users
+  if (req.user.role !== 'admin') {
+    branchId = req.user.branchId;
+  }
+
   try {
     const where = branchId ? { branchId: parseInt(branchId) } : {};
 

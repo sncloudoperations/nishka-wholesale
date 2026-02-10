@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
 import api from '@/lib/api';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
 import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { formatDate } from '@/utils/dateUtils';
 
 export default function Users() {
   const [users, setUsers] = useState([]);
@@ -13,7 +14,7 @@ export default function Users() {
     username: '', name: '', password: '', role: 'staff', branchId: '', allowedModules: [], incentivePercentage: 0,
     designation: '', department: '', joiningDate: '', basicSalary: 0, labourRule: '', nationalId: '',
     employeeCode: '', bankName: '', accountNumber: '', ifscCode: '', branchName: '',
-    terminalIds: [],
+    terminalIds: [], dob: '', weddingDate: '',
     autoCode: true
   });
   const [editingId, setEditingId] = useState(null);
@@ -26,7 +27,9 @@ export default function Users() {
   const [activeTab, setActiveTab] = useState('general');
   const router = useRouter();
 
-  // const modules = ['DASHBOARD', 'MASTER', 'INVENTORY', 'SALES', 'ACCOUNTS']; // Deprecated
+  const [imageFile, setImageFile] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     fetchUsers();
@@ -104,15 +107,42 @@ export default function Users() {
     }
   };
 
+  const uploadUserImage = async (userId, file) => {
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('image', file);
+    try {
+      await api.post(`/users/${userId}/profile-image`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+    } catch (error) {
+      console.error('Error uploading image', error);
+      toast.error('Failed to upload profile image');
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      let savedUser;
       if (editingId) {
-        await api.put(`/users/${editingId}`, formData);
+        const res = await api.put(`/users/${editingId}`, formData);
+        savedUser = res.data.user;
         toast.success('User updated successfully');
+
+        // Upload Image if selected
+        if (imageFile) {
+          await uploadUserImage(editingId, imageFile);
+        }
       } else {
-        await api.post('/users', formData);
+        const res = await api.post('/users', formData);
+        savedUser = res.data.user;
         toast.success('User created successfully');
+
+        // Upload Image if selected - use new user ID
+        if (imageFile && savedUser?.id) {
+          await uploadUserImage(savedUser.id, imageFile);
+        }
       }
       setShowModal(false);
       setEditingId(null);
@@ -123,8 +153,12 @@ export default function Users() {
         terminalIds: [],
         autoCode: true
       });
+      setImageFile(null);
+      setPreviewImage(null);
+
       fetchUsers();
     } catch (err) {
+      console.error(err);
       toast.error(err.response?.data?.message || 'Failed to save user');
     }
   };
@@ -152,9 +186,26 @@ export default function Users() {
       ifscCode: user.employeeProfile?.ifscCode || '',
       branchName: user.employeeProfile?.branchName || '',
       terminalIds: user.terminals?.map(t => t.id) || [],
+      dob: user.employeeProfile?.dob ? user.employeeProfile.dob.split('T')[0] : '',
+      weddingDate: user.employeeProfile?.weddingDate ? user.employeeProfile.weddingDate.split('T')[0] : '',
       autoCode: !user.employeeProfile?.employeeCode
     });
+
+    // Set preview image if exists
+    if (user.profileImage) {
+      setPreviewImage(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${user.profileImage}`);
+    } else {
+      setPreviewImage(null);
+    }
+    setImageFile(null);
+
     setShowModal(true);
+  };
+
+  const deleteUserImage = () => {
+    setImageFile(null);
+    setPreviewImage(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const handleDelete = async (id) => {
@@ -212,6 +263,8 @@ export default function Users() {
                 <th>Access</th>
                 <th>Terminals</th>
                 <th>Joined Date</th>
+                <th>DOB</th>
+                <th>Wedding Date</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
@@ -220,8 +273,16 @@ export default function Users() {
                 <tr key={user.id}>
                   <td className="font-medium text-slate-700">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
-                        <FiUser />
+                      <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 overflow-hidden border border-slate-200">
+                        {user.profileImage ? (
+                          <img
+                            src={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${user.profileImage}`}
+                            alt={user.username}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <FiUser />
+                        )}
                       </div>
                       <div>
                         <div className="font-bold text-slate-800">{user.name || 'No Name'}</div>
@@ -279,7 +340,13 @@ export default function Users() {
                     </div>
                   </td>
                   <td className="text-slate-500">
-                    {new Date(user.createdAt).toLocaleDateString()}
+                    {formatDate(user.employeeProfile?.joiningDate)}
+                  </td>
+                  <td className="text-slate-500">
+                    {formatDate(user.employeeProfile?.dob)}
+                  </td>
+                  <td className="text-slate-500">
+                    {formatDate(user.employeeProfile?.weddingDate)}
                   </td>
                   <td className="text-right">
                     <div className="flex justify-end gap-2">
@@ -360,6 +427,45 @@ export default function Users() {
                 {/* General Tab */}
                 <div className={activeTab === 'general' ? 'block' : 'hidden'}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+
+                    {/* Profile Image Section */}
+                    <div className="md:col-span-2 flex justify-center mb-4">
+                      <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                        <div className="w-24 h-24 rounded-full border-4 border-slate-100 bg-slate-50 flex items-center justify-center overflow-hidden shadow-sm hover:border-blue-100 transition-colors">
+                          {previewImage ? (
+                            <img src={previewImage} alt="Profile" className="w-full h-full object-cover" />
+                          ) : (
+                            <FiUser className="text-3xl text-slate-300" />
+                          )}
+                        </div>
+                        <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
+                          <span className="text-white text-[10px] uppercase font-bold tracking-wider">Change</span>
+                        </div>
+                        {previewImage && (
+                          <button
+                            onClick={(e) => { e.stopPropagation(); deleteUserImage(); }}
+                            className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1.5 shadow-sm hover:bg-red-600"
+                            type="button"
+                          >
+                            <FiTrash2 className="text-xs" />
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        className="hidden"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            setImageFile(file);
+                            setPreviewImage(URL.createObjectURL(file));
+                          }
+                        }}
+                      />
+                    </div>
+
                     <div className="space-y-4">
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Full Name</label>
@@ -604,6 +710,24 @@ export default function Users() {
                       />
                     </div>
                     <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Date of Birth</label>
+                      <input
+                        type="date"
+                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                        value={formData.dob}
+                        onChange={e => setFormData({ ...formData, dob: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Wedding Date</label>
+                      <input
+                        type="date"
+                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                        value={formData.weddingDate}
+                        onChange={e => setFormData({ ...formData, weddingDate: e.target.value })}
+                      />
+                    </div>
+                    <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Basic Salary ({companyProfile?.currencySymbol || '₹'})</label>
                       <input
                         type="number"
@@ -690,10 +814,10 @@ export default function Users() {
                 </div>
               </form>
             </div>
-          </div >
+          </div>
         )
       }
 
-    </div >
+    </div>
   );
 }

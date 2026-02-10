@@ -9,8 +9,13 @@ export default function Branches() {
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({ name: '', address: '', phone: '', email: '', isActive: true });
   const [editingId, setEditingId] = useState(null);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
     fetchBranches();
   }, []);
 
@@ -74,9 +79,11 @@ export default function Branches() {
           <h1 className="text-2xl font-bold text-slate-800">Branches</h1>
           <p className="text-slate-500 text-sm mt-1">Manage multiple business locations</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-          <FiPlus className="text-lg" /> Add Branch
-        </button>
+        {user?.role === 'admin' && (
+          <button className="btn btn-primary" onClick={() => setShowModal(true)}>
+            <FiPlus className="text-lg" /> Add Branch
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -89,14 +96,16 @@ export default function Branches() {
                 <div className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${branch.isActive ? 'bg-primary-light/10 text-primary border border-primary/20' : 'bg-slate-100 text-slate-500 border border-slate-200'}`}>
                   {branch.isActive ? 'Active' : 'Inactive'}
                 </div>
-                <div className="flex gap-2">
-                  <button onClick={() => openEditModal(branch)} className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light/10 rounded-lg transition-colors">
-                    <FiEdit2 size={16} />
-                  </button>
-                  <button onClick={() => handleDelete(branch.id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
-                    <FiTrash2 size={16} />
-                  </button>
-                </div>
+                {user?.role === 'admin' && (
+                  <div className="flex gap-2">
+                    <button onClick={() => openEditModal(branch)} className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light/10 rounded-lg transition-colors">
+                      <FiEdit2 size={16} />
+                    </button>
+                    <button onClick={() => handleDelete(branch.id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                      <FiTrash2 size={16} />
+                    </button>
+                  </div>
+                )}
               </div>
 
               <h3 className="text-lg font-bold text-slate-800 mb-4">{branch.name}</h3>

@@ -5,5 +5,6 @@ const upload = require('../middleware/uploadMiddleware');
 
 router.get('/', companyController.getCompanyProfile);
 router.post('/', upload.fields([{ name: 'logo', maxCount: 1 }, { name: 'dashboardImage', maxCount: 1 }]), companyController.updateCompanyProfile);
+router.post('/day-closing', companyController.performDayClosing);
 
 module.exports = router;

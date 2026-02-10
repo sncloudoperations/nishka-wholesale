@@ -1,7 +1,13 @@
 const prisma = require('../utils/prismaClient');
 
 exports.getSalesReports = async (req, res) => {
-  const { branchId, startDate, endDate } = req.query;
+  let branchId = req.query.branchId;
+
+  // Enforce branch filter for non-admin users
+  if (req.user.role !== 'admin') {
+    branchId = req.user.branchId;
+  }
+
   try {
     const where = {};
     if (branchId) where.branchId = parseInt(branchId);
@@ -36,7 +42,12 @@ exports.getDailyPaymentReport = async (req, res) => {
     // Set range for the whole day
     const startOfDay = new Date(searchDate.setHours(0, 0, 0, 0));
     const endOfDay = new Date(searchDate.setHours(23, 59, 59, 999));
-    const { branchId } = req.query;
+    let branchId = req.query.branchId;
+
+    // Enforce branch filter for non-admin users
+    if (req.user.role !== 'admin') {
+      branchId = req.user.branchId;
+    }
 
     const where = {
       paymentDate: {
@@ -83,7 +94,17 @@ exports.getStockMovementRegister = async (req, res) => {
 
   try {
     const pId = parseInt(productId);
-    const bId = branchId && branchId !== 'all' ? parseInt(branchId) : null;
+    let branchIdQuery = req.query.branchId;
+
+    // Enforce branch filter for non-admin users
+    if (req.user.role !== 'admin') {
+      if (branchIdQuery && branchIdQuery !== 'all' && parseInt(branchIdQuery) !== req.user.branchId) {
+        console.warn(`Unauthorized stock movement access attempt for branch ${branchIdQuery} by user ${req.user.username}`);
+      }
+      branchIdQuery = req.user.branchId;
+    }
+
+    const bId = branchIdQuery && branchIdQuery !== 'all' ? parseInt(branchIdQuery) : null;
     const start = startDate ? new Date(startDate) : new Date(0);
     const end = endDate ? new Date(endDate) : new Date();
     end.setHours(23, 59, 59, 999);
@@ -310,7 +331,14 @@ exports.getStockMovementRegister = async (req, res) => {
 };
 
 exports.getCurrentStockBalance = async (req, res) => {
-  const { branchId, categoryId } = req.query;
+  const { categoryId } = req.query;
+  let branchId = req.query.branchId;
+
+  // Enforce branch filter for non-admin users
+  if (req.user.role !== 'admin') {
+    branchId = req.user.branchId;
+  }
+
   try {
     const where = {};
     if (branchId && branchId !== 'all') where.branchId = parseInt(branchId);
@@ -348,7 +376,14 @@ exports.getCurrentStockBalance = async (req, res) => {
 };
 
 exports.getStockSummary = async (req, res) => {
-  const { branchId, startDate, endDate, categoryId } = req.query;
+  const { startDate, endDate, categoryId } = req.query;
+  let branchId = req.query.branchId;
+
+  // Enforce branch filter for non-admin users
+  if (req.user.role !== 'admin') {
+    branchId = req.user.branchId;
+  }
+
   try {
     const bId = branchId && branchId !== 'all' ? parseInt(branchId) : null;
     const catId = categoryId && categoryId !== 'all' ? parseInt(categoryId) : null;

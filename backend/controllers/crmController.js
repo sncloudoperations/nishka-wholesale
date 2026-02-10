@@ -24,7 +24,13 @@ exports.createLead = async (req, res) => {
 
 exports.getLeads = async (req, res) => {
     try {
+        const where = {};
+        if (req.user.role !== 'admin') {
+            where.assignedUser = { branchId: req.user.branchId };
+        }
+
         const leads = await prisma.lead.findMany({
+            where,
             include: { assignedUser: { select: { name: true, username: true } } },
             orderBy: { createdAt: 'desc' }
         });
@@ -82,10 +88,16 @@ exports.createDeal = async (req, res) => {
 
 exports.getDeals = async (req, res) => {
     try {
+        const where = {};
+        if (req.user.role !== 'admin') {
+            where.assignedUser = { branchId: req.user.branchId };
+        }
+
         const deals = await prisma.deal.findMany({
-            include: { 
+            where,
+            include: {
                 lead: true,
-                assignedUser: { select: { name: true, username: true } } 
+                assignedUser: { select: { name: true, username: true } }
             },
             orderBy: { createdAt: 'desc' }
         });
@@ -148,7 +160,13 @@ exports.createTask = async (req, res) => {
 
 exports.getTasks = async (req, res) => {
     try {
+        const where = {};
+        if (req.user.role !== 'admin') {
+            where.assignedUser = { branchId: req.user.branchId };
+        }
+
         const tasks = await prisma.cRMTask.findMany({
+            where,
             include: {
                 lead: { select: { name: true } },
                 deal: { select: { title: true } },
@@ -181,14 +199,19 @@ exports.updateTask = async (req, res) => {
 
 exports.getDashboardStats = async (req, res) => {
     try {
+        const where = {};
+        if (req.user.role !== 'admin') {
+            where.assignedUser = { branchId: req.user.branchId };
+        }
+
         const [totalLeads, newLeads, pipelines] = await Promise.all([
-            prisma.lead.count(),
-            prisma.lead.count({ where: { status: 'NEW' } }),
-            prisma.deal.findMany()
+            prisma.lead.count({ where }),
+            prisma.lead.count({ where: { ...where, status: 'NEW' } }),
+            prisma.deal.findMany({ where })
         ]);
 
         const totalPipelineValue = pipelines.reduce((sum, deal) => sum + Number(deal.value), 0);
-        
+
         // Group deals by stage
         const dealStages = pipelines.reduce((acc, deal) => {
             acc[deal.stage] = (acc[deal.stage] || 0) + 1;

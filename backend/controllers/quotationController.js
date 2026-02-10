@@ -4,7 +4,23 @@ const prisma = new PrismaClient();
 // Create a new Quotation
 exports.createQuotation = async (req, res) => {
     try {
-        const { items, taxType, isTaxInclusive, notes, terms, validUntil, branchId } = req.body;
+        const { items, taxType, isTaxInclusive, notes, terms, validUntil } = req.body;
+        let branchId = req.body.branchId;
+
+        // Enforce branch restriction for non-admin users
+        if (req.user.role !== 'admin') {
+            if (!req.user.branchId) {
+                return res.status(403).json({ error: 'User is not assigned to any branch' });
+            }
+            if (branchId && parseInt(branchId) !== req.user.branchId) {
+                console.warn(`Unauthorized quotation attempt for branch ${branchId} by user ${req.user.username}`);
+            }
+            branchId = req.user.branchId;
+        }
+
+        if (!branchId) {
+            return res.status(400).json({ error: 'Branch is required' });
+        }
         const customerId = req.body.customerId ? parseInt(req.body.customerId) : null;
 
         // Generate Quotation Number (QT-YYYYMMDD-XXXX)
@@ -69,7 +85,13 @@ exports.createQuotation = async (req, res) => {
 // Get All Quotations
 exports.getQuotations = async (req, res) => {
     try {
-        const { branchId } = req.query;
+        let branchId = req.query.branchId;
+
+        // Enforce branch filter for non-admin users
+        if (req.user.role !== 'admin') {
+            branchId = req.user.branchId;
+        }
+
         const where = branchId ? { branchId: parseInt(branchId) } : {};
 
         const quotations = await prisma.quotation.findMany({
@@ -91,6 +113,12 @@ exports.getQuotationById = async (req, res) => {
             include: { customer: true, items: { include: { product: true } }, payments: true }
         });
         if (!quotation) return res.status(404).json({ error: 'Quotation not found' });
+
+        // Enforce branch check for non-admins
+        if (req.user.role !== 'admin' && quotation.branchId !== req.user.branchId) {
+            return res.status(403).json({ error: 'Access denied. You can only view quotations from your own branch.' });
+        }
+
         res.json(quotation);
     } catch (error) {
         res.status(500).json({ error: 'Failed to fetch quotation' });

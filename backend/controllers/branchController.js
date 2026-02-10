@@ -3,7 +3,11 @@ const prisma = require('../utils/prismaClient');
 // Get All Branches
 exports.getBranches = async (req, res) => {
   try {
+    const isAdmin = req.user.role === 'admin';
+    const where = isAdmin ? {} : { id: req.user.branchId };
+
     const branches = await prisma.branch.findMany({
+      where,
       orderBy: { createdAt: 'desc' }
     });
     res.json(branches);
@@ -19,6 +23,11 @@ exports.getBranchById = async (req, res) => {
   if (isNaN(branchId)) return res.status(400).json({ message: 'Invalid Branch ID' });
 
   try {
+    // Non-admins can only see their own branch details
+    if (req.user.role !== 'admin' && req.user.branchId !== branchId) {
+      return res.status(403).json({ message: 'Access denied. You can only view your own branch.' });
+    }
+
     const branch = await prisma.branch.findUnique({
       where: { id: branchId }
     });
@@ -31,6 +40,9 @@ exports.getBranchById = async (req, res) => {
 
 // Create Branch
 exports.createBranch = async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators can create branches' });
+  }
   try {
     const { name, address, phone, email } = req.body;
     const branch = await prisma.branch.create({
@@ -49,6 +61,15 @@ exports.updateBranch = async (req, res) => {
   if (isNaN(branchId)) return res.status(400).json({ message: 'Invalid Branch ID' });
 
   const { name, address, phone, email, isActive } = req.body;
+
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators can update branches' });
+  }
+
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators can delete branches' });
+  }
+
   try {
     const branch = await prisma.branch.update({
       where: { id: branchId },
@@ -72,7 +93,7 @@ exports.deleteBranch = async (req, res) => {
     if (usersCount > 0) {
       return res.status(400).json({ message: 'Cannot delete branch with assigned users' });
     }
-    
+
     await prisma.branch.delete({ where: { id: branchId } });
     res.json({ message: 'Branch deleted' });
   } catch (error) {
@@ -87,6 +108,11 @@ exports.updateInvoiceSettings = async (req, res) => {
   if (isNaN(branchId)) return res.status(400).json({ message: 'Invalid Branch ID' });
 
   const { invoiceSettings } = req.body;
+
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators can update invoice settings' });
+  }
+
   try {
     const branch = await prisma.branch.update({
       where: { id: branchId },

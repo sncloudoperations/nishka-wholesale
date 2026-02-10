@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiImage, FiBriefcase, FiGlobe, FiMapPin, FiPhone, FiMail } from 'react-icons/fi';
+import { FiImage, FiBriefcase, FiGlobe, FiMapPin, FiPhone, FiMail, FiCalendar } from 'react-icons/fi';
 
 export default function CompanyProfile() {
   const [formData, setFormData] = useState({
@@ -212,6 +212,31 @@ export default function CompanyProfile() {
                   </div>
 
 
+
+                  <div className="md:col-span-2 mt-2 pt-6 border-t border-slate-100">
+                    <h3 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                      <FiCalendar /> Business System Clocks
+                    </h3>
+                    <div>
+                      <div className="flex justify-between items-center mb-1">
+                        <label className="block text-sm font-medium text-slate-700">Current Bill Date</label>
+                        <span className="text-[10px] bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded font-bold border border-yellow-200">
+                          Admin Override
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <input
+                          type="date"
+                          className="input w-full"
+                          value={formData.billDate ? new Date(formData.billDate).toISOString().split('T')[0] : ''}
+                          onChange={e => setFormData({ ...formData, billDate: e.target.value })}
+                        />
+                        <p className="text-xs text-slate-400">
+                          Caution: Changing this manually overrides the "Day Closing" sequence.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
 
                   <div className="md:col-span-2 mt-2 pt-6 border-t border-slate-100">
                     <h3 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">

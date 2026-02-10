@@ -56,6 +56,10 @@ app.use('/api/terminals', require('./routes/terminalRoutes'));
 app.use('/api/accounting/reconciliation', require('./routes/bankReconciliationRoutes'));
 app.use('/api/chat', require('./routes/chatRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
+app.use('/api/metal-prices', require('./routes/metalPriceRoutes'));
+app.use('/api/model-masters', require('./routes/productModelRoutes'));
+app.use('/api/purchase-types', require('./routes/purchaseTypeRoutes'));
+app.use('/api/transaction-types', require('./routes/transactionTypeRoutes'));
 
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);

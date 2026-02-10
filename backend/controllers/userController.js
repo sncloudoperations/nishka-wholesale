@@ -5,26 +5,43 @@ const prisma = require('../utils/prismaClient');
 // Get all users
 exports.getUsers = async (req, res) => {
   try {
-    const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        username: true,
-        name: true,
-        role: true,
-        branchId: true,
-        allowedModules: true,
-        incentivePercentage: true,
-        createdAt: true,
-        terminals: {
-          select: { id: true, name: true, terminalCode: true }
-        },
-        employeeProfile: {
-          include: {
-            designation: true,
-            department: true
-          }
-        }
+    const isAdmin = req.user.role === 'admin';
+
+    // Define selection based on role
+    const select = isAdmin ? {
+      id: true,
+      username: true,
+      name: true,
+      role: true,
+      branchId: true,
+      allowedModules: true,
+      incentivePercentage: true,
+      profileImage: true,
+      createdAt: true,
+      terminals: {
+        select: { id: true, name: true, terminalCode: true }
       },
+      employeeProfile: {
+        include: {
+          designation: true,
+          department: true
+        }
+      }
+    } : {
+      // Safe fields for non-admins (dropdowns, task assignments, etc.)
+      id: true,
+      username: true,
+      name: true,
+      role: true,
+      branchId: true,
+      profileImage: true
+    };
+
+    const where = isAdmin ? {} : { branchId: req.user.branchId };
+
+    const users = await prisma.user.findMany({
+      where,
+      select,
       orderBy: { createdAt: 'desc' }
     });
     res.json(users);
@@ -35,10 +52,13 @@ exports.getUsers = async (req, res) => {
 
 // Create new user
 exports.createUser = async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators can create users' });
+  }
   const {
     username, password, name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
-    employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds
+    employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate
   } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { username } });
@@ -115,10 +135,11 @@ exports.createUser = async (req, res) => {
             basicSalary: basicSalary ? parseFloat(basicSalary) : 0,
             labourRule,
             nationalId,
-            bankName,
             accountNumber,
             ifscCode,
-            branchName
+            branchName,
+            dob: dob ? new Date(dob) : null,
+            weddingDate: weddingDate ? new Date(weddingDate) : null
           }
         }
       }
@@ -126,12 +147,16 @@ exports.createUser = async (req, res) => {
 
     res.status(201).json({ message: 'User created successfully', user });
   } catch (err) {
+    console.error("Create User Error:", err);
     res.status(500).json({ error: err.message });
   }
 };
 
 // Delete user
 exports.deleteUser = async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators can delete users' });
+  }
   const { id } = req.params;
   try {
     await prisma.user.delete({ where: { id: parseInt(id) } });
@@ -164,11 +189,14 @@ exports.updatePassword = async (req, res) => {
 
 // Update user details (Role/Modules)
 exports.updateUser = async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Only administrators can update users' });
+  }
   const { id } = req.params;
   const {
     name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
-    employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds
+    employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate
   } = req.body;
 
   try {
@@ -226,7 +254,9 @@ exports.updateUser = async (req, res) => {
               bankName,
               accountNumber,
               ifscCode,
-              branchName
+              branchName,
+              dob: dob ? new Date(dob) : null,
+              weddingDate: weddingDate ? new Date(weddingDate) : null
             },
             update: {
               designationId,
@@ -239,7 +269,9 @@ exports.updateUser = async (req, res) => {
               bankName,
               accountNumber,
               ifscCode,
-              branchName
+              branchName,
+              dob: dob ? new Date(dob) : null,
+              weddingDate: weddingDate ? new Date(weddingDate) : null
             }
           }
         }
@@ -247,6 +279,37 @@ exports.updateUser = async (req, res) => {
     });
     res.json({ message: 'User updated successfully', user });
   } catch (err) {
+    console.error("Update User Error:", err);
     res.status(500).json({ error: err.message });
+  }
+};
+
+// Upload Profile Image
+exports.uploadProfileImage = async (req, res) => {
+  const { id } = req.params;
+
+  if (!req.file) {
+    return res.status(400).json({ message: 'No image file provided' });
+  }
+
+  try {
+    console.log('Upload Request - ID:', id);
+    console.log('Upload Request - File:', req.file);
+
+    const imageUrl = `/uploads/${req.file.filename}`;
+
+    const user = await prisma.user.update({
+      where: { id: parseInt(id) },
+      data: { profileImage: imageUrl }
+    });
+
+    res.json({
+      message: 'Profile image uploaded successfully',
+      imageUrl: imageUrl,
+      user
+    });
+  } catch (err) {
+    console.error('Upload Error:', err);
+    res.status(500).json({ error: err.message, stack: err.stack });
   }
 };

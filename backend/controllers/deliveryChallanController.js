@@ -5,7 +5,7 @@ const generateChallanNumber = async (prefix = 'DC') => {
   const today = new Date();
   const year = today.getFullYear().toString().slice(-2);
   const month = (today.getMonth() + 1).toString().padStart(2, '0');
-  
+
   const lastChallan = await prisma.deliveryChallan.findFirst({
     where: {
       challanNumber: {
@@ -38,9 +38,20 @@ exports.createChallan = async (req, res) => {
       placeOfSupply,
       dispatchFrom,
       dispatchTo,
-      items,
-      branchId
+      items
     } = req.body;
+    let branchId = req.body.branchId;
+
+    // Enforce branch restriction for non-admin users
+    if (req.user.role !== 'admin') {
+      if (!req.user.branchId) {
+        return res.status(403).json({ error: 'User is not assigned to any branch' });
+      }
+      if (branchId && parseInt(branchId) !== req.user.branchId) {
+        console.warn(`Unauthorized challan attempt for branch ${branchId} by user ${req.user.username}`);
+      }
+      branchId = req.user.branchId;
+    }
 
     if (!branchId) {
       return res.status(400).json({ error: 'Branch is required' });
@@ -98,8 +109,14 @@ exports.createChallan = async (req, res) => {
 // Get All Challans
 exports.getAllChallans = async (req, res) => {
   try {
-    const { branchId, status, startDate, endDate } = req.query;
-    
+    const { status, startDate, endDate } = req.query;
+    let branchId = req.query.branchId;
+
+    // Enforce branch filter for non-admin users
+    if (req.user.role !== 'admin') {
+      branchId = req.user.branchId;
+    }
+
     const where = {};
     if (branchId) where.branchId = parseInt(branchId);
     if (status) where.status = status;
@@ -133,7 +150,7 @@ exports.getAllChallans = async (req, res) => {
 exports.getChallan = async (req, res) => {
   try {
     const { id } = req.params;
-    
+
     const challan = await prisma.deliveryChallan.findUnique({
       where: { id: parseInt(id) },
       include: {
@@ -188,7 +205,7 @@ exports.updateStatus = async (req, res) => {
 exports.getChallanForPrint = async (req, res) => {
   try {
     const { id } = req.params;
-    
+
     const challan = await prisma.deliveryChallan.findUnique({
       where: { id: parseInt(id) },
       include: {

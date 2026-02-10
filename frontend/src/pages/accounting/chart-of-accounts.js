@@ -18,9 +18,48 @@ export default function ChartOfAccounts() {
     });
     const [editingId, setEditingId] = useState(null);
 
+    // Group Modal State
+    const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
+    const [groupFormData, setGroupFormData] = useState({
+        name: '',
+        groupType: 'ASSETS',
+        parentId: ''
+    });
+
+    // Parent Group Modal State
+    const [isParentModalOpen, setIsParentModalOpen] = useState(false);
+    const [parentFormData, setParentFormData] = useState({
+        name: '',
+        groupType: 'ASSETS',
+        parentId: ''
+    });
+
     useEffect(() => {
         fetchData();
     }, []);
+
+    // ... (rest of fetchData)
+
+
+
+    const handleParentSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            const res = await api.post('/accounting/groups', parentFormData);
+            toast.success('Parent Group created successfully');
+
+            // Update local groups state immediately and select the new parent
+            setGroups(prev => [...prev, res.data]);
+            setGroupFormData(prev => ({ ...prev, parentId: res.data.id }));
+
+            setIsParentModalOpen(false);
+            setParentFormData({ name: '', groupType: 'ASSETS', parentId: '' });
+            // We don't strictly need fetchData here since we updated locally, but good for sync
+            fetchData();
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Failed to create parent group');
+        }
+    };
 
     const fetchData = async () => {
         try {
@@ -119,6 +158,19 @@ export default function ChartOfAccounts() {
         a.click();
     };
 
+    const handleGroupSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            await api.post('/accounting/groups', groupFormData);
+            toast.success('Account Group created successfully');
+            setIsGroupModalOpen(false);
+            setGroupFormData({ name: '', groupType: 'ASSETS', parentId: '' });
+            fetchData();
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Failed to create group');
+        }
+    };
+
     return (
         <div className="p-6 max-w-[1600px] mx-auto">
             {/* Header */}
@@ -133,6 +185,12 @@ export default function ChartOfAccounts() {
                         className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-50 transition-all"
                     >
                         <FiDownload size={16} /> Export CSV
+                    </button>
+                    <button
+                        onClick={() => setIsGroupModalOpen(true)}
+                        className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-50 transition-all shadow-sm"
+                    >
+                        <FiPlus size={16} /> Add Group
                     </button>
                     <button
                         onClick={() => {
@@ -200,7 +258,14 @@ export default function ChartOfAccounts() {
                                                 )}
                                             </td>
                                             <td className="text-slate-600">
-                                                {ledger.group?.name || '-'}
+                                                {ledger.group?.parent ? (
+                                                    <div className="flex flex-col">
+                                                        <span className="font-medium">{ledger.group.name}</span>
+                                                        <span className="text-[10px] text-slate-400">{ledger.group.parent.name}</span>
+                                                    </div>
+                                                ) : (
+                                                    ledger.group?.name || '-'
+                                                )}
                                             </td>
                                             <td>
                                                 <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${ledger.group?.groupType === 'ASSETS' ? 'bg-blue-50 text-blue-700 border border-blue-100' :
@@ -302,9 +367,18 @@ export default function ChartOfAccounts() {
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">
-                                    Account Group *
-                                </label>
+                                <div className="flex justify-between items-center mb-2">
+                                    <label className="block text-xs font-bold text-slate-600 uppercase tracking-wide text-left">
+                                        Account Group *
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsGroupModalOpen(true)}
+                                        className="text-xs text-primary font-bold hover:underline flex items-center gap-1 uppercase tracking-wide"
+                                    >
+                                        <FiPlus size={12} /> Create Group
+                                    </button>
+                                </div>
                                 <select
                                     required
                                     className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
@@ -373,6 +447,80 @@ export default function ChartOfAccounts() {
                                     className="flex-1 px-4 py-2 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-primary-dark transition-all"
                                 >
                                     {editingId ? 'Update' : 'Create'} Ledger
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+            {/* Add Group Modal */}
+            {isGroupModalOpen && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+                    <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full">
+                        <div className="p-6 border-b border-slate-200">
+                            <h2 className="text-xl font-bold text-slate-800">Add New Account Group</h2>
+                        </div>
+                        <form onSubmit={handleGroupSubmit} className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">
+                                    Group Name *
+                                </label>
+                                <input
+                                    required
+                                    type="text"
+                                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                    value={groupFormData.name}
+                                    onChange={e => setGroupFormData({ ...groupFormData, name: e.target.value })}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">
+                                    Group Type *
+                                </label>
+                                <select
+                                    required
+                                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                    value={groupFormData.groupType}
+                                    onChange={e => setGroupFormData({ ...groupFormData, groupType: e.target.value })}
+                                >
+                                    <option value="ASSETS">Assets</option>
+                                    <option value="LIABILITIES">Liabilities</option>
+                                    <option value="EQUITY">Equity</option>
+                                    <option value="INCOME">Income</option>
+                                    <option value="EXPENSES">Expenses</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">
+                                    Parent Group (Optional)
+                                </label>
+                                <select
+                                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                    value={groupFormData.parentId}
+                                    onChange={e => setGroupFormData({ ...groupFormData, parentId: e.target.value })}
+                                >
+                                    <option value="">None (Primary Group)</option>
+                                    {groups.filter(g => g.groupType === groupFormData.groupType).map(group => (
+                                        <option key={group.id} value={group.id}>
+                                            {group.parent ? `${group.parent.name} > ` : ''}{group.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="flex gap-3 pt-4">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsGroupModalOpen(false)}
+                                    className="flex-1 px-4 py-2 border border-slate-300 rounded-lg font-semibold text-sm text-slate-700 hover:bg-slate-50 transition-all"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="flex-1 px-4 py-2 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-primary-dark transition-all"
+                                >
+                                    Create Group
                                 </button>
                             </div>
                         </form>

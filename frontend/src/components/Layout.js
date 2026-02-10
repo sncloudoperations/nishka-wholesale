@@ -1,8 +1,8 @@
 import { useRouter } from 'next/router';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import TopNavigation from './TopNavigation';
 import TabBar from './TabBar';
-import { FiLogOut, FiMapPin, FiArrowLeft } from 'react-icons/fi';
+import { FiLogOut, FiMenu, FiX, FiMapPin, FiCalendar, FiTrendingUp, FiGift, FiHeart, FiAward } from 'react-icons/fi';
 import api, { getServerUrl } from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
 import NotificationBell from './NotificationBell';
@@ -20,12 +20,73 @@ export default function Layout({ children }) {
   const [branch, setBranch] = useState(null);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [totalUnread, setTotalUnread] = useState(0);
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [metalRates, setMetalRates] = useState([]);
+  const [celebrations, setCelebrations] = useState([]);
+  const [currentCelebrationIdx, setCurrentCelebrationIdx] = useState(0);
+
+  useEffect(() => {
+    if (user) {
+      fetchGlobalData();
+      const interval = setInterval(() => {
+        fetchGlobalData();
+      }, 60000); // Refresh every minute
+      return () => clearInterval(interval);
+    }
+  }, [user]);
+
+  // Carousel Effect for Celebrations
+  useEffect(() => {
+    if (celebrations.length <= 1) return;
+    const timer = setInterval(() => {
+      setCurrentCelebrationIdx(prev => (prev + 1) % celebrations.length);
+    }, 5000); // Cycle every 5 seconds
+    return () => clearInterval(timer);
+  }, [celebrations]);
+
+  const fetchGlobalData = async () => {
+    try {
+      const results = await Promise.allSettled([
+        api.get('/metal-prices'),
+        api.get('/dashboard/stats')
+      ]);
+
+      // Handle Metal Rates
+      if (results[0].status === 'fulfilled') {
+        setMetalRates(results[0].value.data);
+      } else {
+        console.error("Failed to fetch metal rates", results[0].reason);
+      }
+
+      // Handle Celebrations
+      if (results[1].status === 'fulfilled') {
+        const statsRes = results[1].value;
+        const allCelebrations = [];
+        if (statsRes.data?.todaysBirthdays) allCelebrations.push(...statsRes.data.todaysBirthdays.map(c => ({ ...c, type: 'BIRTHDAY' })));
+        if (statsRes.data?.weddingAnniversaries) allCelebrations.push(...statsRes.data.weddingAnniversaries.map(c => ({ ...c, type: 'WEDDING_ANNIVERSARY' })));
+        if (statsRes.data?.workAnniversaries) allCelebrations.push(...statsRes.data.workAnniversaries.map(c => ({ ...c, type: 'WORK_ANNIVERSARY' })));
+        setCelebrations(allCelebrations);
+
+      } else {
+        console.error("Failed to fetch dashboard stats", results[1].reason);
+      }
+    } catch (err) {
+      console.error("Critical error in fetchGlobalData", err);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     // Company Profile is now managed by ThemeContext
 
     const storedUser = localStorage.getItem('user');
-    if (storedUser) {
+    const token = localStorage.getItem('token');
+
+    if (storedUser && token && token !== 'null' && token !== 'undefined') {
       const userData = JSON.parse(storedUser);
       setUser(userData);
       initSocket(userData.id);
@@ -75,10 +136,44 @@ export default function Layout({ children }) {
     location.href = '/login'; // Force full reload to clear any context states if needed
   };
 
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef(null);
+
+  const handleProfileImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    setIsUploading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const userId = user.id;
+      const res = await api.post(`/users/${userId}/profile-image`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+
+      // Update local state and storage
+      const updatedUser = { ...user, profileImage: res.data.imageUrl };
+      setUser(updatedUser);
+      localStorage.setItem('user', JSON.stringify(updatedUser));
+      // alert('Profile image updated successfully');
+    } catch (error) {
+      console.error('Error uploading profile image:', error);
+      alert('Failed to upload profile image');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 font-sans flex flex-col relative">
       {/* Global Screen Layout Wallpaper - Only visible on Main Menu */}
-      {(router.pathname === '/' || router.pathname === '/dashboard') && theme.companyProfile?.dashboardImageUrl && (
+      {(router.pathname === '/' || router.pathname === '/dashboard') && theme.companyProfile?.dashboardImageUrl && theme.companyProfile?.showOnlyLogoOnDashboard && (
         <div className="fixed inset-0 z-0 flex items-center justify-center pointer-events-none mt-24 pb-12 px-6">
           <img
             src={`${getServerUrl()}${theme.companyProfile.dashboardImageUrl}`}
@@ -89,7 +184,7 @@ export default function Layout({ children }) {
       )}
 
       {showNavigation && (
-        <div className="flex flex-col bg-white/90 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-50">
+        <div className={`flex flex-col bg-white/90 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-50 ${router.pathname === '/chat' ? 'hidden md:flex' : 'flex'}`}>
           {/* 1. Global Header */}
           <header className="h-14 flex items-center justify-between px-6 border-b border-gray-100">
             {/* Left - Logo */}
@@ -108,10 +203,10 @@ export default function Layout({ children }) {
               <h1 className="text-xl font-bold text-slate-800 tracking-tight">
                 {theme.companyProfile?.companyName || 'Inventory'}
               </h1>
-            </div>
+            </div >
 
             {/* Right - Profile & Global Actions */}
-            <div className="flex items-center gap-6">
+            < div className="flex items-center gap-6" >
               {branch && (
                 <div className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-gray-50 text-slate-600 rounded-full border border-gray-200">
                   <FiMapPin className="text-xs" />
@@ -119,17 +214,50 @@ export default function Layout({ children }) {
                 </div>
               )}
 
+              {/* Bill Date Badge */}
+              {
+                theme.companyProfile?.billDate && (
+                  <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-slate-100 text-slate-700 rounded-full border border-slate-200" title="Current Business Date & Time">
+                    <FiCalendar className="text-xs text-slate-500" />
+                    <span className="text-[11px] font-bold uppercase tracking-wider tabular-nums text-slate-700">
+                      {new Date(theme.companyProfile.billDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                      <span className="mx-1.5 text-slate-300">|</span>
+                      {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })}
+                    </span>
+                  </div>
+                )}
+
+
               <div className="flex items-center gap-3 pl-6 border-l border-gray-100">
                 <div className="text-right hidden sm:block">
                   <p className="text-sm font-bold text-slate-800 leading-none">{user?.name || user?.username || 'Guest'}</p>
                   <p className="text-[10px] text-slate-400 font-medium mt-0.5">Logged in: {loginTime}</p>
                 </div>
-                <div
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm border-2 border-white ring-2 ring-gray-100"
-                  style={{ backgroundColor: theme.primaryColor }}
+
+                {/* Profile Image Trigger */}
+                <button
+                  onClick={() => setIsProfileOpen(true)}
+                  className="relative group focus:outline-none"
                 >
-                  {(user?.name || user?.username || 'U').charAt(0).toUpperCase()}
-                </div>
+                  <div
+                    className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm border-2 border-white ring-2 ring-gray-100 overflow-hidden"
+                    style={{ backgroundColor: !user?.profileImage ? theme.primaryColor : 'transparent' }}
+                  >
+                    {user?.profileImage ? (
+                      <img
+                        src={`${getServerUrl()}${user.profileImage}`}
+                        alt="Profile"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      (user?.name || user?.username || 'U').charAt(0).toUpperCase()
+                    )}
+                  </div>
+                  {/* Hover Overlay Icon */}
+                  <div className="absolute inset-0 bg-black/30 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="text-xs text-white pb-0.5">+</span>
+                  </div>
+                </button>
 
                 <div className="flex items-center gap-2 ml-4">
                   <button
@@ -144,7 +272,7 @@ export default function Layout({ children }) {
                       </span>
                     )}
                   </button>
-                  <NotificationBell />
+                  <NotificationBell celebrations={celebrations} />
                 </div>
 
                 <button
@@ -155,25 +283,128 @@ export default function Layout({ children }) {
                   <FiLogOut className="text-xl" />
                 </button>
               </div>
-            </div>
-          </header>
+            </div >
+          </header >
 
           {/* 2. Top Navigation Bar */}
-          <TopNavigation />
+          < TopNavigation />
 
           {/* 3. Open Tabs Bar */}
-          <TabBar />
-        </div>
+          < TabBar />
+        </div >
       )}
 
       {/* 4. Main Content Area */}
-      <main className="flex-1 overflow-x-hidden p-6 relative">
+      <main className={`flex-1 overflow-x-hidden ${router.pathname === '/chat' ? 'p-0 md:p-6' : 'p-6'} relative pb-20`}>
         <div className="max-w-[1920px] mx-auto">
           {children}
         </div>
       </main>
+
       {/* 5. Right Sidebar Chat */}
       <ChatSidebar isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
-    </div>
+
+      {/* 6. Profile Upload Modal */}
+      {isProfileOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm relative">
+            <button
+              onClick={() => setIsProfileOpen(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1"
+            >
+              <FiX className="text-xl" />
+            </button>
+
+            <div className="flex flex-col items-center">
+              <h3 className="text-lg font-bold text-gray-800 mb-6">Edit Profile Photo</h3>
+
+              <div className="relative mb-6 group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                <div
+                  className="w-32 h-32 rounded-full flex items-center justify-center text-white font-bold text-4xl border-4 border-white shadow-lg overflow-hidden relative"
+                  style={{ backgroundColor: !user?.profileImage ? theme.primaryColor : 'gray' }}
+                >
+                  {user?.profileImage ? (
+                    <img
+                      src={`${getServerUrl()}${user.profileImage}`}
+                      alt="Profile Large"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    (user?.name || user?.username || 'U').charAt(0).toUpperCase()
+                  )}
+
+                  {/* Overlay */}
+                  <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="text-white text-xs font-medium">Change Photo</span>
+                  </div>
+                </div>
+
+                {isUploading && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-white/70 rounded-full">
+                    <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                  </div>
+                )}
+              </div>
+
+              <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                accept="image/*"
+                onChange={handleProfileImageUpload}
+              />
+
+              <div className="text-center">
+                <h4 className="font-bold text-gray-900 text-lg">{user?.name || user?.username}</h4>
+                <p className="text-sm text-gray-500 mt-1">{user?.role} - {branch?.name || 'Main Office'}</p>
+              </div>
+
+              <button
+                onClick={() => setIsProfileOpen(false)}
+                className="mt-8 w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+      {/* 8. Global Metal Rates Footer */}
+      {showNavigation && metalRates.length > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 bg-slate-100 border-t border-slate-200 px-6 py-2 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+          <div className="max-w-[1920px] mx-auto flex items-center justify-between gap-6">
+            <div className="flex items-center gap-2 text-slate-800 font-bold uppercase tracking-wider text-xs whitespace-nowrap">
+              <div className="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center shadow-sm">
+                <FiTrendingUp size={14} />
+              </div>
+              <span className="hidden sm:inline">Live Metal Rates</span>
+            </div>
+
+            <div className="h-8 w-px bg-slate-300 hidden md:block"></div>
+
+            <div className="flex flex-wrap items-center gap-4 flex-1 overflow-x-auto no-scrollbar mask-gradient justify-center md:justify-start">
+              {metalRates.map((rate, idx) => (
+                <div key={idx} className="flex items-center gap-0 bg-white shadow-sm rounded-md overflow-hidden group hover:scale-105 transition-transform duration-200 border border-slate-200">
+                  <div className="bg-slate-200 text-[10px] font-bold text-slate-600 px-3 py-1 uppercase tracking-wide border-r border-slate-200">
+                    {rate.metalType || rate.metal} {rate.purity}
+                  </div>
+                  <div className="px-3 py-1 font-bold text-slate-800 text-sm flex items-center">
+                    ₹{Number(rate.rate).toLocaleString()}
+                    <span className="text-[9px] text-slate-400 font-medium ml-1">/g</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="text-[10px] text-slate-400 font-medium whitespace-nowrap hidden lg:block">
+              Updated: {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </div>
+          </div>
+        </div>
+      )}
+    </div >
   );
 }

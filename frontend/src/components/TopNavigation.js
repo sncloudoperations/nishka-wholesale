@@ -139,7 +139,7 @@ export default function TopNavigation() {
                   className="absolute top-full left-0 w-64 pt-2 z-50"
                   onMouseEnter={() => handleMouseEnter(group.title)}
                 >
-                  <div className="bg-white border text-left border-gray-100 rounded-lg shadow-xl py-2 overflow-hidden">
+                  <div className="bg-white border text-left border-gray-100 rounded-lg shadow-xl py-2 max-h-[70vh] overflow-y-auto thin-scrollbar">
                     <div className="px-3 py-1.5 mb-1 bg-slate-50 border-b border-gray-50">
                       <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{group.title} Modules</h4>
                     </div>

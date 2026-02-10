@@ -31,7 +31,17 @@ const getDateRange = (period, customStartDate, customEndDate) => {
 
 exports.getGSTR1 = async (req, res) => {
     try {
-        const { period, startDate, endDate, branchId } = req.query;
+        const { period, startDate, endDate } = req.query;
+        let branchId = req.query.branchId;
+
+        // Enforce branch filter for non-admin users
+        if (req.user.role !== 'admin') {
+            if (branchId && parseInt(branchId) !== req.user.branchId) {
+                console.warn(`Unauthorized GSTR-1 access attempt for branch ${branchId} by user ${req.user.username}`);
+            }
+            branchId = req.user.branchId;
+        }
+
         const dateFilter = getDateRange(period, startDate, endDate);
 
         const where = {
@@ -96,7 +106,14 @@ exports.getGSTR1 = async (req, res) => {
 
 exports.getGSTR3B = async (req, res) => {
     try {
-        const { period, startDate, endDate, branchId } = req.query;
+        const { period, startDate, endDate } = req.query;
+        let branchId = req.query.branchId;
+
+        // Enforce branch filter for non-admin users
+        if (req.user.role !== 'admin') {
+            branchId = req.user.branchId;
+        }
+
         const dateFilter = getDateRange(period, startDate, endDate);
 
         const where = {
@@ -163,7 +180,14 @@ exports.getGSTR3B = async (req, res) => {
 
 exports.getHSNSummary = async (req, res) => {
     try {
-        const { period, startDate, endDate, branchId } = req.query;
+        const { period, startDate, endDate } = req.query;
+        let branchId = req.query.branchId;
+
+        // Enforce branch filter for non-admin users
+        if (req.user.role !== 'admin') {
+            branchId = req.user.branchId;
+        }
+
         const dateFilter = getDateRange(period, startDate, endDate);
 
         const where = {

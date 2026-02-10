@@ -19,6 +19,9 @@ exports.getAllCategories = async (req, res) => {
 
 // Create Category
 exports.createCategory = async (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Only administrators can create categories' });
+    }
     const { name, unitType } = req.body;
     try {
         const category = await prisma.category.create({
@@ -35,6 +38,9 @@ exports.createCategory = async (req, res) => {
 
 // Update Category
 exports.updateCategory = async (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Only administrators can update categories' });
+    }
     const { id } = req.params;
     const { name, unitType } = req.body;
     try {
@@ -53,6 +59,9 @@ exports.updateCategory = async (req, res) => {
 
 // Delete Category
 exports.deleteCategory = async (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Only administrators can delete categories' });
+    }
     const { id } = req.params;
     try {
         // Check if category has products

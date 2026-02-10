@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { FiSearch, FiChevronDown, FiX } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 
-const SearchableSelect = ({ options, value, onChange, placeholder = "Select option", className = "" }) => {
+const SearchableSelect = ({ options, value, onChange, placeholder = "Select option", className = "", variant = "standard", disabled = false }) => {
     const { theme } = useTheme();
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
@@ -37,17 +37,25 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
         setSearchTerm('');
     };
 
+    // Grid Variant Styles
+    const baseStyles = "w-full h-full flex items-center justify-between cursor-pointer transition-all group";
+    const standardStyles = `min-h-[32px] bg-white border rounded-lg px-3 shadow-sm ${isOpen ? 'border-primary ring-2 ring-primary/20' : 'border-slate-200 hover:border-slate-300'}`;
+    const gridStyles = `min-h-[24px] bg-transparent px-1 focus:bg-white ${isOpen ? 'bg-white' : ''} ${className.includes('text-right') ? 'justify-end' : ''}`;
+    const disabledStyles = "opacity-60 cursor-not-allowed bg-slate-50 border-slate-200";
+
+    const containerClass = variant === 'grid' ? gridStyles : standardStyles;
+
     return (
-        <div className={`relative ${className}`} ref={wrapperRef}>
+        <div className={`relative ${variant !== 'grid' ? className : 'h-full w-full'}`} ref={wrapperRef}>
             <div
-                onClick={() => setIsOpen(!isOpen)}
-                className={`w-full min-h-[48px] bg-white border rounded-lg px-4 flex items-center justify-between cursor-pointer transition-all group shadow-sm ${isOpen ? 'border-primary ring-2 ring-primary/20' : 'border-slate-200 hover:border-slate-300'}`}
-                style={isOpen ? { borderColor: theme.primaryColor, boxShadow: `0 0 0 2px ${theme.primaryColor}33` } : {}}
+                onClick={() => !disabled && setIsOpen(!isOpen)}
+                className={`${baseStyles} ${containerClass} ${disabled ? disabledStyles : ''}`}
+                style={!disabled && variant !== 'grid' && isOpen ? { borderColor: theme.primaryColor, boxShadow: `0 0 0 2px ${theme.primaryColor}33` } : {}}
             >
-                <span className={`text-sm truncate ${selectedOption ? 'text-slate-800 font-semibold' : 'text-slate-400 font-medium'}`}>
-                    {selectedOption ? selectedOption.label : placeholder}
+                <span className={`text-sm truncate ${selectedOption ? 'text-slate-800 font-semibold' : 'text-slate-400 font-medium'} ${variant === 'grid' ? 'w-full' : ''} ${className.includes('text-right') ? 'text-right' : ''}`}>
+                    {selectedOption ? selectedOption.label : (variant === 'grid' ? '' : placeholder)}
                 </span>
-                <FiChevronDown className={`text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} size={16} />
+                {variant !== 'grid' && <FiChevronDown className={`text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} size={16} />}
             </div>
 
             {isOpen && (

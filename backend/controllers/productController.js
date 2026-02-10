@@ -3,21 +3,32 @@ const prisma = require('../utils/prismaClient');
 // Get All Products
 exports.getAllProducts = async (req, res) => {
   const { branchId } = req.query;
+  const isAdmin = req.user.role === 'admin';
+  const effectiveBranchId = isAdmin ? branchId : req.user.branchId;
+
   try {
+    const where = effectiveBranchId ? {
+      OR: [
+        { branchId: parseInt(effectiveBranchId) },
+        { branchId: null } // Show global products to all branches
+      ]
+    } : {};
+
     const products = await prisma.product.findMany({
+      where,
       include: {
         category: true,
-        stocks: branchId ? {
-          where: { branchId: parseInt(branchId) }
+        stocks: effectiveBranchId ? {
+          where: { branchId: parseInt(effectiveBranchId) }
         } : true
       },
       orderBy: { createdAt: 'desc' }
     });
 
-    // Map stock to a flat structure for frontend compatibility if branchId is provided
+    // Map stock to a flat structure for frontend compatibility
     const formattedProducts = products.map(p => ({
       ...p,
-      stock: branchId ? (p.stocks[0]?.quantity || 0) : p.stocks.reduce((acc, s) => acc + s.quantity, 0)
+      stock: effectiveBranchId ? (p.stocks[0]?.quantity || 0) : p.stocks.reduce((acc, s) => acc + s.quantity, 0)
     }));
 
     res.json(formattedProducts);
@@ -29,7 +40,7 @@ exports.getAllProducts = async (req, res) => {
 // Create Product
 exports.createProduct = async (req, res) => {
   try {
-    let { name, price, taxRate, taxType, taxPercent, hsnCode, warranty, description, barcode, hasBarcode, categoryName, categoryId, minDiscount, maxDiscount, isTaxInclusive } = req.body;
+    const { name, price, taxRate, taxType, taxPercent, hsnCode, warranty, description, barcode, hasBarcode, categoryName, categoryId, minDiscount, maxDiscount, isTaxInclusive, grossWeight, netWeight, stoneWeight, purity, makingCharge, makingChargeType, stoneCharges, huid, baseTouch, unitQuantity, branchId } = req.body;
 
     // Handle Image Upload
     let imageUrl = null;
@@ -42,7 +53,7 @@ exports.createProduct = async (req, res) => {
       barcode = 'BC' + Date.now().toString().slice(-10) + Math.floor(Math.random() * 1000).toString();
     }
 
-    const priceDecimal = parseFloat(price);
+    const priceDecimal = parseFloat(price) || 0;
     const taxRateDecimal = parseFloat(taxPercent || taxRate) || 0;
 
     const product = await prisma.product.create({
@@ -62,7 +73,20 @@ exports.createProduct = async (req, res) => {
         maxDiscount: maxDiscount ? parseFloat(maxDiscount) : null,
         isTaxInclusive: (isTaxInclusive === 'true' || isTaxInclusive === true) || false,
         imageUrl: imageUrl,
-        categoryId: categoryId ? parseInt(categoryId) : null // Link to Category model
+        categoryId: categoryId ? parseInt(categoryId) : null, // Link to Category model
+
+        // Jewellery Specific Fields
+        grossWeight: grossWeight ? parseFloat(grossWeight) : null,
+        netWeight: netWeight ? parseFloat(netWeight) : null,
+        stoneWeight: stoneWeight ? parseFloat(stoneWeight) : null,
+        purity,
+        baseTouch: baseTouch ? parseFloat(baseTouch) : 0,
+        unitQuantity: parseInt(unitQuantity) || 1,
+        makingCharge: makingCharge ? parseFloat(makingCharge) : null,
+        makingChargeType,
+        stoneCharges: stoneCharges ? parseFloat(stoneCharges) : null,
+        huid,
+        branchId: branchId ? parseInt(branchId) : null
       }
     });
     res.status(201).json(product);
@@ -77,24 +101,37 @@ exports.createProduct = async (req, res) => {
 // Update Product
 exports.updateProduct = async (req, res) => {
   const { id } = req.params;
-  const { name, price, taxRate, taxPercent, taxType, hsnCode, warranty, description, barcode, categoryName, categoryId, minDiscount, maxDiscount, isTaxInclusive } = req.body;
+  const { name, price, taxRate, taxPercent, taxType, hsnCode, warranty, description, barcode, categoryName, categoryId, minDiscount, maxDiscount, isTaxInclusive, grossWeight, netWeight, stoneWeight, purity, makingCharge, makingChargeType, stoneCharges, huid, baseTouch, unitQuantity, branchId } = req.body;
 
   try {
     const dataToUpdate = {
       name,
       categoryName,
       categoryId: categoryId ? parseInt(categoryId) : null,
-      price: parseFloat(price),
-      taxRate: parseFloat(taxPercent || taxRate),
-      taxPercent: parseFloat(taxPercent || taxRate),
+      price: parseFloat(price) || 0,
+      taxRate: parseFloat(taxRate !== undefined ? taxRate : taxPercent) || 0,
+      taxPercent: parseFloat(taxRate !== undefined ? taxRate : taxPercent) || 0,
       taxType,
       hsnCode,
-      warranty: parseInt(warranty),
+      warranty: parseInt(warranty) || 0,
       description,
       barcode,
       minDiscount: minDiscount ? parseFloat(minDiscount) : null,
       maxDiscount: maxDiscount ? parseFloat(maxDiscount) : null,
-      isTaxInclusive: (isTaxInclusive === 'true' || isTaxInclusive === true) || false
+      isTaxInclusive: (isTaxInclusive === 'true' || isTaxInclusive === true) || false,
+
+      // Jewellery Specific Fields
+      grossWeight: grossWeight ? parseFloat(grossWeight) : null,
+      netWeight: netWeight ? parseFloat(netWeight) : null,
+      stoneWeight: stoneWeight ? parseFloat(stoneWeight) : null,
+      purity,
+      baseTouch: baseTouch ? parseFloat(baseTouch) : 0,
+      unitQuantity: parseInt(unitQuantity) || 1,
+      makingCharge: makingCharge ? parseFloat(makingCharge) : null,
+      makingChargeType,
+      stoneCharges: stoneCharges ? parseFloat(stoneCharges) : null,
+      huid,
+      branchId: branchId ? parseInt(branchId) : null
     };
 
     if (req.file) {

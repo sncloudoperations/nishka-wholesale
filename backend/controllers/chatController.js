@@ -103,6 +103,9 @@ exports.getConversations = async (req, res) => {
                 username: true,
                 name: true,
                 role: true,
+                profileImage: true,
+                isOnline: true,
+                lastSeen: true,
                 branch: { select: { name: true } }
             }
         });

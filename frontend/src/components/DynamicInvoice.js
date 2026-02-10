@@ -53,10 +53,20 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
                 {printData.items?.map(item => {
                   const taxInfo = item.product?.taxPercent || item.taxPercent || 0;
                   const discPercent = item.discountPercent || 0;
+                  const isJewellery = item.netWeight > 0 || item.purity;
+
                   return (
                     <tr key={item.id} style={{ borderBottom: '1px solid #eee' }}>
                       <td style={{ padding: '8px 4px' }}>
                         <b style={{ fontSize: '11px' }}>{item.product?.name || item.name}</b>
+                        {isJewellery && (
+                          <div style={{ fontSize: '8px', color: '#666', marginTop: '2px' }}>
+                            {item.netWeight > 0 && <span>Wt: {parseFloat(item.netWeight).toFixed(3)}g </span>}
+                            {item.purity && <span>({item.purity}) </span>}
+                            {item.metalRate > 0 && <span>@ ₹{parseFloat(item.metalRate).toFixed(2)} </span>}
+                            {item.makingCharge > 0 && <span>+ Labor: ₹{parseFloat(item.makingCharge).toFixed(2)}</span>}
+                          </div>
+                        )}
                         {item.product?.isTaxInclusive && <span style={{ fontSize: '8px', color: '#666', display: 'block' }}>(Inc. Tax)</span>}
                       </td>
                       {componentStyle.showHSN && (
