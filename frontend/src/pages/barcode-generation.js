@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import api from '@/lib/api';
-import { FiPlus, FiTrash, FiSave, FiRefreshCw, FiPrinter, FiCheckCircle, FiSearch, FiHash, FiLock, FiActivity } from 'react-icons/fi';
+import { FiPlus, FiTrash, FiSave, FiRefreshCw, FiPrinter, FiCheckCircle, FiSearch, FiHash, FiLock, FiActivity, FiHexagon } from 'react-icons/fi';
 import { TbBarcode } from 'react-icons/tb';
 import { toast } from 'react-toastify';
 import SearchableSelect from '@/components/SearchableSelect';
 import BatchPrintModal from '@/components/label-designer/BatchPrintModal';
 import useWeighingScale from '@/hooks/useWeighingScale';
+import StoneSplitupModal from '@/components/StoneSplitupModal';
 
 export default function BarcodeGeneration() {
     const { theme } = useTheme();
@@ -41,8 +42,10 @@ export default function BarcodeGeneration() {
         quantity: 1,
         touch: '',
         touchCode: '',
-        isManual: false
+        isManual: false,
+        stones: []
     });
+    const [showStoneModal, setShowStoneModal] = useState(false);
 
     const isInitialMount = useRef(true);
 
@@ -256,7 +259,13 @@ export default function BarcodeGeneration() {
             stoneWeight: eff.effectiveQtyBal > 0 ? eff.effectiveStoneBal / eff.effectiveQtyBal : 0,
             otherWeight: 0,
             netWeight: eff.effectiveQtyBal > 0 ? eff.effectiveNetBal / eff.effectiveQtyBal : 0,
-            quantity: 1
+            quantity: 1,
+            stones: (line.stones || []).map(s => ({
+                ...s,
+                pieces: Math.round((s.pieces || 0) / line.quantity), // Distribute pieces
+                weight: (parseFloat(s.weight) || 0) / line.quantity, // Distribute weight
+                amount: (parseFloat(s.amount) || 0) / line.quantity, // Distribute amount
+            }))
         });
         // Auto-generate barcode if not manual
         if (!entry.isManual && !isRestoring) { // Don't regen on restore to avoid overwriting typed draft? calling it is safe though
@@ -382,7 +391,8 @@ export default function BarcodeGeneration() {
             purchaseCost: skuPurchaseCost.toFixed(2),
             touch: entry.touch,
             touchCode: entry.touchCode,
-            templateId: entry.labelTemplateId // Store template ID
+            templateId: entry.labelTemplateId, // Store template ID
+            stones: entry.stones
         };
 
         const updatedList = [...generatedBarcodes, newBarcode];
@@ -397,6 +407,12 @@ export default function BarcodeGeneration() {
             otherWeight: 0,
             netWeight: 0,
             stoneCharge: 0,
+            stones: (selectedLine?.stones || []).map(s => ({
+                ...s,
+                pieces: Math.round((s.pieces || 0) / selectedLine.quantity),
+                weight: (parseFloat(s.weight) || 0) / selectedLine.quantity,
+                amount: (parseFloat(s.amount) || 0) / selectedLine.quantity,
+            }))
         }));
 
         // Generate next barcode number, passing the NEW list to avoid race conditions
@@ -697,9 +713,16 @@ export default function BarcodeGeneration() {
                                         <input type="number" step="0.01" placeholder="0.00" className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all" value={entry.stoneCharge} onChange={e => setEntry({ ...entry, stoneCharge: e.target.value })} />
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        onClick={() => setShowStoneModal(true)}
+                                        className="h-10 px-3 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition-all font-bold text-xs flex items-center justify-center gap-2 border border-slate-200"
+                                        title="Manage Stones"
+                                    >
+                                        <FiHexagon /> {entry.stones?.length || 0}
+                                    </button>
                                     <div className="flex-1 px-3 h-10 flex items-center bg-primary text-white font-black rounded-lg text-sm shadow-md shadow-primary/20">
-                                        <span className="text-[10px] opacity-60 mr-2 font-bold">NET</span> {entry.netWeight.toFixed(3)} <span className="text-[10px] ml-1.5 opacity-60">GRAMS</span>
+                                        <span className="text-[10px] opacity-60 mr-2 font-bold">NET</span> {parseFloat(entry.netWeight || 0).toFixed(3)} <span className="text-[10px] ml-1.5 opacity-60">GRAMS</span>
                                     </div>
                                     <button onClick={addBarcodeDraft} className="h-10 px-4 bg-slate-900 text-white rounded-lg hover:bg-black transition-all shadow-lg active:scale-95 flex items-center justify-center">
                                         <FiPlus size={20} />
@@ -744,6 +767,22 @@ export default function BarcodeGeneration() {
                                 <FiPlus size={16} /> Generate Piece Barcode
                             </button>
                         </div>
+                        {/* Stone Modal */}
+                        <StoneSplitupModal
+                            isOpen={showStoneModal}
+                            onClose={() => setShowStoneModal(false)}
+                            initialStones={entry.stones}
+                            onSave={(stones, totalWt, totalVal) => {
+                                setEntry(prev => ({
+                                    ...prev,
+                                    stones: stones,
+                                    stoneWeight: totalWt,
+                                    // note: we don't automatically update netWeight here because user might want manual control 
+                                    // but usually Net = Gross - Stone, so let's update net if gross is set
+                                    netWeight: (parseFloat(prev.grossWeight) || 0) - totalWt - (parseFloat(prev.otherWeight) || 0)
+                                }));
+                            }}
+                        />
                     </div>
                 </div>
 

@@ -71,6 +71,8 @@ app.use('/api/tds', require('./routes/tdsRoutes'));
 app.use('/api/brands', require('./routes/brandRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/sub-categories', require('./routes/subCategoryRoutes'));
+app.use('/api/stones', require('./routes/stoneRoutes'));
+app.use('/api/stone-attributes', require('./routes/stoneAttributeRoutes'));
 
 
 server.listen(PORT, () => {

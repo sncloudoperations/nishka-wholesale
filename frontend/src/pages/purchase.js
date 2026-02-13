@@ -2,17 +2,22 @@ import { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { Resizable } from 'react-resizable';
 import api from '@/lib/api';
-import { FiPlus, FiTrash, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle } from 'react-icons/fi';
+import { FiPlus, FiTrash, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle, FiHexagon } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import SearchableSelect from '@/components/SearchableSelect';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import JewelleryPurchaseCalculationEngine from '../utils/jewelleryPurchaseCalculationEngine';
+import StoneSplitupModal from '@/components/StoneSplitupModal';
 
 
 export default function Purchase() {
   const { theme } = useTheme();
+
+  // Stone Splitup State
+  const [showStoneModal, setShowStoneModal] = useState(false);
+  const [currentStones, setCurrentStones] = useState([]);
 
   // Resizable Grid State
   const [rowHeight, setRowHeight] = useState('compact'); // 'compact' | 'standard' | 'comfortable'
@@ -131,7 +136,8 @@ export default function Purchase() {
     taxableAmount: 0,
     metalAmount: 0,
     tdsPercent: 0,
-    totalAmount: 0
+    totalAmount: 0,
+    stones: [] // Array of stone details
   });
 
   // Details Modal
@@ -370,7 +376,7 @@ export default function Purchase() {
       quantity: 1, grossWeight: 0, stoneWeight: 0, netWeight: 0, pureWeight: 0,
       metalRate: 0, rate995: 0, metalAmount: 0,
       makingChargePerGram: 0, makingTotal: 0, stoneValue: 0, otherCharges: 0,
-      taxAmount: 0, taxableAmount: 0, totalAmount: 0
+      taxAmount: 0, taxableAmount: 0, totalAmount: 0, stones: []
     }));
   };
 
@@ -810,7 +816,27 @@ export default function Purchase() {
                     </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold" placeholder="0" value={entry.quantity || 0} onChange={e => handleEntryChange('quantity', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold" placeholder="0.000" value={entry.grossWeight || 0} onChange={e => handleEntryChange('grossWeight', e.target.value)} /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold" placeholder="0.000" value={entry.stoneWeight || 0} onChange={e => handleEntryChange('stoneWeight', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0 bg-white shadow-inner">
+                      <div className="flex items-center justify-between px-1">
+                        <input
+                          type="number"
+                          className="w-full h-7 px-1 text-right text-[11px] border-0 focus:ring-0 bg-transparent font-semibold"
+                          placeholder="0.000"
+                          value={entry.stoneWeight || 0}
+                          onChange={e => handleEntryChange('stoneWeight', e.target.value)}
+                        />
+                        <button
+                          onClick={() => {
+                            setCurrentStones(entry.stones || []);
+                            setShowStoneModal(true);
+                          }}
+                          className="ml-1 p-0.5 text-primary hover:bg-primary-light rounded transition-colors"
+                          title="Manage Stones"
+                        >
+                          <FiHexagon size={12} />
+                        </button>
+                      </div>
+                    </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-800 font-semibold cursor-not-allowed" value={entry.netWeight || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={entry.baseTouch || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold text-slate-900" placeholder="0.00" value={entry.purity || ''} onChange={e => handleEntryChange('purity', e.target.value)} /></td>
@@ -851,7 +877,16 @@ export default function Purchase() {
                         <td className="border-r border-slate-100 px-2 py-1 text-[11px] text-slate-900 truncate font-semibold">{row.productName}</td>
                         <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{row.quantity}</td>
                         <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{(parseFloat(row.grossWeight) || 0).toFixed(3)}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{(parseFloat(row.stoneWeight) || 0).toFixed(3)}</td>
+                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">
+                          <div className="flex items-center justify-end gap-1">
+                            {(parseFloat(row.stoneWeight) || 0).toFixed(3)}
+                            {row.stones?.length > 0 && (
+                              <span className="text-[9px] bg-slate-100 px-1 rounded text-slate-500 font-bold" title={`${row.stones.length} stones`}>
+                                {row.stones.length}
+                              </span>
+                            )}
+                          </div>
+                        </td>
                         <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.netWeight) || 0).toFixed(3)}</td>
                         <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{row.baseTouch}</td>
                         <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.purity) || 0).toFixed(3)}%</td>
@@ -1150,6 +1185,20 @@ export default function Purchase() {
           </div>
         )
       }
+
+      <StoneSplitupModal
+        isOpen={showStoneModal}
+        onClose={() => setShowStoneModal(false)}
+        initialStones={currentStones}
+        onSave={(updatedStones, totalWt, totalVal) => {
+          setEntry(prev => ({
+            ...prev,
+            stones: updatedStones,
+            stoneWeight: totalWt,
+            stoneValue: totalVal
+          }));
+        }}
+      />
 
       <ConfirmationModal
         isOpen={deleteModalOpen}

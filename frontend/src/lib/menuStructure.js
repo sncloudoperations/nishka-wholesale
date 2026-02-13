@@ -4,7 +4,7 @@ import {
   FiDollarSign, FiBook, FiPackage, FiBriefcase, FiCheckCircle, FiLayers, FiCreditCard, FiClock,
   FiDatabase, FiTarget, FiShoppingCart, FiUsers as FiUserGroup, FiArchive, FiFileText,
   FiPieChart, FiClipboard, FiRefreshCw, FiList, FiActivity, FiCalendar, FiArrowDownLeft, FiArrowUpRight, FiKey, FiDroplet,
-  FiLock, FiMessageSquare, FiMonitor, FiSearch, FiPercent
+  FiLock, FiMessageSquare, FiMonitor, FiSearch, FiPercent, FiHexagon
 } from 'react-icons/fi';
 import { TbBarcode, TbReportAnalytics, TbReceipt } from 'react-icons/tb';
 
@@ -89,7 +89,8 @@ export const MENU_STRUCTURE = [
       { name: 'Transaction Type Master', icon: FiClipboard, path: '/master/transaction-type' },
       { name: 'Report Design', icon: FiBarChart2, path: '/master/report-design' },
       { name: 'State Master', icon: FiArrowUpRight, path: '/master/states' },
-      { name: 'State Master', icon: FiArrowUpRight, path: '/master/states' },
+      { name: 'Stone Master', icon: FiHexagon, path: '/master/stones' },
+      { name: 'Stone Attributes', icon: FiLayers, path: '/master/stone-attributes' },
       { name: 'Sub-Category Master', icon: FiList, path: '/master/sub-categories' },
       { name: 'TDS Master', icon: FiPercent, path: '/master/tds' },
       { name: 'Users', icon: FiUsers, path: '/users' },

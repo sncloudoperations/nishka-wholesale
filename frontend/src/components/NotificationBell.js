@@ -36,6 +36,7 @@ const NotificationBell = ({ variant = 'default', celebrations = [] }) => {
         document.addEventListener('mousedown', handleClickOutside);
 
         // Polling fallback (every 30 seconds)
+        // Checks are now inside fetchNotifications
         const interval = setInterval(fetchNotifications, 30000);
 
         return () => {
@@ -46,6 +47,9 @@ const NotificationBell = ({ variant = 'default', celebrations = [] }) => {
     }, []);
 
     const fetchNotifications = async () => {
+        const token = localStorage.getItem('token');
+        if (!token || token === 'null' || token === 'undefined') return;
+
         try {
             const res = await api.get('/notifications');
             setNotifications(res.data);

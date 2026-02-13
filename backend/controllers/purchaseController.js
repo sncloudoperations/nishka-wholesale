@@ -85,7 +85,17 @@ exports.createPurchase = async (req, res) => {
           taxPercent: item.taxPercent,
           taxAmount: row.gstAmount,
           unitCost: row.finalRate,
-          totalCost: row.taxableAmount
+          totalCost: row.taxableAmount,
+          stones: {
+            create: (item.stones || []).map(s => ({
+              stoneId: parseInt(s.stoneId),
+              pieces: parseInt(s.pieces) || 0,
+              weight: parseFloat(s.weight) || 0,
+              rate: parseFloat(s.rate) || 0,
+              amount: parseFloat(s.amount) || 0,
+              description: s.description
+            }))
+          }
         };
       });
 

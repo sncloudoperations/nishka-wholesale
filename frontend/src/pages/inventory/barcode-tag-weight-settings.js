@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme } from '../../context/ThemeContext';
 import { toast } from 'react-toastify';
 import { FiSave, FiRefreshCw, FiCheckCircle, FiAlertTriangle, FiPackage } from 'react-icons/fi';
 import BarcodeReader from 'react-barcode-reader';

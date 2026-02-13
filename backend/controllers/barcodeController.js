@@ -16,7 +16,8 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
                         },
                         lockedBy: { // Include user who locked it
                             select: { id: true, name: true, username: true }
-                        }
+                        },
+                        stones: { include: { stone: true } }
                     },
                     orderBy: { id: 'asc' }
                 }
@@ -41,7 +42,8 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
                 categoryId: item.product.category?.id,
                 labelTemplateId: item.product.category?.labelTemplateId,
                 purity: item.product.purity || '-',
-                lockedBy: item.lockedBy // Include locker info
+                lockedBy: item.lockedBy, // Include locker info
+                stones: item.stones
             }));
 
         res.json({
@@ -138,7 +140,17 @@ exports.createBarcodeDrafts = async (req, res) => {
                         touchCode: touchCode,
                         stoneCharge: stoneCharge,
                         status: 'Draft',
-                        createdById: req.user.id
+                        createdById: req.user.id,
+                        stones: {
+                            create: (b.stones || []).map(s => ({
+                                stoneId: parseInt(s.stoneId),
+                                pieces: parseInt(s.pieces) || 0,
+                                weight: parseFloat(s.weight) || 0,
+                                rate: parseFloat(s.rate) || 0,
+                                amount: parseFloat(s.amount) || 0,
+                                description: s.description
+                            }))
+                        }
                     }
                 });
                 createdBarcodes.push(barcode);
@@ -408,7 +420,8 @@ exports.searchBarcodes = async (req, res) => {
                 },
                 createdBy: {
                     select: { name: true, username: true }
-                }
+                },
+                stones: { include: { stone: true } }
             },
             orderBy: { createdAt: 'desc' }
         });
@@ -433,7 +446,8 @@ exports.searchBarcodes = async (req, res) => {
             touchCode: b.touchCode,
             purchaseCost: b.purchaseCost,
             createdBy: b.createdBy?.name || b.createdBy?.username,
-            createdById: b.createdById
+            createdById: b.createdById,
+            stones: b.stones
         }));
 
         res.json(result);
@@ -509,7 +523,8 @@ exports.getBarcode = async (req, res) => {
                 product: { include: { category: true } },
                 purchase: { include: { supplier: true } },
                 createdBy: { select: { name: true, username: true } },
-                stockLedger: { orderBy: { createdAt: 'desc' }, take: 5 } // Recent movements
+                stockLedger: { orderBy: { createdAt: 'desc' }, take: 5 }, // Recent movements
+                stones: { include: { stone: true } }
             }
         });
 
@@ -533,7 +548,8 @@ exports.getBarcodeByCode = async (req, res) => {
                 product: { include: { category: true } },
                 purchase: { include: { supplier: true } },
                 createdBy: { select: { name: true, username: true } },
-                stockLedger: { orderBy: { createdAt: 'desc' }, take: 1 }
+                stockLedger: { orderBy: { createdAt: 'desc' }, take: 1 },
+                stones: { include: { stone: true } }
             }
         });
 
