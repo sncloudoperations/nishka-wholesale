@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import api from '@/lib/api';
+import api, { getServerUrl } from '@/lib/api';
 import { FiSearch, FiUser, FiX, FiPlus, FiTrash2, FiCreditCard, FiMonitor, FiShoppingCart, FiClock, FiCalendar, FiEdit2, FiStar, FiZap } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
@@ -766,7 +766,7 @@ export default function POS() {
 
                                 <div className="aspect-[4/3] bg-slate-50 rounded-xl mb-4 flex items-center justify-center overflow-hidden relative border border-slate-50 group-hover:border-amber-100/50 transition-colors">
                                     {product.imageUrl ? (
-                                        <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                        <img src={`${getServerUrl()}${product.imageUrl}`} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                                     ) : (
                                         <div className="flex flex-col items-center gap-2">
                                             <span className="text-4xl font-black text-slate-100">{product.name.substring(0, 2).toUpperCase()}</span>

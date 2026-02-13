@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import api from '@/lib/api';
+import api, { getServerUrl } from '@/lib/api';
 import { FiDownload, FiCheckCircle, FiPackage, FiInfo, FiClock, FiPrinter } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import { useRef } from 'react';
@@ -257,7 +257,7 @@ export default function StockReceipt() {
         <div ref={stockPrintRef} className="p-10 text-black bg-white" style={{ width: '210mm', minHeight: '297mm', fontFamily: 'sans-serif' }}>
           <div className="text-center border-b-2 border-slate-900 pb-3 mb-6">
             {company?.logoUrl && (
-              <img src={company.logoUrl} alt="Logo" className="h-16 mx-auto mb-2 object-contain" />
+              <img src={`${getServerUrl()}${company.logoUrl}`} alt="Logo" className="h-16 mx-auto mb-2 object-contain" />
             )}
             <h1 className="text-xl font-black uppercase tracking-tighter">Stock Transfer Challan</h1>
             <h2 className="text-base font-bold mt-0.5 text-slate-700">{company?.companyName || 'BILLING SOFTWARE'}</h2>

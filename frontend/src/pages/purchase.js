@@ -460,7 +460,8 @@ export default function Purchase() {
           unitCost: parseFloat(r.metalRate) || 0,
           taxPercent: parseFloat(r.taxPercent) || 0,
           taxAmount: parseFloat(r.taxAmount) || 0,
-          totalAmount: parseFloat(r.totalAmount) || 0
+          totalAmount: parseFloat(r.totalAmount) || 0,
+          stones: r.stones
         })),
         roundOffAmount: manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0)) - rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0))
       };

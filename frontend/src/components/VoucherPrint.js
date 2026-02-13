@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import api from '@/lib/api';
+import api, { getServerUrl } from '@/lib/api';
 
 const numberToWords = (num) => {
     const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
@@ -7,7 +7,7 @@ const numberToWords = (num) => {
 
     if ((num = num.toString()).length > 9) return 'overflow';
     let n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
-    if (!n) return; 
+    if (!n) return;
     let str = '';
     str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'Crore ' : '';
     str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'Lakh ' : '';
@@ -49,16 +49,16 @@ export default function VoucherPrint({ voucher, onClose }) {
     const isContra = voucher.voucherType === 'CONTRA';
     const isJournal = voucher.voucherType === 'JOURNAL';
 
-    const voucherTitle = isPayment ? 'PAYMENT VOUCHER' : 
-                         isReceipt ? 'RECEIPT VOUCHER' : 
-                         isContra ? 'CONTRA VOUCHER' : 
-                         isJournal ? 'JOURNAL VOUCHER' : 'ACCOUNT VOUCHER';
+    const voucherTitle = isPayment ? 'PAYMENT VOUCHER' :
+        isReceipt ? 'RECEIPT VOUCHER' :
+            isContra ? 'CONTRA VOUCHER' :
+                isJournal ? 'JOURNAL VOUCHER' : 'ACCOUNT VOUCHER';
 
     return (
         <div className="fixed inset-0 bg-white z-[9999] overflow-auto p-4 print:p-0">
             <div className="max-w-[1000px] mx-auto border border-slate-900 p-6 min-h-[400px] flex flex-col font-sans text-slate-900">
                 {/* Close button for screen view */}
-                <button 
+                <button
                     onClick={onClose}
                     className="absolute top-4 right-4 bg-slate-100 p-2 rounded-full hover:bg-slate-200 print:hidden text-xs font-bold"
                 >
@@ -68,9 +68,7 @@ export default function VoucherPrint({ voucher, onClose }) {
                 {/* Header Section */}
                 <div className="flex justify-between items-start mb-4 border-b border-slate-300 pb-4">
                     <div className="flex gap-4 items-start">
-                        {company?.logoUrl && (
-                            <img src={`${process.env.NEXT_PUBLIC_API_URL}${company.logoUrl}`} alt="Logo" className="h-12 object-contain" />
-                        )}
+                        <img src={`${getServerUrl()}${company.logoUrl}`} alt="Logo" className="h-12 object-contain" />
                         <div>
                             <h1 className="text-lg font-black uppercase leading-tight tracking-tight">{company?.companyName || 'PILLOW SPOT'}</h1>
                             <p className="text-[10px] text-slate-600 leading-tight max-w-sm">
@@ -97,10 +95,10 @@ export default function VoucherPrint({ voucher, onClose }) {
                             {isPayment ? 'Paid To' : isReceipt ? 'Received From' : 'Account (Dr)'}:
                         </div>
                         <div className="col-span-10 text-xs font-black border-b border-slate-200 pb-0.5">
-                            {isPayment ? (debitEntries[0]?.debitLedger?.name) : 
-                             isReceipt ? (creditEntries[0]?.creditLedger?.name) : 
-                             isContra ? (debitEntries[0]?.debitLedger?.name) :
-                             (debitEntries.map(e => e.debitLedger?.name).join(', '))}
+                            {isPayment ? (debitEntries[0]?.debitLedger?.name) :
+                                isReceipt ? (creditEntries[0]?.creditLedger?.name) :
+                                    isContra ? (debitEntries[0]?.debitLedger?.name) :
+                                        (debitEntries.map(e => e.debitLedger?.name).join(', '))}
                         </div>
                     </div>
 
@@ -109,10 +107,10 @@ export default function VoucherPrint({ voucher, onClose }) {
                             {isPayment ? 'By Account' : isReceipt ? 'By Account' : 'Account (Cr)'}:
                         </div>
                         <div className="col-span-10 text-xs font-bold text-slate-700 border-b border-slate-200 pb-0.5">
-                            {isPayment ? (creditEntries[0]?.creditLedger?.name) : 
-                             isReceipt ? (debitEntries[0]?.debitLedger?.name) : 
-                             isContra ? (creditEntries[0]?.creditLedger?.name) :
-                             (creditEntries.map(e => e.creditLedger?.name).join(', '))}
+                            {isPayment ? (creditEntries[0]?.creditLedger?.name) :
+                                isReceipt ? (debitEntries[0]?.debitLedger?.name) :
+                                    isContra ? (creditEntries[0]?.creditLedger?.name) :
+                                        (creditEntries.map(e => e.creditLedger?.name).join(', '))}
                         </div>
                     </div>
 

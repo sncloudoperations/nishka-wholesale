@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import api from '@/lib/api';
-import { FiPlus, FiTrash, FiSave, FiRefreshCw, FiPrinter, FiCheckCircle, FiSearch, FiHash, FiLock, FiActivity, FiHexagon } from 'react-icons/fi';
+import { FiPlus, FiTrash, FiEdit3, FiSave, FiRefreshCw, FiPrinter, FiCheckCircle, FiSearch, FiHash, FiLock, FiActivity, FiHexagon } from 'react-icons/fi';
 import { TbBarcode } from 'react-icons/tb';
 import { toast } from 'react-toastify';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -40,11 +40,10 @@ export default function BarcodeGeneration() {
         otherWeight: 0,
         netWeight: 0,
         quantity: 1,
-        touch: '',
-        touchCode: '',
         isManual: false,
         stones: []
     });
+    const [editingId, setEditingId] = useState(null);
     const [showStoneModal, setShowStoneModal] = useState(false);
 
     const isInitialMount = useRef(true);
@@ -375,18 +374,29 @@ export default function BarcodeGeneration() {
             return toast.error("Failed to verify barcode uniqueness. Try again.");
         }
 
-        const eff = getEffectiveLine(selectedLine);
         const currentNet = parseFloat(entry.netWeight) || 0;
+        const currentStone = parseFloat(entry.stoneWeight) || 0;
 
         // Validation checks
-        if (currentNet > eff.effectiveNetBal + 0.001) return toast.error("Insufficient Balance Net Weight");
+        // For audit: if editing, we need to subtract the previous weight from used calculations
+        const otherDrafts = generatedBarcodes.filter(b => b.tempLineId === selectedLine.id && b.id !== editingId);
+
+        // 1. Net Weight Validation
+        const usedNetOthers = otherDrafts.reduce((sum, b) => sum + (parseFloat(b.netWeight) || 0), 0);
+        const availableNet = parseFloat(selectedLine.balanceNetWeight) - usedNetOthers;
+        if (currentNet > availableNet + 0.001) return toast.error("Insufficient Balance Net Weight");
+
+        // 2. Stone Weight Validation
+        const usedStoneOthers = otherDrafts.reduce((sum, b) => sum + (parseFloat(b.stoneWeight) || 0), 0);
+        const availableStone = parseFloat(selectedLine.balanceStoneWeight) - usedStoneOthers;
+        if (currentStone > availableStone + 0.001) return toast.error("Insufficient Balance Stone Weight");
 
         const costPerGram = parseFloat(selectedLine.totalCost) / parseFloat(selectedLine.netWeight);
         const skuPurchaseCost = parseFloat(entry.netWeight) * costPerGram;
 
         const newBarcode = {
             ...entry,
-            id: Date.now(), // Temp local ID
+            id: editingId || Date.now(), // Use existing ID if editing
             tempLineId: selectedLine.id,
             purchaseCost: skuPurchaseCost.toFixed(2),
             touch: entry.touch,
@@ -395,9 +405,17 @@ export default function BarcodeGeneration() {
             stones: entry.stones
         };
 
-        const updatedList = [...generatedBarcodes, newBarcode];
+        let updatedList;
+        if (editingId) {
+            updatedList = generatedBarcodes.map(b => b.id === editingId ? newBarcode : b);
+            toast.success(`Barcode ${entry.barcodeNo} updated`);
+            setEditingId(null);
+        } else {
+            updatedList = [...generatedBarcodes, newBarcode];
+            toast.success(`Barcode ${entry.barcodeNo} added (Cost: ₹${skuPurchaseCost.toFixed(2)})`);
+        }
+
         setGeneratedBarcodes(updatedList);
-        toast.success(`Barcode ${entry.barcodeNo} added to session (Cost: ${skuPurchaseCost.toFixed(2)})`);
 
         // Reset weight fields for next SKU, keep product/design selection
         setEntry(prev => ({
@@ -407,6 +425,7 @@ export default function BarcodeGeneration() {
             otherWeight: 0,
             netWeight: 0,
             stoneCharge: 0,
+            isManual: false,
             stones: (selectedLine?.stones || []).map(s => ({
                 ...s,
                 pieces: Math.round((s.pieces || 0) / selectedLine.quantity),
@@ -415,7 +434,7 @@ export default function BarcodeGeneration() {
             }))
         }));
 
-        // Generate next barcode number, passing the NEW list to avoid race conditions
+        // Generate next barcode number
         generateBarcodeNumber(entry.productCode, entry.category, entry.purity, updatedList);
     };
 
@@ -426,8 +445,59 @@ export default function BarcodeGeneration() {
         setSelectedPurchaseId('');
         setSelectedLine(null);
         setGeneratedBarcodes([]);
+        setEditingId(null);
         localStorage.removeItem('sku_gen_session');
         toast.info("Session cleared");
+    };
+
+    const handleEditDraft = (b) => {
+        setEditingId(b.id);
+        setEntry({
+            barcodeNo: b.barcodeNo,
+            productId: b.productId,
+            productName: b.productName,
+            designId: b.designId,
+            designCode: b.designCode,
+            productCode: b.productCode,
+            category: b.category,
+            purity: b.purity,
+            grossWeight: b.grossWeight,
+            stoneWeight: b.stoneWeight,
+            otherWeight: b.otherWeight,
+            netWeight: b.netWeight,
+            quantity: b.quantity || 1,
+            touch: b.touch,
+            touchCode: b.touchCode,
+            isManual: true, // Force manual during edit so user can't accidentally regen? Or keep sequence? Let's keep it manual.
+            stones: [...(b.stones || [])],
+            labelTemplateId: b.templateId
+        });
+        toast.info(`Editing barcode ${b.barcodeNo}`);
+    };
+
+    const cancelEdit = () => {
+        setEditingId(null);
+        // Reset to default for selected line if exists
+        if (selectedLine) {
+            const eff = getEffectiveLine(selectedLine);
+            setEntry(prev => ({
+                ...prev,
+                barcodeNo: '', // Will be regened
+                grossWeight: 0,
+                stoneWeight: 0,
+                otherWeight: 0,
+                netWeight: 0,
+                stoneCharge: 0,
+                isManual: false,
+                stones: (selectedLine.stones || []).map(s => ({
+                    ...s,
+                    pieces: Math.round((s.pieces || 0) / selectedLine.quantity),
+                    weight: (parseFloat(s.weight) || 0) / selectedLine.quantity,
+                    amount: (parseFloat(s.amount) || 0) / selectedLine.quantity,
+                }))
+            }));
+            generateBarcodeNumber(selectedLine.product?.barcode || '', selectedLine.category, selectedLine.purity);
+        }
     };
 
     const addToStock = async () => {
@@ -448,7 +518,8 @@ export default function BarcodeGeneration() {
                     touchCode: b.touchCode,
                     designId: b.designId,
                     stoneCharge: b.stoneCharge,
-                    templateId: b.templateId // Pass template ID to backend
+                    templateId: b.templateId,
+                    stones: b.stones
                 }))
             });
 
@@ -564,9 +635,11 @@ export default function BarcodeGeneration() {
                                     Product Name
                                 </label>
                                 <SearchableSelect
-                                    options={masterProducts.map(p => ({
-                                        value: p.id, label: p.name, code: p.barcode, purity: p.purity, category: p.category?.name
-                                    }))}
+                                    options={masterProducts
+                                        .filter(p => !entry.category || p.category?.name === entry.category)
+                                        .map(p => ({
+                                            value: p.id, label: p.name, code: p.barcode, purity: p.purity, category: p.category?.name
+                                        }))}
                                     value={entry.productId}
                                     onChange={(val) => {
                                         const p = masterProducts.find(x => x.id === val);
@@ -760,12 +833,23 @@ export default function BarcodeGeneration() {
                                 </div>
                             </div>
 
-                            <button
-                                className="w-full py-3.5 mt-6 bg-primary text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg shadow-primary/25 hover:bg-primary-dark transition-all active:scale-[0.98] flex items-center justify-center gap-2"
-                                onClick={addBarcodeDraft}
-                            >
-                                <FiPlus size={16} /> Generate Piece Barcode
-                            </button>
+                            <div className="flex gap-2 mt-6">
+                                <button
+                                    className={`flex-1 py-3.5 bg-primary text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 ${editingId ? 'bg-emerald-600 shadow-emerald-200' : 'shadow-primary/25 hover:bg-primary-dark'}`}
+                                    onClick={addBarcodeDraft}
+                                >
+                                    {editingId ? <FiSave size={16} /> : <FiPlus size={16} />}
+                                    {editingId ? 'Update Piece Data' : 'Generate Piece Barcode'}
+                                </button>
+                                {editingId && (
+                                    <button
+                                        onClick={cancelEdit}
+                                        className="px-4 py-3.5 border-2 border-slate-100 text-slate-400 font-bold text-xs uppercase tracking-widest rounded-xl hover:bg-slate-50 transition-all"
+                                    >
+                                        Cancel
+                                    </button>
+                                )}
+                            </div>
                         </div>
                         {/* Stone Modal */}
                         <StoneSplitupModal
@@ -777,6 +861,7 @@ export default function BarcodeGeneration() {
                                     ...prev,
                                     stones: stones,
                                     stoneWeight: totalWt,
+                                    stoneCharge: totalVal,
                                     // note: we don't automatically update netWeight here because user might want manual control 
                                     // but usually Net = Gross - Stone, so let's update net if gross is set
                                     netWeight: (parseFloat(prev.grossWeight) || 0) - totalWt - (parseFloat(prev.otherWeight) || 0)
@@ -889,7 +974,7 @@ export default function BarcodeGeneration() {
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {generatedBarcodes.length > 0 ? generatedBarcodes.map((b) => (
-                                        <tr key={b.id} className="hover:bg-slate-50 transition-colors">
+                                        <tr key={b.id} className={`transition-all ${editingId === b.id ? 'bg-primary/5 ring-1 ring-inset ring-primary' : 'hover:bg-slate-50'}`}>
                                             <td className="px-3 py-2 font-bold text-slate-900 tracking-wider font-mono text-[10px]">{b.barcodeNo}</td>
                                             <td className="px-3 py-2 font-semibold text-slate-700 max-w-[200px] truncate leading-tight" title={b.productName}>{b.productName}</td>
                                             <td className="px-3 py-2 text-center font-bold text-slate-800">1</td>
@@ -907,8 +992,12 @@ export default function BarcodeGeneration() {
                                             </td>
                                             <td className="px-3 py-2 text-center">
                                                 <div className="flex justify-center gap-1.5">
-                                                    <button className="p-1 text-slate-400 hover:text-primary hover:bg-slate-100 rounded transition-all" title="Edit Item"><FiPlus size={12} /></button>
-                                                    <button className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-all" title="Remove Item" onClick={() => setGeneratedBarcodes(generatedBarcodes.filter(x => x.id !== b.id))}><FiTrash size={12} /></button>
+                                                    <button className={`p-1.5 rounded-lg transition-all ${editingId === b.id ? 'text-white bg-primary shadow-md' : 'text-slate-400 hover:text-primary hover:bg-primary/5'}`} title="Edit Piece" onClick={() => handleEditDraft(b)}>
+                                                        <FiEdit3 size={14} />
+                                                    </button>
+                                                    <button className="p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all" title="Delete Piece" onClick={() => setGeneratedBarcodes(generatedBarcodes.filter(x => x.id !== b.id))}>
+                                                        <FiTrash size={14} />
+                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>

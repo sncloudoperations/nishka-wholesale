@@ -76,7 +76,7 @@ exports.updateProductModel = async (req, res) => {
         if (req.file) {
             // Delete old image if exists
             if (existingModel.imageUrl) {
-                const oldPath = path.join(__dirname, '../../frontend/public', existingModel.imageUrl);
+                const oldPath = path.join(__dirname, '..', existingModel.imageUrl);
                 if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
             }
             imageUrl = `/uploads/models/${req.file.filename}`;
@@ -119,7 +119,7 @@ exports.deleteProductModel = async (req, res) => {
     try {
         const model = await prisma.productModel.findUnique({ where: { id: parseInt(id) } });
         if (model && model.imageUrl) {
-            const imgPath = path.join(__dirname, '../../frontend/public', model.imageUrl);
+            const imgPath = path.join(__dirname, '..', model.imageUrl);
             if (fs.existsSync(imgPath)) fs.unlinkSync(imgPath);
         }
 

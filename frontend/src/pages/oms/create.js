@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import api from '@/lib/api';
+import api, { getServerUrl } from '@/lib/api';
 import {
     FiShoppingCart, FiTrash2, FiChevronLeft, FiSend,
     FiMapPin, FiInfo, FiLayers, FiCornerUpRight
@@ -130,7 +130,7 @@ export default function CreateOrder() {
                                         <div className="w-16 h-16 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0">
                                             {item.imageUrl ? (
                                                 <img
-                                                    src={`${process.env.NEXT_PUBLIC_API_URL || ''}${item.imageUrl}`}
+                                                    src={`${getServerUrl()}${item.imageUrl}`}
                                                     alt={item.name}
                                                     className="w-full h-full object-cover"
                                                 />

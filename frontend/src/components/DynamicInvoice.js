@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { getServerUrl } from '@/lib/api';
 
 const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings }, ref) => {
   if (!printData) return null;
@@ -265,7 +266,7 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
       case 'logo':
         return config.showLogo !== false && companyProfile?.logoUrl ? (
           <div key={id} style={componentStyle}>
-            <img src={companyProfile.logoUrl} alt="Logo" style={{ maxHeight: '64px', margin: '0 auto', display: 'block' }} />
+            <img src={`${getServerUrl()}${companyProfile.logoUrl}`} alt="Logo" style={{ maxHeight: '64px', margin: '0 auto', display: 'block' }} />
           </div>
         ) : null;
 

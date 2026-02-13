@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
-import api from '@/lib/api';
+import api, { getServerUrl } from '@/lib/api';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
 import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
@@ -193,7 +193,7 @@ export default function Users() {
 
     // Set preview image if exists
     if (user.profileImage) {
-      setPreviewImage(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${user.profileImage}`);
+      setPreviewImage(`${getServerUrl()}${user.profileImage}`);
     } else {
       setPreviewImage(null);
     }
@@ -276,7 +276,7 @@ export default function Users() {
                       <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 overflow-hidden border border-slate-200">
                         {user.profileImage ? (
                           <img
-                            src={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}${user.profileImage}`}
+                            src={user.profileImage ? `${getServerUrl()}${user.profileImage}` : '/default-avatar.png'}
                             alt={user.username}
                             className="w-full h-full object-cover"
                           />

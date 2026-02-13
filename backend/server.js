@@ -4,23 +4,65 @@ const dotenv = require("dotenv");
 const http = require("http");
 const path = require('path');
 const { initSocket } = require("./utils/socket");
+const { validateEnv } = require('./utils/env');
 const authRoutes = require('./routes/authRoutes');
+const fs = require('fs');
 
-dotenv.config();
+// 1. Validate Environment on startup
+validateEnv();
+
+// 2. Ensure Uploads directory and subdirectories exist
+const uploadsDir = path.join(__dirname, 'uploads');
+const subDirs = ['', 'models', 'chat'];
+subDirs.forEach(dir => {
+  const fullPath = path.join(uploadsDir, dir);
+  if (!fs.existsSync(fullPath)) {
+    fs.mkdirSync(fullPath, { recursive: true });
+    console.log(`📁 Created missing directory: ${fullPath}`);
+  }
+});
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
-app.use(cors());
+// 2. CORS Configuration - More specific in production
+const corsOptions = {
+  origin: process.env.FRONTEND_URL || '*',
+  optionsSuccessStatus: 200
+};
+app.use(cors(corsOptions));
+
 app.use(express.json());
-app.use('/uploads', express.static(path.join(__dirname, '../frontend/public/uploads')));
+
+// 3. Portable Uploads Path (ensure it's serving from the right place)
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const server = http.createServer(app);
 initSocket(server);
 
 // Routes
 app.get("/", (req, res) => {
-  res.send("Billing Software API is running...");
+  res.send("Standard Wholesale Jewellery ERP API is active.");
+});
+
+// 4. Health Check Endpoint
+app.get("/api/health", async (req, res) => {
+  try {
+    const prisma = require('./utils/prismaClient');
+    await prisma.$queryRaw`SELECT 1`; // Simple DB ping
+    res.json({
+      status: 'healthy',
+      timestamp: new Date().toISOString(),
+      database: 'connected',
+      uptime: process.uptime()
+    });
+  } catch (error) {
+    res.status(503).json({
+      status: 'unhealthy',
+      database: 'disconnected',
+      error: error.message
+    });
+  }
 });
 
 app.use('/api/auth', authRoutes);
@@ -74,7 +116,39 @@ app.use('/api/sub-categories', require('./routes/subCategoryRoutes'));
 app.use('/api/stones', require('./routes/stoneRoutes'));
 app.use('/api/stone-attributes', require('./routes/stoneAttributeRoutes'));
 
+// 5. Global Error Handler
+app.use((err, req, res, next) => {
+  console.error(`❌ [${new Date().toISOString()}] Error:`, err.stack);
 
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  const statusCode = err.statusCode || 500;
+  const message = process.env.NODE_ENV === 'production'
+    ? 'Internal Server Error'
+    : err.message;
+
+  res.status(statusCode).json({
+    error: true,
+    message: message,
+    stack: process.env.NODE_ENV === 'production' ? null : err.stack
+  });
 });
+
+// 6. Startup Sequence
+async function startServer() {
+  try {
+    const prisma = require('./utils/prismaClient');
+    console.log("⏳ Validating Database connection...");
+    await prisma.$connect();
+    console.log("✅ Database connected successfully.");
+
+    server.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+      console.log(`📡 Environment: ${process.env.NODE_ENV || 'development'}`);
+    });
+  } catch (error) {
+    console.error("❌ Critical: Could not connect to the database. Server shutting down.");
+    console.error(error.message);
+    process.exit(1);
+  }
+}
+
+startServer();

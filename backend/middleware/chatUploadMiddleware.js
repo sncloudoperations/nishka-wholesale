@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 // Ensure chat uploads directory exists
-const uploadDir = path.join(__dirname, '../../frontend/public/uploads/chat');
+const uploadDir = path.join(__dirname, '../uploads/chat');
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }

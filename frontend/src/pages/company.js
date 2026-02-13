@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import api from '@/lib/api';
+import api, { getServerUrl } from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiImage, FiBriefcase, FiGlobe, FiMapPin, FiPhone, FiMail, FiCalendar } from 'react-icons/fi';
 
@@ -107,7 +107,7 @@ export default function CompanyProfile() {
               <div className="relative group w-48 h-48 bg-slate-50 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden mb-4 hover:border-primary transition-colors">
                 {(logoPreview || formData.logoUrl) ? (
                   <img
-                    src={logoPreview || formData.logoUrl}
+                    src={logoPreview || (formData.logoUrl ? `${getServerUrl()}${formData.logoUrl}` : null)}
                     alt="Logo"
                     className="w-full h-full object-contain p-4"
                   />

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
-import api from '@/lib/api';
+import api, { getServerUrl } from '@/lib/api';
 import { QRCodeSVG } from 'qrcode.react';
 import {
     FiPlus, FiEdit2, FiTrash2, FiSearch, FiLayers,
@@ -205,7 +205,7 @@ export default function ModelMaster() {
             size: model.size || ''
         });
         setDesignCodeMode('manual');
-        setImagePreview(model.imageUrl ? `${process.env.NEXT_PUBLIC_API_URL || ''}${model.imageUrl}` : null);
+        setImagePreview(model.imageUrl ? `${getServerUrl()}${model.imageUrl}` : null);
         setIsModalOpen(true);
     };
 
@@ -297,7 +297,7 @@ export default function ModelMaster() {
             formData.append('message', text);
 
             if (chatShareModel.imageUrl) {
-                const imgUrl = `${process.env.NEXT_PUBLIC_API_URL || ''}${chatShareModel.imageUrl}`;
+                const imgUrl = `${getServerUrl()}${chatShareModel.imageUrl}`;
                 const res = await fetch(imgUrl);
                 const blob = await res.blob();
                 const file = new File([blob], "model.jpg", { type: blob.type });
@@ -550,10 +550,10 @@ export default function ModelMaster() {
                                                         <div
                                                             className="w-9 h-9 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center text-slate-400 border border-slate-200/50 cursor-pointer transition-colors"
                                                             style={{ borderColor: model.imageUrl ? theme.primaryColor + '40' : undefined }} // 40 is hex opacity
-                                                            onClick={() => model.imageUrl && setZoomImage(`${process.env.NEXT_PUBLIC_API_URL || ''}${model.imageUrl}`)}
+                                                            onClick={() => model.imageUrl && setZoomImage(`${getServerUrl()}${model.imageUrl}`)}
                                                         >
                                                             {model.imageUrl ? (
-                                                                <img src={`${process.env.NEXT_PUBLIC_API_URL || ''}${model.imageUrl}`} alt={model.name} className="w-full h-full object-cover" />
+                                                                <img src={`${getServerUrl()}${model.imageUrl}`} alt={model.name} className="w-full h-full object-cover" />
                                                             ) : (
                                                                 <FiLayers size={16} />
                                                             )}
@@ -626,7 +626,7 @@ export default function ModelMaster() {
                                 <div className="relative aspect-square bg-slate-100 border-b border-slate-100 overflow-hidden group/image">
                                     {model.imageUrl ? (
                                         <img
-                                            src={`${process.env.NEXT_PUBLIC_API_URL || ''}${model.imageUrl}`}
+                                            src={`${getServerUrl()}${model.imageUrl}`}
                                             alt={model.name}
                                             className="w-full h-full object-cover transition-transform duration-500 group-hover/image:scale-110"
                                         />
@@ -638,7 +638,7 @@ export default function ModelMaster() {
                                     {/* Zoom Button Overlay */}
                                     {model.imageUrl && (
                                         <button
-                                            onClick={() => setZoomImage(`${process.env.NEXT_PUBLIC_API_URL || ''}${model.imageUrl}`)}
+                                            onClick={() => setZoomImage(`${getServerUrl()}${model.imageUrl}`)}
                                             className="absolute inset-0 bg-black/40 opacity-0 group-hover/image:opacity-100 flex items-center justify-center text-white transition-opacity"
                                         >
                                             <FiMaximize2 size={32} />
@@ -1068,7 +1068,7 @@ export default function ModelMaster() {
                                 >
                                     <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 overflow-hidden">
                                         {user.profileImage ? (
-                                            <img src={`${process.env.NEXT_PUBLIC_API_URL || ''}${user.profileImage}`} alt={user.username} className="w-full h-full object-cover" />
+                                            <img src={`${getServerUrl()}${user.profileImage}`} alt={user.username} className="w-full h-full object-cover" />
                                         ) : <FiUser size={20} />}
                                     </div>
                                     <div className="flex-1">

@@ -8,7 +8,7 @@ const authMiddleware = require('../middleware/authMiddleware');
 // Multer Storage Configuration
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, path.join(__dirname, '../../frontend/public/uploads/models'));
+        cb(null, path.join(__dirname, '../uploads/models'));
     },
     filename: (req, file, cb) => {
         cb(null, Date.now() + path.extname(file.originalname));

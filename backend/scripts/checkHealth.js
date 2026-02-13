@@ -20,8 +20,8 @@ async function checkBackend() {
     // 2. Check API Endpoint
     const options = {
         hostname: 'localhost',
-        port: 5000,
-        path: '/api/metal-prices',
+        port: process.env.PORT || 5001,
+        path: '/api/health',
         method: 'GET'
     };
 

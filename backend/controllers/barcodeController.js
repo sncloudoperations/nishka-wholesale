@@ -146,6 +146,7 @@ exports.createBarcodeDrafts = async (req, res) => {
                                 stoneId: parseInt(s.stoneId),
                                 pieces: parseInt(s.pieces) || 0,
                                 weight: parseFloat(s.weight) || 0,
+                                unit: s.unit || 'ct',
                                 rate: parseFloat(s.rate) || 0,
                                 amount: parseFloat(s.amount) || 0,
                                 description: s.description

@@ -1,16 +1,8 @@
 import axios from 'axios';
-
-const getBaseURL = () => {
-  if (typeof window !== 'undefined') {
-    // If accessing via IP (e.g. 192.168.x.x), use that same IP for the backend
-    const host = window.location.hostname;
-    return `http://${host}:5000/api`;
-  }
-  return 'http://127.0.0.1:5000/api';
-};
+import { getApiUrl } from '../utils/env';
 
 const api = axios.create({
-  baseURL: getBaseURL(),
+  baseURL: getApiUrl(),
 });
 
 export const getServerUrl = () => {

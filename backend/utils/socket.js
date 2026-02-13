@@ -6,7 +6,7 @@ let io;
 const initSocket = (server) => {
     io = new Server(server, {
         cors: {
-            origin: "*", // Adjust this in production for security
+            origin: process.env.FRONTEND_URL || "*",
             methods: ["GET", "POST"]
         }
     });
