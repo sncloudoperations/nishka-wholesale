@@ -1,0 +1,932 @@
+import { useState, useEffect, useRef } from 'react';
+import { useTheme } from '../context/ThemeContext';
+import api from '@/lib/api';
+import { FiPlus, FiTrash, FiSave, FiRefreshCw, FiPrinter, FiCheckCircle, FiSearch, FiHash, FiLock, FiActivity } from 'react-icons/fi';
+import { TbBarcode } from 'react-icons/tb';
+import { toast } from 'react-toastify';
+import SearchableSelect from '@/components/SearchableSelect';
+import BatchPrintModal from '@/components/label-designer/BatchPrintModal';
+import useWeighingScale from '@/hooks/useWeighingScale';
+
+export default function BarcodeGeneration() {
+    const { theme } = useTheme();
+
+    // Selection States
+    const [purchases, setPurchases] = useState([]);
+    const [selectedPurchaseId, setSelectedPurchaseId] = useState('');
+    const [purchaseDetails, setPurchaseDetails] = useState(null);
+    const [purchaseLines, setPurchaseLines] = useState([]);
+    const [selectedLine, setSelectedLine] = useState(null);
+    const [isBatchPrintOpen, setIsBatchPrintOpen] = useState(false);
+    const [scaleSettings, setScaleSettings] = useState(null);
+
+    // Barcode Generation State
+    const [masterProducts, setMasterProducts] = useState([]);
+    const [designs, setDesigns] = useState([]);
+    const [generatedBarcodes, setGeneratedBarcodes] = useState([]);
+    const [entry, setEntry] = useState({
+        barcodeNo: '',
+        productId: '',
+        productName: '',
+        designId: '',
+        designCode: '',
+        productCode: '',
+        category: '',
+        purity: '',
+        touch: '',
+        grossWeight: 0,
+        stoneWeight: 0,
+        otherWeight: 0,
+        netWeight: 0,
+        quantity: 1,
+        touch: '',
+        touchCode: '',
+        isManual: false
+    });
+
+    const isInitialMount = useRef(true);
+
+    // Weighing Scale Integration
+    const scale = useWeighingScale(scaleSettings || {});
+
+    // Load persisted session on mount
+    useEffect(() => {
+        const loadSession = async () => {
+            const savedSession = localStorage.getItem('sku_gen_session');
+            if (savedSession) {
+                try {
+                    const { purchaseId, lineId, barcodes } = JSON.parse(savedSession);
+                    if (purchaseId) {
+                        setSelectedPurchaseId(purchaseId);
+                        await handlePurchaseSelect(purchaseId, lineId);
+                    }
+                    if (barcodes) setGeneratedBarcodes(barcodes);
+                } catch (e) {
+                    console.error("Failed to restore SKU session", e);
+                }
+            }
+        };
+        loadSession();
+    }, []);
+
+    useEffect(() => {
+        fetchPurchases();
+        fetchDesigns();
+        fetchMasterProducts();
+    }, []);
+
+    // Fetch weighing scale settings on mount
+    useEffect(() => {
+        const fetchScaleSettings = async () => {
+            try {
+                const storedUser = localStorage.getItem('user');
+                if (storedUser) {
+                    const u = JSON.parse(storedUser);
+                    if (u.branchId) {
+                        const { data } = await api.get(`/weighing-scale-settings/${u.branchId}`);
+                        if (data && data.isActive) {
+                            setScaleSettings(data);
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to load scale settings:', err);
+            }
+        };
+        fetchScaleSettings();
+    }, []);
+
+    // Auto-fill weight from scale when in auto mode and stable
+    useEffect(() => {
+        if (!scale.isConnected || !scaleSettings) return;
+        if (scaleSettings.captureMode === 'auto' && scale.isStable && scale.currentWeight > 0) {
+            const field = scaleSettings.autoFillField || 'grossWeight';
+            setEntry(prev => ({ ...prev, [field]: scale.currentWeight }));
+        }
+    }, [scale.isConnected, scale.isStable, scale.currentWeight, scaleSettings]);
+
+    const captureWeight = () => {
+        if (scale.isConnected && scale.currentWeight > 0) {
+            const field = scaleSettings?.autoFillField || 'grossWeight';
+            setEntry(prev => ({ ...prev, [field]: scale.currentWeight }));
+            toast.success(`Weight captured: ${scale.currentWeight} ${scaleSettings?.weightUnit || 'g'}`);
+        }
+    };
+
+    // Persist Session to localStorage
+    useEffect(() => {
+        if (isInitialMount.current) {
+            isInitialMount.current = false;
+            return;
+        }
+
+        const session = {
+            purchaseId: selectedPurchaseId,
+            lineId: selectedLine?.id,
+            barcodes: generatedBarcodes
+        };
+        localStorage.setItem('sku_gen_session', JSON.stringify(session));
+    }, [selectedPurchaseId, selectedLine, generatedBarcodes]);
+
+    // Reactive Balance Calculations
+    const getEffectiveLine = (line) => {
+        if (!line) return null;
+        const sessionDrafts = generatedBarcodes.filter(b => b.tempLineId === line.id);
+        const usedGross = sessionDrafts.reduce((sum, b) => sum + (parseFloat(b.grossWeight) || 0), 0);
+        const usedStone = sessionDrafts.reduce((sum, b) => sum + (parseFloat(b.stoneWeight) || 0), 0);
+        const usedNet = sessionDrafts.reduce((sum, b) => sum + (parseFloat(b.netWeight) || 0), 0);
+        const usedQty = sessionDrafts.length;
+
+        return {
+            ...line,
+            effectiveGrossBal: parseFloat(line.balanceGrossWeight) - usedGross,
+            effectiveStoneBal: parseFloat(line.balanceStoneWeight) - usedStone,
+            effectiveNetBal: parseFloat(line.balanceNetWeight) - usedNet,
+            effectiveQtyBal: line.balanceQty - usedQty
+        };
+    };
+
+    const effectiveLine = getEffectiveLine(selectedLine);
+
+    const fetchMasterProducts = async () => {
+        try {
+            const res = await api.get('/products');
+            setMasterProducts(res.data);
+        } catch (err) {
+            console.error("Failed to load products");
+        }
+    };
+
+    const fetchDesigns = async () => {
+        try {
+            const res = await api.get('/model-masters');
+            setDesigns(res.data);
+        } catch (err) {
+            console.error("Failed to load designs");
+        }
+    };
+
+    const fetchPurchases = async () => {
+        try {
+            const res = await api.get('/purchases');
+            setPurchases(res.data);
+        } catch (err) {
+            toast.error("Failed to load purchases");
+        }
+    };
+
+    const handlePurchaseSelect = async (id, autoSelectLineId = null) => {
+        if (!id) return;
+
+        // Unlock previous if changing purchase
+        if (selectedLine) {
+            await unlockLine(selectedLine.id);
+        }
+
+        setSelectedPurchaseId(id);
+        if (!autoSelectLineId) {
+            setSelectedLine(null);
+            setGeneratedBarcodes([]);
+            localStorage.removeItem('sku_gen_session');
+        }
+        try {
+            const res = await api.get(`/barcodes/purchase-lines/${id}`);
+            setPurchaseDetails(res.data);
+            setPurchaseLines(res.data.lines);
+
+            // Auto-restore selected line if valid
+            if (autoSelectLineId) {
+                const line = res.data.lines.find(l => l.id === autoSelectLineId);
+                if (line) {
+                    // Attempt to re-lock or verify lock
+                    selectLine(line, true);
+                }
+            }
+        } catch (err) {
+            toast.error("Failed to load purchase lines");
+        }
+    };
+
+    const unlockLine = async (lineId) => {
+        if (!lineId) return;
+        try {
+            await api.post(`/barcodes/unlock-line/${lineId}`);
+        } catch (e) { console.error("Unlock failed", e); }
+    };
+
+    const selectLine = async (line, isRestoring = false) => {
+        // If clicking same line, do nothing
+        if (selectedLine?.id === line.id && !isRestoring) return;
+
+        // Unlock previous line if exists
+        if (selectedLine) {
+            await unlockLine(selectedLine.id);
+        }
+
+        // Attempt Lock
+        try {
+            await api.post(`/barcodes/lock-line/${line.id}`);
+        } catch (err) {
+            if (err.response?.status === 409) {
+                // Locked by another
+                const locker = err.response.data.lockedBy?.name || 'another user';
+                toast.error(`Item is currently locked by ${locker}`);
+                // Refresh lines to update lock status UI
+                if (selectedPurchaseId) {
+                    const res = await api.get(`/barcodes/purchase-lines/${selectedPurchaseId}`);
+                    setPurchaseLines(res.data.lines);
+                }
+                return;
+            }
+            toast.error("Failed to lock item. Please try again.");
+            return;
+        }
+
+        const eff = getEffectiveLine(line);
+        setSelectedLine(line);
+        setEntry({
+            ...entry,
+            productId: line.productId,
+            productName: line.productName,
+            productCode: line.product?.barcode || '',
+            category: line.category,
+            labelTemplateId: line.labelTemplateId, // Capture template ID
+            purity: line.purity,
+            grossWeight: eff.effectiveQtyBal > 0 ? eff.effectiveGrossBal / eff.effectiveQtyBal : 0,
+            stoneWeight: eff.effectiveQtyBal > 0 ? eff.effectiveStoneBal / eff.effectiveQtyBal : 0,
+            otherWeight: 0,
+            netWeight: eff.effectiveQtyBal > 0 ? eff.effectiveNetBal / eff.effectiveQtyBal : 0,
+            quantity: 1
+        });
+        // Auto-generate barcode if not manual
+        if (!entry.isManual && !isRestoring) { // Don't regen on restore to avoid overwriting typed draft? calling it is safe though
+            generateBarcodeNumber(line.product?.barcode || '', line.category, line.purity);
+        } else if (!entry.isManual && isRestoring) {
+            generateBarcodeNumber(line.product?.barcode || '', line.category, line.purity);
+        }
+    };
+
+    // Cleanup lock on unmount
+    useEffect(() => {
+        return () => {
+            if (selectedLineRef.current) {
+                // We need a ref to access state in cleanup
+                const id = selectedLineRef.current.id;
+                // Use sendBeacon for reliable exit or just fire and forget api
+                // React cleanup is sync, but api is async. 
+                api.post(`/barcodes/unlock-line/${id}`).catch(err => console.error(err));
+            }
+        };
+    }, []);
+    // Keep ref updated
+    const selectedLineRef = useRef(null);
+    useEffect(() => { selectedLineRef.current = selectedLine; }, [selectedLine]);
+
+    const generateBarcodeNumber = async (productCode, category, purity, currentList = null) => {
+        try {
+            const now = new Date();
+            const MM = String(now.getMonth() + 1).padStart(2, '0');
+            const YY = String(now.getFullYear()).slice(-2);
+
+            // Format: [ProductCode][MM][YY]
+            // Fallback to old logic if productCode is missing
+            const prefix = productCode
+                ? `${productCode}${MM}${YY}`
+                : `${category?.substring(0, 1) || 'B'}${purity?.substring(0, 2) || '92'}`;
+
+            const res = await api.get(`/barcodes/next-number?prefix=${prefix}`);
+            let nextBarcode = res.data.barcode;
+
+            // Check if this barcode is already in our local session
+            // Use passed list if available (for immediate updates), otherwise state
+            const listToCheck = currentList || generatedBarcodes;
+
+            let counter = 0;
+            // Loop until we find a unique one
+            while (listToCheck.some(b => b.barcodeNo === nextBarcode) && counter < 100) {
+                // It exists in session, so we need to increment it manually
+                // Assuming format ends with 5 digits
+                const matches = nextBarcode.match(/^(.+)(\d{5})$/);
+                if (matches) {
+                    const prefixPart = matches[1];
+                    const numPart = parseInt(matches[2]);
+                    nextBarcode = `${prefixPart}${String(numPart + 1).padStart(5, '0')}`;
+                } else {
+                    // Fallback if format is different
+                    nextBarcode = `${nextBarcode}_${counter}`;
+                }
+                counter++;
+            }
+
+            setEntry(prev => ({ ...prev, barcodeNo: nextBarcode }));
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const calculateNetWeight = () => {
+        const gross = parseFloat(entry.grossWeight) || 0;
+        const stone = parseFloat(entry.stoneWeight) || 0;
+        const other = parseFloat(entry.otherWeight) || 0;
+        const net = gross - stone - other;
+        setEntry(prev => ({ ...prev, netWeight: net }));
+    };
+
+    useEffect(() => {
+        calculateNetWeight();
+    }, [entry.grossWeight, entry.stoneWeight, entry.otherWeight]);
+
+    const addBarcodeDraft = async () => {
+        if (!selectedLine) return toast.error("Select a purchase line first");
+        if (!entry.barcodeNo) return toast.error("Barcode number is required");
+
+        // Validation: Net Weight must be greater than 0
+        const weightInput = parseFloat(entry.netWeight) || 0;
+        if (weightInput <= 0) {
+            return toast.error("Net Weight must be greater than 0");
+        }
+
+        // 1. Check Local Session Duplicates
+        if (generatedBarcodes.some(b => b.barcodeNo === entry.barcodeNo)) {
+            return toast.error("This barcode is already in your current session list!");
+        }
+
+        // 2. Check Database Duplicates (Async)
+        try {
+            const res = await api.get(`/barcodes/search?barcode=${entry.barcodeNo}`);
+            // Search returns partial matches, so exact check is needed
+            const existsInDb = res.data.some(b => b.barcode.toLowerCase() === entry.barcodeNo.toLowerCase());
+            if (existsInDb) {
+                return toast.error("This barcode already exists in the system!");
+            }
+        } catch (err) {
+            console.error("Error checking check barcode existence", err);
+            // Optional: block or warn? Let's warn but maybe allow if it's network error? 
+            // Safer to block if we want strict uniqueness.
+            return toast.error("Failed to verify barcode uniqueness. Try again.");
+        }
+
+        const eff = getEffectiveLine(selectedLine);
+        const currentNet = parseFloat(entry.netWeight) || 0;
+
+        // Validation checks
+        if (currentNet > eff.effectiveNetBal + 0.001) return toast.error("Insufficient Balance Net Weight");
+
+        const costPerGram = parseFloat(selectedLine.totalCost) / parseFloat(selectedLine.netWeight);
+        const skuPurchaseCost = parseFloat(entry.netWeight) * costPerGram;
+
+        const newBarcode = {
+            ...entry,
+            id: Date.now(), // Temp local ID
+            tempLineId: selectedLine.id,
+            purchaseCost: skuPurchaseCost.toFixed(2),
+            touch: entry.touch,
+            touchCode: entry.touchCode,
+            templateId: entry.labelTemplateId // Store template ID
+        };
+
+        const updatedList = [...generatedBarcodes, newBarcode];
+        setGeneratedBarcodes(updatedList);
+        toast.success(`Barcode ${entry.barcodeNo} added to session (Cost: ${skuPurchaseCost.toFixed(2)})`);
+
+        // Reset weight fields for next SKU, keep product/design selection
+        setEntry(prev => ({
+            ...prev,
+            grossWeight: 0,
+            stoneWeight: 0,
+            otherWeight: 0,
+            netWeight: 0,
+            stoneCharge: 0,
+        }));
+
+        // Generate next barcode number, passing the NEW list to avoid race conditions
+        generateBarcodeNumber(entry.productCode, entry.category, entry.purity, updatedList);
+    };
+
+    const clearSession = async () => {
+        if (selectedLine) {
+            await unlockLine(selectedLine.id);
+        }
+        setSelectedPurchaseId('');
+        setSelectedLine(null);
+        setGeneratedBarcodes([]);
+        localStorage.removeItem('sku_gen_session');
+        toast.info("Session cleared");
+    };
+
+    const addToStock = async () => {
+        if (generatedBarcodes.length === 0) return toast.error("No barcodes to add");
+
+        try {
+            // 1. Create Drafts on Server first
+            const draftRes = await api.post('/barcodes/drafts', {
+                purchaseId: selectedPurchaseId,
+                lineId: selectedLine?.id,
+                barcodes: generatedBarcodes.map(b => ({
+                    barcodeNo: b.barcodeNo,
+                    grossWeight: b.grossWeight,
+                    stoneWeight: b.stoneWeight,
+                    netWeight: b.netWeight,
+                    purchaseCost: b.purchaseCost,
+                    touch: b.touch,
+                    touchCode: b.touchCode,
+                    designId: b.designId,
+                    stoneCharge: b.stoneCharge,
+                    templateId: b.templateId // Pass template ID to backend
+                }))
+            });
+
+            // 2. Add to Stock
+            await api.post('/barcodes/add-to-stock', {
+                barcodeIds: draftRes.data.map(b => b.id)
+            });
+
+            toast.success("Barcodes generated and added to stock successfully!");
+            setGeneratedBarcodes([]);
+            localStorage.removeItem('sku_gen_session'); // Clear session after success
+            handlePurchaseSelect(selectedPurchaseId); // Refresh lines
+            // Lock is cleared by server on stock add? 
+            // Actually my backend implementation doesn't auto-unlock on addToStock, 
+            // but the item is updated (barcodedQty increases).
+            // Proper flow: if balance is 0, we might want to keep it selected but it's done. 
+            // Or maybe we should unlock it? 
+            // Usually user continues working until done.
+            // If they are done, they might clear session or select another.
+            // Let's leave it locked until they explicitly move away.
+
+        } catch (err) {
+            toast.error(err.response?.data?.error || "Failed to add to stock");
+        }
+    };
+
+    return (
+        <div className="p-4 bg-slate-50 min-h-screen">
+            <div className="flex justify-between items-center mb-6">
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2 tracking-tight">
+                        <TbBarcode className="text-primary" /> SKU Generation & Barcoding
+                    </h1>
+                    <p className="text-xs text-slate-500 font-medium uppercase tracking-wider mt-1 opacity-70">Piece Tracking & Inventory Management</p>
+                </div>
+                {generatedBarcodes.length > 0 && (
+                    <button
+                        onClick={clearSession}
+                        className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-slate-500 hover:text-rose-600 transition-colors bg-white rounded-lg border border-slate-200"
+                    >
+                        <FiTrash size={14} /> Clear Active Session
+                    </button>
+                )}
+            </div>
+
+            <div className="bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-6">
+                <div className="relative z-10">
+                    <div className="flex justify-between items-center mb-4">
+                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Purchase Selection & Active Balance</label>
+                        {selectedLine && (
+                            <div className="flex items-center gap-4 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
+                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Selected Item</span>
+                                <span className="text-xs font-bold text-slate-900">{selectedLine.productName}</span>
+                                <span className="text-[10px] font-bold text-primary bg-primary/5 px-2 py-0.5 rounded-full uppercase">{selectedLine.purity}</span>
+                            </div>
+                        )}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+                        <div className="md:col-span-4 lg:col-span-3">
+                            <SearchableSelect
+                                options={purchases.map(p => ({ value: p.id, label: `${p.invoiceNumber} - ${p.supplier?.name}` }))}
+                                value={selectedPurchaseId}
+                                onChange={handlePurchaseSelect}
+                                placeholder="Search Purchase Number"
+                                className="h-10 border-slate-200 font-bold shadow-sm"
+                            />
+                        </div>
+
+                        {effectiveLine && (
+                            <div className="md:col-span-8 lg:col-span-9 flex flex-wrap gap-3">
+                                <div className="flex-1 min-w-[120px] p-2.5 bg-blue-50 border border-blue-100 rounded-xl">
+                                    <span className="text-[9px] font-black text-blue-400 uppercase tracking-widest block mb-0.5">Gross balance</span>
+                                    <div className="text-sm font-black text-blue-700">{effectiveLine.effectiveGrossBal.toFixed(3)} <span className="text-[9px] opacity-40">G</span></div>
+                                </div>
+                                <div className="flex-1 min-w-[120px] p-2.5 bg-amber-50 border border-amber-100 rounded-xl">
+                                    <span className="text-[9px] font-black text-amber-400 uppercase tracking-widest block mb-0.5">Stone balance</span>
+                                    <div className="text-sm font-black text-amber-700">{effectiveLine.effectiveStoneBal.toFixed(3)} <span className="text-[9px] opacity-40">G</span></div>
+                                </div>
+                                <div className="flex-1 min-w-[120px] p-2.5 bg-rose-50 border border-rose-100 rounded-xl">
+                                    <span className="text-[9px] font-black text-rose-400 uppercase tracking-widest block mb-0.5">Net balance</span>
+                                    <div className="text-sm font-black text-rose-700">{effectiveLine.effectiveNetBal.toFixed(3)} <span className="text-[9px] opacity-40">G</span></div>
+                                </div>
+                                <div className="flex-1 min-w-[120px] p-2.5 bg-primary/5 border border-primary/10 rounded-xl flex flex-col justify-center items-center">
+                                    <span className="text-[9px] font-black text-primary/40 uppercase tracking-widest block mb-0.5">Remaining</span>
+                                    <div className="text-sm font-black text-primary">{effectiveLine.effectiveQtyBal} <span className="text-[10px] opacity-50">PCS</span></div>
+                                </div>
+                            </div>
+                        )}
+
+                        {!effectiveLine && (
+                            <div className="md:col-span-8 lg:col-span-9 p-3 border border-dashed border-slate-200 rounded-xl flex items-center justify-center bg-slate-25/50">
+                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest italic flex items-center gap-2">
+                                    <FiHash size={14} className="opacity-50" /> Select a purchase line below to see real-time balances
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-12 gap-6">
+
+                {/* Entry Section (Left Panel) */}
+                <div className="col-span-12 lg:col-span-4 space-y-4">
+                    <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-6 border-b pb-3 flex items-center gap-2">
+                            <FiPlus className="text-primary" /> Product Information
+                        </h2>
+
+                        <div className="space-y-4 font-medium">
+                            <div>
+                                <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1.5 flex justify-between items-center pl-1">
+                                    Product Name
+                                </label>
+                                <SearchableSelect
+                                    options={masterProducts.map(p => ({
+                                        value: p.id, label: p.name, code: p.barcode, purity: p.purity, category: p.category?.name
+                                    }))}
+                                    value={entry.productId}
+                                    onChange={(val) => {
+                                        const p = masterProducts.find(x => x.id === val);
+                                        if (p) {
+                                            const category = p.category?.name || 'Uncategorized';
+                                            const purity = p.purity || '-';
+                                            setEntry({
+                                                ...entry, productName: p.name, productId: p.id, productCode: p.barcode || '', category, purity
+                                            });
+                                            generateBarcodeNumber(p.barcode || '', category, purity);
+                                        }
+                                    }}
+                                    placeholder="Select Product"
+                                    className="h-10 border-slate-200 text-sm font-bold shadow-sm rounded-xl"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-3">
+                                <div>
+                                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Design Code</label>
+                                    <SearchableSelect
+                                        options={designs.filter(d => !entry.category || d.category?.name === entry.category).map(d => ({ value: d.id, label: d.name }))}
+                                        value={entry.designId}
+                                        onChange={(val) => {
+                                            const d = designs.find(x => x.id === val);
+                                            setEntry({
+                                                ...entry,
+                                                designId: val,
+                                                designCode: d?.name || '',
+                                                touch: d?.touchPercent || '',
+                                                touchCode: d?.touchCode || ''
+                                            });
+                                        }}
+                                        className="h-10 text-sm font-bold shadow-sm rounded-xl"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Touch %</label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        placeholder="91.60"
+                                        className="w-full h-10 px-3 border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                        value={entry.touch}
+                                        onChange={e => {
+                                            const val = e.target.value;
+                                            let code = '';
+                                            if (val && !isNaN(val)) {
+                                                const num = parseFloat(val);
+                                                code = `#0${(num * 10).toFixed(0)}00`;
+                                            }
+                                            setEntry({
+                                                ...entry,
+                                                touch: val,
+                                                touchCode: code
+                                            });
+                                        }}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Touch Code</label>
+                                    <input
+                                        type="text"
+                                        readOnly
+                                        placeholder="Auto-generated"
+                                        className="w-full h-10 px-3 border border-slate-200 bg-slate-50 text-slate-500 rounded-xl text-sm font-bold outline-none shadow-sm transition-all cursor-not-allowed"
+                                        value={entry.touchCode}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="p-3.5 bg-slate-50/50 rounded-xl border border-slate-100 space-y-3 mt-2 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]">
+                                <div className="flex justify-between items-center mb-0.5">
+                                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Weight Data Entry</span>
+                                    <div className="flex gap-1.5 items-center">
+                                        {effectiveLine && (
+                                            <>
+                                                <span className="text-[9px] font-bold text-blue-500 bg-blue-50/50 px-1.5 py-0.5 rounded border border-blue-100/50">Bal G: {effectiveLine.effectiveGrossBal.toFixed(3)}</span>
+                                                <span className="text-[9px] font-bold text-amber-500 bg-amber-50/50 px-1.5 py-0.5 rounded border border-amber-100/50">Bal S: {effectiveLine.effectiveStoneBal.toFixed(3)}</span>
+                                            </>
+                                        )}
+                                        {scaleSettings && scale.isSupported && (
+                                            <button
+                                                onClick={() => scale.isConnected ? scale.disconnect() : scale.connect()}
+                                                className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold transition-all ${scale.isConnected
+                                                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100'
+                                                    : 'bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20'
+                                                    }`}
+                                                title={scale.isConnected ? 'Disconnect Scale' : 'Connect Weighing Scale'}
+                                            >
+                                                <FiActivity size={10} />
+                                                <div className={`w-1.5 h-1.5 rounded-full ${scale.isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
+                                                {scale.isConnected ? 'Scale On' : 'Connect Scale'}
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Live scale reading bar */}
+                                {scale.isConnected && (
+                                    <div className="flex items-center gap-2 px-3 py-2 bg-emerald-50 rounded-lg border border-emerald-100">
+                                        <FiActivity className={`text-emerald-500 ${!scale.isStable ? 'animate-pulse' : ''}`} size={14} />
+                                        <span className="text-sm font-black text-slate-900 tabular-nums">
+                                            {scale.currentWeight.toFixed(scaleSettings?.decimalPlaces || 3)}
+                                        </span>
+                                        <span className="text-[10px] font-bold text-slate-400">{scaleSettings?.weightUnit || 'g'}</span>
+                                        <div className="flex-1" />
+                                        {scale.isStable ? (
+                                            <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-wider">● Stable</span>
+                                        ) : (
+                                            <span className="text-[9px] font-bold text-amber-600 uppercase tracking-wider animate-pulse">◌ Measuring</span>
+                                        )}
+                                        {scaleSettings?.captureMode === 'button' && (
+                                            <button
+                                                onClick={captureWeight}
+                                                className="px-2 py-1 bg-primary text-white rounded text-[9px] font-bold uppercase tracking-wider hover:shadow-md transition-all active:scale-95"
+                                            >
+                                                Capture
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+
+                                {scale.error && (
+                                    <div className="px-3 py-1.5 bg-rose-50 rounded-lg border border-rose-100 text-[10px] font-bold text-rose-600">
+                                        {scale.error}
+                                    </div>
+                                )}
+
+                                <div className="grid grid-cols-3 gap-3">
+                                    <div>
+                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Gross Wt</label>
+                                        <input type="number" step="0.001" placeholder="0.000" className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'grossWeight' ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'}`} value={entry.grossWeight} onChange={e => setEntry({ ...entry, grossWeight: e.target.value })} />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Stone Wt</label>
+                                        <input type="number" step="0.001" placeholder="0.000" className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'stoneWeight' ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'}`} value={entry.stoneWeight} onChange={e => setEntry({ ...entry, stoneWeight: e.target.value })} />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Stone Chg</label>
+                                        <input type="number" step="0.01" placeholder="0.00" className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all" value={entry.stoneCharge} onChange={e => setEntry({ ...entry, stoneCharge: e.target.value })} />
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <div className="flex-1 px-3 h-10 flex items-center bg-primary text-white font-black rounded-lg text-sm shadow-md shadow-primary/20">
+                                        <span className="text-[10px] opacity-60 mr-2 font-bold">NET</span> {entry.netWeight.toFixed(3)} <span className="text-[10px] ml-1.5 opacity-60">GRAMS</span>
+                                    </div>
+                                    <button onClick={addBarcodeDraft} className="h-10 px-4 bg-slate-900 text-white rounded-lg hover:bg-black transition-all shadow-lg active:scale-95 flex items-center justify-center">
+                                        <FiPlus size={20} />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="pt-3 border-t border-dashed border-slate-200 space-y-3 mt-1">
+                                <div className="flex items-center justify-between">
+                                    <label className="flex items-center h-4 cursor-pointer">
+                                        <input type="checkbox" className="hidden" checked={entry.isManual} onChange={e => setEntry({ ...entry, isManual: e.target.checked })} />
+                                        <div className={`w-8 h-4 rounded-full relative transition-all ${entry.isManual ? 'bg-primary' : 'bg-slate-200'}`}>
+                                            <div className={`absolute top-1 w-2 h-2 bg-white rounded-full transition-all ${entry.isManual ? 'left-5' : 'left-1'}`} />
+                                        </div>
+                                        <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-2">Manual SKU Number</span>
+                                    </label>
+                                    {!entry.isManual && (
+                                        <span onClick={() => generateBarcodeNumber(entry.productCode, entry.category, entry.purity)}
+                                            className="text-[9px] font-bold text-primary cursor-pointer hover:underline uppercase tracking-wider">Regenerate Sequence</span>
+                                    )}
+                                </div>
+                                <div className="relative group">
+                                    <input
+                                        disabled={!entry.isManual}
+                                        className="w-full h-11 pl-4 pr-12 border-2 border-slate-100 bg-white rounded-xl text-lg font-black text-slate-900 focus:border-primary outline-none tracking-[0.1em] shadow-sm transition-all group-hover:border-slate-200"
+                                        value={entry.barcodeNo}
+                                        onChange={e => setEntry({ ...entry, barcodeNo: e.target.value })}
+                                        placeholder="G0126XXXXX"
+                                    />
+                                    {!entry.isManual && (
+                                        <button className="absolute right-1 top-1 h-9 w-9 flex items-center justify-center bg-slate-50 text-slate-400 hover:text-primary transition-colors rounded-lg" onClick={() => generateBarcodeNumber(entry.productCode, entry.category, entry.purity)}>
+                                            <FiRefreshCw size={14} className="hover:rotate-180 transition-transform duration-500" />
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+
+                            <button
+                                className="w-full py-3.5 mt-6 bg-primary text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg shadow-primary/25 hover:bg-primary-dark transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                                onClick={addBarcodeDraft}
+                            >
+                                <FiPlus size={16} /> Generate Piece Barcode
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Purchase Lines & Generated Barcodes (Right Panels) */}
+                <div className="col-span-12 lg:col-span-8 space-y-6">
+
+                    {/* Top Grid: Purchase Lines */}
+                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div className="px-4 py-2 border-b border-slate-100 flex justify-between items-center">
+                            <h2 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                                <FiSearch className="text-primary" size={13} /> Select Purchase Line
+                            </h2>
+                            <span className="text-[9px] font-semibold text-slate-400 uppercase tracking-widest">ELIGIBLE ITEMS ONLY</span>
+                        </div>
+                        <div className="overflow-x-auto max-h-[180px]">
+                            <table className="w-full text-left">
+                                <thead className="bg-slate-50 sticky top-0 z-10 border-b border-slate-200">
+                                    <tr>
+                                        <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider">Item</th>
+                                        <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Gross</th>
+                                        <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Stone</th>
+                                        <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Net</th>
+                                        <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Bal Net</th>
+                                        <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Qty</th>
+                                        <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-center w-20">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-50">
+                                    {purchaseLines.length > 0 ? (
+                                        purchaseLines.map((line) => {
+                                            const eff = getEffectiveLine(line);
+                                            const isLocked = !!line.lockedBy;
+                                            const isSelected = selectedLine?.id === line.id;
+
+                                            return (
+                                                <tr key={line.id}
+                                                    onClick={() => !isSelected && selectLine(line)}
+                                                    className={`transition-colors ${isSelected ? 'bg-primary/5 border-l-2 border-l-primary' : 'hover:bg-slate-50/80 cursor-pointer'} ${isLocked && !isSelected ? 'opacity-50' : ''}`}>
+                                                    <td className="px-3 py-1.5">
+                                                        <div className="flex items-center gap-1.5">
+                                                            <span className="font-semibold text-slate-800 text-[12px] truncate max-w-[180px]">{line.productName}</span>
+                                                            <span className="text-[10px] text-slate-400 font-medium">{line.purity}</span>
+                                                            {isLocked && !isSelected && <FiLock className="text-rose-400 shrink-0" size={10} />}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-3 py-1.5 text-right text-[11px] font-medium text-slate-500 tabular-nums">{parseFloat(line.grossWeight || 0).toFixed(3)}</td>
+                                                    <td className="px-3 py-1.5 text-right text-[11px] font-medium text-slate-400 tabular-nums">{parseFloat(line.stoneWeight || 0).toFixed(3)}</td>
+                                                    <td className="px-3 py-1.5 text-right text-[11px] font-semibold text-slate-700 tabular-nums">{parseFloat(line.netWeight || 0).toFixed(3)}</td>
+                                                    <td className="px-3 py-1.5 text-right text-[11px] font-bold text-emerald-600 tabular-nums">{eff.effectiveNetBal.toFixed(3)}</td>
+                                                    <td className={`px-3 py-1.5 text-right text-[11px] font-semibold tabular-nums ${eff.effectiveQtyBal === 0 ? 'text-slate-300' : 'text-slate-700'}`}>{eff.effectiveQtyBal}</td>
+                                                    <td className="px-3 py-1.5 text-center">
+                                                        <button
+                                                            disabled={isLocked && !isSelected}
+                                                            className={`px-3 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider transition-all ${isSelected ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'} ${(isLocked && !isSelected) ? 'opacity-40 cursor-not-allowed' : ''}`}>
+                                                            {isSelected ? 'Active' : (isLocked ? 'Locked' : 'Select')}
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    ) : (
+                                        <tr><td colSpan={7} className="p-6 text-center text-xs text-slate-400 font-medium">No barcodable items found for this purchase.</td></tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {/* Bottom Grid: Main Barcode Grid */}
+                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/30">
+                            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                                <FiCheckCircle className="text-primary" /> Generated Pieces
+                            </h2>
+                            <div className="flex gap-2.5">
+                                <button className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl hover:bg-primary-dark shadow-lg shadow-primary/10 transition-all font-bold text-xs uppercase tracking-widest" onClick={addToStock}>
+                                    <FiSave size={16} /> Add to Stock
+                                </button>
+                                <button
+                                    className="flex items-center gap-2 px-5 py-2.5 bg-white text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50 transition-all font-bold text-xs uppercase tracking-widest"
+                                    onClick={() => setIsBatchPrintOpen(true)}
+                                >
+                                    <FiPrinter size={16} /> Batch Print
+                                </button>
+                            </div>
+                        </div>
+                        <div className="overflow-x-auto min-h-[350px]">
+                            <table className="w-full text-left text-xs">
+                                <thead className="bg-slate-50 sticky top-0 text-[10px] font-bold text-slate-500 border-b border-slate-100 whitespace-nowrap">
+                                    <tr>
+                                        <th className="px-3 py-2 ml-1">BARCODE No</th>
+                                        <th className="px-3 py-2">PRODUCT</th>
+                                        <th className="px-3 py-2 text-center">QTY</th>
+                                        <th className="px-3 py-2 text-right">GROSS WT</th>
+                                        <th className="px-3 py-2 text-right">STONE WT</th>
+                                        <th className="px-3 py-2 text-right">STONE CHG</th>
+                                        <th className="px-3 py-2 text-right">NET WT</th>
+                                        <th className="px-3 py-2 text-right">TOUCH</th>
+                                        <th className="px-3 py-2 text-right">PURE WT</th>
+                                        <th className="px-3 py-2 text-right">PRCH COST</th>
+                                        <th className="px-3 py-2 text-center">STATUS</th>
+                                        <th className="px-3 py-2 text-center">ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {generatedBarcodes.length > 0 ? generatedBarcodes.map((b) => (
+                                        <tr key={b.id} className="hover:bg-slate-50 transition-colors">
+                                            <td className="px-3 py-2 font-bold text-slate-900 tracking-wider font-mono text-[10px]">{b.barcodeNo}</td>
+                                            <td className="px-3 py-2 font-semibold text-slate-700 max-w-[200px] truncate leading-tight" title={b.productName}>{b.productName}</td>
+                                            <td className="px-3 py-2 text-center font-bold text-slate-800">1</td>
+                                            <td className="px-3 py-2 text-right font-medium text-slate-600">{parseFloat(b.grossWeight).toFixed(3)}</td>
+                                            <td className="px-3 py-2 text-right font-medium text-slate-600">{parseFloat(b.stoneWeight).toFixed(3)}</td>
+                                            <td className="px-3 py-2 text-right font-bold text-slate-600">{parseFloat(b.stoneCharge || 0).toFixed(2)}</td>
+                                            <td className="px-3 py-2 text-right font-bold text-rose-600">{parseFloat(b.netWeight).toFixed(3)}</td>
+                                            <td className="px-3 py-2 text-right">
+                                                <div className="text-[10px] font-bold text-slate-700">{parseFloat(b.touch || 0).toFixed(2)}%</div>
+                                            </td>
+                                            <td className="px-3 py-2 text-right font-medium text-slate-500 text-[10px]">{((parseFloat(b.netWeight) * parseFloat(b.touch || 0)) / 100).toFixed(3)}</td>
+                                            <td className="px-3 py-2 text-right font-black text-primary text-[10px]">₹{parseFloat(b.purchaseCost).toLocaleString()}</td>
+                                            <td className="px-3 py-2 text-center">
+                                                <span className="px-1.5 py-0.5 bg-amber-50 text-amber-600 border border-amber-100 rounded text-[9px] font-bold uppercase tracking-wider">Draft</span>
+                                            </td>
+                                            <td className="px-3 py-2 text-center">
+                                                <div className="flex justify-center gap-1.5">
+                                                    <button className="p-1 text-slate-400 hover:text-primary hover:bg-slate-100 rounded transition-all" title="Edit Item"><FiPlus size={12} /></button>
+                                                    <button className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-all" title="Remove Item" onClick={() => setGeneratedBarcodes(generatedBarcodes.filter(x => x.id !== b.id))}><FiTrash size={12} /></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )) : (
+                                        <tr><td colSpan={12} className="p-16 text-center text-slate-400 font-medium tracking-wide">No pieces generated yet. Select a purchase line to begin.</td></tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                        {generatedBarcodes.length > 0 && (
+                            <div className="bg-slate-900 text-white p-5 flex justify-between items-center px-10 border-t border-slate-800">
+                                <div className="flex flex-col">
+                                    <span className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1">Session Summary</span>
+                                    <div className="flex items-center gap-3">
+                                        <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                                        <span className="text-[11px] font-bold text-slate-300 uppercase tracking-widest">Active Barcoding Session</span>
+                                    </div>
+                                </div>
+                                <div className="flex gap-12">
+                                    <div className="flex flex-col items-end">
+                                        <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1">Total Pieces</span>
+                                        <span className="text-xl font-black text-white">{generatedBarcodes.length} <span className="text-[10px] opacity-40 font-bold">PCS</span></span>
+                                    </div>
+                                    <div className="flex flex-col items-end">
+                                        <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1 text-blue-400">Total Gross</span>
+                                        <span className="text-xl font-black text-blue-100">{generatedBarcodes.reduce((sum, b) => sum + parseFloat(b.grossWeight), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
+                                    </div>
+                                    <div className="flex flex-col items-end">
+                                        <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1 text-amber-400">Total Stone</span>
+                                        <span className="text-xl font-black text-amber-100">{generatedBarcodes.reduce((sum, b) => sum + parseFloat(b.stoneWeight), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
+                                    </div>
+                                    <div className="flex flex-col items-end">
+                                        <span className="text-[9px] font-black uppercase tracking-widest mb-1 text-emerald-400/80">Total session cost</span>
+                                        <span className="text-2xl font-black text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.3)]">
+                                            ₹{generatedBarcodes.reduce((sum, b) => sum + parseFloat(b.purchaseCost), 0).toLocaleString()}
+                                        </span>
+                                    </div>
+                                    <div className="flex flex-col items-end">
+                                        <span className="text-[9px] font-black uppercase tracking-widest mb-1 text-rose-400">Total Net weight</span>
+                                        <span className="text-2xl font-black text-rose-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.3)]">
+                                            {generatedBarcodes.reduce((sum, b) => sum + parseFloat(b.netWeight), 0).toFixed(3)}
+                                            <span className="text-[10px] ml-1 opacity-50 font-bold">GRAMS</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+            </div>
+            {/* Batch Print Modal */}
+            <BatchPrintModal
+                isOpen={isBatchPrintOpen}
+                onClose={() => setIsBatchPrintOpen(false)}
+                batchData={generatedBarcodes}
+            />
+        </div>
+    );
+}

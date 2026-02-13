@@ -1,227 +1,226 @@
-const { ensureLedger, getLedgerByRole, processPurchasePosting } = require('../utils/accountingHelper');
-
-// Helper to generate Voucher Number
-async function generateVoucherNumber(tx, type) {
-  // ... existing logic ...
-  const prefix = {
-    'PURCHASE': 'PUR',
-    'PAYMENT': 'PAY'
-  }[type] || 'VOU';
-
-  const count = await tx.voucher.count({
-    where: { voucherType: type }
-  });
-  const pad = (num) => num.toString().padStart(4, '0');
-  return `${prefix}-${new Date().getFullYear()}-${pad(count + 1)}`;
-}
+const prisma = require('../utils/prismaClient');
+const JewelleryValuationEngine = require('../utils/jewelleryValuationEngine');
+const FinancePostingEngine = require('../utils/financePostingEngine');
+const VoucherPostingService = require('../services/voucherPostingService');
 
 // Create Purchase (Inward Stock)
 exports.createPurchase = async (req, res) => {
-  const { supplierName, items, paymentMethod, branchId: bodyBranchId } = req.body;
+  const { supplierName, items, paymentMethod, branchId: bodyBranchId, roundOffAmount } = req.body;
   const user = req.user;
 
-  // Determine branchId with role-based restriction
-  let branchId;
-  if (user?.role === 'admin') {
-    // Admin can use provided branchId or fallback to their own
-    branchId = bodyBranchId ? parseInt(bodyBranchId) : (user?.branchId || null);
-  } else {
-    // Non-admins are strictly limited to their mapped branch
-    branchId = user?.branchId || null;
+  // 1. Branch Context
+  let branchId = user?.role === 'admin' ? (bodyBranchId ? parseInt(bodyBranchId) : user?.branchId) : user?.branchId;
+  if (!branchId) return res.status(403).json({ error: 'Unauthorized: No branch assigned.' });
 
-    // Safety check: if they tried to provide a different branchId, it's ignored
-    if (bodyBranchId && parseInt(bodyBranchId) !== user?.branchId) {
-      console.warn(`Non-admin user ${user?.username} attempted to post to branch ${bodyBranchId}. Strictly using mapped branch ${user?.branchId}.`);
-    }
-  }
+  if (!items || items.length === 0) return res.status(400).json({ error: 'Purchase must have at least one item' });
 
-  if (!branchId) {
-    return res.status(403).json({ error: 'Unauthorized: You must be assigned to a branch to perform this action.' });
-  }
-
-  if (!items || items.length === 0) {
-    return res.status(400).json({ error: 'Purchase must have at least one item' });
-  }
+  console.log('API: Purchase Creation Started', { supplierName, paymentMethod, itemCount: items?.length });
 
   try {
-    // Verify branch exists
-    const branch = await prisma.branch.findUnique({ where: { id: branchId } });
-    if (!branch) {
-      return res.status(400).json({ error: `Branch with ID ${branchId} not found. Please select a valid branch.` });
+    // 0. Pre-verification: Check if Posting Rules are configured
+    // We check for base roles. Taxes are checked dynamically with fallbacks.
+    const requiredRoles = ['METAL_PURCHASE', 'MAKING_CHARGE', 'STONE_PURCHASE', 'ROUND_OFF'];
+    const rules = await prisma.transactionPosting.findMany({
+      where: {
+        transactionType: 'PURCHASE',
+        role: { in: requiredRoles }
+      }
+    });
+
+    if (rules.length < requiredRoles.length) {
+      const foundRoles = rules.map(r => r.role);
+      const missingRoles = requiredRoles.filter(r => !foundRoles.includes(r));
+      console.warn('PRE-VERIFICATION FAILED: Missing Posting Rules', missingRoles);
+      return res.status(400).json({
+        error: `Missing Finance Posting Setup for Purchase: ${missingRoles.join(', ')}. Please configure these in Ledger Posting Setup.`
+      });
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      // Fetch System Date (Bill Date)
+      console.log('TX START: Resolving company and effective date');
       const company = await tx.companyProfile.findFirst();
-      const billDate = company?.billDate || new Date();
+      const effectiveDate = req.body.purchaseDate ? new Date(req.body.purchaseDate) : (company?.billDate || new Date());
 
-      const now = new Date();
-      const effectiveDate = new Date(billDate);
-      effectiveDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
-
-      // 1. Ensure Supplier & Get Ledger
-      let supplierId = null;
-      let supplierLedgerId = null;
-
-      let supplier = null;
-      if (supplierName) {
-        supplier = await tx.supplier.findFirst({ where: { name: supplierName } });
-        if (!supplier) {
-          supplier = await tx.supplier.create({
-            data: {
-              name: supplierName,
-              phone: req.body.supplierContact,
-              state: req.body.supplierState,
-              contactPerson: req.body.supplierContact
-            }
-          });
-        }
-        supplierId = supplier.id;
-
-        // Ensure Supplier Ledger (Sundry Creditors)
-        const credGroup = await tx.accountGroup.findFirst({ where: { name: 'Sundry Creditors' } });
-        let supLedger = await tx.ledger.findUnique({ where: { name: supplier.name } });
-        if (!supLedger) {
-          // If group missing, create it (fallback)
-          let groupId = credGroup?.id;
-          if (!groupId) {
-            const g = await tx.accountGroup.create({ data: { name: 'Sundry Creditors', groupType: 'LIABILITIES' } });
-            groupId = g.id;
-          }
-          supLedger = await tx.ledger.create({
-            data: { name: supplier.name, groupId, balanceType: 'CREDIT' }
-          });
-        }
-        supplierLedgerId = supLedger.id;
+      // 2. Resolve Supplier
+      console.log('TX: Resolving Supplier Ledgers');
+      let supplier = await tx.supplier.findFirst({ where: { name: supplierName } });
+      if (!supplier && supplierName) {
+        console.log('TX: Creating new supplier:', supplierName);
+        supplier = await tx.supplier.create({
+          data: { name: supplierName, phone: req.body.supplierContact, state: req.body.supplierState }
+        });
       }
 
-      // 2. Calculate Totals (Items + Tax)
-      let totalSubTotal = 0;
-      let totalTax = 0;
-      let totalAmount = 0;
+      // 3. Process Items with Valuation Engine
+      console.log('TX: Processing Item Valuations');
+      let totals = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, pureWt: 0 };
 
       const processedItems = items.map(item => {
-        const qty = parseFloat(item.quantity);
-        const cost = parseFloat(item.unitCost);
-        const taxRate = parseFloat(item.taxPercent || 0);
+        const row = JewelleryValuationEngine.calculatePurchaseRow({
+          netWeight: item.netWeight,
+          touch: item.purity,
+          baseTouch: item.baseTouch,
+          boardRate: item.boardRate,
+          gstPercent: item.taxPercent,
+          stoneAmount: item.stoneAmount
+        });
 
-        const subTotal = qty * cost;
-        const tax = subTotal * (taxRate / 100);
-        const total = subTotal + tax;
-
-        totalSubTotal += subTotal;
-        totalTax += tax;
-        totalAmount += total;
+        totals.metal += row.metalAmount;
+        totals.making += row.makingAmount;
+        totals.stone += row.stoneAmount;
+        totals.tax += row.gstAmount;
+        totals.taxable += row.taxableAmount;
+        totals.pureWt += row.pureWeight;
 
         return {
           productId: item.productId,
-          quantity: qty,
-          unitCost: cost, // Basic Cost
-          totalCost: total // Including Tax logic? Usually DB stores totalCost. 
-          // Schema PurchaseItem has unitCost and totalCost. 
-          // We'll store basic total cost or total with tax? 
-          // Ideally, totalCost in PurchaseItem = subTotal.
+          quantity: parseInt(item.quantity) || 1,
+          grossWeight: item.grossWeight,
+          stoneWeight: item.stoneWeight,
+          netWeight: item.netWeight,
+          purity: item.purity,
+          pureWeight: row.pureWeight,
+          makingCharges: row.makingAmount,
+          stoneValue: row.stoneAmount,
+          taxPercent: item.taxPercent,
+          taxAmount: row.gstAmount,
+          unitCost: row.finalRate,
+          totalCost: row.taxableAmount
         };
       });
 
-      const isCredit = paymentMethod === 'Credit';
-      const paidAmount = isCredit ? 0 : totalAmount;
-      const balanceAmount = isCredit ? totalAmount : 0;
+      const grandTotal = parseFloat((totals.taxable + totals.tax + (parseFloat(roundOffAmount) || 0)).toFixed(2));
 
-      const subTotal = processedItems.reduce((sum, item) => sum + item.totalCost, 0);
-      const taxAmount = totalAmount - subTotal;
-
-      // 3. Create Purchase Record
+      // 4. Create Purchase Record
+      console.log('TX: Saving Purchase Header and Items', { grandTotal });
       const purchase = await tx.purchase.create({
         data: {
-          supplierId,
-          subTotal: subTotal,
-          taxAmount: taxAmount,
-          totalAmount: parseFloat(totalAmount) + (parseFloat(req.body.roundOffAmount) || 0), // Grand Total + Round Off
-          roundOffAmount: parseFloat(req.body.roundOffAmount) || 0,
-          paidAmount,
-          balanceAmount,
+          supplierId: supplier?.id,
+          invoiceNumber: req.body.invoiceNumber,
+          purchaseDate: effectiveDate,
+          subTotal: totals.taxable,
+          taxAmount: totals.tax,
+          totalAmount: grandTotal,
+          roundOffAmount: parseFloat(roundOffAmount) || 0,
+          paidAmount: paymentMethod === 'Credit' ? 0 : grandTotal,
+          balanceAmount: paymentMethod === 'Credit' ? grandTotal : 0,
           paymentMethod: paymentMethod || 'Cash',
-          purchaseDate: req.body.purchaseDate ? new Date(req.body.purchaseDate) : effectiveDate,
-          status: balanceAmount > 0 ? 'partial' : 'completed',
-          branchId: branchId,
-          purchaseTypeId: req.body.purchaseTypeId ? parseInt(req.body.purchaseTypeId) : null,
-          transactionTypeId: req.body.transactionTypeId ? parseInt(req.body.transactionTypeId) : null,
-          items: {
-            create: processedItems.map((item, idx) => {
-              // Standard Calculation Logic
-              const gross = parseFloat(item.grossWeight) || 0;
-              const stone = parseFloat(item.stoneWeight) || 0;
-              const net = parseFloat(item.netWeight) || (gross - stone); // Trust frontend or recalc
-              const purity = parseFloat(item.purity) || 0;
-              const pure = parseFloat(item.pureWeight) || (net * (purity / 100));
-
-              const making = parseFloat(item.makingCharges) || 0;
-              const stoneVal = parseFloat(item.stoneValue) || 0;
-              const other = parseFloat(item.otherCharges) || 0;
-              const taxPct = parseFloat(item.taxPercent) || 0;
-              const basicCost = parseFloat(item.totalAmount) || 0; // Item Total from frontend (Metal + MC + Stone)
-
-              // Calculate Item Tax if not provided
-              const taxAmt = basicCost * (taxPct / 100);
-
-              return {
-                productId: item.productId,
-                quantity: item.quantity,
-                grossWeight: gross,
-                stoneWeight: stone,
-                netWeight: net,
-                purity: purity,
-                pureWeight: pure,
-                makingCharges: making,
-                stoneValue: stoneVal,
-                taxPercent: taxPct,
-                taxAmount: taxAmt,
-                // tdsPercent: 0, // Implement if needed
-                unitCost: item.unitCost, // Board Rate or Rate/g
-                totalCost: basicCost // Storing Item Total as totalCost
-              };
-            })
-          }
+          branchId,
+          items: { create: processedItems }
         },
-        include: {
-          supplier: true,
-          purchaseType: true,
-          transactionType: true,
-          items: { include: { product: true } }
-        }
+        include: { supplier: true }
       });
 
-      // 4. Update Stock & Cost Price
-      for (const item of items) {
+      // 5. Update Inventory & Unit Cost
+      console.log('TX: Updating Inventory Levels');
+      for (const item of processedItems) {
         await tx.productStock.upsert({
           where: { branchId_productId: { branchId, productId: item.productId } },
           update: { quantity: { increment: item.quantity } },
           create: { branchId, productId: item.productId, quantity: item.quantity }
         });
 
-        // Update Product Master Cost Price
         await tx.product.update({
           where: { id: item.productId },
           data: { costPrice: item.unitCost }
         });
       }
+      console.log('TX: Inventory Sync Success');
 
-      // 5. ACCOUNTING ENTRIES ---------------------------
-      try {
-        const userId = req.user ? req.user.id : 1;
-        await processPurchasePosting(tx, purchase, userId);
-      } catch (accErr) {
-        console.error("Accounting Integration Failed:", accErr);
-        throw new Error('Accounting Error: ' + accErr.message);
+      // 6. FINANCIAL POSTING
+      console.log('TX: Resolving Standard Posting Rules');
+      const entries = [];
+      const ref = purchase.invoiceNumber || `PUR-${purchase.id}`;
+
+      // GST Split Logic
+      const companyState = company?.state?.toLowerCase()?.trim();
+      const supplierState = supplier?.state?.toLowerCase()?.trim() || req.body.supplierState?.toLowerCase()?.trim();
+
+      let isInterState = false;
+      if (companyState && supplierState && companyState !== supplierState) {
+        isInterState = true;
       }
 
-      return purchase;
+      console.log(`TX: GST Logic - Company: ${companyState}, Supplier: ${supplierState}, Type: ${isInterState ? 'INTER-STATE (IGST)' : 'INTRA-STATE (CGST+SGST)'}`);
+
+      // A. Debits (Purchases & Taxes)
+      const postingRoles = [
+        { role: 'METAL_PURCHASE', amount: totals.metal },
+        { role: 'MAKING_CHARGE', amount: totals.making },
+        { role: 'STONE_PURCHASE', amount: totals.stone }
+      ];
+
+      // Add split taxes
+      if (totals.tax > 0) {
+        if (isInterState) {
+          postingRoles.push({ role: 'TAX_IGST_INPUT', amount: totals.tax });
+        } else {
+          const halfTax = parseFloat((totals.tax / 2).toFixed(2));
+          postingRoles.push({ role: 'TAX_CGST_INPUT', amount: halfTax });
+          postingRoles.push({ role: 'TAX_SGST_INPUT', amount: parseFloat((totals.tax - halfTax).toFixed(2)) }); // Handle odd cent by subtraction
+        }
+      }
+
+      for (const r of postingRoles) {
+        if (r.amount > 0) {
+          try {
+            const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', r.role);
+            entries.push({ ledgerId: l.id, side: 'DEBIT', amount: parseFloat(r.amount) || 0, description: `Purchase: ${r.role}` });
+          } catch (e) {
+            // Fallback for Tax rules if specific ones are missing, try generic TAX_INPUT (Legacy support)
+            if (r.role.includes('TAX')) {
+              console.warn(`Missing rule for ${r.role}, trying TAX_INPUT fallback...`);
+              const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT');
+              entries.push({ ledgerId: l.id, side: 'DEBIT', amount: parseFloat(r.amount) || 0, description: `Purchase: ${r.role} (Fallback)` });
+            } else {
+              throw e;
+            }
+          }
+        }
+      }
+
+      // Round Off
+      if (Math.abs(purchase.roundOffAmount) > 0) {
+        const rl = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'ROUND_OFF');
+        entries.push({ ledgerId: rl.id, side: purchase.roundOffAmount > 0 ? 'DEBIT' : 'CREDIT', amount: Math.abs(parseFloat(purchase.roundOffAmount)) || 0 });
+      }
+
+      // B. Credits (Supplier Account)
+      const supplierLedger = await FinancePostingEngine.resolvePartyLedger(tx, supplier?.name || 'Walk-in Supplier', 'Sundry Creditors');
+      entries.push({ ledgerId: supplierLedger.id, side: 'CREDIT', amount: parseFloat(grandTotal) || 0, description: `Purchase Invoice #${ref}` });
+
+      // C. Post Main Voucher
+      console.log('TX: Posting Main Purchase Voucher');
+      const mainVoucher = await VoucherPostingService.postVoucher(tx, {
+        type: 'PURCHASE', date: effectiveDate, reference: ref, branchId, userId: user.id
+      }, entries);
+
+      // D. Handle Payment (If not credit)
+      if (purchase.paidAmount > 0) {
+        console.log('TX: Posting Payment Voucher for Cash/Bank Purchase');
+        const payRole = paymentMethod.toLowerCase().includes('bank') ? 'BANK' : 'CASH';
+        const assetLedger = await FinancePostingEngine.resolveLedger(tx, 'PAYMENT', payRole).catch(() =>
+          FinancePostingEngine.resolvePartyLedger(tx, payRole === 'CASH' ? 'Cash' : 'Bank Account', payRole === 'CASH' ? 'Cash-in-Hand' : 'Bank Accounts')
+        );
+
+        await VoucherPostingService.postVoucher(tx, {
+          type: 'PAYMENT', date: effectiveDate, reference: ref, branchId, userId: user.id
+        }, [
+          { ledgerId: supplierLedger.id, side: 'DEBIT', amount: parseFloat(purchase.paidAmount) || 0, description: `Payment for #${ref}` },
+          { ledgerId: assetLedger.id, side: 'CREDIT', amount: parseFloat(purchase.paidAmount) || 0, description: `Cash/Bank Payment` }
+        ]);
+      }
+
+      console.log('TX COMMIT: Full Purchase Workflow Successful');
+      return {
+        ...purchase,
+        voucherNumber: mainVoucher.voucherNumber
+      };
     });
 
     res.status(201).json(result);
   } catch (error) {
-    console.error(error);
+    console.error('API EXCEPTION: Purchase Creation Failed -> ROLLBACK', error.message);
     res.status(500).json({ error: error.message });
   }
 };

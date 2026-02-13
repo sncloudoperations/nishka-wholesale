@@ -36,6 +36,8 @@ export default function CategoryMaster() {
         { value: 'bundle', label: 'Bundle' }
     ];
 
+    const [labelTemplates, setLabelTemplates] = useState([]);
+
     const fetchCategories = async () => {
         try {
             const { data } = await api.get('/categories');
@@ -48,8 +50,18 @@ export default function CategoryMaster() {
         }
     };
 
+    const fetchLabelTemplates = async () => {
+        try {
+            const { data } = await api.get('/label-templates');
+            setLabelTemplates(data);
+        } catch (error) {
+            console.error('Failed to fetch label templates', error);
+        }
+    };
+
     useEffect(() => {
         fetchCategories();
+        fetchLabelTemplates();
     }, []);
 
     const handleSubmit = async (e) => {
@@ -63,7 +75,7 @@ export default function CategoryMaster() {
                 toast.success('Category created successfully');
             }
             setShowModal(false);
-            setFormData({ name: '', unitType: '' });
+            setFormData({ name: '', unitType: '', labelTemplateId: '' });
             setEditingCategory(null);
             fetchCategories();
         } catch (error) {
@@ -86,10 +98,14 @@ export default function CategoryMaster() {
     const openModal = (category = null) => {
         if (category) {
             setEditingCategory(category);
-            setFormData({ name: category.name, unitType: category.unitType || '' });
+            setFormData({
+                name: category.name,
+                unitType: category.unitType || '',
+                labelTemplateId: category.labelTemplateId || ''
+            });
         } else {
             setEditingCategory(null);
-            setFormData({ name: '', unitType: '' });
+            setFormData({ name: '', unitType: '', labelTemplateId: '' });
         }
         setShowModal(true);
     };
@@ -129,15 +145,16 @@ export default function CategoryMaster() {
                         <tr>
                             <th>Category Name</th>
                             <th>Unit Type</th>
+                            <th>Default Label</th>
                             <th>Products Linked</th>
                             <th className="text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
-                            <tr><td colSpan="3" className="text-center py-8">Loading...</td></tr>
+                            <tr><td colSpan="5" className="text-center py-8">Loading...</td></tr>
                         ) : filteredCategories.length === 0 ? (
-                            <tr><td colSpan="3" className="text-center py-8 text-slate-500">No categories found.</td></tr>
+                            <tr><td colSpan="5" className="text-center py-8 text-slate-500">No categories found.</td></tr>
                         ) : (
                             filteredCategories.map((category) => (
                                 <tr key={category.id}>
@@ -156,6 +173,15 @@ export default function CategoryMaster() {
                                             </span>
                                         ) : (
                                             <span className="text-slate-400 text-xs">-</span>
+                                        )}
+                                    </td>
+                                    <td>
+                                        {category.labelTemplate ? (
+                                            <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded">
+                                                {category.labelTemplate.name}
+                                            </span>
+                                        ) : (
+                                            <span className="text-slate-400 text-xs italic">Default</span>
                                         )}
                                     </td>
                                     <td>
@@ -215,6 +241,21 @@ export default function CategoryMaster() {
                                         <option key={unit.value} value={unit.value}>{unit.label}</option>
                                     ))}
                                 </select>
+                            </div>
+
+                            <div className="mb-4">
+                                <label className="block text-sm font-medium text-slate-700 mb-1.5">Default Label Design</label>
+                                <select
+                                    className="input w-full"
+                                    value={formData.labelTemplateId}
+                                    onChange={(e) => setFormData({ ...formData, labelTemplateId: e.target.value })}
+                                >
+                                    <option value="">System Default</option>
+                                    {labelTemplates.map(t => (
+                                        <option key={t.id} value={t.id}>{t.name}</option>
+                                    ))}
+                                </select>
+                                <p className="text-xs text-slate-400 mt-1">If set, new barcodes for this category will use this label design.</p>
                             </div>
 
                             <div className="flex justify-end gap-3 pt-2">

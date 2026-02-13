@@ -41,11 +41,16 @@ model User {
   profileImage           String?
   isOnline               Boolean   @default(false)
   lastSeen               DateTime?
+  lastSessionId          String?
+  lockedItems            PurchaseItem[] @relation("LockedItems")
+  createdBarcodes        BarcodeMaster[] @relation("BarcodeCreator")
+  themeColor             String?  // JSON string: { primaryColor, secondaryColor, gradientType }
 }
 
 model Branch {
   id            Int            @id @default(autoincrement())
   name          String
+  type          String         @default("BRANCH") // "BRANCH" or "HEAD_OFFICE"
   address       String?
   phone         String?
   email         String?
@@ -57,6 +62,7 @@ model Branch {
   payments      Payment[]
   productStocks ProductStock[]
   purchases     Purchase[]
+  purchaseReturns PurchaseReturn[]
   sales         Sale[]
   users         User[]
   outgoingTransfers StockTransfer[] @relation("FromBranch")
@@ -68,6 +74,38 @@ model Branch {
   terminals         Terminal[]
   products          Product[]
   models            ProductModel[]
+  oldGoldPurchases  OldGoldPurchase[]
+  stockApprovals    StockApproval[]
+  weighingScaleSetting WeighingScaleSetting?
+  orders          Order[] @relation("BranchOrders")
+  receivedOrders  Order[] @relation("TargetBranchOrders")
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  orderNumber     String      @unique
+  orderDate       DateTime    @default(now())
+  branchId        Int         // Origin Branch
+  branch          Branch      @relation("BranchOrders", fields: [branchId], references: [id])
+  targetBranchId  Int?        // Target Branch (receiving the order)
+  targetBranch    Branch?     @relation("TargetBranchOrders", fields: [targetBranchId], references: [id])
+  status          String      @default("PENDING") // PENDING, CONFIRMED, IN_PRODUCTION, READY, SHIPPED, DELIVERED, CANCELLED
+  totalItems      Int         @default(0)
+  totalWeight     Decimal     @default(0) @db.Decimal(10, 3)
+  remarks         String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id              Int          @id @default(autoincrement())
+  orderId         Int
+  order           Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  modelId         Int
+  model           ProductModel @relation(fields: [modelId], references: [id])
+  quantity        Int
+  expectedWeight  Decimal?     @db.Decimal(10, 3)
 }
 
 model CompanyProfile {
@@ -97,6 +135,8 @@ model CompanyProfile {
   bankId             Int?
   bank               Bank?    @relation(fields: [bankId], references: [id])
   billDate           DateTime @default(now())
+  defaultLabelTemplateId Int?
+  defaultLabelTemplate LabelTemplate? @relation(fields: [defaultLabelTemplateId], references: [id])
 }
 
 model State {
@@ -128,6 +168,8 @@ model Customer {
   sales     Sale[]
   challans  DeliveryChallan[]
   quotations Quotation[]
+  oldGoldPurchases OldGoldPurchase[]
+  stockApprovals   StockApproval[]
 }
 
 model Supplier {
@@ -143,14 +185,31 @@ model Supplier {
   updatedAt     DateTime   @updatedAt
   payments      Payment[]
   purchases     Purchase[]
+  purchaseReturns PurchaseReturn[]
+  stockApprovals StockApproval[]
 }
 
 model Category {
-  id       Int       @id @default(autoincrement())
-  name     String    @unique
-  unitType String?
-  products Product[]
-  models   ProductModel[]
+  id              Int            @id @default(autoincrement())
+  name            String         @unique
+  unitType        String?
+  labelTemplateId Int?
+  labelTemplate   LabelTemplate? @relation(fields: [labelTemplateId], references: [id])
+  products        Product[]
+  models          ProductModel[]
+  subCategories   SubCategory[]
+}
+
+model SubCategory {
+  id          Int            @id @default(autoincrement())
+  name        String
+  categoryId  Int
+  category    Category       @relation(fields: [categoryId], references: [id])
+  models      ProductModel[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([name, categoryId])
 }
 
 model Product {
@@ -187,18 +246,40 @@ model Product {
   makingChargeType String?       @default("per_gram") // per_gram, fixed, percentage
   stoneCharges    Decimal?       @db.Decimal(10, 2)
   huid            String?        // Hallmarking ID
+  
+  // Tag Weight Logic
+  minTagWeight    Decimal?       @default(0) @db.Decimal(10, 3)
+  maxTagWeight    Decimal?       @default(0) @db.Decimal(10, 3)
+  tagWeight       Decimal?       @default(0) @db.Decimal(10, 3)
+  isTagWeightSet  Boolean        @default(false)
+  isTagWeightMandatory Boolean    @default(false)
+
 
   branchId        Int?
   branch          Branch?        @relation(fields: [branchId], references: [id])
   category        Category?      @relation(fields: [categoryId], references: [id])
+  brandId         Int?
+  brand           Brand?         @relation(fields: [brandId], references: [id])
   stocks          ProductStock[]
   purchaseItems   PurchaseItem[]
   saleItems       SaleItem[]
   transferItems   StockTransferItem[]
   challanItems    DeliveryChallanItem[]
   quotationItems  QuotationItem[]
+  purchaseReturnItems PurchaseReturnItem[]
+  approvalItems   StockApprovalItem[]
+  barcodes        BarcodeMaster[]
 
   @@unique([barcode, branchId])
+}
+
+model Brand {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  products  Product[]
+  models    ProductModel[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }
 
 model ProductStock {
@@ -235,6 +316,8 @@ model Purchase {
   transactionTypeId Int?
   transactionType   TransactionType? @relation(fields: [transactionTypeId], references: [id])
   items         PurchaseItem[]
+  barcodes      BarcodeMaster[]
+  purchaseReturns PurchaseReturn[]
 }
 
 model PurchaseItem {
@@ -255,8 +338,16 @@ model PurchaseItem {
   tdsAmount      Decimal? @db.Decimal(10, 2)
   unitCost       Decimal  @db.Decimal(10, 2)
   totalCost      Decimal  @db.Decimal(10, 2)
+  barcodedQty    Int      @default(0)
+  barcodedWeight Decimal  @default(0) @db.Decimal(10, 3)
+  barcodedGrossWeight Decimal @default(0) @db.Decimal(10, 3)
+  barcodedStoneWeight Decimal @default(0) @db.Decimal(10, 3)
+  lockedAt       DateTime?
+  lockedById     Int?
+  lockedBy       User?    @relation("LockedItems", fields: [lockedById], references: [id])
   product        Product  @relation(fields: [productId], references: [id])
   purchase       Purchase @relation(fields: [purchaseId], references: [id])
+  barcodes       BarcodeMaster[]
 }
 
 model Sale {
@@ -322,6 +413,7 @@ model SaleItem {
   makingCharge    Decimal? @db.Decimal(10, 2)
   makingChargeType String?
   stoneCharges    Decimal? @db.Decimal(10, 2)
+  pureWeight      Decimal? @db.Decimal(10, 3)
   metalRate       Decimal? @db.Decimal(10, 2)
 
   product         Product @relation(fields: [productId], references: [id])
@@ -905,14 +997,23 @@ model ProductModel {
   name            String
   touchPercent    Decimal        @db.Decimal(5, 2)
   touchCode       String?
+  minTagWeight    Decimal?       @default(0) @db.Decimal(10, 3)
+  maxTagWeight    Decimal?       @default(0) @db.Decimal(10, 3)
   imageUrl        String?
+  size            String?
+  designCode      String?        @unique
   isActive        Boolean        @default(true)
   categoryId      Int
   category        Category       @relation(fields: [categoryId], references: [id])
   branchId        Int?
   branch          Branch?        @relation(fields: [branchId], references: [id])
+  brandId         Int?
+  brand           Brand?         @relation(fields: [brandId], references: [id])
+  subCategoryId   Int?
+  subCategory     SubCategory?   @relation(fields: [subCategoryId], references: [id])
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+  orderItems      OrderItem[]
 }
 
 model PurchaseType {
@@ -924,6 +1025,7 @@ model PurchaseType {
   createdAt      DateTime @default(now())
   updatedAt      DateTime   @updatedAt
   purchases      Purchase[]
+  purchaseReturns PurchaseReturn[]
 }
 
 model TransactionType {
@@ -934,4 +1036,247 @@ model TransactionType {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   purchases   Purchase[]
+  purchaseReturns PurchaseReturn[]
+}
+
+model OldGoldPurchase {
+  id              Int            @id @default(autoincrement())
+  invoiceNumber   String         @unique
+  customerId      Int?
+  customer        Customer?      @relation(fields: [customerId], references: [id])
+  purchaseDate    DateTime       @default(now())
+  totalAmount     Decimal        @db.Decimal(15, 2)
+  pureWeight      Decimal        @db.Decimal(10, 3)
+  purityDiff      Decimal        @default(0) @db.Decimal(10, 3)
+  remarks         String?
+  status          String         @default("COMPLETED")
+  branchId        Int
+  branch          Branch         @relation(fields: [branchId], references: [id])
+  items           OldGoldItem[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model OldGoldItem {
+  id                Int             @id @default(autoincrement())
+  oldGoldPurchaseId Int
+  oldGoldPurchase   OldGoldPurchase @relation(fields: [oldGoldPurchaseId], references: [id], onDelete: Cascade)
+  description       String?
+  grossWeight       Decimal         @db.Decimal(10, 3)
+  stoneWeight       Decimal         @default(0) @db.Decimal(10, 3)
+  netWeight         Decimal         @db.Decimal(10, 3)
+  touch             Decimal         @db.Decimal(5, 2)
+  pureWeight        Decimal         @db.Decimal(10, 3)
+  rate              Decimal         @db.Decimal(10, 2)
+  amount            Decimal         @db.Decimal(15, 2)
+}
+
+model StockApproval {
+  id              Int                  @id @default(autoincrement())
+  approvalNumber  String               @unique
+  customerId      Int?
+  customer        Customer?            @relation(fields: [customerId], references: [id])
+  supplierId      Int?
+  supplier        Supplier?            @relation(fields: [supplierId], references: [id])
+  date            DateTime             @default(now())
+  status          String               @default("PENDING") // PENDING, RETURNED, SOLD, PARTIAL
+  remarks         String?
+  totalWeight     Decimal              @db.Decimal(10, 3)
+  totalPureWeight Decimal              @db.Decimal(10, 3)
+  branchId        Int
+  branch          Branch               @relation(fields: [branchId], references: [id])
+  items           StockApprovalItem[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+}
+
+model StockApprovalItem {
+  id              Int           @id @default(autoincrement())
+  approvalId      Int
+  approval        StockApproval @relation(fields: [approvalId], references: [id], onDelete: Cascade)
+  productId       Int
+  product         Product       @relation(fields: [productId], references: [id])
+  quantity        Int
+  grossWeight     Decimal       @db.Decimal(10, 3)
+  netWeight       Decimal       @db.Decimal(10, 3)
+  pureWeight      Decimal       @db.Decimal(10, 3)
+  status          String        @default("PENDING") // PENDING, RETURNED, SOLD
+}
+
+model BarcodeMaster {
+  id            Int      @id @default(autoincrement())
+  barcodeNo     String   @unique
+  purchaseId    Int?
+  purchase      Purchase? @relation(fields: [purchaseId], references: [id])
+  purchaseItemId Int?
+  purchaseItem   PurchaseItem? @relation(fields: [purchaseItemId], references: [id])
+  purchaseReturnId Int?
+  purchaseReturn PurchaseReturn? @relation(fields: [purchaseReturnId], references: [id])
+
+  productId     Int?
+  product       Product? @relation(fields: [productId], references: [id])
+  designId      Int?
+  grossWeight   Decimal  @db.Decimal(10, 3)
+  stoneWeight   Decimal  @default(0) @db.Decimal(10, 3)
+  netWeight     Decimal  @db.Decimal(10, 3)
+  purchaseCost  Decimal? @db.Decimal(15, 2)
+  touch         Decimal? @db.Decimal(10, 3)
+  touchCode     String?
+  stoneCharge   Decimal? @default(0) @db.Decimal(10, 2)
+  tagWeight     Decimal? @default(0) @db.Decimal(10, 3)
+  isTagWeightSet Boolean @default(false)
+  status        String   @default("Draft") // Draft, Approved, Sold, Returned
+  stockLedger   StockLedger[]
+  createdById   Int?
+  createdBy     User?    @relation("BarcodeCreator", fields: [createdById], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  returnItem    PurchaseReturnItem? @relation("BarcodeReturnItem")
+}
+
+model StockLedger {
+  id            Int      @id @default(autoincrement())
+  barcodeNo     String
+  barcode       BarcodeMaster @relation(fields: [barcodeNo], references: [barcodeNo])
+  inwardWt      Decimal  @default(0) @db.Decimal(10, 3)
+  outwardWt     Decimal  @default(0) @db.Decimal(10, 3)
+  balanceWt     Decimal  @default(0) @db.Decimal(10, 3)
+  createdAt     DateTime @default(now())
+}
+
+model LabelTemplate {
+  id          Int            @id @default(autoincrement())
+  name        String         @unique
+  widthMm     Float          @default(50)
+  heightMm    Float          @default(25)
+  gapMm       Float          @default(2)
+  printerDpi  Int            @default(203) // 203 or 300
+  zplCode     String?        @db.Text
+  elements    LabelElement[]
+  isDefault   Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  categories  Category[]
+  updatedAt   DateTime       @updatedAt
+  companyProfiles CompanyProfile[]
+}
+
+model LabelElement {
+  id          Int           @id @default(autoincrement())
+  templateId  Int
+  template    LabelTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  type        String        // TEXT, BARCODE, LINE, IMAGE, RECTANGLE
+  fieldName   String?       // For dynamic data: productName, weight, purity, etc.
+  staticText  String?       // For static labels like "G.Wt"
+  xPosition   Float
+  yPosition   Float
+  width       Float?
+  height      Float?
+  fontSize    Int           @default(12)
+  isBold      Boolean       @default(false)
+  fontFamily  String?       // Zebra font selection (0, A, B, etc.)
+  barcodeType String?       // CODE128, DATAMATRIX, QR
+  rotation    Int           @default(0) // 0, 90, 180, 270
+}
+
+model WeighingScaleSetting {
+  id              Int      @id @default(autoincrement())
+  branchId        Int      @unique
+  branch          Branch   @relation(fields: [branchId], references: [id])
+
+  // Connection Settings
+  baudRate        Int      @default(9600)
+  dataBits        Int      @default(8)
+  stopBits        Int      @default(1)
+  parity          String   @default("none")
+  flowControl     String   @default("none")
+
+  // Data Parsing Settings
+  lineEnding      String   @default("\\r\\n")
+  weightRegex     String   @default("([\\d.]+)")
+  weightUnit      String   @default("g")
+  decimalPlaces   Int      @default(3)
+
+  // Behavior Settings
+  captureMode     String   @default("auto")
+  stabilityDelay  Int      @default(500)
+  autoFillField   String   @default("grossWeight")
+
+  // Scale identification
+  scaleName       String?
+  scaleModel      String?
+
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+
+model TDS {
+  id                 Int      @id @default(autoincrement())
+  sectionCode       String   @unique // e.g., "194C", "194J"
+  description       String?  // Nature of payment
+  thresholdSingle   Decimal? @default(0) @db.Decimal(15, 2)
+  thresholdAggregate Decimal? @default(0) @db.Decimal(15, 2)
+  rateWithPan       Decimal  @default(0) @db.Decimal(5, 2)
+  rateWithoutPan    Decimal  @default(0) @db.Decimal(5, 2)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model PurchaseReturn {
+  id            Int            @id @default(autoincrement())
+  returnNumber  String        @unique
+  purchaseId    Int?
+  purchase      Purchase?     @relation(fields: [purchaseId], references: [id])
+  supplierId    Int?
+  supplier      Supplier?     @relation(fields: [supplierId], references: [id])
+  returnDate    DateTime      @default(now())
+  subTotal      Decimal       @default(0) @db.Decimal(10, 2)
+  taxAmount     Decimal       @default(0) @db.Decimal(10, 2)
+  totalAmount   Decimal       @db.Decimal(10, 2)
+  status        String        @default("completed")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  paymentMethod String?
+  balanceAmount Decimal       @default(0) @db.Decimal(10, 2)
+  paidAmount    Decimal       @default(0) @db.Decimal(10, 2)
+  roundOffAmount Decimal      @default(0) @db.Decimal(10, 2)
+  branchId      Int
+  branch        Branch        @relation(fields: [branchId], references: [id])
+  
+  purchaseTypeId Int?
+  purchaseType   PurchaseType? @relation(fields: [purchaseTypeId], references: [id])
+  transactionTypeId Int?
+  transactionType   TransactionType? @relation(fields: [transactionTypeId], references: [id])
+  
+  items         PurchaseReturnItem[]
+  barcodes      BarcodeMaster[]
+}
+
+model PurchaseReturnItem {
+  id              Int            @id @default(autoincrement())
+  purchaseReturnId Int
+  purchaseReturn  PurchaseReturn @relation(fields: [purchaseReturnId], references: [id])
+  productId       Int
+  product         Product        @relation(fields: [productId], references: [id])
+  
+  quantity        Int
+  grossWeight     Decimal?       @db.Decimal(10, 3)
+  stoneWeight     Decimal?       @db.Decimal(10, 3)
+  netWeight       Decimal?       @db.Decimal(10, 3)
+  purity          Decimal?       @db.Decimal(10, 3)
+  pureWeight      Decimal?       @db.Decimal(10, 3)
+  
+  makingCharges   Decimal?       @db.Decimal(10, 2)
+  stoneValue      Decimal?       @db.Decimal(10, 2)
+  
+  taxPercent      Decimal?       @db.Decimal(5, 2)
+  taxAmount       Decimal?       @db.Decimal(10, 2)
+  
+  unitCost        Decimal        @db.Decimal(10, 2)
+  totalCost       Decimal        @db.Decimal(10, 2)
+  
+  barcodeId       Int?           @unique
+  barcode         BarcodeMaster? @relation("BarcodeReturnItem", fields: [barcodeId], references: [id])
 }

@@ -1,6 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans antialiased bg-slate-50 text-slate-900;
+  }
+}
 
 /* React Resizable Styles */
 .react-resizable {
@@ -19,17 +27,24 @@
 }
 
 :root {
-  --primary: #10b981; /* Emerald 500 */
-  --primary-dark: #059669; /* Emerald 600 */
-  --primary-light: #d1fae5; /* Emerald 100 */
+  --primary: #10b981;
+  /* Emerald 500 */
+  --primary-dark: #059669;
+  /* Emerald 600 */
+  --primary-light: #d1fae5;
+  /* Emerald 100 */
 
-  --bg-main: #f8fafc; /* Slate 50 */
+  --bg-main: #f8fafc;
+  /* Slate 50 */
   --bg-card: #ffffff;
 
-  --text-main: #1e293b; /* Slate 800 */
-  --text-muted: #64748b; /* Slate 500 */
+  --text-main: #1e293b;
+  /* Slate 800 */
+  --text-muted: #64748b;
+  /* Slate 500 */
 
-  --border: #e2e8f0; /* Slate 200 */
+  --border: #e2e8f0;
+  /* Slate 200 */
 
   --danger: #ef4444;
   --success: #10b981;
@@ -54,12 +69,13 @@
 /* Force specific colors for different toast types if needed, 
    but variables above handle most. 
    Additional overrides for specificity: 
-*/
+ */
 .Toastify__toast--success {
-    border-left: 4px solid var(--primary);
+  border-left: 4px solid var(--primary);
 }
+
 .Toastify__toast--error {
-    border-left: 4px solid var(--danger);
+  border-left: 4px solid var(--danger);
 }
 
 * {
@@ -69,47 +85,74 @@
 }
 
 body {
-  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
   background-color: var(--bg-main);
   color: var(--text-main);
-  line-height: 1.5;
+  line-height: normal;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Fix for Semi-Bold focus */
+.font-semibold {
+  font-weight: 600;
+}
+
+.font-bold,
+.font-black {
+  font-weight: 600 !important;
+  /* Force semi-bold as per user request */
+}
+
+/* Fix for DatePicker z-index (Backside issue) */
+.react-datepicker-popper {
+  z-index: 9999 !important;
 }
 
 /* Layout Utilities */
 .flex {
   display: flex;
 }
+
 .flex-col {
   flex-direction: column;
 }
+
 .items-center {
   align-items: center;
 }
+
 .justify-between {
   justify-content: space-between;
 }
+
 .gap-2 {
   gap: 0.5rem;
 }
+
 .gap-4 {
   gap: 1rem;
 }
+
 .w-full {
   width: 100%;
 }
+
 .h-screen {
   height: 100vh;
 }
+
 .mb-6 {
   margin-bottom: 1.5rem;
 }
 
 /* Typography */
 h1 {
-  font-size: 1.875rem; /* 30px */
+  font-size: 1.875rem;
+  /* 30px */
   font-weight: 700;
-  color: #0f172a; /* Slate 900 */
+  color: #0f172a;
+  /* Slate 900 */
   letter-spacing: -0.025em;
 }
 
@@ -122,9 +165,11 @@ h2 {
 .text-muted {
   color: var(--text-muted);
 }
+
 .font-bold {
   font-weight: 700;
 }
+
 .font-medium {
   font-weight: 500;
 }
@@ -149,13 +194,12 @@ h2 {
 }
 
 .btn-primary {
-  background: linear-gradient(
-    135deg,
-    var(--primary) 0%,
-    var(--primary-dark) 100%
-  );
+  background: linear-gradient(135deg,
+      var(--primary) 0%,
+      var(--primary-dark) 100%);
   color: white;
-  box-shadow: 0 4px 6px -1px var(--primary); /* subtle colored shadow */
+  box-shadow: 0 4px 6px -1px var(--primary);
+  /* subtle colored shadow */
 }
 
 .btn-primary:hover {
@@ -224,18 +268,23 @@ h2 {
 }
 
 .table-modern thead {
-  background-color: #f1f5f9; /* Slate 100 */
-  border-bottom: 1px solid #cbd5e1; /* Slate 300 */
+  background-color: #f1f5f9;
+  /* Slate 100 */
+  border-bottom: 1px solid #cbd5e1;
+  /* Slate 300 */
 }
 
 .table-modern th {
   padding: 0.5rem 0.75rem;
   font-weight: 700;
-  color: #334155; /* Slate 700 */
+  color: #334155;
+  /* Slate 700 */
   text-transform: uppercase;
-  font-size: 0.6875rem; /* 11px */
+  font-size: 0.6875rem;
+  /* 11px */
   letter-spacing: 0.05em;
-  border-right: 1px solid #cbd5e1; /* Slate 300 */
+  border-right: 1px solid #cbd5e1;
+  /* Slate 300 */
   vertical-align: middle;
 }
 
@@ -267,7 +316,8 @@ h2 {
 /* Sidebar Specifics */
 .sidebar {
   width: 260px;
-  background-color: #0f172a; /* Slate 900 */
+  background-color: #0f172a;
+  /* Slate 900 */
   height: 100vh;
   position: fixed;
   left: 0;
@@ -280,7 +330,8 @@ h2 {
 
 .sidebar-header {
   padding: 1.5rem;
-  border-bottom: 1px solid #1e293b; /* Slate 800 */
+  border-bottom: 1px solid #1e293b;
+  /* Slate 800 */
 }
 
 .sidebar-menu {
@@ -307,11 +358,9 @@ h2 {
 }
 
 .menu-item.active {
-  background: linear-gradient(
-    90deg,
-    var(--primary) 0%,
-    var(--primary-dark) 100%
-  );
+  background: linear-gradient(90deg,
+      var(--primary) 0%,
+      var(--primary-dark) 100%);
   color: white;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
 }

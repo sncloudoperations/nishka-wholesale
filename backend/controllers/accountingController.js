@@ -156,6 +156,74 @@ exports.deleteLedger = async (req, res) => {
   }
 };
 
+exports.importLedgers = async (req, res) => {
+  try {
+    const { ledgers } = req.body;
+
+    if (!Array.isArray(ledgers)) {
+      return res.status(400).json({ error: 'Ledgers must be an array' });
+    }
+
+    const results = await prisma.$transaction(async (tx) => {
+      const imported = [];
+      const errors = [];
+
+      for (const item of ledgers) {
+        try {
+          const { name, groupName, groupType, openingBalance, balanceType, description } = item;
+
+          if (!name || !groupName) {
+            errors.push({ name: name || 'Unknown', error: 'Name and Group Name are required' });
+            continue;
+          }
+
+          // Find or create account group
+          let group = await tx.accountGroup.findUnique({
+            where: { name: groupName }
+          });
+
+          if (!group) {
+            group = await tx.accountGroup.create({
+              data: {
+                name: groupName,
+                groupType: groupType || 'EXPENSES', // Default if not specified
+                isSystem: false
+              }
+            });
+          }
+
+          const ledger = await tx.ledger.upsert({
+            where: { name },
+            update: {
+              groupId: group.id,
+              openingBalance: parseFloat(openingBalance || 0),
+              balanceType: balanceType || 'DEBIT',
+              description: description || undefined
+            },
+            create: {
+              name,
+              groupId: group.id,
+              openingBalance: parseFloat(openingBalance || 0),
+              balanceType: balanceType || 'DEBIT',
+              description: description || undefined,
+              isSystem: false
+            }
+          });
+
+          imported.push(ledger);
+        } catch (itemErr) {
+          errors.push({ name: item.name, error: itemErr.message });
+        }
+      }
+      return { imported, errors };
+    });
+
+    res.json(results);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 // ==================== VOUCHERS ====================
 
 // Generate voucher number

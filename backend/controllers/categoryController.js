@@ -4,12 +4,11 @@ const prisma = require('../utils/prismaClient');
 exports.getAllCategories = async (req, res) => {
     try {
         const categories = await prisma.category.findMany({
-            orderBy: { name: 'asc' },
             include: {
-                _count: {
-                    select: { products: true }
-                }
-            }
+                _count: { select: { products: true } },
+                labelTemplate: true // Include label template
+            },
+            orderBy: { name: 'asc' }
         });
         res.json(categories);
     } catch (error) {
@@ -22,15 +21,19 @@ exports.createCategory = async (req, res) => {
     if (req.user.role !== 'admin') {
         return res.status(403).json({ error: 'Only administrators can create categories' });
     }
-    const { name, unitType } = req.body;
+    const { name, unitType, labelTemplateId } = req.body;
     try {
         const category = await prisma.category.create({
-            data: { name, unitType }
+            data: {
+                name,
+                unitType,
+                labelTemplateId: labelTemplateId ? parseInt(labelTemplateId) : null
+            }
         });
         res.status(201).json(category);
     } catch (error) {
         if (error.code === 'P2002') {
-            return res.status(400).json({ message: 'Category already exists' });
+            return res.status(400).json({ error: 'Category already exists' });
         }
         res.status(500).json({ error: error.message });
     }
@@ -42,11 +45,15 @@ exports.updateCategory = async (req, res) => {
         return res.status(403).json({ error: 'Only administrators can update categories' });
     }
     const { id } = req.params;
-    const { name, unitType } = req.body;
+    const { name, unitType, labelTemplateId } = req.body;
     try {
         const category = await prisma.category.update({
             where: { id: parseInt(id) },
-            data: { name, unitType }
+            data: {
+                name,
+                unitType,
+                labelTemplateId: labelTemplateId ? parseInt(labelTemplateId) : null
+            }
         });
         res.json(category);
     } catch (error) {

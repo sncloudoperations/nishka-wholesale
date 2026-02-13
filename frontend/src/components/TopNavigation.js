@@ -12,6 +12,7 @@ export default function TopNavigation() {
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [menuSearch, setMenuSearch] = useState(''); // New state for menu search
   const searchRef = useRef(null);
   const closeTimeoutRef = useRef(null);
 
@@ -36,12 +37,16 @@ export default function TopNavigation() {
       clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
     }
+    if (activeDropdown !== groupTitle) {
+      setMenuSearch('');
+    }
     setActiveDropdown(groupTitle);
   };
 
   const handleMouseLeave = () => {
     closeTimeoutRef.current = setTimeout(() => {
       setActiveDropdown(null);
+      setMenuSearch(''); // Clear menu search when closing
     }, 300); // 300ms delay for stability
   };
 
@@ -139,11 +144,23 @@ export default function TopNavigation() {
                   className="absolute top-full left-0 w-64 pt-2 z-50"
                   onMouseEnter={() => handleMouseEnter(group.title)}
                 >
-                  <div className="bg-white border text-left border-gray-100 rounded-lg shadow-xl py-2 max-h-[70vh] overflow-y-auto thin-scrollbar">
-                    <div className="px-3 py-1.5 mb-1 bg-slate-50 border-b border-gray-50">
-                      <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{group.title} Modules</h4>
+                  <div className="bg-white border text-left border-gray-100 rounded-lg shadow-xl py-2 max-h-[450px] overflow-y-auto thin-scrollbar">
+                    {/* Menu Search Input */}
+                    <div className="px-3 pb-2 sticky top-0 bg-white z-10 border-b border-gray-50 mb-1">
+                      <div className="relative">
+                        <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+                        <input
+                          type="text"
+                          placeholder={`Search ${group.title}...`}
+                          className="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-md focus:outline-none focus:ring-1 focus:ring-primary/50 text-slate-700 placeholder-slate-400 transition-all message-search-input"
+                          value={menuSearch}
+                          onChange={(e) => setMenuSearch(e.target.value)}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                      </div>
                     </div>
-                    {group.items.map((item) => (
+
+                    {group.items.filter(item => item.name.toLowerCase().includes(menuSearch.toLowerCase())).map((item) => (
                       <div
                         key={item.path}
                         onClick={() => handleItemClick(item)}

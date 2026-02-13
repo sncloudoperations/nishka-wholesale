@@ -1,23 +1,39 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiLayers, FiDownload, FiCheckCircle, FiAlertCircle } from 'react-icons/fi';
+import { FiLayers, FiDownload, FiCheckCircle, FiAlertCircle, FiFileText } from 'react-icons/fi';
+import { exportToPDF } from '../../../utils/exportUtils';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function BalanceSheet() {
+    const { theme } = useTheme();
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [asOfDate, setAsOfDate] = useState(new Date().toISOString().split('T')[0]);
+    const [branches, setBranches] = useState([]);
+    const [selectedBranch, setSelectedBranch] = useState('');
 
     useEffect(() => {
+        fetchBranches();
         fetchBalanceSheet();
     }, []);
+
+    const fetchBranches = async () => {
+        try {
+            const res = await api.get('/branches');
+            setBranches(res.data);
+        } catch (err) {
+            console.error(err);
+        }
+    };
 
     const fetchBalanceSheet = async () => {
         setLoading(true);
         try {
             const params = new URLSearchParams();
             if (asOfDate) params.append('asOfDate', asOfDate);
-            
+            if (selectedBranch) params.append('branchId', selectedBranch);
+
             const res = await api.get(`/accounting/reports/balance-sheet?${params}`);
             setData(res.data);
         } catch (err) {
@@ -26,6 +42,41 @@ export default function BalanceSheet() {
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleExportPDF = () => {
+        if (!data) return;
+        const columns = [
+            { header: 'Account Name', key: 'ledgerName' },
+            { header: 'Group', key: 'groupName' },
+            { header: 'Type', key: 'type' },
+            { header: 'Amount', key: 'amountFormatted' }
+        ];
+
+        const assetRows = data.assets.map(item => ({ ...item, type: 'Asset', amountFormatted: item.amount.toFixed(2) }));
+        const liabilityRows = data.liabilities.map(item => ({ ...item, type: 'Liability', amountFormatted: item.amount.toFixed(2) }));
+        const equityRows = data.equity.map(item => ({ ...item, type: 'Equity', amountFormatted: item.amount.toFixed(2) }));
+
+        const combined = [
+            { ledgerName: '--- ASSETS ---' },
+            ...assetRows,
+            { ledgerName: 'TOTAL ASSETS', amountFormatted: data.totalAssets.toFixed(2) },
+            { ledgerName: '' },
+            { ledgerName: '--- LIABILITIES ---' },
+            ...liabilityRows,
+            { ledgerName: '' },
+            { ledgerName: '--- EQUITY ---' },
+            ...equityRows,
+            { ledgerName: 'TOTAL LIA + EQ', amountFormatted: (data.totalLiabilities + data.totalEquity).toFixed(2) }
+        ];
+
+        exportToPDF(
+            combined,
+            `Balance Sheet as of ${asOfDate}`,
+            columns,
+            theme?.companyProfile,
+            theme
+        );
     };
 
     return (
@@ -41,30 +92,55 @@ export default function BalanceSheet() {
                         <p className="text-white/80 text-[10px] uppercase font-normal tracking-widest mt-0.5">Corporate Accounting Division</p>
                     </div>
                     <div className="hidden md:block h-8 border-l border-white/10 mx-2" />
-                    <div className="flex items-center gap-3">
-                        <div className="flex flex-col">
-                            <span className="text-[9px] text-white/60 uppercase tracking-tighter">Reporting Date</span>
-                            <input
-                                type="date"
-                                className="bg-transparent border-none p-0 text-sm text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
-                                value={asOfDate}
-                                onChange={e => setAsOfDate(e.target.value)}
-                            />
+                    <div className="flex flex-col md:flex-row items-center gap-4">
+                        {/* Branch Selector */}
+                        <div className="flex items-center gap-2">
+                            <span className="text-[9px] text-white/60 uppercase tracking-tighter">Branch</span>
+                            <select
+                                className="bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-white focus:outline-none focus:ring-1 focus:ring-white/50 cursor-pointer"
+                                value={selectedBranch}
+                                onChange={e => setSelectedBranch(e.target.value)}
+                            >
+                                <option value="" className="text-slate-800">All Branches</option>
+                                {branches.map(branch => (
+                                    <option key={branch.id} value={branch.id} className="text-slate-800">{branch.name}</option>
+                                ))}
+                            </select>
                         </div>
-                        <button
-                            onClick={fetchBalanceSheet}
-                            className="bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
-                        >
-                            Update Report
-                        </button>
+
+                        <div className="flex items-center gap-3">
+                            <div className="flex flex-col">
+                                <span className="text-[9px] text-white/60 uppercase tracking-tighter">Reporting Date</span>
+                                <input
+                                    type="date"
+                                    className="bg-transparent border-none p-0 text-sm text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                    value={asOfDate}
+                                    onChange={e => setAsOfDate(e.target.value)}
+                                />
+                            </div>
+                            <button
+                                onClick={fetchBalanceSheet}
+                                className="bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
+                            >
+                                Update Report
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <button
-                    onClick={() => window.print()}
-                    className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-all text-xs font-normal border border-white/10 backdrop-blur-sm shadow-sm"
-                >
-                    <FiDownload size={14} className="text-white" /> Export PDF / Print
-                </button>
+                <div className="flex gap-2">
+                    <button
+                        onClick={handleExportPDF}
+                        className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-all text-xs font-normal border border-white/10 backdrop-blur-sm shadow-sm"
+                    >
+                        <FiFileText size={14} className="text-white" /> Export PDF
+                    </button>
+                    <button
+                        onClick={() => window.print()}
+                        className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-all text-xs font-normal border border-white/10 backdrop-blur-sm shadow-sm"
+                    >
+                        <FiDownload size={14} className="text-white" /> Print
+                    </button>
+                </div>
             </header>
 
             {loading ? (
@@ -135,7 +211,7 @@ export default function BalanceSheet() {
                             <div className="bg-gradient-to-r from-primary-dark to-primary px-4 py-3 border-b border-slate-300 text-xs text-white uppercase font-normal tracking-wider">
                                 Liabilities & Equity (Sources of Funds)
                             </div>
-                            
+
                             {/* Liabilities Sub-section */}
                             <table className="w-full border-collapse">
                                 <thead className="bg-slate-50 text-[11px] uppercase text-slate-400 border-b border-slate-200">
@@ -161,7 +237,7 @@ export default function BalanceSheet() {
                                             </td>
                                         </tr>
                                     ))}
-                                    
+
                                     <tr>
                                         <td colSpan="2" className="px-4 py-1 bg-slate-50/50 text-[10px] text-slate-400 uppercase font-normal tracking-widest border-b border-t border-slate-100 mt-2">
                                             Equity & Retained Earnings
@@ -198,7 +274,7 @@ export default function BalanceSheet() {
                             </table>
                         </div>
                     </div>
-                    
+
                     <div className="mt-8 text-center text-[10px] text-slate-300 uppercase tracking-[0.3em] font-normal no-print">
                         Computer Generated Document - Professional Accounting Mode
                     </div>

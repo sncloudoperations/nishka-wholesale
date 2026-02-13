@@ -198,7 +198,7 @@ export default function ContraEntry() {
                 <div className="space-y-4">
                     <div className="bg-white rounded-xl shadow-md border border-slate-200">
                         {/* Status / Header Bar */}
-                        <div className={`px-6 py-2 flex justify-between items-center ${editId ? 'bg-blue-600' : 'bg-primary-dark'} transition-colors`}>
+                        <div className={`px-6 py-2 flex justify-between items-center ${editId ? 'bg-primary-dark/90' : 'bg-primary'} transition-colors`}>
                             <div className="flex items-center gap-4">
                                 <span className="text-[10px] font-bold text-white/70 uppercase tracking-widest">Type:</span>
                                 <span className="text-xs font-bold text-white uppercase tracking-wider">
@@ -281,7 +281,7 @@ export default function ContraEntry() {
                                     <p className="text-[10px] text-slate-400 mt-2 italic">Funds will be deducted from this ledger.</p>
                                 </div>
 
-                                <div className="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-sm border border-slate-100 -mx-5 z-10 text-blue-500">
+                                <div className="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-sm border border-slate-100 -mx-5 z-10 text-primary">
                                     <FiRefreshCw size={18} />
                                 </div>
 
@@ -325,7 +325,7 @@ export default function ContraEntry() {
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="flex-1 bg-slate-900 text-white py-3.5 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-slate-800 shadow-md hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
+                                    className="flex-1 bg-primary text-white py-3.5 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-primary-dark shadow-md hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
                                 >
                                     <FiSave size={16} />
                                     {isSubmitting ? 'PROCESSING...' : (editId ? 'UPDATE ENTRY' : 'POST CONTRA ENTRY')}
@@ -472,7 +472,7 @@ export default function ContraEntry() {
                 isOpen={isSaveModalOpen}
                 onClose={() => setIsSaveModalOpen(false)}
                 onConfirm={confirmSave}
-                type="success"
+                type="primary"
                 title={editId ? "Update Contra Entry" : "Post Contra Entry"}
                 message={editId ? "Confirm that you want to apply these adjustments to the existing entry." : "This will create a new contra entry and update ledger balances immediately."}
                 confirmText={editId ? "Update Now" : "Post Contra"}

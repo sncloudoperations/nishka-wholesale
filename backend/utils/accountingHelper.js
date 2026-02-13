@@ -194,8 +194,39 @@ async function processSalePosting(tx, sale, userId) {
 async function processPurchasePosting(tx, purchase, userId) {
   const reference = purchase.invoiceNumber || `PUR-${purchase.id}`;
 
-  // Dynamic Posting based on setup
+  // 1. Dynamic Posting based on setup (Purchase, Taxes, Round Off, Supplier)
   await postTransaction(tx, 'PURCHASE', purchase, userId, reference, `Purchase Bill #${reference}`);
+
+  // 2. Handle Payment if paid (immediate cash/bank purchase)
+  if (parseFloat(purchase.paidAmount) > 0) {
+    const payMethod = purchase.paymentMethod || 'Cash';
+    let role = 'CASH';
+    let defaultLedger = 'Cash';
+    let defaultGroup = 'Cash-in-Hand';
+
+    if (payMethod.toLowerCase().includes('online') || payMethod.toLowerCase().includes('bank') || payMethod.toLowerCase().includes('card')) {
+      role = 'BANK';
+      defaultLedger = 'Bank Account';
+      defaultGroup = 'Bank Accounts';
+    }
+
+    const assetLedger = await getLedgerByRole(tx, 'PAYMENT', role, defaultLedger, defaultGroup);
+
+    // The credit goes out of the asset (Cash/Bank), and the debit goes to the Supplier (balancing the purchase credit)
+    const supplierLedger = await ensureLedger(tx, purchase.supplier ? purchase.supplier.name : 'Unknown Supplier', 'Sundry Creditors');
+
+    await postVoucher(tx, {
+      type: 'PAYMENT',
+      date: purchase.purchaseDate ? new Date(purchase.purchaseDate) : new Date(),
+      amount: parseFloat(purchase.paidAmount),
+      narration: `Payment for Purchase #${reference}`,
+      reference: reference,
+      createdBy: userId
+    }, [
+      { ledgerId: supplierLedger.id, type: 'DEBIT', amount: parseFloat(purchase.paidAmount) },
+      { ledgerId: assetLedger.id, type: 'CREDIT', amount: parseFloat(purchase.paidAmount) }
+    ]);
+  }
 }
 
 module.exports = {

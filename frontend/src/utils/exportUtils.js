@@ -4,100 +4,124 @@
  * @param {String} fileName - Name of the file without extension
  */
 export const exportToExcel = (data, fileName = 'export') => {
-    if (!data || !data.length) {
-        console.warn('No data to export');
-        return;
-    }
+  if (!data || !data.length) {
+    console.warn('No data to export');
+    return;
+  }
 
-    // Get headers from first object keys
-    const headers = Object.keys(data[0]);
+  // Get headers from first object keys
+  const headers = Object.keys(data[0]);
 
-    // Create CSV content
-    const csvContent = [
-        headers.join(','), // Header row
-        ...data.map(row =>
-            headers.map(fieldName => {
-                let value = row[fieldName];
-                // Handle strings with commas by wrapping in quotes
-                if (typeof value === 'string' && value.includes(',')) {
-                    value = `"${value}"`;
-                }
-                return value;
-            }).join(',')
-        )
-    ].join('\n');
+  // Create CSV content
+  const csvContent = [
+    headers.join(','), // Header row
+    ...data.map(row =>
+      headers.map(fieldName => {
+        let value = row[fieldName];
+        // Handle strings with commas by wrapping in quotes
+        if (typeof value === 'string' && value.includes(',')) {
+          value = `"${value}"`;
+        }
+        return value;
+      }).join(',')
+    )
+  ].join('\n');
 
-    // Create download link
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `${fileName}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  // Create download link
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `${fileName}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 };
 
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
 /**
- * Export data to PDF (Basic Browser Print)
+ * Export data to PDF using jsPDF and AutoTable
  * @param {Array} data - Array of objects
  * @param {String} title - Title of the report
- * @param {Array} columns - Array of column keys to include
+ * @param {Array} columns - Array of column keys/headers
  */
-export const exportToPDF = (data, title = 'Report', columns = []) => {
-    // Check if we have data
-    if (!data || !data.length) {
-        console.warn('No data to print');
-        return;
-    }
+export const exportToPDF = (data, title = 'Report', columns = [], company = null, theme = null) => {
+  if (!data || !data.length) {
+    console.warn('No data to export');
+    return;
+  }
 
-    // Use headers from data if columns not provided
-    const headers = columns.length ? columns : Object.keys(data[0]);
+  const doc = new jsPDF();
+  let currentY = 15;
 
-    // Create a new window for printing
-    const printWindow = window.open('', '_blank');
+  // --- Branding Section ---
+  if (company) {
+    // Company Name
+    doc.setFontSize(20);
+    doc.setFont(undefined, 'bold');
+    doc.setTextColor(theme?.primaryColor || '#10b981');
+    doc.text(company.companyName || 'My Company', 14, currentY);
+    currentY += 8;
 
-    const htmlContent = `
-    <html>
-      <head>
-        <title>${title}</title>
-        <style>
-          body { font-family: Arial, sans-serif; padding: 20px; }
-          h1 { text-align: center; color: #333; }
-          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-          th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 12px; }
-          th { background-color: #f2f2f2; font-weight: bold; }
-          tr:nth-child(even) { background-color: #f9f9f9; }
-        </style>
-      </head>
-      <body>
-        <h1>${title}</h1>
-        <p>Generated on: ${new Date().toLocaleString()}</p>
-        <table>
-          <thead>
-            <tr>
-              ${headers.map(h => `<th>${h.toUpperCase()}</th>`).join('')}
-            </tr>
-          </thead>
-          <tbody>
-            ${data.map(row => `
-              <tr>
-                ${headers.map(header => `<td>${row[header] !== undefined && row[header] !== null ? row[header] : ''}</td>`).join('')}
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </body>
-    </html>
-  `;
+    // Address & Contact
+    doc.setFontSize(10);
+    doc.setFont(undefined, 'normal');
+    doc.setTextColor(100);
 
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
-    printWindow.focus();
+    const details = [
+      company.address,
+      [company.city, company.state, company.pincode].filter(Boolean).join(', '),
+      company.phone && `Ph: ${company.phone}`,
+      company.email && `Email: ${company.email}`
+    ].filter(Boolean);
 
-    // Give time for styles to load
-    setTimeout(() => {
-        printWindow.print();
-        printWindow.close();
-    }, 500);
+    details.forEach(line => {
+      doc.text(String(line), 14, currentY);
+      currentY += 5;
+    });
+
+    currentY += 5; // Spacing
+  } else {
+    currentY = 22; // Default start if no company info
+  }
+
+  // Report Title
+  doc.setFontSize(16);
+  doc.setFont(undefined, 'bold');
+  doc.setTextColor(40);
+  doc.text(title, 14, currentY);
+  currentY += 8;
+
+  // Add Timestamp
+  doc.setFontSize(9);
+  doc.setFont(undefined, 'normal');
+  doc.setTextColor(100);
+  doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, currentY);
+  currentY += 5;
+
+  // Prepare Table Data
+  const tableHeaders = columns.length ? columns.map(c => c.header || c) : Object.keys(data[0]);
+  const tableKeys = columns.length ? columns.map(c => c.key || c) : Object.keys(data[0]);
+
+  const tableData = data.map(row => tableKeys.map(key => {
+    const val = row[key];
+    return val !== undefined && val !== null ? String(val) : '';
+  }));
+
+  // Generate Table
+  autoTable(doc, {
+    head: [tableHeaders],
+    body: tableData,
+    startY: currentY + 5,
+    theme: 'grid',
+    styles: { fontSize: 8, cellPadding: 2 },
+    headStyles: {
+      fillColor: theme?.primaryColor || [16, 185, 129], // Use theme color or Default Emerald
+      textColor: 255
+    },
+  });
+
+  doc.save(`${title.replace(/\s+/g, '_').toLowerCase()}_${new Date().getTime()}.pdf`);
 };

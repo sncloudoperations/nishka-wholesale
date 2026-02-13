@@ -51,7 +51,7 @@ exports.updateCompanyProfile = async (req, res) => {
   const {
     companyName, address, city, state, pincode, phone, email, website, registrationNumber,
     currencyCode, currencySymbol, country, taxSystem, bankId,
-    primaryColor, secondaryColor, gradientType, billDate
+    primaryColor, secondaryColor, gradientType, billDate, defaultLabelTemplateId
   } = req.body;
 
   let logoUrl = req.body.logoUrl;
@@ -104,6 +104,9 @@ exports.updateCompanyProfile = async (req, res) => {
 
     if (bankId !== undefined) {
       data.bankId = bankId ? parseInt(bankId) : null;
+    }
+    if (defaultLabelTemplateId !== undefined) {
+      data.defaultLabelTemplateId = defaultLabelTemplateId ? parseInt(defaultLabelTemplateId) : null;
     }
 
     // Images

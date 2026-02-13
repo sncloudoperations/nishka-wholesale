@@ -3,8 +3,10 @@ const router = express.Router();
 const companyController = require('../controllers/companyController');
 const upload = require('../middleware/uploadMiddleware');
 
+const authMiddleware = require('../middleware/authMiddleware');
+
 router.get('/', companyController.getCompanyProfile);
-router.post('/', upload.fields([{ name: 'logo', maxCount: 1 }, { name: 'dashboardImage', maxCount: 1 }]), companyController.updateCompanyProfile);
-router.post('/day-closing', companyController.performDayClosing);
+router.post('/', authMiddleware, upload.fields([{ name: 'logo', maxCount: 1 }, { name: 'dashboardImage', maxCount: 1 }]), companyController.updateCompanyProfile);
+router.post('/day-closing', authMiddleware, companyController.performDayClosing);
 
 module.exports = router;

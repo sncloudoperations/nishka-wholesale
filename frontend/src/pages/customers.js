@@ -121,7 +121,7 @@ export default function Customers() {
         setGstVerified(true);
 
         if (data.manualEntry) {
-          toast.success(`GSTIN verified! State: ${data.state}. Please enter other details manually.`);
+          toast.warning(data.message || 'GSTIN verified. Please enter details manually.');
         } else {
           toast.success(`GSTIN verified! ${data.legalName || data.tradeName}`);
         }

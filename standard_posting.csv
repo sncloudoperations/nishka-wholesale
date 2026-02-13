@@ -1,0 +1,14 @@
+Mapping Label,Transaction Type,Role,Ledger Name,Side,Mapping Detail,Method,Target Table
+Customer Account,SALES,CUSTOMER,Sundry Debtors,DEBIT,totalAmount,INDIVIDUAL,Sale
+Gold Sales Revenue,SALES,GOLD_SALES,Gold Sales,CREDIT,subTotal,INDIVIDUAL,Sale
+Silver Sales Revenue,SALES,SILVER_SALES,Silver Sales,CREDIT,silverSubTotal,INDIVIDUAL,Sale
+Sale CGST,SALES,TAX_CGST,Output CGST,CREDIT,cgstAmount,INDIVIDUAL,Sale
+Sale SGST,SALES,TAX_SGST,Output SGST,CREDIT,sgstAmount,INDIVIDUAL,Sale
+Supplier Account,PURCHASE,SUPPLIER,Sundry Creditors,CREDIT,totalAmount,INDIVIDUAL,Purchase
+Gold Purchase Cost,PURCHASE,MAIN_ACCOUNT,Gold Purchase,DEBIT,subTotal,INDIVIDUAL,Purchase
+Purchase CGST,PURCHASE,TAX_CGST,Input CGST,DEBIT,cgstAmount,INDIVIDUAL,Purchase
+Purchase SGST,PURCHASE,TAX_SGST,Input SGST,DEBIT,sgstAmount,INDIVIDUAL,Purchase
+Cash Receipt,RECEIPT,CASH,Cash,DEBIT,amount,INDIVIDUAL,Payment
+Customer Receipt,RECEIPT,CUSTOMER,Sundry Debtors,CREDIT,amount,INDIVIDUAL,Payment
+Cash Payment,PAYMENT,CASH,Cash,CREDIT,amount,INDIVIDUAL,Payment
+Supplier Payment,PAYMENT,SUPPLIER,Sundry Creditors,DEBIT,amount,INDIVIDUAL,Payment

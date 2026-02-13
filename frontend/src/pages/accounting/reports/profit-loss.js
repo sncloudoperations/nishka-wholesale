@@ -1,20 +1,34 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiTrendingUp, FiDownload, FiSearch } from 'react-icons/fi';
+import { FiTrendingUp, FiDownload, FiFileText } from 'react-icons/fi';
+import { exportToPDF } from '../../../utils/exportUtils';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function ProfitLoss() {
+    const { theme } = useTheme();
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [searchTerm, setSearchTerm] = useState('');
     const [dateRange, setDateRange] = useState({
         startDate: '',
-        endDate: ''
+        endDate: new Date().toISOString().split('T')[0]
     });
+    const [branches, setBranches] = useState([]);
+    const [selectedBranch, setSelectedBranch] = useState('');
 
     useEffect(() => {
+        fetchBranches();
         fetchProfitLoss();
     }, []);
+
+    const fetchBranches = async () => {
+        try {
+            const res = await api.get('/branches');
+            setBranches(res.data);
+        } catch (err) {
+            console.error(err);
+        }
+    };
 
     const fetchProfitLoss = async () => {
         setLoading(true);
@@ -22,50 +36,90 @@ export default function ProfitLoss() {
             const params = new URLSearchParams();
             if (dateRange.startDate) params.append('startDate', dateRange.startDate);
             if (dateRange.endDate) params.append('endDate', dateRange.endDate);
-            
+            if (selectedBranch) params.append('branchId', selectedBranch);
+
             const res = await api.get(`/accounting/reports/profit-loss?${params}`);
             setData(res.data);
         } catch (err) {
             console.error(err);
-            toast.error('Failed to load profit & loss statement');
+            toast.error('Failed to load P&L report');
         } finally {
             setLoading(false);
         }
     };
 
-    const handleFilter = () => {
-        fetchProfitLoss();
+    const handleExportPDF = () => {
+        if (!data) return;
+
+        // Flatten data for PDF
+        const pdfData = [];
+
+        // Income Section
+        pdfData.push({ ledgerName: 'INCOME', amount: '' });
+        (data.income || []).forEach(item => {
+            pdfData.push({
+                ledgerName: item.ledgerName,
+                amount: (item.total || item.amount || 0).toFixed(2)
+            });
+        });
+        pdfData.push({ ledgerName: 'Total Income', amount: (data.totalIncome || 0).toFixed(2) });
+
+        // Expense Section
+        pdfData.push({ ledgerName: '', amount: '' }); // Spacer
+        pdfData.push({ ledgerName: 'EXPENSES', amount: '' });
+        (data.expenses || []).forEach(item => {
+            pdfData.push({
+                ledgerName: item.ledgerName,
+                amount: (item.total || item.amount || 0).toFixed(2)
+            });
+        });
+        pdfData.push({ ledgerName: 'Total Expenses', amount: (data.totalExpenses || 0).toFixed(2) });
+
+        // Net Profit/Loss
+        pdfData.push({ ledgerName: '', amount: '' }); // Spacer
+        pdfData.push({
+            ledgerName: data.netProfit >= 0 ? 'NET PROFIT' : 'NET LOSS',
+            amount: Math.abs(data.netProfit || 0).toFixed(2)
+        });
+
+        const columns = [
+            { header: 'Particulars', key: 'ledgerName' },
+            { header: 'Amount', key: 'amount' }
+        ];
+
+        exportToPDF(
+            pdfData,
+            `Profit & Loss ${dateRange.startDate ? `from ${dateRange.startDate}` : ''} to ${dateRange.endDate}`,
+            columns,
+            theme?.companyProfile,
+            theme
+        );
     };
 
-    const filteredIncome = data?.income.filter(item =>
-        item.ledgerName.toLowerCase().includes(searchTerm.toLowerCase())
-    ) || [];
-
-    const filteredExpenses = data?.expenses.filter(item =>
-        item.ledgerName.toLowerCase().includes(searchTerm.toLowerCase())
-    ) || [];
+    const filteredIncome = data?.income || [];
+    const filteredExpenses = data?.expenses || [];
 
     const handleExport = () => {
         if (!data) return;
         const csvContent = [
             ['INCOME'],
             ['Ledger Name', 'Group', 'Amount'],
-            ...filteredIncome.map(item => [item.ledgerName, item.groupName, item.amount.toFixed(2)]),
-            ['', 'TOTAL INCOME', data.totalIncome.toFixed(2)],
+            ...filteredIncome.map(item => [item.ledgerName, item.groupName, (item.total || 0).toFixed(2)]),
+            ['', 'TOTAL INCOME', (data.totalIncome || 0).toFixed(2)],
             [''],
             ['EXPENSES'],
             ['Ledger Name', 'Group', 'Amount'],
-            ...filteredExpenses.map(item => [item.ledgerName, item.groupName, item.amount.toFixed(2)]),
-            ['', 'TOTAL EXPENSES', data.totalExpenses.toFixed(2)],
+            ...filteredExpenses.map(item => [item.ledgerName, item.groupName, (item.total || 0).toFixed(2)]),
+            ['', 'TOTAL EXPENSES', (data.totalExpenses || 0).toFixed(2)],
             [''],
-            ['', data.isProfitable ? 'NET PROFIT' : 'NET LOSS', Math.abs(data.netProfit).toFixed(2)]
+            ['', data.netProfit >= 0 ? 'NET PROFIT' : 'NET LOSS', Math.abs(data.netProfit).toFixed(2)]
         ].map(row => row.join(',')).join('\n');
 
         const blob = new Blob([csvContent], { type: 'text/csv' });
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'profit-loss.csv';
+        a.download = `profit-loss-${dateRange.startDate || 'all'}-${dateRange.endDate || 'all'}.csv`;
         a.click();
     };
 
@@ -79,52 +133,71 @@ export default function ProfitLoss() {
                     </div>
                     <div>
                         <h1 className="text-lg font-normal text-white leading-tight">Profit & Loss Statement</h1>
-                        <p className="text-white/80 text-[10px] uppercase font-normal tracking-widest mt-0.5">Corporate Accounting Division</p>
+                        <p className="text-white/80 text-[10px] uppercase font-normal tracking-widest mt-0.5">Financial Performance</p>
                     </div>
+                </div>
+                <div className="flex flex-col md:flex-row items-center gap-4">
                     <div className="hidden md:block h-8 border-l border-white/10 mx-2" />
-                    <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
-                        <div className="flex items-center gap-2">
-                            <span className="text-[9px] text-white/60 uppercase tracking-tighter">Period</span>
-                            <div className="flex items-center gap-2 bg-white/5 px-2 py-1 rounded border border-white/10">
-                                <input
-                                    type="date"
-                                    className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
-                                    value={dateRange.startDate}
-                                    onChange={e => setDateRange({...dateRange, startDate: e.target.value})}
-                                />
-                                <span className="text-white/30 text-xs">to</span>
-                                <input
-                                    type="date"
-                                    className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
-                                    value={dateRange.endDate}
-                                    onChange={e => setDateRange({...dateRange, endDate: e.target.value})}
-                                />
-                            </div>
-                        </div>
-                        <div className="relative">
-                            <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" size={14} />
+                    {/* Branch Selector */}
+                    <div className="flex items-center gap-2">
+                        <span className="text-[9px] text-white/60 uppercase tracking-tighter">Branch</span>
+                        <select
+                            className="bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-white focus:outline-none focus:ring-1 focus:ring-white/50 cursor-pointer"
+                            value={selectedBranch}
+                            onChange={e => setSelectedBranch(e.target.value)}
+                        >
+                            <option value="" className="text-slate-800">All Branches</option>
+                            {branches.map(branch => (
+                                <option key={branch.id} value={branch.id} className="text-slate-800">{branch.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        <div className="flex flex-col">
+                            <span className="text-[9px] text-white/60 uppercase tracking-tighter">Start Date</span>
                             <input
-                                type="text"
-                                placeholder="Search ledgers..."
-                                className="bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-white/50 w-48 font-normal"
-                                value={searchTerm}
-                                onChange={e => setSearchTerm(e.target.value)}
+                                type="date"
+                                className="bg-transparent border-none p-0 text-sm text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                value={dateRange.startDate}
+                                onChange={e => setDateRange({ ...dateRange, startDate: e.target.value })}
+                            />
+                        </div>
+                        <div className="w-px h-6 bg-white/10"></div>
+                        <div className="flex flex-col">
+                            <span className="text-[9px] text-white/60 uppercase tracking-tighter">End Date</span>
+                            <input
+                                type="date"
+                                className="bg-transparent border-none p-0 text-sm text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                value={dateRange.endDate}
+                                onChange={e => setDateRange({ ...dateRange, endDate: e.target.value })}
                             />
                         </div>
                         <button
-                            onClick={handleFilter}
-                            className="bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
+                            onClick={fetchProfitLoss}
+                            className="ml-2 bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
                         >
-                            Apply
+                            Update Report
+                        </button>
+                    </div>
+
+                    <div className="flex gap-2 border-l border-white/10 pl-2">
+                        <button
+                            onClick={handleExport}
+                            className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/10 backdrop-blur-sm shadow-sm"
+                            title="Export CSV"
+                        >
+                            <FiDownload size={14} />
+                        </button>
+                        <button
+                            onClick={handleExportPDF}
+                            className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/10 backdrop-blur-sm shadow-sm"
+                            title="Export PDF"
+                        >
+                            <FiFileText size={14} />
                         </button>
                     </div>
                 </div>
-                <button
-                    onClick={handleExport}
-                    className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-all text-xs font-normal border border-white/10 backdrop-blur-sm shadow-sm"
-                >
-                    <FiDownload size={14} className="text-white" /> Export CSV
-                </button>
             </header>
 
             {loading ? (
@@ -142,12 +215,13 @@ export default function ProfitLoss() {
                                     <tr>
                                         <th className="px-4 py-1.5 text-left font-normal border-r border-slate-200 w-12">#</th>
                                         <th className="px-4 py-1.5 text-left font-normal border-r border-slate-200">Particulars</th>
+                                        <th className="px-4 py-1.5 text-right font-normal border-r border-slate-200">Weight (g)</th>
                                         <th className="px-4 py-1.5 text-right font-normal">Amount (₹)</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 font-normal">
                                     {filteredIncome.length === 0 ? (
-                                        <tr><td colSpan="3" className="px-4 py-10 text-center text-slate-300 text-xs uppercase tracking-widest font-normal">No Income Recorded</td></tr>
+                                        <tr><td colSpan="4" className="px-4 py-10 text-center text-slate-300 text-xs uppercase tracking-widest font-normal">No Income Recorded</td></tr>
                                     ) : (
                                         filteredIncome.map((item, index) => (
                                             <tr key={index} className="hover:bg-slate-50 transition-colors text-[13px] text-slate-600">
@@ -156,8 +230,11 @@ export default function ProfitLoss() {
                                                     <div className="font-normal">{item.ledgerName}</div>
                                                     <div className="text-[10px] text-slate-400 uppercase tracking-tighter">{item.groupName}</div>
                                                 </td>
+                                                <td className="px-4 py-1.5 text-right tabular-nums text-slate-500 border-r border-slate-100">
+                                                    {(item.weight || 0).toFixed(3)}
+                                                </td>
                                                 <td className="px-4 py-1.5 text-right tabular-nums text-primary-dark">
-                                                    {item.amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                                    {item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                 </td>
                                             </tr>
                                         ))
@@ -167,15 +244,16 @@ export default function ProfitLoss() {
                                         <tr key={`empty-inc-${i}`} className="h-9">
                                             <td className="border-r border-slate-100"></td>
                                             <td className="border-r border-slate-100"></td>
+                                            <td className="border-r border-slate-100"></td>
                                             <td></td>
                                         </tr>
                                     ))}
                                 </tbody>
                                 <tfoot>
                                     <tr className="bg-gradient-to-r from-primary-dark to-primary border-t border-slate-300">
-                                        <td className="px-4 py-3 font-normal text-white border-r border-white/10 uppercase text-xs" colSpan="2">Total Operating Income</td>
+                                        <td className="px-4 py-3 font-normal text-white border-r border-white/10 uppercase text-xs" colSpan="3">Total Operating Income</td>
                                         <td className="px-4 py-3 text-right tabular-nums text-white font-normal text-sm">
-                                            {data.totalIncome.toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                            {data.totalIncome.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                         </td>
                                     </tr>
                                 </tfoot>
@@ -192,12 +270,13 @@ export default function ProfitLoss() {
                                     <tr>
                                         <th className="px-4 py-1.5 text-left font-normal border-r border-slate-200 w-12">#</th>
                                         <th className="px-4 py-1.5 text-left font-normal border-r border-slate-200">Particulars</th>
+                                        <th className="px-4 py-1.5 text-right font-normal border-r border-slate-200">Weight (g)</th>
                                         <th className="px-4 py-1.5 text-right font-normal">Amount (₹)</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 font-normal">
                                     {filteredExpenses.length === 0 ? (
-                                        <tr><td colSpan="3" className="px-4 py-10 text-center text-slate-300 text-xs uppercase tracking-widest font-normal">No Expenses Recorded</td></tr>
+                                        <tr><td colSpan="4" className="px-4 py-10 text-center text-slate-300 text-xs uppercase tracking-widest font-normal">No Expenses Recorded</td></tr>
                                     ) : (
                                         filteredExpenses.map((item, index) => (
                                             <tr key={index} className="hover:bg-slate-50 transition-colors text-[13px] text-slate-600">
@@ -206,8 +285,11 @@ export default function ProfitLoss() {
                                                     <div className="font-normal">{item.ledgerName}</div>
                                                     <div className="text-[10px] text-slate-400 uppercase tracking-tighter">{item.groupName}</div>
                                                 </td>
+                                                <td className="px-4 py-1.5 text-right tabular-nums text-slate-500 border-r border-slate-100">
+                                                    {(item.weight || 0).toFixed(3)}
+                                                </td>
                                                 <td className="px-4 py-1.5 text-right tabular-nums text-rose-600">
-                                                    {item.amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                                    {item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                 </td>
                                             </tr>
                                         ))
@@ -217,15 +299,16 @@ export default function ProfitLoss() {
                                         <tr key={`empty-exp-${i}`} className="h-9">
                                             <td className="border-r border-slate-100"></td>
                                             <td className="border-r border-slate-100"></td>
+                                            <td className="border-r border-slate-100"></td>
                                             <td></td>
                                         </tr>
                                     ))}
                                 </tbody>
                                 <tfoot>
                                     <tr className="bg-gradient-to-r from-primary-dark to-primary border-t border-slate-300">
-                                        <td className="px-4 py-3 font-normal text-white border-r border-white/10 uppercase text-xs" colSpan="2">Total Operating Expenses</td>
+                                        <td className="px-4 py-3 font-normal text-white border-r border-white/10 uppercase text-xs" colSpan="3">Total Operating Expenses</td>
                                         <td className="px-4 py-3 text-right tabular-nums text-white font-normal text-sm">
-                                            {data.totalExpenses.toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                            {data.totalExpenses.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                         </td>
                                     </tr>
                                 </tfoot>
@@ -245,13 +328,13 @@ export default function ProfitLoss() {
                             <div className="text-right">
                                 <span className="text-3xl font-normal text-white tabular-nums tracking-tighter">
                                     <span className="text-sm mr-2 opacity-60">₹</span>
-                                    {Math.abs(data.netProfit).toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                    {Math.abs(data.netProfit).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </span>
                                 <p className="text-[10px] text-white/50 uppercase tracking-widest mt-1">Reflected in Retained Earnings</p>
                             </div>
                         </div>
                     </div>
-                    
+
                     <div className="text-center text-[10px] text-slate-300 uppercase tracking-[0.3em] font-normal pt-4 no-print">
                         Computer Generated Document - Professional Accounting Mode
                     </div>

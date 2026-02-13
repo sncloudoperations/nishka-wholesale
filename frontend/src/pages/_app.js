@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ToastContainer } from 'react-toastify';
 import { TabProvider } from '@/context/TabContext';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { CartProvider } from '@/context/CartContext';
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
@@ -27,22 +28,24 @@ export default function App({ Component, pageProps }) {
   return (
     <ThemeProvider>
       <TabProvider>
-        <Layout>
-          <Component {...pageProps} />
-          <ToastContainer
-            position="bottom-right"
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop={false}
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="light"
-            style={{ zIndex: 99999 }}
-          />
-        </Layout>
+        <CartProvider>
+          <Layout>
+            <Component {...pageProps} />
+            <ToastContainer
+              position="top-center"
+              autoClose={3000}
+              hideProgressBar={false}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme="light"
+              style={{ zIndex: 99999 }}
+            />
+          </Layout>
+        </CartProvider>
       </TabProvider>
     </ThemeProvider>
   );

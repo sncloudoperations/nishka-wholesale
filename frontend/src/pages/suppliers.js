@@ -1,20 +1,46 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import { FiPlus, FiTrash2, FiEdit2, FiTruck, FiMapPin, FiPhone, FiBox, FiSearch } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiEdit2, FiTruck, FiMapPin, FiPhone, FiBox, FiSearch, FiCheck, FiLoader } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function Suppliers() {
+  const { theme } = useTheme();
   const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [currentId, setCurrentId] = useState(null);
-  const [formData, setFormData] = useState({ name: '', phone: '', email: '', address: '', gstNumber: '', contactPerson: '' });
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    address: '',
+    city: '',
+    state: '',
+    pincode: '',
+    gstin: '',
+    contactPerson: '',
+    partyType: 'B2B'
+  });
   const [searchQuery, setSearchQuery] = useState('');
+  const [verifyingGST, setVerifyingGST] = useState(false);
+  const [gstVerified, setGstVerified] = useState(false);
+  const [states, setStates] = useState([]);
 
   useEffect(() => {
     fetchSuppliers();
+    fetchStates();
   }, []);
+
+  const fetchStates = async () => {
+    try {
+      const { data } = await api.get('/states');
+      setStates(data);
+    } catch (err) {
+      console.error('Failed to fetch states', err);
+    }
+  };
 
   const fetchSuppliers = async () => {
     try {
@@ -31,11 +57,21 @@ export default function Suppliers() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // Concatenate address if needed, or save separately. 
+      // For now, checks if backend supports city/pincode. 
+      // Based on schema, we only have state and address. 
+      // We will append city/pincode to address for legacy support if backend doesn't change schema.
+      const payload = {
+        ...formData,
+        gstNumber: formData.gstin, // Map gstin to gstNumber
+        address: `${formData.address}${formData.city ? `, ${formData.city}` : ''}${formData.pincode ? ` - ${formData.pincode}` : ''}`
+      };
+
       if (isEdit) {
-        await api.put(`/suppliers/${currentId}`, formData);
+        await api.put(`/suppliers/${currentId}`, payload);
         toast.success('Supplier updated');
       } else {
-        await api.post('/suppliers', formData);
+        await api.post('/suppliers', payload);
         toast.success('Supplier added');
       }
       setShowModal(false);
@@ -58,23 +94,97 @@ export default function Suppliers() {
   };
 
   const openEdit = (supplier) => {
+    // Extract address parts if possible or just load as is
     setFormData({
       name: supplier.name,
       phone: supplier.phone || '',
       email: supplier.email || '',
       address: supplier.address || '',
-      gstNumber: supplier.gstNumber || '',
-      contactPerson: supplier.contactPerson || ''
+      city: '', // Cannot easily extract from string without specific format
+      state: supplier.state || '',
+      pincode: '',
+      gstin: supplier.gstNumber || '',
+      contactPerson: supplier.contactPerson || '',
+      partyType: 'B2B'
     });
     setCurrentId(supplier.id);
     setIsEdit(true);
+    setGstVerified(!!supplier.gstNumber);
     setShowModal(true);
   };
 
   const resetForm = () => {
-    setFormData({ name: '', phone: '', email: '', address: '', gstNumber: '', contactPerson: '' });
+    setFormData({
+      name: '',
+      phone: '',
+      email: '',
+      address: '',
+      city: '',
+      state: '',
+      pincode: '',
+      gstin: '',
+      contactPerson: '',
+      partyType: 'B2B'
+    });
     setIsEdit(false);
     setCurrentId(null);
+    setGstVerified(false);
+  };
+
+  // Verify GSTIN and fetch details
+  const verifyGSTIN = async () => {
+    const gstin = formData.gstin.trim().toUpperCase();
+
+    if (!gstin) {
+      toast.error('Please enter a GSTIN number');
+      return;
+    }
+
+    if (gstin.length !== 15) {
+      toast.error('GSTIN must be 15 characters');
+      return;
+    }
+
+    setVerifyingGST(true);
+    try {
+      const { data } = await api.get(`/gst/verify/${gstin}`);
+
+      if (data.valid) {
+        // Auto-fill form with fetched data
+        setFormData(prev => ({
+          ...prev,
+          gstin: data.gstin,
+          name: data.legalName || data.tradeName || prev.name,
+          address: data.address || prev.address,
+          city: data.city || prev.city,
+          state: data.state || prev.state,
+          pincode: data.pincode || prev.pincode,
+          partyType: 'B2B'
+        }));
+
+        setGstVerified(true);
+
+        if (data.manualEntry) {
+          toast.warning(data.message || 'GSTIN verified. Please enter name and address manually.');
+        } else {
+          toast.success(`GSTIN verified! ${data.legalName || data.tradeName}`);
+        }
+      } else {
+        toast.error(data.error || 'Invalid GSTIN');
+        setGstVerified(false);
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error(err.response?.data?.error || 'Failed to verify GSTIN');
+      setGstVerified(false);
+    } finally {
+      setVerifyingGST(false);
+    }
+  };
+
+  const handleGSTINChange = (value) => {
+    setFormData({ ...formData, gstin: value.toUpperCase() });
+    setGstVerified(false);
   };
 
   const filteredSuppliers = suppliers.filter(s =>
@@ -117,6 +227,7 @@ export default function Suppliers() {
               <th>Contact Person</th>
               <th>Phone</th>
               <th>GST Number</th>
+              <th>State</th>
               <th>Address</th>
               <th className="text-right">Actions</th>
             </tr>
@@ -127,7 +238,8 @@ export default function Suppliers() {
                 <td className="font-bold text-slate-700">{supplier.name}</td>
                 <td className="text-sm text-slate-600">{supplier.contactPerson || '-'}</td>
                 <td className="text-sm text-slate-600">{supplier.phone}</td>
-                <td className="text-sm text-slate-600">{supplier.gstNumber || '-'}</td>
+                <td className="text-sm text-slate-600 font-mono">{supplier.gstNumber || '-'}</td>
+                <td className="text-sm text-slate-600">{supplier.state || '-'}</td>
                 <td className="text-sm text-slate-500 truncate max-w-xs">{supplier.address}</td>
                 <td className="text-right flex justify-end gap-2">
                   <button onClick={() => openEdit(supplier)} className="p-1.5 text-slate-400 hover:text-primary rounded hover:bg-primary-light"><FiEdit2 /></button>
@@ -137,7 +249,7 @@ export default function Suppliers() {
             ))}
             {filteredSuppliers.length === 0 && !loading && (
               <tr>
-                <td colSpan="6" className="text-center py-12 text-slate-400 italic">
+                <td colSpan="7" className="text-center py-12 text-slate-400 italic">
                   <FiSearch size={32} className="mx-auto mb-2 opacity-20" />
                   No suppliers found matching "{searchQuery}"
                 </td>
@@ -149,36 +261,103 @@ export default function Suppliers() {
 
       {showModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
               <h2 className="text-xl font-bold text-slate-800">{isEdit ? 'Edit Supplier' : 'Add Supplier'}</h2>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">&times;</button>
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
             </div>
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
+
+              {/* GSTIN Verification Section */}
+              <div
+                className="border rounded-xl p-4"
+                style={{
+                  backgroundColor: `${theme.primaryColor}10`, // 10% opacity for bg
+                  borderColor: `${theme.primaryColor}30` // 30% opacity for border
+                }}
+              >
+                <label
+                  className="block text-sm font-semibold mb-2"
+                  style={{ color: theme.primaryColor }}
+                >
+                  🔍 GST Number Lookup
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    className="input flex-1 font-mono uppercase focus:ring-opacity-50"
+                    placeholder="Enter 15-digit GSTIN"
+                    value={formData.gstin}
+                    onChange={e => handleGSTINChange(e.target.value)}
+                    maxLength={15}
+                    style={{ borderColor: `${theme.primaryColor}30` }}
+                  />
+                  <button
+                    type="button"
+                    onClick={verifyGSTIN}
+                    disabled={verifyingGST || formData.gstin.length !== 15}
+                    className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-all text-white disabled:opacity-50 disabled:cursor-not-allowed`}
+                    style={{
+                      backgroundColor: gstVerified ? theme.secondaryColor : theme.primaryColor
+                    }}
+                  >
+                    {verifyingGST ? (
+                      <><FiLoader className="animate-spin" /> Verifying...</>
+                    ) : gstVerified ? (
+                      <><FiCheck /> Verified</>
+                    ) : (
+                      'Verify GST'
+                    )}
+                  </button>
+                </div>
+                <p
+                  className="text-xs mt-2"
+                  style={{ color: theme.primaryColor }}
+                >
+                  Enter GSTIN to auto-fill business details from GST portal
+                </p>
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
-                  <label className="label">Supplier Name</label>
-                  <input required className="input" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
+                  <label className="label">Supplier Name <span className="text-red-500">*</span></label>
+                  <input required className="input" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder={gstVerified ? 'Auto-filled from GST' : 'Enter name'} />
                 </div>
                 <div>
                   <label className="label">Contact Person</label>
                   <input className="input" value={formData.contactPerson} onChange={e => setFormData({ ...formData, contactPerson: e.target.value })} />
                 </div>
                 <div>
-                  <label className="label">GST Number</label>
-                  <input className="input" value={formData.gstNumber} onChange={e => setFormData({ ...formData, gstNumber: e.target.value })} />
-                </div>
-                <div>
                   <label className="label">Phone</label>
                   <input className="input" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
                 </div>
-                <div>
+                <div className="col-span-2">
                   <label className="label">Email</label>
                   <input type="email" className="input" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
                 </div>
                 <div className="col-span-2">
                   <label className="label">Address</label>
                   <textarea className="input" rows="2" value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value })}></textarea>
+                </div>
+                <div>
+                  <label className="label">City</label>
+                  <input className="input" value={formData.city} onChange={e => setFormData({ ...formData, city: e.target.value })} placeholder="City" />
+                </div>
+                <div>
+                  <label className="label">State</label>
+                  <select
+                    className="input"
+                    value={formData.state}
+                    onChange={e => setFormData({ ...formData, state: e.target.value })}
+                  >
+                    <option value="">Select State</option>
+                    {states.map(state => (
+                      <option key={state.id} value={state.name}>{state.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label">Pincode</label>
+                  <input className="input" value={formData.pincode} onChange={e => setFormData({ ...formData, pincode: e.target.value })} placeholder="Pincode" />
                 </div>
               </div>
               <div className="flex justify-end gap-3 mt-6">

@@ -14,6 +14,8 @@ export function ThemeProvider({ children }) {
   // 1. Initial Load from LocalStorage (Instant)
   useEffect(() => {
     const savedTheme = localStorage.getItem('app_theme');
+    const userRole = localStorage.getItem('role'); // Check if user is logged in
+
     if (savedTheme) {
       try {
         const parsed = JSON.parse(savedTheme);
@@ -23,6 +25,8 @@ export function ThemeProvider({ children }) {
         console.error('Failed to parse cached theme');
       }
     }
+
+    // Always fetch fresh theme (User or Company)
     fetchTheme();
   }, []);
 
@@ -37,12 +41,49 @@ export function ThemeProvider({ children }) {
       if (data) {
         const newTheme = {
           primaryColor: data.primaryColor || '#10b981',
-          secondaryColor: data.secondaryColor || '#059669',
           gradientType: data.gradientType || 'linear',
           companyProfile: data // Store full profile
         };
+
+        // CHECK FOR USER THEME PREFERENCE
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+          try {
+            const user = JSON.parse(userStr);
+            if (user.themeColor) {
+              const userTheme = JSON.parse(user.themeColor);
+              newTheme.primaryColor = userTheme.primaryColor;
+              newTheme.secondaryColor = userTheme.secondaryColor;
+              newTheme.gradientType = userTheme.gradientType;
+              newTheme.isUserTheme = true;
+            }
+          } catch (e) {
+            console.error("Error parsing user theme", e);
+          }
+        }
+
+        // If on Login Page (unauthenticated) OR if User has a preference, prioritize it from LocalStorage
+        const savedTheme = localStorage.getItem('app_theme');
+        if (savedTheme) {
+          try {
+            const parsed = JSON.parse(savedTheme);
+            // If it's a user theme, KEEP IT even if company settings load
+            // This ensures "Login Page" gets the last used theme
+            if (parsed.isUserTheme) {
+              newTheme.primaryColor = parsed.primaryColor;
+              newTheme.secondaryColor = parsed.secondaryColor;
+              newTheme.gradientType = parsed.gradientType;
+              newTheme.isUserTheme = true;
+            }
+          } catch (e) { }
+        }
+
         setTheme(newTheme);
-        localStorage.setItem('app_theme', JSON.stringify(newTheme));
+        // Only overwrite app_theme if it's NOT a specific user theme, OR if we want to sync company updates
+        // But if user has a custom theme, we don't want to overwrite it with company defaults
+        if (!newTheme.isUserTheme) {
+          localStorage.setItem('app_theme', JSON.stringify(newTheme));
+        }
       }
     } catch (err) {
       console.error('Failed to load theme:', err);

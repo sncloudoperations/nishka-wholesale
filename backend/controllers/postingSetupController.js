@@ -54,7 +54,7 @@ exports.getSchemaMetadata = async (req, res) => {
                 fields: ['totalCost', 'taxAmount', 'quantity']
             },
             {
-                id: 'StockTransfer',
+                id: 'StockReceipt',
                 name: 'Stock Receipt',
                 fields: ['totalCost', 'taxAmount', 'quantity']
             },
@@ -198,6 +198,104 @@ exports.deletePosting = async (req, res) => {
             where: { id: parseInt(id) }
         });
         res.json({ message: 'Posting deleted successfully' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+// Import postings from CSV data
+exports.importPostings = async (req, res) => {
+    try {
+        const { postings } = req.body;
+
+        if (!Array.isArray(postings)) {
+            return res.status(400).json({ error: 'Postings must be an array' });
+        }
+
+        const results = await prisma.$transaction(async (tx) => {
+            const imported = [];
+            const errors = [];
+
+            for (const item of postings) {
+                try {
+                    const {
+                        transactionType,
+                        role,
+                        label,
+                        ledgerName,
+                        side,
+                        targetTable,
+                        postingMethod,
+                        amountField,
+                        customFormula,
+                        condition
+                    } = item;
+
+                    if (!transactionType || !role || !ledgerName) {
+                        errors.push({
+                            item: `${transactionType}-${role}`,
+                            error: 'Transaction Type, Role, and Ledger Name are required'
+                        });
+                        continue;
+                    }
+
+                    // Find ledger by name
+                    const ledger = await tx.ledger.findUnique({
+                        where: { name: ledgerName }
+                    });
+
+                    if (!ledger) {
+                        errors.push({
+                            item: `${transactionType}-${role}`,
+                            error: `Ledger '${ledgerName}' not found`
+                        });
+                        continue;
+                    }
+
+                    const posting = await tx.transactionPosting.upsert({
+                        where: {
+                            transactionType_role: {
+                                transactionType,
+                                role
+                            }
+                        },
+                        update: {
+                            ledgerId: ledger.id,
+                            label: label || undefined,
+                            targetTable: targetTable || undefined,
+                            side: side || 'CREDIT',
+                            postingMethod: postingMethod || 'SUM',
+                            amountField: amountField || undefined,
+                            customFormula: customFormula || undefined,
+                            condition: condition || undefined
+                        },
+                        create: {
+                            transactionType,
+                            role,
+                            label: label || null,
+                            ledgerId: ledger.id,
+                            side: side || 'CREDIT',
+                            targetTable: targetTable || null,
+                            postingMethod: postingMethod || 'SUM',
+                            amountField: amountField || null,
+                            customFormula: customFormula || null,
+                            condition: condition || null,
+                            isSystem: false
+                        }
+                    });
+
+                    imported.push(posting);
+                } catch (itemErr) {
+                    errors.push({
+                        item: `${item.transactionType}-${item.role}`,
+                        error: itemErr.message
+                    });
+                }
+            }
+            return { imported, errors };
+        });
+
+        res.json(results);
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

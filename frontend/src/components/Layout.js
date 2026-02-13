@@ -24,6 +24,19 @@ export default function Layout({ children }) {
   const [metalRates, setMetalRates] = useState([]);
   const [celebrations, setCelebrations] = useState([]);
   const [currentCelebrationIdx, setCurrentCelebrationIdx] = useState(0);
+  const [targetChatUser, setTargetChatUser] = useState(null);
+
+  useEffect(() => {
+    const handleOpenChat = (e) => {
+      if (e.detail?.userId) {
+        setTargetChatUser(e.detail.userId);
+        setIsChatOpen(true);
+      }
+    };
+
+    window.addEventListener('open-chat', handleOpenChat);
+    return () => window.removeEventListener('open-chat', handleOpenChat);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -302,7 +315,11 @@ export default function Layout({ children }) {
       </main>
 
       {/* 5. Right Sidebar Chat */}
-      <ChatSidebar isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+      <ChatSidebar
+        isOpen={isChatOpen}
+        onClose={() => { setIsChatOpen(false); setTargetChatUser(null); }}
+        targetUserId={targetChatUser}
+      />
 
       {/* 6. Profile Upload Modal */}
       {isProfileOpen && (

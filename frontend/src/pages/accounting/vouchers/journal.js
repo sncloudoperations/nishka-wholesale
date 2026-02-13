@@ -511,7 +511,7 @@ export default function JournalEntry() {
                                                     <div className="flex flex-col gap-1 max-w-sm">
                                                         <div className="flex flex-wrap gap-1">
                                                             {v.entries.map((e, idx) => (
-                                                                <span key={idx} className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${e.debitLedgerId ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-primary-light text-primary border border-primary-light'}`}>
+                                                                <span key={idx} className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${e.debitLedgerId ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-primary-light/10 text-primary border border-primary/20'}`}>
                                                                     {e.debitLedger?.name || e.creditLedger?.name}
                                                                 </span>
                                                             ))}
@@ -573,7 +573,7 @@ export default function JournalEntry() {
                 isOpen={isSaveModalOpen}
                 onClose={() => setIsSaveModalOpen(true)} // Wait, should be false, but user might misclick? No, should be false.
                 onConfirm={confirmSave}
-                type="success"
+                type="primary"
                 title={editId ? "Update Journal Entry" : "Post Journal Entry"}
                 message={editId ? "Confirm that you want to apply these adjustments to the existing voucher." : "This will create a new journal entry and update ledger balances immediately."}
                 confirmText={editId ? "Update Now" : "Post Entry"}

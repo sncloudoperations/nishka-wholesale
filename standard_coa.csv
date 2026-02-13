@@ -1,0 +1,17 @@
+Ledger Name,Group Name,Group Type,Opening Balance,Balance Type,Description
+Cash,Cash-in-Hand,ASSETS,0,DEBIT,Main Cash Account
+HDFC Bank,Bank Accounts,ASSETS,0,DEBIT,Corporate Bank Account
+Gold Stock,Stock-in-Hand,ASSETS,0,DEBIT,Gold Bullion and Ornament Stock
+Silver Stock,Stock-in-Hand,ASSETS,0,DEBIT,Silver Bullion and Ornament Stock
+Sundry Debtors,Sundry Debtors,ASSETS,0,DEBIT,Account for customers
+Gold Sales,Sales Accounts,INCOME,0,CREDIT,Revenue from Gold Ornaments
+Silver Sales,Sales Accounts,INCOME,0,CREDIT,Revenue from Silver Ornaments
+Making Charges,Direct Incomes,INCOME,0,CREDIT,Income from ornament making
+Gold Purchase,Purchase Accounts,EXPENSES,0,DEBIT,Cost of Gold Bullion/Ornaments
+Silver Purchase,Purchase Accounts,EXPENSES,0,DEBIT,Cost of Silver Bullion/Ornaments
+Output CGST,Duties & Taxes,LIABILITIES,0,CREDIT,Central GST on Sales
+Output SGST,Duties & Taxes,LIABILITIES,0,CREDIT,State GST on Sales
+Input CGST,Duties & Taxes,LIABILITIES,0,DEBIT,Central GST on Purchases
+Input SGST,Duties & Taxes,LIABILITIES,0,DEBIT,State GST on Purchases
+Sundry Creditors,Sundry Creditors,LIABILITIES,0,CREDIT,Account for suppliers
+Capital Account,Capital Account,EQUITY,0,CREDIT,Owner's Capital

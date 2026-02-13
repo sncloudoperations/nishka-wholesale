@@ -11,7 +11,9 @@ exports.getAllProductModels = async (req, res) => {
                 OR: [{ branchId: parseInt(branchId) }, { branchId: null }]
             } : {},
             include: {
-                category: true
+                category: true,
+                subCategory: true,
+                brand: true
             },
             orderBy: { createdAt: 'desc' }
         });
@@ -24,7 +26,7 @@ exports.getAllProductModels = async (req, res) => {
 // Create Product Model
 exports.createProductModel = async (req, res) => {
     try {
-        const { name, touchPercent, touchCode, categoryId, branchId } = req.body;
+        const { name, touchPercent, touchCode, categoryId, subCategoryId, branchId, brandId, designCode, minTagWeight, maxTagWeight, size } = req.body;
 
         let imageUrl = null;
         if (req.file) {
@@ -34,11 +36,18 @@ exports.createProductModel = async (req, res) => {
         const model = await prisma.productModel.create({
             data: {
                 name,
+                designCode,
                 touchPercent: parseFloat(touchPercent),
                 touchCode,
                 imageUrl,
+                size,
+                size,
                 categoryId: parseInt(categoryId),
-                branchId: branchId ? parseInt(branchId) : null
+                subCategoryId: subCategoryId ? parseInt(subCategoryId) : null,
+                branchId: branchId ? parseInt(branchId) : null,
+                brandId: brandId ? parseInt(brandId) : null,
+                minTagWeight: minTagWeight ? parseFloat(minTagWeight) : 0,
+                maxTagWeight: maxTagWeight ? parseFloat(maxTagWeight) : 0
             },
             include: {
                 category: true
@@ -47,6 +56,9 @@ exports.createProductModel = async (req, res) => {
 
         res.status(201).json(model);
     } catch (error) {
+        if (error.code === 'P2002') {
+            return res.status(400).json({ error: 'Design Code must be unique.' });
+        }
         res.status(500).json({ error: error.message });
     }
 };
@@ -54,7 +66,7 @@ exports.createProductModel = async (req, res) => {
 // Update Product Model
 exports.updateProductModel = async (req, res) => {
     const { id } = req.params;
-    const { name, touchPercent, touchCode, categoryId, branchId, isActive } = req.body;
+    const { name, touchPercent, touchCode, categoryId, subCategoryId, branchId, brandId, isActive, designCode, minTagWeight, maxTagWeight, size } = req.body;
 
     try {
         const existingModel = await prisma.productModel.findUnique({ where: { id: parseInt(id) } });
@@ -74,12 +86,18 @@ exports.updateProductModel = async (req, res) => {
             where: { id: parseInt(id) },
             data: {
                 name,
+                designCode,
                 touchPercent: touchPercent ? parseFloat(touchPercent) : undefined,
                 touchCode,
                 imageUrl,
                 categoryId: categoryId ? parseInt(categoryId) : undefined,
+                subCategoryId: subCategoryId ? parseInt(subCategoryId) : undefined,
                 branchId: branchId ? parseInt(branchId) : undefined,
-                isActive: isActive !== undefined ? (isActive === 'true' || isActive === true) : undefined
+                brandId: brandId ? parseInt(brandId) : undefined,
+                isActive: isActive !== undefined ? (isActive === 'true' || isActive === true) : undefined,
+                minTagWeight: minTagWeight ? parseFloat(minTagWeight) : undefined,
+                maxTagWeight: maxTagWeight ? parseFloat(maxTagWeight) : undefined,
+                size: size !== undefined ? size : undefined
             },
             include: {
                 category: true
@@ -88,6 +106,9 @@ exports.updateProductModel = async (req, res) => {
 
         res.json(updatedModel);
     } catch (error) {
+        if (error.code === 'P2002') {
+            return res.status(400).json({ error: 'Design Code must be unique.' });
+        }
         res.status(500).json({ error: error.message });
     }
 };

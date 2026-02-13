@@ -3,8 +3,11 @@ import { useRouter } from 'next/router';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiBarChart2, FiDownload, FiCheckCircle, FiAlertCircle, FiSearch, FiFileText } from 'react-icons/fi';
+import { exportToPDF } from '../../../utils/exportUtils';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function TrialBalance() {
+    const { theme } = useTheme();
     const router = useRouter();
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -13,10 +16,22 @@ export default function TrialBalance() {
         startDate: '',
         endDate: ''
     });
+    const [branches, setBranches] = useState([]);
+    const [selectedBranch, setSelectedBranch] = useState('');
 
     useEffect(() => {
+        fetchBranches();
         fetchTrialBalance();
     }, []);
+
+    const fetchBranches = async () => {
+        try {
+            const res = await api.get('/branches');
+            setBranches(res.data);
+        } catch (err) {
+            console.error(err);
+        }
+    };
 
     const fetchTrialBalance = async () => {
         setLoading(true);
@@ -24,7 +39,8 @@ export default function TrialBalance() {
             const params = new URLSearchParams();
             if (dateRange.startDate) params.append('startDate', dateRange.startDate);
             if (dateRange.endDate) params.append('endDate', dateRange.endDate);
-            
+            if (selectedBranch) params.append('branchId', selectedBranch);
+
             const res = await api.get(`/accounting/reports/trial-balance?${params}`);
             setData(res.data);
         } catch (err) {
@@ -66,6 +82,38 @@ export default function TrialBalance() {
         a.href = url;
         a.download = `trial-balance-${new Date().toISOString().split('T')[0]}.csv`;
         a.click();
+    };
+
+    const handleExportPDF = () => {
+        if (!data) return;
+        const columns = [
+            { header: 'Ledger Name', key: 'ledgerName' },
+            { header: 'Group', key: 'groupName' },
+            { header: 'Type', key: 'groupType' },
+            { header: 'Opening', key: 'openingBalanceFormatted' },
+            { header: 'Debit', key: 'debitFormatted' },
+            { header: 'Credit', key: 'creditFormatted' },
+            { header: 'Closing', key: 'closingBalanceFormatted' },
+        ];
+
+        const pdfData = filteredData.map(item => ({
+            ...item,
+            openingBalanceFormatted: (item.openingBalance || 0).toFixed(2),
+            debitFormatted: (item.debit || 0).toFixed(2),
+            creditFormatted: (item.credit || 0).toFixed(2),
+            closingBalanceFormatted: (item.closingBalance || 0).toFixed(2)
+        }));
+
+        // Add Total Row
+        pdfData.push({
+            ledgerName: 'TOTAL',
+            openingBalanceFormatted: (data.totalOpening || 0).toFixed(2),
+            debitFormatted: (data.totalDebit || 0).toFixed(2),
+            creditFormatted: (data.totalCredit || 0).toFixed(2),
+            closingBalanceFormatted: (data.totalClosing || 0).toFixed(2)
+        });
+
+        exportToPDF(pdfData, `Trial Balance ${dateRange.startDate || ''} - ${dateRange.endDate || ''}`, columns, theme.companyProfile, theme);
     };
 
     const handleExportJSON = () => {
@@ -112,57 +160,77 @@ export default function TrialBalance() {
                         <h1 className="text-lg font-normal text-white leading-tight">Trial Balance</h1>
                         <p className="text-white/80 text-[10px] uppercase font-normal tracking-widest mt-0.5">Corporate Accounting Division</p>
                     </div>
-                    <div className="hidden md:block h-8 border-l border-white/10 mx-2" />
-                    <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
-                        <div className="flex items-center gap-2">
-                            <span className="text-[9px] text-white/60 uppercase tracking-tighter">Period</span>
-                            <div className="flex items-center gap-2 bg-white/5 px-2 py-1 rounded border border-white/10">
-                                <input
-                                    type="date"
-                                    className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
-                                    value={dateRange.startDate}
-                                    onChange={e => setDateRange({...dateRange, startDate: e.target.value})}
-                                />
-                                <span className="text-white/30 text-xs">to</span>
-                                <input
-                                    type="date"
-                                    className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
-                                    value={dateRange.endDate}
-                                    onChange={e => setDateRange({...dateRange, endDate: e.target.value})}
-                                />
-                            </div>
-                        </div>
-                        <div className="relative">
-                            <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" size={14} />
+                </div>
+
+                <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+                    {/* Branch Selector */}
+                    <div className="flex items-center gap-2">
+                        <span className="text-[9px] text-white/60 uppercase tracking-tighter">Branch</span>
+                        <select
+                            className="bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-white focus:outline-none focus:ring-1 focus:ring-white/50 cursor-pointer"
+                            value={selectedBranch}
+                            onChange={e => setSelectedBranch(e.target.value)}
+                        >
+                            <option value="" className="text-slate-800">All Branches</option>
+                            {branches.map(branch => (
+                                <option key={branch.id} value={branch.id} className="text-slate-800">{branch.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <span className="text-[9px] text-white/60 uppercase tracking-tighter">Period</span>
+                        <div className="flex items-center gap-2 bg-white/5 px-2 py-1 rounded border border-white/10">
                             <input
-                                type="text"
-                                placeholder="Search ledgers..."
-                                className="bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-white/50 w-48 font-normal"
-                                value={searchTerm}
-                                onChange={e => setSearchTerm(e.target.value)}
+                                type="date"
+                                className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                value={dateRange.startDate}
+                                onChange={e => setDateRange({ ...dateRange, startDate: e.target.value })}
+                            />
+                            <span className="text-white/30 text-xs">to</span>
+                            <input
+                                type="date"
+                                className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                value={dateRange.endDate}
+                                onChange={e => setDateRange({ ...dateRange, endDate: e.target.value })}
                             />
                         </div>
+                    </div>
+
+                    <div className="relative">
+                        <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" size={14} />
+                        <input
+                            type="text"
+                            placeholder="Search ledgers..."
+                            className="bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-white/50 w-32 font-normal"
+                            value={searchTerm}
+                            onChange={e => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+
+                    <button
+                        onClick={handleFilter}
+                        className="bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
+                    >
+                        Apply
+                    </button>
+
+                    <div className="flex gap-2 border-l border-white/10 pl-2">
                         <button
-                            onClick={handleFilter}
-                            className="bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
+                            onClick={handleExport}
+                            className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/10 backdrop-blur-sm shadow-sm"
+                            title="Export CSV"
                         >
-                            Apply
+                            <FiDownload size={14} />
+                        </button>
+                        <button
+                            onClick={handleExportPDF}
+                            className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/10 backdrop-blur-sm shadow-sm"
+                            title="Export PDF"
+                        >
+                            <FiFileText size={14} />
                         </button>
                     </div>
-                </div>
-                <div className="flex gap-2">
-                    <button
-                        onClick={handleExport}
-                        className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg transition-all text-[11px] font-normal border border-white/10 backdrop-blur-sm shadow-sm"
-                    >
-                        <FiDownload size={14} className="text-white" /> Export CSV
-                    </button>
-                    <button
-                        onClick={handleExportJSON}
-                        className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg transition-all text-[11px] font-normal border border-white/10 backdrop-blur-sm shadow-sm"
-                    >
-                        <FiFileText size={14} className="text-blue-400" /> Export JSON
-                    </button>
                 </div>
             </header>
 
@@ -179,19 +247,19 @@ export default function TrialBalance() {
                         <div className="flex gap-8 items-center tabular-nums">
                             <div className="flex flex-col items-end">
                                 <span className="text-[9px] opacity-60 uppercase">Net Opening</span>
-                                <span className="text-sm font-normal">₹{(data.totalOpening || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
+                                <span className="text-sm font-normal">₹{(data.totalOpening || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                             </div>
                             <div className="flex flex-col items-end">
                                 <span className="text-[9px] opacity-60 uppercase">Total Debits</span>
-                                <span className="text-sm font-normal">₹{(data.totalDebit || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
+                                <span className="text-sm font-normal">₹{(data.totalDebit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                             </div>
                             <div className="flex flex-col items-end">
                                 <span className="text-[9px] opacity-60 uppercase">Total Credits</span>
-                                <span className="text-sm font-normal">₹{(data.totalCredit || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
+                                <span className="text-sm font-normal">₹{(data.totalCredit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                             </div>
                             <div className={`flex flex-col items-end px-4 border-l ${data.balanced ? 'border-primary-light' : 'border-red-200'}`}>
                                 <span className="text-[9px] opacity-60 uppercase">Net Closing</span>
-                                <span className="text-sm font-normal">₹{(data.totalClosing || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
+                                <span className="text-sm font-normal">₹{(data.totalClosing || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                             </div>
                         </div>
                     </div>
@@ -223,7 +291,7 @@ export default function TrialBalance() {
                                         <tr key={index} className="hover:bg-slate-100/50 transition-colors text-[13px] text-slate-600">
                                             <td className="px-4 py-1.5 text-[10px] text-slate-400 border-r border-slate-100">{index + 1}</td>
                                             <td className="px-4 py-1.5 border-r border-slate-100">
-                                                <div 
+                                                <div
                                                     className="font-normal text-slate-800 hover:text-primary hover:underline cursor-pointer transition-colors"
                                                     onClick={() => router.push(`/accounting/reports/ledger?ledgerId=${item.ledgerId}&startDate=${dateRange.startDate}&endDate=${dateRange.endDate}`)}
                                                 >
@@ -232,28 +300,27 @@ export default function TrialBalance() {
                                                 <div className="text-[10px] text-slate-400 uppercase tracking-tighter">{item.groupName}</div>
                                             </td>
                                             <td className="px-4 py-1.5 border-r border-slate-100">
-                                                <span className={`text-[9px] font-normal uppercase tracking-tighter px-2 py-0.5 rounded border inline-block w-10 text-center ${
-                                                    item.groupType === 'ASSETS' ? 'border-blue-200 bg-blue-50 text-blue-600' :
+                                                <span className={`text-[9px] font-normal uppercase tracking-tighter px-2 py-0.5 rounded border inline-block w-10 text-center ${item.groupType === 'ASSETS' ? 'border-blue-200 bg-blue-50 text-blue-600' :
                                                     item.groupType === 'LIABILITIES' ? 'border-rose-200 bg-rose-50 text-rose-600' :
-                                                    item.groupType === 'EQUITY' ? 'border-purple-200 bg-purple-50 text-purple-600' :
-                                                    item.groupType === 'INCOME' ? 'border-primary-light/50 bg-primary-light/20 text-primary-dark' :
-                                                    item.groupType === 'EXPENSES' ? 'border-amber-200 bg-amber-50 text-amber-600' :
-                                                    'border-slate-200 bg-slate-50 text-slate-600'
-                                                }`}>
+                                                        item.groupType === 'EQUITY' ? 'border-purple-200 bg-purple-50 text-purple-600' :
+                                                            item.groupType === 'INCOME' ? 'border-primary-light/50 bg-primary-light/20 text-primary-dark' :
+                                                                item.groupType === 'EXPENSES' ? 'border-amber-200 bg-amber-50 text-amber-600' :
+                                                                    'border-slate-200 bg-slate-50 text-slate-600'
+                                                    }`}>
                                                     {item.groupType.substring(0, 3)}
                                                 </span>
                                             </td>
                                             <td className={`px-4 py-1.5 text-right tabular-nums border-r border-slate-100 font-normal ${(item.openingBalance || 0) >= 0 ? 'text-slate-600' : 'text-rose-600'}`}>
-                                                {(item.openingBalance || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                                {(item.openingBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                             </td>
                                             <td className="px-4 py-1.5 text-right tabular-nums border-r border-slate-100 font-normal text-slate-600">
-                                                {item.debit > 0 ? (item.debit || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) : '-'}
+                                                {item.debit > 0 ? (item.debit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-'}
                                             </td>
                                             <td className="px-4 py-1.5 text-right tabular-nums border-r border-slate-100 font-normal text-slate-600">
-                                                {item.credit > 0 ? (item.credit || 0).toLocaleString('en-IN', {minimumFractionDigits: 2}) : '-'}
+                                                {item.credit > 0 ? (item.credit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-'}
                                             </td>
                                             <td className={`px-4 py-1.5 text-right tabular-nums font-normal ${(item.closingBalance || 0) >= 0 ? 'text-primary-dark' : 'text-rose-600'}`}>
-                                                {(item.closingBalance || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                                {(item.closingBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                             </td>
                                         </tr>
                                     ))
@@ -275,16 +342,16 @@ export default function TrialBalance() {
                                 <tr className="bg-gradient-to-r from-primary-dark to-primary border-t border-slate-300">
                                     <td className="px-4 py-3 font-normal text-white border-r border-white/10 uppercase text-xs" colSpan="3">Grand Trial Totals</td>
                                     <td className="px-4 py-3 text-right tabular-nums text-white font-normal text-sm border-r border-white/10">
-                                        {(data.totalOpening || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                        {(data.totalOpening || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </td>
                                     <td className="px-4 py-3 text-right tabular-nums text-white font-normal text-sm border-r border-white/10">
-                                        {(data.totalDebit || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                        {(data.totalDebit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </td>
                                     <td className="px-4 py-3 text-right tabular-nums text-white font-normal text-sm border-r border-white/10">
-                                        {(data.totalCredit || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                        {(data.totalCredit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </td>
                                     <td className="px-4 py-3 text-right tabular-nums text-white font-normal text-sm">
-                                        {(data.totalClosing || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}
+                                        {(data.totalClosing || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </td>
                                 </tr>
                             </tfoot>

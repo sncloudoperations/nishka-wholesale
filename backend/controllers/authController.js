@@ -163,7 +163,9 @@ exports.login = async (req, res) => {
         branchId: user.branchId,
         branchName: user.branch?.name,
         profileImage: user.profileImage,
-        allowedModules: user.allowedModules
+        profileImage: user.profileImage,
+        allowedModules: user.allowedModules,
+        themeColor: user.themeColor
       }
     });
   } catch (error) {

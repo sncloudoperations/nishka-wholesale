@@ -6,6 +6,7 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
     const { theme } = useTheme();
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
     const wrapperRef = useRef(null);
     const inputRef = useRef(null);
 
@@ -25,7 +26,16 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
         if (isOpen && inputRef.current) {
             inputRef.current.focus();
         }
-    }, [isOpen]);
+        // Calculate position for fixed positioning in grid variant
+        if (isOpen && variant === 'grid' && wrapperRef.current) {
+            const rect = wrapperRef.current.getBoundingClientRect();
+            setDropdownPosition({
+                top: rect.bottom,
+                left: rect.left,
+                width: rect.width
+            });
+        }
+    }, [isOpen, variant]);
 
     const filteredOptions = (options || []).filter(opt =>
         (opt.label || '').toLowerCase().includes(searchTerm.toLowerCase())
@@ -59,7 +69,14 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
             </div>
 
             {isOpen && (
-                <div className="absolute z-[100] top-full left-0 min-w-full mt-1 bg-white border border-slate-200 shadow-2xl rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+                <div
+                    className={`${variant === 'grid' ? 'fixed' : 'absolute'} z-[9999] ${variant === 'grid' ? '' : 'top-full left-0'} min-w-full mt-1 bg-white border border-slate-200 shadow-2xl rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-100`}
+                    style={variant === 'grid' ? {
+                        top: `${dropdownPosition.top}px`,
+                        left: `${dropdownPosition.left}px`,
+                        width: `${Math.max(dropdownPosition.width, 250)}px`
+                    } : {}}
+                >
                     <div className="p-2 border-b border-slate-100 bg-slate-50">
                         <div className="relative">
                             <FiSearch className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
@@ -88,7 +105,7 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
                                 </div>
                             ))
                         ) : (
-                            <div className="px-3 py-4 text-center text-xs text-slate-400 italic">
+                            <div className="px-3 py-4 text-center text-xs text-slate-400">
                                 No results found
                             </div>
                         )}

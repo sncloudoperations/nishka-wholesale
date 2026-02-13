@@ -223,7 +223,7 @@ export default function ReceiptVoucher() {
                 <div className="space-y-4">
                     <div className="bg-white rounded-xl shadow-md border border-slate-200">
                         {/* Status / Header Bar */}
-                        <div className={`px-6 py-2 flex justify-between items-center ${editId ? 'bg-blue-600' : 'bg-primary-dark'} transition-colors`}>
+                        <div className={`px-6 py-2 flex justify-between items-center ${editId ? 'bg-primary-dark/90' : 'bg-primary'} transition-colors`}>
                             <div className="flex items-center gap-4">
                                 <span className="text-[10px] font-bold text-white/70 uppercase tracking-widest">Type:</span>
                                 <span className="text-xs font-bold text-white uppercase tracking-wider">
@@ -255,17 +255,17 @@ export default function ReceiptVoucher() {
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Reference No. (Optional)</label>
+                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Reference / Receipt No.</label>
                                     <input
                                         type="text"
                                         className="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-sm font-semibold transition-all font-mono"
                                         value={formData.reference}
                                         onChange={e => setFormData({ ...formData, reference: e.target.value })}
-                                        placeholder="EX: REC-1002, BK-TRF, etc."
+                                        placeholder="EX: RCP-1002, IMPS, etc."
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 text-primary">Total Amount Received (₹)</label>
+                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 text-primary">Receipt Amount (₹)</label>
                                     <div className="relative">
                                         <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-primary">₹</span>
                                         <input
@@ -286,47 +286,47 @@ export default function ReceiptVoucher() {
                                 <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
                                     <div className="flex justify-between items-center mb-3">
                                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                                            Destination Account (Debit)
+                                            Revenue Source (Credit)
                                         </label>
-                                        {selectedReceiptAccount && (
+                                        {selectedRevenueAccount && (
                                             <div className="flex items-center gap-2">
-                                                <div className={`w-1.5 h-1.5 rounded-full ${selectedReceiptAccount.currentBalance >= 0 ? 'bg-primary' : 'bg-red-500'}`} />
+                                                <div className={`w-1.5 h-1.5 rounded-full ${selectedRevenueAccount.currentBalance >= 0 ? 'bg-primary' : 'bg-red-500'}`} />
                                                 <span className="text-[10px] font-bold text-slate-500">
-                                                    Bal: ₹{Math.abs(selectedReceiptAccount.currentBalance).toFixed(2)} {selectedReceiptAccount.currentBalance >= 0 ? 'Dr' : 'Cr'}
+                                                    Bal: ₹{Math.abs(selectedRevenueAccount.currentBalance).toFixed(2)} {selectedRevenueAccount.currentBalance >= 0 ? 'Dr' : 'Cr'}
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <SearchableSelect
+                                        options={revenueLedgers.map(l => ({ value: l.id, label: `${l.name} (${l.group?.name})` }))}
+                                        value={formData.revenueAccount}
+                                        onChange={val => setFormData({ ...formData, revenueAccount: val })}
+                                        placeholder="Select Income/Party Ledger..."
+                                    />
+                                    <p className="text-[10px] text-slate-400 mt-2 italic">The account from which funds are coming (Payer).</p>
+                                </div>
+
+                                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                                    <div className="flex justify-between items-center mb-3">
+                                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                            Deposit Account (Debit)
+                                        </label>
+                                        {selectedDepositAccount && (
+                                            <div className="flex items-center gap-2">
+                                                <div className={`w-1.5 h-1.5 rounded-full ${selectedDepositAccount.currentBalance >= 0 ? 'bg-primary' : 'bg-red-500'}`} />
+                                                <span className="text-[10px] font-bold text-slate-500">
+                                                    Bal: ₹{Math.abs(selectedDepositAccount.currentBalance).toFixed(2)} {selectedDepositAccount.currentBalance >= 0 ? 'Dr' : 'Cr'}
                                                 </span>
                                             </div>
                                         )}
                                     </div>
                                     <SearchableSelect
                                         options={cashBankLedgers.map(l => ({ value: l.id, label: l.name }))}
-                                        value={formData.receiptAccount}
-                                        onChange={val => setFormData({ ...formData, receiptAccount: val })}
+                                        value={formData.depositAccount}
+                                        onChange={val => setFormData({ ...formData, depositAccount: val })}
                                         placeholder="Select Cash/Bank Ledger..."
                                     />
-                                    <p className="text-[10px] text-slate-400 mt-2 italic">The account receiving the incoming funds.</p>
-                                </div>
-
-                                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
-                                    <div className="flex justify-between items-center mb-3">
-                                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                                            Source / Income Account (Credit)
-                                        </label>
-                                        {selectedIncomeAccount && (
-                                            <div className="flex items-center gap-2">
-                                                <div className={`w-1.5 h-1.5 rounded-full ${selectedIncomeAccount.currentBalance >= 0 ? 'bg-primary' : 'bg-red-500'}`} />
-                                                <span className="text-[10px] font-bold text-slate-500">
-                                                    Bal: ₹{Math.abs(selectedIncomeAccount.currentBalance).toFixed(2)} {selectedIncomeAccount.currentBalance >= 0 ? 'Dr' : 'Cr'}
-                                                </span>
-                                            </div>
-                                        )}
-                                    </div>
-                                    <SearchableSelect
-                                        options={incomeLedgers.map(l => ({ value: l.id, label: `${l.name} (${l.group?.name})` }))}
-                                        value={formData.incomeAccount}
-                                        onChange={val => setFormData({ ...formData, incomeAccount: val })}
-                                        placeholder="Select Customer/Income Ledger..."
-                                    />
-                                    <p className="text-[10px] text-slate-400 mt-2 italic">The account or entity providing the funds.</p>
+                                    <p className="text-[10px] text-slate-400 mt-2 italic">The account receiving the funds.</p>
                                 </div>
                             </div>
 
@@ -338,7 +338,7 @@ export default function ReceiptVoucher() {
                                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent focus:bg-white text-sm font-semibold text-slate-800 transition-all resize-none italic"
                                     value={formData.narration}
                                     onChange={e => setFormData({ ...formData, narration: e.target.value })}
-                                    placeholder="Enter details about why this money was received..."
+                                    placeholder="Enter receipt details, invoice source, etc..."
                                 />
                             </div>
 
@@ -346,7 +346,7 @@ export default function ReceiptVoucher() {
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="flex-1 bg-slate-900 text-white py-3.5 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-slate-800 shadow-md hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
+                                    className="flex-1 bg-primary text-white py-3.5 rounded-lg font-bold text-xs uppercase tracking-widest hover:bg-primary-dark shadow-md hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
                                 >
                                     <FiSave size={16} />
                                     {isSubmitting ? 'PROCESSING...' : (editId ? 'UPDATE VOUCHER' : 'POST RECEIPT')}
@@ -367,7 +367,7 @@ export default function ReceiptVoucher() {
                     <div className="bg-slate-800 rounded-xl p-3 flex items-center gap-3 border-l-4 border-primary">
                         <div className="w-6 h-6 rounded bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">!</div>
                         <p className="text-[10px] font-semibold text-slate-300 uppercase tracking-wider">
-                            Receipt vouchers immediately increase cash/bank balances. Verify transaction authenticity before finalizing.
+                            Receipt vouchers increase cash/bank balances immediately. Verify physical cash or bank confirmation before posting.
                         </p>
                     </div>
                 </div>
@@ -421,11 +421,11 @@ export default function ReceiptVoucher() {
                                                     <td className="px-6 py-4">
                                                         <div className="flex flex-col gap-1">
                                                             <div className="flex items-center gap-2">
-                                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-primary-light text-primary border border-primary-light uppercase tracking-tighter">Debit / In:</span>
+                                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-primary-light/10 text-primary border border-primary/20 uppercase tracking-tighter">Debit:</span>
                                                                 <span className="text-[11px] font-bold text-slate-700">{debitEntry?.debitLedger?.name || 'Unknown'}</span>
                                                             </div>
                                                             <div className="flex items-center gap-2">
-                                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100 uppercase tracking-tighter">Credit / From:</span>
+                                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-50 text-red-600 border border-red-100 uppercase tracking-tighter">Credit:</span>
                                                                 <span className="text-[11px] font-bold text-slate-700">{creditEntry?.creditLedger?.name || 'Unknown'}</span>
                                                             </div>
                                                             <p className="text-[10px] font-medium text-slate-500 italic truncate max-w-sm mt-1" title={v.narration}>
@@ -439,9 +439,9 @@ export default function ReceiptVoucher() {
                                                                 ₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                             </span>
                                                             {v.status === 'CANCELLED' ? (
-                                                                <span className="mt-1 px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-[8px] font-bold uppercase tracking-widest ring-1 ring-red-200">Invalid</span>
+                                                                <span className="mt-1 px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-[8px] font-bold uppercase tracking-widest ring-1 ring-red-200">Reversed</span>
                                                             ) : (
-                                                                <span className="mt-1 px-1.5 py-0.5 rounded bg-primary-light text-primary text-[8px] font-bold uppercase tracking-widest ring-1 ring-primary/20">Verified</span>
+                                                                <span className="mt-1 px-1.5 py-0.5 rounded bg-primary-light text-primary text-[8px] font-bold uppercase tracking-widest ring-1 ring-primary/20">Received</span>
                                                             )}
                                                         </div>
                                                     </td>

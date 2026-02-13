@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiDownload } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiDownload, FiUpload } from 'react-icons/fi';
 
 export default function ChartOfAccounts() {
     const [ledgers, setLedgers] = useState([]);
@@ -158,6 +158,71 @@ export default function ChartOfAccounts() {
         a.click();
     };
 
+    // Import from CSV
+    const handleImportCSV = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+            try {
+                const text = event.target.result;
+                const rows = text.split('\n').filter(row => row.trim());
+                if (rows.length < 2) {
+                    toast.error('CSV file is empty or missing data');
+                    return;
+                }
+
+                // Simple CSV parser (handles basic comma separation)
+                const headers = rows[0].split(',').map(h => h.trim().toLowerCase());
+                const mappings = {
+                    'ledger name': 'name',
+                    'name': 'name',
+                    'group': 'groupName',
+                    'group name': 'groupName',
+                    'group type': 'groupType',
+                    'type': 'groupType',
+                    'opening balance': 'openingBalance',
+                    'balance type': 'balanceType',
+                    'description': 'description'
+                };
+
+                const jsonLedgers = rows.slice(1).map(row => {
+                    // Split by comma, handling potential quotes if needed (simplified here)
+                    const values = row.split(',').map(v => v.trim());
+                    const obj = {};
+                    headers.forEach((header, i) => {
+                        const field = mappings[header];
+                        if (field) obj[field] = values[i];
+                    });
+                    return obj;
+                });
+
+                setLoading(true);
+                const res = await api.post('/accounting/ledgers/import', { ledgers: jsonLedgers });
+
+                const { imported, errors } = res.data;
+                if (imported.length > 0) {
+                    toast.success(`Successfully imported ${imported.length} ledgers`);
+                }
+                if (errors.length > 0) {
+                    toast.warning(`${errors.length} items failed to import`);
+                    console.error('Import Errors:', errors);
+                }
+
+                fetchData();
+            } catch (err) {
+                console.error(err);
+                toast.error('Failed to parse or import CSV');
+            } finally {
+                setLoading(false);
+                // Clear input
+                e.target.value = '';
+            }
+        };
+        reader.readAsText(file);
+    };
+
     const handleGroupSubmit = async (e) => {
         e.preventDefault();
         try {
@@ -186,6 +251,15 @@ export default function ChartOfAccounts() {
                     >
                         <FiDownload size={16} /> Export CSV
                     </button>
+                    <label className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-50 transition-all cursor-pointer shadow-sm">
+                        <FiUpload size={16} /> Import CSV
+                        <input
+                            type="file"
+                            accept=".csv"
+                            className="hidden"
+                            onChange={handleImportCSV}
+                        />
+                    </label>
                     <button
                         onClick={() => setIsGroupModalOpen(true)}
                         className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-50 transition-all shadow-sm"

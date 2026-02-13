@@ -1,0 +1,529 @@
+
+import { useState, useEffect } from 'react';
+import Head from 'next/head';
+import api from '@/lib/api';
+import { toast } from 'react-toastify';
+import { FiSearch, FiPrinter, FiRefreshCw, FiFilter, FiClock, FiUser, FiEye, FiDownload } from 'react-icons/fi';
+import SearchableSelect from '@/components/SearchableSelect';
+import { formatDate } from '@/utils/dateUtils';
+import PreviewModal from '@/components/label-designer/PreviewModal';
+import BarcodeHistoryModal from '@/components/BarcodeHistoryModal';
+import BarcodeDetailsModal from '@/components/BarcodeDetailsModal';
+import { exportToExcel, exportToPDF } from '@/utils/exportUtils';
+
+export default function SkuEnquiry() {
+    // Filters
+    const [filters, setFilters] = useState({
+        startDate: '',
+        endDate: '',
+        supplierId: '',
+        productId: '',
+        designId: '',
+        categoryId: '',
+        minWeight: '',
+        maxWeight: '',
+        barcode: ''
+    });
+
+    // Data
+    const [barcodes, setBarcodes] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [suppliers, setSuppliers] = useState([]);
+    const [products, setProducts] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [designs, setDesigns] = useState([]);
+
+    // History Modal
+    const [historyModalOpen, setHistoryModalOpen] = useState(false);
+    const [selectedHistoryBarcode, setSelectedHistoryBarcode] = useState(null);
+
+    // Details Modal
+    const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+    const [selectedDetailsBarcode, setSelectedDetailsBarcode] = useState(null);
+
+    // Selection for Reprint
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [previewModalOpen, setPreviewModalOpen] = useState(false);
+    const [defaultTemplateId, setDefaultTemplateId] = useState(null);
+
+    useEffect(() => {
+        fetchMasters();
+        fetchDefaultTemplate();
+        // Set default date range to current month or reasonable window if needed
+        const today = new Date();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        setFilters(prev => ({
+            ...prev,
+            startDate: firstDay.toISOString().split('T')[0],
+            endDate: today.toISOString().split('T')[0]
+        }));
+    }, []);
+
+    const [branches, setBranches] = useState([]);
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            const u = JSON.parse(storedUser);
+            setUser(u);
+            // Default to user's branch if not admin, or just keep empty for 'All'
+            if (u.role !== 'admin') {
+                setFilters(prev => ({ ...prev, branchId: u.branchId }));
+            }
+        }
+    }, []);
+
+    const fetchMasters = async () => {
+        try {
+            const promises = [
+                api.get('/suppliers'),
+                api.get('/products'),
+                api.get('/categories')
+            ];
+
+            // Only fetch branches if admin (optimization, though checking user state here might be racey with effect)
+            // Better to just fetch valid branches endpoint which filters for us or returns all
+            promises.push(api.get('/branches'));
+
+            const [suppRes, prodRes, catRes, branchRes] = await Promise.all(promises);
+            setSuppliers(suppRes.data);
+            setProducts(prodRes.data);
+            setCategories(catRes.data);
+            setBranches(branchRes.data);
+        } catch (err) {
+            console.error('Error fetching masters:', err);
+        }
+    };
+
+    const fetchDefaultTemplate = async () => {
+        try {
+            const { data } = await api.get('/company'); // Assuming company profile has default template
+            if (data.defaultLabelTemplateId) {
+                setDefaultTemplateId(data.defaultLabelTemplateId);
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const handleSearch = async () => {
+        setLoading(true);
+        try {
+            const params = new URLSearchParams();
+            Object.entries(filters).forEach(([key, value]) => {
+                if (value) params.append(key, value);
+            });
+
+            const { data } = await api.get(`/barcodes/search?${params.toString()}`);
+            setBarcodes(data);
+            setSelectedIds([]); // Reset selection on new search
+        } catch (err) {
+            toast.error('Failed to search barcodes');
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleReprint = () => {
+        if (selectedIds.length === 0) {
+            toast.warning('Select items to reprint');
+            return;
+        }
+        if (!defaultTemplateId) {
+            toast.error('No default label template set in Company Profile');
+            return;
+        }
+        setPreviewModalOpen(true);
+    };
+
+    const toggleSelection = (id) => {
+        setSelectedIds(prev =>
+            prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+        );
+    };
+
+    const toggleAll = () => {
+        if (selectedIds.length === barcodes.length) {
+            setSelectedIds([]);
+        } else {
+            setSelectedIds(barcodes.map(b => b.id));
+        }
+    };
+
+    const openHistory = (barcode) => {
+        setSelectedHistoryBarcode(barcode);
+        setHistoryModalOpen(true);
+    };
+
+    const openDetails = (barcode) => {
+        setSelectedDetailsBarcode(barcode);
+        setDetailsModalOpen(true);
+    };
+
+    const handleExportExcel = () => {
+        const dataToExport = barcodes.map(item => ({
+            Barcode: item.barcodeNo,
+            Product: item.product?.name,
+            Category: item.product?.category?.name,
+            'Gross Wt': item.grossWeight,
+            'Net Wt': item.netWeight,
+            'Stone Wt': item.stoneWeight,
+            Purity: item.product?.purity || item.purity,
+            Supplier: item.purchase?.supplier?.name,
+            Status: item.status,
+            'Created By': item.createdBy?.name || 'System',
+            'Created On': formatDate(item.createdAt)
+        }));
+        exportToExcel(dataToExport, `Barcode_Report_${new Date().toISOString().split('T')[0]}`);
+    };
+
+    const handleExportPDF = () => {
+        const dataToExport = barcodes.map(item => ({
+            Barcode: item.barcodeNo,
+            Product: item.product?.name,
+            Category: item.product?.category?.name,
+            'Gross Wt': Number(item.grossWeight).toFixed(3),
+            'Net Wt': Number(item.netWeight).toFixed(3),
+            Purity: item.product?.purity || item.purity,
+            Status: item.status
+        }));
+
+        const columns = ['Barcode', 'Product', 'Category', 'Gross Wt', 'Net Wt', 'Purity', 'Status'];
+        exportToPDF(dataToExport, 'Barcode Enquiry Report', columns);
+    };
+
+    // Prepare data for preview modal (it expects 'templateId' and 'data' or 'batchData')
+    // The PreviewModal might need updating to handle batch, or we loop.
+    // For now, let's assume PreviewModal can accept a list or we handle print logic here.
+    // Actually, looking at previous work, PreviewModal takes `templateId` and fetches template.
+    // It might generate one label.
+    // To print MULTIPLE, we need a refined approach. 
+    // Let's pass the selected barcodes to the modal, and let it generate ZPL for all.
+
+    // Simplification: We might need a "Direct Print" or "Batch Preview". 
+    // If PreviewModal only handles single item preview, we might need to enhance it or create a loop.
+    // Let's assume we want to preview the *first* one or all concatenated.
+    // Ideally, we send all data to backend to generate one big ZPL file.
+
+    // For this implementation, I'll pass the *first* selected item to preview, 
+    // but ideally we want to print ALL. 
+    // Implementation Plan mentioned "Batch print payload to PreviewModal".
+
+    const selectedBarcodesData = barcodes
+        .filter(b => selectedIds.includes(b.id))
+        .map(b => ({
+            ...b,
+            templateId: b.labelTemplateId // Use the ID we fetched from search
+        }));
+
+    return (
+        <>
+            <Head>
+                <title>SKU Enquiry | Jewellery ERP</title>
+            </Head>
+
+            <div className="p-6">
+                <div className="flex justify-between items-center mb-6">
+                    <h1 className="text-2xl font-bold text-slate-800">SKU Enquiry</h1>
+                    <div className="flex gap-2">
+                        <button
+                            onClick={handleExportExcel}
+                            className="btn btn-secondary flex items-center gap-2"
+                            title="Export to Excel"
+                        >
+                            <FiDownload /> <span className="hidden md:inline">Excel</span>
+                        </button>
+                        <button
+                            onClick={handleExportPDF}
+                            className="btn btn-secondary flex items-center gap-2"
+                            title="Export to PDF"
+                        >
+                            <FiPrinter /> <span className="hidden md:inline">PDF</span>
+                        </button>
+                        <button
+                            onClick={handleReprint}
+                            className="btn btn-primary flex items-center gap-2"
+                            disabled={selectedIds.length === 0}
+                        >
+                            <FiPrinter /> Reprint Selected ({selectedIds.length})
+                        </button>
+                    </div>
+                </div>
+
+                {/* Filters */}
+                <div className="bg-white p-4 rounded-lg shadow-sm mb-6 border border-slate-200">
+                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+                        <div className="col-span-1 md:col-span-1">
+                            <label className="label">Branch</label>
+                            <select
+                                className="input"
+                                value={filters.branchId || ''}
+                                onChange={e => setFilters({ ...filters, branchId: e.target.value })}
+                                disabled={user?.role !== 'admin'}
+                            >
+                                <option value="">All Branches</option>
+                                {branches.map(b => (
+                                    <option key={b.id} value={b.id}>{b.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="label">Date From</label>
+                            <input
+                                type="date" className="input"
+                                value={filters.startDate}
+                                onChange={e => setFilters({ ...filters, startDate: e.target.value })}
+                            />
+                        </div>
+                        <div>
+                            <label className="label">Date To</label>
+                            <input
+                                type="date" className="input"
+                                value={filters.endDate}
+                                onChange={e => setFilters({ ...filters, endDate: e.target.value })}
+                            />
+                        </div>
+                        <div>
+                            <label className="label">Barcode (Scan)</label>
+                            <div className="relative">
+                                <input
+                                    type="text" className="input" placeholder="Scan Barcode..."
+                                    value={filters.barcode}
+                                    onChange={e => setFilters({ ...filters, barcode: e.target.value })}
+                                    onKeyDown={e => e.key === 'Enter' && handleSearch()}
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="label">Supplier</label>
+                            <SearchableSelect
+                                options={suppliers.map(s => ({ value: s.id, label: s.name }))}
+                                value={filters.supplierId ? { value: filters.supplierId, label: suppliers.find(s => s.id === filters.supplierId)?.name } : null}
+                                onChange={opt => setFilters({ ...filters, supplierId: opt ? opt.value : '' })}
+                                placeholder="All Suppliers"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label className="label">Category</label>
+                            <SearchableSelect
+                                options={categories.map(c => ({ value: c.id, label: c.name }))}
+                                value={filters.categoryId ? { value: filters.categoryId, label: categories.find(c => c.id === filters.categoryId)?.name } : null}
+                                onChange={opt => setFilters({ ...filters, categoryId: opt ? opt.value : '' })}
+                                placeholder="All Categories"
+                            />
+                        </div>
+                        <div>
+                            <label className="label">Product</label>
+                            <SearchableSelect
+                                options={products.map(p => ({ value: p.id, label: p.name }))}
+                                value={filters.productId ? { value: filters.productId, label: products.find(p => p.id === filters.productId)?.name } : null}
+                                onChange={opt => setFilters({ ...filters, productId: opt ? opt.value : '' })}
+                                placeholder="All Products"
+                            />
+                        </div>
+                        <div className="flex gap-2">
+                            <div className="flex-1">
+                                <label className="label">Min Wt</label>
+                                <input
+                                    type="number" className="input" placeholder="0.000"
+                                    value={filters.minWeight}
+                                    onChange={e => setFilters({ ...filters, minWeight: e.target.value })}
+                                />
+                            </div>
+                            <div className="flex-1">
+                                <label className="label">Max Wt</label>
+                                <input
+                                    type="number" className="input" placeholder="0.000"
+                                    value={filters.maxWeight}
+                                    onChange={e => setFilters({ ...filters, maxWeight: e.target.value })}
+                                />
+                            </div>
+                        </div>
+                        <div className="flex items-end">
+                            <button
+                                onClick={handleSearch}
+                                className="btn btn-secondary w-full flex justify-center items-center gap-2"
+                                disabled={loading}
+                            >
+                                {loading ? 'Searching...' : <><FiSearch /> Search</>}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Results Grid */}
+                <div className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm text-left">
+                            <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b">
+                                <tr>
+                                    <th className="p-4 w-10">
+                                        <input
+                                            type="checkbox"
+                                            className="rounded border-slate-300"
+                                            checked={barcodes.length > 0 && selectedIds.length === barcodes.length}
+                                            onChange={toggleAll}
+                                        />
+                                    </th>
+                                    <th className="px-4 py-3">Barcode</th>
+                                    <th className="px-4 py-3">Product / Category</th>
+                                    <th className="px-4 py-3">Supplier</th>
+                                    <th className="px-4 py-3 text-right">Gross Wt</th>
+                                    <th className="px-4 py-3 text-right">Net Wt</th>
+                                    <th className="px-4 py-3 text-right">Stone Wt</th>
+                                    <th className="px-4 py-3">Purity/Touch</th>
+                                    <th className="px-4 py-3">User</th>
+                                    <th className="px-4 py-3 text-right">Age</th>
+                                    <th className="px-4 py-3">Status</th>
+                                    <th className="px-4 py-3">Date</th>
+                                    <th className="px-4 py-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {loading ? (
+                                    <tr><td colSpan="13" className="p-8 text-center text-slate-500">Loading...</td></tr>
+                                ) : barcodes.length === 0 ? (
+                                    <tr><td colSpan="13" className="p-8 text-center text-slate-500">No records found</td></tr>
+                                ) : (
+                                    barcodes.map(item => (
+                                        <tr key={item.id} className="hover:bg-slate-50">
+                                            <td className="p-4">
+                                                <input
+                                                    type="checkbox"
+                                                    className="rounded border-slate-300"
+                                                    checked={selectedIds.includes(item.id)}
+                                                    onChange={() => toggleSelection(item.id)}
+                                                />
+                                            </td>
+                                            <td className="px-4 py-3 font-mono font-medium text-slate-700">{item.barcode}</td>
+                                            <td className="px-4 py-3">
+                                                <div className="font-medium">{item.productName}</div>
+                                                <div className="text-xs text-slate-500">{item.category}</div>
+                                            </td>
+                                            <td className="px-4 py-3 text-slate-600">{item.supplierName}</td>
+                                            <td className="px-4 py-3 text-right font-medium">{Number(item.grossWeight).toFixed(3)}</td>
+                                            <td className="px-4 py-3 text-right font-medium">{Number(item.netWeight).toFixed(3)}</td>
+                                            <td className="px-4 py-3 text-right text-slate-500">{Number(item.stoneWeight).toFixed(3)}</td>
+                                            <td className="px-4 py-3">
+                                                <div className="text-xs">{item.purity}</div>
+                                                {item.touch && <div className="text-[10px] text-slate-400">Touch: {item.touch}%</div>}
+                                            </td>
+                                            <td className="px-4 py-3 text-sm text-slate-600">
+                                                {item.createdBy || <span className="text-slate-400 italic">System</span>}
+                                            </td>
+                                            <td className="px-4 py-3 text-right">
+                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600">
+                                                    {Math.floor((new Date() - new Date(item.createdAt)) / (1000 * 60 * 60 * 24))}d
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${item.status === 'Approved' ? 'bg-green-100 text-green-700' :
+                                                    item.status === 'Draft' ? 'bg-amber-100 text-amber-700' :
+                                                        'bg-slate-100 text-slate-600'
+                                                    }`}>
+                                                    {item.status}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
+                                                {formatDate(item.createdAt)}
+                                            </td>
+                                            <td className="px-4 py-3 text-right">
+                                                <div className="flex justify-end gap-1">
+                                                    <button
+                                                        onClick={() => openDetails(item.id)}
+                                                        className="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded transition-colors"
+                                                        title="Full View"
+                                                    >
+                                                        <FiEye size={16} />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => openHistory(item)}
+                                                        className="p-1.5 text-slate-400 hover:text-primary hover:bg-slate-100 rounded transition-colors"
+                                                        title="View History"
+                                                    >
+                                                        <FiClock size={16} />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {/* Summary Footer */}
+            {
+                barcodes.length > 0 && (
+                    <div className="fixed bottom-0 left-0 right-0 bg-slate-900 text-white p-4 shadow-2xl border-t border-slate-800 z-50">
+                        <div className="max-w-[1920px] mx-auto px-6 flex justify-between items-center">
+                            <div className="flex flex-col">
+                                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1">Enquiry Summary</span>
+                                <div className="flex items-center gap-3">
+                                    <span className="text-[11px] font-bold text-slate-300 uppercase tracking-widest">Active Filter Results</span>
+                                </div>
+                            </div>
+                            <div className="flex gap-12">
+                                <div className="flex flex-col items-end">
+                                    <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1">Total Items</span>
+                                    <span className="text-xl font-black text-white">{barcodes.length} <span className="text-[10px] opacity-40 font-bold">PCS</span></span>
+                                </div>
+                                <div className="flex flex-col items-end">
+                                    <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1 text-blue-400">Total Gross</span>
+                                    <span className="text-xl font-black text-blue-100">{barcodes.reduce((sum, b) => sum + (parseFloat(b.grossWeight) || 0), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
+                                </div>
+                                <div className="flex flex-col items-end">
+                                    <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1 text-amber-400">Total Stone</span>
+                                    <span className="text-xl font-black text-amber-100">{barcodes.reduce((sum, b) => sum + (parseFloat(b.stoneWeight) || 0), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
+                                </div>
+                                <div className="flex flex-col items-end">
+                                    <span className="text-[9px] font-black uppercase tracking-widest mb-1 text-rose-400">Total Net Wt</span>
+                                    <span className="text-2xl font-black text-rose-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.3)]">
+                                        {barcodes.reduce((sum, b) => sum + (parseFloat(b.netWeight) || 0), 0).toFixed(3)}
+                                        <span className="text-[10px] ml-1 opacity-50 font-bold">GRAMS</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+
+
+            {/* Reprint Preview Modal */}
+            {
+                previewModalOpen && (
+                    <PreviewModal
+                        isOpen={previewModalOpen}
+                        onClose={() => setPreviewModalOpen(false)}
+                        templateId={defaultTemplateId}
+                        batchData={selectedBarcodesData} // Passing batch data
+                    />
+                )
+            }
+
+
+            {/* History Modal */}
+            <BarcodeHistoryModal
+                isOpen={historyModalOpen}
+                onClose={() => setHistoryModalOpen(false)}
+                barcodeId={selectedHistoryBarcode?.id}
+                barcodeNumber={selectedHistoryBarcode?.barcode}
+            />
+
+            {/* Details Modal */}
+            <BarcodeDetailsModal
+                isOpen={detailsModalOpen}
+                onClose={() => setDetailsModalOpen(false)}
+                barcodeId={selectedDetailsBarcode}
+            />
+        </>
+    );
+}

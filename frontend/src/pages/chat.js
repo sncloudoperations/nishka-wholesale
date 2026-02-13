@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import Layout from '@/components/Layout';
+import { useRouter } from 'next/router';
 import axios from 'axios';
 import { initSocket, getSocket } from '@/utils/socket';
 import { IoSend, IoPersonCircleOutline, IoSearch, IoAttach, IoDocumentTextOutline, IoSearchOutline } from 'react-icons/io5';
@@ -8,6 +8,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { getServerUrl } from '@/lib/api';
 
 const ChatPage = () => {
+    const router = useRouter();
+    const { userId } = router.query;
     const [conversations, setConversations] = useState([]);
     const [selectedUser, setSelectedUser] = useState(null);
     const [messages, setMessages] = useState([]);
@@ -80,6 +82,14 @@ const ChatPage = () => {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             setConversations(res.data);
+
+            // Check for userId query and select user if available
+            if (userId && res.data.length > 0) {
+                const targetUser = res.data.find(c => c.id == userId);
+                if (targetUser) {
+                    handleSelectUser(targetUser);
+                }
+            }
         } catch (error) {
             console.error('Error fetching conversations:', error);
         }
@@ -111,6 +121,7 @@ const ChatPage = () => {
     };
 
     const markAsRead = async (senderId) => {
+        if (!senderId) return;
         try {
             const token = localStorage.getItem('token');
             await axios.put(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/chat/messages/read/${senderId}`, {}, {
@@ -183,7 +194,7 @@ const ChatPage = () => {
     );
 
     return (
-        <Layout>
+        <>
             <div className="flex bg-white md:rounded-xl md:shadow-lg md:border border-gray-200 h-[100dvh] md:h-[calc(100vh-140px)] overflow-hidden relative">
 
                 {/* Sidebar - Users List */}
@@ -462,7 +473,7 @@ const ChatPage = () => {
                     border-radius: 20px;
                 }
             `}</style>
-        </Layout>
+        </>
     );
 };
 

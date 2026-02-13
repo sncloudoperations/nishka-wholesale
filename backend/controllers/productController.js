@@ -40,7 +40,7 @@ exports.getAllProducts = async (req, res) => {
 // Create Product
 exports.createProduct = async (req, res) => {
   try {
-    const { name, price, taxRate, taxType, taxPercent, hsnCode, warranty, description, barcode, hasBarcode, categoryName, categoryId, minDiscount, maxDiscount, isTaxInclusive, grossWeight, netWeight, stoneWeight, purity, makingCharge, makingChargeType, stoneCharges, huid, baseTouch, unitQuantity, branchId } = req.body;
+    const { name, price, taxRate, taxType, taxPercent, hsnCode, warranty, description, barcode, hasBarcode, categoryName, categoryId, minDiscount, maxDiscount, isTaxInclusive, grossWeight, netWeight, stoneWeight, purity, makingCharge, makingChargeType, stoneCharges, huid, baseTouch, unitQuantity, branchId, minTagWeight, maxTagWeight, isTagWeightMandatory } = req.body;
 
     // Handle Image Upload
     let imageUrl = null;
@@ -85,6 +85,9 @@ exports.createProduct = async (req, res) => {
         makingCharge: makingCharge ? parseFloat(makingCharge) : null,
         makingChargeType,
         stoneCharges: stoneCharges ? parseFloat(stoneCharges) : null,
+        minTagWeight: minTagWeight ? parseFloat(minTagWeight) : 0,
+        maxTagWeight: maxTagWeight ? parseFloat(maxTagWeight) : 0,
+        isTagWeightMandatory: (isTagWeightMandatory === 'true' || isTagWeightMandatory === true) || false,
         huid,
         branchId: branchId ? parseInt(branchId) : null
       }
@@ -101,7 +104,7 @@ exports.createProduct = async (req, res) => {
 // Update Product
 exports.updateProduct = async (req, res) => {
   const { id } = req.params;
-  const { name, price, taxRate, taxPercent, taxType, hsnCode, warranty, description, barcode, categoryName, categoryId, minDiscount, maxDiscount, isTaxInclusive, grossWeight, netWeight, stoneWeight, purity, makingCharge, makingChargeType, stoneCharges, huid, baseTouch, unitQuantity, branchId } = req.body;
+  const { name, price, taxRate, taxPercent, taxType, hsnCode, warranty, description, barcode, categoryName, categoryId, minDiscount, maxDiscount, isTaxInclusive, grossWeight, netWeight, stoneWeight, purity, makingCharge, makingChargeType, stoneCharges, huid, baseTouch, unitQuantity, branchId, minTagWeight, maxTagWeight, isTagWeightMandatory } = req.body;
 
   try {
     const dataToUpdate = {
@@ -130,6 +133,9 @@ exports.updateProduct = async (req, res) => {
       makingCharge: makingCharge ? parseFloat(makingCharge) : null,
       makingChargeType,
       stoneCharges: stoneCharges ? parseFloat(stoneCharges) : null,
+      minTagWeight: minTagWeight ? parseFloat(minTagWeight) : undefined,
+      maxTagWeight: maxTagWeight ? parseFloat(maxTagWeight) : undefined,
+      isTagWeightMandatory: isTagWeightMandatory !== undefined ? (isTagWeightMandatory === 'true' || isTagWeightMandatory === true) : undefined,
       huid,
       branchId: branchId ? parseInt(branchId) : null
     };
@@ -154,6 +160,64 @@ exports.deleteProduct = async (req, res) => {
   try {
     await prisma.product.delete({ where: { id: parseInt(id) } });
     res.json({ message: 'Product deleted' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+// Get products with pending tag weight
+exports.getPendingTagWeightProducts = async (req, res) => {
+  try {
+    const { branchId } = req.query;
+    const isAdmin = req.user.role === 'admin';
+    const effectiveBranchId = isAdmin ? branchId : req.user.branchId;
+
+    const where = effectiveBranchId ? {
+      OR: [
+        { branchId: parseInt(effectiveBranchId) },
+        { branchId: null }
+      ]
+    } : {};
+
+    // Add condition for pending tag weight (minTagWeight or maxTagWeight is 0)
+    where.OR = where.OR ? [
+      ...where.OR,
+      { minTagWeight: 0 },
+      { maxTagWeight: 0 }
+    ] : [
+      { minTagWeight: 0 },
+      { maxTagWeight: 0 }
+    ];
+
+    const products = await prisma.product.findMany({
+      where,
+      include: {
+        category: true
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+
+    res.json(products);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+// Update product tag weight
+exports.updateProductTagWeight = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { minTagWeight, maxTagWeight } = req.body;
+
+    const product = await prisma.product.update({
+      where: { id: parseInt(id) },
+      data: {
+        minTagWeight: parseFloat(minTagWeight),
+        maxTagWeight: parseFloat(maxTagWeight)
+      }
+    });
+
+    res.json(product);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

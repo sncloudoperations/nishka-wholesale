@@ -45,13 +45,21 @@ exports.createNotification = async (userId, title, message, type = 'INFO', link 
             }
         });
 
-        // Trigger socket alert
-        const { getIO } = require('../utils/socket');
-        const io = getIO();
-        io.to(`user_${userId}`).emit('new_notification', notification);
+        // Trigger socket alert (Fire and Forget)
+        try {
+            const { getIO } = require('../utils/socket');
+            const io = getIO();
+            if (io) {
+                io.to(`user_${userId}`).emit('new_notification', notification);
+            }
+        } catch (socketError) {
+            console.warn('Socket emission failed:', socketError.message);
+            // Non-critical, continue
+        }
 
         return notification;
     } catch (error) {
         console.error('Error creating notification:', error);
+        throw error; // Re-throw to caller if DB insert fails
     }
 };

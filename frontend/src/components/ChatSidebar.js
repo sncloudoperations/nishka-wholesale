@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
 import { getServerUrl } from '@/lib/api';
 
-const ChatSidebar = ({ isOpen, onClose }) => {
+const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
     const [conversations, setConversations] = useState([]);
     const [selectedUser, setSelectedUser] = useState(null);
     const [messages, setMessages] = useState([]);
@@ -26,6 +26,15 @@ const ChatSidebar = ({ isOpen, onClose }) => {
     const filteredConversations = conversations.filter(c =>
         (c.name || c.username || '').toLowerCase().includes(searchConv.toLowerCase())
     );
+
+    useEffect(() => {
+        if (isOpen && targetUserId && conversations.length > 0) {
+            const target = conversations.find(c => c.id === parseInt(targetUserId));
+            if (target) {
+                handleSelectUser(target);
+            }
+        }
+    }, [isOpen, targetUserId, conversations]);
 
     useEffect(() => {
         if (!isOpen) return;

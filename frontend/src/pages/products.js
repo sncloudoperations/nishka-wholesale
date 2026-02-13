@@ -18,7 +18,8 @@ export default function Products() {
     name: '', category: '', categoryId: '', price: '0', costPrice: '0',
     taxRate: '0', taxType: 'none', hsnCode: '',
     barcode: '', hasBarcode: true,
-    baseTouch: '0', unitQuantity: '1'
+    baseTouch: '0', unitQuantity: '1',
+    minTagWeight: '0', maxTagWeight: '0'
   });
   const [file, setFile] = useState(null); // For Image Upload
   const [imagePreview, setImagePreview] = useState(null);
@@ -72,7 +73,9 @@ export default function Products() {
       taxRate: product.taxRate || 0,
       baseTouch: product.baseTouch || 0,
       unitQuantity: product.unitQuantity || 1,
-      purity: product.purity || ''
+      purity: product.purity || '',
+      minTagWeight: product.minTagWeight || 0,
+      maxTagWeight: product.maxTagWeight || 0
     });
     setShowModal(true);
   };
@@ -416,6 +419,29 @@ export default function Products() {
                   value={formData.unitQuantity}
                   onChange={e => setFormData({ ...formData, unitQuantity: e.target.value })}
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Min Tag Weight</label>
+                  <input
+                    type="number"
+                    step="0.001"
+                    className="input w-full p-2 bg-slate-50 border rounded-lg"
+                    value={formData.minTagWeight}
+                    onChange={e => setFormData({ ...formData, minTagWeight: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Max Tag Weight</label>
+                  <input
+                    type="number"
+                    step="0.001"
+                    className="input w-full p-2 bg-slate-50 border rounded-lg"
+                    value={formData.maxTagWeight}
+                    onChange={e => setFormData({ ...formData, maxTagWeight: e.target.value })}
+                  />
+                </div>
               </div>
 
               <div className="flex items-center gap-2 py-2">

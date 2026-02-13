@@ -33,7 +33,7 @@ const getStateFromGSTIN = (gstin) => {
 const formatAddress = (addrObj) => {
   if (!addrObj) return '';
   if (typeof addrObj === 'string') return addrObj;
-  
+
   const parts = [
     addrObj.bno, // Building number
     addrObj.bnm, // Building name
@@ -41,7 +41,7 @@ const formatAddress = (addrObj) => {
     addrObj.loc, // Locality
     addrObj.city || addrObj.dst, // City/District
   ].filter(Boolean);
-  
+
   return parts.join(', ');
 };
 
@@ -49,18 +49,18 @@ const formatAddress = (addrObj) => {
 exports.verifyGSTIN = async (req, res) => {
   try {
     const { gstin } = req.params;
-    
+
     if (!gstin) {
       return res.status(400).json({ error: 'GSTIN is required' });
     }
 
     const upperGSTIN = gstin.toUpperCase();
-    
+
     // Basic format validation
     if (!validateGSTINFormat(upperGSTIN)) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         error: 'Invalid GSTIN format. Must be 15 characters (e.g., 27AAPFU0939F1ZV)',
-        valid: false 
+        valid: false
       });
     }
 
@@ -145,13 +145,13 @@ exports.verifyGSTIN = async (req, res) => {
     res.json({
       valid: true,
       gstin: upperGSTIN,
-      state: state,
+      state: state, // This state name now matches our seeded DB
       legalName: '',
       tradeName: '',
       address: '',
       city: '',
       pincode: '',
-      message: 'GSTIN format verified. State: ' + state + '. Enter business details manually or get API key for auto-fetch.',
+      message: state ? `GSTIN verified for ${state}. Please enter business details manually.` : 'GSTIN format verified. Please enter details manually.',
       manualEntry: true
     });
 
@@ -165,7 +165,7 @@ exports.verifyGSTIN = async (req, res) => {
 exports.searchGSTIN = async (req, res) => {
   try {
     const { gstin } = req.query;
-    
+
     if (!gstin || gstin.length < 3) {
       return res.json([]);
     }

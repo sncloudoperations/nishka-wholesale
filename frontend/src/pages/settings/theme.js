@@ -18,9 +18,9 @@ export default function ThemeSettings() {
     useEffect(() => {
         if (theme) {
             setLocalTheme({
-                primaryColor: theme.primaryColor,
-                secondaryColor: theme.secondaryColor,
-                gradientType: theme.gradientType
+                primaryColor: theme.primaryColor || '#10b981',
+                secondaryColor: theme.secondaryColor || '#059669',
+                gradientType: theme.gradientType || 'linear'
             });
             setShowLogoOnly(theme.companyProfile?.showOnlyLogoOnDashboard || false);
         }
@@ -38,26 +38,55 @@ export default function ThemeSettings() {
         { name: 'Pink Rose', primary: '#ec4899', secondary: '#be185d' },
     ];
 
+    // const [saveTo, setSaveTo] = useState('user'); // Removed as per user request
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+            setUser(JSON.parse(userStr));
+        }
+    }, []);
+
     const handleSave = async () => {
         setLoading(true);
         try {
-            // 1. Persist to API
-            // Since our updateCompanyProfile API is partial, we can just send the fields we want to update.
-            await api.post('/company', {
-                ...localTheme,
-                showOnlyLogoOnDashboard: showLogoOnly
+            // Persist to User Profile
+            if (!user) return;
+
+            const themeString = JSON.stringify({
+                primaryColor: localTheme.primaryColor,
+                secondaryColor: localTheme.secondaryColor,
+                gradientType: localTheme.gradientType
             });
 
-            // 2. Update Context (which updates CSS variables)
+            await api.put(`/users/${user.id}`, {
+                themeColor: themeString
+            });
+
+            // Update local storage user
+            const updatedUser = { ...user, themeColor: themeString };
+            localStorage.setItem('user', JSON.stringify(updatedUser));
+
+            // ALSO Save to 'app_theme' for Login Page persistence
+            localStorage.setItem('app_theme', JSON.stringify({
+                ...localTheme,
+                isUserTheme: true,
+                companyProfile: theme.companyProfile
+            }));
+
+            toast.success('Theme updated successfully!');
+
+            // Update Context
             await updateTheme({
                 ...localTheme,
+                isUserTheme: true,
                 companyProfile: {
                     ...theme.companyProfile,
                     showOnlyLogoOnDashboard: showLogoOnly
                 }
             });
 
-            toast.success('Theme updated successfully!');
         } catch (err) {
             console.error(err);
             toast.error('Failed to save theme settings');
@@ -92,6 +121,8 @@ export default function ThemeSettings() {
             <div>
                 <h1 className="text-2xl font-bold text-slate-800">Theme Settings</h1>
                 <p className="text-slate-500 text-sm">Customize the look and feel of the application.</p>
+
+                {/* Removed Company Option Toggle as per user request */}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

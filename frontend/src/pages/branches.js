@@ -7,7 +7,7 @@ export default function Branches() {
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [formData, setFormData] = useState({ name: '', address: '', phone: '', email: '', isActive: true });
+  const [formData, setFormData] = useState({ name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH' });
   const [editingId, setEditingId] = useState(null);
   const [user, setUser] = useState(null);
 
@@ -42,10 +42,11 @@ export default function Branches() {
       }
       setShowModal(false);
       setEditingId(null);
-      setFormData({ name: '', address: '', phone: '', email: '', isActive: true });
+      setFormData({ name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH' });
       fetchBranches();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to save branch');
+      console.error(err);
+      toast.error(err.response?.data?.error || err.response?.data?.message || 'Failed to save branch');
     }
   };
 
@@ -56,7 +57,8 @@ export default function Branches() {
       address: branch.address || '',
       phone: branch.phone || '',
       email: branch.email || '',
-      isActive: branch.isActive
+      isActive: branch.isActive,
+      type: branch.type || 'BRANCH'
     });
     setShowModal(true);
   };
@@ -108,7 +110,10 @@ export default function Branches() {
                 )}
               </div>
 
-              <h3 className="text-lg font-bold text-slate-800 mb-4">{branch.name}</h3>
+              <h3 className="text-lg font-bold text-slate-800 mb-1">{branch.name}</h3>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded border mb-4 inline-block ${branch.type === 'HEAD_OFFICE' ? 'bg-purple-50 text-purple-700 border-purple-100' : 'bg-blue-50 text-blue-700 border-blue-100'}`}>
+                {branch.type === 'HEAD_OFFICE' ? 'HEAD OFFICE' : 'BRANCH'}
+              </span>
 
               <div className="space-y-3 text-sm text-slate-600">
                 <div className="flex items-center gap-3">
@@ -188,6 +193,35 @@ export default function Branches() {
                     value={formData.email}
                     onChange={e => setFormData({ ...formData, email: e.target.value })}
                   />
+                </div>
+              </div>
+
+
+              <div className="space-y-3">
+                <label className="block text-sm font-medium text-slate-700">Branch Type</label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="branchType"
+                      value="BRANCH"
+                      checked={formData.type === 'BRANCH'}
+                      onChange={() => setFormData({ ...formData, type: 'BRANCH' })}
+                      className="w-4 h-4 text-primary border-slate-300 focus:ring-primary"
+                    />
+                    <span className="text-sm text-slate-700">Regular Branch</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="branchType"
+                      value="HEAD_OFFICE"
+                      checked={formData.type === 'HEAD_OFFICE'}
+                      onChange={() => setFormData({ ...formData, type: 'HEAD_OFFICE' })}
+                      className="w-4 h-4 text-primary border-slate-300 focus:ring-primary"
+                    />
+                    <span className="text-sm text-slate-700">Head Office</span>
+                  </label>
                 </div>
               </div>
 

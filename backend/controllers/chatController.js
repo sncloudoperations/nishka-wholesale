@@ -143,6 +143,10 @@ exports.markAsRead = async (req, res) => {
     const { senderId } = req.params;
     const userId = req.user.id;
 
+    if (!senderId || isNaN(parseInt(senderId))) {
+        return res.status(400).json({ error: 'Invalid sender ID' });
+    }
+
     try {
         await prisma.chatMessage.updateMany({
             where: {

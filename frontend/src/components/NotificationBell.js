@@ -34,9 +34,14 @@ const NotificationBell = ({ variant = 'default', celebrations = [] }) => {
         };
 
         document.addEventListener('mousedown', handleClickOutside);
+
+        // Polling fallback (every 30 seconds)
+        const interval = setInterval(fetchNotifications, 30000);
+
         return () => {
             if (socket) socket.off('new_notification');
             document.removeEventListener('mousedown', handleClickOutside);
+            clearInterval(interval);
         };
     }, []);
 

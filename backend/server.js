@@ -27,6 +27,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/company', require('./routes/companyRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/purchases', require('./routes/purchaseRoutes'));
+app.use('/api/purchase-returns', require('./routes/purchaseReturnRoutes'));
 app.use('/api/sales', require('./routes/salesRoutes'));
 app.use('/api/reports', require('./routes/reportsRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
@@ -60,6 +61,17 @@ app.use('/api/metal-prices', require('./routes/metalPriceRoutes'));
 app.use('/api/model-masters', require('./routes/productModelRoutes'));
 app.use('/api/purchase-types', require('./routes/purchaseTypeRoutes'));
 app.use('/api/transaction-types', require('./routes/transactionTypeRoutes'));
+app.use('/api/old-gold', require('./routes/oldGoldRoutes'));
+app.use('/api/stock-approvals', require('./routes/stockApprovalRoutes'));
+app.use('/api/barcodes', require('./routes/barcodeRoutes'));
+app.use('/api/barcodes', require('./routes/barcodeTagWeightRoutes'));
+app.use('/api/label-templates', require('./routes/labelTemplateRoutes'));
+app.use('/api/weighing-scale-settings', require('./routes/weighingScaleSettingRoutes'));
+app.use('/api/tds', require('./routes/tdsRoutes'));
+app.use('/api/brands', require('./routes/brandRoutes'));
+app.use('/api/orders', require('./routes/orderRoutes'));
+app.use('/api/sub-categories', require('./routes/subCategoryRoutes'));
+
 
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);

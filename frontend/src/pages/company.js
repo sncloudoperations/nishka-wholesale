@@ -7,10 +7,12 @@ export default function CompanyProfile() {
   const [formData, setFormData] = useState({
     registrationNumber: '', logoUrl: '', website: '', pincode: '',
     currencyCode: 'INR', currencySymbol: '₹', country: 'India', taxSystem: 'GST',
-    bankId: ''
+    currencyCode: 'INR', currencySymbol: '₹', country: 'India', taxSystem: 'GST',
+    bankId: '', defaultLabelTemplateId: ''
   });
   const [states, setStates] = useState([]);
   const [banks, setBanks] = useState([]);
+  const [labelTemplates, setLabelTemplates] = useState([]);
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -22,20 +24,23 @@ export default function CompanyProfile() {
 
   const fetchData = async () => {
     try {
-      const [profileRes, statesRes, banksRes] = await Promise.all([
+      const [profileRes, statesRes, banksRes, templatesRes] = await Promise.all([
         api.get('/company'),
         api.get('/states'),
-        api.get('/banks')
+        api.get('/banks'),
+        api.get('/label-templates')
       ]);
 
       if (profileRes.data) {
         setFormData({
           ...profileRes.data,
-          bankId: profileRes.data.bankId || ''
+          bankId: profileRes.data.bankId || '',
+          defaultLabelTemplateId: profileRes.data.defaultLabelTemplateId || ''
         });
       }
       setStates(statesRes.data);
       setBanks(banksRes.data || []);
+      setLabelTemplates(templatesRes.data || []);
     } catch (err) {
       toast.error('Failed to load data');
     } finally {
@@ -256,6 +261,28 @@ export default function CompanyProfile() {
                           ))}
                         </select>
                         <p className="text-[10px] text-slate-400 mt-1.5 italic">* This bank's details will appear as the "Source Bank" on your Salary Bank Statements.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-2 mt-2 pt-6 border-t border-slate-100">
+                    <h3 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                      <FiBriefcase /> Printing Defaults
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-slate-700 mb-1">Default Label Template</label>
+                        <select
+                          className="input w-full"
+                          value={formData.defaultLabelTemplateId || ''}
+                          onChange={e => setFormData({ ...formData, defaultLabelTemplateId: e.target.value })}
+                        >
+                          <option value="">Select Template...</option>
+                          {labelTemplates.map(t => (
+                            <option key={t.id} value={t.id}>{t.name} ({t.widthMm}x{t.heightMm}mm)</option>
+                          ))}
+                        </select>
+                        <p className="text-[10px] text-slate-400 mt-1.5 italic">This template will be used for one-click printing across the system.</p>
                       </div>
                     </div>
                   </div>

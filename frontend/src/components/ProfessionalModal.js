@@ -1,14 +1,14 @@
 import React from 'react';
 import { FiAlertCircle, FiCheckCircle, FiInfo, FiX, FiPrinter, FiSave } from 'react-icons/fi';
 
-const ProfessionalModal = ({ 
-    isOpen, 
-    onClose, 
-    onConfirm, 
-    title, 
-    message, 
-    type = 'info', 
-    confirmText = 'Confirm', 
+const ProfessionalModal = ({
+    isOpen,
+    onClose,
+    onConfirm,
+    title,
+    message,
+    type = 'info',
+    confirmText = 'Confirm',
     cancelText = 'Cancel',
     details = []
 }) => {
@@ -35,6 +35,13 @@ const ProfessionalModal = ({
             button: 'bg-blue-600 hover:bg-blue-700 shadow-blue-200',
             ring: 'ring-blue-500/20',
             accent: 'border-blue-500'
+        },
+        primary: {
+            icon: <FiCheckCircle className="text-primary" size={24} />,
+            bg: 'bg-primary/10',
+            button: 'bg-primary hover:bg-primary-dark shadow-primary/30',
+            ring: 'ring-primary/20',
+            accent: 'border-primary'
         }
     };
 
@@ -45,7 +52,7 @@ const ProfessionalModal = ({
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all scale-100 opacity-100 border border-slate-100">
                 {/* Header Accent */}
                 <div className={`h-1.5 w-full ${theme.button}`} />
-                
+
                 <div className="p-6">
                     <div className="flex justify-between items-start mb-4">
                         <div className={`w-12 h-12 rounded-xl ${theme.bg} flex items-center justify-center shadow-inner ring-1 ${theme.ring}`}>
@@ -70,15 +77,15 @@ const ProfessionalModal = ({
                             ))}
                         </div>
                     )}
-                    
+
                     <div className="flex gap-3">
-                        <button 
+                        <button
                             onClick={onClose}
                             className="flex-1 px-5 py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-widest hover:bg-slate-50 transition-all active:scale-95"
                         >
                             {cancelText}
                         </button>
-                        <button 
+                        <button
                             onClick={onConfirm}
                             className={`flex-1 px-5 py-3 rounded-xl text-white font-bold text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2 ${theme.button}`}
                         >

@@ -60,11 +60,24 @@ export default function POS() {
     // Customer Search
     const [customerSearch, setCustomerSearch] = useState('');
     const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
+    const [branchFilter, setBranchFilter] = useState(''); // Added missing state
     const dropdownRef = useRef(null);
 
     // New Customer Modal
     const [showCustomerModal, setShowCustomerModal] = useState(false);
-    const [newCustomerData, setNewCustomerData] = useState({ name: '', phone: '', email: '', address: '' });
+    const [newCustomerData, setNewCustomerData] = useState({
+        name: '',
+        phone: '',
+        email: '',
+        address: '',
+        city: '',
+        state: '',
+        pincode: '',
+        gstin: '',
+        partyType: 'B2C'
+    });
+    const [verifyingGST, setVerifyingGST] = useState(false);
+    const [gstVerified, setGstVerified] = useState(false);
 
     // Payment Modal
     const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -617,6 +630,43 @@ export default function POS() {
         }
     }, [showHistoryModal]);
 
+    const verifyGSTIN = async () => {
+        const gstin = newCustomerData.gstin.trim().toUpperCase();
+        if (gstin.length !== 15) {
+            toast.error("Enter valid 15-digit GSTIN");
+            return;
+        }
+        setVerifyingGST(true);
+        try {
+            const { data } = await api.get(`/gst/verify/${gstin}`);
+            if (data.valid) {
+                setNewCustomerData(prev => ({
+                    ...prev,
+                    gstin: data.gstin,
+                    name: data.legalName || data.tradeName || prev.name,
+                    address: data.address || prev.address,
+                    city: data.city || prev.city,
+                    state: data.state || prev.state,
+                    pincode: data.pincode || prev.pincode,
+                    partyType: 'B2B'
+                }));
+                setGstVerified(true);
+                if (data.manualEntry) {
+                    toast.warning(data.message || "Please enter details manually.");
+                } else {
+                    toast.success(`Verified: ${data.legalName || data.tradeName}`);
+                }
+            } else {
+                toast.error(data.error || "Invalid GSTIN");
+            }
+        } catch (err) {
+            toast.error("GST Verification failed");
+        } finally {
+            setVerifyingGST(true); // Should be false, wait I made a typo in my thought
+            setVerifyingGST(false);
+        }
+    };
+
     const handleCreateCustomer = async (e) => {
         e.preventDefault();
         try {
@@ -846,7 +896,11 @@ export default function POS() {
                                         <div className="p-2 hover:bg-slate-50 rounded cursor-pointer text-sm font-medium text-slate-600" onClick={() => { setCustomerId(''); setCustomerName(''); setCustomerSearch(''); setShowCustomerDropdown(false); }}>
                                             Walk-in Customer
                                         </div>
-                                        {customers.filter(c => c.name.toLowerCase().includes(customerSearch.toLowerCase())).map(c => (
+                                        {customers.filter(c => {
+                                            const matchesName = c.name.toLowerCase().includes(customerSearch.toLowerCase());
+                                            const matchesBranch = branchFilter ? c.branchId === parseInt(branchFilter) : true;
+                                            return matchesName && matchesBranch;
+                                        }).map(c => (
                                             <div key={c.id} className="p-2 hover:bg-primary-light/10 rounded cursor-pointer text-sm font-semibold text-slate-700"
                                                 onClick={() => { setCustomerId(c.id); setCustomerName(c.name); setCustomerSearch(c.name); setShowCustomerDropdown(false); }}>
                                                 {c.name}
@@ -1439,57 +1493,128 @@ export default function POS() {
                                     <h2 className="text-xl font-black text-slate-800 tracking-tight">New Client</h2>
                                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Onboard Customer</p>
                                 </div>
-                                <button onClick={() => setShowCustomerModal(false)} className="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-500 transition-all">
+                                <button onClick={() => { setShowCustomerModal(false); setGstVerified(false); }} className="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-500 transition-all">
                                     <FiX size={20} />
                                 </button>
                             </div>
 
-                            <form onSubmit={handleCreateCustomer} className="p-8 space-y-6">
-                                <div className="space-y-2">
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Name</label>
-                                    <div className="relative">
-                                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300">
-                                            <FiUser size={18} />
-                                        </div>
+                            <form onSubmit={handleCreateCustomer} className="p-8 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                                {/* GST Lookup */}
+                                <div className="bg-slate-900 text-white p-4 rounded-2xl space-y-3 shadow-lg">
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400">GST Number Lookup</label>
+                                    <div className="flex gap-2">
+                                        <input
+                                            className="flex-1 h-10 px-3 bg-white/10 border border-white/20 rounded-xl text-sm font-mono uppercase focus:bg-white/20 outline-none transition-all"
+                                            placeholder="15-DIGIT GSTIN"
+                                            value={newCustomerData.gstin}
+                                            onChange={e => {
+                                                setNewCustomerData({ ...newCustomerData, gstin: e.target.value.toUpperCase() });
+                                                setGstVerified(false);
+                                            }}
+                                            maxLength={15}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={verifyGSTIN}
+                                            disabled={verifyingGST || newCustomerData.gstin.length !== 15}
+                                            className={`px-4 h-10 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${gstVerified ? 'bg-green-500' : 'bg-amber-500'} hover:scale-105 disabled:opacity-50`}
+                                        >
+                                            {verifyingGST ? '...' : gstVerified ? '✓' : 'Verify'}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4">
+                                    <div className="space-y-1">
+                                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Name / Business Name *</label>
                                         <input
                                             required
-                                            className="w-full pl-12 pr-4 h-14 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-400/10 font-black text-slate-800 transition-all"
-                                            placeholder="Jane Doe"
+                                            className="w-full px-4 h-12 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:border-amber-400 font-bold text-slate-800 transition-all text-sm"
+                                            placeholder={gstVerified ? "Auto-filled" : "Enter name"}
                                             value={newCustomerData.name}
                                             onChange={e => setNewCustomerData({ ...newCustomerData, name: e.target.value })}
                                         />
                                     </div>
-                                </div>
 
-                                <div className="space-y-2">
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Phone Number</label>
-                                    <div className="relative">
-                                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 font-black">
-                                            +91
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="space-y-1">
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Phone</label>
+                                            <input
+                                                className="w-full px-4 h-11 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:border-amber-400 font-bold text-slate-800 transition-all text-sm"
+                                                placeholder="Phone"
+                                                value={newCustomerData.phone}
+                                                onChange={e => setNewCustomerData({ ...newCustomerData, phone: e.target.value })}
+                                            />
                                         </div>
-                                        <input
-                                            className="w-full pl-14 pr-4 h-14 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-400/10 font-black text-slate-800 transition-all"
-                                            placeholder="9876543210"
-                                            value={newCustomerData.phone}
-                                            onChange={e => setNewCustomerData({ ...newCustomerData, phone: e.target.value })}
+                                        <div className="space-y-1">
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Party Type</label>
+                                            <select
+                                                className="w-full px-4 h-11 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:border-amber-400 font-bold text-slate-800 transition-all text-sm"
+                                                value={newCustomerData.partyType}
+                                                onChange={e => setNewCustomerData({ ...newCustomerData, partyType: e.target.value })}
+                                            >
+                                                <option value="B2C">B2C (Retail)</option>
+                                                <option value="B2B">B2B (Business)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-1">
+                                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Address</label>
+                                        <textarea
+                                            className="w-full px-4 py-2 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:border-amber-400 font-bold text-slate-800 transition-all text-sm"
+                                            rows="2"
+                                            placeholder="Address"
+                                            value={newCustomerData.address}
+                                            onChange={e => setNewCustomerData({ ...newCustomerData, address: e.target.value })}
                                         />
+                                    </div>
+
+                                    <div className="grid grid-cols-3 gap-3">
+                                        <div className="space-y-1">
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">City</label>
+                                            <input
+                                                className="w-full px-3 h-10 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:border-amber-400 font-bold text-slate-800 transition-all text-xs"
+                                                placeholder="City"
+                                                value={newCustomerData.city}
+                                                onChange={e => setNewCustomerData({ ...newCustomerData, city: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">State</label>
+                                            <input
+                                                className="w-full px-3 h-10 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:border-amber-400 font-bold text-slate-800 transition-all text-xs"
+                                                placeholder="State"
+                                                value={newCustomerData.state}
+                                                onChange={e => setNewCustomerData({ ...newCustomerData, state: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Pincode</label>
+                                            <input
+                                                className="w-full px-3 h-10 bg-slate-50 border border-slate-100 rounded-xl outline-none focus:border-amber-400 font-bold text-slate-800 transition-all text-xs"
+                                                placeholder="Pin"
+                                                value={newCustomerData.pincode}
+                                                onChange={e => setNewCustomerData({ ...newCustomerData, pincode: e.target.value })}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div className="flex gap-4 pt-4">
+                                <div className="flex gap-4 pt-4 sticky bottom-0 bg-white border-t mt-4">
                                     <button
                                         type="button"
-                                        className="h-16 px-6 font-black text-slate-400 hover:bg-slate-50 rounded-2xl transition-all text-xs uppercase tracking-widest"
-                                        onClick={() => setShowCustomerModal(false)}
+                                        className="h-14 px-6 font-black text-slate-400 hover:bg-slate-50 rounded-2xl transition-all text-xs uppercase tracking-widest"
+                                        onClick={() => { setShowCustomerModal(false); setGstVerified(false); }}
                                     >
-                                        Dismiss
+                                        Cancel
                                     </button>
                                     <button
                                         type="submit"
-                                        className="flex-1 h-16 bg-slate-900 hover:bg-black text-white rounded-2xl font-black shadow-xl shadow-slate-900/20 transition-all text-sm uppercase tracking-widest flex items-center justify-center gap-3"
+                                        className="flex-1 h-14 bg-slate-900 hover:bg-black text-white rounded-2xl font-black shadow-xl shadow-slate-900/20 transition-all text-xs uppercase tracking-widest flex items-center justify-center gap-2"
                                     >
-                                        <FiPlus size={20} />
-                                        Register Client
+                                        <FiPlus size={16} />
+                                        Save Client
                                     </button>
                                 </div>
                             </form>

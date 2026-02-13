@@ -13,6 +13,7 @@ console.log('Registering Posting Setup Routes...');
 router.get('/posting-setup/metadata', postingSetupController.getSchemaMetadata);
 router.get('/posting-setup', postingSetupController.getAllPostings);
 router.post('/posting-setup/bulk', postingSetupController.bulkUpsertPostings);
+router.post('/posting-setup/import', postingSetupController.importPostings);
 router.post('/posting-setup', postingSetupController.upsertPosting);
 router.delete('/posting-setup/:id', postingSetupController.deletePosting);
 
@@ -22,6 +23,7 @@ router.post('/groups', accountingController.createAccountGroup);
 
 // ==================== LEDGERS ====================
 router.get('/ledgers', accountingController.getLedgers);
+router.post('/ledgers/import', accountingController.importLedgers);
 router.post('/ledgers', accountingController.createLedger);
 router.put('/ledgers/:id', accountingController.updateLedger);
 router.delete('/ledgers/:id', accountingController.deleteLedger);

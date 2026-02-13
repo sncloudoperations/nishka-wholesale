@@ -34,7 +34,10 @@ exports.getUsers = async (req, res) => {
       name: true,
       role: true,
       branchId: true,
-      profileImage: true
+      role: true,
+      branchId: true,
+      profileImage: true,
+      themeColor: true
     };
 
     const where = isAdmin ? {} : { branchId: req.user.branchId };
@@ -58,7 +61,8 @@ exports.createUser = async (req, res) => {
   const {
     username, password, name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
-    employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate
+    employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
+    themeColor
   } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { username } });
@@ -189,18 +193,55 @@ exports.updatePassword = async (req, res) => {
 
 // Update user details (Role/Modules)
 exports.updateUser = async (req, res) => {
-  if (req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Only administrators can update users' });
-  }
   const { id } = req.params;
+
+  // 1. Authorization: Allow Admin OR the user themselves
+  if (req.user.role !== 'admin' && req.user.id !== parseInt(id)) {
+    return res.status(403).json({ error: 'You are not authorized to update this user' });
+  }
+
+  // 2. Detect Partial Profile/Theme Update
+  // If the request only contains 'themeColor' or 'profileImage' and NO critical admin fields (role, branchId, etc.)
+  // We treat it as a safe partial update. This prevents Admins from accidentally wiping their own data (terminals, branches) 
+  // when saving a theme (which sends a partial object).
+  const { themeColor, profileImage } = req.body;
+  const isPartialUpdate = (themeColor !== undefined || profileImage !== undefined) &&
+    req.body.role === undefined &&
+    req.body.branchId === undefined &&
+    req.body.username === undefined;
+
+  if (isPartialUpdate || req.user.role !== 'admin') {
+    try {
+      const updateData = {};
+      if (themeColor !== undefined) updateData.themeColor = themeColor;
+      if (profileImage !== undefined) updateData.profileImage = profileImage;
+
+      // If there's nothing to update, just return
+      if (Object.keys(updateData).length === 0) {
+        return res.json({ message: 'No changes detected' });
+      }
+
+      const user = await prisma.user.update({
+        where: { id: parseInt(id) },
+        data: updateData
+      });
+      return res.json({ message: 'Profile updated successfully', user });
+    } catch (err) {
+      return res.status(500).json({ error: err.message });
+    }
+  }
+
+  // 3. Admin Full Update Logic
+  // This expects a FULL user object. Missing fields might be set to null/default depending on logic.
   const {
     name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
-    employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate
+    employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
+    // themeColor is already extracted above
   } = req.body;
 
   try {
-    // Handle designation - either use existing ID or create new
+    // Handle designation
     let designationId = null;
     if (designation) {
       if (typeof designation === 'number' || !isNaN(designation)) {
@@ -215,7 +256,7 @@ exports.updateUser = async (req, res) => {
       }
     }
 
-    // Handle department - either use existing ID or create new
+    // Handle department
     let departmentId = null;
     if (department) {
       if (typeof department === 'number' || !isNaN(department)) {
@@ -230,53 +271,65 @@ exports.updateUser = async (req, res) => {
       }
     }
 
-    const user = await prisma.user.update({
-      where: { id: parseInt(id) },
-      data: {
-        name: name,
-        role: role,
-        allowedModules: allowedModules,
-        branchId: branchId ? parseInt(branchId) : null,
-        incentivePercentage: incentivePercentage ? parseFloat(incentivePercentage) : 0,
-        terminals: {
-          set: terminalIds && Array.isArray(terminalIds) ? terminalIds.map(id => ({ id: parseInt(id) })) : []
-        },
-        employeeProfile: {
-          upsert: {
-            create: {
-              designationId,
-              departmentId,
-              employeeCode,
-              joiningDate: joiningDate ? new Date(joiningDate) : new Date(),
-              basicSalary: basicSalary ? parseFloat(basicSalary) : 0,
-              labourRule,
-              nationalId,
-              bankName,
-              accountNumber,
-              ifscCode,
-              branchName,
-              dob: dob ? new Date(dob) : null,
-              weddingDate: weddingDate ? new Date(weddingDate) : null
-            },
-            update: {
-              designationId,
-              departmentId,
-              employeeCode,
-              joiningDate: joiningDate ? new Date(joiningDate) : new Date(),
-              basicSalary: basicSalary ? parseFloat(basicSalary) : 0,
-              labourRule,
-              nationalId,
-              bankName,
-              accountNumber,
-              ifscCode,
-              branchName,
-              dob: dob ? new Date(dob) : null,
-              weddingDate: weddingDate ? new Date(weddingDate) : null
-            }
+    const updateData = {
+      name: name,
+      role: role,
+      allowedModules: allowedModules,
+      branchId: branchId ? parseInt(branchId) : null,
+      incentivePercentage: incentivePercentage ? parseFloat(incentivePercentage) : 0,
+      employeeProfile: {
+        upsert: {
+          create: {
+            designationId,
+            departmentId,
+            employeeCode,
+            joiningDate: joiningDate ? new Date(joiningDate) : new Date(),
+            basicSalary: basicSalary ? parseFloat(basicSalary) : 0,
+            labourRule,
+            nationalId,
+            bankName,
+            accountNumber,
+            ifscCode,
+            branchName,
+            dob: dob ? new Date(dob) : null,
+            weddingDate: weddingDate ? new Date(weddingDate) : null
+          },
+          update: {
+            designationId,
+            departmentId,
+            employeeCode,
+            joiningDate: joiningDate ? new Date(joiningDate) : new Date(),
+            basicSalary: basicSalary ? parseFloat(basicSalary) : 0,
+            labourRule,
+            nationalId,
+            bankName,
+            accountNumber,
+            ifscCode,
+            branchName,
+            dob: dob ? new Date(dob) : null,
+            weddingDate: weddingDate ? new Date(weddingDate) : null
           }
         }
       }
+    };
+
+    // Safely handle relations
+    if (terminalIds !== undefined) {
+      updateData.terminals = {
+        set: Array.isArray(terminalIds) ? terminalIds.map(id => ({ id: parseInt(id) })) : []
+      };
+    }
+
+    // Add themeColor if present in full update
+    if (themeColor !== undefined) {
+      updateData.themeColor = themeColor;
+    }
+
+    const user = await prisma.user.update({
+      where: { id: parseInt(id) },
+      data: updateData
     });
+
     res.json({ message: 'User updated successfully', user });
   } catch (err) {
     console.error("Update User Error:", err);

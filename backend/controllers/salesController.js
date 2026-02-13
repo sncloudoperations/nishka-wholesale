@@ -1,214 +1,160 @@
 const prisma = require('../utils/prismaClient');
-const { ensureLedger, postVoucher, getLedgerByRole, evaluateFormula, processSalePosting } = require('../utils/accountingHelper');
+const JewelleryValuationEngine = require('../utils/jewelleryValuationEngine');
+const FinancePostingEngine = require('../utils/financePostingEngine');
+const VoucherPostingService = require('../services/voucherPostingService');
 
 // Create new sale
 exports.createSale = async (req, res) => {
-  const { customerId, items, paymentMethod, paidAmount, discount = 0, saleDate, salesmanId, terminalId } = req.body;
-  let bodyBranchId = req.body.branchId;
+  const { customerId, items, paymentMethod, paidAmount, discount = 0, saleDate, salesmanId, terminalId, roundOffAmount } = req.body;
+  const user = req.user;
 
-  // Enforce branch restriction for non-admin users
-  if (req.user.role !== 'admin') {
-    if (!req.user.branchId) {
-      return res.status(403).json({ error: 'User is not assigned to any branch' });
-    }
-    // Strict enforcement: ignore what the body says, use the user's mapped branch
-    if (bodyBranchId && parseInt(bodyBranchId) !== req.user.branchId) {
-      console.warn(`Unauthorized branch access attempt by user ${req.user.username}`);
-    }
-    bodyBranchId = req.user.branchId;
-  }
+  // 1. Branch Context
+  let branchId = user?.role === 'admin' ? (req.body.branchId ? parseInt(req.body.branchId) : user?.branchId) : user?.branchId;
+  if (!branchId) return res.status(403).json({ error: 'Unauthorized: No branch assigned.' });
 
-  if (!bodyBranchId) {
-    return res.status(400).json({ error: 'Branch selection is required' });
-  }
-
-  const branchId = bodyBranchId;
+  if (!items || items.length === 0) return res.status(400).json({ error: 'Sale must have at least one item' });
 
   try {
-    let customer = null;
-    if (customerId) {
-      customer = await prisma.customer.findUnique({ where: { id: parseInt(customerId) } });
-      if (!customer) {
-        return res.status(404).json({ error: 'Customer not found' });
-      }
-    }
-
     const result = await prisma.$transaction(async (tx) => {
-      // Fetch System Date (Bill Date)
+      // Fetch System Settings
       const company = await tx.companyProfile.findFirst();
-      const billDate = company?.billDate || new Date();
+      const effectiveDate = saleDate ? new Date(saleDate) : (company?.billDate || new Date());
 
-      // Combine billDate with current time
-      const now = new Date();
-      const effectiveDate = new Date(billDate);
-      effectiveDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+      // 2. Resolve Customer
+      let customer = null;
+      if (customerId) {
+        customer = await tx.customer.findUnique({ where: { id: parseInt(customerId) } });
+      }
 
-      // 1. Calculate Totals
-      let subTotal = 0;
-      let taxAmount = 0;
+      // 3. Process Items with Valuation Engine
+      let totals = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, pureWt: 0 };
+
       const saleItemsData = [];
-
       for (const item of items) {
-        const productId = parseInt(item.productId);
-        const product = await tx.product.findUnique({ where: { id: productId } });
-        if (!product) {
-          throw new Error(`STATUS_404: Product with ID ${productId} not found.`);
-        }
-
-        // Stock check
-        const productStock = await tx.productStock.findUnique({
-          where: {
-            branchId_productId: {
-              branchId: parseInt(branchId),
-              productId: productId
-            }
-          }
+        const row = JewelleryValuationEngine.calculateSaleRow({
+          netWeight: item.netWeight,
+          purity: item.purity || item.touch,
+          metalRate: item.metalRate,
+          makingCharge: item.makingCharge,
+          makingChargeType: item.makingChargeType,
+          stoneCharges: item.stoneCharges,
+          gstPercent: item.taxRate || 3
         });
 
-        if (!productStock || productStock.quantity < item.quantity) {
-          throw new Error(`STATUS_400: Insufficient stock for product: ${product.name} in this branch`);
-        }
-
-        const netPrice = parseFloat(item.unitPrice) - parseFloat(item.discountAmount || 0);
-        const taxRate = parseFloat(product.taxRate || 0);
-        const isTaxInclusive = product.isTaxInclusive || false;
-
-        let lineTax = 0;
-        let lineTotal = 0;
-
-        if (isTaxInclusive && taxRate > 0) {
-          // Price includes tax: Tax = TotalPrice - (TotalPrice / (1 + Rate))
-          lineTotal = item.quantity * netPrice;
-          lineTax = lineTotal - (lineTotal / (1 + (taxRate / 100)));
-        } else if (taxRate > 0) {
-          // Price excludes tax: Tax = TotalPrice * Rate
-          lineTotal = item.quantity * netPrice;
-          lineTax = (lineTotal * taxRate) / 100;
-        } else {
-          lineTotal = item.quantity * netPrice;
-        }
-
-        subTotal += (lineTotal - (isTaxInclusive ? lineTax : 0));
-        taxAmount += lineTax;
+        totals.metal += row.metalAmount;
+        totals.making += row.makingAmount;
+        totals.stone += parseFloat(item.stoneCharges || 0);
+        totals.tax += row.gstAmount;
+        totals.taxable += row.taxableAmount;
+        totals.pureWt += row.pureWeight;
 
         saleItemsData.push({
-          productId: productId,
-          quantity: item.quantity,
+          productId: parseInt(item.productId),
+          quantity: parseInt(item.quantity) || 1,
           unitPrice: parseFloat(item.unitPrice),
-          discountPercent: parseFloat(item.discountPercent || 0),
           discountAmount: parseFloat(item.discountAmount || 0),
-          total: parseFloat((lineTotal + (!isTaxInclusive ? lineTax : 0)).toFixed(2)),
-          taxAmount: parseFloat(lineTax.toFixed(2)),
-          taxRate: parseFloat(taxRate),
-          // Jewellery Specific Fields
-          grossWeight: item.grossWeight ? parseFloat(item.grossWeight) : null,
-          netWeight: item.netWeight ? parseFloat(item.netWeight) : null,
-          stoneWeight: item.stoneWeight ? parseFloat(item.stoneWeight) : null,
-          purity: item.purity || null,
-          makingCharge: item.makingCharge ? parseFloat(item.makingCharge) : null,
-          makingChargeType: item.makingChargeType || null,
-          stoneCharges: item.stoneCharges ? parseFloat(item.stoneCharges) : null,
-          metalRate: item.metalRate ? parseFloat(item.metalRate) : null
+          total: row.grandTotal,
+          taxAmount: row.gstAmount,
+          taxRate: parseFloat(item.taxRate || 3),
+          grossWeight: item.grossWeight,
+          netWeight: item.netWeight,
+          stoneWeight: item.stoneWeight,
+          purity: item.purity,
+          makingCharge: item.makingCharge,
+          makingChargeType: item.makingChargeType,
+          stoneCharges: item.stoneCharges,
+          metalRate: item.metalRate,
+          pureWeight: row.pureWeight
+        });
+
+        // Update Stock
+        await tx.productStock.update({
+          where: { branchId_productId: { branchId, productId: parseInt(item.productId) } },
+          data: { quantity: { decrement: parseInt(item.quantity) } }
         });
       }
 
-      const grandTotal = subTotal + taxAmount - parseFloat(discount) + parseFloat(req.body.roundOffAmount || 0);
-      const finalPaidAmount = parseFloat(paidAmount || 0);
-      const roundOffAmount = parseFloat(req.body.roundOffAmount || 0);
+      const grandTotal = parseFloat((totals.taxable + totals.tax - parseFloat(discount) + (parseFloat(roundOffAmount) || 0)).toFixed(2));
+      const finalPaid = parseFloat(paidAmount || 0);
 
-      // 2. Calculate Incentive
-      let incentiveAmount = 0;
-      // Ensure salesmanId is a valid number before using
-      const validSalesmanId = (salesmanId && !isNaN(parseInt(salesmanId))) ? parseInt(salesmanId) : null;
-
-      if (validSalesmanId) {
-        const salesman = await tx.user.findUnique({ where: { id: validSalesmanId } });
-        if (salesman && salesman.incentivePercentage > 0) {
-          incentiveAmount = (grandTotal * parseFloat(salesman.incentivePercentage)) / 100;
-        }
-      }
-
-      // 3. Create Sale Record
+      // 4. Create Sale Record
       const sale = await tx.sale.create({
         data: {
           invoiceNumber: `INV-${Date.now()}`,
-          customerId: customer ? customer.id : null,
-          paymentMethod,
-          subTotal,
-          taxAmount,
-          totalAmount: grandTotal,
-          roundOffAmount,
-          paidAmount: finalPaidAmount,
-          balanceAmount: grandTotal - finalPaidAmount,
+          customerId: customer?.id,
           saleDate: effectiveDate,
-          branchId: parseInt(branchId),
-          salesmanId: validSalesmanId,
+          subTotal: totals.taxable,
+          taxAmount: totals.tax,
+          totalAmount: grandTotal,
+          paidAmount: finalPaid,
+          balanceAmount: grandTotal - finalPaid,
+          roundOffAmount: parseFloat(roundOffAmount) || 0,
+          paymentMethod: paymentMethod || 'Cash',
+          branchId,
+          salesmanId: salesmanId ? parseInt(salesmanId) : null,
           terminalId: terminalId ? parseInt(terminalId) : null,
-          incentiveAmount: incentiveAmount,
-          status: (grandTotal - finalPaidAmount) > 0.5 ? 'partial' : 'completed',
-          items: {
-            create: saleItemsData
-          }
+          items: { create: saleItemsData }
         },
-        include: {
-          customer: true,
-          items: {
-            include: {
-              product: true
-            }
-          }
-        }
+        include: { customer: true }
       });
 
-      // --- ACCOUNTING INTEGRATION ---
-      try {
-        const userId = req.user ? req.user.id : 1;
-        await processSalePosting(tx, sale, userId);
-      } catch (accErr) {
-        console.error("Accounting Integration Failed:", accErr);
-        throw new Error('Accounting Error: ' + accErr.message);
-      }
-      for (const item of items) {
-        await tx.productStock.update({
-          where: {
-            branchId_productId: {
-              branchId: parseInt(branchId),
-              productId: parseInt(item.productId)
-            }
-          },
-          data: {
-            quantity: { decrement: item.quantity }
+      // 5. FINANCIAL POSTING
+      const entries = [];
+      const ref = sale.invoiceNumber;
+
+      // A. Credits (Sales, Making, Stone, Tax)
+      const postingRoles = [
+        { role: 'METAL_SALES', amount: totals.metal },
+        { role: 'MAKING_COLLECTED', amount: totals.making },
+        { role: 'STONE_SALES', amount: totals.stone }, // Optional if stone included in sales
+        { role: 'TAX_OUTPUT', amount: totals.tax }
+      ];
+
+      for (const r of postingRoles) {
+        if (r.amount > 0) {
+          try {
+            const l = await FinancePostingEngine.resolveLedger(tx, 'SALES', r.role);
+            entries.push({ ledgerId: l.id, side: 'CREDIT', amount: r.amount, description: `Sales: ${r.role}` });
+          } catch (e) {
+            // If stone sales not mapped, combine with metal sales
+            if (r.role === 'STONE_SALES') {
+              const sl = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'METAL_SALES');
+              const existing = entries.find(e => e.ledgerId === sl.id && e.side === 'CREDIT');
+              if (existing) existing.amount += r.amount;
+              else entries.push({ ledgerId: sl.id, side: 'CREDIT', amount: r.amount, description: 'Sales: Metal + Stone' });
+            } else throw e;
           }
-        });
-      }
-
-      // 5. Record Payment (if any)
-      const paymentsList = req.body.payments || [];
-
-      // If no detailed payments array, fallback to single payment structure
-      if (paymentsList.length === 0 && finalPaidAmount > 0) {
-        paymentsList.push({
-          method: paymentMethod,
-          amount: finalPaidAmount
-        });
-      }
-
-      // Create Payment Records
-      for (const p of paymentsList) {
-        if (p.amount > 0) {
-          await tx.payment.create({
-            data: {
-              type: 'receipt',
-              amount: parseFloat(p.amount),
-              method: p.method,
-              reference: 'Initial Payment',
-              description: `Payment for Invoice ${sale.invoiceNumber}`,
-              saleId: sale.id,
-              branchId: parseInt(branchId),
-              customerId: customer ? customer.id : null
-            }
-          });
         }
+      }
+
+      // Round Off
+      if (Math.abs(sale.roundOffAmount) > 0) {
+        const rl = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'ROUND_OFF');
+        entries.push({ ledgerId: rl.id, side: sale.roundOffAmount > 0 ? 'CREDIT' : 'DEBIT', amount: Math.abs(sale.roundOffAmount) });
+      }
+
+      // B. Debits (Customer Account)
+      const customerLedger = await FinancePostingEngine.resolvePartyLedger(tx, customer?.name || 'Walk-in Customer', 'Sundry Debtors');
+      entries.push({ ledgerId: customerLedger.id, side: 'DEBIT', amount: grandTotal, description: `Sales Invoice #${ref}` });
+
+      // C. Post Main Voucher
+      await VoucherPostingService.postVoucher(tx, {
+        type: 'SALES', date: effectiveDate, reference: ref, branchId, userId: user.id
+      }, entries);
+
+      // D. Handle Receipt (If paid)
+      if (finalPaid > 0) {
+        const payRole = paymentMethod.toLowerCase().includes('bank') ? 'BANK' : 'CASH';
+        const assetLedger = await FinancePostingEngine.resolveLedger(tx, 'RECEIPT', payRole).catch(() =>
+          FinancePostingEngine.resolvePartyLedger(tx, payRole === 'CASH' ? 'Cash' : 'Bank Account', payRole === 'CASH' ? 'Cash-in-Hand' : 'Bank Accounts')
+        );
+
+        await VoucherPostingService.postVoucher(tx, {
+          type: 'RECEIPT', date: effectiveDate, reference: ref, branchId, userId: user.id
+        }, [
+          { ledgerId: assetLedger.id, side: 'DEBIT', amount: finalPaid, description: `Receipt for #${ref}` },
+          { ledgerId: customerLedger.id, side: 'CREDIT', amount: finalPaid, description: `Payment from Customer` }
+        ]);
       }
 
       return sale;
@@ -216,13 +162,7 @@ exports.createSale = async (req, res) => {
 
     res.status(201).json(result);
   } catch (error) {
-    console.error('Create Sale Error:', error);
-    if (error.message.startsWith('STATUS_400:')) {
-      return res.status(400).json({ error: error.message.replace('STATUS_400: ', '') });
-    }
-    if (error.message.startsWith('STATUS_404:')) {
-      return res.status(404).json({ error: error.message.replace('STATUS_404: ', '') });
-    }
+    console.error('Sales Creation Failed:', error);
     res.status(500).json({ error: error.message });
   }
 };

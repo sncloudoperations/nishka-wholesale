@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const reportsController = require('../controllers/reportsController');
+const stockReportController = require('../controllers/stockReportController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 router.use(authMiddleware);
@@ -10,5 +11,6 @@ router.get('/payments', reportsController.getDailyPaymentReport);
 router.get('/stock-movement', reportsController.getStockMovementRegister);
 router.get('/stock-summary', reportsController.getStockSummary);
 router.get('/current-stock', reportsController.getCurrentStockBalance);
+router.get('/stock-balance', stockReportController.getStockBalance);
 
 module.exports = router;

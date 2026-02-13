@@ -6,7 +6,9 @@ import {
     FiTrash2,
     FiX,
     FiChevronDown,
-    FiEdit2
+    FiEdit2,
+    FiDownload,
+    FiUpload
 } from 'react-icons/fi';
 import { useRouter } from 'next/router';
 import { useTheme } from '@/context/ThemeContext';
@@ -108,6 +110,96 @@ const PostingSetup = () => {
         }
     };
 
+    const handleExportCSV = () => {
+        const headers = ['Mapping Label', 'Transaction Type', 'Role', 'Ledger Name', 'Side', 'Mapping Detail', 'Method', 'Target Table'];
+        const csvRows = postings.map(p => [
+            p.label || '',
+            p.transactionType,
+            p.role,
+            p.ledger?.name || '',
+            p.side,
+            p.amountField || p.customFormula || '',
+            p.postingMethod,
+            p.targetTable || ''
+        ]);
+
+        const csvContent = [headers, ...csvRows].map(row => row.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'posting-setup.csv';
+        a.click();
+    };
+
+    const handleImportCSV = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+            try {
+                const text = event.target.result;
+                const rows = text.split('\n').filter(row => row.trim());
+                if (rows.length < 2) {
+                    toast.error('CSV file is empty');
+                    return;
+                }
+
+                const headers = rows[0].split(',').map(h => h.trim().toLowerCase());
+                const mappings = {
+                    'mapping label': 'label',
+                    'label': 'label',
+                    'transaction type': 'transactionType',
+                    'type': 'transactionType',
+                    'role': 'role',
+                    'ledger mapping': 'ledgerName',
+                    'ledger name': 'ledgerName',
+                    'side': 'side',
+                    'mapping detail': 'amountField',
+                    'source field': 'amountField',
+                    'method': 'postingMethod',
+                    'posting method': 'postingMethod',
+                    'target table': 'targetTable',
+                    'model': 'targetTable',
+                    'custom formula': 'customFormula',
+                    'condition': 'condition'
+                };
+
+                const jsonPostings = rows.slice(1).map(row => {
+                    const values = row.split(',').map(v => v.trim());
+                    const obj = {};
+                    headers.forEach((header, i) => {
+                        const field = mappings[header];
+                        if (field) obj[field] = values[i];
+                    });
+                    return obj;
+                });
+
+                setLoading(true);
+                const res = await api.post('/accounting/posting-setup/import', { postings: jsonPostings });
+
+                const { imported, errors } = res.data;
+                if (imported.length > 0) {
+                    toast.success(`Imported ${imported.length} postings`);
+                }
+                if (errors.length > 0) {
+                    toast.warning(`${errors.length} items failed`);
+                    console.error('Import Errors:', errors);
+                }
+
+                fetchData();
+            } catch (err) {
+                console.error(err);
+                toast.error('Import failed');
+            } finally {
+                setLoading(false);
+                e.target.value = '';
+            }
+        };
+        reader.readAsText(file);
+    };
+
     const filteredPostings = postings.filter(p =>
         (p.label?.toLowerCase().includes(searchQuery.toLowerCase())) ||
         (p.transactionType.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -135,11 +227,22 @@ const PostingSetup = () => {
                     </div>
                     <div className="flex items-center gap-2">
                         <button
+                            onClick={handleExportCSV}
                             className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition-all shadow-sm"
                         >
-                            <FiX className="text-slate-400" />
+                            <FiDownload size={16} className="text-slate-400" />
                             Export CSV
                         </button>
+                        <label className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 transition-all shadow-sm cursor-pointer">
+                            <FiUpload size={16} className="text-slate-400" />
+                            Import CSV
+                            <input
+                                type="file"
+                                accept=".csv"
+                                className="hidden"
+                                onChange={handleImportCSV}
+                            />
+                        </label>
                         <button
                             onClick={() => { resetForm(); setShowAddModal(true); }}
                             className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white transition-all shadow-md active:scale-95"
