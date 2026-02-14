@@ -29,21 +29,56 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
         }
 
         // Filter lines where product is barcoded
-        const barcodableLines = purchase.items
+        const barcodableLines = await Promise.all(purchase.items
             .filter(item => item.product && item.product.hasBarcode)
-            .map(item => ({
-                ...item,
-                balanceQty: item.quantity - item.barcodedQty,
-                balanceGrossWeight: parseFloat(item.grossWeight || 0) - parseFloat(item.barcodedGrossWeight || 0),
-                balanceStoneWeight: parseFloat(item.stoneWeight || 0) - parseFloat(item.barcodedStoneWeight || 0),
-                balanceNetWeight: parseFloat(item.netWeight || 0) - parseFloat(item.barcodedWeight || 0),
-                productName: item.product.name,
-                category: item.product.category?.name || 'Uncategorized',
-                categoryId: item.product.category?.id,
-                labelTemplateId: item.product.category?.labelTemplateId,
-                purity: item.product.purity || '-',
-                lockedBy: item.lockedBy, // Include locker info
-                stones: item.stones
+            .map(async item => {
+                // Fetch all stones used in existing barcodes for this line item
+                const usedStones = await prisma.barcodeStone.findMany({
+                    where: {
+                        barcode: {
+                            purchaseItemId: item.id
+                        }
+                    },
+                    select: {
+                        stoneId: true,
+                        pieces: true,
+                        weight: true
+                    }
+                });
+
+                // Aggregate usage by stoneId
+                const usageMap = usedStones.reduce((acc, s) => {
+                    const id = s.stoneId;
+                    if (!acc[id]) acc[id] = { pieces: 0, weight: 0 };
+                    acc[id].pieces += s.pieces || 0;
+                    acc[id].weight += parseFloat(s.weight) || 0;
+                    return acc;
+                }, {});
+
+                // Attach balance info to each stone in the line
+                const stonesWithBalance = item.stones.map(s => {
+                    const used = usageMap[s.stoneId] || { pieces: 0, weight: 0 };
+                    return {
+                        ...s,
+                        balancePieces: Math.max(0, (s.pieces || 0) - used.pieces),
+                        balanceWeight: Math.max(0, parseFloat(s.weight || 0) - used.weight)
+                    };
+                });
+
+                return {
+                    ...item,
+                    balanceQty: item.quantity - item.barcodedQty,
+                    balanceGrossWeight: parseFloat(item.grossWeight || 0) - parseFloat(item.barcodedGrossWeight || 0),
+                    balanceStoneWeight: parseFloat(item.stoneWeight || 0) - parseFloat(item.barcodedStoneWeight || 0),
+                    balanceNetWeight: parseFloat(item.netWeight || 0) - parseFloat(item.barcodedWeight || 0),
+                    productName: item.product.name,
+                    category: item.product.category?.name || 'Uncategorized',
+                    categoryId: item.product.category?.id,
+                    labelTemplateId: item.product.category?.labelTemplateId,
+                    purity: item.product.purity || '-',
+                    lockedBy: item.lockedBy,
+                    stones: stonesWithBalance
+                };
             }));
 
         res.json({

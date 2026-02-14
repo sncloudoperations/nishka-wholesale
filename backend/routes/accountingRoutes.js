@@ -33,6 +33,9 @@ router.post('/vouchers/payment', authMiddleware, checkFinancialYear, accountingC
 router.post('/vouchers/receipt', authMiddleware, checkFinancialYear, accountingController.createReceiptVoucher);
 router.post('/vouchers/journal', authMiddleware, checkFinancialYear, accountingController.createJournalEntry);
 router.post('/vouchers/contra', authMiddleware, checkFinancialYear, accountingController.createContraEntry);
+router.post('/vouchers/debit-note', authMiddleware, checkFinancialYear, accountingController.createDebitNote);
+router.post('/vouchers/credit-note', authMiddleware, checkFinancialYear, accountingController.createCreditNote);
+router.post('/vouchers/advanced-note', authMiddleware, checkFinancialYear, accountingController.createAdvancedNote);
 router.get('/vouchers', accountingController.getVouchers);
 router.get('/vouchers/:id', accountingController.getVoucher);
 router.put('/vouchers/:id', authMiddleware, checkFinancialYear, accountingController.updateVoucher);

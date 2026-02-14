@@ -47,11 +47,12 @@ export default function StockReceipt() {
     try {
       const { data } = await api.get('/branches');
       const currentUser = JSON.parse(localStorage.getItem('user')); // Use currentUser to avoid stale closure if user state isn't updated immediately
-      if (currentUser?.role !== 'admin') {
-        // If not admin, only show the user's branch in the filter options
+      const isGlobal = currentUser?.role === 'admin' || currentUser?.branchType === 'HEAD_OFFICE';
+      if (!isGlobal) {
+        // If not global, only show the user's branch in the filter options
         setBranches(data.filter(b => b.id === currentUser.branchId));
       } else {
-        // If admin, show all branches except the user's own branch (as per original logic)
+        // If global, show all branches except the user's own branch (as per original logic)
         setBranches(data.filter(b => b.id !== currentUser.branchId));
       }
     } catch (err) {
@@ -137,15 +138,17 @@ export default function StockReceipt() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-4 flex flex-wrap gap-4 items-end">
         <div className="flex-1 min-w-[200px]">
           <label className="block text-xs font-bold text-slate-400 uppercase mb-2">From Branch</label>
-          <select
-            className="input w-full"
-            value={filterBranchId}
-            onChange={(e) => setFilterBranchId(e.target.value)}
-            disabled={user?.role !== 'admin'}
-          >
-            <option value="">All Branches</option>
-            {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-          </select>
+          {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
+            <select
+              className="input w-full disabled:opacity-50"
+              value={filterBranchId}
+              onChange={(e) => setFilterBranchId(e.target.value)}
+              disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+            >
+              {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="">All Branches</option>}
+              {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+          )}
         </div>
         <div>
           <label className="block text-xs font-bold text-slate-400 uppercase mb-2">From Date</label>

@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import api from '@/lib/api';
-import { FiPlus, FiTrash, FiEdit3, FiSave, FiRefreshCw, FiPrinter, FiCheckCircle, FiSearch, FiHash, FiLock, FiActivity, FiHexagon } from 'react-icons/fi';
+import { FiPlus, FiTrash, FiEdit3, FiSave, FiRefreshCw, FiPrinter, FiCheckCircle, FiSearch, FiHash, FiLock, FiActivity, FiHexagon, FiInfo } from 'react-icons/fi';
 import { TbBarcode } from 'react-icons/tb';
 import { toast } from 'react-toastify';
 import SearchableSelect from '@/components/SearchableSelect';
 import BatchPrintModal from '@/components/label-designer/BatchPrintModal';
 import useWeighingScale from '@/hooks/useWeighingScale';
 import StoneSplitupModal from '@/components/StoneSplitupModal';
+import ModelCard from '@/components/ModelCard';
 
 export default function BarcodeGeneration() {
     const { theme } = useTheme();
@@ -44,6 +45,7 @@ export default function BarcodeGeneration() {
         stones: []
     });
     const [editingId, setEditingId] = useState(null);
+    const [viewingStones, setViewingStones] = useState(null);
     const [showStoneModal, setShowStoneModal] = useState(false);
 
     const isInitialMount = useRef(true);
@@ -580,7 +582,10 @@ export default function BarcodeGeneration() {
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
                         <div className="md:col-span-4 lg:col-span-3">
                             <SearchableSelect
-                                options={purchases.map(p => ({ value: p.id, label: `${p.invoiceNumber} - ${p.supplier?.name}` }))}
+                                options={purchases.map(p => ({
+                                    value: p.id,
+                                    label: `${p.voucherNumber ? '[' + p.voucherNumber + '] ' : ''}${p.invoiceNumber || 'N/A'} - ${p.supplier?.name || 'Walk-in'}`
+                                }))}
                                 value={selectedPurchaseId}
                                 onChange={handlePurchaseSelect}
                                 placeholder="Search Purchase Number"
@@ -675,6 +680,12 @@ export default function BarcodeGeneration() {
                                         }}
                                         className="h-10 text-sm font-bold shadow-sm rounded-xl"
                                     />
+                                    {entry.designId && (
+                                        <ModelCard
+                                            model={designs.find(d => d.id === entry.designId)}
+                                            onClear={() => setEntry({ ...entry, designId: '', designCode: '', touch: '', touchCode: '' })}
+                                        />
+                                    )}
                                 </div>
                             </div>
 
@@ -775,11 +786,33 @@ export default function BarcodeGeneration() {
                                 <div className="grid grid-cols-3 gap-3">
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Gross Wt</label>
-                                        <input type="number" step="0.001" placeholder="0.000" className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'grossWeight' ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'}`} value={entry.grossWeight} onChange={e => setEntry({ ...entry, grossWeight: e.target.value })} />
+                                        <input
+                                            type="number"
+                                            step="0.001"
+                                            placeholder="0.000"
+                                            className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'grossWeight' ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'}`}
+                                            value={entry.grossWeight}
+                                            onChange={e => setEntry({ ...entry, grossWeight: e.target.value })}
+                                            onBlur={e => {
+                                                const val = parseFloat(e.target.value);
+                                                if (!isNaN(val)) setEntry({ ...entry, grossWeight: val.toFixed(3) });
+                                            }}
+                                        />
                                     </div>
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Stone Wt</label>
-                                        <input type="number" step="0.001" placeholder="0.000" className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'stoneWeight' ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'}`} value={entry.stoneWeight} onChange={e => setEntry({ ...entry, stoneWeight: e.target.value })} />
+                                        <input
+                                            type="number"
+                                            step="0.001"
+                                            placeholder="0.000"
+                                            className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'stoneWeight' ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'}`}
+                                            value={entry.stoneWeight}
+                                            onChange={e => setEntry({ ...entry, stoneWeight: e.target.value })}
+                                            onBlur={e => {
+                                                const val = parseFloat(e.target.value);
+                                                if (!isNaN(val)) setEntry({ ...entry, stoneWeight: val.toFixed(3) });
+                                            }}
+                                        />
                                     </div>
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Stone Chg</label>
@@ -852,22 +885,45 @@ export default function BarcodeGeneration() {
                             </div>
                         </div>
                         {/* Stone Modal */}
-                        <StoneSplitupModal
-                            isOpen={showStoneModal}
-                            onClose={() => setShowStoneModal(false)}
-                            initialStones={entry.stones}
-                            onSave={(stones, totalWt, totalVal) => {
-                                setEntry(prev => ({
-                                    ...prev,
-                                    stones: stones,
-                                    stoneWeight: totalWt,
-                                    stoneCharge: totalVal,
-                                    // note: we don't automatically update netWeight here because user might want manual control 
-                                    // but usually Net = Gross - Stone, so let's update net if gross is set
-                                    netWeight: (parseFloat(prev.grossWeight) || 0) - totalWt - (parseFloat(prev.otherWeight) || 0)
-                                }));
-                            }}
-                        />
+                        {(() => {
+                            const sessionUsedStones = (generatedBarcodes || [])
+                                .filter(b => b.tempLineId === selectedLine?.id && b.id !== editingId)
+                                .reduce((acc, b) => {
+                                    (b.stones || []).forEach(s => {
+                                        const existing = acc.find(x => x.stoneId == s.stoneId);
+                                        if (existing) {
+                                            existing.pieces += (parseInt(s.pieces) || 0);
+                                            existing.weight += (parseFloat(s.weight) || 0);
+                                        } else {
+                                            acc.push({ stoneId: s.stoneId, pieces: parseInt(s.pieces) || 0, weight: parseFloat(s.weight) || 0 });
+                                        }
+                                    });
+                                    return acc;
+                                }, []);
+
+                            return (
+                                <StoneSplitupModal
+                                    isOpen={showStoneModal || !!viewingStones}
+                                    isReadOnly={!!viewingStones}
+                                    onClose={() => {
+                                        setShowStoneModal(false);
+                                        setViewingStones(null);
+                                    }}
+                                    initialStones={viewingStones || entry.stones}
+                                    purchaseStones={selectedLine?.stones || []}
+                                    sessionUsedStones={sessionUsedStones}
+                                    onSave={(stones, totalWt, totalVal) => {
+                                        setEntry(prev => ({
+                                            ...prev,
+                                            stones: stones,
+                                            stoneWeight: totalWt,
+                                            stoneCharge: totalVal,
+                                            netWeight: (parseFloat(prev.grossWeight) || 0) - totalWt - (parseFloat(prev.otherWeight) || 0)
+                                        }));
+                                    }}
+                                />
+                            );
+                        })()}
                     </div>
                 </div>
 
@@ -979,7 +1035,20 @@ export default function BarcodeGeneration() {
                                             <td className="px-3 py-2 font-semibold text-slate-700 max-w-[200px] truncate leading-tight" title={b.productName}>{b.productName}</td>
                                             <td className="px-3 py-2 text-center font-bold text-slate-800">1</td>
                                             <td className="px-3 py-2 text-right font-medium text-slate-600">{parseFloat(b.grossWeight).toFixed(3)}</td>
-                                            <td className="px-3 py-2 text-right font-medium text-slate-600">{parseFloat(b.stoneWeight).toFixed(3)}</td>
+                                            <td className="px-3 py-2 text-right font-medium text-slate-600">
+                                                <div className="flex items-center justify-end gap-1.5 group/wt">
+                                                    {parseFloat(b.stoneWeight).toFixed(3)}
+                                                    {b.stones && b.stones.length > 0 && (
+                                                        <button
+                                                            onClick={() => setViewingStones(b.stones)}
+                                                            className="text-slate-300 hover:text-primary transition-colors"
+                                                            title="View Stone Breakdown"
+                                                        >
+                                                            <FiInfo size={11} />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </td>
                                             <td className="px-3 py-2 text-right font-bold text-slate-600">{parseFloat(b.stoneCharge || 0).toFixed(2)}</td>
                                             <td className="px-3 py-2 text-right font-bold text-rose-600">{parseFloat(b.netWeight).toFixed(3)}</td>
                                             <td className="px-3 py-2 text-right">

@@ -172,15 +172,16 @@ export default function StockMovementRegister() {
                 </div>
 
                 <div className="flex flex-col md:flex-row gap-4 items-end">
-                    {user?.role === 'admin' && (
+                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
                         <div className="flex flex-col gap-1 w-full md:w-64">
                             <label className="text-[10px] font-bold text-slate-500 uppercase">Branch</label>
                             <select
-                                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary h-[38px]"
+                                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary h-[38px] disabled:opacity-50"
                                 value={selectedBranch}
                                 onChange={e => setSelectedBranch(e.target.value)}
+                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
                             >
-                                <option value="all">All Branches</option>
+                                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
                                 {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                             </select>
                         </div>

@@ -42,7 +42,8 @@ export default function POS() {
 
     // Fetch branches for Admin to populate selector
     useEffect(() => {
-        if (user?.role === 'admin') {
+        const isGlobal = user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE';
+        if (isGlobal) {
             api.get('/branches').then(res => setBranches(res.data)).catch(console.error);
         }
     }, [user]);
@@ -828,7 +829,7 @@ export default function POS() {
                             </div>
                         </div>
                         <div className="text-right">
-                            {user?.role === 'admin' && !user.branchId ? (
+                            {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') ? (
                                 <div className="w-40 ml-auto">
                                     <label className="block text-[10px] text-slate-400 font-bold uppercase mb-1 text-right">Branch / Terminal</label>
                                     <SearchableSelect
@@ -841,8 +842,8 @@ export default function POS() {
                                 </div>
                             ) : (
                                 <>
-                                    <p className="text-[10px] text-slate-400 font-bold uppercase">Terminal</p>
-                                    <p className="text-xs font-mono font-bold text-primary">POS-01</p>
+                                    <p className="text-[10px] text-slate-400 font-bold uppercase">Branch</p>
+                                    <p className="text-xs font-mono font-bold text-primary">{user?.branchName || 'Main Store'}</p>
                                 </>
                             )}
                         </div>

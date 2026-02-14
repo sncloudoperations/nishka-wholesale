@@ -234,7 +234,9 @@ async function generateVoucherNumber(voucherType) {
     'JOURNAL': 'JV',
     'CONTRA': 'CON',
     'SALES': 'SAL',
-    'PURCHASE': 'PUR'
+    'PURCHASE': 'PUR',
+    'DEBIT_NOTE': 'DN',
+    'CREDIT_NOTE': 'CN'
   }[voucherType] || 'VOU';
 
   const year = new Date().getFullYear().toString().slice(-2);
@@ -477,6 +479,293 @@ exports.createContraEntry = async (req, res) => {
   }
 };
 
+// Create Debit Note
+exports.createDebitNote = async (req, res) => {
+  try {
+    const { date, entries, narration, reference } = req.body;
+    const user = req.user;
+
+    if (!entries || entries.length < 2) {
+      return res.status(400).json({ error: 'Debit note must have at least 2 entries' });
+    }
+
+    // Validate balance
+    const totalDebit = entries
+      .filter(e => e.type === 'DEBIT')
+      .reduce((sum, e) => sum + parseFloat(e.amount), 0);
+    const totalCredit = entries
+      .filter(e => e.type === 'CREDIT')
+      .reduce((sum, e) => sum + parseFloat(e.amount), 0);
+
+    if (Math.abs(totalDebit - totalCredit) > 0.01) {
+      return res.status(400).json({ error: 'Debits and Credits must balance' });
+    }
+
+    const voucherNumber = await generateVoucherNumber('DEBIT_NOTE');
+
+    const voucher = await prisma.voucher.create({
+      data: {
+        voucherNumber,
+        voucherType: 'DEBIT_NOTE',
+        date: new Date(date),
+        narration,
+        reference,
+        totalAmount: totalDebit,
+        createdBy: user.id,
+        entries: {
+          create: entries.map(entry => ({
+            debitLedgerId: entry.type === 'DEBIT' ? parseInt(entry.ledgerId) : null,
+            creditLedgerId: entry.type === 'CREDIT' ? parseInt(entry.ledgerId) : null,
+            amount: parseFloat(entry.amount),
+            description: entry.description || narration
+          }))
+        }
+      },
+      include: {
+        entries: {
+          include: {
+            debitLedger: true,
+            creditLedger: true
+          }
+        }
+      }
+    });
+
+    res.json(voucher);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// Create Advanced Debit/Credit Note with Other Charges
+exports.createAdvancedNote = async (req, res) => {
+  try {
+    const {
+      voucherType, // DEBIT_NOTE or CREDIT_NOTE
+      entryType,   // SALES, PURCHASE, SALES_RETURN, PURCHASE_RETURN
+      date,
+      narration,
+      partyId,     // Ledger ID of Customer/Supplier
+      orgInvoiceNo,
+      orgInvoiceDate,
+      placeOfSupply,
+      isReverseCharge,
+      pinCode,
+      partyAddress,
+      partyGstin,
+      items        // [{ otherChargeId, description, hsnCode, quantity, rate, amount, gstPercent, gstAmount, totalAmount }]
+    } = req.body;
+    const user = req.user;
+
+    if (!items || items.length === 0) {
+      return res.status(400).json({ error: 'At least one charge item is required' });
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      // 1. Get Company Info for GST determination
+      const company = await tx.companyProfile.findFirst();
+      const companyState = company?.state || 'KERALA'; // Default or from profile
+
+      // 2. Get Party Info (Ledger & potentially linked customer/supplier)
+      const partyLedger = await tx.ledger.findUnique({
+        where: { id: parseInt(partyId) },
+        include: { group: true }
+      });
+
+      if (!partyLedger) throw new Error('Party ledger not found');
+
+      // Attempt to find state from associated customer/supplier if applicable
+      // This part might need refinement based on how ledgers are linked to parties
+      const isInterstate = placeOfSupply ? (placeOfSupply.toUpperCase() !== companyState.toUpperCase()) : false;
+
+      // 3. Calculate Totals
+      let totalTaxable = 0;
+      let totalGst = 0;
+      let totalNoteAmount = 0;
+
+      items.forEach(item => {
+        totalTaxable += parseFloat(item.amount);
+        totalGst += parseFloat(item.gstAmount);
+        totalNoteAmount += parseFloat(item.totalAmount);
+      });
+
+      // 4. Generate Voucher Number
+      const voucherNumber = await generateVoucherNumber(voucherType);
+
+      // 5. Create Voucher
+      const voucher = await tx.voucher.create({
+        data: {
+          voucherNumber,
+          voucherType,
+          date: new Date(date),
+          narration,
+          totalAmount: totalNoteAmount,
+          reference: orgInvoiceNo,
+          createdBy: user.id,
+          entryType,
+          partyId: parseInt(partyId),
+          orgInvoiceNo,
+          orgInvoiceDate: orgInvoiceDate ? new Date(orgInvoiceDate) : null,
+          placeOfSupply,
+          isReverseCharge: !!isReverseCharge,
+          pinCode,
+          partyAddress,
+          partyGstin,
+          taxableAmount: totalTaxable,
+          taxAmount: totalGst,
+          noteItems: {
+            create: items.map(item => ({
+              description: item.description,
+              hsnCode: item.hsnCode,
+              quantity: parseFloat(item.quantity),
+              rate: parseFloat(item.rate),
+              amount: parseFloat(item.amount),
+              gstPercent: parseFloat(item.gstPercent),
+              gstAmount: parseFloat(item.gstAmount),
+              totalAmount: parseFloat(item.totalAmount),
+              otherChargeId: item.otherChargeId ? parseInt(item.otherChargeId) : null
+            }))
+          }
+        }
+      });
+
+      // 6. Generate Journal Entries (Posting Logic)
+      const journalEntries = [];
+
+      // A. Main Party Entry
+      // Credit Note (Sales Return) -> Credit Customer (reduce balance)
+      // Debit Note (Purchase Return) -> Debit Supplier (reduce balance)
+      journalEntries.push({
+        voucherId: voucher.id,
+        [voucherType === 'DEBIT_NOTE' ? 'debitLedgerId' : 'creditLedgerId']: parseInt(partyId),
+        amount: totalNoteAmount,
+        description: `Note: ${voucherNumber} ref ${orgInvoiceNo || ''}`
+      });
+
+      // B. Income/Expense Entry for each item
+      for (const item of items) {
+        let targetLedgerId = item.ledgerId ? parseInt(item.ledgerId) : null;
+
+        // If not in item, check master
+        if (!targetLedgerId && item.otherChargeId) {
+          const chargeMaster = await tx.otherCharge.findUnique({ where: { id: parseInt(item.otherChargeId) } });
+          targetLedgerId = chargeMaster?.ledgerId;
+        }
+
+        if (targetLedgerId) {
+          journalEntries.push({
+            voucherId: voucher.id,
+            [voucherType === 'DEBIT_NOTE' ? 'creditLedgerId' : 'debitLedgerId']: targetLedgerId,
+            amount: parseFloat(item.amount),
+            description: item.description
+          });
+        } else {
+          throw new Error(`Please select a posting ledger for charge: '${item.description}'`);
+        }
+      }
+
+      // C. Tax Entries
+      if (totalGst > 0) {
+        if (isInterstate) {
+          const igstLedger = await tx.ledger.findFirst({ where: { name: { contains: 'IGST', mode: 'insensitive' } } });
+          if (!igstLedger) throw new Error('IGST Ledger not found');
+          journalEntries.push({
+            voucherId: voucher.id,
+            [voucherType === 'DEBIT_NOTE' ? 'creditLedgerId' : 'debitLedgerId']: igstLedger.id,
+            amount: totalGst,
+            description: `IGST on Note ${voucherNumber}`
+          });
+        } else {
+          const cgstLedger = await tx.ledger.findFirst({ where: { name: { contains: 'CGST', mode: 'insensitive' } } });
+          const sgstLedger = await tx.ledger.findFirst({ where: { name: { contains: 'SGST', mode: 'insensitive' } } });
+          if (!cgstLedger || !sgstLedger) throw new Error('CGST/SGST Ledgers not found');
+
+          journalEntries.push({
+            voucherId: voucher.id,
+            [voucherType === 'DEBIT_NOTE' ? 'creditLedgerId' : 'debitLedgerId']: cgstLedger.id,
+            amount: totalGst / 2,
+            description: `CGST on Note ${voucherNumber}`
+          });
+          journalEntries.push({
+            voucherId: voucher.id,
+            [voucherType === 'DEBIT_NOTE' ? 'creditLedgerId' : 'debitLedgerId']: sgstLedger.id,
+            amount: totalGst / 2,
+            description: `SGST on Note ${voucherNumber}`
+          });
+        }
+      }
+
+      // Create all journal entries
+      await tx.journalEntry.createMany({ data: journalEntries });
+
+      return voucher;
+    });
+
+    res.json(result);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// Create Credit Note
+exports.createCreditNote = async (req, res) => {
+  try {
+    const { date, entries, narration, reference } = req.body;
+    const user = req.user;
+
+    if (!entries || entries.length < 2) {
+      return res.status(400).json({ error: 'Credit note must have at least 2 entries' });
+    }
+
+    // Validate balance
+    const totalDebit = entries
+      .filter(e => e.type === 'DEBIT')
+      .reduce((sum, e) => sum + parseFloat(e.amount), 0);
+    const totalCredit = entries
+      .filter(e => e.type === 'CREDIT')
+      .reduce((sum, e) => sum + parseFloat(e.amount), 0);
+
+    if (Math.abs(totalDebit - totalCredit) > 0.01) {
+      return res.status(400).json({ error: 'Debits and Credits must balance' });
+    }
+
+    const voucherNumber = await generateVoucherNumber('CREDIT_NOTE');
+
+    const voucher = await prisma.voucher.create({
+      data: {
+        voucherNumber,
+        voucherType: 'CREDIT_NOTE',
+        date: new Date(date),
+        narration,
+        reference,
+        totalAmount: totalDebit,
+        createdBy: user.id,
+        entries: {
+          create: entries.map(entry => ({
+            debitLedgerId: entry.type === 'DEBIT' ? parseInt(entry.ledgerId) : null,
+            creditLedgerId: entry.type === 'CREDIT' ? parseInt(entry.ledgerId) : null,
+            amount: parseFloat(entry.amount),
+            description: entry.description || narration
+          }))
+        }
+      },
+      include: {
+        entries: {
+          include: {
+            debitLedger: true,
+            creditLedger: true
+          }
+        }
+      }
+    });
+
+    res.json(voucher);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 // Get all vouchers
 exports.getVouchers = async (req, res) => {
   try {
@@ -550,7 +839,8 @@ exports.getVoucher = async (req, res) => {
             name: true,
             username: true
           }
-        }
+        },
+        noteItems: true
       }
     });
 

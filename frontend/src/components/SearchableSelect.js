@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { FiSearch, FiChevronDown, FiX } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 
-const SearchableSelect = ({ options, value, onChange, placeholder = "Select option", className = "", variant = "standard", disabled = false }) => {
+const SearchableSelect = ({ options, value, onChange, placeholder = "Select option", className = "", variant = "standard", disabled = false, fixed = false }) => {
     const { theme } = useTheme();
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
@@ -26,8 +26,8 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
         if (isOpen && inputRef.current) {
             inputRef.current.focus();
         }
-        // Calculate position for fixed positioning in grid variant
-        if (isOpen && variant === 'grid' && wrapperRef.current) {
+        // Calculate position for fixed positioning
+        if (isOpen && (variant === 'grid' || fixed) && wrapperRef.current) {
             const rect = wrapperRef.current.getBoundingClientRect();
             setDropdownPosition({
                 top: rect.bottom,
@@ -35,7 +35,7 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
                 width: rect.width
             });
         }
-    }, [isOpen, variant]);
+    }, [isOpen, variant, fixed]);
 
     const filteredOptions = (options || []).filter(opt =>
         (opt.label || '').toLowerCase().includes(searchTerm.toLowerCase())
@@ -70,11 +70,11 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
 
             {isOpen && (
                 <div
-                    className={`${variant === 'grid' ? 'fixed' : 'absolute'} z-[9999] ${variant === 'grid' ? '' : 'top-full left-0'} min-w-full mt-1 bg-white border border-slate-200 shadow-2xl rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-100`}
-                    style={variant === 'grid' ? {
+                    className={`${(variant === 'grid' || fixed) ? 'fixed' : 'absolute'} z-[9999] ${(variant === 'grid' || fixed) ? '' : 'top-full left-0'} w-full mt-1 bg-white border border-slate-200 shadow-2xl rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-100`}
+                    style={(variant === 'grid' || fixed) ? {
                         top: `${dropdownPosition.top}px`,
                         left: `${dropdownPosition.left}px`,
-                        width: `${Math.max(dropdownPosition.width, 250)}px`
+                        width: `${Math.max(dropdownPosition.width, 180)}px`
                     } : {}}
                 >
                     <div className="p-2 border-b border-slate-100 bg-slate-50">

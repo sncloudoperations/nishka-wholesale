@@ -15,15 +15,37 @@ export default function LedgerReport() {
     const [ledgers, setLedgers] = useState([]);
     const [selectedLedgerId, setSelectedLedgerId] = useState('');
 
+    const [branches, setBranches] = useState([]);
+    const [selectedBranch, setSelectedBranch] = useState('');
+    const [user, setUser] = useState(null);
+
     // Date Filtering (Default to current month)
     const date = new Date();
     const [startDate, setStartDate] = useState(new Date(date.getFullYear(), date.getMonth(), 1).toISOString().split('T')[0]);
     const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
 
     useEffect(() => {
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            const u = JSON.parse(storedUser);
+            setUser(u);
+            if (u.role !== 'admin' && u.branchType !== 'HEAD_OFFICE') {
+                setSelectedBranch(u.branchId?.toString() || '');
+            }
+        }
         fetchCompanyProfile();
         fetchLedgers();
+        fetchBranches();
     }, []);
+
+    const fetchBranches = async () => {
+        try {
+            const res = await api.get('/branches');
+            setBranches(res.data);
+        } catch (err) {
+            console.error("Failed to load branches");
+        }
+    };
 
     const fetchCompanyProfile = async () => {
         try {
@@ -91,6 +113,7 @@ export default function LedgerReport() {
             const res = await api.get('/accounting/reports/ledger-statement', {
                 params: {
                     ledgerId: selectedLedgerId,
+                    branchId: selectedBranch,
                     startDate,
                     endDate
                 }
@@ -193,6 +216,20 @@ export default function LedgerReport() {
             {/* Controls (Hidden in Print) */}
             <div className="mb-6 flex flex-wrap justify-between items-end gap-4 print:hidden bg-slate-50 p-4 rounded-lg border border-slate-200">
                 <div className="flex flex-wrap gap-4 items-end">
+                    <div>
+                        <label className="block text-xs font-bold text-slate-500 mb-1">Branch</label>
+                        <select
+                            className="border border-slate-300 rounded px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-primary focus:outline-none disabled:opacity-50"
+                            value={selectedBranch}
+                            onChange={(e) => setSelectedBranch(e.target.value)}
+                            disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                        >
+                            {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="">All Branches</option>}
+                            {branches.map(b => (
+                                <option key={b.id} value={b.id}>{b.name}</option>
+                            ))}
+                        </select>
+                    </div>
                     <div>
                         <label className="block text-xs font-bold text-slate-500 mb-1">Select Ledger</label>
                         <select

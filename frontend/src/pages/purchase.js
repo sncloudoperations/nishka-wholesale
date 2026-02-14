@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { Resizable } from 'react-resizable';
 import api from '@/lib/api';
-import { FiPlus, FiTrash, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle, FiHexagon } from 'react-icons/fi';
+import { FiPlus, FiTrash, FiTrash2, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle, FiHexagon, FiChevronDown, FiChevronUp, FiSearch, FiTag, FiActivity, FiList, FiClock, FiUser, FiCalendar } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -10,6 +10,10 @@ import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import JewelleryPurchaseCalculationEngine from '../utils/jewelleryPurchaseCalculationEngine';
 import StoneSplitupModal from '@/components/StoneSplitupModal';
+import PurchaseInvoice from '@/components/PurchaseInvoice';
+import DynamicInvoice from '@/components/DynamicInvoice';
+import { useReactToPrint } from 'react-to-print';
+import { useRef } from 'react';
 
 
 export default function Purchase() {
@@ -84,6 +88,31 @@ export default function Purchase() {
 
   // ... rest of component
   const [activeTab, setActiveTab] = useState('entry'); // 'entry' | 'history'
+  const [invoiceSettings, setInvoiceSettings] = useState(null);
+  const [companyProfile, setCompanyProfile] = useState(null);
+  const printRef = useRef();
+
+  const handlePrint = useReactToPrint({
+    content: () => printRef.current,
+  });
+
+  useEffect(() => {
+    fetchInvoiceSettings();
+    api.get('/company').then(res => setCompanyProfile(res.data)).catch(console.error);
+  }, []);
+
+  const fetchInvoiceSettings = async () => {
+    const user = JSON.parse(localStorage.getItem('user'));
+    const branchId = user?.branchId;
+    if (branchId) {
+      try {
+        const res = await api.get(`/branches/${branchId}`);
+        setInvoiceSettings(res.data?.invoiceSettings);
+      } catch (err) {
+        console.error('Failed to fetch invoice settings', err);
+      }
+    }
+  };
   const [products, setProducts] = useState([]);
   const [suppliers, setSuppliers] = useState([]);
   const [metalRates, setMetalRates] = useState([]);
@@ -142,6 +171,11 @@ export default function Purchase() {
 
   // Details Modal
   const [selectedPurchase, setSelectedPurchase] = useState(null);
+  const [expandedItems, setExpandedItems] = useState([]); // Array of item IDs to show stones for
+  const [showPrintInvoice, setShowPrintInvoice] = useState(false);
+  const [activeDetailsTab, setActiveDetailsTab] = useState('items'); // 'items' or 'skus'
+  const [skuSearch, setSkuSearch] = useState('');
+  const [expandedBarcodes, setExpandedBarcodes] = useState([]); // For full detail view of a barcode
 
   // Filter State
   const [histStartDate, setHistStartDate] = useState('');
@@ -190,7 +224,8 @@ export default function Purchase() {
       // Defaults if no persistence
       setSelectedBranch(u.branchId?.toString() || '');
       setCostCenter(u.branchName || 'Main');
-      if (u.role === 'admin') {
+      const isGlobal = u.role === 'admin' || u.branchType === 'HEAD_OFFICE';
+      if (isGlobal) {
         api.get('/branches').then(res => setBranches(res.data)).catch(console.error);
       }
     }
@@ -309,6 +344,7 @@ export default function Purchase() {
 
   const filteredPurchases = purchases.filter(p => {
     const matchSearch = (p.supplier?.name || "").toLowerCase().includes(histSearch.toLowerCase()) ||
+      (p.voucherNumber || "").toLowerCase().includes(histSearch.toLowerCase()) ||
       p.id.toString().includes(histSearch);
 
     const pDate = new Date(p.purchaseDate);
@@ -317,6 +353,30 @@ export default function Purchase() {
 
     return matchSearch && matchStart && matchEnd;
   });
+
+  const historyTotals = filteredPurchases.reduce((acc, p) => {
+    const pGross = p.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0;
+    const pStoneWt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneWeight) || 0), 0) || 0;
+    const pNet = p.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0;
+    const pMetalVal = p.items?.reduce((s, i) => s + (parseFloat(i.unitCost) * parseFloat(i.netWeight) || 0), 0) || 0;
+    const pMaking = p.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0;
+    const pStoneAmt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0;
+    const pTds = p.items?.reduce((s, i) => s + (parseFloat(i.tdsAmount) || 0), 0) || 0;
+    const pTax = p.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
+    const pTotal = parseFloat(p.totalAmount) || 0;
+
+    return {
+      gross: acc.gross + pGross,
+      stoneWt: acc.stoneWt + pStoneWt,
+      net: acc.net + pNet,
+      metalVal: acc.metalVal + pMetalVal,
+      making: acc.making + pMaking,
+      stoneAmt: acc.stoneAmt + pStoneAmt,
+      tds: acc.tds + pTds,
+      tax: acc.tax + pTax,
+      total: acc.total + pTotal
+    };
+  }, { gross: 0, stoneWt: 0, net: 0, metalVal: 0, making: 0, stoneAmt: 0, tds: 0, tax: 0, total: 0 });
 
   // Calculation Logic
   useEffect(() => {
@@ -703,7 +763,9 @@ export default function Purchase() {
               <div>
                 <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Branch / Store</label>
                 <SearchableSelect
-                  options={branches.map(b => ({ value: b.name, label: b.name }))}
+                  options={branches
+                    .filter(b => user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' || b.id === user?.branchId)
+                    .map(b => ({ value: b.name, label: b.name }))}
                   value={costCenter}
                   onChange={val => {
                     setCostCenter(val);
@@ -712,7 +774,7 @@ export default function Purchase() {
                   }}
                   placeholder="Select Branch"
                   className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
-                  disabled={user?.role !== 'admin'}
+                  disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
                 />
               </div>
 
@@ -842,7 +904,15 @@ export default function Purchase() {
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={entry.baseTouch || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold text-slate-900" placeholder="0.00" value={entry.purity || ''} onChange={e => handleEntryChange('purity', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.pureWeight || 0} disabled /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={entry.boardRate || boardRate || 0} disabled /></td>
+                    <td className="border-r border-slate-100 p-0">
+                      <input
+                        type="number"
+                        className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-black text-primary"
+                        placeholder="0"
+                        value={boardRate || ''}
+                        onChange={e => setBoardRate(e.target.value)}
+                      />
+                    </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.rate995 || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white" placeholder="0.00" value={entry.marginPerGram || 0} onChange={e => handleEntryChange('marginPerGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white" placeholder="0.00" value={entry.conversionFactor || 99.5} onChange={e => handleEntryChange('conversionFactor', e.target.value)} /></td>
@@ -933,8 +1003,8 @@ export default function Purchase() {
                 <div className="flex flex-col">
                   <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-1 opacity-80">Total Qty</span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-base font-semibold text-slate-900 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.quantity) || 0), 0)}</span>
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase">Items</span>
+                    <span className="text-lg font-black text-slate-900 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.quantity) || 0), 0)}</span>
+                    <span className="text-xs font-bold text-slate-400 uppercase">Items</span>
                   </div>
                 </div>
 
@@ -943,24 +1013,24 @@ export default function Purchase() {
                 <div className="flex flex-col">
                   <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-1 opacity-80">Gross Wt</span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-[11px] font-semibold text-slate-700 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.grossWeight) || 0), 0).toFixed(3)}</span>
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase">g</span>
+                    <span className="text-sm font-bold text-slate-700 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.grossWeight) || 0), 0).toFixed(3)}</span>
+                    <span className="text-xs font-semibold text-slate-400 uppercase">g</span>
                   </div>
                 </div>
 
                 <div className="flex flex-col">
                   <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-1 opacity-80">Stone Wt</span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-[11px] font-semibold text-slate-700 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.stoneWeight) || 0), 0).toFixed(3)}</span>
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase">g</span>
+                    <span className="text-sm font-bold text-slate-700 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.stoneWeight) || 0), 0).toFixed(3)}</span>
+                    <span className="text-xs font-semibold text-slate-400 uppercase">g</span>
                   </div>
                 </div>
 
                 <div className="flex flex-col">
-                  <span className="text-[11px] font-semibold text-slate-900 uppercase tracking-widest mb-1">Net Weight</span>
+                  <span className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-1">Net Weight</span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-base font-semibold text-slate-900 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.netWeight) || 0), 0).toFixed(3)}</span>
-                    <span className="text-[11px] font-semibold text-slate-900 uppercase">g</span>
+                    <span className="text-xl font-black text-slate-900 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.netWeight) || 0), 0).toFixed(3)}</span>
+                    <span className="text-xs font-bold text-slate-900 uppercase">g</span>
                   </div>
                 </div>
 
@@ -969,8 +1039,8 @@ export default function Purchase() {
                 <div className="flex flex-col">
                   <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-1 opacity-80">Pure Wt</span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-[11px] font-semibold text-slate-900 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.pureWeight) || 0), 0).toFixed(3)}</span>
-                    <span className="text-[11px] font-semibold text-slate-500 uppercase">g</span>
+                    <span className="text-sm font-bold text-slate-900 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.pureWeight) || 0), 0).toFixed(3)}</span>
+                    <span className="text-xs font-semibold text-slate-500 uppercase">g</span>
                   </div>
                 </div>
               </div>
@@ -1003,8 +1073,8 @@ export default function Purchase() {
 
                 <div className="flex flex-col gap-2">
                   <div className="bg-slate-900 px-4 py-3 rounded-xl flex justify-between items-center shadow-lg shadow-slate-200 transition-all hover:scale-[1.01]">
-                    <span className="text-white/60 font-semibold uppercase text-[11px] tracking-[0.2em]">Grand Total</span>
-                    <span className="text-white font-semibold text-2xl tracking-tight">
+                    <span className="text-white/60 font-black uppercase text-xs tracking-[0.2em]">Grand Total</span>
+                    <span className="text-white font-black text-3xl tracking-tight">
                       ₹ {(rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + (manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0)) - rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0)))).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
@@ -1036,9 +1106,9 @@ export default function Purchase() {
                 value={selectedBranch}
                 onChange={e => setSelectedBranch(e.target.value)}
                 className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white appearance-none cursor-pointer"
-                disabled={user?.role !== 'admin'}
+                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
               >
-                <option value="all">All Branches</option>
+                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
                 {branches.map(b => (
                   <option key={b.id} value={b.id}>{b.name}</option>
                 ))}
@@ -1082,57 +1152,109 @@ export default function Purchase() {
             </button>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <table className="w-full text-sm text-left">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+            <table className="w-full text-sm text-left table-auto min-w-[1200px]">
               <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
                 <tr>
-                  <th className="p-4 text-[11px] font-semibold uppercase">Date</th>
-                  <th className="p-4 text-[11px] font-semibold uppercase">Supplier</th>
-                  <th className="p-4 text-[11px] font-semibold uppercase">Inv No (Ref)</th>
-                  <th className="p-4 text-right text-[11px] font-semibold uppercase">Total Amount</th>
-                  <th className="p-4 text-center text-[11px] font-semibold uppercase">Method</th>
-                  <th className="p-4 text-center text-[11px] font-semibold uppercase">Status</th>
-                  <th className="p-4 text-center text-[11px] font-semibold uppercase">Actions</th>
+                  <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Date</th>
+                  <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Voucher #</th>
+                  <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Supplier</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Gross Wt</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Stone Wt</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Net Wt</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Metal Value</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Making</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Stone</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">TDS</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Tax</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Total</th>
+                  <th className="p-3 text-center text-[10px] font-bold uppercase whitespace-nowrap">Method</th>
+                  <th className="p-3 text-center text-[10px] font-bold uppercase whitespace-nowrap">Status</th>
+                  <th className="p-3 text-center text-[10px] font-bold uppercase whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredPurchases.length === 0 ? (
-                  <tr><td colSpan="7" className="p-8 text-center text-slate-400 font-semibold text-[11px]">No purchase records match your search</td></tr>
+                  <tr><td colSpan="15" className="p-8 text-center text-slate-400 font-semibold text-[11px]">No purchase records match your search</td></tr>
                 ) : (
-                  filteredPurchases.map(p => (
-                    <tr key={p.id} className="hover:bg-slate-50/50">
-                      <td className="p-4 font-semibold text-[11px]">{new Date(p.purchaseDate).toLocaleDateString()}</td>
-                      <td className="p-4 text-[11px] font-semibold text-slate-700">{p.supplier?.name || "Unknown"}</td>
-                      <td className="p-4 font-mono text-[11px] text-slate-500 font-semibold">#{p.id}</td>
-                      <td className="p-4 text-right font-semibold text-slate-700 text-[11px]">₹{parseFloat(p.totalAmount).toFixed(2)}</td>
-                      <td className="p-4 text-center">
-                        <span className="text-[11px] font-semibold text-slate-400 border border-slate-200 px-2 py-0.5 rounded uppercase">{p.paymentMethod || 'Cash'}</span>
-                      </td>
-                      <td className="p-4 text-center">
-                        <span className={`px-2 py-1 rounded-full text-[11px] font-semibold uppercase ${p.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-primary-light text-primary-dark'}`}>{p.status}</span>
-                      </td>
-                      <td className="p-4 text-center flex justify-center gap-2">
-                        <button
-                          onClick={() => setSelectedPurchase(p)}
-                          className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-all"
-                          title="View Details"
-                        >
-                          <FiEye size={18} />
-                        </button>
-                        {p.status !== 'CANCELLED' && (
+                  filteredPurchases.map(p => {
+                    const grossWt = p.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0;
+                    const stoneWt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneWeight) || 0), 0) || 0;
+                    const netWt = p.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0;
+                    const metalValue = p.items?.reduce((s, i) => s + (parseFloat(i.unitCost) * parseFloat(i.netWeight) || 0), 0) || 0;
+                    const making = p.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0;
+                    const stoneAmt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0;
+                    const tds = p.items?.reduce((s, i) => s + (parseFloat(i.tdsAmount) || 0), 0) || 0;
+                    const tax = p.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
+
+                    return (
+                      <tr key={p.id} className="hover:bg-slate-50/50">
+                        <td className="p-3 font-semibold text-[11px] whitespace-nowrap">{new Date(p.purchaseDate).toLocaleDateString()}</td>
+                        <td className="p-3 font-black text-primary text-[11px] whitespace-nowrap">{p.voucherNumber || `PUR-${p.id}`}</td>
+                        <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{p.supplier?.name || "Unknown"}</td>
+                        <td className="p-3 text-right font-semibold text-slate-600 text-[11px]">{grossWt.toFixed(3)}</td>
+                        <td className="p-3 text-right font-semibold text-slate-600 text-[11px] text-red-400">{stoneWt.toFixed(3)}</td>
+                        <td className="p-3 text-right font-black text-slate-800 text-[11px]">{netWt.toFixed(3)}</td>
+                        <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{metalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{stoneAmt.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-semibold text-orange-500 text-[11px]">₹{tds.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-semibold text-blue-500 text-[11px]">₹{tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-black text-primary-dark text-[11px]">₹{parseFloat(p.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-center">
+                          <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-2 py-0.5 rounded uppercase">{p.paymentMethod || 'Cash'}</span>
+                        </td>
+                        <td className="p-3 text-center">
+                          <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${p.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-primary-light text-primary-dark'}`}>{p.status}</span>
+                        </td>
+                        <td className="p-3 text-center flex justify-center gap-1">
                           <button
-                            onClick={() => handleDelete(p.id)}
-                            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
-                            title="Cancel Purchase"
+                            onClick={() => setSelectedPurchase(p)}
+                            className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-all"
+                            title="View Details"
                           >
-                            <FiTrash size={18} />
+                            <FiEye size={16} />
                           </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))
+                          <button
+                            onClick={() => {
+                              setSelectedPurchase(p);
+                              setShowPrintInvoice(true);
+                            }}
+                            className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-all"
+                            title="Print Invoice"
+                          >
+                            <FiPrinter size={16} />
+                          </button>
+                          {p.status !== 'CANCELLED' && (
+                            <button
+                              onClick={() => handleDelete(p.id)}
+                              className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                              title="Cancel Purchase"
+                            >
+                              <FiTrash2 size={16} />
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
+              <tfoot className="bg-slate-900 text-white font-black uppercase text-[13px]">
+                <tr>
+                  <td className="p-4 border-t border-slate-800" colSpan="3">TOTALS ({filteredPurchases.length} Records)</td>
+                  <td className="p-3 text-right border-t border-slate-800">{historyTotals.gross.toFixed(3)}</td>
+                  <td className="p-3 text-right border-t border-slate-800 text-red-200">{historyTotals.stoneWt.toFixed(3)}</td>
+                  <td className="p-3 text-right border-t border-slate-800">{historyTotals.net.toFixed(3)}</td>
+                  <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.metalVal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.stoneAmt.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-orange-200">₹{historyTotals.tds.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-blue-200">₹{historyTotals.tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-primary-light text-[16px]">₹{historyTotals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-4 border-t border-slate-800" colSpan="3"></td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         </div>
@@ -1143,43 +1265,363 @@ export default function Purchase() {
       {
         selectedPurchase && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setSelectedPurchase(null)}>
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
-              <div className="p-6 border-b flex justify-between items-center bg-slate-50">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-7xl overflow-hidden flex flex-col h-[85vh]" onClick={e => e.stopPropagation()}>
+              {/* Header */}
+              <div className="p-5 border-b flex justify-between items-center bg-slate-50 shrink-0">
                 <div>
-                  <h3 className="text-xl font-semibold text-slate-800 uppercase tracking-tight">Purchase Details #{selectedPurchase.id}</h3>
-                  <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{new Date(selectedPurchase.purchaseDate).toDateString()} • {selectedPurchase.supplier?.name}</p>
+                  <h3 className="text-xl font-bold text-slate-800 uppercase tracking-tight flex items-center gap-2">
+                    <FiList className="text-primary" /> Purchase Record #{selectedPurchase.id}
+                  </h3>
+                  <div className="flex items-center gap-3 mt-1">
+                    <span className="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded uppercase tracking-wider">{new Date(selectedPurchase.purchaseDate).toLocaleDateString()}</span>
+                    <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded uppercase tracking-wider">{selectedPurchase.supplier?.name}</span>
+                    <span className="text-[10px] font-bold bg-slate-800 text-white px-2 py-0.5 rounded uppercase tracking-wider">INV: {selectedPurchase.invoiceNumber}</span>
+                    <span className="text-[10px] font-bold bg-primary text-white px-2 py-0.5 rounded uppercase tracking-wider">24k Rate: ₹{(parseFloat(selectedPurchase.boardRate) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  </div>
                 </div>
-                <button onClick={() => setSelectedPurchase(null)} className="text-slate-400 hover:text-slate-600">✕</button>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setShowPrintInvoice(true)}
+                    className="flex items-center gap-2 px-4 py-2 bg-slate-800 text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-slate-700 transition-all shadow-md active:scale-95"
+                  >
+                    <FiPrinter size={14} /> Print Invoice
+                  </button>
+                  <button onClick={() => setSelectedPurchase(null)} className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-400 hover:text-slate-600 font-black text-lg">✕</button>
+                </div>
               </div>
 
-              <div className="p-0 max-h-[60vh] overflow-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-slate-100/50 text-slate-600 font-semibold uppercase">
-                    <tr>
-                      <th className="p-3 text-left pl-6 text-[11px]">Product</th>
-                      <th className="p-3 text-center text-[11px]">Qty</th>
-                      <th className="p-3 text-right text-[11px]">Cost</th>
-                      <th className="p-3 text-right pr-6 text-[11px]">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {selectedPurchase.items?.map(item => (
-                      <tr key={item.id}>
-                        <td className="p-3 pl-6 text-[11px] font-semibold">{item.product?.name || "Deleted Product"}</td>
-                        <td className="p-3 text-center text-[11px] font-semibold">{item.quantity}</td>
-                        <td className="p-3 text-right text-[11px] font-semibold">₹{parseFloat(item.unitCost).toFixed(2)}</td>
-                        <td className="p-3 text-right pr-6 font-semibold text-[11px]">₹{(item.quantity * item.unitCost).toFixed(2)}</td>
+              {/* Navigation Tabs */}
+              <div className="flex px-6 pt-4 bg-slate-50 border-b shrink-0 gap-1">
+                <button
+                  onClick={() => setActiveDetailsTab('items')}
+                  className={`flex items-center gap-2 px-6 py-3 text-[11px] font-black uppercase tracking-widest border-t-4 transition-all ${activeDetailsTab === 'items' ? 'bg-white border-t-primary text-primary shadow-[0_-4px_10px_rgba(0,0,0,0.05)] rounded-t-xl' : 'border-t-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-100'}`}
+                >
+                  <FiHexagon /> Purchase Items
+                </button>
+                <button
+                  onClick={() => setActiveDetailsTab('skus')}
+                  className={`flex items-center gap-2 px-6 py-3 text-[11px] font-black uppercase tracking-widest border-t-4 transition-all ${activeDetailsTab === 'skus' ? 'bg-white border-t-primary text-primary shadow-[0_-4px_10px_rgba(0,0,0,0.05)] rounded-t-xl' : 'border-t-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-100'}`}
+                >
+                  <FiTag /> SKU Tracking & Inventory
+                </button>
+              </div>
+
+              {/* Search Bar for SKUs */}
+              {activeDetailsTab === 'skus' && (
+                <div className="px-6 py-3 bg-white border-b shrink-0 flex items-center gap-4">
+                  <div className="relative flex-1 max-w-md">
+                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      placeholder="Search Barcodes (e.g. SN2024...)"
+                      className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-primary focus:bg-white outline-none transition-all"
+                      value={skuSearch}
+                      onChange={(e) => setSkuSearch(e.target.value.toUpperCase())}
+                    />
+                  </div>
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    Showing {selectedPurchase.barcodes?.filter(b => b.barcodeNo.includes(skuSearch)).length || 0} of {selectedPurchase.barcodes?.length || 0} Barcodes
+                  </div>
+                </div>
+              )}
+
+              {/* Scrollable Content */}
+              <div className="flex-1 overflow-auto bg-white">
+                {activeDetailsTab === 'items' ? (
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 text-slate-500 font-bold uppercase sticky top-0 z-10 border-b border-slate-100">
+                      <tr>
+                        <th className="p-4 text-left pl-6 text-[10px]">Product Info</th>
+                        <th className="p-4 text-center text-[10px]">Qty</th>
+                        <th className="p-4 text-right text-[10px]">Gross Wt</th>
+                        <th className="p-4 text-right text-[10px]">Stone Wt</th>
+                        <th className="p-4 text-right text-[10px]">Net Wt</th>
+                        <th className="p-4 text-right text-[10px]">Purity</th>
+                        <th className="p-4 text-right text-[10px]">Making</th>
+                        <th className="p-4 text-right text-[10px]">Stone Val</th>
+                        <th className="p-4 text-right text-[10px]">Taxable</th>
+                        <th className="p-4 text-right text-[10px]">Tax</th>
+                        <th className="p-4 text-right pr-6 text-[10px]">Grand Total</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {selectedPurchase.items?.map(item => {
+                        const isExpanded = expandedItems.includes(item.id);
+                        const lineTaxable = parseFloat(item.totalCost) || 0;
+                        const lineTax = parseFloat(item.taxAmount) || 0;
+                        const lineTotal = lineTaxable + lineTax;
+
+                        return (
+                          <React.Fragment key={item.id}>
+                            <tr
+                              className={`${item.stones?.length > 0 ? 'bg-slate-50/50 cursor-pointer hover:bg-slate-100/30' : ''} border-b border-slate-100 transition-all ${isExpanded ? 'bg-primary/5 ring-1 ring-primary/20 inset-shadow-sm' : ''}`}
+                              onClick={() => {
+                                if (item.stones?.length > 0) {
+                                  setExpandedItems(prev => isExpanded ? prev.filter(id => id !== item.id) : [...prev, item.id]);
+                                }
+                              }}
+                            >
+                              <td className="p-4 pl-6 text-[11px] font-bold text-slate-800">
+                                <div className="flex items-center gap-3">
+                                  {item.stones?.length > 0 && (
+                                    <div className={`p-1 rounded-md transition-colors ${isExpanded ? 'bg-primary text-white' : 'bg-slate-100 text-slate-400'}`}>
+                                      {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
+                                    </div>
+                                  )}
+                                  <div className="flex flex-col">
+                                    <span className="text-[12px] font-black text-slate-900 tracking-tight leading-none">{item.product?.name || "Deleted Product"}</span>
+                                    {item.stones?.length > 0 && !isExpanded && (
+                                      <span className="text-[9px] text-slate-400 mt-1 uppercase tracking-widest">{item.stones.length} stone layers</span>
+                                    )}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="p-4 text-center text-[12px] font-black text-slate-600">{item.quantity}</td>
+                              <td className="p-4 text-right text-[11px] font-bold text-slate-600">{(parseFloat(item.grossWeight) || 0).toFixed(3)}g</td>
+                              <td className="p-4 text-right text-[11px] font-bold text-slate-600">{(parseFloat(item.stoneWeight) || 0).toFixed(3)}g</td>
+                              <td className="p-4 text-right text-[11px] font-bold text-slate-800 bg-slate-50/50">{(parseFloat(item.netWeight) || 0).toFixed(3)}g</td>
+                              <td className="p-4 text-right text-[11px] font-bold text-slate-600">{(parseFloat(item.purity) || 0).toFixed(3)}%</td>
+                              <td className="p-4 text-right text-[11px] font-bold text-slate-600">₹{(parseFloat(item.makingCharges) || 0).toLocaleString()}</td>
+                              <td className="p-4 text-right text-[11px] font-bold text-slate-600">₹{(parseFloat(item.stoneValue) || 0).toLocaleString()}</td>
+                              <td className="p-4 text-right text-[11px] font-black text-slate-900 leading-none">₹{lineTaxable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                              <td className="p-4 text-right text-[11px] font-black text-slate-500">₹{lineTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                              <td className="p-4 text-right pr-6 font-black text-[13px] text-primary">₹{lineTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                            </tr>
+                            {item.stones?.length > 0 && isExpanded && (
+                              <tr className="bg-white">
+                                <td colSpan="11" className="p-0 border-b-2 border-primary/20">
+                                  <div className="mx-8 my-4 p-4 bg-slate-50 rounded-xl border border-primary/10 shadow-inner">
+                                    <div className="flex items-center gap-2 mb-4 pb-2 border-b border-primary/10">
+                                      <div className="p-1.5 bg-primary rounded-lg text-white"><FiHexagon size={12} /></div>
+                                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-[2px]">Detailed Stone Specification</span>
+                                    </div>
+                                    <div className="grid grid-cols-5 gap-4 mb-3 px-4">
+                                      {['Stone Master Name', 'Piece Qty', `Weight (${item.stones[0]?.unit || 'ct'})`, 'Rate / Unit', 'Total Amount'].map((h, hi) => (
+                                        <span key={hi} className={`text-[10px] font-black text-slate-400 uppercase tracking-widest ${hi > 0 && hi < 3 ? 'text-center' : hi >= 3 ? 'text-right' : 'text-left'}`}>{h}</span>
+                                      ))}
+                                    </div>
+                                    <div className="space-y-1">
+                                      {item.stones.map((st, idx) => (
+                                        <div key={idx} className="grid grid-cols-5 gap-4 py-2.5 px-4 items-center bg-white rounded-lg border border-slate-100 hover:border-primary/30 hover:shadow-sm transition-all">
+                                          <span className="text-[12px] font-black text-slate-800">{st.stone?.name || 'Unknown Stone'}</span>
+                                          <span className="text-[12px] font-black text-slate-600 text-center">{st.pieces}</span>
+                                          <span className="text-[12px] font-black text-slate-600 text-center">{st.weight}</span>
+                                          <span className="text-[12px] font-bold text-slate-400 text-right">₹{(parseFloat(st.rate || 0).toLocaleString())}</span>
+                                          <span className="text-[13px] font-black text-slate-900 text-right">₹{(parseFloat(st.amount || 0).toLocaleString())}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="p-6">
+                    <div className="grid grid-cols-1 gap-4">
+                      {selectedPurchase.barcodes?.filter(b => b.barcodeNo.includes(skuSearch)).map(barcode => {
+                        const isBarcodeExpanded = expandedBarcodes.includes(barcode.id);
+                        return (
+                          <div key={barcode.id} className={`border rounded-2xl transition-all ${isBarcodeExpanded ? 'border-transparent shadow-xl translate-y-[-4px]' : 'border-slate-100'}`} style={{ boxShadow: isBarcodeExpanded ? `0 0 0 2px ${theme.primaryColor}` : 'none' }}>
+                            <div
+                              className={`p-4 flex items-center justify-between cursor-pointer rounded-t-2xl ${isBarcodeExpanded ? '' : 'bg-white hover:bg-slate-50'}`}
+                              style={{ backgroundColor: isBarcodeExpanded ? `${theme.primaryColor}10` : 'transparent' }}
+                              onClick={() => setExpandedBarcodes(prev => isBarcodeExpanded ? prev.filter(id => id !== barcode.id) : [...prev, barcode.id])}
+                            >
+                              <div className="flex items-center gap-6">
+                                <div className="p-3 rounded-xl text-white" style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}40` }}>
+                                  <FiTag size={20} />
+                                </div>
+                                <div className="flex flex-col">
+                                  <span className="text-[14px] font-black text-slate-900 tracking-tight">{barcode.barcodeNo}</span>
+                                  <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">{barcode.product?.name || 'Unknown Product'}</span>
+                                </div>
+                                <div className="h-8 w-px bg-slate-100 hidden lg:block"></div>
+                                <div className="hidden lg:flex flex-col">
+                                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Gross / Stone</span>
+                                  <span className="text-[12px] font-bold text-slate-800 tracking-tight">
+                                    {(parseFloat(barcode.grossWeight) || 0).toFixed(3)}g / {(parseFloat(barcode.stoneWeight) || 0).toFixed(3)}g
+                                  </span>
+                                </div>
+                                <div className="h-8 w-px bg-slate-100 hidden md:block"></div>
+                                <div className="hidden md:flex flex-col">
+                                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Net / Pure</span>
+                                  <span className="text-[13px] font-black text-slate-800 tracking-tight">
+                                    {(parseFloat(barcode.netWeight) || 0).toFixed(3)}g / {((parseFloat(barcode.netWeight) || 0) * (parseFloat(barcode.touch) || 0) / 100).toFixed(3)}g
+                                  </span>
+                                </div>
+                                <div className="h-8 w-px bg-slate-100 hidden 2xl:block"></div>
+                                <div className="hidden 2xl:flex flex-col">
+                                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                                    <FiUser size={8} className="text-primary" /> User
+                                  </span>
+                                  <span className="text-[12px] font-black text-slate-800 tracking-tight">
+                                    {barcode.createdBy?.userName || "System"}
+                                  </span>
+                                </div>
+                                <div className="h-8 w-px bg-slate-100 hidden xl:block"></div>
+                                <div className="hidden xl:flex flex-col">
+                                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1">
+                                    <FiClock size={8} className="text-primary" /> Created At
+                                  </span>
+                                  <span className="text-[12px] font-black text-slate-800 tracking-tight">
+                                    {barcode.createdAt ? new Date(barcode.createdAt).toLocaleString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : "N/A"}
+                                  </span>
+                                </div>
+                                <div className="h-8 w-px bg-slate-100 hidden xl:block"></div>
+                                <div className="hidden xl:flex flex-col">
+                                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Purchase Cost</span>
+                                  <span className="text-[13px] font-black text-primary tracking-tight">₹{(parseFloat(barcode.purchaseCost) || 0).toLocaleString()}</span>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-6">
+                                <div className="flex flex-col text-right">
+                                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Status</span>
+                                  <span className="text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-sm" style={{ backgroundColor: `${theme.primaryColor}20`, color: theme.primaryColor }}>
+                                    {barcode.status}
+                                  </span>
+                                </div>
+                                <div className={`p-2 rounded-full transition-all ${isBarcodeExpanded ? 'text-white rotate-180' : 'bg-slate-100 text-slate-400'}`} style={{ backgroundColor: isBarcodeExpanded ? theme.primaryColor : '' }}>
+                                  <FiChevronDown />
+                                </div>
+                              </div>
+                            </div>
+
+                            {isBarcodeExpanded && (
+                              <div className="p-6 bg-white border-t rounded-b-2xl animate-in fade-in zoom-in-95 duration-200" style={{ borderTopColor: `${theme.primaryColor}30` }}>
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                                  <div className="space-y-4">
+                                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2">Technical Specs</span>
+                                      <div className="space-y-2">
+                                        <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-500 uppercase">Gross Wt</span><span className="text-slate-900">{(parseFloat(barcode.grossWeight) || 0).toFixed(3)}g</span></div>
+                                        <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-500 uppercase">Stone Wt</span><span className="text-slate-900">{(parseFloat(barcode.stoneWeight) || 0).toFixed(3)}g</span></div>
+                                        <div className="flex justify-between text-[11px] font-black border-t pt-2 mt-2"><span className="text-slate-500 uppercase">Net Wt</span><span className="font-black" style={{ color: theme.primaryColor }}>{(parseFloat(barcode.netWeight) || 0).toFixed(3)}g</span></div>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="space-y-4">
+                                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2">Quality & Cost</span>
+                                      <div className="space-y-2">
+                                        <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-500 uppercase">Purity (916)</span><span className="text-slate-900">{(parseFloat(barcode.touch) || 0).toFixed(3)}%</span></div>
+                                        <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-500 uppercase">Touch Code</span><span className="text-slate-900">{barcode.touchCode || 'N/A'}</span></div>
+                                        <div className="flex justify-between text-[11px] font-black border-t pt-2 mt-2"><span className="text-slate-500 uppercase">Purchase Cost</span><span className="text-primary">₹{(parseFloat(barcode.purchaseCost) || 0).toLocaleString()}</span></div>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="md:col-span-2 space-y-4">
+                                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-3 flex items-center gap-2">
+                                        <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: theme.primaryColor }}></div> Associated Stones Breakdown
+                                      </span>
+                                      {barcode.stones?.length > 0 ? (
+                                        <div className="space-y-2">
+                                          <div className="grid grid-cols-4 text-[9px] font-black text-slate-400 uppercase px-2">
+                                            <span>Stone</span><span className="text-center">Qty</span><span className="text-center">Weight</span><span className="text-right">Rate</span>
+                                          </div>
+                                          {barcode.stones.map((st, si) => (
+                                            <div key={si} className="grid grid-cols-4 py-2 px-3 bg-white border border-slate-100 rounded-lg items-center shadow-sm">
+                                              <span className="text-[11px] font-black text-slate-800">{st.stone?.name || 'Stone'}</span>
+                                              <span className="text-[11px] font-bold text-slate-600 text-center">{st.pieces}</span>
+                                              <span className="text-[11px] font-bold text-slate-600 text-center">{st.weight} {st.unit}</span>
+                                              <span className="text-[11px] font-black text-slate-900 text-right">₹{(parseFloat(st.rate || 0).toLocaleString())}</span>
+                                            </div>
+                                          ))}
+                                          <div className="flex justify-between items-center p-2 rounded-lg border-l-4 mt-2" style={{ backgroundColor: `${theme.primaryColor}05`, borderLeftColor: theme.primaryColor }}>
+                                            <span className="text-[10px] font-black uppercase" style={{ color: theme.primaryColor }}>Calculated Stone Charge</span>
+                                            <span className="text-[13px] font-black tracking-tight" style={{ color: theme.primaryColor }}>₹{(parseFloat(barcode.stoneCharge) || 0).toLocaleString()}</span>
+                                          </div>
+                                        </div>
+                                      ) : (
+                                        <div className="py-4 flex flex-col items-center justify-center bg-white rounded-lg border border-dashed border-slate-200">
+                                          <FiHexagon size={24} className="text-slate-200 mb-2" />
+                                          <span className="text-[10px] font-bold text-slate-400 uppercase">No stone details found</span>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                      {selectedPurchase.barcodes?.filter(b => b.barcodeNo.includes(skuSearch)).length === 0 && (
+                        <div className="py-20 flex flex-col items-center justify-center">
+                          <div className="p-6 bg-slate-50 rounded-full text-slate-300 mb-4 ring-8 ring-slate-50/50">
+                            <FiSearch size={48} />
+                          </div>
+                          <span className="text-[13px] font-black text-slate-400 uppercase tracking-[2px]">No matching barcodes identified</span>
+                          <span className="text-xs text-slate-400 mt-1">Try adjusting your search criteria</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div className="p-6 bg-slate-50 border-t flex justify-between items-center">
-                <span className="text-slate-500 font-semibold text-[11px] uppercase">Total Items: {selectedPurchase.items?.reduce((s, i) => s + i.quantity, 0)}</span>
-                <div className="text-lg font-semibold text-slate-800 uppercase">
-                  <span className="text-[11px] text-slate-400 uppercase mr-3">Paid via {selectedPurchase.paymentMethod || 'Cash'}</span>
-                  Total: <span className="text-primary">₹{parseFloat(selectedPurchase.totalAmount).toFixed(2)}</span>
+              {/* Bottom Transaction Summary (Common & Standard) */}
+              <div className="shrink-0 flex flex-col bg-white border-t divide-y divide-slate-100 shadow-[0_-20px_50px_rgba(0,0,0,0.1)]">
+                {/* Physical Totals Bar */}
+                <div className="px-6 py-4 bg-slate-50/50 flex items-center justify-between">
+                  <div className="flex items-center gap-8">
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Total Quantity</span>
+                      <span className="text-sm font-black text-slate-800">{selectedPurchase.items?.reduce((s, i) => s + i.quantity, 0)} Pcs</span>
+                    </div>
+                    <div className="h-8 w-px bg-slate-200"></div>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Gross Weight</span>
+                      <span className="text-sm font-black text-slate-800">{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0).toFixed(3)}g</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Stone Weight</span>
+                      <span className="text-sm font-black text-slate-800">{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.stoneWeight) || 0), 0) || 0).toFixed(3)}g</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5 border-b-2 border-primary pb-1">Total Net weight</span>
+                      <span className="text-base font-black text-slate-900 mt-0.5">{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0).toFixed(3)}g</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-6 text-right">
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Taxable Value</span>
+                      <span className="text-sm font-black text-slate-800">₹{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">GST Total</span>
+                      <span className="text-sm font-black text-slate-800">₹{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Final Transaction Bar */}
+                <div className="p-6 bg-slate-900 flex justify-between items-center">
+                  <div className="flex gap-8">
+                    <div className="flex flex-col">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-[2.5px] items-center flex gap-2"><FiActivity size={10} /> Account Context</span>
+                      <span className="text-sm font-black text-white mt-1 uppercase tracking-tight">{selectedPurchase.paymentMethod || 'Corporate Credit'} Ledger</span>
+                    </div>
+                    <div className="flex flex-col border-l border-slate-700 pl-8">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-[2.5px]">Adjustments</span>
+                      <span className="text-sm font-black text-slate-300 mt-1">₹{(parseFloat(selectedPurchase.roundOffAmount) || 0).toFixed(2)} [Rounded]</span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-[10px] text-slate-400 font-black uppercase tracking-[3px] mb-1">Final Invoice Maturity Value</div>
+                    <div className="text-4xl font-black text-white tracking-tighter drop-shadow-sm flex items-end justify-end gap-2 leading-none">
+                      <span className="text-sm font-black text-primary border-b-2 border-primary mb-1">INR</span> {parseFloat(selectedPurchase.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1208,6 +1650,35 @@ export default function Purchase() {
         title="Cancel Purchase?"
         message="Are you sure you want to cancel this purchase? This will revert the stock inventory. This action cannot be undone."
       />
+
+      {showPrintInvoice && (
+        invoiceSettings?.purchase ? (
+          <div className="fixed inset-0 z-[9999] bg-black/60 flex flex-col">
+            <div className="bg-white p-4 flex justify-between items-center shrink-0 border-b">
+              <h3 className="font-bold">Purchase Invoice Preview</h3>
+              <div className="flex gap-2">
+                <button onClick={() => handlePrint()} className="px-4 py-2 bg-primary text-white rounded font-bold">Print Now</button>
+                <button onClick={() => setShowPrintInvoice(false)} className="px-4 py-2 bg-slate-200 rounded font-bold">Close</button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-auto p-8 bg-slate-500 flex justify-center">
+              <div className="bg-white shadow-2xl">
+                <DynamicInvoice
+                  ref={printRef}
+                  printData={{ ...selectedPurchase, invoiceType: 'purchase' }}
+                  companyProfile={companyProfile}
+                  invoiceSettings={invoiceSettings}
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <PurchaseInvoice
+            purchase={selectedPurchase}
+            onClose={() => setShowPrintInvoice(false)}
+          />
+        )
+      )}
 
       {/* Quick Add Supplier Modal */}
       {showSupplierModal && (

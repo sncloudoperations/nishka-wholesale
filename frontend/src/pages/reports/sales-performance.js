@@ -28,8 +28,9 @@ export default function SalesPerformance() {
         if (storedUser) {
             const u = JSON.parse(storedUser);
             setUser(u);
-            setSelectedBranch(u.branchId?.toString() || '');
-            if (u.role === 'admin') {
+            if (u.role !== 'admin' && u.branchType !== 'HEAD_OFFICE') {
+                setSelectedBranch(u.branchId?.toString() || '');
+            } else {
                 api.get('/branches').then(res => setBranches(res.data)).catch(console.error);
             }
         }
@@ -157,11 +158,16 @@ export default function SalesPerformance() {
                         <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">To Date</label>
                         <input type="date" className="w-full bg-slate-50 border-none rounded-xl p-2.5 text-xs focus:ring-1 focus:ring-primary/20 transition-all font-bold text-slate-700 outline-none" value={endDate} onChange={e => setEndDate(e.target.value)} />
                     </div>
-                    {user?.role === 'admin' && (
+                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
                         <div className="flex-1 min-w-[150px]">
                             <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Branch</label>
-                            <select className="w-full bg-slate-50 border-none rounded-xl p-2.5 text-xs focus:ring-1 focus:ring-primary/20 font-bold text-slate-700 outline-none" value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)}>
-                                <option value="all">All Branches</option>
+                            <select
+                                className="w-full bg-slate-50 border-none rounded-xl p-2.5 text-xs focus:ring-1 focus:ring-primary/20 font-bold text-slate-700 outline-none disabled:opacity-50"
+                                value={selectedBranch}
+                                onChange={e => setSelectedBranch(e.target.value)}
+                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                            >
+                                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
                                 {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                             </select>
                         </div>

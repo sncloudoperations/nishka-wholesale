@@ -75,6 +75,7 @@ const JewelleryValuationEngine = {
             finalRate: parseFloat(finalRate),
             metalAmount: parseFloat(metalAmount),
             makingAmount: parseFloat(makingAmount),
+            stoneAmount: parseFloat(stoneAmount),
             taxableAmount: parseFloat(taxableAmount),
             gstAmount: parseFloat(gstAmount),
             grandTotal: this.round(parseFloat(taxableAmount) + parseFloat(gstAmount), 2)

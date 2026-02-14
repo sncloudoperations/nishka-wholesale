@@ -3,8 +3,8 @@ const prisma = require('../utils/prismaClient');
 // Get All Branches
 exports.getBranches = async (req, res) => {
   try {
-    const isAdmin = req.user.role === 'admin';
-    const where = isAdmin ? {} : { id: req.user.branchId };
+    const isGlobal = req.user.role === 'admin' || req.user.branchType === 'HEAD_OFFICE';
+    const where = isGlobal ? {} : { id: req.user.branchId };
 
     const branches = await prisma.branch.findMany({
       where,
@@ -23,8 +23,9 @@ exports.getBranchById = async (req, res) => {
   if (isNaN(branchId)) return res.status(400).json({ message: 'Invalid Branch ID' });
 
   try {
-    // Non-admins can only see their own branch details
-    if (req.user.role !== 'admin' && req.user.branchId !== branchId) {
+    // Non-global users can only see their own branch details
+    const isGlobal = req.user.role === 'admin' || req.user.branchType === 'HEAD_OFFICE';
+    if (!isGlobal && req.user.branchId !== branchId) {
       return res.status(403).json({ message: 'Access denied. You can only view your own branch.' });
     }
 

@@ -308,6 +308,7 @@ model Purchase {
   balanceAmount Decimal        @default(0) @db.Decimal(10, 2)
   paidAmount    Decimal        @default(0) @db.Decimal(10, 2)
   roundOffAmount Decimal       @default(0) @db.Decimal(10, 2)
+  boardRate      Decimal       @default(0) @db.Decimal(10, 2)
   branchId      Int
   branch        Branch         @relation(fields: [branchId], references: [id])
   supplier      Supplier?      @relation(fields: [supplierId], references: [id])
@@ -337,6 +338,7 @@ model PurchaseItem {
   tdsPercent     Decimal? @db.Decimal(5, 2)
   tdsAmount      Decimal? @db.Decimal(10, 2)
   unitCost       Decimal  @db.Decimal(10, 2)
+  boardRate      Decimal  @default(0) @db.Decimal(10, 2)
   totalCost      Decimal  @db.Decimal(10, 2)
   barcodedQty    Int      @default(0)
   barcodedWeight Decimal  @default(0) @db.Decimal(10, 3)
@@ -762,6 +764,7 @@ model Ledger {
   debitEntries    JournalEntry[] @relation("DebitLedger")
   creditEntries   JournalEntry[] @relation("CreditLedger")
   postings        TransactionPosting[]
+  otherCharges    OtherCharge[]
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 }
@@ -802,6 +805,20 @@ model Voucher {
   salaryAdvances  SalaryAdvance[]
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+  
+  // Advanced Note Fields
+  entryType       String?        // SALES, PURCHASE, SALES_RETURN, PURCHASE_RETURN
+  partyId         Int?           // Linked Supplier/Customer/Ledger
+  orgInvoiceNo    String?
+  orgInvoiceDate  DateTime?
+  placeOfSupply   String?
+  isReverseCharge Boolean        @default(false)
+  taxableAmount   Decimal?       @db.Decimal(15, 2)
+  taxAmount       Decimal?       @db.Decimal(15, 2)
+  pinCode         String?
+  partyAddress    String?        @db.Text
+  partyGstin      String?
+  noteItems       NoteItem[]
 }
 
 model JournalEntry {
@@ -1383,4 +1400,35 @@ model BarcodeStone {
   
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+}
+
+model OtherCharge {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  hsnCode      String?
+  gstPercent   Decimal  @default(0) @db.Decimal(5, 2)
+  defaultRate  Decimal  @default(0) @db.Decimal(15, 2)
+  isActive     Boolean  @default(true)
+  ledgerId     Int?
+  ledger       Ledger?  @relation(fields: [ledgerId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  noteItems    NoteItem[]
+}
+
+model NoteItem {
+  id            Int      @id @default(autoincrement())
+  voucherId     Int
+  voucher       Voucher  @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  description   String
+  hsnCode       String?
+  quantity      Decimal  @default(1) @db.Decimal(10, 2)
+  rate          Decimal  @db.Decimal(15, 2)
+  amount        Decimal  @db.Decimal(15, 2)
+  gstPercent    Decimal  @db.Decimal(5, 2)
+  gstAmount     Decimal  @db.Decimal(15, 2)
+  totalAmount   Decimal  @db.Decimal(15, 2)
+  otherChargeId Int?
+  otherCharge   OtherCharge? @relation(fields: [otherChargeId], references: [id])
+  createdAt      DateTime @default(now())
 }

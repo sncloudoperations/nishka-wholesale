@@ -85,6 +85,7 @@ exports.createPurchase = async (req, res) => {
           taxPercent: item.taxPercent,
           taxAmount: row.gstAmount,
           unitCost: row.finalRate,
+          boardRate: parseFloat(item.boardRate) || 0,
           totalCost: row.taxableAmount,
           stones: {
             create: (item.stones || []).map(s => ({
@@ -116,6 +117,7 @@ exports.createPurchase = async (req, res) => {
           paidAmount: paymentMethod === 'Credit' ? 0 : grandTotal,
           balanceAmount: paymentMethod === 'Credit' ? grandTotal : 0,
           paymentMethod: paymentMethod || 'Cash',
+          boardRate: parseFloat(req.body.boardRate) || 0,
           branchId,
           items: { create: processedItems }
         },
@@ -252,10 +254,111 @@ exports.getPurchases = async (req, res) => {
 
     const purchases = await prisma.purchase.findMany({
       where,
-      include: { supplier: true, purchaseType: true, transactionType: true, items: { include: { product: true } } },
-      orderBy: { purchaseDate: 'desc' }
+      include: {
+        branch: true,
+        supplier: true,
+        purchaseType: true,
+        transactionType: true,
+        items: {
+          include: {
+            product: true,
+            stones: { include: { stone: true } }
+          }
+        },
+        barcodes: {
+          include: {
+            product: true,
+            stones: { include: { stone: true } },
+            createdBy: true
+          }
+        }
+      },
+      orderBy: { purchaseDate: 'desc' },
+      take: 100 // Limit for performance in SKU selection
     });
-    res.json(purchases);
+
+    // Fetch and map Voucher Numbers
+    const invoiceNumbers = purchases.map(p => p.invoiceNumber).filter(Boolean);
+    const idReferences = purchases.map(p => `PUR-${p.id}`);
+    const allRefs = [...invoiceNumbers, ...idReferences];
+
+    const vouchers = await prisma.voucher.findMany({
+      where: {
+        voucherType: 'PURCHASE',
+        reference: { in: allRefs }
+      },
+      select: { voucherNumber: true, reference: true }
+    });
+
+    const purchasesWithVouchers = purchases.map(p => {
+      // Try to find voucher by invoiceNumber first, then by PUR-{id}
+      const v = vouchers.find(v => v.reference === p.invoiceNumber) ||
+        vouchers.find(v => v.reference === `PUR-${p.id}`);
+      return {
+        ...p,
+        voucherNumber: v ? v.voucherNumber : null
+      };
+    });
+
+    res.json(purchasesWithVouchers);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+exports.getPurchaseById = async (req, res) => {
+  const { id } = req.params;
+  const user = req.user;
+
+  try {
+    const purchase = await prisma.purchase.findUnique({
+      where: { id: parseInt(id) },
+      include: {
+        branch: true,
+        supplier: true,
+        purchaseType: true,
+        transactionType: true,
+        items: {
+          include: {
+            product: true,
+            stones: { include: { stone: true } }
+          }
+        },
+        barcodes: {
+          include: {
+            product: true,
+            stones: { include: { stone: true } },
+            createdBy: true
+          }
+        }
+      }
+    });
+
+    if (!purchase) {
+      return res.status(404).json({ error: 'Purchase not found' });
+    }
+
+    // Security check: If not admin, must belong to user's branch
+    if (user.role !== 'admin' && purchase.branchId !== user.branchId) {
+      return res.status(403).json({ error: 'Unauthorized source branch' });
+    }
+
+    // Fetch Voucher Number
+    const v = await prisma.voucher.findFirst({
+      where: {
+        voucherType: 'PURCHASE',
+        OR: [
+          { reference: purchase.invoiceNumber },
+          { reference: `PUR-${purchase.id}` }
+        ]
+      },
+      select: { voucherNumber: true }
+    });
+
+    res.json({
+      ...purchase,
+      voucherNumber: v ? v.voucherNumber : null
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

@@ -147,18 +147,20 @@ export default function StockSummary() {
                             onChange={e => setEndDate(e.target.value)}
                         />
                     </div>
-                    <div className="flex flex-col gap-1">
-                        <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">Branch</label>
-                        <select
-                            disabled={user?.role !== 'admin'}
-                            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-slate-50"
-                            value={selectedBranch}
-                            onChange={e => setSelectedBranch(e.target.value)}
-                        >
-                            <option value="all">All Branches</option>
-                            {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                        </select>
-                    </div>
+                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
+                        <div className="flex flex-col gap-1">
+                            <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">Branch</label>
+                            <select
+                                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
+                                value={selectedBranch}
+                                onChange={e => setSelectedBranch(e.target.value)}
+                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                            >
+                                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
+                                {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                            </select>
+                        </div>
+                    )}
                     <div className="flex flex-col gap-1">
                         <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">Category</label>
                         <select

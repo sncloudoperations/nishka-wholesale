@@ -142,12 +142,14 @@ export default function StockBalanceReport() {
                         className="h-10 px-3 border border-slate-200 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-primary min-w-[200px]"
                         value={branchId}
                         onChange={e => setBranchId(e.target.value)}
-                    // disabled={user?.role !== 'admin'} // Assuming user and branches are defined elsewhere
+                        disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
                     >
-                        <option value="all">All Branches</option>
-                        {branches.map(b => (
-                            <option key={b.id} value={b.id}>{b.name}</option>
-                        ))}
+                        {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
+                        {branches
+                            .filter(b => user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' || b.id === user?.branchId)
+                            .map(b => (
+                                <option key={b.id} value={b.id}>{b.name}</option>
+                            ))}
                     </select>
                 </div>
                 <div>

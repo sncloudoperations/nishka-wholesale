@@ -23,8 +23,10 @@ export default function SalesmanReport() {
             const u = JSON.parse(storedUser);
             setUser(u);
             setSelectedBranch(u.branchId?.toString() || '');
-            if (u.role === 'admin') {
+            if (u.role === 'admin' || u.branchType === 'HEAD_OFFICE') {
                 api.get('/branches').then(res => setBranches(res.data)).catch(console.error);
+            } else {
+                setSelectedBranch(u.branchId?.toString() || '');
             }
         }
     }, []);
@@ -94,15 +96,16 @@ export default function SalesmanReport() {
             {/* Compact Filters */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 mb-6">
                 <div className="flex flex-wrap gap-4 items-end">
-                    {user?.role === 'admin' && (
+                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
                         <div className="flex-1 min-w-[150px]">
                             <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Branch</label>
                             <select
-                                className="w-full bg-slate-50 border-none rounded-xl p-2.5 text-xs focus:ring-1 focus:ring-primary/20 transition-all font-bold text-slate-700"
+                                className="w-full bg-slate-50 border-none rounded-xl p-2.5 text-xs focus:ring-1 focus:ring-primary/20 transition-all font-bold text-slate-700 disabled:opacity-50"
                                 value={selectedBranch}
                                 onChange={(e) => setSelectedBranch(e.target.value)}
+                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
                             >
-                                <option value="all">Global</option>
+                                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">Global</option>}
                                 {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                             </select>
                         </div>

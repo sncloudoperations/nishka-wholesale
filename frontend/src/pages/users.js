@@ -62,7 +62,16 @@ export default function Users() {
   const fetchBranches = async () => {
     try {
       const { data } = await api.get('/branches');
-      setBranches(data);
+      const storedUser = localStorage.getItem('user');
+      const u = storedUser ? JSON.parse(storedUser) : null;
+      const isGlobal = u?.role === 'admin' || u?.branchType === 'HEAD_OFFICE';
+
+      if (!isGlobal && u?.branchId) {
+        setBranches(data.filter(b => b.id === u.branchId));
+        setFormData(prev => ({ ...prev, branchId: u.branchId }));
+      } else {
+        setBranches(data);
+      }
     } catch (err) {
       console.error(err);
     }
@@ -511,9 +520,10 @@ export default function Users() {
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Assigned Branch</label>
                         <select
-                          className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm"
+                          className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm disabled:opacity-50"
                           value={formData.branchId}
                           onChange={e => setFormData({ ...formData, branchId: e.target.value })}
+                          disabled={!(JSON.parse(localStorage.getItem('user'))?.role === 'admin' || JSON.parse(localStorage.getItem('user'))?.branchType === 'HEAD_OFFICE')}
                         >
                           <option value="">Global / No Branch</option>
                           {branches.map(b => (

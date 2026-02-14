@@ -270,13 +270,20 @@ export default function StockTransfer() {
       ) : (
         <div className="space-y-4">
           <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex flex-wrap gap-4 items-end">
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-bold text-slate-400 uppercase mb-2">To Branch</label>
-              <select className="input w-full" value={filterBranchId} onChange={e => setFilterBranchId(e.target.value)}>
-                <option value="">All Branches</option>
-                {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-              </select>
-            </div>
+            {(currentUser?.role === 'admin' || currentUser?.branchType === 'HEAD_OFFICE') && (
+              <div className="flex-1 min-w-[200px]">
+                <label className="block text-xs font-bold text-slate-400 uppercase mb-2">To Branch</label>
+                <select
+                  className="input w-full disabled:opacity-50"
+                  value={filterBranchId}
+                  onChange={e => setFilterBranchId(e.target.value)}
+                  disabled={currentUser?.role !== 'admin' && currentUser?.branchType !== 'HEAD_OFFICE'}
+                >
+                  {(currentUser?.role === 'admin' || currentUser?.branchType === 'HEAD_OFFICE') && <option value="">All Branches</option>}
+                  {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                </select>
+              </div>
+            )}
             <div>
               <label className="block text-xs font-bold text-slate-400 uppercase mb-2">From Date</label>
               <input type="date" className="input" value={startDate} onChange={e => setStartDate(e.target.value)} />

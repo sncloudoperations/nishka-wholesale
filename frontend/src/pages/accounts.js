@@ -26,8 +26,10 @@ export default function Accounts() {
       setUser(u);
       setSelectedBranch(u.branchId?.toString() || '');
 
-      if (u.role === 'admin') {
+      if (u.role === 'admin' || u.branchType === 'HEAD_OFFICE') {
         api.get('/branches').then(res => setBranches(res.data)).catch(console.error);
+      } else {
+        setSelectedBranch(u.branchId?.toString() || '');
       }
       api.get('/company').then(res => setCompanyProfile(res.data)).catch(console.error);
     }
@@ -59,6 +61,13 @@ export default function Accounts() {
         return;
       }
 
+      if (activeTab === 'notes') {
+        const { data } = await api.get('/accounting/vouchers', { params: { voucherType: 'DEBIT_NOTE', branchId: queryBranchId } });
+        const { data: creditNotes } = await api.get('/accounting/vouchers', { params: { voucherType: 'CREDIT_NOTE', branchId: queryBranchId } });
+        setTransactions([...data, ...creditNotes].sort((a, b) => new Date(b.date) - new Date(a.date)));
+        return;
+      }
+
       const endpoint = activeTab === 'expenses' ? '/accounts/expenses' : '/accounts/payments';
       const { data } = await api.get(endpoint, { params: { branchId: queryBranchId } });
 
@@ -78,7 +87,7 @@ export default function Accounts() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const storedUser = localStorage.getItem('user');
+      const endpoint = activeTab === 'expenses' ? '/accounts/expenses' : '/accounts/payments';
       await api.post(endpoint, {
         ...formData,
         branchId: user?.branchId, // Always create in user's own branch, filtering is for viewing only
@@ -93,10 +102,23 @@ export default function Accounts() {
     }
   };
 
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this transaction?')) return;
+    try {
+      const endpoint = activeTab === 'notes' ? `/accounting/vouchers/${id}` : activeTab === 'expenses' ? `/accounts/expenses/${id}` : `/accounts/payments/${id}`;
+      await api.delete(endpoint);
+      toast.success('Transaction deleted');
+      fetchTransactions();
+    } catch (err) {
+      toast.error('Failed to delete transaction');
+    }
+  };
+
   const tabs = [
     { id: 'expenses', label: 'Expenses', color: 'text-red-500' },
     { id: 'payments', label: 'Payments (Out)', color: 'text-orange-500' },
     { id: 'receipts', label: 'Receipts (In)', color: 'text-primary' },
+    { id: 'notes', label: 'Debit/Credit Notes', color: 'text-purple-500' },
     { id: 'outstanding', label: 'Outstanding Report', color: 'text-blue-500' }
   ];
 
@@ -108,24 +130,36 @@ export default function Accounts() {
           <p className="text-slate-500 text-sm mt-1">Manage finances, expenses, and transaction logs</p>
         </div>
         <div className="flex items-center gap-4">
-          {user?.role === 'admin' && (
+          {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
             <select
-              className="input py-2 border rounded-lg px-3 font-medium text-slate-700 text-sm"
+              className="input py-2 border rounded-lg px-3 font-medium text-slate-700 text-sm disabled:opacity-50"
               value={selectedBranch}
               onChange={(e) => setSelectedBranch(e.target.value)}
+              disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
             >
-              <option value="all">All Branches</option>
+              {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
               {branches.map(b => (
                 <option key={b.id} value={b.id}>{b.name}</option>
               ))}
             </select>
           )}
-          <button className="btn btn-primary" onClick={() => {
-            setFormData({ ...formData, type: activeTab === 'receipts' ? 'receipt' : activeTab === 'expenses' ? 'expense' : 'payment' });
-            setShowModal(true);
-          }}>
-            <FiPlus className="text-lg" /> New Transaction
-          </button>
+          {activeTab === 'notes' ? (
+            <div className="flex gap-2">
+              <button className="btn bg-red-500 text-white hover:bg-red-600 border-none" onClick={() => router.push('/accounting/vouchers/debit-note')}>
+                + New Debit Note
+              </button>
+              <button className="btn bg-purple-500 text-white hover:bg-purple-600 border-none" onClick={() => router.push('/accounting/vouchers/credit-note')}>
+                + New Credit Note
+              </button>
+            </div>
+          ) : (
+            <button className="btn btn-primary" onClick={() => {
+              setFormData({ ...formData, type: activeTab === 'receipts' ? 'receipt' : activeTab === 'expenses' ? 'expense' : 'payment' });
+              setShowModal(true);
+            }}>
+              <FiPlus className="text-lg" /> New Transaction
+            </button>
+          )}
         </div>
       </div>
 
@@ -219,8 +253,8 @@ export default function Accounts() {
               <thead>
                 <tr>
                   <th>Date</th>
-                  <th>Description</th>
-                  <th>Category</th>
+                  <th>{activeTab === 'notes' ? 'Voucher #' : 'Description'}</th>
+                  <th>{activeTab === 'notes' ? 'Reference' : 'Category'}</th>
                   <th className="text-right">Amount</th>
                   <th className="text-right">Actions</th>
                 </tr>
@@ -230,19 +264,36 @@ export default function Accounts() {
                   <tr key={t.id}>
                     <td className="text-slate-600 font-medium">{new Date(t.date || t.createdAt).toLocaleDateString()}</td>
                     <td className="text-slate-800">
-                      <div>{t.description || t.notes || '-'}</div>
-                      {t.reference && <div className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">{t.reference}</div>}
+                      <div>{activeTab === 'notes' ? t.voucherNumber : (t.description || t.notes || '-')}</div>
+                      {(t.reference || t.narration) && (
+                        <div className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">
+                          {activeTab === 'notes' ? t.narration : t.reference}
+                        </div>
+                      )}
                     </td>
                     <td>
-                      <span className="px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs">
-                        {t.category || t.method || 'General'}
+                      <span className={`px-2 py-1 rounded text-xs font-bold uppercase ${activeTab === 'notes' ? (t.voucherType === 'DEBIT_NOTE' ? 'bg-red-50 text-red-600' : 'bg-purple-50 text-purple-600') : 'bg-slate-100 text-slate-600'}`}>
+                        {activeTab === 'notes' ? t.voucherType.replace('_', ' ') : (t.category || t.method || 'General')}
                       </span>
                     </td>
-                    <td className={`text-right font-bold ${activeTab === 'receipts' ? 'text-primary' : 'text-red-500'}`}>
-                      {activeTab === 'receipts' ? '+' : '-'} ₹ {parseFloat(t.amount).toFixed(2)}
+                    <td className={`text-right font-bold ${activeTab === 'receipts' || (activeTab === 'notes' && t.voucherType === 'CREDIT_NOTE') ? 'text-primary' : 'text-red-500'}`}>
+                      {activeTab === 'receipts' || (activeTab === 'notes' && t.voucherType === 'CREDIT_NOTE') ? '+' : '-'} ₹ {parseFloat(t.amount || t.totalAmount).toFixed(2)}
                     </td>
                     <td className="text-right">
-                      <button className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><FiTrash2 /></button>
+                      {activeTab === 'notes' && (
+                        <button
+                          onClick={() => router.push(`/accounting/vouchers/${t.voucherType === 'DEBIT_NOTE' ? 'debit-note' : 'credit-note'}?id=${t.id}`)}
+                          className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-colors mr-2"
+                        >
+                          <FiEdit2 />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => handleDelete(t.id)}
+                        className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                      >
+                        <FiTrash2 />
+                      </button>
                     </td>
                   </tr>
                 ))}

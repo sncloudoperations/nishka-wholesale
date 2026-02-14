@@ -7,7 +7,7 @@ const authMiddleware = async (req, res, next) => {
   try {
     // Get token from Authorization header
     const authHeader = req.headers.authorization;
-    
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return res.status(401).json({ error: 'No token provided' });
     }
@@ -26,6 +26,11 @@ const authMiddleware = async (req, res, next) => {
         name: true,
         role: true,
         branchId: true,
+        branch: {
+          select: {
+            type: true
+          }
+        },
         allowedModules: true
       }
     });
@@ -34,8 +39,14 @@ const authMiddleware = async (req, res, next) => {
       return res.status(401).json({ error: 'User not found' });
     }
 
+    // Flatten user object for easier consumption
+    const processedUser = {
+      ...user,
+      branchType: user.branch?.type
+    };
+
     // Attach user to request object
-    req.user = user;
+    req.user = processedUser;
     next();
   } catch (error) {
     if (error.name === 'JsonWebTokenError') {

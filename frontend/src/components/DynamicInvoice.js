@@ -4,10 +4,10 @@ import { getServerUrl } from '@/lib/api';
 const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings }, ref) => {
   if (!printData) return null;
 
-  const activeTab = printData.isReturn ? 'return' : 'sales';
+  const activeTab = printData.isReturn ? 'return' : printData.invoiceType === 'purchase' ? 'purchase' : 'sales';
   const config = invoiceSettings?.[activeTab] || {};
   const layout = config.layout || {
-    header: ['logo', 'company_name', 'address', 'contact', 'invoice_meta', 'customer'],
+    header: ['logo', 'company_name', 'address', 'contact', 'invoice_meta', (activeTab === 'purchase' ? 'supplier' : 'customer')],
     body: ['details_table'],
     footer: ['terms', 'signature']
   };
@@ -40,8 +40,12 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
           <div key={id} style={{ ...componentStyle, textAlign: 'left' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '16px' }}>
               <thead>
-                <tr style={{ borderBottom: '2px solid #000', borderTop: '2px solid #000', fontSize: '10px', textTransform: 'uppercase' }}>
+                <tr style={{ borderBottom: `2px solid ${config.accentColor || '#000'}`, borderTop: `2px solid ${config.accentColor || '#000'}`, fontSize: '10px', textTransform: 'uppercase', backgroundColor: config.accentColor ? `${config.accentColor}10` : 'transparent' }}>
                   <th style={{ textAlign: 'left', padding: '8px 4px' }}>Item</th>
+                  {activeTab === 'purchase' && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Gross</th>}
+                  {activeTab === 'purchase' && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Net Wt</th>}
+                  {activeTab === 'purchase' && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Touch</th>}
+                  {activeTab === 'purchase' && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Pure Wt</th>}
                   {componentStyle.showHSN && <th style={{ textAlign: 'left', padding: '8px 4px' }}>HSN</th>}
                   <th style={{ textAlign: 'center', padding: '8px 4px' }}>Qty</th>
                   <th style={{ textAlign: 'right', padding: '8px 4px' }}>Price</th>
@@ -60,7 +64,7 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
                     <tr key={item.id} style={{ borderBottom: '1px solid #eee' }}>
                       <td style={{ padding: '8px 4px' }}>
                         <b style={{ fontSize: '11px' }}>{item.product?.name || item.name}</b>
-                        {isJewellery && (
+                        {isJewellery && activeTab !== 'purchase' && (
                           <div style={{ fontSize: '8px', color: '#666', marginTop: '2px' }}>
                             {item.netWeight > 0 && <span>Wt: {parseFloat(item.netWeight).toFixed(3)}g </span>}
                             {item.purity && <span>({item.purity}) </span>}
@@ -70,16 +74,24 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
                         )}
                         {item.product?.isTaxInclusive && <span style={{ fontSize: '8px', color: '#666', display: 'block' }}>(Inc. Tax)</span>}
                       </td>
+                      {activeTab === 'purchase' && (
+                        <>
+                          <td style={{ textAlign: 'right', padding: '8px 4px' }}>{(parseFloat(item.grossWeight) || 0).toFixed(3)}</td>
+                          <td style={{ textAlign: 'right', padding: '8px 4px' }}>{(parseFloat(item.netWeight) || 0).toFixed(3)}</td>
+                          <td style={{ textAlign: 'right', padding: '8px 4px' }}>{(parseFloat(item.purity) || 0).toFixed(2)}%</td>
+                          <td style={{ textAlign: 'right', padding: '8px 4px' }}>{((parseFloat(item.netWeight) || 0) * (parseFloat(item.purity) || 0) / 100).toFixed(3)}</td>
+                        </>
+                      )}
                       {componentStyle.showHSN && (
                         <td style={{ padding: '8px 4px' }}>
                           {item.product?.hsnCode || item.hsnCode || '-'}
                         </td>
                       )}
                       <td style={{ textAlign: 'center', padding: '8px 4px' }}>{item.quantity}</td>
-                      <td style={{ textAlign: 'right', padding: '8px 4px' }}>{parseFloat(item.unitPrice || item.price).toFixed(2)}</td>
+                      <td style={{ textAlign: 'right', padding: '8px 4px' }}>{parseFloat(item.unitPrice || item.price || item.totalCost / (item.quantity || 1)).toFixed(2)}</td>
                       {componentStyle.showDiscount && <td style={{ textAlign: 'right', padding: '8px 4px' }}>{discPercent}%</td>}
                       {componentStyle.showTax && <td style={{ textAlign: 'right', padding: '8px 4px' }}>{(item.product?.taxRate || item.taxRate || 0)}%</td>}
-                      <td style={{ textAlign: 'right', padding: '8px 4px', fontWeight: 'bold' }}>{parseFloat(item.total).toFixed(2)}</td>
+                      <td style={{ textAlign: 'right', padding: '8px 4px', fontWeight: 'bold' }}>{parseFloat(item.total || item.totalCost).toFixed(2)}</td>
                     </tr>
                   );
                 })}
@@ -303,12 +315,12 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
           <div key={id} style={componentStyle}>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #ccc', borderBottom: '1px dashed #ccc', padding: '8px 0', marginTop: '8px' }}>
               <div style={{ textAlign: 'left' }}>
-                <p style={{ margin: 0 }}>{printData.quotationNumber ? 'Quote No:' : 'Inv No:'} <b>{printData.quotationNumber || printData.invoiceNumber || 'NEW'}</b></p>
-                <p style={{ margin: 0 }}>Date: {new Date(printData.quotationDate || printData.saleDate || printData.createdAt).toLocaleDateString()}</p>
+                <p style={{ margin: 0 }}>{printData.quotationNumber ? 'Quote No:' : activeTab === 'purchase' ? 'Bill No:' : 'Inv No:'} <b>{printData.quotationNumber || printData.invoiceNumber || 'NEW'}</b></p>
+                <p style={{ margin: 0 }}>Date: {new Date(printData.quotationDate || printData.saleDate || printData.purchaseDate || printData.createdAt).toLocaleDateString()}</p>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <p style={{ margin: 0 }}>Mode: {printData.paymentMethod || 'Cash'}</p>
-                <p style={{ margin: 0 }}>Time: {new Date(printData.saleDate || printData.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                <p style={{ margin: 0 }}>Time: {new Date(printData.saleDate || printData.purchaseDate || printData.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
               </div>
             </div>
           </div>
@@ -320,6 +332,18 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
             <div style={{ textAlign: 'left', background: '#f9fafb', padding: '8px', borderRadius: '4px', marginTop: '8px' }}>
               <p style={{ fontSize: '10px', color: '#9ca3af', fontWeight: 'bold', margin: '0 0 2px 0', textTransform: 'uppercase' }}>Bill To:</p>
               <p style={{ fontWeight: 'bold', margin: '0' }}>{printData.customer?.name || printData.customerName || 'Walk-in Customer'}</p>
+            </div>
+          </div>
+        );
+
+      case 'supplier':
+        return (
+          <div key={id} style={componentStyle}>
+            <div style={{ textAlign: 'left', background: '#f9fafb', padding: '8px', borderRadius: '4px', marginTop: '8px' }}>
+              <p style={{ fontSize: '10px', color: '#9ca3af', fontWeight: 'bold', margin: '0 0 2px 0', textTransform: 'uppercase' }}>Supplier Details:</p>
+              <p style={{ fontWeight: 'bold', margin: '0' }}>{printData.supplier?.name || printData.supplierName}</p>
+              <p style={{ fontSize: '10px', margin: 0 }}>{printData.supplier?.address}</p>
+              <p style={{ fontSize: '10px', margin: 0 }}>GSTIN: {printData.supplier?.gstin || 'URD'}</p>
             </div>
           </div>
         );

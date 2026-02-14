@@ -162,6 +162,7 @@ exports.login = async (req, res) => {
         role: user.role,
         branchId: user.branchId,
         branchName: user.branch?.name,
+        branchType: user.branch?.type,
         profileImage: user.profileImage,
         profileImage: user.profileImage,
         allowedModules: user.allowedModules,

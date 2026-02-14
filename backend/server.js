@@ -115,6 +115,7 @@ app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/sub-categories', require('./routes/subCategoryRoutes'));
 app.use('/api/stones', require('./routes/stoneRoutes'));
 app.use('/api/stone-attributes', require('./routes/stoneAttributeRoutes'));
+app.use('/api/other-charges', require('./routes/otherChargeRoutes'));
 
 // 5. Global Error Handler
 app.use((err, req, res, next) => {

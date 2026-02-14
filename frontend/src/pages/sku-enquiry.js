@@ -9,6 +9,7 @@ import { formatDate } from '@/utils/dateUtils';
 import PreviewModal from '@/components/label-designer/PreviewModal';
 import BarcodeHistoryModal from '@/components/BarcodeHistoryModal';
 import BarcodeDetailsModal from '@/components/BarcodeDetailsModal';
+import ModelCard from '@/components/ModelCard';
 import { exportToExcel, exportToPDF } from '@/utils/exportUtils';
 
 export default function SkuEnquiry() {
@@ -79,17 +80,18 @@ export default function SkuEnquiry() {
             const promises = [
                 api.get('/suppliers'),
                 api.get('/products'),
-                api.get('/categories')
+                api.get('/categories'),
+                api.get('/model-masters')
             ];
 
-            // Only fetch branches if admin (optimization, though checking user state here might be racey with effect)
-            // Better to just fetch valid branches endpoint which filters for us or returns all
+            // Only fetch branches if admin
             promises.push(api.get('/branches'));
 
-            const [suppRes, prodRes, catRes, branchRes] = await Promise.all(promises);
+            const [suppRes, prodRes, catRes, modelRes, branchRes] = await Promise.all(promises);
             setSuppliers(suppRes.data);
             setProducts(prodRes.data);
             setCategories(catRes.data);
+            setDesigns(modelRes.data);
             setBranches(branchRes.data);
         } catch (err) {
             console.error('Error fetching masters:', err);
@@ -261,12 +263,14 @@ export default function SkuEnquiry() {
                                 className="input"
                                 value={filters.branchId || ''}
                                 onChange={e => setFilters({ ...filters, branchId: e.target.value })}
-                                disabled={user?.role !== 'admin'}
+                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
                             >
                                 <option value="">All Branches</option>
-                                {branches.map(b => (
-                                    <option key={b.id} value={b.id}>{b.name}</option>
-                                ))}
+                                {branches
+                                    .filter(b => user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' || b.id === user?.branchId)
+                                    .map(b => (
+                                        <option key={b.id} value={b.id}>{b.name}</option>
+                                    ))}
                             </select>
                         </div>
                         <div>
@@ -325,6 +329,21 @@ export default function SkuEnquiry() {
                                 onChange={opt => setFilters({ ...filters, productId: opt ? opt.value : '' })}
                                 placeholder="All Products"
                             />
+                        </div>
+                        <div>
+                            <label className="label">Design (Model)</label>
+                            <SearchableSelect
+                                options={designs.map(d => ({ value: d.id, label: d.name }))}
+                                value={filters.designId ? { value: filters.designId, label: designs.find(d => d.id === filters.designId)?.name } : null}
+                                onChange={opt => setFilters({ ...filters, designId: opt ? opt.value : '' })}
+                                placeholder="All Designs"
+                            />
+                            {filters.designId && (
+                                <ModelCard
+                                    model={designs.find(d => d.id === filters.designId)}
+                                    onClear={() => setFilters({ ...filters, designId: '' })}
+                                />
+                            )}
                         </div>
                         <div className="flex gap-2">
                             <div className="flex-1">

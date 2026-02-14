@@ -16,7 +16,17 @@ export default function ProfitLoss() {
     const [branches, setBranches] = useState([]);
     const [selectedBranch, setSelectedBranch] = useState('');
 
+    const [user, setUser] = useState(null);
+
     useEffect(() => {
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            const u = JSON.parse(storedUser);
+            setUser(u);
+            if (u.role !== 'admin' && u.branchType !== 'HEAD_OFFICE') {
+                setSelectedBranch(u.branchId?.toString() || '');
+            }
+        }
         fetchBranches();
         fetchProfitLoss();
     }, []);
@@ -142,11 +152,12 @@ export default function ProfitLoss() {
                     <div className="flex items-center gap-2">
                         <span className="text-[9px] text-white/60 uppercase tracking-tighter">Branch</span>
                         <select
-                            className="bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-white focus:outline-none focus:ring-1 focus:ring-white/50 cursor-pointer"
+                            className="bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-white focus:outline-none focus:ring-1 focus:ring-white/50 cursor-pointer disabled:opacity-50"
                             value={selectedBranch}
                             onChange={e => setSelectedBranch(e.target.value)}
+                            disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
                         >
-                            <option value="" className="text-slate-800">All Branches</option>
+                            {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="" className="text-slate-800">All Branches</option>}
                             {branches.map(branch => (
                                 <option key={branch.id} value={branch.id} className="text-slate-800">{branch.name}</option>
                             ))}
