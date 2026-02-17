@@ -30,7 +30,7 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
 
         // Filter lines where product is barcoded
         const barcodableLines = await Promise.all(purchase.items
-            .filter(item => item.product && item.product.hasBarcode)
+            // .filter(item => item.product && item.product.hasBarcode) // Removed restriction to allow any item
             .map(async item => {
                 // Fetch all stones used in existing barcodes for this line item
                 const usedStones = await prisma.barcodeStone.findMany({
@@ -131,11 +131,15 @@ exports.createBarcodeDrafts = async (req, res) => {
     const { purchaseId, lineId, barcodes } = req.body;
 
     try {
-        // 0. Check for duplicates
+        // 0. Check for duplicates within this branch
+        const purchase = await prisma.purchase.findUnique({ where: { id: parseInt(purchaseId) }, select: { branchId: true } });
+        if (!purchase) throw new Error('Purchase not found');
+
         const barcodeNumbers = barcodes.map(b => b.barcodeNo);
         const existingBarcodes = await prisma.barcodeMaster.findMany({
             where: {
-                barcodeNo: { in: barcodeNumbers }
+                barcodeNo: { in: barcodeNumbers },
+                branchId: purchase.branchId
             },
             select: { barcodeNo: true }
         });
@@ -166,7 +170,9 @@ exports.createBarcodeDrafts = async (req, res) => {
                         purchaseId: parseInt(purchaseId),
                         purchaseItemId: line.id,
                         productId: line.productId,
+                        branchId: purchase.branchId, // Scoped to Branch
                         designId: designId,
+                        designCode: b.designCode, // Store design code if present
                         grossWeight: parseFloat(b.grossWeight) || 0,
                         stoneWeight: parseFloat(b.stoneWeight) || 0,
                         netWeight: parseFloat(b.netWeight) || 0,
@@ -252,7 +258,7 @@ exports.addToStock = async (req, res) => {
                 // 3. Create Stock Ledger Entry
                 await tx.stockLedger.create({
                     data: {
-                        barcodeNo: barcode.barcodeNo,
+                        barcodeId: barcode.id, // Use ID relation
                         inwardWt: barcode.netWeight,
                         balanceWt: barcode.netWeight
                     }
@@ -387,22 +393,27 @@ exports.searchBarcodes = async (req, res) => {
 
     const where = {};
 
-    // Filter by Branch (Permission check should be done by caller or middleware, but for reports we filter)
+    // Filter by Branch
     if (branchId && branchId !== 'all') {
-        where.purchase = {
-            branchId: parseInt(branchId)
-        };
+        const bId = parseInt(branchId);
+        where.OR = [
+            { branchId: bId },
+            { purchase: { branchId: bId } }
+        ];
     }
 
-    if (startDate && endDate) {
-        const end = new Date(endDate);
-        end.setHours(23, 59, 59, 999);
-        where.createdAt = {
-            gte: new Date(startDate),
-            lte: end
-        };
-    } else if (startDate) {
-        where.createdAt = { gte: new Date(startDate) };
+    // Date Filter (Skip if searching by specific barcode to ensure Global Search finds it)
+    if (!barcode) {
+        if (startDate && endDate) {
+            const end = new Date(endDate);
+            end.setHours(23, 59, 59, 999);
+            where.createdAt = {
+                gte: new Date(startDate),
+                lte: end
+            };
+        } else if (startDate) {
+            where.createdAt = { gte: new Date(startDate) };
+        }
     }
 
     if (supplierId) {
@@ -476,8 +487,10 @@ exports.searchBarcodes = async (req, res) => {
             stoneWeight: b.stoneWeight,
             status: b.status,
             createdAt: b.createdAt,
-            purity: b.product?.purity || b.touch, // Fix: Map from product or fallback to touch
+            purity: b.purity || b.product?.purity || (b.touch ? `${b.touch}%` : '-'),
             huid: b.huid,
+            designCode: b.designCode,
+            designId: b.designId,
             touch: b.touch,
             touchCode: b.touchCode,
             purchaseCost: b.purchaseCost,
@@ -574,12 +587,19 @@ exports.getBarcode = async (req, res) => {
 };
 
 // Scan Barcode by Code
+// Scan Barcode by Code
 exports.getBarcodeByCode = async (req, res) => {
     const { code } = req.params;
+    const { branchId } = req.query; // Branch context is now required for accurate scan
 
     try {
-        const barcode = await prisma.barcodeMaster.findFirst({
-            where: { barcodeNo: code },
+        const where = { barcodeNo: code };
+        if (branchId) {
+            where.branchId = parseInt(branchId);
+        }
+
+        const barcodes = await prisma.barcodeMaster.findMany({
+            where: where,
             include: {
                 product: { include: { category: true } },
                 purchase: { include: { supplier: true } },
@@ -589,11 +609,116 @@ exports.getBarcodeByCode = async (req, res) => {
             }
         });
 
-        if (!barcode) return res.status(404).json({ error: 'Barcode not found' });
+        if (barcodes.length === 0) return res.status(404).json({ error: 'Barcode not found' });
 
-        res.json(barcode);
+        if (barcodes.length > 1) {
+            // Ambiguous scan: return list of branches to let user select
+            return res.status(300).json({
+                error: 'Ambiguous barcode',
+                message: 'Barcode found in multiple branches. Please specify branch.',
+                candidates: barcodes.map(b => ({
+                    id: b.id,
+                    branchId: b.branchId,
+                    purchaseId: b.purchaseId,
+                    productName: b.product?.name
+                }))
+            });
+        }
+
+        res.json(barcodes[0]);
     } catch (error) {
         console.error('Error scanning barcode:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+// Lock a Barcode for POS scanning
+exports.lockBarcode = async (req, res) => {
+    const { barcode } = req.body;
+    const userId = req.user.id;
+    const LOCK_TIMEOUT_MINUTES = 20; // Auto-unlock after 20 mins if abandoned
+
+    try {
+        const barcodeRecord = await prisma.barcodeMaster.findFirst({
+            where: { barcodeNo: barcode }
+        });
+
+        if (!barcodeRecord) {
+            return res.status(404).json({ error: 'Barcode not found' });
+        }
+
+        // Check if already locked
+        if (barcodeRecord.isLocked && barcodeRecord.lockedById && barcodeRecord.lockedById !== userId) {
+            const lockTime = new Date(barcodeRecord.lockedAt);
+            const now = new Date();
+            const diffMinutes = (now - lockTime) / 1000 / 60;
+
+            if (diffMinutes < LOCK_TIMEOUT_MINUTES) {
+                // Fetch locker's name
+                const locker = await prisma.user.findUnique({
+                    where: { id: barcodeRecord.lockedById },
+                    select: { name: true, username: true }
+                });
+                return res.status(409).json({
+                    error: `Item is currently being billed by ${locker?.name || locker?.username || 'another user'}`,
+                    lockedBy: locker
+                });
+            }
+            // If timeout exceeded, we can steal the lock
+        }
+
+        // Use Prisma's optimistic concurrency control or just simple update since we checked above
+        // For robustness in high concurrency, we could use updateMany with 'where isLocked=false OR lockedById=userId'
+        // AND handle the case where the barcode might have been locked in the milliseconds between check and update.
+        const updated = await prisma.barcodeMaster.updateMany({
+            where: {
+                id: barcodeRecord.id,
+                OR: [
+                    { isLocked: false },
+                    { lockedById: userId },
+                    { lockedAt: { lt: new Date(Date.now() - LOCK_TIMEOUT_MINUTES * 60 * 1000) } } // Steal expired lock
+                ]
+            },
+            data: {
+                isLocked: true,
+                lockedById: userId,
+                lockedAt: new Date()
+            }
+        });
+
+        if (updated.count === 0) {
+            return res.status(409).json({ error: 'Could not lock item. It may have just been locked by someone else.' });
+        }
+
+        res.json({ message: 'Barcode locked successfully' });
+
+    } catch (error) {
+        console.error('Error locking barcode:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// Unlock a Barcode (e.g., removed from cart)
+exports.unlockBarcode = async (req, res) => {
+    const { barcode } = req.body;
+    const userId = req.user.id;
+
+    try {
+        // Unlock only if locked by this user (or if admin override needed later)
+        await prisma.barcodeMaster.updateMany({
+            where: {
+                barcodeNo: barcode,
+                lockedById: userId
+            },
+            data: {
+                isLocked: false,
+                lockedById: null,
+                lockedAt: null
+            }
+        });
+
+        res.json({ message: 'Barcode unlocked' });
+    } catch (error) {
+        console.error('Error unlocking barcode:', error);
         res.status(500).json({ error: error.message });
     }
 };

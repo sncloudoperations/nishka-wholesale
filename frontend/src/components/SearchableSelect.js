@@ -42,7 +42,8 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
     );
 
     const handleSelect = (val) => {
-        onChange(val);
+        const option = options.find(opt => opt.value === val);
+        onChange(val, option);
         setIsOpen(false);
         setSearchTerm('');
     };

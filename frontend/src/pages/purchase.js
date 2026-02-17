@@ -483,7 +483,8 @@ export default function Purchase() {
       console.log('VALIDATION SUCCESS: Proceeding to API call');
 
       const user = JSON.parse(localStorage.getItem('user'));
-      const branchIdToUse = user.branchId || selectedBranch;
+      const isGlobal = user.role === 'admin' || user.branchType === 'HEAD_OFFICE';
+      const branchIdToUse = isGlobal ? selectedBranch : user.branchId;
 
       if (!branchIdToUse || branchIdToUse === 'all') {
         toast.error('Please select a valid branch');
@@ -1158,6 +1159,7 @@ export default function Purchase() {
                 <tr>
                   <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Date</th>
                   <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Voucher #</th>
+                  <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Branch</th>
                   <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Supplier</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Gross Wt</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Stone Wt</th>
@@ -1191,6 +1193,7 @@ export default function Purchase() {
                       <tr key={p.id} className="hover:bg-slate-50/50">
                         <td className="p-3 font-semibold text-[11px] whitespace-nowrap">{new Date(p.purchaseDate).toLocaleDateString()}</td>
                         <td className="p-3 font-black text-primary text-[11px] whitespace-nowrap">{p.voucherNumber || `PUR-${p.id}`}</td>
+                        <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{p.branch?.name || "-"}</td>
                         <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{p.supplier?.name || "Unknown"}</td>
                         <td className="p-3 text-right font-semibold text-slate-600 text-[11px]">{grossWt.toFixed(3)}</td>
                         <td className="p-3 text-right font-semibold text-slate-600 text-[11px] text-red-400">{stoneWt.toFixed(3)}</td>
@@ -1242,7 +1245,7 @@ export default function Purchase() {
               </tbody>
               <tfoot className="bg-slate-900 text-white font-black uppercase text-[13px]">
                 <tr>
-                  <td className="p-4 border-t border-slate-800" colSpan="3">TOTALS ({filteredPurchases.length} Records)</td>
+                  <td className="p-4 border-t border-slate-800" colSpan="4">TOTALS ({filteredPurchases.length} Records)</td>
                   <td className="p-3 text-right border-t border-slate-800">{historyTotals.gross.toFixed(3)}</td>
                   <td className="p-3 text-right border-t border-slate-800 text-red-200">{historyTotals.stoneWt.toFixed(3)}</td>
                   <td className="p-3 text-right border-t border-slate-800">{historyTotals.net.toFixed(3)}</td>
@@ -1619,7 +1622,12 @@ export default function Purchase() {
                   <div className="text-right">
                     <div className="text-[10px] text-slate-400 font-black uppercase tracking-[3px] mb-1">Final Invoice Maturity Value</div>
                     <div className="text-4xl font-black text-white tracking-tighter drop-shadow-sm flex items-end justify-end gap-2 leading-none">
-                      <span className="text-sm font-black text-primary border-b-2 border-primary mb-1">INR</span> {parseFloat(selectedPurchase.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                      <span className="text-sm font-black text-primary border-b-2 border-primary mb-1">INR</span> {(() => {
+                        // totalCost in items is taxable amount. Sum taxable + tax for true total.
+                        const trueItemSum = selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0) + (parseFloat(i.taxAmount) || 0), 0) || 0;
+                        const roundOff = parseFloat(selectedPurchase.roundOffAmount) || 0;
+                        return (trueItemSum + roundOff).toLocaleString(undefined, { minimumFractionDigits: 2 });
+                      })()}
                     </div>
                   </div>
                 </div>

@@ -146,6 +146,7 @@ export default function Layout({ children }) {
     disconnectSocket();
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('openTabs'); // Clear open tabs on logout
     location.href = '/login'; // Force full reload to clear any context states if needed
   };
 

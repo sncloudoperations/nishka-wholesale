@@ -1,0 +1,282 @@
+[2026-02-14T17:39:56.823Z] [Sync-Purchase] Starting deletion for branch 1
+[2026-02-14T17:39:56.835Z] [Sync-Purchase] Deletion failed: 
+Invalid `tx.voucher.deleteMany()` invocation in
+D:\jewellery-\backend\controllers\accessIntegrationController.js:167:34
+
+  164 });
+  165 
+  166 // 1. Delete Vouchers associated with Purchases for this branch
+→ 167 await tx.voucher.deleteMany({
+        where: {
+          branchId: 1,
+          ~~~~~~~~
+          voucherType: "PURCHASE",
+      ?   AND?: VoucherWhereInput | VoucherWhereInput[],
+      ?   OR?: VoucherWhereInput[],
+      ?   NOT?: VoucherWhereInput | VoucherWhereInput[],
+      ?   id?: IntFilter | Int,
+      ?   voucherNumber?: StringFilter | String,
+      ?   date?: DateTimeFilter | DateTime,
+      ?   narration?: StringNullableFilter | String | Null,
+      ?   totalAmount?: DecimalFilter | Decimal,
+      ?   status?: StringFilter | String,
+      ?   reference?: StringNullableFilter | String | Null,
+      ?   createdBy?: IntFilter | Int,
+      ?   createdAt?: DateTimeFilter | DateTime,
+      ?   updatedAt?: DateTimeFilter | DateTime,
+      ?   entryType?: StringNullableFilter | String | Null,
+      ?   partyId?: IntNullableFilter | Int | Null,
+      ?   orgInvoiceNo?: StringNullableFilter | String | Null,
+      ?   orgInvoiceDate?: DateTimeNullableFilter | DateTime | Null,
+      ?   placeOfSupply?: StringNullableFilter | String | Null,
+      ?   isReverseCharge?: BoolFilter | Boolean,
+      ?   taxableAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   taxAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   pinCode?: StringNullableFilter | String | Null,
+      ?   partyGstin?: StringNullableFilter | String | Null,
+      ?   paymentMode?: StringNullableFilter | String | Null,
+      ?   paymentRef?: StringNullableFilter | String | Null,
+      ?   isInterstate?: BoolFilter | Boolean,
+      ?   tdsId?: IntNullableFilter | Int | Null,
+      ?   tdsRate?: DecimalNullableFilter | Decimal | Null,
+      ?   tdsAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   creator?: UserRelationFilter | UserWhereInput,
+      ?   entries?: JournalEntryListRelationFilter,
+      ?   payrolls?: PayrollListRelationFilter,
+      ?   salaryAdvances?: SalaryAdvanceListRelationFilter,
+      ?   noteItems?: NoteItemListRelationFilter,
+      ?   tdsRule?: TDSNullableRelationFilter | TDSWhereInput | Null
+        }
+      })
+
+Unknown argument `branchId`. Available options are marked with ?.
+[2026-02-14T17:39:56.838Z] PrismaClientValidationError: 
+Invalid `tx.voucher.deleteMany()` invocation in
+D:\jewellery-\backend\controllers\accessIntegrationController.js:167:34
+
+  164 });
+  165 
+  166 // 1. Delete Vouchers associated with Purchases for this branch
+→ 167 await tx.voucher.deleteMany({
+        where: {
+          branchId: 1,
+          ~~~~~~~~
+          voucherType: "PURCHASE",
+      ?   AND?: VoucherWhereInput | VoucherWhereInput[],
+      ?   OR?: VoucherWhereInput[],
+      ?   NOT?: VoucherWhereInput | VoucherWhereInput[],
+      ?   id?: IntFilter | Int,
+      ?   voucherNumber?: StringFilter | String,
+      ?   date?: DateTimeFilter | DateTime,
+      ?   narration?: StringNullableFilter | String | Null,
+      ?   totalAmount?: DecimalFilter | Decimal,
+      ?   status?: StringFilter | String,
+      ?   reference?: StringNullableFilter | String | Null,
+      ?   createdBy?: IntFilter | Int,
+      ?   createdAt?: DateTimeFilter | DateTime,
+      ?   updatedAt?: DateTimeFilter | DateTime,
+      ?   entryType?: StringNullableFilter | String | Null,
+      ?   partyId?: IntNullableFilter | Int | Null,
+      ?   orgInvoiceNo?: StringNullableFilter | String | Null,
+      ?   orgInvoiceDate?: DateTimeNullableFilter | DateTime | Null,
+      ?   placeOfSupply?: StringNullableFilter | String | Null,
+      ?   isReverseCharge?: BoolFilter | Boolean,
+      ?   taxableAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   taxAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   pinCode?: StringNullableFilter | String | Null,
+      ?   partyGstin?: StringNullableFilter | String | Null,
+      ?   paymentMode?: StringNullableFilter | String | Null,
+      ?   paymentRef?: StringNullableFilter | String | Null,
+      ?   isInterstate?: BoolFilter | Boolean,
+      ?   tdsId?: IntNullableFilter | Int | Null,
+      ?   tdsRate?: DecimalNullableFilter | Decimal | Null,
+      ?   tdsAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   creator?: UserRelationFilter | UserWhereInput,
+      ?   entries?: JournalEntryListRelationFilter,
+      ?   payrolls?: PayrollListRelationFilter,
+      ?   salaryAdvances?: SalaryAdvanceListRelationFilter,
+      ?   noteItems?: NoteItemListRelationFilter,
+      ?   tdsRule?: TDSNullableRelationFilter | TDSWhereInput | Null
+        }
+      })
+
+Unknown argument `branchId`. Available options are marked with ?.
+    at Cn (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:116:5888)
+    at _n.handleRequestError (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:123:6510)
+    at _n.handleAndLogRequestError (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:123:6188)
+    at _n.request (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:123:5896)
+    at async l (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:128:10871)
+    at async prisma.$transaction.timeout (D:\jewellery-\backend\controllers\accessIntegrationController.js:167:17)
+    at async Proxy._transactionWithCallback (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:128:9534)
+    at async exports.syncData (D:\jewellery-\backend\controllers\accessIntegrationController.js:159:13)
+[2026-02-14T17:40:28.544Z] [Sync-Barcode] Starting deletion for branch 1
+[2026-02-14T17:40:28.549Z] [Sync-Barcode] Deletion successful
+[2026-02-14T17:40:35.611Z] [Sync-Barcode] Starting deletion for branch 1
+[2026-02-14T17:40:35.614Z] [Sync-Barcode] Deletion successful
+[2026-02-14T17:40:45.776Z] [Sync-Barcode] Starting deletion for branch 1
+[2026-02-14T17:40:45.785Z] [Sync-Barcode] Deletion successful
+[2026-02-14T17:41:22.219Z] [Sync-Purchase] Starting deletion for branch 1
+[2026-02-14T17:41:22.231Z] [Sync-Purchase] Deletion failed: 
+Invalid `tx.voucher.deleteMany()` invocation in
+D:\jewellery-\backend\controllers\accessIntegrationController.js:167:34
+
+  164 });
+  165 
+  166 // 1. Delete Vouchers associated with Purchases for this branch
+→ 167 await tx.voucher.deleteMany({
+        where: {
+          branchId: 1,
+          ~~~~~~~~
+          voucherType: "PURCHASE",
+      ?   AND?: VoucherWhereInput | VoucherWhereInput[],
+      ?   OR?: VoucherWhereInput[],
+      ?   NOT?: VoucherWhereInput | VoucherWhereInput[],
+      ?   id?: IntFilter | Int,
+      ?   voucherNumber?: StringFilter | String,
+      ?   date?: DateTimeFilter | DateTime,
+      ?   narration?: StringNullableFilter | String | Null,
+      ?   totalAmount?: DecimalFilter | Decimal,
+      ?   status?: StringFilter | String,
+      ?   reference?: StringNullableFilter | String | Null,
+      ?   createdBy?: IntFilter | Int,
+      ?   createdAt?: DateTimeFilter | DateTime,
+      ?   updatedAt?: DateTimeFilter | DateTime,
+      ?   entryType?: StringNullableFilter | String | Null,
+      ?   partyId?: IntNullableFilter | Int | Null,
+      ?   orgInvoiceNo?: StringNullableFilter | String | Null,
+      ?   orgInvoiceDate?: DateTimeNullableFilter | DateTime | Null,
+      ?   placeOfSupply?: StringNullableFilter | String | Null,
+      ?   isReverseCharge?: BoolFilter | Boolean,
+      ?   taxableAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   taxAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   pinCode?: StringNullableFilter | String | Null,
+      ?   partyGstin?: StringNullableFilter | String | Null,
+      ?   paymentMode?: StringNullableFilter | String | Null,
+      ?   paymentRef?: StringNullableFilter | String | Null,
+      ?   isInterstate?: BoolFilter | Boolean,
+      ?   tdsId?: IntNullableFilter | Int | Null,
+      ?   tdsRate?: DecimalNullableFilter | Decimal | Null,
+      ?   tdsAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   creator?: UserRelationFilter | UserWhereInput,
+      ?   entries?: JournalEntryListRelationFilter,
+      ?   payrolls?: PayrollListRelationFilter,
+      ?   salaryAdvances?: SalaryAdvanceListRelationFilter,
+      ?   noteItems?: NoteItemListRelationFilter,
+      ?   tdsRule?: TDSNullableRelationFilter | TDSWhereInput | Null
+        }
+      })
+
+Unknown argument `branchId`. Available options are marked with ?.
+[2026-02-14T17:41:22.233Z] PrismaClientValidationError: 
+Invalid `tx.voucher.deleteMany()` invocation in
+D:\jewellery-\backend\controllers\accessIntegrationController.js:167:34
+
+  164 });
+  165 
+  166 // 1. Delete Vouchers associated with Purchases for this branch
+→ 167 await tx.voucher.deleteMany({
+        where: {
+          branchId: 1,
+          ~~~~~~~~
+          voucherType: "PURCHASE",
+      ?   AND?: VoucherWhereInput | VoucherWhereInput[],
+      ?   OR?: VoucherWhereInput[],
+      ?   NOT?: VoucherWhereInput | VoucherWhereInput[],
+      ?   id?: IntFilter | Int,
+      ?   voucherNumber?: StringFilter | String,
+      ?   date?: DateTimeFilter | DateTime,
+      ?   narration?: StringNullableFilter | String | Null,
+      ?   totalAmount?: DecimalFilter | Decimal,
+      ?   status?: StringFilter | String,
+      ?   reference?: StringNullableFilter | String | Null,
+      ?   createdBy?: IntFilter | Int,
+      ?   createdAt?: DateTimeFilter | DateTime,
+      ?   updatedAt?: DateTimeFilter | DateTime,
+      ?   entryType?: StringNullableFilter | String | Null,
+      ?   partyId?: IntNullableFilter | Int | Null,
+      ?   orgInvoiceNo?: StringNullableFilter | String | Null,
+      ?   orgInvoiceDate?: DateTimeNullableFilter | DateTime | Null,
+      ?   placeOfSupply?: StringNullableFilter | String | Null,
+      ?   isReverseCharge?: BoolFilter | Boolean,
+      ?   taxableAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   taxAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   pinCode?: StringNullableFilter | String | Null,
+      ?   partyGstin?: StringNullableFilter | String | Null,
+      ?   paymentMode?: StringNullableFilter | String | Null,
+      ?   paymentRef?: StringNullableFilter | String | Null,
+      ?   isInterstate?: BoolFilter | Boolean,
+      ?   tdsId?: IntNullableFilter | Int | Null,
+      ?   tdsRate?: DecimalNullableFilter | Decimal | Null,
+      ?   tdsAmount?: DecimalNullableFilter | Decimal | Null,
+      ?   creator?: UserRelationFilter | UserWhereInput,
+      ?   entries?: JournalEntryListRelationFilter,
+      ?   payrolls?: PayrollListRelationFilter,
+      ?   salaryAdvances?: SalaryAdvanceListRelationFilter,
+      ?   noteItems?: NoteItemListRelationFilter,
+      ?   tdsRule?: TDSNullableRelationFilter | TDSWhereInput | Null
+        }
+      })
+
+Unknown argument `branchId`. Available options are marked with ?.
+    at Cn (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:116:5888)
+    at _n.handleRequestError (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:123:6510)
+    at _n.handleAndLogRequestError (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:123:6188)
+    at _n.request (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:123:5896)
+    at async l (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:128:10871)
+    at async prisma.$transaction.timeout (D:\jewellery-\backend\controllers\accessIntegrationController.js:167:17)
+    at async Proxy._transactionWithCallback (D:\jewellery-\backend\node_modules\@prisma\client\runtime\library.js:128:9534)
+    at async exports.syncData (D:\jewellery-\backend\controllers\accessIntegrationController.js:159:13)
+[2026-02-14T17:46:38.374Z] [Sync-Purchase] Starting deletion for branch 1
+[2026-02-14T17:46:38.381Z] [Sync-Purchase] Deletion successful
+[2026-02-14T18:01:10.870Z] [Sync-Purchase] Starting deletion for branch 4
+[2026-02-14T18:01:10.977Z] [Sync-Purchase] Deletion successful
+[2026-02-14T18:01:20.265Z] [Sync-Purchase] Starting deletion for branch 2
+[2026-02-14T18:01:20.277Z] [Sync-Purchase] Deletion successful
+[2026-02-14T18:01:26.011Z] [Sync-Purchase] Starting deletion for branch 1
+[2026-02-14T18:01:26.023Z] [Sync-Purchase] Deletion successful
+[2026-02-14T18:01:36.020Z] [Sync-Barcode] Starting deletion for branch 4
+[2026-02-14T18:01:36.134Z] [Sync-Barcode] Deletion successful
+[2026-02-14T18:01:55.052Z] [Sync-Barcode] Starting deletion for branch 3
+[2026-02-14T18:01:55.055Z] [Sync-Barcode] Deletion successful
+[2026-02-14T18:04:22.540Z] [Sync-Barcode] Starting deletion for branch 3
+[2026-02-14T18:04:22.596Z] [Sync-Barcode] Deletion successful
+[2026-02-14T18:04:35.596Z] [Sync-Barcode] Starting deletion for branch 3
+[2026-02-14T18:04:35.601Z] [Sync-Barcode] Deletion successful
+[2026-02-14T18:04:43.175Z] [Sync-Barcode] Starting deletion for branch 2
+[2026-02-14T18:04:43.178Z] [Sync-Barcode] Deletion successful
+[2026-02-14T18:04:50.015Z] [Sync-Barcode] Starting deletion for branch 1
+[2026-02-14T18:04:50.020Z] [Sync-Barcode] Deletion successful
+[2026-02-14T18:04:58.350Z] [Sync-Barcode] Starting deletion for branch 4
+[2026-02-14T18:04:58.421Z] [Sync-Barcode] Deletion successful
+[2026-02-14T18:53:40.169Z] [Sync-Barcode] Starting deletion for branch 4
+[2026-02-14T18:53:40.231Z] [Sync-Barcode] Deletion successful
+[2026-02-15T06:47:40.748Z] [Sync-Purchase] Starting deletion for branch 1
+[2026-02-15T06:47:40.784Z] [Sync-Purchase] Deletion successful
+[2026-02-15T06:50:25.224Z] [Sync-Purchase] Starting deletion for branch 1
+[2026-02-15T06:50:25.241Z] [Sync-Purchase] Deletion successful
+[2026-02-15T07:01:14.011Z] [Sync-Purchase] Starting deletion for branch 1
+[2026-02-15T07:01:14.025Z] [Sync-Purchase] Deletion successful
+[2026-02-15T07:04:51.047Z] [Sync-Barcode] Starting deletion for branch 1
+[2026-02-15T07:04:51.056Z] [Sync-Barcode] Deletion successful
+[2026-02-15T07:06:04.190Z] [Sync-Product] Clearing existing Products for branch 1...
+[2026-02-15T07:06:04.222Z] [Sync-Product] Warning: Could not clear products. Check for dependencies. Error: 
+Invalid `prisma.product.deleteMany()` invocation in
+D:\jewellery-\backend\controllers\accessIntegrationController.js:1150:34
+
+  1147 // deleteMany will fail for all if one fails usually? 
+  1148 // Actually Prisma deleteMany might fail on FK constraint. 
+  1149 // But since we wiped Purchase/Sales/Barcodes above, it might succeed if run in correct order.
+→ 1150 await prisma.product.deleteMany(
+Foreign key constraint failed on the field: `ProductStock_productId_fkey (index)`
+[2026-02-15T07:12:44.135Z] [Sync-Barcode] Starting deletion for branch 1
+[2026-02-15T07:12:44.208Z] [Sync-Barcode] Deletion successful
+[2026-02-15T07:19:20.988Z] [Sync-Barcode] Starting deletion for branch 1
+[2026-02-15T07:19:21.057Z] [Sync-Barcode] Deletion successful
+[2026-02-16T11:51:09.478Z] [Sync-Purchase] Starting deletion for branch 1
+[2026-02-16T11:51:09.528Z] [Sync-Purchase] Deletion successful
+[2026-02-16T11:51:22.485Z] [Sync-Barcode] Starting deletion for branch 1
+[2026-02-16T11:51:22.491Z] [Sync-Barcode] Deletion successful
+[2026-02-16T12:54:38.565Z] [Sync-Barcode] Starting deletion for branch 2
+[2026-02-16T12:54:38.571Z] [Sync-Barcode] Deletion successful
+[2026-02-17T06:24:05.491Z] [Sync-Purchase] Starting deletion for branch 2
+[2026-02-17T06:24:05.625Z] [Sync-Purchase] Deletion successful

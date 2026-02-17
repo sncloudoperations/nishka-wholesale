@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiBook, FiPlus, FiTrash2, FiSave, FiList, FiCalendar, FiPrinter, FiX, FiRefreshCw, FiChevronDown, FiAlertCircle } from 'react-icons/fi';
+import { FiBook, FiPlus, FiTrash2, FiSave, FiList, FiCalendar, FiPrinter, FiX, FiRefreshCw, FiChevronDown, FiAlertCircle, FiEye } from 'react-icons/fi';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import ProfessionalModal from '@/components/ProfessionalModal';
 import VoucherPrint from '@/components/VoucherPrint';
@@ -16,6 +16,7 @@ export default function AdvancedNotes() {
     const [activeTab, setActiveTab] = useState('create');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [printVoucher, setPrintVoucher] = useState(null);
+    const [autoPrint, setAutoPrint] = useState(true);
 
     // Form State
     const [formData, setFormData] = useState({
@@ -27,18 +28,30 @@ export default function AdvancedNotes() {
         orgInvoiceDate: '',
         placeOfSupply: '',
         isReverseCharge: false,
-        narration: ''
+        narration: '',
+        partyAddress: '',
+        partyGstin: '',
+        pinCode: ''
     });
 
     const [items, setItems] = useState([
         { otherChargeId: '', description: '', hsnCode: '', quantity: 1, rate: 0, amount: 0, gstPercent: 0, gstAmount: 0, totalAmount: 0 }
     ]);
 
-    // History State
     const [vouchers, setVouchers] = useState([]);
     const [loading, setLoading] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleteId, setDeleteId] = useState(null);
+    const [customers, setCustomers] = useState([]);
+    const [suppliers, setSuppliers] = useState([]);
+
+    // Filter State
+    const [filters, setFilters] = useState({
+        search: '',
+        startDate: '',
+        endDate: '',
+        type: 'ALL' // ALL, DEBIT_NOTE, CREDIT_NOTE
+    });
 
     useEffect(() => {
         fetchMasterData();
@@ -48,17 +61,36 @@ export default function AdvancedNotes() {
     const fetchMasterData = async () => {
         try {
             const [ledgerRes, chargeRes, companyRes] = await Promise.all([
-                api.get('/accounting/ledgers'),
-                api.get('/other-charges'),
-                api.get('/company')
+                api.get('/accounting/ledgers').catch(() => ({ data: [] })),
+                api.get('/other-charges').catch(() => ({ data: [] })),
+                api.get('/company').catch(() => ({ data: null }))
             ]);
+
             setLedgers(ledgerRes.data);
             setCharges(chargeRes.data);
             setCompany(companyRes.data);
+
             if (companyRes.data?.state) {
                 setFormData(prev => ({ ...prev, placeOfSupply: companyRes.data.state }));
             }
+
+            // Fetch parties separately with explicit checks and logging
+            api.get('/customers')
+                .then(res => {
+                    if (Array.isArray(res.data)) setCustomers(res.data);
+                    else console.warn('Customers API did not return an array', res.data);
+                })
+                .catch(err => console.error('Customer fetch error:', err));
+
+            api.get('/suppliers')
+                .then(res => {
+                    if (Array.isArray(res.data)) setSuppliers(res.data);
+                    else console.warn('Suppliers API did not return an array', res.data);
+                })
+                .catch(err => console.error('Supplier fetch error:', err));
+
         } catch (err) {
+            console.error('Master data load error:', err);
             toast.error('Failed to load master data');
         }
     };
@@ -77,7 +109,7 @@ export default function AdvancedNotes() {
     };
 
     const addItem = () => {
-        setItems([...items, { otherChargeId: '', description: '', hsnCode: '', quantity: 1, rate: 0, amount: 0, gstPercent: 0, gstAmount: 0, totalAmount: 0 }]);
+        setItems([...items, { otherChargeId: '', description: '', hsnCode: '', quantity: 1, rate: 0, amount: 0, gstPercent: 0, gstAmount: 0, totalAmount: 0, ledgerId: '' }]);
     };
 
     const removeItem = (idx) => {
@@ -96,6 +128,7 @@ export default function AdvancedNotes() {
                 item.hsnCode = charge.hsnCode || '';
                 item.gstPercent = parseFloat(charge.gstPercent) || 0;
                 item.rate = parseFloat(charge.defaultRate) || 0;
+                item.ledgerId = charge.ledgerId || '';
             }
         } else {
             item[field] = value;
@@ -118,6 +151,27 @@ export default function AdvancedNotes() {
     const totalGst = items.reduce((sum, item) => sum + (item.gstAmount || 0), 0);
     const totalAmount = items.reduce((sum, item) => sum + (item.totalAmount || 0), 0);
 
+    // Filtering Logic
+    const filteredVouchers = vouchers.filter(v => {
+        const matchesSearch = !filters.search ||
+            v.voucherNumber.toLowerCase().includes(filters.search.toLowerCase()) ||
+            v.narration?.toLowerCase().includes(filters.search.toLowerCase()) ||
+            v.entries.some(e =>
+                (e.debitLedger?.name || '').toLowerCase().includes(filters.search.toLowerCase()) ||
+                (e.creditLedger?.name || '').toLowerCase().includes(filters.search.toLowerCase())
+            );
+
+        const matchesType = filters.type === 'ALL' || v.voucherType === filters.type;
+
+        const voucherDate = new Date(v.date);
+        const matchesStartDate = !filters.startDate || voucherDate >= new Date(filters.startDate);
+        const matchesEndDate = !filters.endDate || voucherDate <= new Date(filters.endDate);
+
+        return matchesSearch && matchesType && matchesStartDate && matchesEndDate;
+    });
+
+    const totalHistoryAmount = filteredVouchers.reduce((sum, v) => sum + parseFloat(v.totalAmount || 0), 0);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!formData.partyId) return toast.error('Please select a party');
@@ -130,6 +184,7 @@ export default function AdvancedNotes() {
                 items
             });
             toast.success('Note Posted Successfully');
+            setAutoPrint(true);
             setPrintVoucher(res.data);
             resetForm();
             setActiveTab('history');
@@ -151,21 +206,31 @@ export default function AdvancedNotes() {
             orgInvoiceDate: '',
             placeOfSupply: company?.state || '',
             isReverseCharge: false,
-            narration: ''
+            narration: '',
+            partyAddress: '',
+            partyGstin: '',
+            pinCode: ''
         });
-        setItems([{ otherChargeId: '', description: '', hsnCode: '', quantity: 1, rate: 0, amount: 0, gstPercent: 0, gstAmount: 0, totalAmount: 0 }]);
+        setItems([{ otherChargeId: '', description: '', hsnCode: '', quantity: 1, rate: 0, amount: 0, gstPercent: 0, gstAmount: 0, totalAmount: 0, ledgerId: '' }]);
     };
 
     return (
         <div className="max-w-[1600px] mx-auto p-4 md:p-6 min-h-screen bg-slate-50/50 pb-20">
             {printVoucher && (
-                <VoucherPrint voucher={printVoucher} onClose={() => setPrintVoucher(null)} />
+                <VoucherPrint
+                    voucher={printVoucher}
+                    autoPrint={autoPrint}
+                    onClose={() => setPrintVoucher(null)}
+                />
             )}
 
             <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                 <div>
                     <h1 className="text-2xl font-black text-slate-800 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-lg transform -rotate-1">
+                        <div
+                            className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg transform -rotate-1"
+                            style={{ background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor || theme.primaryColor}dd)` }}
+                        >
                             <FiBook className="text-white" size={20} />
                         </div>
                         Advanced Note Console
@@ -176,13 +241,15 @@ export default function AdvancedNotes() {
                 <div className="flex bg-white/80 backdrop-blur-sm p-1 rounded-xl border border-slate-200 shadow-sm w-fit h-fit">
                     <button
                         onClick={() => setActiveTab('create')}
-                        className={`px-5 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-800'}`}
+                        className={`px-5 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${activeTab === 'create' ? 'text-white shadow-md' : 'text-slate-400 hover:text-slate-800'}`}
+                        style={activeTab === 'create' ? { backgroundColor: theme.primaryColor } : {}}
                     >
                         <FiPlus size={14} /> NEW NOTE
                     </button>
                     <button
                         onClick={() => setActiveTab('history')}
-                        className={`px-5 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-800'}`}
+                        className={`px-5 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${activeTab === 'history' ? 'text-white shadow-md' : 'text-slate-400 hover:text-slate-800'}`}
+                        style={activeTab === 'history' ? { backgroundColor: theme.primaryColor } : {}}
                     >
                         <FiList size={14} /> HISTORY
                     </button>
@@ -203,14 +270,16 @@ export default function AdvancedNotes() {
                                         <button
                                             type="button"
                                             onClick={() => setFormData({ ...formData, voucherType: 'DEBIT_NOTE' })}
-                                            className={`flex-1 rounded-lg text-[10px] font-black uppercase transition-all ${formData.voucherType === 'DEBIT_NOTE' ? 'bg-white text-indigo-600 shadow-sm border border-slate-100' : 'text-slate-400'}`}
+                                            className={`flex-1 rounded-lg text-[10px] font-black uppercase transition-all ${formData.voucherType === 'DEBIT_NOTE' ? 'bg-white shadow-sm border border-slate-100' : 'text-slate-400'}`}
+                                            style={formData.voucherType === 'DEBIT_NOTE' ? { color: theme.primaryColor } : {}}
                                         >
                                             Debit Note
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setFormData({ ...formData, voucherType: 'CREDIT_NOTE' })}
-                                            className={`flex-1 rounded-lg text-[10px] font-black uppercase transition-all ${formData.voucherType === 'CREDIT_NOTE' ? 'bg-white text-indigo-600 shadow-sm border border-slate-100' : 'text-slate-400'}`}
+                                            className={`flex-1 rounded-lg text-[10px] font-black uppercase transition-all ${formData.voucherType === 'CREDIT_NOTE' ? 'bg-white shadow-sm border border-slate-100' : 'text-slate-400'}`}
+                                            style={formData.voucherType === 'CREDIT_NOTE' ? { color: theme.primaryColor } : {}}
                                         >
                                             Credit Note
                                         </button>
@@ -219,16 +288,18 @@ export default function AdvancedNotes() {
 
                                 <div>
                                     <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Entry Reversal Type</label>
-                                    <select
-                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all text-xs font-black text-slate-700 uppercase"
+                                    <SearchableSelect
+                                        options={[
+                                            { value: 'PURCHASE', label: 'PURCHASE (DEBIT BALANCE)' },
+                                            { value: 'SALES', label: 'SALES (CREDIT BALANCE)' },
+                                            { value: 'PURCHASE_RETURN', label: 'PURCHASE RETURN' },
+                                            { value: 'SALES_RETURN', label: 'SALES RETURN' }
+                                        ]}
                                         value={formData.entryType}
-                                        onChange={(e) => setFormData({ ...formData, entryType: e.target.value })}
-                                    >
-                                        <option value="PURCHASE">Purchase (Debit Balance)</option>
-                                        <option value="SALES">Sales (Credit Balance)</option>
-                                        <option value="PURCHASE_RETURN">Purchase Return</option>
-                                        <option value="SALES_RETURN">Sales Return</option>
-                                    </select>
+                                        onChange={(val) => setFormData({ ...formData, entryType: val })}
+                                        className="h-[46px]"
+                                        placeholder="Select Reversal Type..."
+                                    />
                                 </div>
 
                                 <div>
@@ -242,15 +313,56 @@ export default function AdvancedNotes() {
                                     />
                                 </div>
 
-                                <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Party / Vendor</label>
-                                    <SearchableSelect
-                                        options={ledgers.map(l => ({ value: l.id, label: `${l.name} (${l.group?.name})` }))}
-                                        value={formData.partyId}
-                                        onChange={(val) => setFormData({ ...formData, partyId: val })}
-                                        className="h-[46px]"
-                                        placeholder="Select Party..."
-                                    />
+                                <div className="md:col-span-2">
+                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Party / Vendor Details</label>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <SearchableSelect
+                                            options={[
+                                                { value: 'all', label: 'All Ledgers' },
+                                                { value: 'customer', label: 'Customer Master' },
+                                                { value: 'supplier', label: 'Supplier Master' }
+                                            ]}
+                                            value={formData.partyType || 'all'}
+                                            onChange={(val) => setFormData({ ...formData, partyType: val, partyId: '' })}
+                                            placeholder="Type..."
+                                            fixed={true}
+                                            className="h-[46px]"
+                                        />
+                                        <SearchableSelect
+                                            options={
+                                                formData.partyType === 'customer'
+                                                    ? customers.map(p => {
+                                                        const l = ledgers.find(led => led.name === p.name);
+                                                        return { value: l?.id || '', label: l ? p.name : `${p.name} (No Ledger)`, data: p, hasLedger: !!l };
+                                                    })
+                                                    : formData.partyType === 'supplier'
+                                                        ? suppliers.map(p => {
+                                                            const l = ledgers.find(led => led.name === p.name);
+                                                            return { value: l?.id || '', label: l ? p.name : `${p.name} (No Ledger)`, data: p, hasLedger: !!l };
+                                                        })
+                                                        : ledgers.map(l => ({ value: l.id, label: `${l.name} (${l.group?.name || 'Ledger'})`, ledger: l }))
+                                            }
+                                            value={formData.partyId}
+                                            onChange={(val, option) => {
+                                                if (formData.partyType && formData.partyType !== 'all' && !option?.hasLedger && formData.partyType !== 'all') {
+                                                    if (val === '') {
+                                                        toast.warning(`No accounting ledger found for ${option?.label || 'selected party'}. Please create a ledger first.`);
+                                                        return;
+                                                    }
+                                                }
+                                                const newState = { ...formData, partyId: val };
+                                                const master = option?.data || [...customers, ...suppliers].find(p => p.name === option?.ledger?.name || p.name === option?.label);
+                                                if (master?.state) newState.placeOfSupply = master.state;
+                                                if (master?.address) newState.partyAddress = master.address;
+                                                if (master?.gstin || master?.gstNumber) newState.partyGstin = master.gstin || master.gstNumber;
+                                                if (master?.pincode) newState.pinCode = master.pincode;
+                                                setFormData(newState);
+                                            }}
+                                            placeholder="Select Party..."
+                                            fixed={true}
+                                            className="h-[46px]"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
@@ -299,6 +411,39 @@ export default function AdvancedNotes() {
                                     </label>
                                 </div>
                             </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 pt-6 border-t border-slate-50">
+                                <div className="md:col-span-1">
+                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Party Address</label>
+                                    <textarea
+                                        rows="1"
+                                        placeholder="Party full address..."
+                                        className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all text-xs font-bold"
+                                        value={formData.partyAddress}
+                                        onChange={(e) => setFormData({ ...formData, partyAddress: e.target.value })}
+                                    ></textarea>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Party GSTIN</label>
+                                    <input
+                                        type="text"
+                                        placeholder="GST Number"
+                                        className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all text-xs font-bold uppercase"
+                                        value={formData.partyGstin}
+                                        onChange={(e) => setFormData({ ...formData, partyGstin: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Pin Code</label>
+                                    <input
+                                        type="text"
+                                        placeholder="Pincode"
+                                        className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 transition-all text-xs font-bold"
+                                        value={formData.pinCode}
+                                        onChange={(e) => setFormData({ ...formData, pinCode: e.target.value })}
+                                    />
+                                </div>
+                            </div>
                         </div>
 
                         {/* Items Table */}
@@ -307,10 +452,10 @@ export default function AdvancedNotes() {
                                 <thead>
                                     <tr className="bg-slate-800">
                                         <th className="px-4 py-3 text-[9px] font-black text-white/60 uppercase tracking-widest text-left w-[30%]">Charge / Service Item</th>
-                                        <th className="px-4 py-3 text-[9px] font-black text-white/60 uppercase tracking-widest text-center w-[12%]">HSN/SAC</th>
+                                        <th className="px-4 py-3 text-[9px] font-black text-white/60 uppercase tracking-widest text-center w-[15%]">HSN/SAC</th>
                                         <th className="px-4 py-3 text-[9px] font-black text-white/60 uppercase tracking-widest text-right w-[8%]">Qty</th>
                                         <th className="px-4 py-3 text-[9px] font-black text-white/60 uppercase tracking-widest text-right w-[12%]">Rate (₹)</th>
-                                        <th className="px-4 py-3 text-[9px] font-black text-white/60 uppercase tracking-widest text-right w-[12%]">GST %</th>
+                                        <th className="px-4 py-3 text-[9px] font-black text-white/60 uppercase tracking-widest text-right w-[10%]">GST %</th>
                                         <th className="px-4 py-3 text-[9px] font-black text-white/60 uppercase tracking-widest text-right w-[12%]">Total (₹)</th>
                                         <th className="px-4 py-3 text-center w-[5%]">
                                             <FiTrash2 className="mx-auto" />
@@ -380,7 +525,8 @@ export default function AdvancedNotes() {
                                             <button
                                                 type="button"
                                                 onClick={addItem}
-                                                className="px-4 py-2 rounded-lg bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-indigo-600 hover:bg-slate-100 transition-all flex items-center gap-2 shadow-sm"
+                                                className="px-4 py-2 rounded-lg bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 transition-all flex items-center gap-2 shadow-sm"
+                                                style={{ color: theme.primaryColor }}
                                             >
                                                 <FiPlus /> Add Line Entry
                                             </button>
@@ -397,7 +543,7 @@ export default function AdvancedNotes() {
                                                 </div>
                                                 <div className="flex justify-between items-center pt-2 border-t border-slate-100">
                                                     <span className="text-xs font-black uppercase tracking-widest text-slate-800">Final Note Total</span>
-                                                    <span className="text-lg font-black text-indigo-600 tabular-nums">₹{totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                    <span className="text-lg font-black tabular-nums" style={{ color: theme.primaryColor }}>₹{totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                                 </div>
                                             </div>
                                         </td>
@@ -425,7 +571,8 @@ export default function AdvancedNotes() {
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="px-10 py-4 rounded-xl bg-indigo-600 text-white font-black text-xs uppercase tracking-widest shadow-lg hover:shadow-indigo-600/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-3"
+                                    className="px-10 py-4 rounded-xl text-white font-black text-xs uppercase tracking-widest shadow-lg hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-3"
+                                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 20px -5px ${theme.primaryColor}55` }}
                                 >
                                     <FiSave size={18} />
                                     {isSubmitting ? 'PROCESSING REGISTRY...' : 'POST ADVANCED NOTE'}
@@ -435,86 +582,159 @@ export default function AdvancedNotes() {
                     </form>
                 </div>
             ) : (
-                <div className="bg-white rounded-2xl shadow-xl border border-slate-200/60 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                            <thead>
-                                <tr className="bg-slate-50 border-b border-slate-100">
-                                    <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest w-[12%]">Date</th>
-                                    <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest w-[12%]">Voucher No</th>
-                                    <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest w-[30%]">Party / Account</th>
-                                    <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest w-[15%]">Entry Type</th>
-                                    <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-right w-[15%]">Amount</th>
-                                    <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center w-[16%]">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-50">
-                                {loading ? (
-                                    <tr>
-                                        <td colSpan="6" className="px-6 py-12 text-center">
-                                            <FiRefreshCw className="animate-spin mx-auto text-indigo-600 mb-2" size={24} />
-                                            <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Querying History Registry...</p>
-                                        </td>
+                <div className="space-y-4">
+                    {/* History Filters */}
+                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center gap-4">
+                        <div className="relative flex-1 min-w-[200px]">
+                            <FiList className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                type="text"
+                                placeholder="Search by No, Party or Remarks..."
+                                className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:ring-2 focus:ring-indigo-500 transition-all"
+                                value={filters.search}
+                                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                            />
+                        </div>
+
+                        <div className="flex items-center gap-2 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
+                            <FiCalendar className="ml-2 text-slate-400" size={14} />
+                            <input
+                                type="date"
+                                className="bg-transparent border-none text-[10px] font-black uppercase text-slate-600 focus:ring-0 outline-none"
+                                value={filters.startDate}
+                                onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
+                            />
+                            <span className="text-slate-300">to</span>
+                            <input
+                                type="date"
+                                className="bg-transparent border-none text-[10px] font-black uppercase text-slate-600 focus:ring-0 outline-none pr-2"
+                                value={filters.endDate}
+                                onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
+                            />
+                        </div>
+
+                        <select
+                            className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-black uppercase text-slate-600 focus:ring-2 focus:ring-indigo-500 transition-all appearance-none cursor-pointer"
+                            value={filters.type}
+                            onChange={(e) => setFilters({ ...filters, type: e.target.value })}
+                        >
+                            <option value="ALL">All Types</option>
+                            <option value="DEBIT_NOTE">Debit Notes Only</option>
+                            <option value="CREDIT_NOTE">Credit Notes Only</option>
+                        </select>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-xl border border-slate-200/60 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-slate-50 border-b border-slate-100">
+                                        <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest w-[12%]">Date</th>
+                                        <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest w-[12%]">Voucher No</th>
+                                        <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest w-[10%]">Branch</th>
+                                        <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest w-[20%]">Party / Account</th>
+                                        <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest w-[15%]">Entry Type</th>
+                                        <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-right w-[15%]">Amount</th>
+                                        <th className="px-6 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center w-[16%]">Actions</th>
                                     </tr>
-                                ) : vouchers.length === 0 ? (
-                                    <tr>
-                                        <td colSpan="6" className="px-6 py-20 text-center">
-                                            <FiBook className="mx-auto text-slate-200 mb-4" size={48} />
-                                            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">No advanced notes found in history</p>
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    vouchers.map(v => (
-                                        <tr key={v.id} className="hover:bg-indigo-50/30 transition-colors">
-                                            <td className="px-6 py-4 text-xs font-bold text-slate-500">
-                                                {new Date(v.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight ${v.voucherType === 'DEBIT_NOTE' ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`}>
-                                                    {v.voucherNumber}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <div className="flex flex-col">
-                                                    <span className="text-xs font-black text-slate-800 uppercase tracking-tight">
-                                                        {v.entries.find(e => v.voucherType === 'DEBIT_NOTE' ? e.debitLedgerId : e.creditLedgerId)?.debitLedger?.name ||
-                                                            v.entries.find(e => v.voucherType === 'DEBIT_NOTE' ? e.debitLedgerId : e.creditLedgerId)?.creditLedger?.name || 'Unknown Party'}
-                                                    </span>
-                                                    <span className="text-[9px] font-bold text-slate-400 italic">REF: {v.reference || 'N/A'}</span>
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{v.entryType || 'MANUAL'}</span>
-                                            </td>
-                                            <td className="px-6 py-4 text-right">
-                                                <span className="text-xs font-black text-slate-900 tabular-nums">₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <div className="flex items-center justify-center gap-2">
-                                                    <button
-                                                        onClick={() => setPrintVoucher(v)}
-                                                        className="p-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all shadow-sm"
-                                                        title="Print Detailed Note"
-                                                    >
-                                                        <FiPrinter size={14} />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => {
-                                                            setDeleteId(v.id);
-                                                            setIsDeleteModalOpen(true);
-                                                        }}
-                                                        className="p-2 rounded-lg bg-red-50 text-red-400 hover:bg-red-500 hover:text-white transition-all shadow-sm"
-                                                        title="Void Transaction"
-                                                    >
-                                                        <FiTrash2 size={14} />
-                                                    </button>
-                                                </div>
+                                </thead>
+                                <tbody className="divide-y divide-slate-50">
+                                    {loading ? (
+                                        <tr>
+                                            <td colSpan="7" className="px-6 py-12 text-center">
+                                                <FiRefreshCw className="animate-spin mx-auto text-indigo-600 mb-2" size={24} />
+                                                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Querying History Registry...</p>
                                             </td>
                                         </tr>
-                                    ))
+                                    ) : filteredVouchers.length === 0 ? (
+                                        <tr>
+                                            <td colSpan="7" className="px-6 py-20 text-center">
+                                                <FiBook className="mx-auto text-slate-200 mb-4" size={48} />
+                                                <p className="text-xs font-black text-slate-400 uppercase tracking-widest">No advanced notes match your filters</p>
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        filteredVouchers.map(v => (
+                                            <tr key={v.id} className="hover:bg-indigo-50/30 transition-colors">
+                                                <td className="px-6 py-4 text-xs font-bold text-slate-500">
+                                                    {new Date(v.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight ${v.voucherType === 'DEBIT_NOTE' ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`}>
+                                                        {v.voucherNumber}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className="text-xs font-bold text-slate-600 uppercase tracking-tight">{v.branch?.name || '-'}</span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex flex-col">
+                                                        <span className="text-xs font-black text-slate-800 uppercase tracking-tight">
+                                                            {v.entries.find(e => v.voucherType === 'DEBIT_NOTE' ? e.debitLedgerId : e.creditLedgerId)?.debitLedger?.name ||
+                                                                v.entries.find(e => v.voucherType === 'DEBIT_NOTE' ? e.debitLedgerId : e.creditLedgerId)?.creditLedger?.name || 'Unknown Party'}
+                                                        </span>
+                                                        <span className="text-[9px] font-bold text-slate-400 italic">REF: {v.reference || 'N/A'}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{v.entryType || 'MANUAL'}</span>
+                                                </td>
+                                                <td className="px-6 py-4 text-right">
+                                                    <span className="text-xs font-black text-slate-900 tabular-nums">₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        <button
+                                                            onClick={() => {
+                                                                setAutoPrint(false);
+                                                                setPrintVoucher(v);
+                                                            }}
+                                                            className="p-2 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-all shadow-sm"
+                                                            title="View / Preview Note"
+                                                        >
+                                                            <FiEye size={14} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => {
+                                                                setAutoPrint(true);
+                                                                setPrintVoucher(v);
+                                                            }}
+                                                            className="p-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all shadow-sm"
+                                                            title="Direct Print Note"
+                                                        >
+                                                            <FiPrinter size={14} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => {
+                                                                setDeleteId(v.id);
+                                                                setIsDeleteModalOpen(true);
+                                                            }}
+                                                            className="p-2 rounded-lg bg-red-50 text-red-400 hover:bg-red-500 hover:text-white transition-all shadow-sm"
+                                                            title="Void Transaction"
+                                                        >
+                                                            <FiTrash2 size={14} />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                                {!loading && filteredVouchers.length > 0 && (
+                                    <tfoot className="border-t-2 border-slate-100 bg-slate-50/50">
+                                        <tr>
+                                            <td colSpan="5" className="px-6 py-4 text-right text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Grand Summation</td>
+                                            <td className="px-6 py-4 text-right border-l border-slate-100 bg-white">
+                                                <span className="text-sm font-black text-slate-900 tabular-nums" style={{ color: theme.primaryColor }}>
+                                                    ₹{totalHistoryAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                </span>
+                                            </td>
+                                            <td className="bg-white"></td>
+                                        </tr>
+                                    </tfoot>
                                 )}
-                            </tbody>
-                        </table>
+                            </table>
+                        </div>
                     </div>
                 </div>
             )}

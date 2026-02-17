@@ -96,7 +96,7 @@ exports.getQuotations = async (req, res) => {
 
         const quotations = await prisma.quotation.findMany({
             where,
-            include: { customer: true, items: true },
+            include: { customer: true, items: true, branch: true },
             orderBy: { createdAt: 'desc' }
         });
         res.json(quotations);

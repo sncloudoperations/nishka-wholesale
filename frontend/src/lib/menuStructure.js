@@ -4,7 +4,7 @@ import {
   FiDollarSign, FiBook, FiPackage, FiBriefcase, FiCheckCircle, FiLayers, FiCreditCard, FiClock,
   FiDatabase, FiTarget, FiShoppingCart, FiUsers as FiUserGroup, FiArchive, FiFileText,
   FiPieChart, FiClipboard, FiRefreshCw, FiList, FiActivity, FiCalendar, FiArrowDownLeft, FiArrowUpRight, FiKey, FiDroplet,
-  FiLock, FiMessageSquare, FiMonitor, FiSearch, FiPercent, FiHexagon
+  FiLock, FiMessageSquare, FiMonitor, FiSearch, FiPercent, FiHexagon, FiTrendingUp, FiTrendingDown
 } from 'react-icons/fi';
 import { TbBarcode, TbReportAnalytics, TbReceipt } from 'react-icons/tb';
 
@@ -19,10 +19,8 @@ export const MENU_STRUCTURE = [
       { name: 'Cash Book', icon: FiBook, path: '/accounting/reports/cash-book' },
       { name: 'Chart of Accounts', icon: FiLayers, path: '/accounting/chart-of-accounts' },
       { name: 'Contra Entry', icon: FiRefreshCw, path: '/accounting/vouchers/contra' },
-      { name: 'Credit Note (Manual)', icon: FiArrowDownLeft, path: '/accounting/vouchers/credit-note' },
-      { name: 'Debit Note (Manual)', icon: FiArrowUpRight, path: '/accounting/vouchers/debit-note' },
-      { name: 'Debit/Credit Note (ERP)', icon: FiShoppingCart, path: '/accounting/vouchers/debit-credit-note-entry' },
       { name: 'Advanced Note Console', icon: FiBook, path: '/accounting/vouchers/advanced-notes' },
+      { name: 'Vendor Invoicing', icon: TbReceipt, path: '/accounting/vouchers/vendor-invoice' },
       { name: 'Finance Ledger Posting Setup', icon: FiSettings, path: '/accounting/posting-setup' },
       { name: 'Financial Year Settings', icon: FiLock, path: '/accounting/financial-year' },
       { name: 'Journal Entry', icon: FiFileText, path: '/accounting/vouchers/journal' },
@@ -31,6 +29,9 @@ export const MENU_STRUCTURE = [
       { name: 'Profit & Loss', icon: FiPieChart, path: '/accounting/reports/profit-loss' },
       { name: 'Receipt Voucher', icon: FiArrowDownLeft, path: '/accounting/vouchers/receipt' },
       { name: 'Trial Balance', icon: FiActivity, path: '/accounting/reports/trial-balance' },
+      { name: 'Receivables', icon: FiTrendingUp, path: '/accounting/reports/receivables' },
+      { name: 'Payables', icon: FiTrendingDown, path: '/accounting/reports/payables' },
+      { name: 'MIS Report', icon: FiBarChart2, path: '/accounting/reports/mis-report' },
     ]
   },
   {
@@ -112,6 +113,7 @@ export const MENU_STRUCTURE = [
       { name: 'New Sale (POS)', icon: FiGrid, path: '/pos' },
       { name: 'Quotations', icon: FiFileText, path: '/sales/quotations' },
       { name: 'Sales Return', icon: FiBox, path: '/sales-return' },
+      { name: 'Sales History', icon: FiList, path: '/sales/history' },
     ]
   },
   {
@@ -150,6 +152,10 @@ export const MENU_STRUCTURE = [
       { name: 'Theme Settings', icon: FiDroplet, path: '/settings/theme' },
       { name: 'WhatsApp History', icon: FiClock, path: '/settings/whatsapp-history' },
       { name: 'WhatsApp Integration', icon: FiMessageSquare, path: '/settings/whatsapp' },
+      { name: 'Database Integration', icon: FiDatabase, path: '/settings/database-integration' },
+      { name: 'SQL Editor', icon: FiDatabase, path: '/settings/sql-editor' },
+      { name: 'Poster Designer', icon: FiGrid, path: '/settings/poster-designer' },
     ]
   }
 ];
+

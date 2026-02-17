@@ -18,6 +18,9 @@ router.post('/add-to-stock', barcodeController.addToStock);
 router.delete('/:id', barcodeController.deleteBarcode);
 router.post('/lock-line/:id', barcodeController.lockPurchaseLine);
 router.post('/unlock-line/:id', barcodeController.unlockPurchaseLine);
+
+router.post('/lock', barcodeController.lockBarcode);
+router.post('/unlock', barcodeController.unlockBarcode);
 router.get('/scan/:code', barcodeController.getBarcodeByCode);
 router.get('/:id/history', barcodeController.getBarcodeHistory);
 router.get('/:id', barcodeController.getBarcode);

@@ -1,5 +1,6 @@
 const prisma = require('../utils/prismaClient');
-const { processSalePosting, processPurchasePosting } = require('../utils/accountingHelper');
+const { processSalePosting, processPurchasePosting, ensureLedger } = require('../utils/accountingHelper');
+const FinancePostingEngine = require('../utils/financePostingEngine');
 
 // ==================== ACCOUNT GROUPS ====================
 
@@ -236,7 +237,8 @@ async function generateVoucherNumber(voucherType) {
     'SALES': 'SAL',
     'PURCHASE': 'PUR',
     'DEBIT_NOTE': 'DN',
-    'CREDIT_NOTE': 'CN'
+    'CREDIT_NOTE': 'CN',
+    'VENDOR_INVOICE': 'VIN'
   }[voucherType] || 'VOU';
 
   const year = new Date().getFullYear().toString().slice(-2);
@@ -263,7 +265,7 @@ async function generateVoucherNumber(voucherType) {
 // Create Payment Voucher
 exports.createPaymentVoucher = async (req, res) => {
   try {
-    const { date, paymentAccount, expenseAccount, amount, narration, reference } = req.body;
+    const { date, paymentAccount, expenseAccount, amount, narration, reference, branchId } = req.body; // Added branchId support
     const user = req.user;
 
     if (!paymentAccount || !expenseAccount || !amount) {
@@ -281,6 +283,7 @@ exports.createPaymentVoucher = async (req, res) => {
         reference,
         totalAmount: parseFloat(amount),
         createdBy: user.id,
+        branchId: branchId ? parseInt(branchId) : user.branchId, // Save Branch ID
         entries: {
           create: [
             {
@@ -315,7 +318,7 @@ exports.createPaymentVoucher = async (req, res) => {
 // Create Receipt Voucher
 exports.createReceiptVoucher = async (req, res) => {
   try {
-    const { date, receiptAccount, incomeAccount, amount, narration, reference } = req.body;
+    const { date, receiptAccount, incomeAccount, amount, narration, reference, branchId } = req.body;
     const user = req.user;
 
     if (!receiptAccount || !incomeAccount || !amount) {
@@ -333,6 +336,7 @@ exports.createReceiptVoucher = async (req, res) => {
         reference,
         totalAmount: parseFloat(amount),
         createdBy: user.id,
+        branchId: branchId ? parseInt(branchId) : user.branchId,
         entries: {
           create: [
             {
@@ -367,7 +371,7 @@ exports.createReceiptVoucher = async (req, res) => {
 // Create Journal Entry
 exports.createJournalEntry = async (req, res) => {
   try {
-    const { date, entries, narration, reference } = req.body;
+    const { date, entries, narration, reference, branchId } = req.body;
     const user = req.user;
 
     if (!entries || entries.length < 2) {
@@ -406,7 +410,9 @@ exports.createJournalEntry = async (req, res) => {
         narration,
         reference,
         totalAmount: totalDebit,
+        totalAmount: totalDebit,
         createdBy: user.id,
+        branchId: branchId ? parseInt(branchId) : user.branchId,
         entries: {
           create: journalEntries
         }
@@ -430,7 +436,7 @@ exports.createJournalEntry = async (req, res) => {
 // Create Contra Entry
 exports.createContraEntry = async (req, res) => {
   try {
-    const { date, fromAccount, toAccount, amount, narration, reference } = req.body;
+    const { date, fromAccount, toAccount, amount, narration, reference, branchId } = req.body;
     const user = req.user;
 
     if (!fromAccount || !toAccount || !amount) {
@@ -447,7 +453,9 @@ exports.createContraEntry = async (req, res) => {
         narration,
         reference,
         totalAmount: parseFloat(amount),
+        totalAmount: parseFloat(amount),
         createdBy: user.id,
+        branchId: branchId ? parseInt(branchId) : user.branchId,
         entries: {
           create: [
             {
@@ -482,7 +490,7 @@ exports.createContraEntry = async (req, res) => {
 // Create Debit Note
 exports.createDebitNote = async (req, res) => {
   try {
-    const { date, entries, narration, reference } = req.body;
+    const { date, entries, narration, reference, branchId } = req.body;
     const user = req.user;
 
     if (!entries || entries.length < 2) {
@@ -511,7 +519,9 @@ exports.createDebitNote = async (req, res) => {
         narration,
         reference,
         totalAmount: totalDebit,
+        totalAmount: totalDebit,
         createdBy: user.id,
+        branchId: branchId ? parseInt(branchId) : user.branchId,
         entries: {
           create: entries.map(entry => ({
             debitLedgerId: entry.type === 'DEBIT' ? parseInt(entry.ledgerId) : null,
@@ -553,7 +563,8 @@ exports.createAdvancedNote = async (req, res) => {
       pinCode,
       partyAddress,
       partyGstin,
-      items        // [{ otherChargeId, description, hsnCode, quantity, rate, amount, gstPercent, gstAmount, totalAmount }]
+      items,       // [{ otherChargeId, description, hsnCode, quantity, rate, amount, gstPercent, gstAmount, totalAmount }]
+      branchId
     } = req.body;
     const user = req.user;
 
@@ -602,6 +613,7 @@ exports.createAdvancedNote = async (req, res) => {
           totalAmount: totalNoteAmount,
           reference: orgInvoiceNo,
           createdBy: user.id,
+          branchId: branchId ? parseInt(branchId) : user.branchId,
           entryType,
           partyId: parseInt(partyId),
           orgInvoiceNo,
@@ -631,10 +643,9 @@ exports.createAdvancedNote = async (req, res) => {
 
       // 6. Generate Journal Entries (Posting Logic)
       const journalEntries = [];
+      const baseTransactionType = entryType.includes('PURCHASE') ? 'PURCHASE' : 'SALES';
 
       // A. Main Party Entry
-      // Credit Note (Sales Return) -> Credit Customer (reduce balance)
-      // Debit Note (Purchase Return) -> Debit Supplier (reduce balance)
       journalEntries.push({
         voucherId: voucher.id,
         [voucherType === 'DEBIT_NOTE' ? 'debitLedgerId' : 'creditLedgerId']: parseInt(partyId),
@@ -646,10 +657,17 @@ exports.createAdvancedNote = async (req, res) => {
       for (const item of items) {
         let targetLedgerId = item.ledgerId ? parseInt(item.ledgerId) : null;
 
-        // If not in item, check master
         if (!targetLedgerId && item.otherChargeId) {
           const chargeMaster = await tx.otherCharge.findUnique({ where: { id: parseInt(item.otherChargeId) } });
           targetLedgerId = chargeMaster?.ledgerId;
+
+          // If still no ledger, attempt to resolve/create by name as per user expectation
+          if (!targetLedgerId && chargeMaster?.name) {
+            // Group: Credit side (DEBIT_NOTE) usually Income-like, Debit side (CREDIT_NOTE) usually Expense-like
+            const defaultGroup = voucherType === 'DEBIT_NOTE' ? 'Indirect Incomes' : 'Indirect Expenses';
+            const autoLedger = await ensureLedger(tx, chargeMaster.name, defaultGroup);
+            targetLedgerId = autoLedger.id;
+          }
         }
 
         if (targetLedgerId) {
@@ -664,33 +682,21 @@ exports.createAdvancedNote = async (req, res) => {
         }
       }
 
-      // C. Tax Entries
+      // C. Tax Entries using FinancePostingEngine
       if (totalGst > 0) {
-        if (isInterstate) {
-          const igstLedger = await tx.ledger.findFirst({ where: { name: { contains: 'IGST', mode: 'insensitive' } } });
-          if (!igstLedger) throw new Error('IGST Ledger not found');
-          journalEntries.push({
-            voucherId: voucher.id,
-            [voucherType === 'DEBIT_NOTE' ? 'creditLedgerId' : 'debitLedgerId']: igstLedger.id,
-            amount: totalGst,
-            description: `IGST on Note ${voucherNumber}`
-          });
-        } else {
-          const cgstLedger = await tx.ledger.findFirst({ where: { name: { contains: 'CGST', mode: 'insensitive' } } });
-          const sgstLedger = await tx.ledger.findFirst({ where: { name: { contains: 'SGST', mode: 'insensitive' } } });
-          if (!cgstLedger || !sgstLedger) throw new Error('CGST/SGST Ledgers not found');
+        const gstLedgers = await FinancePostingEngine.resolveGSTLedgers(tx, baseTransactionType, isInterstate);
+
+        for (const gstLedger of gstLedgers) {
+          // If IGST, full amount. If CGST/SGST, half amount (based on standard rules)
+          // Note: FinancePostingEngine's customFormula could be used here, but for notes we follow standard split
+          const isIgst = gstLedger.name.includes('IGST');
+          const shareAmount = isIgst ? totalGst : totalGst / 2;
 
           journalEntries.push({
             voucherId: voucher.id,
-            [voucherType === 'DEBIT_NOTE' ? 'creditLedgerId' : 'debitLedgerId']: cgstLedger.id,
-            amount: totalGst / 2,
-            description: `CGST on Note ${voucherNumber}`
-          });
-          journalEntries.push({
-            voucherId: voucher.id,
-            [voucherType === 'DEBIT_NOTE' ? 'creditLedgerId' : 'debitLedgerId']: sgstLedger.id,
-            amount: totalGst / 2,
-            description: `SGST on Note ${voucherNumber}`
+            [voucherType === 'DEBIT_NOTE' ? 'creditLedgerId' : 'debitLedgerId']: gstLedger.id,
+            amount: shareAmount,
+            description: `${gstLedger.name} on Note ${voucherNumber}`
           });
         }
       }
@@ -698,7 +704,206 @@ exports.createAdvancedNote = async (req, res) => {
       // Create all journal entries
       await tx.journalEntry.createMany({ data: journalEntries });
 
-      return voucher;
+      // Re-fetch the complete voucher with all relations for the response
+      return await tx.voucher.findUnique({
+        where: { id: voucher.id },
+        include: {
+          entries: {
+            include: {
+              debitLedger: true,
+              creditLedger: true
+            }
+          },
+          noteItems: true
+        }
+      });
+    });
+
+    res.json(result);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// Create Vendor Invoice (Expense/Service Billing)
+exports.createVendorInvoice = async (req, res) => {
+  try {
+    const {
+      date,
+      narration,
+      partyId,     // Supplier ID (to record payable)
+      orgInvoiceNo,
+      orgInvoiceDate,
+      placeOfSupply,
+      pinCode,
+      partyAddress,
+      partyGstin,
+      paymentMode,
+      paymentRef,
+      isInterstate: manualIsInterstate,
+      items,       // [{ description, hsnCode, quantity, rate, amount, gstPercent, gstAmount, totalAmount, ledgerId, tdsId, tdsRate, tdsAmount }]
+      branchId
+    } = req.body;
+    const user = req.user;
+
+    if (!items || items.length === 0) {
+      return res.status(400).json({ error: 'At least one line item is required' });
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      // 1. Get Company Info for GST determination
+      const company = await tx.companyProfile.findFirst();
+      const companyState = (company?.state || 'KERALA').trim().toUpperCase();
+      const posState = (placeOfSupply || '').trim().toUpperCase();
+
+      // 2. Determine Interstate
+      const isInterstate = posState && companyState ? (posState !== companyState) : (manualIsInterstate || false);
+
+      // 3. Calculate Totals
+      let totalTaxable = 0;
+      let totalGst = 0;
+      let totalBillAmount = 0;
+      let totalTdsAmount = 0;
+
+      items.forEach(item => {
+        totalTaxable += parseFloat(item.amount || 0);
+        totalGst += parseFloat(item.gstAmount || 0);
+        totalBillAmount += parseFloat(item.totalAmount || 0);
+        totalTdsAmount += parseFloat(item.tdsAmount || 0);
+      });
+
+      const netPayable = totalBillAmount - totalTdsAmount;
+
+      // 4. Generate Voucher Number
+      const voucherNumber = await generateVoucherNumber('VENDOR_INVOICE');
+
+      // 5. Create Voucher
+      const voucher = await tx.voucher.create({
+        data: {
+          voucherNumber,
+          voucherType: 'VENDOR_INVOICE',
+          date: new Date(date),
+          narration,
+          totalAmount: totalBillAmount,
+          reference: orgInvoiceNo,
+          createdBy: user.id,
+          branchId: branchId ? parseInt(branchId) : user.branchId,
+          entryType: 'PURCHASE',
+          partyId: parseInt(partyId),
+          orgInvoiceNo,
+          orgInvoiceDate: orgInvoiceDate ? new Date(orgInvoiceDate) : null,
+          placeOfSupply,
+          pinCode,
+          partyAddress,
+          partyGstin,
+          paymentMode,
+          paymentRef,
+          isInterstate: isInterstate || false,
+          taxableAmount: totalTaxable,
+          taxAmount: totalGst,
+          tdsAmount: totalTdsAmount,
+          noteItems: {
+            create: items.map(item => ({
+              description: item.description,
+              hsnCode: item.hsnCode,
+              quantity: parseFloat(item.quantity || 1),
+              rate: parseFloat(item.rate),
+              amount: parseFloat(item.amount),
+              gstPercent: parseFloat(item.gstPercent),
+              gstAmount: parseFloat(item.gstAmount),
+              totalAmount: parseFloat(item.totalAmount),
+              ledgerId: item.ledgerId ? parseInt(item.ledgerId) : null,
+              otherChargeId: item.otherChargeId ? parseInt(item.otherChargeId) : null,
+              tdsId: item.tdsId ? parseInt(item.tdsId) : null,
+              tdsRate: item.tdsRate ? parseFloat(item.tdsRate) : null,
+              tdsAmount: item.tdsAmount ? parseFloat(item.tdsAmount) : null
+            }))
+          }
+        }
+      });
+
+      // 6. Generate Journal Entries (Manual Posting Logic)
+      const journalEntries = [];
+
+      // A. Main Party Entry (Supplier - Credit) - Total Bill Amount minus TDS
+      journalEntries.push({
+        voucherId: voucher.id,
+        creditLedgerId: parseInt(partyId),
+        amount: netPayable,
+        description: `Vendor Bill: ${voucherNumber} ref ${orgInvoiceNo || ''}`
+      });
+
+      // B. TDS Payable Entry (Credit) - If applicable
+      if (totalTdsAmount > 0) {
+        try {
+          const { resolveLedger } = require('../utils/financePostingEngine');
+          const tdsLedger = await resolveLedger(tx, 'VENDOR_INVOICE', 'TDS_PAYABLE');
+          journalEntries.push({
+            voucherId: voucher.id,
+            creditLedgerId: tdsLedger.id,
+            amount: totalTdsAmount,
+            description: `TDS on Bill ${voucherNumber}`
+          });
+        } catch (e) {
+          throw new Error("TDS Payable ledger not found in Posting Setup. Please configure 'TDS_PAYABLE' for 'VENDOR_INVOICE'.");
+        }
+      }
+
+      // C. Expense Entries (Debit) - For each item
+      for (const item of items) {
+        let targetLedgerId = item.ledgerId ? parseInt(item.ledgerId) : null;
+
+        if (!targetLedgerId && item.otherChargeId) {
+          const chargeMaster = await tx.otherCharge.findUnique({ where: { id: parseInt(item.otherChargeId) } });
+          targetLedgerId = chargeMaster?.ledgerId;
+
+          if (!targetLedgerId && chargeMaster?.name) {
+            const { ensureLedger } = require('../utils/accountingHelper');
+            const autoLedger = await ensureLedger(tx, chargeMaster.name, 'Indirect Expenses');
+            targetLedgerId = autoLedger.id;
+          }
+        }
+
+        if (targetLedgerId) {
+          journalEntries.push({
+            voucherId: voucher.id,
+            debitLedgerId: targetLedgerId,
+            amount: parseFloat(item.amount),
+            description: item.description
+          });
+        } else {
+          throw new Error(`Please select a posting ledger for item: '${item.description}'`);
+        }
+      }
+
+      // D. Tax Entries (Debit)
+      if (totalGst > 0) {
+        const { resolveGSTLedgers } = require('../utils/financePostingEngine');
+        const gstLedgers = await resolveGSTLedgers(tx, 'PURCHASE', isInterstate);
+
+        for (const gstLedger of gstLedgers) {
+          const isIgst = gstLedger.name.includes('IGST');
+          const shareAmount = isIgst ? totalGst : totalGst / 2;
+
+          journalEntries.push({
+            voucherId: voucher.id,
+            debitLedgerId: gstLedger.id,
+            amount: shareAmount,
+            description: `${gstLedger.name} on Bill ${voucherNumber}`
+          });
+        }
+      }
+
+      await tx.journalEntry.createMany({ data: journalEntries });
+
+      return await tx.voucher.findUnique({
+        where: { id: voucher.id },
+        include: {
+          entries: { include: { debitLedger: true, creditLedger: true } },
+          noteItems: { include: { ledger: true } }
+        }
+      });
     });
 
     res.json(result);
@@ -777,13 +982,19 @@ exports.getVouchers = async (req, res) => {
 
     // Enforce branch filter for non-admins
     if (req.user.role !== 'admin') {
+      // Support for both new (branchId) and legacy (creator based) vouchers
       where.OR = [
-        { creator: { branchId: req.user.branchId } },
-        { entries: { some: { debitLedger: { name: { contains: req.user.branch?.name || '' } } } } } // fallback if needed
+        { branchId: req.user.branchId },
+        {
+          AND: [
+            { branchId: null },
+            { creator: { branchId: req.user.branchId } }
+          ]
+        }
       ];
-      // Better yet, Voucher doesn't have a branchId. 
-      // Most vouchers are created by a user, we can filter by creator's branch.
-      where.creator = { branchId: req.user.branchId };
+    } else if (req.query.branchId) {
+      // Optional filter for admins
+      where.branchId = parseInt(req.query.branchId);
     }
 
     if (startDate && endDate) {
@@ -807,6 +1018,11 @@ exports.getVouchers = async (req, res) => {
             id: true,
             name: true,
             username: true
+          }
+        },
+        noteItems: {
+          include: {
+            ledger: true
           }
         }
       },
@@ -840,7 +1056,11 @@ exports.getVoucher = async (req, res) => {
             username: true
           }
         },
-        noteItems: true
+        noteItems: {
+          include: {
+            ledger: true
+          }
+        }
       }
     });
 

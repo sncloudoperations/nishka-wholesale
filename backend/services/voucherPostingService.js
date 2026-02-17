@@ -63,6 +63,7 @@ const VoucherPostingService = {
                 narration: narration || `Auto-posted ${type} for ${reference}`,
                 totalAmount: Math.max(totalDebit, totalCredit),
                 reference,
+                branchId,
                 createdBy: userId || 1,
                 entries: {
                     create: entries.map(e => ({

@@ -161,6 +161,7 @@ export default function QuotationsList() {
                         <tr>
                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Date</th>
                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Quote #</th>
+                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Branch</th>
                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th>
                             <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Total</th>
                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
@@ -175,6 +176,9 @@ export default function QuotationsList() {
                                 </td>
                                 <td className="px-6 py-4 text-sm font-medium text-blue-600">
                                     {q.quotationNumber}
+                                </td>
+                                <td className="px-6 py-4 text-sm font-medium text-slate-600 uppercase">
+                                    {q.branch?.name || '-'}
                                 </td>
                                 <td className="px-6 py-4 text-sm text-gray-800">
                                     {q.customer?.name || 'Walk-in'}
@@ -243,7 +247,7 @@ export default function QuotationsList() {
                         ))}
                         {quotations.length === 0 && !loading && (
                             <tr>
-                                <td colSpan="6" className="text-center py-8 text-gray-400">
+                                <td colSpan="7" className="text-center py-8 text-gray-400">
                                     No quotations found. Create one to get started.
                                 </td>
                             </tr>

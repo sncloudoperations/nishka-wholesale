@@ -688,6 +688,7 @@ export default function PurchaseReturn() {
                                 <tr>
                                     <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Date</th>
                                     <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Return #</th>
+                                    <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Branch</th>
                                     <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Supplier</th>
                                     <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Gross Wt</th>
                                     <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Stone Wt</th>
@@ -720,6 +721,7 @@ export default function PurchaseReturn() {
                                             <tr key={ret.id} className="hover:bg-slate-50/50">
                                                 <td className="p-3 font-semibold text-[11px] whitespace-nowrap">{new Date(ret.returnDate).toLocaleDateString()}</td>
                                                 <td className="p-3 font-black text-primary text-[11px] whitespace-nowrap">{ret.returnNumber}</td>
+                                                <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{ret.branch?.name || "-"}</td>
                                                 <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{ret.supplier?.name || "Unknown"}</td>
                                                 <td className="p-3 text-right font-semibold text-slate-600 text-[11px]">{grossWt.toFixed(3)}</td>
                                                 <td className="p-3 text-right font-semibold text-slate-600 text-[11px] text-red-400">{stoneWt.toFixed(3)}</td>
@@ -770,7 +772,7 @@ export default function PurchaseReturn() {
                             </tbody>
                             <tfoot className="bg-slate-900 text-white font-black uppercase text-[13px] sticky bottom-0 z-10 border-t-2 border-slate-800 shadow-[0_-4px_10px_rgba(0,0,0,0.1)]">
                                 <tr>
-                                    <td className="p-4 border-t border-slate-800" colSpan="3">TOTALS ({filteredReturns.length} Records)</td>
+                                    <td className="p-4 border-t border-slate-800" colSpan="4">TOTALS ({filteredReturns.length} Records)</td>
                                     <td className="p-3 text-right border-t border-slate-800">{historyTotals.gross.toFixed(3)}</td>
                                     <td className="p-3 text-right border-t border-slate-800 text-red-200">{historyTotals.stoneWt.toFixed(3)}</td>
                                     <td className="p-3 text-right border-t border-slate-800">{historyTotals.net.toFixed(3)}</td>

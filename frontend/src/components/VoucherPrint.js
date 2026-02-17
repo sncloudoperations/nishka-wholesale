@@ -1,4 +1,36 @@
-export default function VoucherPrint({ voucher, onClose }) {
+import { useState, useEffect } from 'react';
+import api, { getServerUrl } from '../lib/api';
+import { FiPrinter, FiX } from 'react-icons/fi';
+
+const numberToWords = (num) => {
+    if (num === 0) return 'Zero';
+    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+        'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+    const convertLessThanThousand = (n) => {
+        if (n === 0) return '';
+        if (n < 20) return ones[n];
+        if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+        return ones[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' and ' + convertLessThanThousand(n % 100) : '');
+    };
+
+    const convert = (n) => {
+        if (n < 1000) return convertLessThanThousand(n);
+        if (n < 100000) return convertLessThanThousand(Math.floor(n / 1000)) + ' Thousand ' + convertLessThanThousand(n % 1000);
+        if (n < 10000000) return convertLessThanThousand(Math.floor(n / 100000)) + ' Lakh ' + convert(n % 100000);
+        return convertLessThanThousand(Math.floor(n / 10000000)) + ' Crore ' + convert(n % 10000000);
+    };
+
+    const rupees = Math.floor(num);
+    const paise = Math.round((num - rupees) * 100);
+
+    let result = 'Rupees ' + convert(rupees).trim();
+    if (paise > 0) result += ' and ' + convert(paise).trim() + ' Paise';
+    return result + ' Only';
+};
+
+export default function VoucherPrint({ voucher, onClose, autoPrint = true }) {
     const [company, setCompany] = useState(null);
 
     useEffect(() => {
@@ -12,235 +44,194 @@ export default function VoucherPrint({ voucher, onClose }) {
         };
         fetchCompany();
 
-        const timer = setTimeout(() => {
-            window.print();
-        }, 1000);
+        if (autoPrint) {
+            const timer = setTimeout(() => {
+                window.print();
+            }, 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [autoPrint]);
 
-        return () => clearTimeout(timer);
-    }, []);
-
-    if (!voucher) return null;
-
-    const debitEntries = voucher.entries.filter(e => e.debitLedgerId);
-    const creditEntries = voucher.entries.filter(e => e.creditLedgerId);
+    if (!voucher || !company) return null;
 
     const isDebitNote = voucher.voucherType === 'DEBIT_NOTE';
     const isCreditNote = voucher.voucherType === 'CREDIT_NOTE';
-    const isAdvanced = !!voucher.noteItems?.length;
+    const isVendorInvoice = voucher.voucherType === 'VENDOR_INVOICE';
 
-    const voucherTitle = isDebitNote ? 'Debit Note' : isCreditNote ? 'Credit Note' : 'Account Voucher';
+    let voucherTitle = 'V O U C H E R';
+    if (isDebitNote) voucherTitle = 'D E B I T   N O T E';
+    else if (isCreditNote) voucherTitle = 'C R E D I T   N O T E';
+    else if (isVendorInvoice) voucherTitle = 'V E N D O R   I N V O I C E';
 
-    // Calculate tax splits if not provided
-    const totalGst = parseFloat(voucher.taxAmount || 0);
     const isInterstate = voucher.placeOfSupply && company?.state && voucher.placeOfSupply.toUpperCase() !== company.state.toUpperCase();
 
     return (
-        <div className="fixed inset-0 bg-white z-[9999] overflow-auto p-4 print:p-0">
-            <div className="max-w-[900px] mx-auto border border-slate-400 p-8 min-h-[1100px] flex flex-col font-sans text-slate-800 bg-white">
-                {/* Close Button */}
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 bg-slate-100 p-2 rounded-full hover:bg-slate-200 print:hidden text-xs font-bold"
-                >
-                    Close
-                </button>
+        <>
+            <div id="print-voucher-root" className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[999999] overflow-auto flex justify-center py-10 print:p-0 print:bg-white print:block">
+                {/* A4 Container (Safe Frame) */}
+                <div className="relative bg-white font-sans text-slate-900 shadow-2xl overflow-hidden print:shadow-none print:border-none"
+                    style={{ width: '210mm', height: '286mm', boxSizing: 'border-box' }}>
 
-                {/* Header Title */}
-                <div className="flex justify-end mb-6">
-                    <h1 className="text-3xl font-bold text-slate-400 uppercase tracking-tight">{voucherTitle}</h1>
-                </div>
-
-                {/* Main Header Logic */}
-                <div className="flex justify-between items-start mb-8">
-                    {/* Left: Voucher Info */}
-                    <div className="space-y-1 text-sm">
-                        <div className="flex gap-4">
-                            <span className="font-bold w-20">{voucherTitle} :</span>
-                            <span className="font-black">{voucher.voucherNumber}</span>
-                        </div>
-                        <div className="flex gap-4">
-                            <span className="font-bold w-20">Date :</span>
-                            <span className="font-black">{new Date(voucher.date).toLocaleDateString('en-GB')}</span>
-                        </div>
+                    {/* Controls Bar (Hidden in Print) */}
+                    <div className="absolute top-4 right-4 flex items-center gap-2 print:hidden z-[100]">
+                        {!autoPrint && (
+                            <button
+                                onClick={() => window.print()}
+                                className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-500 shadow-lg shadow-indigo-200 transition-all active:scale-95"
+                            >
+                                <FiPrinter size={14} /> Print Now
+                            </button>
+                        )}
+                        <button
+                            onClick={onClose}
+                            className="bg-white/90 backdrop-blur shadow-md hover:bg-white text-slate-500 hover:text-red-500 p-2 rounded-xl transition-all border border-slate-100 active:scale-95"
+                            title="Close Preview"
+                        >
+                            <FiX size={18} />
+                        </button>
                     </div>
 
-                    {/* Right: Company Info */}
-                    <div className="text-right max-w-sm">
-                        <h2 className="text-lg font-black text-slate-900 uppercase leading-none mb-1">{company?.companyName || 'SITAARE GOLD AND DIAMONDS LIMITED'}</h2>
-                        <p className="text-[10px] text-slate-600 leading-tight whitespace-pre-wrap">
-                            {company?.address}
-                        </p>
-                        <p className="text-[10px] text-slate-600">{company?.phone} | {company?.email}</p>
-                        <p className="text-[11px] font-black text-slate-900 mt-1 uppercase">GSTIN: {company?.gstNumber || '36ABPCS0971F1Z'}</p>
-                    </div>
-                </div>
-
-                {/* Party Details & Reference Info */}
-                <div className="grid grid-cols-2 border-y border-slate-300 py-4 mb-6">
-                    {/* Party Details */}
-                    <div className="pr-4 border-r border-slate-100 min-h-[120px]">
-                        <p className="text-[11px] font-bold text-slate-900 mb-1">Vendor Address:</p>
-                        <div className="space-y-0.5">
-                            <p className="text-sm font-black text-slate-900 uppercase">{voucher.partyName || debitEntries[0]?.debitLedger?.name || creditEntries[0]?.creditLedger?.name}</p>
-                            <p className="text-[11px] text-slate-600 leading-tight whitespace-pre-wrap uppercase">
-                                {voucher.partyAddress || '0'}
-                            </p>
-                            <p className="text-[11px] text-slate-600 uppercase">{voucher.placeOfSupply || 'UNKNOWN'}</p>
-                            <p className="text-[11px] text-slate-600">{voucher.partyEmail}</p>
-                            <p className="text-[11px] font-black text-slate-900 mt-2">GSTIN Number: <span className="uppercase">{voucher.partyGstin || '27AAJCB8639C1Z'}</span></p>
-                        </div>
-                    </div>
-
-                    {/* Reference Info */}
-                    <div className="pl-8 space-y-2">
-                        <div className="grid grid-cols-2 text-[11px]">
-                            <span className="font-bold">Org. Invoice</span>
-                            <span className="before:content-[':'] before:mr-4 font-black">{voucher.orgInvoiceNo || '-'}</span>
-                        </div>
-                        <div className="grid grid-cols-2 text-[11px]">
-                            <span className="font-bold">Org. Invoice Date</span>
-                            <span className="before:content-[':'] before:mr-4 font-black">{voucher.orgInvoiceDate ? new Date(voucher.orgInvoiceDate).toLocaleDateString('en-GB') : '-'}</span>
-                        </div>
-                        <div className="grid grid-cols-2 text-[11px]">
-                            <span className="font-bold">Place Of Supply</span>
-                            <span className="before:content-[':'] before:mr-4 font-black uppercase">{voucher.placeOfSupply || '-'}</span>
-                        </div>
-                        <div className="grid grid-cols-2 text-[11px]">
-                            <span className="font-bold">Tax payable on reverse charge Y/N</span>
-                            <span className="before:content-[':'] before:mr-4 font-black uppercase text-right">{voucher.isReverseCharge ? 'Yes' : 'No'}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Items Table */}
-                <div className="flex-grow">
-                    <table className="w-full border-collapse border border-slate-900">
-                        <thead>
-                            <tr className="bg-white border-b border-slate-900 text-[10px]">
-                                <th className="px-2 py-2 text-center border-r border-slate-900 w-10">Slno</th>
-                                <th className="px-2 py-2 text-left border-r border-slate-900">Item & Description</th>
-                                <th className="px-2 py-2 text-center border-r border-slate-900 w-20">HSN/SAC</th>
-                                <th className="px-2 py-2 text-center border-r border-slate-900 w-16">Quantity</th>
-                                <th className="px-2 py-2 text-right border-r border-slate-900 w-24">Rate</th>
-                                <th className="px-2 py-2 text-right border-r border-slate-900 w-24">Amount</th>
-                                <th className="px-2 py-2 text-center border-r border-slate-900 w-16">GST</th>
-                                <th className="px-2 py-2 text-right border-r border-slate-900 w-24">GSTAmount</th>
-                                <th className="px-2 py-2 text-right w-24">Grandtotal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {(voucher.noteItems || []).map((item, idx) => (
-                                <tr key={idx} className="text-[11px] border-b border-slate-100 last:border-b-0 h-8">
-                                    <td className="px-2 py-1.5 text-center border-r border-slate-900/10">{idx + 1}</td>
-                                    <td className="px-2 py-1.5 border-r border-slate-900/10 font-bold">{item.description}</td>
-                                    <td className="px-2 py-1.5 text-center border-r border-slate-900/10">{item.hsnCode}</td>
-                                    <td className="px-2 py-1.5 text-center border-r border-slate-900/10">{parseFloat(item.quantity)}</td>
-                                    <td className="px-2 py-1.5 text-right border-r border-slate-900/10 tabular-nums">{parseFloat(item.rate).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                                    <td className="px-2 py-1.5 text-right border-r border-slate-900/10 tabular-nums">{parseFloat(item.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                                    <td className="px-2 py-1.5 text-center border-r border-slate-900/10 tabular-nums">{parseFloat(item.gstPercent).toFixed(2)}%</td>
-                                    <td className="px-2 py-1.5 text-right border-r border-slate-900/10 tabular-nums">{parseFloat(item.gstAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                                    <td className="px-2 py-1.5 text-right tabular-nums">{parseFloat(item.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                                </tr>
-                            ))}
-                            {/* Empty rows to maintain table height if few items */}
-                            {Array.from({ length: Math.max(0, 15 - (voucher.noteItems?.length || 0)) }).map((_, i) => (
-                                <tr key={`empty-${i}`} className="h-8">
-                                    <td className="border-r border-slate-900/10"></td>
-                                    <td className="border-r border-slate-900/10"></td>
-                                    <td className="border-r border-slate-900/10"></td>
-                                    <td className="border-r border-slate-900/10"></td>
-                                    <td className="border-r border-slate-900/10"></td>
-                                    <td className="border-r border-slate-900/10"></td>
-                                    <td className="border-r border-slate-900/10"></td>
-                                    <td className="border-r border-slate-900/10"></td>
-                                    <td></td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-
-                {/* Footer Logic: Totals & Signature */}
-                <div className="mt-8 space-y-6">
-                    <div className="flex justify-between items-start">
-                        {/* Summary in Words */}
-                        <div className="max-w-md">
-                            <p className="text-xs font-bold uppercase mb-4">{numberToWords(Math.round(voucher.totalAmount))}</p>
-                            <div className="space-y-1">
-                                <p className="text-[11px] font-bold italic">Notes</p>
-                                <p className="text-[11px] min-h-[40px] text-slate-500 uppercase">{voucher.narration || ''}</p>
+                    {/* --- MAIN PRINT AREA --- */}
+                    <div className="p-[12mm] h-full flex flex-col">
+                        {/* Company Header */}
+                        <div className="flex justify-between items-start mb-4">
+                            <div className="w-48">
+                                <img src={company.logoUrl ? `${getServerUrl()}${company.logoUrl}` : '/logo.png'} alt="Logo" className="h-16 object-contain" />
+                            </div>
+                            <div className="text-right">
+                                <h1 className="text-2xl font-black text-slate-900 print:text-black uppercase tracking-tight">{company.companyName}</h1>
+                                <p className="text-[11px] font-bold text-slate-800 print:text-black leading-tight uppercase mt-0.5">{company.address}</p>
+                                <p className="text-[11px] font-bold text-slate-800 print:text-black mt-0.5">Ph: {company.phone || 'N/A'}</p>
+                                <p className="text-[11px] font-bold text-slate-800 print:text-black mt-0.5">{company.email || ''}</p>
+                                <p className="text-[11px] font-black text-slate-900 print:text-black mt-0.5 uppercase tracking-wide">GSTIN: {company.gstNumber}</p>
                             </div>
                         </div>
 
-                        {/* Summary Numbers */}
-                        <div className="w-[300px] space-y-2">
-                            <div className="flex justify-between text-[11px]">
-                                <span className="font-bold text-slate-500">Taxable Amount:</span>
-                                <span className="font-black tabular-nums">{parseFloat(voucher.taxableAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                            </div>
+                        {/* Title Block */}
+                        <div className="text-right mb-6 border-t border-slate-300 pt-2">
+                            <h2 className="text-[14px] font-black uppercase text-slate-900 print:text-black leading-none">GST Invoice</h2>
+                            <p className="text-[9px] font-bold text-slate-500 print:text-black mt-1">(See Section 31 _Rule 46 CGST ACT Rules ,2017)</p>
+                        </div>
 
-                            {isInterstate ? (
-                                <div className="flex justify-between text-[11px]">
-                                    <span className="font-bold text-slate-500">IGST Amount :</span>
-                                    <span className="font-black tabular-nums">{parseFloat(voucher.taxAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                        {/* Metadata Row */}
+                        <div className="grid grid-cols-2 gap-8 mb-6 text-[11px] border-t border-slate-100 pt-4 font-sans">
+                            <div className="space-y-3">
+                                <div className="flex gap-4"><span className="w-24 font-bold text-slate-500 uppercase">Vendor Name</span><span className="font-black uppercase">{voucher.partyName || '-'}</span></div>
+                                <div className="flex gap-4"><span className="w-24 font-bold text-slate-500 uppercase">Mobile Number</span><span className="font-bold">{voucher.partyPhone || '-'}</span></div>
+                                <div className="flex gap-4"><span className="w-24 font-bold text-slate-500 uppercase">Address</span><span className="flex-1 font-medium">{voucher.partyAddress || '-'}{voucher.pinCode ? ` - ${voucher.pinCode}` : ''}</span></div>
+                                <div className="flex gap-4 mt-4 border-t border-slate-50 pt-3"><span className="w-24 font-bold text-slate-500 uppercase">GSTIN Number</span><span className="font-black tracking-wider uppercase">{voucher.partyGstin || 'URD'}</span></div>
+                            </div>
+                            <div className="space-y-3">
+                                <div className="flex gap-4"><span className="w-32 font-bold text-slate-500 uppercase">Voucher Number</span><span className="font-black uppercase">{voucher.voucherNumber}</span></div>
+                                <div className="flex gap-4"><span className="w-32 font-bold text-slate-500 uppercase">Bill Date</span><span className="font-bold">{new Date(voucher.date).toLocaleDateString('en-GB')}</span></div>
+                            </div>
+                        </div>
+
+                        {/* Items Table */}
+                        <div className="flex-grow">
+                            <table className="w-full text-[11px] text-slate-900 print:text-black">
+                                <thead className="bg-[#E7EBF0] border-y border-slate-300">
+                                    <tr>
+                                        <th className="py-2.5 px-3 text-left font-black uppercase">Description</th>
+                                        <th className="py-2.5 px-3 text-center font-black uppercase w-20">HSN/SAC</th>
+                                        <th className="py-2.5 px-3 text-center font-black uppercase w-16">Quantity</th>
+                                        <th className="py-2.5 px-3 text-center font-black uppercase w-20">Rate</th>
+                                        <th className="py-2.5 px-3 text-right font-black uppercase w-24">Amount</th>
+                                        <th className="py-2.5 px-3 text-right font-black uppercase w-28">GST Amount</th>
+                                        <th className="py-2.5 px-3 text-right font-black uppercase w-28">TDS Amount</th>
+                                        <th className="py-2.5 px-3 text-right font-black uppercase w-32">Total Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 italic font-medium">
+                                    {(voucher.noteItems || []).map((item, idx) => (
+                                        <tr key={idx} className="align-top">
+                                            <td className="py-3 px-3 uppercase">
+                                                <div>{item.description}</div>
+                                                {item.ledger?.name && <div className="text-[8px] font-bold text-slate-500 mt-0.5 italic">A/C: {item.ledger.name}</div>}
+                                            </td>
+                                            <td className="py-3 px-3 text-center">{item.hsnCode || '-'}</td>
+                                            <td className="py-3 px-3 text-center">{parseFloat(item.quantity || 1)}</td>
+                                            <td className="py-3 px-3 text-center tabular-nums">{parseFloat(item.rate || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                            <td className="py-3 px-3 text-right tabular-nums">{parseFloat(item.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                            <td className="py-3 px-3 text-right tabular-nums">{parseFloat(item.gstAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                            <td className="py-3 px-3 text-right tabular-nums">{parseFloat(item.tdsAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                            <td className="py-3 px-3 text-right font-bold tabular-nums">₹{parseFloat(item.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Totals & Payments */}
+                        <div className="mt-4 border-t border-slate-300 pt-6">
+                            <div className="grid grid-cols-2 gap-12">
+                                <div className="space-y-4">
+                                    <div className="flex flex-col gap-1">
+                                        <span className="text-[9px] font-bold text-slate-400 uppercase italic">Payment Mode</span>
+                                        <div className="bg-[#F3F4F6] border border-slate-200 w-64 h-10 flex items-center px-4 font-black text-slate-800 uppercase text-[11px] mb-2">{voucher.paymentMode || 'CASH'}</div>
+                                        <div className="bg-[#F3F4F6] border border-slate-200 w-64 h-10 flex items-center px-4 font-black text-slate-800 uppercase text-[11px]">{voucher.paymentRef || ''}</div>
+                                    </div>
+                                    <div className="mt-8">
+                                        <p className="text-[11px] font-black text-slate-900 print:text-black uppercase italic">{numberToWords(Math.round(parseFloat(voucher.totalAmount || 0) - parseFloat(voucher.tdsAmount || 0)))}</p>
+                                    </div>
                                 </div>
-                            ) : (
-                                <>
-                                    <div className="flex justify-between text-[11px]">
-                                        <span className="font-bold text-slate-500">CGST Amount :</span>
-                                        <span className="font-black tabular-nums">{(parseFloat(voucher.taxAmount || 0) / 2).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                                    </div>
-                                    <div className="flex justify-between text-[11px]">
-                                        <span className="font-bold text-slate-500">SGST Amount :</span>
-                                        <span className="font-black tabular-nums">{(parseFloat(voucher.taxAmount || 0) / 2).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                                    </div>
-                                </>
-                            )}
 
-                            <div className="flex justify-between text-sm bg-slate-50 p-2 mt-4">
-                                <span className="font-black uppercase">Total Amount:</span>
-                                <span className="font-black tabular-nums tracking-wider">{parseFloat(voucher.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                <div className="space-y-3">
+                                    <div className="flex justify-between text-[13px] font-bold text-slate-600 uppercase">
+                                        <span>Total Amount</span>
+                                        <span className="tabular-nums">₹{parseFloat(voucher.taxableAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 3 })}</span>
+                                    </div>
+                                    {isInterstate ? (
+                                        <div className="flex justify-between text-[13px] font-bold text-slate-600 uppercase">
+                                            <span>IGST Amount</span>
+                                            <span className="tabular-nums">₹{parseFloat(voucher.taxAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 3 })}</span>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div className="flex justify-between text-[13px] font-bold text-slate-600 uppercase">
+                                                <span>CGST Amount</span>
+                                                <span className="tabular-nums">₹{(parseFloat(voucher.taxAmount || 0) / 2).toLocaleString('en-IN', { minimumFractionDigits: 3 })}</span>
+                                            </div>
+                                            <div className="flex justify-between text-[13px] font-bold text-slate-600 uppercase">
+                                                <span>SGST Amount</span>
+                                                <span className="tabular-nums">₹{(parseFloat(voucher.taxAmount || 0) / 2).toLocaleString('en-IN', { minimumFractionDigits: 3 })}</span>
+                                            </div>
+                                        </>
+                                    )}
+                                    <div className="flex justify-between text-[13px] font-bold text-slate-600 uppercase">
+                                        <span>TDS Amount</span>
+                                        <span className="tabular-nums">₹{parseFloat(voucher.tdsAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 3 })}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center bg-[#F3F4F6] px-4 py-3 rounded-xl border-y border-slate-200 mt-4">
+                                        <span className="text-[13px] font-black text-slate-900 uppercase">Total Amount</span>
+                                        <span className="text-[20px] font-black text-slate-900 tabular-nums">
+                                            ₹{(parseFloat(voucher.totalAmount || 0) - parseFloat(voucher.tdsAmount || 0)).toLocaleString('en-IN', { minimumFractionDigits: 3 })}
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    {/* Signature */}
-                    <div className="pt-12 flex justify-between items-end">
-                        <div className="w-64 border-t border-slate-900 pt-2 text-center">
-                            <p className="text-[10px] font-black uppercase">Receiver's Signature</p>
-                        </div>
-                        <div className="w-64 border-t border-slate-900 pt-2 text-center">
-                            <p className="text-[10px] font-black uppercase">Authorised Signature</p>
+                        {/* Signatures */}
+                        <div className="mt-12 pt-12 flex justify-between items-end text-[11px]">
+                            <div className="w-48 border-t border-slate-300 pt-2 font-bold text-slate-900 uppercase italic text-center">Customer Signature</div>
+                            <div className="w-48 border-t border-slate-300 pt-2 text-center font-bold text-slate-900 uppercase italic">Authorised Signature</div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <style jsx global>{`
-                @page {
-                    size: A4;
-                    margin: 0;
-                }
                 @media print {
-                    body {
-                        background: #fff;
-                    }
-                    .fixed {
-                        position: static !important;
-                        overflow: visible !important;
-                        padding: 0 !important;
-                    }
-                    .max-w-[900px] {
-                        max-width: 100% !important;
-                        border: none !important;
-                        padding: 10mm !important;
-                        margin: 0 !important;
-                    }
-                    button {
-                        display: none !important;
-                    }
+                    @page { size: A4 portrait; margin: 0; }
+                    body { margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; overflow: hidden !important; }
+                    #print-voucher-root { position: absolute !important; top: 0 !important; left: 0 !important; width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 0 !important; background: white !important; z-index: 999999 !important; visibility: visible !important; overflow: hidden !important; }
+                    #print-voucher-root * { visibility: visible !important; }
+                    #print-voucher-root > div { width: 210mm !important; height: 297mm !important; margin: 0 !important; position: relative !important; box-sizing: border-box !important; overflow: hidden !important; }
+                    body * { visibility: hidden !important; }
+                    .print-hidden, button { display: none !important; }
                 }
             `}</style>
-        </div>
+        </>
     );
 }

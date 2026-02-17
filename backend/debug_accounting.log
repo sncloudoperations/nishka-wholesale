@@ -1,0 +1,158 @@
+[2026-02-16T06:01:27.972Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:01:27.978Z] Finding root group...
+[2026-02-16T06:01:28.015Z] Root Group found: 9
+[2026-02-16T06:01:28.099Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:01:28.102Z] Finding root group...
+[2026-02-16T06:01:28.107Z] Root Group found: 9
+[2026-02-16T06:01:33.344Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:01:33.348Z] Finding root group...
+[2026-02-16T06:01:33.354Z] Root Group found: 4
+[2026-02-16T06:01:33.385Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:01:33.391Z] Finding root group...
+[2026-02-16T06:01:33.395Z] Root Group found: 4
+[2026-02-16T06:42:30.756Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:42:30.758Z] Finding root group...
+[2026-02-16T06:42:30.761Z] Root Group found: 9
+[2026-02-16T06:42:30.782Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:42:30.784Z] Finding root group...
+[2026-02-16T06:42:30.787Z] Root Group found: 9
+[2026-02-16T06:42:54.572Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:42:54.574Z] Finding root group...
+[2026-02-16T06:42:54.577Z] Root Group found: 9
+[2026-02-16T06:42:54.595Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:42:54.597Z] Finding root group...
+[2026-02-16T06:42:54.599Z] Root Group found: 9
+[2026-02-16T06:45:09.084Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:45:09.086Z] Finding root group...
+[2026-02-16T06:45:09.087Z] Root Group found: 9
+[2026-02-16T06:45:09.088Z] Found 1 relevant groups
+[2026-02-16T06:45:09.090Z] Fetched 1 groups with ledgers
+[2026-02-16T06:45:09.090Z] Fetching movements. Opening End: 1969-12-31T23:59:59.999Z, Period Start: 1970-01-01T00:00:00.000Z, End: 2026-02-16T18:29:59.999Z
+[2026-02-16T06:45:09.093Z] Fetched opening movements
+[2026-02-16T06:45:09.095Z] Fetched period movements
+[2026-02-16T06:45:43.689Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:45:43.691Z] Finding root group...
+[2026-02-16T06:45:43.693Z] Root Group found: 9
+[2026-02-16T06:45:43.695Z] Found 1 relevant groups
+[2026-02-16T06:45:43.700Z] Fetched 1 groups with ledgers
+[2026-02-16T06:45:43.700Z] Fetching movements. Opening End: 1969-12-31T23:59:59.999Z, Period Start: 1970-01-01T00:00:00.000Z, End: 2026-02-16T18:29:59.999Z
+[2026-02-16T06:45:43.704Z] Fetched opening movements
+[2026-02-16T06:45:43.707Z] Fetched period movements
+[2026-02-16T06:45:43.708Z] Sending response
+[2026-02-16T06:45:48.252Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:45:48.254Z] Finding root group...
+[2026-02-16T06:45:48.255Z] Root Group found: 9
+[2026-02-16T06:45:48.256Z] Found 1 relevant groups
+[2026-02-16T06:45:48.257Z] Fetched 1 groups with ledgers
+[2026-02-16T06:45:48.257Z] Fetching movements. Opening End: 1969-12-31T23:59:59.999Z, Period Start: 1970-01-01T00:00:00.000Z, End: 2026-02-16T18:29:59.999Z
+[2026-02-16T06:45:48.258Z] Fetched opening movements
+[2026-02-16T06:45:48.259Z] Fetched period movements
+[2026-02-16T06:45:48.260Z] Sending response
+[2026-02-16T06:49:07.327Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:49:07.397Z] Finding root group...
+[2026-02-16T06:49:07.400Z] Root Group found: 9
+[2026-02-16T06:49:07.420Z] Sending response
+[2026-02-16T06:49:07.428Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:49:07.430Z] Finding root group...
+[2026-02-16T06:49:07.431Z] Root Group found: 9
+[2026-02-16T06:49:07.438Z] Sending response
+[2026-02-16T06:49:11.229Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:49:11.231Z] Finding root group...
+[2026-02-16T06:49:11.234Z] Root Group found: 4
+[2026-02-16T06:49:11.242Z] Sending response
+[2026-02-16T06:49:11.253Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:49:11.255Z] Finding root group...
+[2026-02-16T06:49:11.258Z] Root Group found: 4
+[2026-02-16T06:49:11.269Z] Sending response
+[2026-02-16T06:49:16.471Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:49:16.473Z] Finding root group...
+[2026-02-16T06:49:16.475Z] Root Group found: 9
+[2026-02-16T06:49:16.482Z] Sending response
+[2026-02-16T06:49:16.487Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T06:49:16.489Z] Finding root group...
+[2026-02-16T06:49:16.490Z] Root Group found: 9
+[2026-02-16T06:49:16.496Z] Sending response
+[2026-02-16T10:12:50.099Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T10:12:50.102Z] Finding root group...
+[2026-02-16T10:12:50.104Z] Root Group found: 4
+[2026-02-16T10:12:50.112Z] Sending response
+[2026-02-16T10:12:50.122Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T10:12:50.124Z] Finding root group...
+[2026-02-16T10:12:50.125Z] Root Group found: 4
+[2026-02-16T10:12:50.133Z] Sending response
+[2026-02-16T10:12:54.788Z] getGroupReport called for group: Sundry Debtors, branch: 2, start: undefined, end: undefined
+[2026-02-16T10:12:54.791Z] Finding root group...
+[2026-02-16T10:12:54.792Z] Root Group found: 4
+[2026-02-16T10:12:54.800Z] Sending response
+[2026-02-16T10:12:56.901Z] getGroupReport called for group: Sundry Debtors, branch: 1, start: undefined, end: undefined
+[2026-02-16T10:12:56.903Z] Finding root group...
+[2026-02-16T10:12:56.905Z] Root Group found: 4
+[2026-02-16T10:12:56.913Z] Sending response
+[2026-02-16T10:12:59.923Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T10:12:59.928Z] Finding root group...
+[2026-02-16T10:12:59.935Z] Root Group found: 9
+[2026-02-16T10:12:59.958Z] Sending response
+[2026-02-16T10:12:59.976Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T10:12:59.980Z] Finding root group...
+[2026-02-16T10:12:59.984Z] Root Group found: 9
+[2026-02-16T10:12:59.995Z] Sending response
+[2026-02-16T10:13:02.397Z] getGroupReport called for group: Sundry Creditors, branch: 2, start: undefined, end: undefined
+[2026-02-16T10:13:02.399Z] Finding root group...
+[2026-02-16T10:13:02.401Z] Root Group found: 9
+[2026-02-16T10:13:02.408Z] Sending response
+[2026-02-16T10:13:03.981Z] getGroupReport called for group: Sundry Creditors, branch: 1, start: undefined, end: undefined
+[2026-02-16T10:13:03.984Z] Finding root group...
+[2026-02-16T10:13:03.986Z] Root Group found: 9
+[2026-02-16T10:13:03.996Z] Sending response
+[2026-02-16T10:13:05.320Z] getGroupReport called for group: Sundry Creditors, branch: 2, start: undefined, end: undefined
+[2026-02-16T10:13:05.322Z] Finding root group...
+[2026-02-16T10:13:05.324Z] Root Group found: 9
+[2026-02-16T10:13:05.331Z] Sending response
+[2026-02-16T10:13:06.318Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-16T10:13:06.320Z] Finding root group...
+[2026-02-16T10:13:06.322Z] Root Group found: 9
+[2026-02-16T10:13:06.329Z] Sending response
+[2026-02-17T06:30:11.191Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-17T06:30:11.213Z] Finding root group...
+[2026-02-17T06:30:11.228Z] Root Group found: 4
+[2026-02-17T06:30:11.314Z] Sending response
+[2026-02-17T06:30:11.364Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-17T06:30:11.371Z] Finding root group...
+[2026-02-17T06:30:11.379Z] Root Group found: 4
+[2026-02-17T06:30:11.415Z] Sending response
+[2026-02-17T06:30:18.230Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-17T06:30:18.248Z] Finding root group...
+[2026-02-17T06:30:18.279Z] Root Group found: 9
+[2026-02-17T06:30:18.336Z] Sending response
+[2026-02-17T06:30:18.383Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-17T06:30:18.391Z] Finding root group...
+[2026-02-17T06:30:18.400Z] Root Group found: 9
+[2026-02-17T06:30:18.430Z] Sending response
+[2026-02-17T06:30:35.202Z] getGroupReport called for group: Sundry Creditors, branch: 2, start: undefined, end: undefined
+[2026-02-17T06:30:35.206Z] Finding root group...
+[2026-02-17T06:30:35.209Z] Root Group found: 9
+[2026-02-17T06:30:35.241Z] Sending response
+[2026-02-17T06:30:39.772Z] getGroupReport called for group: Sundry Creditors, branch: 1, start: undefined, end: undefined
+[2026-02-17T06:30:39.783Z] Finding root group...
+[2026-02-17T06:30:39.791Z] Root Group found: 9
+[2026-02-17T06:30:39.820Z] Sending response
+[2026-02-17T06:30:42.394Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-02-17T06:30:42.401Z] Finding root group...
+[2026-02-17T06:30:42.410Z] Root Group found: 9
+[2026-02-17T06:30:42.451Z] Sending response
+[2026-02-17T06:31:44.049Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-17T06:31:44.063Z] Finding root group...
+[2026-02-17T06:31:44.072Z] Root Group found: 4
+[2026-02-17T06:31:44.106Z] Sending response
+[2026-02-17T06:31:44.139Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-17T06:31:44.151Z] Finding root group...
+[2026-02-17T06:31:44.162Z] Root Group found: 4
+[2026-02-17T06:31:44.189Z] Sending response
+[2026-02-17T06:34:55.486Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-17T06:34:55.505Z] Finding root group...
+[2026-02-17T06:34:55.515Z] Root Group found: 4
+[2026-02-17T06:34:55.562Z] Sending response
+[2026-02-17T06:34:55.612Z] getGroupReport called for group: Sundry Debtors, branch: undefined, start: undefined, end: undefined
+[2026-02-17T06:34:55.621Z] Finding root group...
+[2026-02-17T06:34:55.633Z] Root Group found: 4
+[2026-02-17T06:34:55.670Z] Sending response

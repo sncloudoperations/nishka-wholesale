@@ -161,6 +161,11 @@ exports.deleteProduct = async (req, res) => {
     await prisma.product.delete({ where: { id: parseInt(id) } });
     res.json({ message: 'Product deleted' });
   } catch (error) {
+    if (error.code === 'P2003') {
+      return res.status(400).json({
+        message: 'Cannot delete product because it has associated records (stock, sales, or barcodes).'
+      });
+    }
     res.status(500).json({ error: error.message });
   }
 };

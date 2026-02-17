@@ -7,6 +7,7 @@ import { ToastContainer } from 'react-toastify';
 import { TabProvider } from '@/context/TabContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { CartProvider } from '@/context/CartContext';
+import NotesContainer from '@/components/NotesContainer';
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
@@ -44,6 +45,7 @@ export default function App({ Component, pageProps }) {
               theme="light"
               style={{ zIndex: 99999 }}
             />
+            <NotesContainer />
           </Layout>
         </CartProvider>
       </TabProvider>

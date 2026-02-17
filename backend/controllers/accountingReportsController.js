@@ -1,115 +1,540 @@
 const prisma = require('../utils/prismaClient');
 const { calculateLedgerBalance } = require('./accountingController');
+const fs = require('fs');
+
+const logDebug = (msg) => {
+  const logMsg = `[${new Date().toISOString()}] ${msg}\n`;
+  fs.appendFileSync('debug_accounting.log', logMsg);
+};
 
 // ==================== TRIAL BALANCE ====================
 
+// Helper: Fetch movements for ALL ledgers, grouped by Branch
+// Returns map: ledgerId -> { total: { debit, credit }, branches: { branchId: { debit, credit } } }
+const fetchLedgerMovements = async (startDate, endDate) => {
+  // Date Filters
+  const startExpr = startDate ? `AND v."date" >= '${startDate.toISOString()}'` : '';
+  const endExpr = endDate ? `AND v."date" <= '${endDate.toISOString()}'` : '';
+
+  // 1. Debits
+  const debits = await prisma.$queryRawUnsafe(`
+    SELECT je."debitLedgerId" as id, v."branchId", SUM(je."amount") as amount
+    FROM "JournalEntry" je
+    JOIN "Voucher" v ON je."voucherId" = v."id"
+    WHERE je."debitLedgerId" IS NOT NULL AND v."status" = 'POSTED' ${startExpr} ${endExpr}
+    GROUP BY je."debitLedgerId", v."branchId"
+  `);
+
+  // 2. Credits
+  const credits = await prisma.$queryRawUnsafe(`
+    SELECT je."creditLedgerId" as id, v."branchId", SUM(je."amount") as amount
+    FROM "JournalEntry" je
+    JOIN "Voucher" v ON je."voucherId" = v."id"
+    WHERE je."creditLedgerId" IS NOT NULL AND v."status" = 'POSTED' ${startExpr} ${endExpr}
+    GROUP BY je."creditLedgerId", v."branchId"
+  `);
+
+  const map = {};
+
+  const process = (rows, type) => {
+    rows.forEach(r => {
+      const id = r.id;
+      const bId = r.branchId || 'null';
+      const amt = parseFloat(r.amount || 0);
+
+      if (!map[id]) map[id] = { total: { debit: 0, credit: 0 }, branches: {} };
+      if (!map[id].branches[bId]) map[id].branches[bId] = { debit: 0, credit: 0 };
+
+      if (type === 'DEBIT') {
+        map[id].total.debit += amt;
+        map[id].branches[bId].debit += amt;
+      } else {
+        map[id].total.credit += amt;
+        map[id].branches[bId].credit += amt;
+      }
+    });
+  };
+
+  process(debits, 'DEBIT');
+  process(credits, 'CREDIT');
+
+  return map;
+};
+
 exports.getTrialBalance = async (req, res) => {
   try {
-    const { startDate, endDate, branchId } = req.query;
+    const { startDate, endDate, branchId, groupName } = req.query;
+
     const start = startDate ? new Date(startDate) : null;
+    if (start) start.setHours(0, 0, 0, 0);
+
     const end = endDate ? new Date(endDate) : new Date();
+    end.setHours(23, 59, 59, 999);
 
-    const voucherFilter = { status: 'POSTED' };
-    if (branchId) voucherFilter.creator = { branchId: parseInt(branchId) };
-
-    const ledgers = await prisma.ledger.findMany({
+    // 0. Fetch Active Branches (For Columns)
+    const allBranches = await prisma.branch.findMany({
       where: { isActive: true },
-      include: {
-        group: true
-      },
+      select: { id: true, name: true }
+    });
+
+    // 1. Find Root Group (if filtering by group)
+    let relevantGroupIds = [];
+    let rootGroup = null;
+
+    if (groupName && groupName !== 'Primary') {
+      rootGroup = await prisma.accountGroup.findFirst({ where: { name: groupName } });
+      if (!rootGroup) return res.status(404).json({ error: 'Group not found' });
+
+      // Fetch descendants
+      const getAllGroupIds = async (parentId) => {
+        const children = await prisma.accountGroup.findMany({ select: { id: true }, where: { parentId } });
+        let ids = [parentId];
+        for (const child of children) {
+          ids = [...ids, ...(await getAllGroupIds(child.id))];
+        }
+        return ids;
+      };
+      relevantGroupIds = await getAllGroupIds(rootGroup.id);
+    } else {
+      // Fetch all groups if no specific root
+      const all = await prisma.accountGroup.findMany({ select: { id: true } });
+      relevantGroupIds = all.map(g => g.id);
+    }
+
+    const groups = await prisma.accountGroup.findMany({
+      where: { id: { in: relevantGroupIds } },
+      include: { ledgers: true },
       orderBy: { name: 'asc' }
     });
 
-    const trialBalance = await Promise.all(
-      ledgers.map(async (ledger) => {
-        // 1. Calculate Opening Balance (entries before startDate)
-        let openingBalance = parseFloat(ledger.openingBalance);
+    // 2. Fetch Movements (Opening and Period)
+    const periodStart = start || new Date(0);
+    const openingEnd = new Date(periodStart);
+    openingEnd.setMilliseconds(openingEnd.getMilliseconds() - 1);
 
-        if (start) {
-          const preDebit = await prisma.journalEntry.aggregate({
-            _sum: { amount: true },
-            where: {
-              debitLedgerId: ledger.id,
-              voucher: { ...voucherFilter, date: { lt: start } }
-            }
-          });
-          const preCredit = await prisma.journalEntry.aggregate({
-            _sum: { amount: true },
-            where: {
-              creditLedgerId: ledger.id,
-              voucher: { ...voucherFilter, date: { lt: start } }
-            }
-          });
+    const openingMoves = await fetchLedgerMovements(null, openingEnd);
+    const periodMoves = await fetchLedgerMovements(periodStart, end);
 
-          openingBalance += (preDebit._sum.amount || 0) - (preCredit._sum.amount || 0);
+    // 3. Process Ledgers
+    const ledgerBalances = {};
+    const allLedgers = groups.flatMap(g => g.ledgers);
+    const targetBranchId = branchId ? parseInt(branchId) : null;
+
+    for (const ledger of allLedgers) {
+      // Helper to extract data
+      const getStats = (map, lId) => {
+        const data = map[lId];
+        if (!data) return { total: { debit: 0, credit: 0 }, branches: {} };
+
+        if (targetBranchId) {
+          const bId = targetBranchId.toString();
+          const bData = data.branches[bId] || { debit: 0, credit: 0 };
+          return { total: bData, branches: { [bId]: bData } };
         }
+        return data;
+      };
 
-        // 2. Calculate Period Transactions (within range)
-        const periodDebit = await prisma.journalEntry.aggregate({
-          _sum: { amount: true },
-          where: {
-            debitLedgerId: ledger.id,
-            voucher: {
-              ...voucherFilter,
-              date: {
-                gte: start || new Date(0),
-                lte: end
-              }
-            }
-          }
-        });
-        const periodCredit = await prisma.journalEntry.aggregate({
-          _sum: { amount: true },
-          where: {
-            creditLedgerId: ledger.id,
-            voucher: {
-              ...voucherFilter,
-              date: {
-                gte: start || new Date(0),
-                lte: end
-              }
-            }
-          }
-        });
+      const opStats = getStats(openingMoves, ledger.id);
+      const perStats = getStats(periodMoves, ledger.id);
 
-        const debitValue = parseFloat(periodDebit._sum.amount || 0);
-        const creditValue = parseFloat(periodCredit._sum.amount || 0);
-        const closingBalance = parseFloat(openingBalance) + debitValue - creditValue;
+      const calcBal = (dr, cr, type) => type === 'DEBIT' ? (dr - cr) : (cr - dr);
+
+      let staticOp = targetBranchId ? 0 : parseFloat(ledger.openingBalance || 0);
+
+      const opDr = opStats.total.debit;
+      const opCr = opStats.total.credit;
+      const opBal = staticOp + calcBal(opDr, opCr, ledger.balanceType);
+
+      const perDr = perStats.total.debit;
+      const perCr = perStats.total.credit;
+
+      const clBal = opBal + calcBal(perDr, perCr, ledger.balanceType);
+
+      // Branch Breakdowns (Closing Balances)
+      const branchClosing = {};
+
+      if (!targetBranchId) {
+        // Create set of all branch keys involved
+        const allKeys = new Set([...Object.keys(opStats.branches), ...Object.keys(perStats.branches)]);
+        allKeys.forEach(k => {
+          const bOpDr = opStats.branches[k]?.debit || 0;
+          const bOpCr = opStats.branches[k]?.credit || 0;
+          const bPerDr = perStats.branches[k]?.debit || 0;
+          const bPerCr = perStats.branches[k]?.credit || 0;
+
+          const bOp = calcBal(bOpDr, bOpCr, ledger.balanceType);
+          const bPer = calcBal(bPerDr, bPerCr, ledger.balanceType);
+          branchClosing[k] = bOp + bPer;
+        });
+      } else {
+        branchClosing[targetBranchId] = clBal;
+      }
+
+      ledgerBalances[ledger.id] = {
+        id: ledger.id,
+        name: ledger.name,
+        ledgerName: ledger.name,
+        openingBalance: opBal,
+        opening: opBal,
+        debit: perDr,
+        credit: perCr,
+        closingBalance: clBal,
+        closing: clBal,
+        branches: branchClosing,
+        type: 'LEDGER',
+        groupType: ledger.groupType
+      };
+    }
+
+    // 4. Build Tree
+    const buildTree = (parentId) => {
+      const children = groups.filter(g => g.parentId === parentId);
+
+      return children.map(group => {
+        const subItems = buildTree(group.id);
+
+        const directLedgers = group.ledgers.map(l => ({
+          ...ledgerBalances[l.id],
+          groupName: group.name,
+          groupType: group.groupType,
+          isGroup: false
+        }));
+
+        const allChildren = [...subItems, ...directLedgers];
+
+        // Aggregates
+        const totalOp = allChildren.reduce((sum, i) => sum + (i.opening || i.openingBalance || 0), 0);
+        const totalDr = allChildren.reduce((sum, i) => sum + (i.debit || 0), 0);
+        const totalCr = allChildren.reduce((sum, i) => sum + (i.credit || 0), 0);
+        const totalCl = allChildren.reduce((sum, i) => sum + (i.closing || i.closingBalance || 0), 0);
+
+        // Branch Aggregates
+        const groupBranches = {};
+        allBranches.forEach(b => {
+          const bId = b.id.toString();
+          groupBranches[bId] = allChildren.reduce((sum, i) => {
+            const val = (i.branches && i.branches[bId]) ? i.branches[bId] : 0;
+            return sum + val;
+          }, 0);
+        });
+        groupBranches['null'] = allChildren.reduce((sum, i) => {
+          const val = (i.branches && i.branches['null']) ? i.branches['null'] : 0;
+          return sum + val;
+        }, 0);
 
         return {
-          ledgerId: ledger.id,
-          ledgerName: ledger.name,
-          groupName: ledger.group.name,
-          groupType: ledger.group.groupType,
-          openingBalance: parseFloat(openingBalance),
-          debit: debitValue,
-          credit: creditValue,
-          closingBalance: parseFloat(closingBalance)
+          id: `group-${group.id}`,
+          groupId: group.id,
+          name: group.name,
+          groupType: group.groupType,
+          type: 'GROUP',
+          isGroup: true,
+          openingBalance: totalOp,
+          opening: totalOp,
+          debit: totalDr,
+          credit: totalCr,
+          closingBalance: totalCl,
+          closing: totalCl,
+          branches: groupBranches,
+          children: allChildren.filter(c =>
+            Math.abs(c.closing || 0) > 0.01 || c.debit > 0 || c.credit > 0 || Math.abs(c.opening || 0) > 0.01
+          )
         };
-      })
-    );
+      }).filter(g =>
+        Math.abs(g.closing) > 0.01 || g.debit > 0 || g.credit > 0 || Math.abs(g.opening) > 0.01
+      );
+    };
 
-    // Filter out ledgers with zero transactions and zero balance
-    const filteredResults = trialBalance.filter(item =>
-      Math.abs(item.openingBalance) > 0.01 ||
-      item.debit > 0 ||
-      item.credit > 0 ||
-      Math.abs(item.closingBalance) > 0.01
-    );
+    let tree = [];
+    // If specific group requested, build specifically
+    if (rootGroup) {
+      // Determine if rootGroup has parent.
+      // If we want detailed tree under rootGroup:
+      // We should call buildTree(rootGroup.id) and return it wrapped in rootGroup node constructed manually.
 
-    const totalOpening = filteredResults.reduce((sum, item) => sum + item.openingBalance, 0);
-    const totalDebit = filteredResults.reduce((sum, item) => sum + item.debit, 0);
-    const totalCredit = filteredResults.reduce((sum, item) => sum + item.credit, 0);
-    const totalClosing = filteredResults.reduce((sum, item) => sum + item.closingBalance, 0);
+      const children = buildTree(rootGroup.id);
+      const directLedgers = rootGroup.ledgers.map(l => ({ ...ledgerBalances[l.id], groupName: rootGroup.name, groupType: rootGroup.groupType, isGroup: false }));
+      const allChildren = [...children, ...directLedgers];
+
+      // Aggregate Root
+      const totalOp = allChildren.reduce((sum, i) => sum + (i.opening || 0), 0);
+      const totalDr = allChildren.reduce((sum, i) => sum + (i.debit || 0), 0);
+      const totalCr = allChildren.reduce((sum, i) => sum + (i.credit || 0), 0);
+      const totalCl = allChildren.reduce((sum, i) => sum + (i.closing || 0), 0);
+
+      const groupBranches = {};
+      allBranches.forEach(b => {
+        const bId = b.id.toString();
+        groupBranches[bId] = allChildren.reduce((sum, i) => sum + ((i.branches && i.branches[bId]) || 0), 0);
+      });
+
+      const rootNode = {
+        id: `group-${rootGroup.id}`,
+        groupId: rootGroup.id,
+        name: rootGroup.name,
+        groupType: rootGroup.groupType,
+        type: 'GROUP',
+        isGroup: true,
+        opening: totalOp, debit: totalDr, credit: totalCr, closing: totalCl,
+        openingBalance: totalOp, closingBalance: totalCl,
+        branches: groupBranches,
+        children: allChildren
+      };
+      tree = [rootNode];
+    } else {
+      tree = buildTree(null);
+    }
+
+    // Calculate Grand Totals
+    const totalOpening = tree.reduce((sum, i) => sum + i.openingBalance, 0);
+    const totalDebit = tree.reduce((sum, i) => sum + i.debit, 0);
+    const totalCredit = tree.reduce((sum, i) => sum + i.credit, 0);
+    const totalClosing = tree.reduce((sum, i) => sum + i.closingBalance, 0);
+
+    // Branch Grand Totals
+    const branchesTotalClosing = {};
+    allBranches.forEach(b => {
+      const bId = b.id.toString();
+      branchesTotalClosing[bId] = tree.reduce((sum, i) => sum + ((i.branches && i.branches[bId]) || 0), 0);
+    });
 
     res.json({
-      trialBalance: filteredResults,
+      branches: allBranches,
+      report: tree,
+      trialBalance: tree,
       totalOpening,
       totalDebit,
       totalCredit,
       totalClosing,
-      balanced: Math.abs(totalClosing) < 0.01 // In a net trial balance, sum of net should be ~0
+      branchesTotalClosing,
+      balanced: Math.abs(totalDebit - totalCredit) < 2.0
     });
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.getGroupReport = async (req, res) => {
+  try {
+    const { startDate, endDate, branchId, groupName } = req.query;
+    logDebug(`getGroupReport called for group: ${groupName}, branch: ${branchId}, start: ${startDate}, end: ${endDate}`);
+
+    if (!groupName) return res.status(400).json({ error: 'Group Name is required' });
+
+    const start = startDate ? new Date(startDate) : null;
+    if (start) start.setHours(0, 0, 0, 0);
+
+    const end = endDate ? new Date(endDate) : new Date();
+    end.setHours(23, 59, 59, 999);
+
+    // 0. Fetch Active Branches (For Columns)
+    const allBranches = await prisma.branch.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true }
+    });
+
+    // 1. Find Root Group
+    logDebug('Finding root group...');
+    const rootGroup = await prisma.accountGroup.findFirst({
+      where: { name: groupName }
+    });
+    logDebug(`Root Group found: ${rootGroup ? rootGroup.id : 'NOT FOUND'}`);
+
+    if (!rootGroup) return res.status(404).json({ error: 'Group not found' });
+
+    // 2. Fetch All Descendant Groups and Ledgers
+    const getAllGroupIds = async (parentId) => {
+      const children = await prisma.accountGroup.findMany({ select: { id: true }, where: { parentId } });
+      let ids = [parentId];
+      for (const child of children) {
+        ids = [...ids, ...(await getAllGroupIds(child.id))];
+      }
+      return ids;
+    };
+
+    const relevantGroupIds = await getAllGroupIds(rootGroup.id);
+
+    const groups = await prisma.accountGroup.findMany({
+      where: { id: { in: relevantGroupIds } },
+      include: { ledgers: true },
+      orderBy: { name: 'asc' }
+    });
+
+    // 3. Fetch Movements (Opening and Period)
+    const periodStart = start || new Date(0);
+    const openingEnd = new Date(periodStart);
+    openingEnd.setMilliseconds(openingEnd.getMilliseconds() - 1);
+
+    const openingMoves = await fetchLedgerMovements(null, openingEnd);
+    const periodMoves = await fetchLedgerMovements(periodStart, end);
+
+    // 4. Process Ledgers
+    const ledgerBalances = {};
+    const allLedgers = groups.flatMap(g => g.ledgers);
+    const targetBranchId = branchId ? parseInt(branchId) : null;
+
+    for (const ledger of allLedgers) {
+      // Helper to extract data
+      const getStats = (map, lId) => {
+        const data = map[lId];
+        if (!data) return { total: { debit: 0, credit: 0 }, branches: {} };
+
+        if (targetBranchId) {
+          const bId = targetBranchId.toString();
+          const bData = data.branches[bId] || { debit: 0, credit: 0 };
+          return { total: bData, branches: { [bId]: bData } };
+        }
+        return data;
+      };
+
+      const opStats = getStats(openingMoves, ledger.id);
+      const perStats = getStats(periodMoves, ledger.id);
+
+      const calcBal = (dr, cr, type) => type === 'DEBIT' ? (dr - cr) : (cr - dr);
+
+      let staticOp = targetBranchId ? 0 : parseFloat(ledger.openingBalance || 0);
+
+      const opDr = opStats.total.debit;
+      const opCr = opStats.total.credit;
+      const opBal = staticOp + calcBal(opDr, opCr, ledger.balanceType);
+
+      const perDr = perStats.total.debit;
+      const perCr = perStats.total.credit;
+
+      const clBal = opBal + calcBal(perDr, perCr, ledger.balanceType);
+
+      // Branch Breakdowns (Closing Balances)
+      const branchClosing = {};
+
+      if (!targetBranchId) {
+        const allKeys = new Set([...Object.keys(opStats.branches), ...Object.keys(perStats.branches)]);
+        allKeys.forEach(k => {
+          const bOpDr = opStats.branches[k]?.debit || 0;
+          const bOpCr = opStats.branches[k]?.credit || 0;
+          const bPerDr = perStats.branches[k]?.debit || 0;
+          const bPerCr = perStats.branches[k]?.credit || 0;
+
+          const bOp = calcBal(bOpDr, bOpCr, ledger.balanceType);
+          const bPer = calcBal(bPerDr, bPerCr, ledger.balanceType);
+          branchClosing[k] = bOp + bPer;
+        });
+      } else {
+        branchClosing[targetBranchId] = clBal;
+      }
+
+      ledgerBalances[ledger.id] = {
+        id: ledger.id,
+        name: ledger.name,
+        ledgerName: ledger.name,
+        openingBalance: opBal,
+        opening: opBal,
+        debit: perDr,
+        credit: perCr,
+        closingBalance: clBal,
+        closing: clBal,
+        branches: branchClosing,
+        type: 'LEDGER',
+        groupType: ledger.groupType
+      };
+    }
+
+    // 5. Build Tree
+    const buildTree = (parentId) => {
+      const children = groups.filter(g => g.parentId === parentId);
+
+      return children.map(group => {
+        const subItems = buildTree(group.id);
+
+        const directLedgers = group.ledgers.map(l => ({
+          ...ledgerBalances[l.id],
+          groupName: group.name,
+          groupType: group.groupType,
+          isGroup: false
+        }));
+
+        const allChildren = [...subItems, ...directLedgers];
+
+        const totalOp = allChildren.reduce((sum, i) => sum + (i.opening || 0), 0);
+        const totalDr = allChildren.reduce((sum, i) => sum + (i.debit || 0), 0);
+        const totalCr = allChildren.reduce((sum, i) => sum + (i.credit || 0), 0);
+        const totalCl = allChildren.reduce((sum, i) => sum + (i.closing || 0), 0);
+
+        // Branch Aggregates
+        const groupBranches = {};
+        allBranches.forEach(b => {
+          const bId = b.id.toString();
+          groupBranches[bId] = allChildren.reduce((sum, i) => {
+            const val = (i.branches && i.branches[bId]) ? i.branches[bId] : 0;
+            return sum + val;
+          }, 0);
+        });
+        groupBranches['null'] = allChildren.reduce((sum, i) => {
+          const val = (i.branches && i.branches['null']) ? i.branches['null'] : 0;
+          return sum + val;
+        }, 0);
+
+        return {
+          id: `group-${group.id}`,
+          groupId: group.id,
+          name: group.name,
+          groupType: group.groupType,
+          type: 'GROUP',
+          isGroup: true,
+          openingBalance: totalOp,
+          debit: totalDr,
+          credit: totalCr,
+          closingBalance: totalCl,
+          branches: groupBranches,
+          children: allChildren
+        };
+      }).filter(g =>
+        Math.abs(g.closingBalance) > 0.01 || g.debit > 0 || g.credit > 0 || Math.abs(g.openingBalance) > 0.01
+      );
+    };
+
+    // Construct Root Node
+    const fullRootGroup = groups.find(g => g.id === rootGroup.id) || rootGroup;
+    const children = buildTree(rootGroup.id);
+    const directLedgers = (fullRootGroup.ledgers || []).map(l => ({ ...ledgerBalances[l.id], groupName: rootGroup.name, groupType: rootGroup.groupType, isGroup: false }));
+    const allChildren = [...children, ...directLedgers];
+
+    const totalOp = allChildren.reduce((sum, i) => sum + (i.opening || 0), 0);
+    const totalDr = allChildren.reduce((sum, i) => sum + (i.debit || 0), 0);
+    const totalCr = allChildren.reduce((sum, i) => sum + (i.credit || 0), 0);
+    const totalCl = allChildren.reduce((sum, i) => sum + (i.closing || 0), 0);
+
+    const groupBranches = {};
+    allBranches.forEach(b => {
+      const bId = b.id.toString();
+      groupBranches[bId] = allChildren.reduce((sum, i) => sum + ((i.branches && i.branches[bId]) || 0), 0);
+    });
+
+    const rootNode = {
+      id: `group-${rootGroup.id}`,
+      groupId: rootGroup.id,
+      name: rootGroup.name,
+      groupType: rootGroup.groupType,
+      type: 'GROUP',
+      isGroup: true,
+      openingBalance: totalOp,
+      debit: totalDr,
+      credit: totalCr,
+      closingBalance: totalCl,
+      branches: groupBranches,
+      children: allChildren
+    };
+
+    logDebug('Sending response');
+    res.json({
+      branches: allBranches,
+      report: [rootNode],
+      totalOpening: totalOp,
+      totalDebit: totalDr,
+      totalCredit: totalCr,
+      totalClosing: totalCl
+    });
+
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -119,187 +544,353 @@ exports.getTrialBalance = async (req, res) => {
 
 // Helper to calculate Stock Value and Weight as of a date
 const calculateStockData = async (date, branchId) => {
-  if (!date) return { value: 0, weight: 0 };
+  if (!date) return { value: 0, weight: 0, branches: {} };
 
-  const whereBranch = branchId ? { branchId } : {};
-  const dateFilter = { lt: date };
-  const dateFilterLte = { lte: date }; // For range checks if needed, but usually strictly < for opening, <= for closing.
-  // Actually:
-  // Opening Stock of Jan 1 = Closing Stock of Dec 31 (up to end of day).
-  // Usually "As of X" means "End of Day X".
-  // So for Opening Stock (Start Date), we want stock BEFORE the start date. (< StartDate)
-  // For Closing Stock (End Date), we want stock AT THE END of end date. (<= EndDate)
+  // If specific branch filter is passed, we can add it to WHERE clauses
+  // But since we want breakdown (if branchId is null), we'll group by branchId.
+  // If branchId is present, we filter by it AND group by it (single group).
 
-  // Use strictly less than date (assuming date is set to 00:00:00 for start, and 23:59:59 for end)
-  // But caller passes simple Dates.
+  const branchFilterPurchase = branchId ? `AND p."branchId" = ${parseInt(branchId)}` : '';
+  const branchFilterSale = branchId ? `AND s."branchId" = ${parseInt(branchId)}` : '';
+  const branchFilterTransferIn = branchId ? `AND t."toBranchId" = ${parseInt(branchId)}` : '';
+  const branchFilterTransferOut = branchId ? `AND t."fromBranchId" = ${parseInt(branchId)}` : '';
+  const branchFilterChallan = branchId ? `AND c."branchId" = ${parseInt(branchId)}` : '';
 
-  // Let's refine:
-  // Opening: Everything < startDate (00:00:00)
-  // Closing: Everything <= endDate (23:59:59)
+  // 1. Purchases (ADD)
+  const purchases = await prisma.$queryRawUnsafe(`
+    SELECT 
+      p."branchId", 
+      SUM(pi.quantity * COALESCE(pr."costPrice", 0)) as value, 
+      SUM(pi.quantity * COALESCE(pr."netWeight", 0)) as weight
+    FROM "PurchaseItem" pi
+    JOIN "Purchase" p ON pi."purchaseId" = p.id
+    JOIN "Product" pr ON pi."productId" = pr.id
+    WHERE p."purchaseDate" <= $1 ${branchFilterPurchase}
+    GROUP BY p."branchId"
+  `, date);
 
-  const products = await prisma.product.findMany({
-    select: { id: true, costPrice: true, netWeight: true }
-  });
+  // 2. Sales (Normal) (SUBTRACT)
+  const sales = await prisma.$queryRawUnsafe(`
+    SELECT 
+      s."branchId", 
+      SUM(si.quantity * COALESCE(pr."costPrice", 0)) as value, 
+      SUM(si.quantity * COALESCE(pr."netWeight", 0)) as weight
+    FROM "SaleItem" si
+    JOIN "Sale" s ON si."saleId" = s.id
+    JOIN "Product" pr ON si."productId" = pr.id
+    WHERE s."saleDate" <= $1 AND s."isReturn" = false AND s."status" != 'cancelled' ${branchFilterSale}
+    GROUP BY s."branchId"
+  `, date);
 
+  // 3. Sales Returns (ADD)
+  const saleReturns = await prisma.$queryRawUnsafe(`
+    SELECT 
+      s."branchId", 
+      SUM(si.quantity * COALESCE(pr."costPrice", 0)) as value, 
+      SUM(si.quantity * COALESCE(pr."netWeight", 0)) as weight
+    FROM "SaleItem" si
+    JOIN "Sale" s ON si."saleId" = s.id
+    JOIN "Product" pr ON si."productId" = pr.id
+    WHERE s."saleDate" <= $1 AND s."isReturn" = true AND s."status" != 'cancelled' ${branchFilterSale}
+    GROUP BY s."branchId"
+  `, date);
+
+  // 4. Transfers In (ADD)
+  const transfersIn = await prisma.$queryRawUnsafe(`
+    SELECT 
+      t."toBranchId" as "branchId", 
+      SUM(ti.quantity * COALESCE(pr."costPrice", 0)) as value, 
+      SUM(ti.quantity * COALESCE(pr."netWeight", 0)) as weight
+    FROM "StockTransferItem" ti
+    JOIN "StockTransfer" t ON ti."transferId" = t.id
+    JOIN "Product" pr ON ti."productId" = pr.id
+    WHERE t."transferDate" <= $1 AND t."status" = 'RECEIVED' ${branchFilterTransferIn}
+    GROUP BY t."toBranchId"
+  `, date);
+
+  // 5. Transfers Out (SUBTRACT)
+  const transfersOut = await prisma.$queryRawUnsafe(`
+    SELECT 
+      t."fromBranchId" as "branchId", 
+      SUM(ti.quantity * COALESCE(pr."costPrice", 0)) as value, 
+      SUM(ti.quantity * COALESCE(pr."netWeight", 0)) as weight
+    FROM "StockTransferItem" ti
+    JOIN "StockTransfer" t ON ti."transferId" = t.id
+    JOIN "Product" pr ON ti."productId" = pr.id
+    WHERE t."transferDate" <= $1 AND t."status" != 'CANCELLED' ${branchFilterTransferOut}
+    GROUP BY t."fromBranchId"
+  `, date);
+
+  // 6. Challans (SUBTRACT)
+  const challans = await prisma.$queryRawUnsafe(`
+    SELECT 
+      c."branchId", 
+      SUM(ci.quantity * COALESCE(pr."costPrice", 0)) as value, 
+      SUM(ci.quantity * COALESCE(pr."netWeight", 0)) as weight
+    FROM "DeliveryChallanItem" ci
+    JOIN "DeliveryChallan" c ON ci."challanId" = c.id
+    JOIN "Product" pr ON ci."productId" = pr.id
+    WHERE c."challanDate" <= $1 AND c."status" != 'cancelled' ${branchFilterChallan}
+    GROUP BY c."branchId"
+  `, date);
+
+  const branches = {};
   let totalValue = 0;
   let totalWeight = 0;
 
-  // Optimised: Aggregate all movements globally first? 
-  // No, grouping by ProductID is complex in Prisma. Loop is safest for now given existing patterns.
+  const processBatch = (batch, type) => {
+    batch.forEach(row => {
+      const bId = row.branchId || 'null';
+      if (!branches[bId]) branches[bId] = { value: 0, weight: 0 };
 
-  // To avoid N+1 query spam, let's fetch all movements in bulk if possible, but that might crush memory.
-  // Let's stick to per-product for safety but use Promise.all chunks if needed.
-  // Given time constraints, I'll use the loop pattern but clean.
+      const val = parseFloat(row.value || 0);
+      const wt = parseFloat(row.weight || 0);
 
-  for (const prod of products) {
-    const pId = prod.id;
+      if (type === 'ADD') {
+        branches[bId].value += val;
+        branches[bId].weight += wt;
+        totalValue += val;
+        totalWeight += wt;
+      } else {
+        branches[bId].value -= val;
+        branches[bId].weight -= wt;
+        totalValue -= val;
+        totalWeight -= wt;
+      }
+    });
+  };
 
-    // Aggregates
-    const [purchases, sales, sReturns, transIn, transOut, challans] = await Promise.all([
-      // Purchases
-      prisma.purchaseItem.aggregate({
-        _sum: { quantity: true },
-        where: { productId: pId, purchase: { purchaseDate: dateFilterLte, ...whereBranch } }
-      }),
-      // Sales (Normal)
-      prisma.saleItem.aggregate({
-        _sum: { quantity: true },
-        where: { productId: pId, sale: { isReturn: false, saleDate: dateFilterLte, status: { not: 'cancelled' }, ...whereBranch } }
-      }),
-      // Sales (Returns)
-      prisma.saleItem.aggregate({
-        _sum: { quantity: true },
-        where: { productId: pId, sale: { isReturn: true, saleDate: dateFilterLte, status: { not: 'cancelled' }, ...whereBranch } }
-      }),
-      // Transfers In
-      prisma.stockTransferItem.aggregate({
-        _sum: { quantity: true },
-        where: { productId: pId, transfer: { status: 'RECEIVED', transferDate: dateFilterLte, ...(branchId ? { toBranchId: branchId } : {}) } }
-      }),
-      // Transfers Out
-      prisma.stockTransferItem.aggregate({
-        _sum: { quantity: true },
-        where: { productId: pId, transfer: { status: { not: 'CANCELLED' }, transferDate: dateFilterLte, ...(branchId ? { fromBranchId: branchId } : {}) } }
-      }),
-      // Challans (Out)
-      prisma.deliveryChallanItem.aggregate({
-        _sum: { quantity: true },
-        where: { productId: pId, challan: { status: { not: 'cancelled' }, challanDate: dateFilterLte, ...whereBranch } }
-      })
-    ]);
+  processBatch(purchases, 'ADD');
+  processBatch(saleReturns, 'ADD');
+  processBatch(transfersIn, 'ADD');
+  processBatch(sales, 'SUBTRACT');
+  processBatch(transfersOut, 'SUBTRACT');
+  processBatch(challans, 'SUBTRACT');
 
-    const inQty = (purchases._sum.quantity || 0) + (sReturns._sum.quantity || 0) + (transIn._sum.quantity || 0);
-    const outQty = (sales._sum.quantity || 0) + (transOut._sum.quantity || 0) + (challans._sum.quantity || 0);
-    const netQty = inQty - outQty;
-
-    if (netQty > 0) {
-      const cost = Number(prod.costPrice) || 0;
-      const weight = Number(prod.netWeight) || 0;
-
-      totalValue += netQty * cost;
-      totalWeight += netQty * weight;
-    }
-  }
-
-  return { value: totalValue, weight: totalWeight };
+  return { value: totalValue, weight: totalWeight, branches };
 };
 
 exports.getProfitLoss = async (req, res) => {
   try {
     const { startDate, endDate, branchId } = req.query;
     // Start of day
-    const start = startDate ? new Date(startDate) : new Date(new Date().getFullYear(), 0, 1);
-    start.setHours(0, 0, 0, 0);
-
-    // End of day
+    const start = startDate ? new Date(startDate) : new Date(new Date().getFullYear(), 3, 1); // April 1st default
     const end = endDate ? new Date(endDate) : new Date();
     end.setHours(23, 59, 59, 999);
 
     const branch = branchId ? parseInt(branchId) : null;
 
-    // Get all income and expense ledgers
-    const ledgers = await prisma.ledger.findMany({
-      where: {
-        isActive: true,
-        group: {
-          groupType: {
-            in: ['INCOME', 'EXPENSES']
-          }
-        }
-      },
-      include: {
-        group: true
-      }
+    // 0. Fetch Active Branches (for columns)
+    const allBranches = await prisma.branch.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true }
     });
 
-    const incomeItems = [];
-    const expenseItems = [];
+    // 1. Fetch Groups (INCOME, EXPENSES)
+    const groups = await prisma.accountGroup.findMany({
+      where: {
+        groupType: { in: ['INCOME', 'EXPENSES'] }
+      },
+      include: {
+        ledgers: true
+      },
+      orderBy: { name: 'asc' }
+    });
 
-    for (const ledger of ledgers) {
-      const balance = await calculateNetChange(ledger.id, start, end, branch);
+    // 2. Calculate Ledger Balances
+    const ledgerBalances = {};
+    const allLedgers = groups.flatMap(g => g.ledgers);
 
-      if (Math.abs(balance) > 0.01) {
-        const item = {
-          ledgerId: ledger.id,
-          ledgerName: ledger.name,
-          groupName: ledger.group.name,
-          amount: Math.abs(balance),
-          weight: 0 // Regular ledgers don't have weight usually
-        };
+    for (const ledger of allLedgers) {
+      // Net change (Debit - Credit)
+      const change = await calculateNetChange(ledger.id, start, end, branch);
+      // change = { total: val, branches: { '1': val, ... } }
 
-        if (ledger.group.groupType === 'INCOME') {
-          incomeItems.push(item);
-        } else {
-          expenseItems.push(item);
+      let amount = 0;
+      let branchAmounts = {};
+
+      if (ledger.balanceType === 'DEBIT') { // Expense
+        amount = change.total;
+        if (change.branches) {
+          Object.entries(change.branches).forEach(([bId, val]) => branchAmounts[bId] = val);
+        }
+      } else { // Income
+        amount = -change.total; // (Credit - Debit) = -(Debit - Credit)
+        if (change.branches) {
+          Object.entries(change.branches).forEach(([bId, val]) => branchAmounts[bId] = -val);
         }
       }
+
+      ledgerBalances[ledger.id] = {
+        id: ledger.id,
+        name: ledger.name,
+        groupName: '',
+        groupType: '',
+        amount: amount,
+        branches: branchAmounts,
+        type: 'LEDGER',
+        level: 0
+      };
     }
 
+    // 3. Recursive Tree Builder
+    const buildTree = (parentId, rootType) => {
+      const childrenGroups = groups.filter(g => g.parentId === parentId);
+
+      const relevantGroups = parentId === null
+        ? childrenGroups.filter(g => g.groupType === rootType)
+        : childrenGroups;
+
+      return relevantGroups.map(group => {
+        const subItems = buildTree(group.id, rootType);
+
+        const directLedgers = group.ledgers.map(l => ({
+          ...ledgerBalances[l.id],
+          groupName: group.name,
+          groupType: group.groupType,
+          isGroup: false,
+          amount: ledgerBalances[l.id].amount,
+          branches: ledgerBalances[l.id].branches
+        })).filter(l => Math.abs(l.amount) > 0.01);
+
+        const allChildren = [...subItems, ...directLedgers];
+
+        const totalAmount = allChildren.reduce((sum, item) => sum + (item.total || item.amount || 0), 0);
+
+        // Aggregate Branches
+        const groupBranches = {};
+        allBranches.forEach(b => {
+          const bId = b.id.toString();
+          groupBranches[bId] = allChildren.reduce((sum, item) => {
+            const val = (item.branches && item.branches[bId]) ? parseFloat(item.branches[bId]) : 0;
+            return sum + val;
+          }, 0);
+        });
+        groupBranches['null'] = allChildren.reduce((sum, item) => {
+          const val = (item.branches && item.branches['null']) ? parseFloat(item.branches['null']) : 0;
+          return sum + val;
+        }, 0);
+
+        return {
+          id: `group-${group.id}`,
+          groupId: group.id,
+          name: group.name,
+          groupType: group.groupType,
+          type: 'GROUP',
+          isGroup: true,
+          amount: totalAmount,
+          total: totalAmount,
+          branches: groupBranches,
+          children: allChildren
+        };
+      }).filter(g => Math.abs(g.total) > 0.01);
+    };
+
+    const incomeTree = buildTree(null, 'INCOME');
+    const expenseTree = buildTree(null, 'EXPENSES');
+
     // --- STOCK CALCULATIONS ---
-    // Opening Stock (As of Start Date - 1ms)
     const openDate = new Date(start);
     openDate.setMilliseconds(openDate.getMilliseconds() - 1);
     const openingStock = await calculateStockData(openDate, branch);
-
-    // Closing Stock (As of End Date)
     const closingStock = await calculateStockData(end, branch);
 
-    // Add Opening Stock to Expenses (Debit)
+    // Add Opening Stock to Expenses Tree
     if (openingStock.value > 0) {
-      expenseItems.unshift({
-        ledgerId: 'stock-open',
-        ledgerName: 'Opening Stock',
-        groupName: 'Stock',
+      expenseTree.unshift({
+        id: 'stock-open-group',
+        name: 'Opening Stock',
+        type: 'GROUP',
+        isGroup: true,
+        groupType: 'EXPENSES',
+        total: openingStock.value,
         amount: openingStock.value,
-        weight: openingStock.weight
+        branches: openingStock.branches,
+        children: [{
+          id: 'stock-open-ledger',
+          name: 'Opening Stock Value',
+          type: 'LEDGER',
+          amount: openingStock.value,
+          weight: openingStock.weight,
+          branches: openingStock.branches,
+          isGroup: false
+        }]
       });
     }
 
-    // Add Closing Stock to Income (Credit)
+    // Add Closing Stock to Income Tree
     if (closingStock.value > 0) {
-      incomeItems.push({
-        ledgerId: 'stock-close',
-        ledgerName: 'Closing Stock',
-        groupName: 'Stock',
+      incomeTree.push({
+        id: 'stock-close-group',
+        name: 'Closing Stock',
+        type: 'GROUP',
+        isGroup: true,
+        groupType: 'INCOME',
+        total: closingStock.value,
         amount: closingStock.value,
-        weight: closingStock.weight
+        branches: closingStock.branches,
+        children: [{
+          id: 'stock-close-ledger',
+          name: 'Closing Stock Value',
+          type: 'LEDGER',
+          amount: closingStock.value,
+          weight: closingStock.weight,
+          branches: closingStock.branches,
+          isGroup: false
+        }]
       });
     }
 
-    const totalIncome = incomeItems.reduce((sum, item) => sum + item.amount, 0);
-    const totalExpenses = expenseItems.reduce((sum, item) => sum + item.amount, 0);
+    const totalIncome = incomeTree.reduce((sum, item) => sum + item.total, 0);
+    const totalExpenses = expenseTree.reduce((sum, item) => sum + item.total, 0);
     const netProfit = totalIncome - totalExpenses;
 
+    // Branch Totals
+    const branchesTotalIncome = {};
+    const branchesTotalExpenses = {};
+    const branchesNetProfit = {};
+
+    const sumBranches = (tree, targetMap) => {
+      tree.forEach(node => {
+        if (node.branches) {
+          Object.entries(node.branches).forEach(([bId, val]) => {
+            if (!targetMap[bId]) targetMap[bId] = 0;
+            targetMap[bId] += val;
+          });
+        }
+      });
+    };
+    sumBranches(incomeTree, branchesTotalIncome);
+    sumBranches(expenseTree, branchesTotalExpenses);
+
+    // Net Profit per branch
+    allBranches.forEach(b => {
+      const bId = b.id.toString();
+      const inc = branchesTotalIncome[bId] || 0;
+      const exp = branchesTotalExpenses[bId] || 0;
+      branchesNetProfit[bId] = inc - exp;
+    });
+    // Handle null branch
+    const nullInc = branchesTotalIncome['null'] || 0;
+    const nullExp = branchesTotalExpenses['null'] || 0;
+    branchesNetProfit['null'] = nullInc - nullExp;
+
+
     res.json({
-      income: incomeItems,
-      expenses: expenseItems,
+      branches: allBranches,
+      income: incomeTree,
+      expenses: expenseTree,
       totalIncome,
       totalExpenses,
       netProfit,
+      branchesTotalIncome,
+      branchesTotalExpenses,
+      branchesNetProfit,
       isProfitable: netProfit >= 0,
-      openingStock, // Send transparently if needed
+      openingStock,
       closingStock
     });
+
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -311,72 +902,173 @@ exports.getBalanceSheet = async (req, res) => {
   try {
     const { asOfDate, branchId } = req.query;
     const date = asOfDate ? new Date(asOfDate) : new Date();
+    date.setHours(23, 59, 59, 999);
+
     const branch = branchId ? parseInt(branchId) : null;
 
-    // Get all asset, liability, and equity ledgers
-    const ledgers = await prisma.ledger.findMany({
-      where: {
-        isActive: true,
-        group: {
-          groupType: {
-            in: ['ASSETS', 'LIABILITIES', 'EQUITY']
-          }
-        }
-      },
-      include: {
-        group: true
-      }
+    // 0. Fetch Active Branches for Columns
+    const allBranches = await prisma.branch.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true }
     });
 
-    const assets = [];
-    const liabilities = [];
-    const equity = [];
+    // 1. Fetch Groups (ASSETS, LIABILITIES, EQUITY)
+    const groups = await prisma.accountGroup.findMany({
+      where: {
+        groupType: { in: ['ASSETS', 'LIABILITIES', 'EQUITY'] }
+      },
+      include: {
+        ledgers: true
+      },
+      orderBy: { name: 'asc' }
+    });
 
-    for (const ledger of ledgers) {
-      const balance = await calculateClosingBalance(ledger.id, date, branch);
+    // 2. Calculate Ledger Balances
+    const ledgerBalances = {};
+    const allLedgers = groups.flatMap(g => g.ledgers);
 
-      if (Math.abs(balance) > 0.01) {
-        const item = {
-          ledgerId: ledger.id,
-          ledgerName: ledger.name,
-          groupName: ledger.group.name,
-          amount: balance // ALLOW NEGATIVE (Contra)
-        };
+    for (const ledger of allLedgers) {
+      const result = await calculateClosingBalance(ledger.id, date, branch);
+      // result = { total, branches: { '1': 100, ... } }
 
-        if (ledger.group.groupType === 'ASSETS') {
-          assets.push(item);
-        } else if (ledger.group.groupType === 'LIABILITIES') {
-          liabilities.push(item);
-        } else {
-          equity.push(item);
-        }
-      }
+      ledgerBalances[ledger.id] = {
+        id: ledger.id,
+        name: ledger.name,
+        groupName: '', // Filled later
+        groupType: '',
+        amount: result.total,
+        branches: result.branches || {},
+        type: 'LEDGER',
+        level: 0
+      };
     }
 
-    // Calculate P&L and add to equity
-    const plResult = await getProfitLossData(date, branch);
+    // 3. Recursive Tree Builder
+    const buildTree = (parentId, rootType) => {
+      const childrenGroups = groups.filter(g => g.parentId === parentId);
+
+      const relevantGroups = parentId === null
+        ? childrenGroups.filter(g => g.groupType === rootType)
+        : childrenGroups;
+
+      return relevantGroups.map(group => {
+        const subItems = buildTree(group.id, rootType);
+
+        const directLedgers = group.ledgers.map(l => ({
+          ...ledgerBalances[l.id],
+          groupName: group.name,
+          groupType: group.groupType,
+          isGroup: false,
+          amount: ledgerBalances[l.id].amount,
+          branches: ledgerBalances[l.id].branches
+        })).filter(l => Math.abs(l.amount) > 0.01); // Filter only if total > 0? Or if any branch > 0?
+        // Better to filter if total is significant, but seeing branch-only movement might be useful.
+        // For now, adhere to total.
+
+        const allChildren = [...subItems, ...directLedgers];
+
+        const totalAmount = allChildren.reduce((sum, item) => sum + (item.total || item.amount || 0), 0);
+
+        // Aggregate Branches for Group
+        const groupBranches = {};
+        allBranches.forEach(b => {
+          const bId = b.id.toString();
+          groupBranches[bId] = allChildren.reduce((sum, item) => {
+            const itemVal = (item.branches && item.branches[bId]) ? parseFloat(item.branches[bId]) : 0;
+            return sum + itemVal;
+          }, 0);
+        });
+        // Also handle 'null' branch bucket if exists
+        groupBranches['null'] = allChildren.reduce((sum, item) => {
+          const itemVal = (item.branches && item.branches['null']) ? parseFloat(item.branches['null']) : 0;
+          return sum + itemVal;
+        }, 0);
+
+
+        return {
+          id: `group-${group.id}`,
+          groupId: group.id,
+          name: group.name,
+          groupType: group.groupType,
+          type: 'GROUP',
+          isGroup: true,
+          amount: totalAmount,
+          total: totalAmount,
+          branches: groupBranches,
+          children: allChildren
+        };
+      }).filter(g => Math.abs(g.total) > 0.01);
+    };
+
+    const assetsTree = buildTree(null, 'ASSETS');
+    const liabilitiesTree = buildTree(null, 'LIABILITIES');
+    const equityTree = buildTree(null, 'EQUITY');
+
+    // 4. Calculate P&L (Retained Earnings) and Inject into Equity
+    // We need to calculate Net Profit (Income - Expense) up to this date
+    // reusing the helper which calculates from epoch to now.
+    const plResult = await getProfitLossData(date, branch); // Returns { netProfit, branches: {...} }
+
     if (Math.abs(plResult.netProfit) > 0.01) {
-      equity.push({
-        ledgerId: null,
-        ledgerName: plResult.netProfit >= 0 ? 'Net Profit' : 'Net Loss',
-        groupName: 'Retained Earnings',
-        amount: plResult.netProfit // ALLOW NEGATIVE
+      // Create a virtual "Retained Earnings" group or ledger
+      equityTree.push({
+        id: 'retained-earnings-group',
+        name: 'Retained Earnings / Net Profit',
+        type: 'GROUP',
+        isGroup: true,
+        groupType: 'EQUITY',
+        amount: plResult.netProfit,
+        total: plResult.netProfit,
+        branches: plResult.branchData || {},
+        children: [{
+          id: 'net-profit-ledger',
+          name: plResult.netProfit >= 0 ? 'Net Profit (Accumulated)' : 'Net Loss (Accumulated)',
+          type: 'LEDGER',
+          amount: plResult.netProfit,
+          branches: plResult.branchData || {},
+          isGroup: false
+        }]
       });
     }
 
-    const totalAssets = assets.reduce((sum, item) => sum + item.amount, 0);
-    const totalLiabilities = liabilities.reduce((sum, item) => sum + item.amount, 0);
-    const totalEquity = equity.reduce((sum, item) => sum + item.amount, 0);
+    const totalAssets = assetsTree.reduce((sum, item) => sum + item.total, 0);
+    const totalLiabilities = liabilitiesTree.reduce((sum, item) => sum + item.total, 0);
+    const totalEquity = equityTree.reduce((sum, item) => sum + item.total, 0);
+
+    // Calculate Totals for Branches
+    const branchesTotalAssets = {};
+    const branchesTotalLiabilities = {};
+    const branchesTotalEquity = {};
+
+    const sumBranches = (tree, targetMap) => {
+      tree.forEach(node => { // Top level groups
+        if (node.branches) {
+          Object.entries(node.branches).forEach(([bId, val]) => {
+            if (!targetMap[bId]) targetMap[bId] = 0;
+            targetMap[bId] += val;
+          });
+        }
+      });
+    };
+    sumBranches(assetsTree, branchesTotalAssets);
+    sumBranches(liabilitiesTree, branchesTotalLiabilities);
+    sumBranches(equityTree, branchesTotalEquity);
+
 
     const balanced = Math.abs(totalAssets - (totalLiabilities + totalEquity)) < 2.0;
 
     res.json({
-      assets,
-      liabilities,
-      equity,
+      branches: allBranches, // Send branch list for columns
+      assets: assetsTree,
+      liabilities: liabilitiesTree,
+      equity: equityTree,
       totalAssets,
       totalLiabilities,
       totalEquity,
+      // Branch Totals
+      branchesTotalAssets,
+      branchesTotalLiabilities,
+      branchesTotalEquity,
       balanced
     });
   } catch (err) {
@@ -585,6 +1277,115 @@ exports.getDayBook = async (req, res) => {
   }
 };
 
+// ==================== MIS REPORT (HIERARCHICAL) ====================
+
+exports.getMISReport = async (req, res) => {
+  try {
+    const { startDate, endDate, branchId } = req.query;
+    const start = startDate ? new Date(startDate) : null;
+    const end = endDate ? new Date(endDate) : new Date();
+    const branch = branchId ? parseInt(branchId) : null;
+
+    // 1. Fetch All Groups and Ledgers
+    const groups = await prisma.accountGroup.findMany({
+      include: {
+        ledgers: true
+      },
+      orderBy: { name: 'asc' }
+    });
+
+    // 2. Calculate All Ledger Balances
+    const ledgerBalances = {};
+    const voucherFilter = { status: 'POSTED' };
+    if (branch) voucherFilter.branchId = branch;
+
+    const allLedgers = groups.flatMap(g => g.ledgers);
+
+    // To optimize, we could aggregate all entries in one go, but a loop with calculated opening is safer for accuracy
+    for (const ledger of allLedgers) {
+      // Opening
+      let opening = parseFloat(ledger.openingBalance || 0);
+      if (start) {
+        const preDebit = await prisma.journalEntry.aggregate({
+          _sum: { amount: true },
+          where: { debitLedgerId: ledger.id, voucher: { ...voucherFilter, date: { lt: start } } }
+        });
+        const preCredit = await prisma.journalEntry.aggregate({
+          _sum: { amount: true },
+          where: { creditLedgerId: ledger.id, voucher: { ...voucherFilter, date: { lt: start } } }
+        });
+
+        opening += (preDebit._sum.amount || 0) - (preCredit._sum.amount || 0);
+      }
+
+      // Period
+      const pDebit = await prisma.journalEntry.aggregate({
+        _sum: { amount: true },
+        where: { debitLedgerId: ledger.id, voucher: { ...voucherFilter, date: { gte: start || new Date(0), lte: end } } }
+      });
+      const pCredit = await prisma.journalEntry.aggregate({
+        _sum: { amount: true },
+        where: { creditLedgerId: ledger.id, voucher: { ...voucherFilter, date: { gte: start || new Date(0), lte: end } } }
+      });
+
+      const debit = parseFloat(pDebit._sum.amount || 0);
+      const credit = parseFloat(pCredit._sum.amount || 0);
+      const closing = opening + debit - credit;
+
+      ledgerBalances[ledger.id] = {
+        id: ledger.id,
+        name: ledger.name,
+        opening,
+        debit,
+        credit,
+        closing,
+        type: 'LEDGER'
+      };
+    }
+
+    // 3. Build Tree and Rollup
+    const buildTree = (parentId = null) => {
+      const childrenGroups = groups.filter(g => g.parentId === parentId);
+
+      return childrenGroups.map(group => {
+        const subItems = buildTree(group.id);
+        const directLedgers = group.ledgers.map(l => ledgerBalances[l.id]);
+
+        const allChildren = [...subItems, ...directLedgers];
+
+        const opening = allChildren.reduce((sum, c) => sum + c.opening, 0);
+        const debit = allChildren.reduce((sum, c) => sum + c.debit, 0);
+        const credit = allChildren.reduce((sum, c) => sum + c.credit, 0);
+        const closing = allChildren.reduce((sum, c) => sum + c.closing, 0);
+
+        return {
+          id: `group-${group.id}`,
+          groupId: group.id,
+          name: group.name,
+          groupType: group.groupType,
+          opening,
+          debit,
+          credit,
+          closing,
+          type: 'GROUP',
+          children: allChildren.filter(c => Math.abs(c.closing) > 0.01 || c.debit > 0 || c.credit > 0)
+        };
+      }).filter(g => Math.abs(g.closing) > 0.01 || g.debit > 0 || g.credit > 0);
+    };
+
+    const tree = buildTree(null);
+
+    res.json({
+      report: tree,
+      generatedAt: new Date(),
+      filters: { start, end, branch }
+    });
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 // ==================== HELPER FUNCTIONS ====================
 
 async function getProfitLossData(asOfDate, branchId) {
@@ -605,97 +1406,205 @@ async function getProfitLossData(asOfDate, branchId) {
   let totalIncome = 0;
   let totalExpenses = 0;
 
+  // Branch-wise accumulation
+  const branchNP = {};
+
   // Start from epoch
   const start = new Date(0);
 
   for (const ledger of ledgers) {
     // Net change (Debit - Credit)
-    const balance = await calculateNetChange(ledger.id, start, asOfDate, branchId);
+    const change = await calculateNetChange(ledger.id, start, asOfDate, branchId);
 
+    // Total Logic
     if (ledger.group.groupType === 'INCOME') {
-      totalIncome += Math.abs(balance);
+      totalIncome += Math.abs(change.total);
     } else {
-      totalExpenses += Math.abs(balance);
+      totalExpenses += Math.abs(change.total);
+    }
+
+    // Branch Logic
+    // change.branches = { "1": val, "null": val }
+    if (change.branches) {
+      Object.entries(change.branches).forEach(([bId, val]) => {
+        // val is (Debit - Credit)
+        // If Income: we want Credit - Debit = -val
+        // If Expense: we want Debit - Credit = val
+
+        const incomeVal = ledger.group.groupType === 'INCOME' ? -val : 0;
+        const expenseVal = ledger.group.groupType === 'EXPENSES' ? val : 0;
+
+        if (!branchNP[bId]) branchNP[bId] = 0;
+
+        // Net Profit = Total Income - Total Expense
+        // So add incomeVal (positive impact), subtract expenseVal (negative impact)
+        // branchNP[bId] += (incomeVal - expenseVal);  <-- This is confusing. 
+        // Let's simplified: 
+        // NP contribution = (Income Credit - Income Debit) - (Expense Debit - Expense Credit)
+        // val = Debit - Credit.
+        // If Income: NP contribution = -(val)
+        // If Expense: NP contribution = -(val)
+
+        // Wait? 
+        // Expense: Debit - Credit > 0. It reduces NP. So contribution is -(val).
+        // Income: Credit - Debit > 0. val is -(Credit-Debit) < 0. So contribution is -(val) > 0.
+
+        // So in BOTH cases, the contribution to Net Profit is -val.
+        // Let's verify.
+        // Expense of 100. Debit=100. val=100. NP should reduce by 100. -val = -100. Correct.
+        // Income of 100. Credit=100. val=-100. NP should increase by 100. -val = 100. Correct.
+
+        branchNP[bId] += (-val);
+      });
     }
   }
 
   return {
     totalIncome,
     totalExpenses,
-    netProfit: totalIncome - totalExpenses
+    netProfit: totalIncome - totalExpenses,
+    branchData: branchNP
   };
 }
 
 async function calculateNetChange(ledgerId, startDate, endDate, branchId) {
-  const voucherFilter = { status: 'POSTED' };
-  if (branchId) voucherFilter.creator = { branchId: parseInt(branchId) };
+  if (branchId) {
+    const voucherFilter = { status: 'POSTED', branchId: parseInt(branchId) };
 
-  // Period Debit
-  const debit = await prisma.journalEntry.aggregate({
-    _sum: { amount: true },
-    where: {
-      debitLedgerId: ledgerId,
-      voucher: {
-        ...voucherFilter,
-        date: { gte: startDate, lte: endDate }
+    // Period Debit
+    const debit = await prisma.journalEntry.aggregate({
+      _sum: { amount: true },
+      where: {
+        debitLedgerId: ledgerId,
+        voucher: {
+          ...voucherFilter,
+          date: { gte: startDate, lte: endDate }
+        }
       }
-    }
+    });
+
+    // Period Credit
+    const credit = await prisma.journalEntry.aggregate({
+      _sum: { amount: true },
+      where: {
+        creditLedgerId: ledgerId,
+        voucher: {
+          ...voucherFilter,
+          date: { gte: startDate, lte: endDate }
+        }
+      }
+    });
+
+    const val = (debit._sum.amount || 0) - (credit._sum.amount || 0);
+    return { total: val, branches: { [branchId]: val } };
+  }
+
+  // Breakdown for all branches
+  const breakdown = await prisma.$queryRaw`
+    SELECT 
+      v."branchId",
+      SUM(CASE WHEN je."debitLedgerId" = ${ledgerId} THEN je."amount" ELSE 0 END) as debit,
+      SUM(CASE WHEN je."creditLedgerId" = ${ledgerId} THEN je."amount" ELSE 0 END) as credit
+    FROM "JournalEntry" je
+    JOIN "Voucher" v ON je."voucherId" = v."id"
+    WHERE (je."debitLedgerId" = ${ledgerId} OR je."creditLedgerId" = ${ledgerId})
+      AND v."date" >= ${startDate} AND v."date" <= ${endDate}
+      AND v."status" = 'POSTED'
+    GROUP BY v."branchId"
+  `;
+
+  const branchBalances = {};
+  let total = 0;
+
+  breakdown.forEach(b => {
+    const bId = b.branchId || 'null';
+    const val = (parseFloat(b.debit || 0)) - (parseFloat(b.credit || 0));
+    branchBalances[bId] = val;
+    total += val;
   });
 
-  // Period Credit
-  const credit = await prisma.journalEntry.aggregate({
-    _sum: { amount: true },
-    where: {
-      creditLedgerId: ledgerId,
-      voucher: {
-        ...voucherFilter,
-        date: { gte: startDate, lte: endDate }
-      }
-    }
-  });
-
-  return (debit._sum.amount || 0) - (credit._sum.amount || 0);
+  return { total, branches: branchBalances };
 }
 
 async function calculateClosingBalance(ledgerId, asOfDate, branchId) {
   const ledger = await prisma.ledger.findUnique({ where: { id: ledgerId } });
-  if (!ledger) return 0;
+  if (!ledger) return { total: 0, branches: {} };
 
-  const voucherFilter = { status: 'POSTED' };
-  if (branchId) voucherFilter.creator = { branchId: parseInt(branchId) };
+  // If specific branch filter is applied, use existing logic (fast)
+  if (branchId) {
+    const voucherFilter = { status: 'POSTED', branchId: parseInt(branchId) };
 
-  // Total Debit up to date
-  const debit = await prisma.journalEntry.aggregate({
-    _sum: { amount: true },
-    where: {
-      debitLedgerId: ledgerId,
-      voucher: {
-        ...voucherFilter,
-        date: { lte: asOfDate }
-      }
+    const debit = await prisma.journalEntry.aggregate({
+      _sum: { amount: true },
+      where: { debitLedgerId: ledgerId, voucher: { ...voucherFilter, date: { lte: asOfDate } } }
+    });
+    const credit = await prisma.journalEntry.aggregate({
+      _sum: { amount: true },
+      where: { creditLedgerId: ledgerId, voucher: { ...voucherFilter, date: { lte: asOfDate } } }
+    });
+
+    const totalDebit = parseFloat(debit._sum.amount || 0);
+    const totalCredit = parseFloat(credit._sum.amount || 0);
+
+    let balance = 0; // Branch specific ignores global opening
+    if (ledger.balanceType === 'CREDIT') {
+      balance = totalCredit - totalDebit;
+    } else {
+      balance = totalDebit - totalCredit;
     }
-  });
-
-  // Total Credit up to date
-  const credit = await prisma.journalEntry.aggregate({
-    _sum: { amount: true },
-    where: {
-      creditLedgerId: ledgerId,
-      voucher: {
-        ...voucherFilter,
-        date: { lte: asOfDate }
-      }
-    }
-  });
-
-  const totalDebit = parseFloat(debit._sum.amount || 0);
-  const totalCredit = parseFloat(credit._sum.amount || 0);
-
-  let balance = parseFloat(ledger.openingBalance || 0);
-
-  if (ledger.balanceType === 'CREDIT') {
-    return balance + (totalCredit - totalDebit);
-  } else {
-    return balance + (totalDebit - totalCredit);
+    return { total: balance, branches: { [branchId]: balance } };
   }
+
+  // If NO branch filter (All Branches), calculate breakdown
+  // We use raw query for performance
+  const breakdown = await prisma.$queryRaw`
+    SELECT 
+      v."branchId",
+      SUM(CASE WHEN je."debitLedgerId" = ${ledgerId} THEN je."amount" ELSE 0 END) as debit,
+      SUM(CASE WHEN je."creditLedgerId" = ${ledgerId} THEN je."amount" ELSE 0 END) as credit
+    FROM "JournalEntry" je
+    JOIN "Voucher" v ON je."voucherId" = v."id"
+    WHERE (je."debitLedgerId" = ${ledgerId} OR je."creditLedgerId" = ${ledgerId})
+      AND v."date" <= ${asOfDate}
+      AND v."status" = 'POSTED'
+    GROUP BY v."branchId"
+  `;
+
+  const branchBalances = {};
+  let aggregatedBalance = 0;
+
+  // Global Opening Balance
+  const globalOpening = parseFloat(ledger.openingBalance || 0);
+
+  // Initialize with global opening if we want total to match
+  let totalBalance = globalOpening;
+
+  breakdown.forEach(b => {
+    const bId = b.branchId || 'null'; // Handle null branch as 'null' key
+    const debit = parseFloat(b.debit || 0);
+    const credit = parseFloat(b.credit || 0);
+    let bal = 0;
+    if (ledger.balanceType === 'CREDIT') {
+      bal = credit - debit;
+    } else {
+      bal = debit - credit;
+    }
+    branchBalances[bId] = bal;
+    aggregatedBalance += bal;
+  });
+
+  // Total should be Global Opening + Aggregated Movements
+  if (ledger.balanceType === 'CREDIT') {
+    totalBalance = globalOpening + aggregatedBalance;
+  } else {
+    totalBalance = globalOpening + aggregatedBalance;
+    // Wait, aggregatedBalance is already signed correctly above? 
+    // Yes: if CREDIT, bal = c - d. sum is (c-d). 
+    // Total = Opening + Sum(c-d). Correct.
+  }
+
+  return {
+    total: totalBalance,
+    branches: branchBalances
+  };
 }

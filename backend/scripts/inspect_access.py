@@ -23,11 +23,10 @@ try:
     cursor = conn.cursor()
 
     # Get column info
-    columns = [column.column_name for column in cursor.columns(table='Purchasedetails')]
+    columns = [column.column_name for column in cursor.columns(table='Productmaster')]
     
     # Get sample data
-    # Get rows with relevant charges for reverse engineering
-    cursor.execute("SELECT TOP 5 * FROM Purchasedetails WHERE Makingcharge > 0 OR Stonecharge > 0 OR TDSAmount > 0")
+    cursor.execute("SELECT TOP 5 * FROM Productmaster")
     rows = []
     
     # Fetch rows and convert to dict

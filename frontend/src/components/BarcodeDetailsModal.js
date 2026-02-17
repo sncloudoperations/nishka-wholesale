@@ -66,9 +66,9 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
                                 </h4>
                                 <div className="space-y-3">
                                     <DetailRow label="Product Name" value={details.product?.name} />
-                                    <DetailRow label="Category" value={details.product?.category?.name} />
-                                    <DetailRow label="Design ID" value={details.designId || '-'} />
-                                    <DetailRow label="Purity" value={details.product?.purity || details.purity} />
+                                    <DetailRow label="Category" value={details.product?.category?.name || '-'} />
+                                    <DetailRow label="Design ID" value={details.designCode || details.designId || '-'} />
+                                    <DetailRow label="Purity" value={details.purity || details.product?.purity || (details.touch ? `${details.touch}%` : '-')} />
                                     <DetailRow label="HUID" value={details.huid || '-'} />
                                 </div>
                             </div>

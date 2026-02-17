@@ -4,6 +4,7 @@ const { ensureLedger } = require('../utils/accountingHelper');
 // Get all customers
 exports.getCustomers = async (req, res) => {
   const isAdmin = req.user.role === 'admin';
+  const { branchId } = req.query;
   const effectiveBranchId = isAdmin ? branchId : req.user.branchId;
 
   try {

@@ -391,6 +391,7 @@ export default function SkuEnquiry() {
                                     </th>
                                     <th className="px-4 py-3">Barcode</th>
                                     <th className="px-4 py-3">Product / Category</th>
+                                    <th className="px-4 py-3">Design / Model</th>
                                     <th className="px-4 py-3">Supplier</th>
                                     <th className="px-4 py-3 text-right">Gross Wt</th>
                                     <th className="px-4 py-3 text-right">Net Wt</th>
@@ -405,9 +406,9 @@ export default function SkuEnquiry() {
                             </thead>
                             <tbody className="divide-y divide-slate-100">
                                 {loading ? (
-                                    <tr><td colSpan="13" className="p-8 text-center text-slate-500">Loading...</td></tr>
+                                    <tr><td colSpan="14" className="p-8 text-center text-slate-500">Loading...</td></tr>
                                 ) : barcodes.length === 0 ? (
-                                    <tr><td colSpan="13" className="p-8 text-center text-slate-500">No records found</td></tr>
+                                    <tr><td colSpan="14" className="p-8 text-center text-slate-500">No records found</td></tr>
                                 ) : (
                                     barcodes.map(item => (
                                         <tr key={item.id} className="hover:bg-slate-50">
@@ -423,6 +424,11 @@ export default function SkuEnquiry() {
                                             <td className="px-4 py-3">
                                                 <div className="font-medium">{item.productName}</div>
                                                 <div className="text-xs text-slate-500">{item.category}</div>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <div className="text-sm font-medium text-slate-700">
+                                                    {item.designCode || designs.find(d => d.id === item.designId)?.name || '-'}
+                                                </div>
                                             </td>
                                             <td className="px-4 py-3 text-slate-600">{item.supplierName}</td>
                                             <td className="px-4 py-3 text-right font-medium">{Number(item.grossWeight).toFixed(3)}</td>

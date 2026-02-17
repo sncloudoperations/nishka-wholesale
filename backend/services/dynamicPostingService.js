@@ -12,7 +12,7 @@ const { evaluateFormula } = require('../utils/accountingUtils');
 async function generateVoucherNumber(tx, voucherType) {
     const prefix = {
         'PAYMENT': 'PAY', 'RECEIPT': 'REC', 'JOURNAL': 'JV',
-        'CONTRA': 'CON', 'SALES': 'SAL', 'PURCHASE': 'PUR'
+        'CONTRA': 'CON', 'SALES': 'SAL', 'PURCHASE': 'PUR', 'VENDOR_INVOICE': 'VIN'
     }[voucherType] || 'VOU';
 
     const year = new Date().getFullYear().toString().slice(-2);
@@ -157,7 +157,8 @@ async function postTransaction(tx, transactionType, data, userId, reference = ''
         'PURCHASE': 'PURCHASE',
         'PAYMENT': 'PAYMENT',
         'RECEIPT': 'RECEIPT',
-        'EXPENSE': 'PAYMENT'
+        'EXPENSE': 'PAYMENT',
+        'VENDOR_INVOICE': 'VENDOR_INVOICE'
     };
     const voucherType = vTypeMap[transactionType] || 'JOURNAL';
 

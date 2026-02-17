@@ -79,6 +79,10 @@ export default function BarcodeGeneration() {
         fetchMasterProducts();
     }, []);
 
+    const [user, setUser] = useState(null);
+    const [branches, setBranches] = useState([]);
+    const [selectedBranchId, setSelectedBranchId] = useState('');
+
     // Fetch weighing scale settings on mount
     useEffect(() => {
         const fetchScaleSettings = async () => {
@@ -86,6 +90,12 @@ export default function BarcodeGeneration() {
                 const storedUser = localStorage.getItem('user');
                 if (storedUser) {
                     const u = JSON.parse(storedUser);
+                    setUser(u);
+                    // Default branch for non-admins
+                    if (u.role !== 'admin') {
+                        setSelectedBranchId(u.branchId);
+                    }
+
                     if (u.branchId) {
                         const { data } = await api.get(`/weighing-scale-settings/${u.branchId}`);
                         if (data && data.isActive) {
@@ -93,12 +103,21 @@ export default function BarcodeGeneration() {
                         }
                     }
                 }
+                const branchRes = await api.get('/branches');
+                setBranches(branchRes.data);
             } catch (err) {
-                console.error('Failed to load scale settings:', err);
+                console.error('Failed to load settings:', err);
             }
         };
         fetchScaleSettings();
     }, []);
+
+    // Fetch purchases when branch changes
+    useEffect(() => {
+        if (selectedBranchId || (user && user.role === 'admin')) {
+            fetchPurchases(selectedBranchId);
+        }
+    }, [selectedBranchId, user]);
 
     // Auto-fill weight from scale when in auto mode and stable
     useEffect(() => {
@@ -170,9 +189,10 @@ export default function BarcodeGeneration() {
         }
     };
 
-    const fetchPurchases = async () => {
+    const fetchPurchases = async (branchId = '') => {
         try {
-            const res = await api.get('/purchases');
+            const url = branchId ? `/purchases?branchId=${branchId}` : '/purchases';
+            const res = await api.get(url);
             setPurchases(res.data);
         } catch (err) {
             toast.error("Failed to load purchases");
@@ -298,11 +318,26 @@ export default function BarcodeGeneration() {
             const MM = String(now.getMonth() + 1).padStart(2, '0');
             const YY = String(now.getFullYear()).slice(-2);
 
-            // Format: [ProductCode][MM][YY]
-            // Fallback to old logic if productCode is missing
-            const prefix = productCode
-                ? `${productCode}${MM}${YY}`
-                : `${category?.substring(0, 1) || 'B'}${purity?.substring(0, 2) || '92'}`;
+            let prefix = '';
+
+            // NEW LOGIC: Use Store Number from selected branch
+            // We need to find the store number for the currently selected branch
+            // If admin selected "All Branches" (value=""), we might need a default or error?
+            // Assuming for generation, a branch must be selected or user belongs to a branch.
+
+            let currentBranchId = selectedBranchId;
+            if (!currentBranchId && user?.branchId) currentBranchId = user.branchId;
+
+            const currentBranch = branches.find(b => b.id === parseInt(currentBranchId));
+
+            if (currentBranch && currentBranch.storeNumber) {
+                prefix = `${currentBranch.storeNumber}${MM}${YY}`;
+            } else {
+                // Fallback to old logic if no store number
+                prefix = productCode
+                    ? `${productCode}${MM}${YY}`
+                    : `${category?.substring(0, 1) || 'B'}${purity?.substring(0, 2) || '92'}`;
+            }
 
             const res = await api.get(`/barcodes/next-number?prefix=${prefix}`);
             let nextBarcode = res.data.barcode;
@@ -519,6 +554,7 @@ export default function BarcodeGeneration() {
                     touch: b.touch,
                     touchCode: b.touchCode,
                     designId: b.designId,
+                    designCode: b.designCode,
                     stoneCharge: b.stoneCharge,
                     templateId: b.templateId,
                     stones: b.stones
@@ -580,17 +616,35 @@ export default function BarcodeGeneration() {
                         )}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
-                        <div className="md:col-span-4 lg:col-span-3">
-                            <SearchableSelect
-                                options={purchases.map(p => ({
-                                    value: p.id,
-                                    label: `${p.voucherNumber ? '[' + p.voucherNumber + '] ' : ''}${p.invoiceNumber || 'N/A'} - ${p.supplier?.name || 'Walk-in'}`
-                                }))}
-                                value={selectedPurchaseId}
-                                onChange={handlePurchaseSelect}
-                                placeholder="Search Purchase Number"
-                                className="h-10 border-slate-200 font-bold shadow-sm"
-                            />
+                        <div className="md:col-span-4 lg:col-span-3 space-y-2">
+                            {user?.role === 'admin' && (
+                                <div>
+                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Branch</label>
+                                    <select
+                                        className="w-full h-9 border border-slate-200 rounded-lg text-xs font-bold shadow-sm outline-none focus:border-primary px-2"
+                                        value={selectedBranchId}
+                                        onChange={(e) => setSelectedBranchId(e.target.value)}
+                                    >
+                                        <option value="">All Branches</option>
+                                        {branches.map(b => (
+                                            <option key={b.id} value={b.id}>{b.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+                            <div>
+                                <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Purchase Invoice</label>
+                                <SearchableSelect
+                                    options={purchases.map(p => ({
+                                        value: p.id,
+                                        label: `${p.voucherNumber ? '[' + p.voucherNumber + '] ' : ''}${p.invoiceNumber || 'N/A'} - ${p.supplier?.name || 'Walk-in'}`
+                                    }))}
+                                    value={selectedPurchaseId}
+                                    onChange={handlePurchaseSelect}
+                                    placeholder="Search Purchase Number"
+                                    className="h-10 border-slate-200 font-bold shadow-sm"
+                                />
+                            </div>
                         </div>
 
                         {effectiveLine && (
@@ -666,7 +720,7 @@ export default function BarcodeGeneration() {
                                 <div>
                                     <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Design Code</label>
                                     <SearchableSelect
-                                        options={designs.filter(d => !entry.category || d.category?.name === entry.category).map(d => ({ value: d.id, label: d.name }))}
+                                        options={designs.map(d => ({ value: d.id, label: d.name }))}
                                         value={entry.designId}
                                         onChange={(val) => {
                                             const d = designs.find(x => x.id === val);

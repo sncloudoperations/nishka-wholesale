@@ -44,7 +44,10 @@ model User {
   lastSessionId          String?
   lockedItems            PurchaseItem[] @relation("LockedItems")
   createdBarcodes        BarcodeMaster[] @relation("BarcodeCreator")
+  lockedBarcodes         BarcodeMaster[] @relation("LockedBarcodes")
   themeColor             String?  // JSON string: { primaryColor, secondaryColor, gradientType }
+  sqlQueryLogs           SqlQueryLog[]
+  notes                  StickyNote[]
 }
 
 model Branch {
@@ -57,7 +60,9 @@ model Branch {
   isActive      Boolean        @default(true)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
+  storeNumber   String?        // Code to be used for SKU generation (e.g. CHN01)
   customers     Customer[]
+  barcodes      BarcodeMaster[]
   expenses      Expense[]
   payments      Payment[]
   productStocks ProductStock[]
@@ -79,6 +84,7 @@ model Branch {
   weighingScaleSetting WeighingScaleSetting?
   orders          Order[] @relation("BranchOrders")
   receivedOrders  Order[] @relation("TargetBranchOrders")
+  vouchers        Voucher[]
 }
 
 model Order {
@@ -244,6 +250,9 @@ model Product {
   unitQuantity    Int            @default(1)
   makingCharge    Decimal?       @db.Decimal(10, 2)
   makingChargeType String?       @default("per_gram") // per_gram, fixed, percentage
+  productModelId  Int?
+  productModel    ProductModel?  @relation(fields: [productModelId], references: [id])
+
   stoneCharges    Decimal?       @db.Decimal(10, 2)
   huid            String?        // Hallmarking ID
   
@@ -377,6 +386,25 @@ model Sale {
   branchId        Int
   salesmanId      Int?
   incentiveAmount Decimal    @default(0) @db.Decimal(10, 2)
+  
+  transactionTypeId Int?
+  transactionType   TransactionType? @relation(fields: [transactionTypeId], references: [id])
+  
+  // Professional Bill Details
+  taxableAmount   Decimal    @default(0) @db.Decimal(10, 2)
+  cgstAmount      Decimal    @default(0) @db.Decimal(10, 2)
+  sgstAmount      Decimal    @default(0) @db.Decimal(10, 2)
+  igstAmount      Decimal    @default(0) @db.Decimal(10, 2)
+  cessAmount      Decimal    @default(0) @db.Decimal(10, 2)
+  
+  discountAmount     Decimal    @default(0) @db.Decimal(10, 2)
+  discountNarrative  String?    // e.g., "Season Sale 10%"
+  otherCharges       Decimal    @default(0) @db.Decimal(10, 2)
+  
+  grossWeight     Decimal    @default(0) @db.Decimal(10, 3)
+  netWeight       Decimal    @default(0) @db.Decimal(10, 3)
+  stoneWeight     Decimal    @default(0) @db.Decimal(10, 3)
+  
   // B2B & E-Way Bill Fields
   isB2B           Boolean    @default(false)
   placeOfSupply   String?
@@ -440,7 +468,7 @@ model Payment {
   id          Int       @id @default(autoincrement())
   type        String
   amount      Decimal   @db.Decimal(10, 2)
-  method      String
+  mode        String    @default("CASH") // CASH, CARD, UPI, CHEQUE, BANK_TRANSFER, CREDIT
   reference   String?
   description String?
   paymentDate DateTime  @default(now())
@@ -548,6 +576,16 @@ model BarcodeSetting {
   rowGap           Float   @default(5)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+}
+
+model PosterTemplate {
+  id        Int      @id @default(autoincrement())
+  name      String
+  data      Json     // Stores the array of elements
+  previewUrl String? // Optional: store a thumbnail URL
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isSystem  Boolean  @default(false) // For pre-loaded templates
 }
 
 model EmployeeProfile {
@@ -765,6 +803,7 @@ model Ledger {
   creditEntries   JournalEntry[] @relation("CreditLedger")
   postings        TransactionPosting[]
   otherCharges    OtherCharge[]
+  noteItems       NoteItem[]
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 }
@@ -816,9 +855,21 @@ model Voucher {
   taxableAmount   Decimal?       @db.Decimal(15, 2)
   taxAmount       Decimal?       @db.Decimal(15, 2)
   pinCode         String?
-  partyAddress    String?        @db.Text
   partyGstin      String?
   noteItems       NoteItem[]
+
+  // Payment & Logistics
+  paymentMode     String?        // CASH, BANK, UPI, etc.
+  paymentRef      String?        // Cheque No / Trans ID
+  isInterstate    Boolean        @default(false)
+
+  // TDS Summary (Sum of NoteItems)
+  tdsId           Int?
+  tdsRule         TDS?           @relation(fields: [tdsId], references: [id])
+  tdsRate         Decimal?       @db.Decimal(5, 2)
+  tdsAmount       Decimal?       @db.Decimal(15, 2)
+  branchId        Int?
+  branch          Branch?        @relation(fields: [branchId], references: [id])
 }
 
 model JournalEntry {
@@ -1032,6 +1083,7 @@ model ProductModel {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
   orderItems      OrderItem[]
+  products        Product[]
 }
 
 model PurchaseType {
@@ -1055,6 +1107,7 @@ model TransactionType {
   updatedAt   DateTime @updatedAt
   purchases   Purchase[]
   purchaseReturns PurchaseReturn[]
+  sales       Sale[]
 }
 
 model OldGoldPurchase {
@@ -1123,7 +1176,7 @@ model StockApprovalItem {
 
 model BarcodeMaster {
   id            Int      @id @default(autoincrement())
-  barcodeNo     String   @unique
+  barcodeNo     String
   purchaseId    Int?
   purchase      Purchase? @relation(fields: [purchaseId], references: [id])
   purchaseItemId Int?
@@ -1134,6 +1187,9 @@ model BarcodeMaster {
   productId     Int?
   product       Product? @relation(fields: [productId], references: [id])
   designId      Int?
+  designCode    String?
+  huid          String?
+  purity        String?
   grossWeight   Decimal  @db.Decimal(10, 3)
   stoneWeight   Decimal  @default(0) @db.Decimal(10, 3)
   netWeight     Decimal  @db.Decimal(10, 3)
@@ -1150,13 +1206,25 @@ model BarcodeMaster {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   returnItem    PurchaseReturnItem? @relation("BarcodeReturnItem")
+  branchId      Int?
+  branch        Branch?  @relation(fields: [branchId], references: [id])
+
   stones        BarcodeStone[]
+
+  // Locking Mechanism
+  isLocked      Boolean  @default(false)
+  lockedById    Int?
+  lockedBy      User?    @relation("LockedBarcodes", fields: [lockedById], references: [id])
+  lockedAt      DateTime?
+
+  @@unique([barcodeNo, branchId])
 }
 
 model StockLedger {
   id            Int      @id @default(autoincrement())
-  barcodeNo     String
-  barcode       BarcodeMaster @relation(fields: [barcodeNo], references: [barcodeNo])
+  barcodeId     Int
+  barcode       BarcodeMaster @relation(fields: [barcodeId], references: [id])
+  barcodeNo     String?
   inwardWt      Decimal  @default(0) @db.Decimal(10, 3)
   outwardWt     Decimal  @default(0) @db.Decimal(10, 3)
   balanceWt     Decimal  @default(0) @db.Decimal(10, 3)
@@ -1239,6 +1307,8 @@ model TDS {
   rateWithPan       Decimal  @default(0) @db.Decimal(5, 2)
   rateWithoutPan    Decimal  @default(0) @db.Decimal(5, 2)
   isActive          Boolean  @default(true)
+  vouchers          Voucher[]
+  noteItems         NoteItem[]
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 }
@@ -1430,5 +1500,59 @@ model NoteItem {
   totalAmount   Decimal  @db.Decimal(15, 2)
   otherChargeId Int?
   otherCharge   OtherCharge? @relation(fields: [otherChargeId], references: [id])
+  ledgerId      Int?
+  ledger        Ledger?      @relation(fields: [ledgerId], references: [id])
+  
+  // Item Level TDS
+  tdsId         Int?
+  tdsRule       TDS?         @relation(fields: [tdsId], references: [id])
+  tdsRate       Decimal?     @db.Decimal(5, 2)
+  tdsAmount     Decimal?     @db.Decimal(15, 2)
+
   createdAt      DateTime @default(now())
+}
+
+model SqlQueryLog {
+  id        Int      @id @default(autoincrement())
+  query     String   @db.Text
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  status    String   @default("SUCCESS") // SUCCESS, ERROR
+  errorMessage String?
+}
+
+
+model IntegrationConfig {
+  id        Int      @id @default(autoincrement())
+  name      String   @default("Default Connection")
+  dbPath    String
+  password  String?
+  updatedAt DateTime @updatedAt
+  syncHistory SyncHistory[]
+}
+
+model SyncHistory {
+  id        Int      @id @default(autoincrement())
+  configId  Int?
+  config    IntegrationConfig? @relation(fields: [configId], references: [id])
+  type      String   // PURCHASE, SALES, etc.
+  status    String   // SUCCESS, ERROR
+  message   String?
+  recordsProcessed Int @default(0)
+  createdAt DateTime @default(now())
+}
+
+model StickyNote {
+  id        Int      @id @default(autoincrement())
+  content   String?
+  color     String   @default("#feff9c") // Default yellow
+  x         Int      @default(100)
+  y         Int      @default(100)
+  width     Int      @default(200)
+  height    Int      @default(200)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

@@ -34,12 +34,25 @@ export default function SalesReport() {
         if (storedUser) {
             const u = JSON.parse(storedUser);
             setUser(u);
-            setSelectedBranch(u.branchId?.toString() || '');
             const isGlobal = u.role === 'admin' || u.branchType === 'HEAD_OFFICE';
-            if (isGlobal) {
-                api.get('/branches').then(res => setBranches(res.data)).catch(console.error);
+            if (!isGlobal) {
+                setSelectedBranch(u.branchId?.toString() || '');
+            } else {
+                // For global users, maybe default to 'all' or keep empty to trigger "all"?
+                // Current logic sets to u.branchId. Let's stick to standard:
+                // If we want 'all' by default for admin, we can set it.
+                // But let's just leave it flexible.
+                // Actually, if I look at line 37 in original: `setSelectedBranch(u.branchId?.toString() || '');`
+                // This forces admin to their branch.
+                // Let's modify to:
+                // setSelectedBranch(isGlobal ? 'all' : u.branchId?.toString());
+            }
+            // Actually, best to replicate the pattern from other files:
+            if (!isGlobal) {
+                setSelectedBranch(u.branchId?.toString() || '');
             }
         }
+        api.get('/branches').then(res => setBranches(res.data)).catch(console.error);
     }, []);
 
     useEffect(() => {
@@ -82,12 +95,34 @@ export default function SalesReport() {
         setFilteredSales(result);
     }, [startDate, endDate, sales, searchTerm]);
 
-    const handlePrint = useReactToPrint({ contentRef: componentRef });
+    const handlePrint = useReactToPrint({
+        contentRef: componentRef,
+        onAfterPrint: () => {
+            setPrintSale(null);
+            toast.dismiss();
+        },
+        onPrintError: () => {
+            toast.dismiss();
+            toast.error("Print failed");
+        }
+    });
+
+    // Validated print trigger effect
+    useEffect(() => {
+        if (printSale) {
+            const tId = toast.loading("Preparing Print...");
+            // Small delay to ensure DOM update, but simpler
+            // useReactToPrint usually works fine with effect, but a minimal timeout ensures layout calc
+            const timer = setTimeout(() => {
+                handlePrint();
+                toast.dismiss(tId);
+            }, 100);
+            return () => clearTimeout(timer);
+        }
+    }, [printSale]);
 
     const triggerPrint = (sale) => {
         setPrintSale(sale);
-        toast.loading("Preparing Print...", { duration: 1000 });
-        setTimeout(() => handlePrint(), 500);
     };
 
     const handleCancelClick = (sale) => {
@@ -120,10 +155,11 @@ export default function SalesReport() {
 
     const handleExport = () => {
         const csvContent = [
-            ['Date', 'Invoice #', 'Customer', 'Phone', 'Amount', 'Status', 'Method'],
+            ['Date', 'Invoice #', 'Branch', 'Customer', 'Phone', 'Amount', 'Status', 'Method'],
             ...filteredSales.map(s => [
                 new Date(s.saleDate).toLocaleDateString(),
                 s.invoiceNumber,
+                s.branch?.name || '-',
                 s.customer?.name || 'Walk-in',
                 s.customer?.phone || 'N/A',
                 s.totalAmount,
@@ -232,6 +268,7 @@ export default function SalesReport() {
                         <thead>
                             <tr className="bg-slate-50/50 text-slate-400 text-[9px] font-black uppercase tracking-widest">
                                 <th style={{ width: '15%' }}>Invoice Meta</th>
+                                <th style={{ width: '10%' }}>Branch</th>
                                 <th style={{ width: '25%' }}>Customer Details</th>
                                 <th style={{ width: '15%' }}>Billing Info</th>
                                 <th style={{ width: '15%' }} className="text-right">Total Amount</th>
@@ -254,6 +291,9 @@ export default function SalesReport() {
                                             <div className="flex items-center gap-1 text-[9px] text-slate-400 font-bold uppercase">
                                                 <FiCalendar size={10} /> {new Date(sale.saleDate).toLocaleDateString()}
                                             </div>
+                                        </td>
+                                        <td className="p-4">
+                                            <span className="text-xs font-bold text-slate-600 uppercase tracking-tight">{sale.branch?.name || '-'}</span>
                                         </td>
                                         <td className="p-4">
                                             <p className="text-slate-700 font-bold text-xs mb-0.5">{sale.customer?.name || 'Walk-in Profile'}</p>

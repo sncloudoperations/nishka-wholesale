@@ -470,9 +470,10 @@ export default function JournalEntry() {
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-slate-50 border-b border-slate-200">
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[15%]">Date</th>
+                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Date</th>
+                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Branch</th>
                                         <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[15%]">Voucher No</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[45%]">Particulars</th>
+                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[40%]">Particulars</th>
                                         <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount</th>
                                         <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[10%]">Actions</th>
                                     </tr>
@@ -480,14 +481,14 @@ export default function JournalEntry() {
                                 <tbody className="divide-y divide-slate-100">
                                     {historyLoading ? (
                                         <tr>
-                                            <td colSpan="5" className="px-6 py-12 text-center text-slate-400">
+                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400">
                                                 <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent mx-auto mb-3"></div>
                                                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Syncing Registry...</span>
                                             </td>
                                         </tr>
                                     ) : vouchers.length === 0 ? (
                                         <tr>
-                                            <td colSpan="5" className="px-6 py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
+                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
                                                 No ledger activity found
                                             </td>
                                         </tr>
@@ -503,6 +504,9 @@ export default function JournalEntry() {
                                                             {v.reference || '-'}
                                                         </span>
                                                     </div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className="text-sm font-bold text-slate-700">{v.branch?.name || '-'}</span>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <span className="text-sm font-bold text-slate-900">{v.voucherNumber}</span>
@@ -571,7 +575,7 @@ export default function JournalEntry() {
 
             <ProfessionalModal
                 isOpen={isSaveModalOpen}
-                onClose={() => setIsSaveModalOpen(true)} // Wait, should be false, but user might misclick? No, should be false.
+                onClose={() => setIsSaveModalOpen(false)}
                 onConfirm={confirmSave}
                 type="primary"
                 title={editId ? "Update Journal Entry" : "Post Journal Entry"}

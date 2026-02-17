@@ -304,8 +304,9 @@ export default function StockTransfer() {
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-widest border-b border-slate-100">
                 <tr>
-                  <th className="p-4 pl-6">Date</th>
-                  <th className="p-4">To Branch</th>
+                  <th className="p-4 pl-6 text-sm font-bold text-slate-600 uppercase tracking-wide">Date</th>
+                  <th className="p-4 text-sm font-bold text-slate-600 uppercase tracking-wide">From Branch</th>
+                  <th className="p-4 text-sm font-bold text-slate-600 uppercase tracking-wide">To Branch</th>
                   <th className="p-4">Items</th>
                   <th className="p-4 text-center">Status</th>
                   <th className="p-4">Received By/Date</th>
@@ -316,6 +317,7 @@ export default function StockTransfer() {
                 {filteredHistory.map(t => (
                   <tr key={t.id} className="hover:bg-slate-50/50">
                     <td className="p-4 pl-6">{new Date(t.createdAt).toLocaleDateString()}</td>
+                    <td className="p-4 font-bold text-slate-700">{t.fromBranch?.name || '-'}</td>
                     <td className="p-4 font-bold text-slate-700">{t.toBranch?.name}</td>
                     <td className="p-4 text-xs">
                       {t.items.map(i => `${i.product.name} (x${i.quantity})`).join(', ')}

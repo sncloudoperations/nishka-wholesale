@@ -23,7 +23,7 @@ subDirs.forEach(dir => {
 });
 
 const app = express();
-const PORT = process.env.PORT || 5001;
+const PORT = process.env.PORT || 5000;
 
 // 2. CORS Configuration - More specific in production
 const corsOptions = {
@@ -116,6 +116,11 @@ app.use('/api/sub-categories', require('./routes/subCategoryRoutes'));
 app.use('/api/stones', require('./routes/stoneRoutes'));
 app.use('/api/stone-attributes', require('./routes/stoneAttributeRoutes'));
 app.use('/api/other-charges', require('./routes/otherChargeRoutes'));
+app.use('/api/access-integration', require('./routes/accessIntegrationRoutes'));
+app.use('/api/data', require('./routes/dataRoutes'));
+app.use('/api/templates', require('./routes/templateRoutes'));
+app.use('/api/notes', require('./routes/noteRoutes'));
+
 
 // 5. Global Error Handler
 app.use((err, req, res, next) => {

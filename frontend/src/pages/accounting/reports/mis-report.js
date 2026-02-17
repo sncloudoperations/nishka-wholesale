@@ -1,0 +1,299 @@
+import { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/router';
+import api from '@/lib/api';
+import { toast } from 'react-toastify';
+import { FiBarChart2, FiDownload, FiChevronRight, FiChevronDown, FiSearch, FiFileText, FiFilter } from 'react-icons/fi';
+import { exportToPDF } from '../../../utils/exportUtils';
+import { useTheme } from '@/context/ThemeContext';
+
+export default function MISReport() {
+    const { theme } = useTheme();
+    const router = useRouter();
+    const [reportData, setReportData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [dateRange, setDateRange] = useState({
+        startDate: '',
+        endDate: ''
+    });
+    const [branches, setBranches] = useState([]);
+    const [selectedBranch, setSelectedBranch] = useState('');
+    const [user, setUser] = useState(null);
+    const [expandedRows, setExpandedRows] = useState(new Set());
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            const u = JSON.parse(storedUser);
+            setUser(u);
+            if (u.role !== 'admin' && u.branchType !== 'HEAD_OFFICE') {
+                setSelectedBranch(u.branchId?.toString() || '');
+            }
+        }
+        fetchBranches();
+    }, []);
+
+    useEffect(() => {
+        fetchMISReport();
+    }, [dateRange, selectedBranch]);
+
+    const fetchBranches = async () => {
+        try {
+            const res = await api.get('/branches');
+            setBranches(res.data);
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const fetchMISReport = async () => {
+        setLoading(true);
+        try {
+            const params = new URLSearchParams();
+            if (dateRange.startDate) params.append('startDate', dateRange.startDate);
+            if (dateRange.endDate) params.append('endDate', dateRange.endDate);
+            if (selectedBranch) params.append('branchId', selectedBranch);
+
+            const res = await api.get(`/accounting/reports/mis?${params}`);
+            setReportData(res.data.report);
+
+            // Expand all top-level groups by default
+            const initialExpanded = new Set();
+            res.data.report.forEach(item => initialExpanded.add(item.id));
+            setExpandedRows(initialExpanded);
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to load MIS Report');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const toggleRow = (id) => {
+        setExpandedRows(prev => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    };
+
+    // Flatten data for easier rendering with depth
+    const flattenData = (items, depth = 0) => {
+        const result = [];
+        items.forEach(item => {
+            // Apply search filter if active
+            const passesSearch = !searchTerm ||
+                item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                (item.children && hasVisibleChildren(item.children, searchTerm));
+
+            if (passesSearch) {
+                result.push({ ...item, depth });
+                if (expandedRows.has(item.id) && item.children) {
+                    result.push(...flattenData(item.children, depth + 1));
+                }
+            }
+        });
+        return result;
+    };
+
+    const hasVisibleChildren = (children, search) => {
+        return children.some(c =>
+            c.name.toLowerCase().includes(search.toLowerCase()) ||
+            (c.children && hasVisibleChildren(c.children, search))
+        );
+    };
+
+    const displayData = useMemo(() => flattenData(reportData), [reportData, expandedRows, searchTerm]);
+
+    const handleExportPDF = () => {
+        if (!reportData.length) return;
+        const columns = [
+            { header: 'Particulars', key: 'name' },
+            { header: 'Opening', key: 'openingForm' },
+            { header: 'Debit', key: 'debitForm' },
+            { header: 'Credit', key: 'creditForm' },
+            { header: 'Closing', key: 'closingForm' },
+        ];
+
+        // Format for PDF - use indentation for particulars
+        const pdfRows = flattenData(reportData).map(item => ({
+            ...item,
+            name: '  '.repeat(item.depth) + item.name,
+            openingForm: item.opening.toFixed(2),
+            debitForm: item.debit.toFixed(2),
+            creditForm: item.credit.toFixed(2),
+            closingForm: item.closing.toFixed(2),
+        }));
+
+        exportToPDF(pdfRows, `MIS Report ${dateRange.startDate || ''} - ${dateRange.endDate || ''}`, columns, theme.companyProfile, theme);
+    };
+
+    return (
+        <div className="p-4 bg-[#f8fafc] min-h-screen text-slate-700">
+            {/* Header */}
+            <header className="rounded-xl bg-gradient-to-r from-primary-dark to-primary p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg shadow-primary-dark/10 no-print text-white">
+                <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/10">
+                        <FiBarChart2 size={20} />
+                    </div>
+                    <div>
+                        <h1 className="text-lg font-normal leading-tight text-white">Master Information System (MIS)</h1>
+                        <p className="text-white/80 text-[10px] uppercase font-normal tracking-widest mt-0.5">Hierarchical Finance Structure Report</p>
+                    </div>
+                </div>
+
+                <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+                    <div className="flex items-center gap-2">
+                        <span className="text-[9px] opacity-60 uppercase tracking-tighter">Branch</span>
+                        <select
+                            className="bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-white focus:outline-none focus:ring-1 focus:ring-white/50 cursor-pointer disabled:opacity-50"
+                            value={selectedBranch}
+                            onChange={e => setSelectedBranch(e.target.value)}
+                            disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                        >
+                            {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="" className="text-slate-800">All Branches</option>}
+                            {branches.map(branch => (
+                                <option key={branch.id} value={branch.id} className="text-slate-800">{branch.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <span className="text-[9px] opacity-60 uppercase tracking-tighter">Period</span>
+                        <div className="flex items-center gap-2 bg-white/5 px-2 py-1 rounded border border-white/10">
+                            <input
+                                type="date"
+                                className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                value={dateRange.startDate}
+                                onChange={e => setDateRange({ ...dateRange, startDate: e.target.value })}
+                            />
+                            <span className="text-white/30 text-xs">to</span>
+                            <input
+                                type="date"
+                                className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                value={dateRange.endDate}
+                                onChange={e => setDateRange({ ...dateRange, endDate: e.target.value })}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="relative">
+                        <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" size={14} />
+                        <input
+                            type="text"
+                            placeholder="Search..."
+                            className="bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-white/50 w-32 font-normal"
+                            value={searchTerm}
+                            onChange={e => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+
+                    <button
+                        onClick={fetchMISReport}
+                        className="bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
+                    >
+                        Apply
+                    </button>
+
+                    <button
+                        onClick={handleExportPDF}
+                        className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/10 backdrop-blur-sm shadow-sm"
+                        title="Export PDF"
+                    >
+                        <FiFileText size={14} />
+                    </button>
+                </div>
+            </header>
+
+            {loading ? (
+                <div className="text-center py-20 text-xs text-slate-400 uppercase tracking-widest font-normal animate-pulse">Aggregating Financial Hierarchy...</div>
+            ) : reportData.length > 0 ? (
+                <div className="border border-slate-300 shadow-xl shadow-slate-200/50 bg-white overflow-hidden rounded-lg">
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse">
+                            <thead>
+                                <tr className="bg-slate-50 text-[11px] uppercase text-slate-400 border-b border-slate-200">
+                                    <th className="px-6 py-3 text-left font-bold border-r border-slate-200">Financial Particulars</th>
+                                    <th className="px-6 py-3 text-right font-bold border-r border-slate-200 w-40">Opening (₹)</th>
+                                    <th className="px-6 py-3 text-right font-bold border-r border-slate-200 w-40">Debit (₹)</th>
+                                    <th className="px-6 py-3 text-right font-bold border-r border-slate-200 w-40">Credit (₹)</th>
+                                    <th className="px-6 py-3 text-right font-bold w-40">Closing (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {displayData.map((item, index) => (
+                                    <tr
+                                        key={item.id}
+                                        className={`transition-colors text-[13px] 
+                                            ${item.type === 'GROUP'
+                                                ? (item.depth === 0 ? 'bg-slate-100 border-t border-slate-300' : 'bg-slate-50/50')
+                                                : 'hover:bg-blue-50/50 border-b border-slate-100'
+                                            }`}
+                                    >
+                                        <td className="px-6 py-2 border-r border-slate-200/60">
+                                            <div
+                                                className="flex items-center gap-2"
+                                                style={{ paddingLeft: `${item.depth * 24}px` }}
+                                            >
+                                                {item.type === 'GROUP' ? (
+                                                    <button
+                                                        onClick={() => toggleRow(item.id)}
+                                                        className="text-slate-500 hover:text-primary transition-colors"
+                                                    >
+                                                        {expandedRows.has(item.id) ? <FiChevronDown size={14} strokeWidth={3} /> : <FiChevronRight size={14} strokeWidth={3} />}
+                                                    </button>
+                                                ) : (
+                                                    <span className="w-4 inline-block"></span>
+                                                )}
+
+                                                <span className={`
+                                                    ${item.type === 'GROUP'
+                                                        ? 'font-bold text-slate-800 uppercase tracking-tight'
+                                                        : 'font-normal text-slate-600 italic'
+                                                    }
+                                                `}>
+                                                    {item.name}
+                                                </span>
+
+                                                {item.type === 'GROUP' && (
+                                                    <span className="text-[9px] bg-slate-200 text-slate-600 px-1.5 rounded font-bold ml-2 opacity-70">GRP</span>
+                                                )}
+                                            </div>
+                                        </td>
+
+                                        {/* Amounts */}
+                                        <td className={`px-6 py-2 text-right tabular-nums border-r border-slate-200/60 
+                                            ${item.type === 'GROUP' ? 'font-bold text-slate-700' : 'font-normal text-slate-500'}`}>
+                                            {item.opening !== 0 ? item.opening.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-'}
+                                        </td>
+                                        <td className={`px-6 py-2 text-right tabular-nums border-r border-slate-200/60 
+                                            ${item.type === 'GROUP' ? 'font-bold text-slate-700' : 'font-normal text-slate-500'}`}>
+                                            {item.debit > 0 ? item.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-'}
+                                        </td>
+                                        <td className={`px-6 py-2 text-right tabular-nums border-r border-slate-200/60 
+                                            ${item.type === 'GROUP' ? 'font-bold text-slate-700' : 'font-normal text-slate-500'}`}>
+                                            {item.credit > 0 ? item.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-'}
+                                        </td>
+                                        <td className={`px-6 py-2 text-right tabular-nums 
+                                            ${item.type === 'GROUP' ? 'font-bold text-slate-800' : 'font-medium text-slate-600'}`}>
+                                            {item.closing !== 0 ? item.closing.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '0.00'}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            ) : (
+                <div className="text-center py-20 text-slate-300 text-xs font-normal uppercase tracking-widest">No Financial Data Available for this period</div>
+            )}
+
+            <style jsx global>{`
+                @media print {
+                    .no-print { display: none !important; }
+                }
+            `}</style>
+        </div>
+    );
+}

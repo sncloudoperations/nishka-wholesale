@@ -42,16 +42,23 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
               <thead>
                 <tr style={{ borderBottom: `2px solid ${config.accentColor || '#000'}`, borderTop: `2px solid ${config.accentColor || '#000'}`, fontSize: '10px', textTransform: 'uppercase', backgroundColor: config.accentColor ? `${config.accentColor}10` : 'transparent' }}>
                   <th style={{ textAlign: 'left', padding: '8px 4px' }}>Item</th>
-                  {activeTab === 'purchase' && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Gross</th>}
-                  {activeTab === 'purchase' && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Net Wt</th>}
-                  {activeTab === 'purchase' && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Touch</th>}
+                  {(activeTab === 'purchase' || activeTab === 'sales') && <th style={{ textAlign: 'center', padding: '8px 4px' }}>Purity</th>}
+                  <th style={{ textAlign: 'center', padding: '8px 4px' }}>Qty</th>
+                  {(activeTab === 'purchase' || activeTab === 'sales') && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Gross Wt</th>}
+                  {(activeTab === 'purchase' || activeTab === 'sales') && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Stone Wt</th>}
+                  {(activeTab === 'purchase' || activeTab === 'sales') && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Net Wt</th>}
+
                   {activeTab === 'purchase' && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Pure Wt</th>}
                   {componentStyle.showHSN && <th style={{ textAlign: 'left', padding: '8px 4px' }}>HSN</th>}
-                  <th style={{ textAlign: 'center', padding: '8px 4px' }}>Qty</th>
-                  <th style={{ textAlign: 'right', padding: '8px 4px' }}>Price</th>
+
+                  <th style={{ textAlign: 'right', padding: '8px 4px' }}>Rate</th>
+                  {(activeTab === 'sales') && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Metal Val</th>}
+                  {(activeTab === 'sales') && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Making</th>}
+                  {(activeTab === 'sales') && <th style={{ textAlign: 'right', padding: '8px 4px' }}>St Charge</th>}
+
                   {componentStyle.showDiscount && <th style={{ textAlign: 'right', padding: '8px 4px' }}>Disc %</th>}
                   {componentStyle.showTax && <th style={{ textAlign: 'right', padding: '8px 4px' }}>{companyProfile?.taxSystem || 'Tax'}</th>}
-                  <th style={{ textAlign: 'right', padding: '8px 4px' }}>Total</th>
+                  <th style={{ textAlign: 'right', padding: '8px 4px' }}>Total Amount</th>
                 </tr>
               </thead>
               <tbody style={{ fontSize: '10px' }}>
@@ -64,31 +71,65 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
                     <tr key={item.id} style={{ borderBottom: '1px solid #eee' }}>
                       <td style={{ padding: '8px 4px' }}>
                         <b style={{ fontSize: '11px' }}>{item.product?.name || item.name}</b>
-                        {isJewellery && activeTab !== 'purchase' && (
-                          <div style={{ fontSize: '8px', color: '#666', marginTop: '2px' }}>
-                            {item.netWeight > 0 && <span>Wt: {parseFloat(item.netWeight).toFixed(3)}g </span>}
-                            {item.purity && <span>({item.purity}) </span>}
-                            {item.metalRate > 0 && <span>@ ₹{parseFloat(item.metalRate).toFixed(2)} </span>}
-                            {item.makingCharge > 0 && <span>+ Labor: ₹{parseFloat(item.makingCharge).toFixed(2)}</span>}
-                          </div>
+                        {/* Fallback for non-detailed view or non-jewellery items */}
+                        {!isJewellery && activeTab !== 'purchase' && item.product?.description && (
+                          <div style={{ fontSize: '9px', color: '#666' }}>{item.product.description}</div>
                         )}
                         {item.product?.isTaxInclusive && <span style={{ fontSize: '8px', color: '#666', display: 'block' }}>(Inc. Tax)</span>}
                       </td>
-                      {activeTab === 'purchase' && (
+
+                      {/* Purity */}
+                      {(activeTab === 'purchase' || activeTab === 'sales') && (
+                        <td style={{ textAlign: 'center', padding: '8px 4px' }}>{item.purity || '-'}</td>
+                      )}
+
+                      {/* Qty */}
+                      <td style={{ textAlign: 'center', padding: '8px 4px' }}>{item.quantity}</td>
+
+                      {/* Weight Columns for Purchase & Sales */}
+                      {(activeTab === 'purchase' || activeTab === 'sales') && (
                         <>
                           <td style={{ textAlign: 'right', padding: '8px 4px' }}>{(parseFloat(item.grossWeight) || 0).toFixed(3)}</td>
+                          <td style={{ textAlign: 'right', padding: '8px 4px' }}>{(parseFloat(item.stoneWeight) || 0).toFixed(3)}</td>
                           <td style={{ textAlign: 'right', padding: '8px 4px' }}>{(parseFloat(item.netWeight) || 0).toFixed(3)}</td>
-                          <td style={{ textAlign: 'right', padding: '8px 4px' }}>{(parseFloat(item.purity) || 0).toFixed(2)}%</td>
-                          <td style={{ textAlign: 'right', padding: '8px 4px' }}>{((parseFloat(item.netWeight) || 0) * (parseFloat(item.purity) || 0) / 100).toFixed(3)}</td>
                         </>
                       )}
-                      {componentStyle.showHSN && (
-                        <td style={{ padding: '8px 4px' }}>
-                          {item.product?.hsnCode || item.hsnCode || '-'}
-                        </td>
+
+                      {/* Pure Wt (Purchase Only) */}
+                      {activeTab === 'purchase' && (
+                        <td style={{ textAlign: 'right', padding: '8px 4px' }}>{((parseFloat(item.netWeight) || 0) * (parseFloat(item.purity) || 0) / 100).toFixed(3)}</td>
                       )}
-                      <td style={{ textAlign: 'center', padding: '8px 4px' }}>{item.quantity}</td>
-                      <td style={{ textAlign: 'right', padding: '8px 4px' }}>{parseFloat(item.unitPrice || item.price || item.totalCost / (item.quantity || 1)).toFixed(2)}</td>
+
+                      {/* HSN */}
+                      {componentStyle.showHSN && (
+                        <td style={{ padding: '8px 4px' }}>{item.product?.hsnCode || item.hsnCode || '-'}</td>
+                      )}
+
+                      {/* Rate / Price */}
+                      <td style={{ textAlign: 'right', padding: '8px 4px' }}>
+                        {parseFloat(item.metalRate || item.unitPrice || item.price || 0).toFixed(2)}
+                      </td>
+
+                      {/* Sales Specific: Metal Value, Making, Stone Charge */}
+                      {activeTab === 'sales' && (
+                        <>
+                          <td style={{ textAlign: 'right', padding: '8px 4px' }}>
+                            {/* Metal Value = NetWt * Rate */}
+                            {(parseFloat(item.netWeight || 0) * parseFloat(item.metalRate || 0)).toFixed(2)}
+                          </td>
+                          <td style={{ textAlign: 'right', padding: '8px 4px' }}>
+                            {/* Making Charge */}
+                            {item.makingChargeType === 'per_gram'
+                              ? ((parseFloat(item.makingCharge || 0) * parseFloat(item.netWeight || 0)).toFixed(2))
+                              : parseFloat(item.makingCharge || 0).toFixed(2)
+                            }
+                          </td>
+                          <td style={{ textAlign: 'right', padding: '8px 4px' }}>
+                            {(parseFloat(item.stoneCharges) || 0).toFixed(2)}
+                          </td>
+                        </>
+                      )}
+
                       {componentStyle.showDiscount && <td style={{ textAlign: 'right', padding: '8px 4px' }}>{discPercent}%</td>}
                       {componentStyle.showTax && <td style={{ textAlign: 'right', padding: '8px 4px' }}>{(item.product?.taxRate || item.taxRate || 0)}%</td>}
                       <td style={{ textAlign: 'right', padding: '8px 4px', fontWeight: 'bold' }}>{parseFloat(item.total || item.totalCost).toFixed(2)}</td>

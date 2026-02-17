@@ -11,6 +11,9 @@ import { useTheme } from '@/context/ThemeContext';
 export default function PaymentVoucher() {
     const { theme } = useTheme();
     const [ledgers, setLedgers] = useState([]);
+    const [branches, setBranches] = useState([]);
+    const [selectedBranch, setSelectedBranch] = useState('');
+    const [user, setUser] = useState(null);
     const [activeTab, setActiveTab] = useState('create');
     const [formData, setFormData] = useState({
         date: new Date().toISOString().split('T')[0],
@@ -34,9 +37,39 @@ export default function PaymentVoucher() {
     const [printVoucher, setPrintVoucher] = useState(null);
 
     useEffect(() => {
-        fetchLedgers();
-        fetchHistory();
+        const loadInitialData = async () => {
+            const storedUser = localStorage.getItem('user');
+            if (storedUser) {
+                const u = JSON.parse(storedUser);
+                setUser(u);
+
+                // Load Branches
+                try {
+                    const res = await api.get('/branches');
+                    setBranches(res.data);
+
+                    if (u.role === 'admin' || u.branchType === 'HEAD_OFFICE') {
+                        // Global user - default to first branch or keep empty if they want to select
+                        // Usually better to select their own branch if applicable, or first one
+                        setSelectedBranch(u.branchId?.toString() || res.data[0]?.id?.toString() || '');
+                    } else {
+                        // Restricted user
+                        setSelectedBranch(u.branchId?.toString() || '');
+                    }
+                } catch (err) {
+                    console.error("Failed to load branches", err);
+                }
+            }
+            fetchLedgers();
+        };
+        loadInitialData();
     }, []);
+
+    useEffect(() => {
+        if (selectedBranch) {
+            fetchHistory();
+        }
+    }, [selectedBranch]);
 
     const fetchLedgers = async () => {
         try {
@@ -51,7 +84,8 @@ export default function PaymentVoucher() {
     const fetchHistory = async () => {
         setHistoryLoading(true);
         try {
-            const res = await api.get('/accounting/vouchers?voucherType=PAYMENT');
+            // Note: Currently backend might not filter by branchId query param, but we send it for future compatibility
+            const res = await api.get(`/accounting/vouchers?voucherType=PAYMENT&branchId=${selectedBranch}`);
             setVouchers(res.data);
         } catch (err) {
             console.error(err);
@@ -63,6 +97,12 @@ export default function PaymentVoucher() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!selectedBranch) {
+            toast.error("Please select a branch");
+            return;
+        }
+
         setIsSaveModalOpen(true);
     };
 
@@ -70,15 +110,20 @@ export default function PaymentVoucher() {
         setIsSaveModalOpen(false);
         setIsSubmitting(true);
         try {
+            const payload = {
+                ...formData,
+                branchId: parseInt(selectedBranch)
+            };
+
             let res;
             if (editId) {
                 res = await api.put(`/accounting/vouchers/${editId}`, {
-                    ...formData,
+                    ...payload,
                     voucherType: 'PAYMENT'
                 });
                 toast.success('Payment voucher updated successfully!');
             } else {
-                res = await api.post('/accounting/vouchers/payment', formData);
+                res = await api.post('/accounting/vouchers/payment', payload);
                 toast.success(`Payment voucher ${res.data.voucherNumber} created successfully!`);
             }
 
@@ -124,6 +169,8 @@ export default function PaymentVoucher() {
             narration: v.narration || '',
             reference: v.reference || ''
         });
+        // Also set branch if available in voucher (future proofing)
+        // if (v.branchId) setSelectedBranch(v.branchId.toString());
         setActiveTab('create');
     };
 
@@ -161,6 +208,8 @@ export default function PaymentVoucher() {
     const selectedPaymentAccount = ledgers.find(l => l.id == formData.paymentAccount);
     const selectedExpenseAccount = ledgers.find(l => l.id == formData.expenseAccount);
 
+    const isGlobal = user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE';
+
     return (
         <div className="max-w-6xl mx-auto p-4 md:p-6 animate-in fade-in duration-500">
             {printVoucher && (
@@ -181,19 +230,34 @@ export default function PaymentVoucher() {
                     <p className="text-slate-500 text-xs font-medium mt-1 uppercase tracking-wider">Record cash or bank payments</p>
                 </div>
 
-                <div className="flex bg-slate-100 p-1 rounded-lg w-fit shadow-inner">
-                    <button
-                        onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
-                    >
-                        <FiPlus /> {editId ? 'EDIT ENTRY' : 'NEW ENTRY'}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('history')}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
-                    >
-                        <FiList /> HISTORY
-                    </button>
+                <div className="flex flex-col md:flex-row gap-3">
+                    {/* Branch Selection for Global Users */}
+                    {isGlobal && (
+                        <select
+                            value={selectedBranch}
+                            onChange={(e) => setSelectedBranch(e.target.value)}
+                            className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold shadow-sm focus:ring-2 focus:ring-primary focus:border-primary placeholder-slate-400"
+                        >
+                            {branches.map(b => (
+                                <option key={b.id} value={b.id}>{b.name}</option>
+                            ))}
+                        </select>
+                    )}
+
+                    <div className="flex bg-slate-100 p-1 rounded-lg w-fit shadow-inner">
+                        <button
+                            onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
+                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                            <FiPlus /> {editId ? 'EDIT ENTRY' : 'NEW ENTRY'}
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('history')}
+                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                            <FiList /> HISTORY
+                        </button>
+                    </div>
                 </div>
             </header>
 
@@ -356,9 +420,10 @@ export default function PaymentVoucher() {
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-slate-50 border-b border-slate-200">
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[15%]">Date</th>
+                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Date</th>
+                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Branch</th>
                                         <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[15%]">Voucher No</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[45%]">Transaction Path</th>
+                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[40%]">Transaction Path</th>
                                         <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount Paid</th>
                                         <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[10%]">Actions</th>
                                     </tr>
@@ -366,14 +431,14 @@ export default function PaymentVoucher() {
                                 <tbody className="divide-y divide-slate-100">
                                     {historyLoading ? (
                                         <tr>
-                                            <td colSpan="5" className="px-6 py-12 text-center text-slate-400">
+                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400">
                                                 <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent mx-auto mb-3"></div>
                                                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Syncing Registry...</span>
                                             </td>
                                         </tr>
                                     ) : vouchers.length === 0 ? (
                                         <tr>
-                                            <td colSpan="5" className="px-6 py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
+                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
                                                 No payment history detected
                                             </td>
                                         </tr>
@@ -392,6 +457,9 @@ export default function PaymentVoucher() {
                                                                 {v.reference || '-'}
                                                             </span>
                                                         </div>
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <span className="text-sm font-bold text-slate-700">{v.branch?.name || '-'}</span>
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className="text-sm font-bold text-slate-900">{v.voucherNumber}</span>
@@ -477,6 +545,7 @@ export default function PaymentVoucher() {
                 confirmText={editId ? "Update Now" : "Post Payment"}
                 details={[
                     { label: 'Voucher Date', value: formData.date },
+                    { label: 'Branch', value: branches.find(b => b.id == selectedBranch)?.name || 'N/A' },
                     { label: 'Payment From', value: ledgers.find(l => l.id == formData.paymentAccount)?.name || 'N/A' },
                     { label: 'Amount', value: `₹${parseFloat(formData.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` },
                     { label: 'Reference', value: formData.reference || 'N/A' }

@@ -12,6 +12,8 @@ export default function B2BInvoice() {
   const [states, setStates] = useState([]);
   const [settings, setSettings] = useState(null);
   const [company, setCompany] = useState(null);
+  const [branches, setBranches] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('');
   const [user, setUser] = useState(null);
 
   // Tab State
@@ -60,18 +62,27 @@ export default function B2BInvoice() {
 
     const fetchData = async () => {
       try {
-        const [custRes, prodRes, statesRes, settingsRes, companyRes] = await Promise.all([
+        const [custRes, prodRes, statesRes, settingsRes, companyRes, branchRes] = await Promise.all([
           api.get('/customers'),
           api.get('/products'),
           api.get('/states'),
           api.get('/gst-settings'),
-          api.get('/company')
+          api.get('/company'),
+          api.get('/branches')
         ]);
         setCustomers(custRes.data.filter(c => c.gstin)); // Only show B2B customers
         setProducts(prodRes.data);
         setStates(statesRes.data);
         setSettings(settingsRes.data);
         setCompany(companyRes.data);
+        setBranches(branchRes.data);
+
+        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        if (u.role === 'admin' || u.branchType === 'HEAD_OFFICE') {
+          if (branchRes.data.length > 0) setSelectedBranch(branchRes.data[0].id.toString());
+        } else {
+          if (u.branchId) setSelectedBranch(u.branchId.toString());
+        }
       } catch (err) {
         console.error(err);
         toast.error('Failed to load data');
@@ -211,7 +222,7 @@ export default function B2BInvoice() {
           discountPercent: i.discountPercent
         })),
         saleDate: invoiceDate,
-        branchId: user?.branchId || 1,
+        branchId: selectedBranch ? parseInt(selectedBranch) : (user?.branchId || 1),
         placeOfSupply,
         transportMode,
         vehicleNumber,
@@ -441,7 +452,7 @@ export default function B2BInvoice() {
           <div className="lg:col-span-2 space-y-4">
             {/* Customer & Date */}
             <div className="bg-white rounded-xl border border-slate-200 p-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-slate-600 mb-1">Party (Customer)</label>
                   <SearchableSelect
@@ -459,6 +470,19 @@ export default function B2BInvoice() {
                     onChange={(e) => setInvoiceDate(e.target.value)}
                     className="input"
                   />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600 mb-1">Branch</label>
+                  <select
+                    value={selectedBranch}
+                    onChange={(e) => setSelectedBranch(e.target.value)}
+                    disabled={!(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE')}
+                    className="input"
+                  >
+                    {branches.map(b => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -740,8 +764,9 @@ export default function B2BInvoice() {
             ) : (
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 text-slate-600">
-                  <tr>
+                  <tr className="bg-slate-50 text-slate-600">
                     <th className="text-left p-4">Invoice No</th>
+                    <th className="text-left p-4">Branch</th>
                     <th className="text-left p-4">Date</th>
                     <th className="text-left p-4">Customer</th>
                     <th className="text-left p-4">GSTIN</th>
@@ -754,7 +779,10 @@ export default function B2BInvoice() {
                 <tbody>
                   {invoices.map(inv => (
                     <tr key={inv.id} className="border-b border-slate-50 hover:bg-slate-50">
-                      <td className="p-4 font-medium text-blue-600">{inv.invoiceNumber}</td>
+                      <td className="p-4">
+                        <span className="font-medium text-blue-600">{inv.invoiceNumber}</span>
+                      </td>
+                      <td className="p-4 font-medium text-slate-600">{inv.branch?.name || '-'}</td>
                       <td className="p-4">{new Date(inv.saleDate).toLocaleDateString('en-IN')}</td>
                       <td className="p-4 font-medium">{inv.customer?.name}</td>
                       <td className="p-4 text-slate-500 text-xs">{inv.customer?.gstin}</td>
@@ -830,32 +858,35 @@ export default function B2BInvoice() {
             )}
           </div>
         </div>
-      )}
+      )
+      }
 
       {/* E-Way Bill Modal */}
-      {showEwayModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-            <h3 className="text-lg font-bold text-slate-800 mb-4">E-Way Bill Required</h3>
-            <p className="text-sm text-slate-500 mb-4">Invoice value exceeds ₹{settings?.ewayBillThreshold}. Please enter E-Way Bill number.</p>
-            <input
-              type="text"
-              value={ewayBillNumber}
-              onChange={(e) => setEwayBillNumber(e.target.value)}
-              className="input mb-4"
-              placeholder="E-Way Bill Number"
-            />
-            <div className="flex gap-3">
-              <button onClick={() => { setShowEwayModal(false); handlePrint(); }} className="flex-1 btn border border-slate-300 text-slate-600 py-2 rounded-lg">
-                Skip for Now
-              </button>
-              <button onClick={handleSaveEway} className="flex-1 btn bg-emerald-600 text-white py-2 rounded-lg">
-                Save & Print
-              </button>
+      {
+        showEwayModal && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+            <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+              <h3 className="text-lg font-bold text-slate-800 mb-4">E-Way Bill Required</h3>
+              <p className="text-sm text-slate-500 mb-4">Invoice value exceeds ₹{settings?.ewayBillThreshold}. Please enter E-Way Bill number.</p>
+              <input
+                type="text"
+                value={ewayBillNumber}
+                onChange={(e) => setEwayBillNumber(e.target.value)}
+                className="input mb-4"
+                placeholder="E-Way Bill Number"
+              />
+              <div className="flex gap-3">
+                <button onClick={() => { setShowEwayModal(false); handlePrint(); }} className="flex-1 btn border border-slate-300 text-slate-600 py-2 rounded-lg">
+                  Skip for Now
+                </button>
+                <button onClick={handleSaveEway} className="flex-1 btn bg-emerald-600 text-white py-2 rounded-lg">
+                  Save & Print
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      }
 
       {/* Hidden Print Component */}
       <div className="hidden">
@@ -863,6 +894,6 @@ export default function B2BInvoice() {
           {lastInvoice && <GSTInvoicePrint data={lastInvoice} />}
         </div>
       </div>
-    </div>
+    </div >
   );
 }

@@ -91,6 +91,8 @@ export default function PurchaseInvoice({ purchase, onClose }) {
     const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
     const qrData = `${baseUrl}/view-purchase/${purchase.id}`;
 
+    const totalInvoiceValue = taxRows.reduce((a, b) => a + b.taxable + b.sgstAmount + b.cgstAmount + b.igstAmount, 0) + (parseFloat(purchase.roundOffAmount) || 0);
+
     return (
         <div className="fixed inset-0 bg-white z-[9999] overflow-auto p-4 print:p-0">
             <div className="max-w-[900px] mx-auto p-4 flex flex-col font-sans text-slate-900 bg-white min-h-screen">
@@ -280,6 +282,10 @@ export default function PurchaseInvoice({ purchase, onClose }) {
                             <td className="py-2 text-right text-slate-900">{taxRows.reduce((a, b) => a + b.cgstAmount, 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                             <td className="py-2 text-right text-slate-900">{taxRows.reduce((a, b) => a + b.igstAmount, 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         </tr>
+                        <tr className="border-t border-slate-200">
+                            <td colSpan="5" className="py-2 text-right uppercase tracking-widest text-slate-400 text-[10px]">Total Invoice Value</td>
+                            <td colSpan="3" className="py-2 text-right text-slate-900 text-sm">₹{(totalInvoiceValue - (parseFloat(purchase.roundOffAmount) || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        </tr>
                     </tfoot>
                 </table>
 
@@ -290,7 +296,7 @@ export default function PurchaseInvoice({ purchase, onClose }) {
                             <div>
                                 <h4 className="text-[10px] font-black uppercase text-slate-400 mb-0.5">Amount in Words</h4>
                                 <div className="text-[11px] font-black text-slate-900 uppercase italic leading-tight">
-                                    {numberToWords(parseFloat(purchase.totalAmount))}
+                                    {numberToWords(totalInvoiceValue)}
                                 </div>
                             </div>
 
@@ -315,7 +321,7 @@ export default function PurchaseInvoice({ purchase, onClose }) {
                         <div className="w-80 space-y-1 bg-slate-50 p-4 rounded-xl border border-slate-200">
                             <div className="flex justify-between text-[12px] font-bold text-slate-500">
                                 <span className="uppercase tracking-wider">Gross Total</span>
-                                <span>₹{(parseFloat(purchase.subTotal) + (parseFloat(purchase.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0)) || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                <span>₹{(totalInvoiceValue - (parseFloat(purchase.roundOffAmount) || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                             </div>
                             <div className="flex justify-between text-[12px] font-bold text-slate-500">
                                 <span className="uppercase tracking-wider">TDS Amount (-)</span>
@@ -327,7 +333,7 @@ export default function PurchaseInvoice({ purchase, onClose }) {
                             </div>
                             <div className="flex justify-between text-[18px] font-black text-slate-900 border-t border-slate-300 pt-2 mt-2">
                                 <span className="uppercase tracking-tight">Net Payable</span>
-                                <span>₹{parseFloat(purchase.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                <span>₹{totalInvoiceValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                             </div>
                         </div>
                     </div>

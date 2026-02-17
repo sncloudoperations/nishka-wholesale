@@ -16,8 +16,16 @@ export default function ReceiptVoucher() {
         incomeAccount: '',
         amount: '',
         narration: '',
-        reference: ''
+        date: new Date().toISOString().split('T')[0],
+        receiptAccount: '',
+        incomeAccount: '',
+        amount: '',
+        narration: '',
+        reference: '',
+        branchId: ''
     });
+    const [branches, setBranches] = useState([]);
+    const [user, setUser] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // History State
@@ -38,11 +46,28 @@ export default function ReceiptVoucher() {
 
     const fetchLedgers = async () => {
         try {
-            const res = await api.get('/accounting/ledgers');
-            setLedgers(res.data);
+            const [ledgerRes, branchRes] = await Promise.all([
+                api.get('/accounting/ledgers'),
+                api.get('/branches')
+            ]);
+            setLedgers(ledgerRes.data);
+            setBranches(branchRes.data);
+
+            const u = JSON.parse(localStorage.getItem('user') || '{}');
+            setUser(u);
+
+            if (u.role === 'admin' || u.branchType === 'HEAD_OFFICE') {
+                if (branchRes.data.length > 0 && !formData.branchId) {
+                    setFormData(prev => ({ ...prev, branchId: branchRes.data[0].id.toString() }));
+                }
+            } else {
+                if (u.branchId) {
+                    setFormData(prev => ({ ...prev, branchId: u.branchId.toString() }));
+                }
+            }
         } catch (err) {
             console.error(err);
-            toast.error('Failed to load ledgers');
+            toast.error('Failed to load data');
         }
     };
 
@@ -76,7 +101,10 @@ export default function ReceiptVoucher() {
                 });
                 toast.success('Receipt voucher updated successfully!');
             } else {
-                res = await api.post('/accounting/vouchers/receipt', formData);
+                res = await api.post('/accounting/vouchers/receipt', {
+                    ...formData,
+                    branchId: user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' ? parseInt(formData.branchId) : user?.branchId
+                });
                 toast.success(`Receipt voucher ${res.data.voucherNumber} created successfully!`);
 
                 // WhatsApp Integration for Receipts
@@ -238,7 +266,21 @@ export default function ReceiptVoucher() {
                         </div>
 
                         <form onSubmit={handleSubmit} className="p-6">
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Branch</label>
+                                        <select
+                                            value={formData.branchId}
+                                            onChange={e => setFormData({ ...formData, branchId: e.target.value })}
+                                            className="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-sm font-semibold transition-all outline-none"
+                                        >
+                                            {branches.map(b => (
+                                                <option key={b.id} value={b.id}>{b.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
                                 <div>
                                     <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Voucher Date</label>
                                     <div className="relative group">
@@ -378,9 +420,10 @@ export default function ReceiptVoucher() {
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-slate-50 border-b border-slate-200">
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[15%]">Date</th>
+                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Date</th>
+                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Branch</th>
                                         <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[15%]">Voucher No</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[45%]">Transaction Path</th>
+                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[40%]">Transaction Path</th>
                                         <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount Received</th>
                                         <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[10%]">Actions</th>
                                     </tr>
@@ -388,14 +431,14 @@ export default function ReceiptVoucher() {
                                 <tbody className="divide-y divide-slate-100">
                                     {historyLoading ? (
                                         <tr>
-                                            <td colSpan="5" className="px-6 py-12 text-center text-slate-400">
+                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400">
                                                 <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent mx-auto mb-3"></div>
                                                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Syncing Registry...</span>
                                             </td>
                                         </tr>
                                     ) : vouchers.length === 0 ? (
                                         <tr>
-                                            <td colSpan="5" className="px-6 py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
+                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
                                                 No receipt history detected
                                             </td>
                                         </tr>
@@ -414,6 +457,9 @@ export default function ReceiptVoucher() {
                                                                 {v.reference || '-'}
                                                             </span>
                                                         </div>
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <span className="text-sm font-bold text-slate-700">{v.branch?.name || '-'}</span>
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className="text-sm font-bold text-slate-900">{v.voucherNumber}</span>

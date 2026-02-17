@@ -7,7 +7,7 @@ export default function Branches() {
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [formData, setFormData] = useState({ name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH' });
+  const [formData, setFormData] = useState({ name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH', storeNumber: '' });
   const [editingId, setEditingId] = useState(null);
   const [user, setUser] = useState(null);
 
@@ -42,7 +42,7 @@ export default function Branches() {
       }
       setShowModal(false);
       setEditingId(null);
-      setFormData({ name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH' });
+      setFormData({ name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH', storeNumber: '' });
       fetchBranches();
     } catch (err) {
       console.error(err);
@@ -58,7 +58,8 @@ export default function Branches() {
       phone: branch.phone || '',
       email: branch.email || '',
       isActive: branch.isActive,
-      type: branch.type || 'BRANCH'
+      type: branch.type || 'BRANCH',
+      storeNumber: branch.storeNumber || ''
     });
     setShowModal(true);
   };
@@ -111,9 +112,16 @@ export default function Branches() {
               </div>
 
               <h3 className="text-lg font-bold text-slate-800 mb-1">{branch.name}</h3>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded border mb-4 inline-block ${branch.type === 'HEAD_OFFICE' ? 'bg-purple-50 text-purple-700 border-purple-100' : 'bg-blue-50 text-blue-700 border-blue-100'}`}>
-                {branch.type === 'HEAD_OFFICE' ? 'HEAD OFFICE' : 'BRANCH'}
-              </span>
+              <div className="flex gap-2 mb-4">
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded border inline-block ${branch.type === 'HEAD_OFFICE' ? 'bg-purple-50 text-purple-700 border-purple-100' : 'bg-blue-50 text-blue-700 border-blue-100'}`}>
+                  {branch.type === 'HEAD_OFFICE' ? 'HEAD OFFICE' : 'BRANCH'}
+                </span>
+                {branch.storeNumber && (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded border inline-block bg-emerald-50 text-emerald-700 border-emerald-100">
+                    {branch.storeNumber}
+                  </span>
+                )}
+              </div>
 
               <div className="space-y-3 text-sm text-slate-600">
                 <div className="flex items-center gap-3">
@@ -162,6 +170,17 @@ export default function Branches() {
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Store Number (Required for SKU)</label>
+                <input
+                  className="input"
+                  placeholder="e.g. CHN01"
+                  value={formData.storeNumber}
+                  onChange={e => setFormData({ ...formData, storeNumber: e.target.value })}
+                />
+                <p className="text-[10px] text-slate-400 mt-1">This code will be used as prefix for generated SKUs</p>
               </div>
 
               <div>

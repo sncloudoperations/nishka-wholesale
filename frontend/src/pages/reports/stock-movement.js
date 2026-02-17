@@ -27,7 +27,9 @@ export default function StockMovementRegister() {
         if (storedUser) {
             const u = JSON.parse(storedUser);
             setUser(u);
-            setSelectedBranch(u.branchId?.toString() || '');
+            if (u.role !== 'admin' && u.branchType !== 'HEAD_OFFICE') {
+                setSelectedBranch(u.branchId?.toString() || '');
+            }
         }
         fetchInitialData();
     }, []);

@@ -21,7 +21,7 @@ export default function StockBalanceReport() {
         if (storedUser) {
             const u = JSON.parse(storedUser);
             setUser(u);
-            if (u.role !== 'admin') {
+            if (u.role !== 'admin' && u.branchType !== 'HEAD_OFFICE') {
                 setBranchId(u.branchId?.toString() || '');
             }
         }

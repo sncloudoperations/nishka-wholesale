@@ -28,9 +28,12 @@ export default function CashBookReport() {
             }
         }
         fetchCompanyProfile();
-        fetchCashReport();
         fetchBranches();
     }, []); // Initial load
+
+    useEffect(() => {
+        fetchCashReport();
+    }, [startDate, endDate, selectedBranch]);
 
     const fetchBranches = async () => {
         try {

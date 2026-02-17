@@ -232,6 +232,7 @@ export default function DeliveryChallan() {
             <thead className="bg-slate-50 text-slate-600">
               <tr>
                 <th className="text-left p-4">Challan No</th>
+                <th className="text-left p-4">Branch</th>
                 <th className="text-left p-4">Date</th>
                 <th className="text-left p-4">Party</th>
                 <th className="text-left p-4">Reason</th>
@@ -244,6 +245,7 @@ export default function DeliveryChallan() {
               {challans.map(challan => (
                 <tr key={challan.id} className="border-b border-slate-50 hover:bg-slate-50">
                   <td className="p-4 font-medium">{challan.challanNumber}</td>
+                  <td className="p-4">{challan.branch?.name || '-'}</td>
                   <td className="p-4">{new Date(challan.challanDate).toLocaleDateString('en-IN')}</td>
                   <td className="p-4">{challan.customer?.name || '-'}</td>
                   <td className="p-4">{challan.reasonForMovement}</td>
@@ -253,8 +255,8 @@ export default function DeliveryChallan() {
                       value={challan.status}
                       onChange={(e) => handleStatusUpdate(challan.id, e.target.value)}
                       className={`text-xs font-medium px-2 py-1 rounded ${challan.status === 'delivered' ? 'bg-green-100 text-green-700' :
-                          challan.status === 'cancelled' ? 'bg-red-100 text-red-700' :
-                            'bg-yellow-100 text-yellow-700'
+                        challan.status === 'cancelled' ? 'bg-red-100 text-red-700' :
+                          'bg-yellow-100 text-yellow-700'
                         }`}
                     >
                       <option value="pending">Pending</option>
@@ -272,7 +274,7 @@ export default function DeliveryChallan() {
               ))}
               {challans.length === 0 && (
                 <tr>
-                  <td colSpan="7" className="p-8 text-center text-slate-400">No challans found</td>
+                  <td colSpan="8" className="p-8 text-center text-slate-400">No challans found</td>
                 </tr>
               )}
             </tbody>
