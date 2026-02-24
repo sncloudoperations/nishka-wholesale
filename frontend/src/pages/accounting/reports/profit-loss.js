@@ -130,8 +130,10 @@ export default function ProfitLoss() {
     }, []);
 
     useEffect(() => {
-        fetchProfitLoss();
-    }, [dateRange, selectedBranch]); // Reload when branch/date changes
+        if (user) {
+            fetchProfitLoss();
+        }
+    }, [dateRange, selectedBranch, user]);
 
     const fetchBranches = async () => {
         try {

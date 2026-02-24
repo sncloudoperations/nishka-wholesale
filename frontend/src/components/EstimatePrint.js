@@ -33,8 +33,10 @@ const numberToWords = (num) => {
     return result + ' Only';
 };
 
-const EstimatePrint = React.forwardRef(({ data }, ref) => {
-    const { sale, company } = data || {};
+const EstimatePrint = React.forwardRef(({ data, estimate, company: companyProp }, ref) => {
+    // Support both: `data={{ sale, company }}` (from POS) and `estimate={}` + `company={}` (from Sales Estimates page)
+    const sale = data?.sale || estimate;
+    const company = data?.company || companyProp;
 
     const amountInWords = useMemo(() => {
         if (!sale?.totalAmount) return '';
@@ -47,15 +49,15 @@ const EstimatePrint = React.forwardRef(({ data }, ref) => {
     const saleItems = sale.items.filter(i => (i.netWeight && parseFloat(i.netWeight) > 0) || (i.purity));
     const otherItems = sale.items.filter(i => !((i.netWeight && parseFloat(i.netWeight) > 0) || (i.purity)));
 
-    // Calculate Subtotals
-    const saleTotal = saleItems.reduce((acc, i) => acc + parseFloat(i.total), 0);
-    const otherTotal = otherItems.reduce((acc, i) => acc + parseFloat(i.total), 0);
+    // Calculate Subtotals (tax-inclusive grand total per section)
+    const saleTotal = saleItems.reduce((acc, i) => acc + parseFloat(i.total || 0) + parseFloat(i.taxAmount || 0), 0);
+    const otherTotal = otherItems.reduce((acc, i) => acc + parseFloat(i.total || 0) + parseFloat(i.taxAmount || 0), 0);
 
     return (
         <div ref={ref} className="bg-white text-black font-sans" style={{ width: '210mm', minHeight: '297mm', padding: '20px' }}>
 
             {/* Header (Simplified) */}
-            <h1 className="text-center text-xl font-bold uppercase underline tracking-wide mb-4">Invoice</h1>
+            <h1 className="text-center text-xl font-bold uppercase underline tracking-wide mb-4">Sales Estimate</h1>
 
             <div className="flex justify-between text-xs mb-2 font-bold">
                 <div>
@@ -64,7 +66,7 @@ const EstimatePrint = React.forwardRef(({ data }, ref) => {
                     <p className="mt-1">Sales Man Name <span className="uppercase ml-2">{sale.salesman?.name || 'ADMIN'}</span></p>
                 </div>
                 <div>
-                    <p>Invoice Number # <span className="ml-2 font-mono">{sale.invoiceNumber}</span></p>
+                    <p>Estimate No. # <span className="ml-2 font-mono">{sale.invoiceNumber}</span></p>
                     <p className="mt-1">Billing Date <span className="ml-2">{new Date(sale.saleDate).toLocaleDateString('en-GB')}</span></p>
                 </div>
             </div>
@@ -88,18 +90,23 @@ const EstimatePrint = React.forwardRef(({ data }, ref) => {
                         </tr>
                     </thead>
                     <tbody>
-                        {saleItems.map((item, idx) => (
-                            <tr key={idx} className="border-b border-gray-200">
-                                <td className="py-1">{item.product?.name || item.name}</td>
-                                <td className="text-center py-1">{item.quantity}</td>
-                                <td className="text-right py-1">{parseFloat(item.grossWeight || 0).toFixed(3)}</td>
-                                <td className="text-right py-1">{parseFloat(item.stoneWeight || 0).toFixed(3)}</td>
-                                <td className="text-right py-1">{parseFloat(item.netWeight || 0).toFixed(3)}</td>
-                                <td className="text-center py-1">{item.purity || '-'}%</td>
-                                <td className="text-right py-1">{item.pureWeight ? parseFloat(item.pureWeight).toFixed(3) : '-'}</td>
-                                <td className="text-right py-1 font-bold">{parseFloat(item.total).toFixed(2)}</td>
-                            </tr>
-                        ))}
+                        {saleItems.map((item, idx) => {
+                            // Grand total per item (tax-inclusive)
+                            const itemGrand = parseFloat(item.total || 0) + parseFloat(item.taxAmount || 0);
+                            const touch = parseFloat(item.salesTouch || item.productTouch || item.purity || 0);
+                            return (
+                                <tr key={idx} className="border-b border-gray-200">
+                                    <td className="py-1">{item.product?.name || item.name}</td>
+                                    <td className="text-center py-1">{item.quantity}</td>
+                                    <td className="text-right py-1">{parseFloat(item.grossWeight || 0).toFixed(3)}</td>
+                                    <td className="text-right py-1">{parseFloat(item.stoneWeight || 0).toFixed(3)}</td>
+                                    <td className="text-right py-1">{parseFloat(item.netWeight || 0).toFixed(3)}</td>
+                                    <td className="text-center py-1">{touch > 0 ? touch : '-'}</td>
+                                    <td className="text-right py-1">{item.pureWeight ? parseFloat(item.pureWeight).toFixed(3) : '-'}</td>
+                                    <td className="text-right py-1 font-bold">{itemGrand.toFixed(2)}</td>
+                                </tr>
+                            );
+                        })}
                         {/* Sale Total Row */}
                         <tr className="border-t border-gray-300 font-bold bg-gray-50">
                             <td className="py-1 text-gray-500">(Sale Total)</td>
@@ -197,8 +204,12 @@ const EstimatePrint = React.forwardRef(({ data }, ref) => {
 
                 <div className="w-64 space-y-1">
                     <div className="flex justify-between">
-                        <span>Bill Gross Amount</span>
-                        <span className="font-bold">{parseFloat(sale.subTotal + sale.taxAmount).toFixed(2)}</span>
+                        <span>Bill Gross Amount (Excl. GST)</span>
+                        <span className="font-bold">{parseFloat(sale.subTotal || 0).toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span>GST Amount</span>
+                        <span className="font-bold">{parseFloat(sale.taxAmount || 0).toFixed(2)}</span>
                     </div>
                     {parseFloat(sale.discountAmount) > 0 && (
                         <div className="flex justify-between">

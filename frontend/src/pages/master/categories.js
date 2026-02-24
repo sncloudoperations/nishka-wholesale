@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { FiPlus, FiEdit, FiTrash2, FiSearch, FiGrid } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { showDeleteConfirm, showSuccess, showError } from '@/utils/sweetAlert';
+import SearchableSelect from '@/components/SearchableSelect';
 
 export default function CategoryMaster() {
     const [categories, setCategories] = useState([]);
@@ -9,7 +11,7 @@ export default function CategoryMaster() {
     const [searchTerm, setSearchTerm] = useState('');
     const [showModal, setShowModal] = useState(false);
     const [editingCategory, setEditingCategory] = useState(null);
-    const [formData, setFormData] = useState({ name: '', unitType: '' });
+    const [formData, setFormData] = useState({ name: '', unitType: '', allowedBranchIds: [] });
 
     const UNIT_TYPES = [
         // Mass
@@ -37,6 +39,7 @@ export default function CategoryMaster() {
     ];
 
     const [labelTemplates, setLabelTemplates] = useState([]);
+    const [branches, setBranches] = useState([]); // Add branches state
 
     const fetchCategories = async () => {
         try {
@@ -62,20 +65,31 @@ export default function CategoryMaster() {
     useEffect(() => {
         fetchCategories();
         fetchLabelTemplates();
+        api.get('/branches').then(res => setBranches(res.data)).catch(err => console.error(err));
     }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            const payload = { ...formData };
+            if (payload.allowedBranchIds && payload.allowedBranchIds.length > 0) {
+                // Ensure it's an array for the backend
+            } else {
+                // If empty, backend might handle it as "no change" for update if not passed, 
+                // or we should pass empty array if we want to clear?
+                // My backend logic: if allowedBranchIds is passed, it sets it.
+                // So we should pass it.
+            }
+
             if (editingCategory) {
-                await api.put(`/categories/${editingCategory.id}`, formData);
+                await api.put(`/categories/${editingCategory.id}`, payload);
                 toast.success('Category updated successfully');
             } else {
-                await api.post('/categories', formData);
+                await api.post('/categories', payload);
                 toast.success('Category created successfully');
             }
             setShowModal(false);
-            setFormData({ name: '', unitType: '', labelTemplateId: '' });
+            setFormData({ name: '', unitType: '', labelTemplateId: '', allowedBranchIds: [] });
             setEditingCategory(null);
             fetchCategories();
         } catch (error) {
@@ -85,13 +99,16 @@ export default function CategoryMaster() {
     };
 
     const handleDelete = async (id) => {
-        if (!confirm('Are you sure you want to delete this category?')) return;
-        try {
-            await api.delete(`/categories/${id}`);
-            toast.success('Category deleted successfully');
-            fetchCategories();
-        } catch (error) {
-            toast.error(error.response?.data?.message || 'Failed to delete category');
+        const result = await showDeleteConfirm();
+
+        if (result.isConfirmed) {
+            try {
+                await api.delete(`/categories/${id}`);
+                showSuccess('Deleted!', 'Category has been deleted.');
+                fetchCategories();
+            } catch (error) {
+                showError('Error!', error.response?.data?.message || 'Failed to delete category');
+            }
         }
     };
 
@@ -101,11 +118,12 @@ export default function CategoryMaster() {
             setFormData({
                 name: category.name,
                 unitType: category.unitType || '',
-                labelTemplateId: category.labelTemplateId || ''
+                labelTemplateId: category.labelTemplateId || '',
+                allowedBranchIds: category.allowedBranches ? category.allowedBranches.map(b => b.id.toString()) : []
             });
         } else {
             setEditingCategory(null);
-            setFormData({ name: '', unitType: '', labelTemplateId: '' });
+            setFormData({ name: '', unitType: '', labelTemplateId: '', allowedBranchIds: [] });
         }
         setShowModal(true);
     };
@@ -121,9 +139,14 @@ export default function CategoryMaster() {
                     <h1 className="text-2xl font-bold text-slate-800">Category Master</h1>
                     <p className="text-slate-500 text-sm mt-1">Manage product categories</p>
                 </div>
-                <button onClick={() => openModal()} className="btn btn-primary">
-                    <FiPlus className="text-lg" /> Add Category
-                </button>
+                {(typeof window !== 'undefined' && (() => {
+                    const user = JSON.parse(localStorage.getItem('user') || '{}');
+                    return user.role === 'admin' || user.branchType === 'HEAD_OFFICE';
+                })()) && (
+                        <button onClick={() => openModal()} className="btn btn-primary">
+                            <FiPlus className="text-lg" /> Add Category
+                        </button>
+                    )}
             </div>
 
             <div className="card mb-6">
@@ -256,6 +279,19 @@ export default function CategoryMaster() {
                                     ))}
                                 </select>
                                 <p className="text-xs text-slate-400 mt-1">If set, new barcodes for this category will use this label design.</p>
+                            </div>
+
+                            <div className="mb-4">
+                                <SearchableSelect
+                                    label="Allowed Branches"
+                                    options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                                    value={formData.allowedBranchIds}
+                                    onChange={(vals) => setFormData({ ...formData, allowedBranchIds: vals })}
+                                    placeholder="Select Allowed Branches"
+                                    multiple={true}
+                                    fixed={true}
+                                />
+                                <p className="text-xs text-slate-400 mt-1">Select branches where this category should be visible.</p>
                             </div>
 
                             <div className="flex justify-end gap-3 pt-2">

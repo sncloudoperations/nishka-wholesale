@@ -254,9 +254,9 @@ export default function DeliveryChallan() {
                     <select
                       value={challan.status}
                       onChange={(e) => handleStatusUpdate(challan.id, e.target.value)}
-                      className={`text-xs font-medium px-2 py-1 rounded ${challan.status === 'delivered' ? 'bg-green-100 text-green-700' :
+                      className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded border-none cursor-pointer focus:ring-0 ${challan.status === 'delivered' ? 'bg-emerald-100 text-emerald-700' :
                         challan.status === 'cancelled' ? 'bg-red-100 text-red-700' :
-                          'bg-yellow-100 text-yellow-700'
+                          'bg-amber-100 text-amber-700'
                         }`}
                     >
                       <option value="pending">Pending</option>

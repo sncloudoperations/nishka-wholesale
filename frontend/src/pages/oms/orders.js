@@ -6,7 +6,7 @@ import {
 } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 import { toast } from 'react-toastify';
-import ConfirmationModal from '@/components/ConfirmationModal';
+import { showConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
 export default function OrderProcessing() {
     const { theme } = useTheme();
@@ -23,14 +23,7 @@ export default function OrderProcessing() {
     const [currentUser, setCurrentUser] = useState(null);
     const [zoomedImage, setZoomedImage] = useState(null);
 
-    // Confirmation Modal State
-    const [confirmModal, setConfirmModal] = useState({
-        isOpen: false,
-        title: '',
-        message: '',
-        onConfirm: () => { },
-        variant: 'info'
-    });
+
 
     // Fetch user on mount
     useEffect(() => {
@@ -50,29 +43,28 @@ export default function OrderProcessing() {
         }
     };
 
-    const initiateStatusChange = (orderId, newStatus) => {
-        setConfirmModal({
-            isOpen: true,
-            title: `Change Status to ${newStatus}?`,
-            message: `Are you sure you want to update the order status to ${newStatus}? This action will notify the relevant users.`,
-            variant: newStatus === 'CANCELLED' ? 'danger' : 'info',
-            confirmLabel: 'Yes, Update',
-            onConfirm: () => handleStatusChange(orderId, newStatus)
-        });
-    };
+
 
     const handleStatusChange = async (orderId, newStatus) => {
-        setConfirmModal(prev => ({ ...prev, isOpen: false })); // Close modal
-        setProcessingAction(true);
-        try {
-            await api.put(`/orders/${orderId}/status`, { status: newStatus });
-            toast.success(`Order status updated to ${newStatus}`);
-            fetchOrders(); // Refresh list
-            setShowModal(false); // Close details modal
-        } catch (error) {
-            toast.error(error.response?.data?.error || 'Failed to update status');
-        } finally {
-            setProcessingAction(false);
+        const confirmResult = await showConfirm(
+            `Change Status to ${newStatus}?`,
+            `Are you sure you want to update the order status to ${newStatus}? This action will notify the relevant users.`,
+            newStatus === 'CANCELLED' ? 'warning' : 'info',
+            'Yes, Update'
+        );
+
+        if (confirmResult.isConfirmed) {
+            setProcessingAction(true);
+            try {
+                await api.put(`/orders/${orderId}/status`, { status: newStatus });
+                showSuccess('Updated!', `Order status updated to ${newStatus}`);
+                fetchOrders(); // Refresh list
+                setShowModal(false); // Close details modal
+            } catch (error) {
+                showError('Error!', error.response?.data?.error || 'Failed to update status');
+            } finally {
+                setProcessingAction(false);
+            }
         }
     };
 

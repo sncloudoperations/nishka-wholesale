@@ -5,8 +5,8 @@ const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState({
-    primaryColor: '#10b981', // Default Emerald 500
-    secondaryColor: '#059669', // Default Emerald 600
+    primaryColor: '#0f172a', // Midnight Primary
+    secondaryColor: '#334155', // Midnight Secondary
     gradientType: 'linear',
   });
   const [loading, setLoading] = useState(true);
@@ -40,7 +40,8 @@ export function ThemeProvider({ children }) {
       const { data } = await api.get('/company');
       if (data) {
         const newTheme = {
-          primaryColor: data.primaryColor || '#10b981',
+          primaryColor: data.primaryColor || '#0f172a',
+          secondaryColor: data.secondaryColor || '#334155',
           gradientType: data.gradientType || 'linear',
           companyProfile: data // Store full profile
         };
@@ -96,8 +97,8 @@ export function ThemeProvider({ children }) {
     if (typeof window === 'undefined') return;
 
     const root = document.documentElement;
-    const primary = themeData.primaryColor || '#10b981';
-    const secondary = themeData.secondaryColor || '#059669';
+    const primary = themeData.primaryColor || '#0f172a';
+    const secondary = themeData.secondaryColor || '#334155';
 
     root.style.setProperty('--primary', primary);
     root.style.setProperty('--primary-dark', secondary);

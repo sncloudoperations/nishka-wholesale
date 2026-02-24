@@ -32,8 +32,10 @@ export default function CashBookReport() {
     }, []); // Initial load
 
     useEffect(() => {
-        fetchCashReport();
-    }, [startDate, endDate, selectedBranch]);
+        if (user) {
+            fetchCashReport();
+        }
+    }, [startDate, endDate, selectedBranch, user]);
 
     const fetchBranches = async () => {
         try {

@@ -1,0 +1,160 @@
+﻿
+================ TABLE: Billdetails ================
+Column: ID                        | Type: Integer         | Size: 4
+Column: CustomerID                | Type: Integer         | Size: 4
+Column: BARCODE                   | Type: VarWChar (Text) | Size: 255
+Column: Product                   | Type: VarWChar (Text) | Size: 255
+Column: Model                     | Type: VarWChar (Text) | Size: 255
+Column: Quantity                  | Type: VarWChar (Text) | Size: 255
+Column: Grossweight               | Type: Currency        | Size: 8
+Column: Stoneweight               | Type: Currency        | Size: 8
+Column: Netweight                 | Type: Currency        | Size: 8
+Column: MC                        | Type: Currency        | Size: 8
+Column: MCpergram                 | Type: Currency        | Size: 8
+Column: Peacerate                 | Type: Currency        | Size: 8
+Column: Silverbrate               | Type: Currency        | Size: 8
+Column: Metalvalue                | Type: Currency        | Size: 8
+Column: MCvalue                   | Type: Currency        | Size: 8
+Column: MCPERGRAMVALUUE           | Type: Double          | Size: 8
+Column: TOTALAMOUNT               | Type: Currency        | Size: 8
+Column: PURCHASECCOST             | Type: Currency        | Size: 8
+Column: STATUS                    | Type: VarWChar (Text) | Size: 255
+Column: Supplier                  | Type: VarWChar (Text) | Size: 255
+Column: Purchaserate              | Type: Currency        | Size: 8
+Column: Item                      | Type: VarWChar (Text) | Size: 255
+Column: Purchaseno                | Type: VarWChar (Text) | Size: 255
+Column: STID                      | Type: Integer         | Size: 4
+Column: TotalMC                   | Type: Double          | Size: 8
+Column: bBalanceqty               | Type: VarWChar (Text) | Size: 255
+Column: bBalancewt                | Type: VarWChar (Text) | Size: 255
+Column: Stockmode                 | Type: VarWChar (Text) | Size: 255
+Column: Billreturn                | Type: VarWChar (Text) | Size: 255
+Column: BID                       | Type: Integer         | Size: 4
+Column: Grandtotal                | Type: Currency        | Size: 8
+Column: TAXBILL                   | Type: Boolean         | Size: 2
+Column: Barcodetax                | Type: VarWChar (Text) | Size: 255
+Column: Stonecharge               | Type: Currency        | Size: 8
+Column: HSN                       | Type: VarWChar (Text) | Size: 255
+Column: MetalGp                   | Type: Currency        | Size: 8
+Column: PurchaseMC                | Type: Currency        | Size: 8
+Column: Totalmcvalue              | Type: Double          | Size: 8
+Column: MCGP                      | Type: Currency        | Size: 8
+Column: STtype                    | Type: VarWChar (Text) | Size: 255
+Column: Caratweight               | Type: Currency        | Size: 8
+Column: Ctcharge                  | Type: Currency        | Size: 8
+Column: Currentvalue              | Type: Currency        | Size: 8
+Column: Stockapprove              | Type: VarWChar (Text) | Size: 255
+Column: Tagwt                     | Type: VarWChar (Text) | Size: 255
+Column: Cancel                    | Type: VarWChar (Text) | Size: 255
+Column: Lessweight                | Type: Currency        | Size: 8
+Column: Oldamount                 | Type: Currency        | Size: 8
+Column: Saletype                  | Type: VarWChar (Text) | Size: 255
+Column: Oldgrossweight            | Type: Currency        | Size: 8
+Column: Saleweight                | Type: Currency        | Size: 8
+Column: Metalcost                 | Type: Currency        | Size: 8
+Column: Customername              | Type: VarWChar (Text) | Size: 255
+Column: Ogtype                    | Type: VarWChar (Text) | Size: 255
+Column: SlNo                      | Type: VarWChar (Text) | Size: 255
+Column: OGSlno                    | Type: VarWChar (Text) | Size: 255
+Column: Sltype                    | Type: VarWChar (Text) | Size: 255
+Column: Returnnetamount           | Type: Currency        | Size: 8
+Column: Returndiscount            | Type: Currency        | Size: 8
+Column: ReturnGST                 | Type: Currency        | Size: 8
+Column: Returntotalamount         | Type: Currency        | Size: 8
+Column: Returnweight              | Type: Currency        | Size: 8
+Column: Returnstone               | Type: Currency        | Size: 8
+Column: Returncessamount          | Type: Currency        | Size: 8
+Column: PRFX                      | Type: VarWChar (Text) | Size: 255
+Column: Linenumber                | Type: LongVarWChar (Memo) | Size: 536870910
+Column: ReturnID                  | Type: VarWChar (Text) | Size: 255
+Column: Stockupdated              | Type: VarWChar (Text) | Size: 255
+Column: Srstockmode               | Type: VarWChar (Text) | Size: 255
+Column: SRBID                     | Type: Integer         | Size: 4
+Column: EntryDatestamp            | Type: Date            | Size: 8
+Column: Entrytimestamp            | Type: Date            | Size: 8
+Column: Discountpercentage        | Type: Currency        | Size: 8
+Column: Afterdiscmc               | Type: Currency        | Size: 8
+Column: Packagedist               | Type: Currency        | Size: 8
+Column: ActuelMC                  | Type: Currency        | Size: 8
+Column: Discounttype              | Type: VarWChar (Text) | Size: 255
+Column: HUID                      | Type: VarWChar (Text) | Size: 255
+Column: GSTreturn                 | Type: Currency        | Size: 8
+Column: GSTpercentage             | Type: Currency        | Size: 8
+Column: GSTamount                 | Type: Currency        | Size: 8
+Column: Stonecaraterate           | Type: Currency        | Size: 8
+Column: Purity                    | Type: Currency        | Size: 8
+Column: Sellrate                  | Type: Currency        | Size: 8
+Column: Totalvalues               | Type: Currency        | Size: 8
+Column: Includingtax              | Type: Currency        | Size: 8
+Column: Salenetweight             | Type: Currency        | Size: 8
+Column: Srincludingtax            | Type: Currency        | Size: 8
+Column: Estimateproduct           | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Linediscgram              | Type: Currency        | Size: 8
+Column: Discount                  | Type: Currency        | Size: 8
+Column: Datasynced                | Type: VarWChar (Text) | Size: 255
+Column: Billstoneweight           | Type: Currency        | Size: 8
+Column: MCPER                     | Type: LongVarWChar (Memo) | Size: 536870910
+Column: VA                        | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Description               | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Afterdiscountmc           | Type: Double          | Size: 8
+Column: Afterdiscountbilltotal    | Type: Currency        | Size: 8
+Column: AfterdiscountGSt          | Type: Currency        | Size: 8
+Column: AfterDiscountInvoicetotal | Type: Currency        | Size: 8
+Column: Syncitem                  | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Wastage                   | Type: Currency        | Size: 8
+Column: EstimateMC                | Type: Currency        | Size: 8
+Column: EstimateTotal             | Type: Currency        | Size: 8
+Column: Estimatetotalvalue        | Type: Currency        | Size: 8
+Column: TotalPurchasecost         | Type: Currency        | Size: 8
+Column: BillID                    | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Afterdiscpercentage       | Type: Integer         | Size: 4
+Column: PromoVA                   | Type: Currency        | Size: 8
+Column: MCDiffrence               | Type: Currency        | Size: 8
+Column: PVA                       | Type: Boolean         | Size: 2
+Column: Transferstatus            | Type: VarWChar (Text) | Size: 255
+Column: TCH                       | Type: Currency        | Size: 8
+Column: Linedisamount             | Type: Currency        | Size: 8
+Column: InvoiceVa                 | Type: VarWChar (Text) | Size: 255
+Column: AfterMC                   | Type: VarWChar (Text) | Size: 255
+Column: Masterno                  | Type: VarWChar (Text) | Size: 255
+Column: SRGST                     | Type: Currency        | Size: 8
+Column: SRGAMNT                   | Type: Currency        | Size: 8
+Column: UN                        | Type: VarWChar (Text) | Size: 255
+Column: Pureweight                | Type: Currency        | Size: 8
+Column: OGPure                    | Type: Currency        | Size: 8
+Column: Balanceweight             | Type: Currency        | Size: 8
+Column: CustomerOrder             | Type: Boolean         | Size: 2
+Column: Notes                     | Type: LongVarWChar (Memo) | Size: 536870910
+Column: SKT                       | Type: Currency        | Size: 8
+Column: Conversion                | Type: Numeric         | Size: 19
+Column: Mccollected               | Type: Double          | Size: 8
+Column: MC9168                    | Type: Currency        | Size: 8
+Column: RawRCV                    | Type: VarWChar (Text) | Size: 255
+Column: OgConverstion             | Type: Numeric         | Size: 19
+Column: OldNetweight              | Type: Currency        | Size: 8
+Column: Oldstoneweight            | Type: Currency        | Size: 8
+Column: Sortingweight             | Type: Currency        | Size: 8
+Column: Sortingpureweight         | Type: Currency        | Size: 8
+Column: GrandtotalMC              | Type: Currency        | Size: 8
+Column: Afterdiscfinalmc          | Type: Currency        | Size: 8
+Column: BullionBKID               | Type: Integer         | Size: 4
+Column: ReturnMaking              | Type: Currency        | Size: 8
+Column: Returnstonerate           | Type: Currency        | Size: 8
+Column: GrossProfit               | Type: Currency        | Size: 8
+Column: OTHER                     | Type: Currency        | Size: 8
+Column: Currentrate               | Type: Currency        | Size: 8
+Column: HUIDCHARGE                | Type: Currency        | Size: 8
+Column: STOCKCODE                 | Type: LongVarWChar (Memo) | Size: 536870910
+Column: InvoiceValue              | Type: Currency        | Size: 8
+Column: TaxableValue              | Type: Currency        | Size: 8
+Column: GSTRate                   | Type: Currency        | Size: 8
+Column: Conv                      | Type: Currency        | Size: 8
+Column: GSTLS                     | Type: Double          | Size: 8
+Column: 995rate                   | Type: Double          | Size: 8
+Column: MCPR                      | Type: Currency        | Size: 8
+Column: MCPURE                    | Type: Currency        | Size: 8
+Column: SGST                      | Type: Double          | Size: 8
+Column: SRCGST                    | Type: Double          | Size: 8
+Column: GSTSPLIT                  | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Purity1                   | Type: VarWChar (Text) | Size: 255
+Column: TotalHUID                 | Type: Currency        | Size: 8

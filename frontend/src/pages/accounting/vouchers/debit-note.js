@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiBook, FiPlus, FiTrash2, FiSave, FiList, FiEdit2, FiCalendar, FiPrinter, FiX } from 'react-icons/fi';
-import ConfirmationModal from '@/components/ConfirmationModal';
 import ProfessionalModal from '@/components/ProfessionalModal';
 import VoucherPrint from '@/components/VoucherPrint';
 import SearchableSelect from '@/components/SearchableSelect';
+import { showDeleteConfirm, showConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
 export default function DebitNote() {
     const [ledgers, setLedgers] = useState([]);
@@ -13,7 +13,8 @@ export default function DebitNote() {
     const [formData, setFormData] = useState({
         date: new Date().toISOString().split('T')[0],
         narration: '',
-        reference: ''
+        reference: '',
+        branchId: ''
     });
 
     // Grid Entries State: Unified array of objects
@@ -32,17 +33,37 @@ export default function DebitNote() {
     const [deleteId, setDeleteId] = useState(null);
     const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
 
+    // Branch State
+    const [branches, setBranches] = useState([]);
+    const [user, setUser] = useState(null);
+    const isGlobal = user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE');
+
     // Print State
     const [printVoucher, setPrintVoucher] = useState(null);
 
     useEffect(() => {
-        fetchLedgers();
-        fetchHistory();
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            const u = JSON.parse(storedUser);
+            setUser(u);
+            api.get('/branches').then(res => {
+                setBranches(res.data);
+                const bId = u.branchId?.toString() || res.data[0]?.id?.toString() || '';
+                setFormData(prev => ({ ...prev, branchId: bId }));
+            });
+        }
     }, []);
+
+    useEffect(() => {
+        if (formData.branchId) {
+            fetchLedgers();
+            fetchHistory();
+        }
+    }, [formData.branchId]);
 
     const fetchLedgers = async () => {
         try {
-            const res = await api.get('/accounting/ledgers');
+            const res = await api.get(`/accounting/ledgers?branchId=${formData.branchId}`);
             setLedgers(res.data);
         } catch (err) {
             console.error(err);
@@ -53,7 +74,7 @@ export default function DebitNote() {
     const fetchHistory = async () => {
         setHistoryLoading(true);
         try {
-            const res = await api.get('/accounting/vouchers?voucherType=DEBIT_NOTE');
+            const res = await api.get(`/accounting/vouchers?voucherType=DEBIT_NOTE&branchId=${formData.branchId}`);
             setVouchers(res.data);
         } catch (err) {
             console.error(err);
@@ -129,17 +150,18 @@ export default function DebitNote() {
                     totalAmount: totalDebit
                 };
                 res = await api.put(`/accounting/vouchers/${editId}`, updatePayload);
-                toast.success('Debit note updated successfully!');
+                showSuccess('Updated!', 'Debit note updated successfully!');
             } else {
                 res = await api.post('/accounting/vouchers/debit-note', {
                     ...formData,
                     entries: apiEntries
                 });
-                toast.success(`Debit note ${res.data.voucherNumber} created successfully!`);
+                showSuccess('Success!', `Debit note ${res.data.voucherNumber} created successfully!`);
             }
 
             const savedVoucher = res.data;
-            if (window.confirm('Debit note saved. Do you want to print the voucher?')) {
+            const printResult = await showConfirm('Print Voucher?', 'Debit note saved. Do you want to print the voucher?', 'info', 'Yes, Print');
+            if (printResult.isConfirmed) {
                 const fullVoucher = await api.get(`/accounting/vouchers/${savedVoucher.id}`);
                 setPrintVoucher(fullVoucher.data);
             }
@@ -149,7 +171,7 @@ export default function DebitNote() {
             fetchHistory();
             fetchLedgers();
         } catch (err) {
-            toast.error(err.response?.data?.error || 'Failed to save debit note');
+            showError('Error!', err.response?.data?.error || 'Failed to save debit note');
         } finally {
             setIsSubmitting(false);
         }
@@ -159,7 +181,8 @@ export default function DebitNote() {
         setFormData({
             date: new Date().toISOString().split('T')[0],
             narration: '',
-            reference: ''
+            reference: '',
+            branchId: user?.branchId?.toString() || branches[0]?.id?.toString() || ''
         });
         setEntries([
             { ledgerId: '', debitAmount: '', creditAmount: '', description: '' },
@@ -173,7 +196,8 @@ export default function DebitNote() {
         setFormData({
             date: new Date(v.date).toISOString().split('T')[0],
             narration: v.narration || '',
-            reference: v.reference || ''
+            reference: v.reference || '',
+            branchId: v.branchId?.toString() || ''
         });
 
         // Map original API entries back to grid format
@@ -187,20 +211,16 @@ export default function DebitNote() {
         setActiveTab('create');
     };
 
-    const handleDeleteClick = (id) => {
-        setDeleteId(id);
-        setIsDeleteModalOpen(true);
-    };
-
-    const confirmDelete = async () => {
-        try {
-            await api.delete(`/accounting/vouchers/${deleteId}`);
-            toast.success('Voucher deleted successfully');
-            fetchHistory();
-        } catch (err) {
-            toast.error('Failed to delete voucher');
-        } finally {
-            setIsDeleteModalOpen(false);
+    const handleDeleteClick = async (id) => {
+        const result = await showDeleteConfirm('Confirm Cancellation', 'Are you sure you want to void this debit note? This will immediately reverse all ledger impacts.');
+        if (result.isConfirmed) {
+            try {
+                await api.delete(`/accounting/vouchers/${id}`);
+                showSuccess('Voided!', 'Voucher deleted successfully');
+                fetchHistory();
+            } catch (err) {
+                showError('Error!', 'Failed to delete voucher');
+            }
         }
     };
 
@@ -224,19 +244,34 @@ export default function DebitNote() {
                     <p className="text-slate-500 text-[10px] font-medium mt-1 ml-13 uppercase tracking-wider">Manual Adjustment Console</p>
                 </div>
 
-                <div className="flex bg-white/80 backdrop-blur-sm p-1 rounded-xl border border-slate-200 shadow-sm w-fit">
-                    <button
-                        onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
+                <div className="flex flex-col md:flex-row gap-3">
+                    {/* Branch Selection */}
+                    <select
+                        value={formData.branchId}
+                        onChange={e => setFormData({ ...formData, branchId: e.target.value })}
+                        disabled={!isGlobal}
+                        className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold shadow-sm focus:ring-2 focus:ring-primary focus:border-primary placeholder-slate-400 disabled:opacity-70"
                     >
-                        <FiPlus size={14} /> {editId ? 'EDIT NOTE' : 'NEW DEBIT NOTE'}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('history')}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
-                    >
-                        <FiList size={14} /> HISTORY
-                    </button>
+                        <option value="">Select Branch</option>
+                        {branches.map(b => (
+                            <option key={b.id} value={b.id}>{b.name}</option>
+                        ))}
+                    </select>
+
+                    <div className="flex bg-white/80 backdrop-blur-sm p-1 rounded-xl border border-slate-200 shadow-sm w-fit">
+                        <button
+                            onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
+                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                            <FiPlus size={14} /> {editId ? 'EDIT NOTE' : 'NEW DEBIT NOTE'}
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('history')}
+                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                            <FiList size={14} /> HISTORY
+                        </button>
+                    </div>
                 </div>
             </header>
 
@@ -563,14 +598,6 @@ export default function DebitNote() {
                     </div>
                 </div>
             )}
-
-            <ConfirmationModal
-                isOpen={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                onConfirm={confirmDelete}
-                title="Confirm Cancellation"
-                message="Are you sure you want to void this debit note? This will immediately reverse all ledger impacts. This action cannot be undone."
-            />
 
             <ProfessionalModal
                 isOpen={isSaveModalOpen}

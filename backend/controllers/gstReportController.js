@@ -35,7 +35,7 @@ exports.getGSTR1 = async (req, res) => {
         let branchId = req.query.branchId;
 
         // Enforce branch filter for non-admin users
-        if (req.user.role !== 'admin') {
+        if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
             if (branchId && parseInt(branchId) !== req.user.branchId) {
                 console.warn(`Unauthorized GSTR-1 access attempt for branch ${branchId} by user ${req.user.username}`);
             }
@@ -55,11 +55,9 @@ exports.getGSTR1 = async (req, res) => {
             where,
             include: {
                 customer: true,
-                items: {
-                    include: { product: true }
-                }
+                // items: { include: { product: true } } // Removed for performance, not used in GSTR-1 summary
             },
-            orderBy: { saleDate: 'asc' } // GSTR-1 usually chronological
+            orderBy: { saleDate: 'asc' }
         });
 
         // Categorize into B2B and B2C
@@ -67,14 +65,12 @@ exports.getGSTR1 = async (req, res) => {
         const b2c = [];
 
         for (const sale of sales) {
-            // Basic Logic: If customer has GSTIN, it's B2B. Else B2C.
-            // Also check for 'Unregistered' or null customers -> B2C
             const hasGst = sale.customer && sale.customer.gstNumber && sale.customer.gstNumber.trim() !== '';
 
             const saleData = {
                 ...sale,
                 invoiceDate: sale.saleDate.toISOString().split('T')[0],
-                placeOfSupply: sale.customer?.state || 'Local', // Fallback
+                placeOfSupply: sale.customer?.state || 'Local',
                 gstin: sale.customer?.gstNumber || '',
                 customerName: sale.customer?.name || 'Walk-in Customer',
             };
@@ -104,13 +100,79 @@ exports.getGSTR1 = async (req, res) => {
     }
 };
 
+exports.getGSTR2 = async (req, res) => {
+    try {
+        const { period, startDate, endDate } = req.query;
+        let branchId = req.query.branchId;
+
+        if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+            branchId = req.user.branchId;
+        }
+
+        const dateFilter = getDateRange(period, startDate, endDate);
+
+        const where = {
+            purchaseDate: dateFilter,
+            status: 'completed',
+        };
+
+        if (branchId) where.branchId = parseInt(branchId);
+
+        const purchases = await prisma.purchase.findMany({
+            where,
+            include: {
+                supplier: true,
+                // items: true // Not needed for summary
+            },
+            orderBy: { purchaseDate: 'asc' }
+        });
+
+        const b2b = [];
+        const b2c = []; // Purchases from Unregistered Suppliers
+
+        for (const purchase of purchases) {
+            const hasGst = purchase.supplier && purchase.supplier.gstNumber && purchase.supplier.gstNumber.trim() !== '';
+
+            const purchaseData = {
+                ...purchase,
+                invoiceDate: purchase.purchaseDate.toISOString().split('T')[0],
+                placeOfSupply: purchase.supplier?.state || 'Local',
+                gstin: purchase.supplier?.gstNumber || '',
+                supplierName: purchase.supplier?.name || 'Unknown Supplier',
+            };
+
+            if (hasGst) {
+                b2b.push(purchaseData);
+            } else {
+                b2c.push(purchaseData);
+            }
+        }
+
+        res.json({
+            period: { startDate, endDate },
+            b2b,
+            b2c,
+            summary: {
+                totalB2B: b2b.length,
+                totalB2BValue: b2b.reduce((sum, p) => sum + Number(p.totalAmount), 0),
+                totalB2C: b2c.length,
+                totalB2CValue: b2c.reduce((sum, p) => sum + Number(p.totalAmount), 0),
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Failed to fetch GSTR-2 data' });
+    }
+};
+
 exports.getGSTR3B = async (req, res) => {
     try {
         const { period, startDate, endDate } = req.query;
         let branchId = req.query.branchId;
 
         // Enforce branch filter for non-admin users
-        if (req.user.role !== 'admin') {
+        if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
             branchId = req.user.branchId;
         }
 
@@ -184,7 +246,7 @@ exports.getHSNSummary = async (req, res) => {
         let branchId = req.query.branchId;
 
         // Enforce branch filter for non-admin users
-        if (req.user.role !== 'admin') {
+        if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
             branchId = req.user.branchId;
         }
 

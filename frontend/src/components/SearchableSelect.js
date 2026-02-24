@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { FiSearch, FiChevronDown, FiX } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 
-const SearchableSelect = ({ options, value, onChange, placeholder = "Select option", className = "", variant = "standard", disabled = false, fixed = false }) => {
+const SearchableSelect = ({ options, value, onChange, placeholder = "Select option", className = "", variant = "standard", disabled = false, fixed = false, multiple = false }) => {
     const { theme } = useTheme();
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
@@ -10,7 +10,10 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
     const wrapperRef = useRef(null);
     const inputRef = useRef(null);
 
-    const selectedOption = (options || []).find(opt => opt.value == value);
+    // Handle single or multiple values
+    const selectedOption = multiple
+        ? (options || []).filter(opt => (value || []).includes(opt.value))
+        : (options || []).find(opt => opt.value == value);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -42,19 +45,38 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
     );
 
     const handleSelect = (val) => {
-        const option = options.find(opt => opt.value === val);
-        onChange(val, option);
-        setIsOpen(false);
-        setSearchTerm('');
+        if (multiple) {
+            const currentValues = Array.isArray(value) ? value : [];
+            const newValues = currentValues.includes(val)
+                ? currentValues.filter(v => v !== val)
+                : [...currentValues, val];
+            onChange(newValues, (options || []).filter(opt => newValues.includes(opt.value)));
+            // Don't close on selection for multi-select
+        } else {
+            const option = options.find(opt => opt.value === val);
+            onChange(val, option);
+            setIsOpen(false);
+            setSearchTerm('');
+        }
     };
 
     // Grid Variant Styles
     const baseStyles = "w-full h-full flex items-center justify-between cursor-pointer transition-all group";
-    const standardStyles = `min-h-[32px] bg-white border rounded-lg px-3 shadow-sm ${isOpen ? 'border-primary ring-2 ring-primary/20' : 'border-slate-200 hover:border-slate-300'}`;
+    const standardStyles = `min-h-[38px] bg-gray-50 border rounded px-3 shadow-sm ${isOpen ? 'border-primary ring-2 ring-primary/20 bg-white' : 'border-slate-200 hover:border-slate-300'}`;
     const gridStyles = `min-h-[24px] bg-transparent px-1 focus:bg-white ${isOpen ? 'bg-white' : ''} ${className.includes('text-right') ? 'justify-end' : ''}`;
     const disabledStyles = "opacity-60 cursor-not-allowed bg-slate-50 border-slate-200";
 
     const containerClass = variant === 'grid' ? gridStyles : standardStyles;
+
+    // Render logic for trigger button content
+    const renderTriggerContent = () => {
+        if (multiple) {
+            if (!selectedOption || selectedOption.length === 0) return placeholder;
+            if (selectedOption.length === 1) return selectedOption[0].label;
+            return `${selectedOption.length} selected`;
+        }
+        return selectedOption ? selectedOption.label : (variant === 'grid' ? '' : placeholder);
+    };
 
     return (
         <div className={`relative ${variant !== 'grid' ? className : 'h-full w-full'}`} ref={wrapperRef}>
@@ -63,8 +85,8 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
                 className={`${baseStyles} ${containerClass} ${disabled ? disabledStyles : ''}`}
                 style={!disabled && variant !== 'grid' && isOpen ? { borderColor: theme.primaryColor, boxShadow: `0 0 0 2px ${theme.primaryColor}33` } : {}}
             >
-                <span className={`text-sm truncate ${selectedOption ? 'text-slate-800 font-semibold' : 'text-slate-400 font-medium'} ${variant === 'grid' ? 'w-full' : ''} ${className.includes('text-right') ? 'text-right' : ''}`}>
-                    {selectedOption ? selectedOption.label : (variant === 'grid' ? '' : placeholder)}
+                <span className={`text-xs truncate ${selectedOption ? 'text-slate-800 font-semibold' : 'text-slate-400 font-medium'} ${variant === 'grid' ? 'w-full' : ''} ${className.includes('text-right') ? 'text-right' : ''}`}>
+                    {renderTriggerContent()}
                 </span>
                 {variant !== 'grid' && <FiChevronDown className={`text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} size={16} />}
             </div>
@@ -95,16 +117,23 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
                     </div>
                     <div className="max-h-60 overflow-y-auto py-1">
                         {filteredOptions.length > 0 ? (
-                            filteredOptions.map((opt) => (
-                                <div
-                                    key={opt.value}
-                                    onClick={() => handleSelect(opt.value)}
-                                    className={`px-3 py-2 text-[12px] cursor-pointer transition-colors ${value === opt.value ? 'bg-slate-100 font-bold' : 'hover:bg-slate-50 text-slate-700'}`}
-                                    style={value === opt.value ? { color: theme.primaryColor } : {}}
-                                >
-                                    {opt.label}
-                                </div>
-                            ))
+                            filteredOptions.map((opt) => {
+                                const isSelected = multiple
+                                    ? (value || []).includes(opt.value)
+                                    : value === opt.value;
+
+                                return (
+                                    <div
+                                        key={opt.value}
+                                        onClick={() => handleSelect(opt.value)}
+                                        className={`px-3 py-2 text-[12px] cursor-pointer transition-colors flex items-center justify-between ${isSelected ? 'bg-slate-100 font-bold' : 'hover:bg-slate-50 text-slate-700'}`}
+                                        style={isSelected ? { color: theme.primaryColor } : {}}
+                                    >
+                                        {opt.label}
+                                        {multiple && isSelected && <span className="text-xs">✓</span>}
+                                    </div>
+                                );
+                            })
                         ) : (
                             <div className="px-3 py-4 text-center text-xs text-slate-400">
                                 No results found

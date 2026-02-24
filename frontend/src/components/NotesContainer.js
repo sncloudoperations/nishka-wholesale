@@ -3,11 +3,13 @@ import StickyNote from './StickyNote';
 import { FaStickyNote } from 'react-icons/fa';
 import axios from 'axios';
 // import { toast } from 'react-hot-toast'; // Optional: for notifications
+import { showDeleteConfirm } from '../utils/sweetAlert';
 
-const NotesContainer = () => {
+const NotesContainer = ({ isVisible, onClose }) => {
     const [notes, setNotes] = useState([]);
-    const [isVisible, setIsVisible] = useState(false);
     const [loading, setLoading] = useState(false);
+
+
 
     // Helper to get token
     const getAuthHeader = () => {
@@ -43,7 +45,6 @@ const NotesContainer = () => {
                 headers: getAuthHeader()
             });
             setNotes([response.data, ...notes]);
-            if (!isVisible) setIsVisible(true);
         } catch (error) {
             console.error("Error creating note:", error);
         }
@@ -59,28 +60,30 @@ const NotesContainer = () => {
             });
         } catch (error) {
             console.error("Error updating note:", error);
-            // Revert if needed (not implementing revert for simplicity here)
         }
     };
 
     const deleteNote = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this note?")) return;
-
-        try {
-            await axios.delete(`${API_URL}/notes/${id}`, {
-                headers: getAuthHeader()
-            });
-            setNotes(notes.filter(n => n.id !== id));
-        } catch (error) {
-            console.error("Error deleting note:", error);
+        const result = await showDeleteConfirm('Delete Sticky Note', 'Are you sure you want to delete this note? This action cannot be undone.');
+        if (result.isConfirmed) {
+            try {
+                await axios.delete(`${API_URL}/notes/${id}`, {
+                    headers: getAuthHeader()
+                });
+                setNotes(notes.filter(n => n.id !== id));
+            } catch (error) {
+                console.error("Error deleting note:", error);
+            }
         }
     };
 
+    if (!isVisible) return null;
+
     return (
-        <>
-            {/* Floating Toggle Button */}
-            <div className="fixed bottom-6 right-6 z-[10000] flex flex-col gap-3 items-end">
-                {isVisible && (
+        <div className="fixed inset-0 pointer-events-none z-[9998]">
+            <div className="w-full h-full relative">
+                {/* Add Note Button (inside visible area) */}
+                <div className="absolute top-20 right-6 pointer-events-auto z-[10000]">
                     <button
                         onClick={addNote}
                         className="bg-yellow-400 text-yellow-900 p-3 rounded-full shadow-lg hover:bg-yellow-300 transition-transform hover:scale-110 flex items-center justify-center"
@@ -88,40 +91,26 @@ const NotesContainer = () => {
                     >
                         <span className="text-xl font-bold">+</span>
                     </button>
+                </div>
+
+                {loading && notes.length === 0 && (
+                    <div className="absolute top-20 right-24 bg-white p-2 text-sm rounded shadow pointer-events-auto opacity-75">
+                        Loading notes...
+                    </div>
                 )}
 
-                <button
-                    onClick={() => setIsVisible(!isVisible)}
-                    className={`p-3 rounded-full shadow-lg transition-transform hover:scale-110 flex items-center justify-center ${isVisible ? 'bg-gray-800 text-white' : 'bg-yellow-400 text-yellow-900'
-                        }`}
-                    title={isVisible ? "Hide Notes" : "Show Notes"}
-                >
-                    <FaStickyNote size={24} />
-                </button>
+                {notes.map(note => (
+                    <StickyNote
+                        key={note.id}
+                        note={note}
+                        onUpdate={updateNote}
+                        onDelete={deleteNote}
+                    />
+                ))}
+
+
             </div>
-
-            {/* Notes Layer */}
-            {isVisible && (
-                <div className="fixed inset-0 pointer-events-none z-[9998]">
-                    <div className="w-full h-full relative">
-                        {loading && notes.length === 0 && (
-                            <div className="absolute top-10 right-20 bg-white p-2 rounded shadow pointer-events-auto">
-                                Loading notes...
-                            </div>
-                        )}
-
-                        {notes.map(note => (
-                            <StickyNote
-                                key={note.id}
-                                note={note}
-                                onUpdate={updateNote}
-                                onDelete={deleteNote}
-                            />
-                        ))}
-                    </div>
-                </div>
-            )}
-        </>
+        </div>
     );
 };
 

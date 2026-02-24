@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { toast } from 'react-toastify';
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiX, FiSave } from 'react-icons/fi';
 
@@ -47,7 +48,9 @@ export default function StateMaster() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this state?')) return;
+    const result = await showDeleteConfirm('Delete State', 'Are you sure you want to delete this state?');
+    if (!result.isConfirmed) return;
+
     try {
       await api.delete(`/states/${id}`);
       toast.success('State deleted');

@@ -16,24 +16,24 @@ const ConfirmationModal = ({
     switch (variant) {
       case 'success':
         return {
-          iconBg: 'bg-green-100',
-          iconColor: 'text-green-600',
-          buttonBg: 'bg-green-600 hover:bg-green-700 shadow-green-200',
+          iconBg: 'bg-primary-light',
+          iconColor: 'text-primary',
+          buttonBg: 'var(--primary)',
           iconPath: 'M5 13l4 4L19 7'
         };
       case 'info':
         return {
-          iconBg: 'bg-blue-100',
-          iconColor: 'text-blue-600',
-          buttonBg: 'bg-blue-600 hover:bg-blue-700 shadow-blue-200',
+          iconBg: 'bg-primary-light',
+          iconColor: 'text-primary',
+          buttonBg: 'var(--primary)',
           iconPath: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
         };
       case 'danger':
       default:
         return {
-          iconBg: 'bg-red-100',
-          iconColor: 'text-red-600',
-          buttonBg: 'bg-red-600 hover:bg-red-700 shadow-red-200',
+          iconBg: 'bg-red-50',
+          iconColor: 'text-red-500',
+          buttonBg: 'var(--danger)',
           iconPath: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'
         };
     }
@@ -42,7 +42,7 @@ const ConfirmationModal = ({
   const styles = getVariantStyles();
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200 pointer-events-auto">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all scale-100 opacity-100">
         <div className="p-6">
           <div className={`w-12 h-12 rounded-full ${styles.iconBg} mx-auto flex items-center justify-center mb-4`}>
@@ -62,7 +62,8 @@ const ConfirmationModal = ({
             </button>
             <button
               onClick={onConfirm}
-              className={`px-5 py-2.5 rounded-xl text-white font-bold shadow-lg transition-all transform hover:-translate-y-0.5 ${styles.buttonBg}`}
+              className={`px-5 py-2.5 rounded-xl text-white font-bold shadow-lg transition-all transform hover:-translate-y-0.5`}
+              style={{ backgroundColor: variant === 'success' || variant === 'info' ? 'var(--primary)' : 'var(--danger)' }}
             >
               {confirmLabel}
             </button>

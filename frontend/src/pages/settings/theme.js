@@ -28,11 +28,11 @@ export default function ThemeSettings() {
 
     // Pre-defined color palettes
     const colorPresets = [
-        { name: 'Emerald (Default)', primary: '#10b981', secondary: '#059669' },
+        { name: 'Emerald', primary: '#10b981', secondary: '#059669' },
         { name: 'Royal Blue', primary: '#3b82f6', secondary: '#1e40af' },
         { name: 'Purple Haze', primary: '#8b5cf6', secondary: '#5b21b6' },
         { name: 'Crimson Red', primary: '#ef4444', secondary: '#991b1b' },
-        { name: 'Midnight', primary: '#0f172a', secondary: '#334155' },
+        { name: 'Midnight (Default)', primary: '#0f172a', secondary: '#334155' },
         { name: 'Sunset Orange', primary: '#f97316', secondary: '#c2410c' },
         { name: 'Teal Ocean', primary: '#14b8a6', secondary: '#0f766e' },
         { name: 'Pink Rose', primary: '#ec4899', secondary: '#be185d' },

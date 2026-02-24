@@ -3,6 +3,7 @@ import api from '@/lib/api';
 import { FiPlus, FiEdit, FiTrash2, FiSearch, FiHexagon } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import SearchableSelect from '@/components/SearchableSelect';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
 
 export default function StoneMaster() {
     const [stones, setStones] = useState([]);
@@ -90,8 +91,12 @@ export default function StoneMaster() {
         }
     };
 
+
+
     const handleDelete = async (id) => {
-        if (!confirm('Are you sure you want to delete this stone?')) return;
+        const result = await showDeleteConfirm('Are you sure you want to delete this stone?');
+        if (!result.isConfirmed) return;
+
         try {
             await api.delete(`/stones/${id}`);
             toast.success('Stone deactivated successfully');

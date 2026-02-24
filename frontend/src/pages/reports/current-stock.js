@@ -5,6 +5,7 @@ import {
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
+import SearchableSelect from '@/components/SearchableSelect';
 import { useTheme } from '@/context/ThemeContext';
 
 export default function CurrentStockBalance() {
@@ -138,17 +139,17 @@ export default function CurrentStockBalance() {
                     />
                 </div>
                 <div className="flex gap-3">
-                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
-                        <select
-                            className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
-                            value={selectedBranch}
-                            onChange={e => setSelectedBranch(e.target.value)}
-                            disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
-                        >
-                            {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
-                            {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                        </select>
-                    )}
+                    <SearchableSelect
+                        options={[
+                            ...(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' ? [{ value: 'all', label: 'All Branches' }] : []),
+                            ...branches.map(b => ({ value: b.id.toString(), label: b.name }))
+                        ]}
+                        value={selectedBranch}
+                        onChange={(val) => setSelectedBranch(val)}
+                        disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                        placeholder="Select Branch..."
+                        className="w-48"
+                    />
                     <select
                         className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary"
                         value={selectedCategory}

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiFileText, FiCheck, FiX, FiRefreshCw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-import ConfirmationModal from '@/components/ConfirmationModal';
+import { showDeleteConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 import { exportToExcel, exportToPDF } from '@/utils/exportUtils';
 import SearchableSelect from '@/components/SearchableSelect';
 
@@ -20,9 +20,7 @@ export default function TransactionTypeMaster() {
         isActive: true
     });
 
-    // Delete Modal
-    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-    const [deleteId, setDeleteId] = useState(null);
+
 
     useEffect(() => {
         fetchTransactionTypes();
@@ -59,14 +57,16 @@ export default function TransactionTypeMaster() {
         }
     };
 
-    const handleDelete = async () => {
-        try {
-            await api.delete(`/transaction-types/${deleteId}`);
-            toast.success('Transaction Type deleted successfully');
-            setDeleteModalOpen(false);
-            fetchTransactionTypes();
-        } catch (error) {
-            toast.error(error.response?.data?.error || 'Failed to delete transaction type');
+    const handleDelete = async (id) => {
+        const result = await showDeleteConfirm();
+        if (result.isConfirmed) {
+            try {
+                await api.delete(`/transaction-types/${id}`);
+                showSuccess('Deleted!', 'Transaction Type deleted successfully');
+                fetchTransactionTypes();
+            } catch (error) {
+                showError('Error!', error.response?.data?.error || 'Failed to delete transaction type');
+            }
         }
     };
 
@@ -185,7 +185,7 @@ export default function TransactionTypeMaster() {
                                             <button onClick={() => openEdit(item)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit">
                                                 <FiEdit2 />
                                             </button>
-                                            <button onClick={() => { setDeleteId(item.id); setDeleteModalOpen(true); }} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete">
+                                            <button onClick={() => handleDelete(item.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete">
                                                 <FiTrash2 />
                                             </button>
                                         </td>
@@ -254,13 +254,7 @@ export default function TransactionTypeMaster() {
                 </div>
             )}
 
-            <ConfirmationModal
-                isOpen={deleteModalOpen}
-                onClose={() => setDeleteModalOpen(false)}
-                onConfirm={handleDelete}
-                title="Delete Transaction Type?"
-                message="Are you sure you want to delete this transaction type? This action cannot be undone."
-            />
+
         </div>
     );
 }

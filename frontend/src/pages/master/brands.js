@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { FiPlus, FiEdit, FiTrash2, FiSearch, FiLayers } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -48,7 +49,9 @@ export default function BrandMaster() {
     };
 
     const handleDelete = async (id) => {
-        if (!confirm('Are you sure you want to delete this brand?')) return;
+        const result = await showDeleteConfirm('Delete Brand', 'Are you sure you want to delete this brand?');
+        if (!result.isConfirmed) return;
+
         try {
             await api.delete(`/brands/${id}`);
             toast.success('Brand deleted successfully');

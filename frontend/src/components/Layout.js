@@ -1,5 +1,6 @@
 import { useRouter } from 'next/router';
 import { useState, useEffect, useRef } from 'react';
+import Head from 'next/head';
 import TopNavigation from './TopNavigation';
 import TabBar from './TabBar';
 import { FiLogOut, FiMenu, FiX, FiMapPin, FiCalendar, FiTrendingUp, FiGift, FiHeart, FiAward } from 'react-icons/fi';
@@ -9,6 +10,8 @@ import NotificationBell from './NotificationBell';
 import ChatSidebar from './ChatSidebar';
 import { initSocket, disconnectSocket } from '@/utils/socket';
 import { IoChatbubbleEllipsesOutline } from 'react-icons/io5';
+import { FiFileText } from 'react-icons/fi';
+import NotesContainer from './NotesContainer';
 
 export default function Layout({ children }) {
   const router = useRouter();
@@ -25,6 +28,7 @@ export default function Layout({ children }) {
   const [celebrations, setCelebrations] = useState([]);
   const [currentCelebrationIdx, setCurrentCelebrationIdx] = useState(0);
   const [targetChatUser, setTargetChatUser] = useState(null);
+  const [showNotes, setShowNotes] = useState(false);
 
   useEffect(() => {
     const handleOpenChat = (e) => {
@@ -185,7 +189,7 @@ export default function Layout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans flex flex-col relative">
+    <div className="h-screen bg-gray-50 font-sans flex flex-col relative overflow-hidden">
       {/* Global Screen Layout Wallpaper - Only visible on Main Menu */}
       {(router.pathname === '/' || router.pathname === '/dashboard') && theme.companyProfile?.dashboardImageUrl && theme.companyProfile?.showOnlyLogoOnDashboard && (
         <div className="fixed inset-0 z-0 flex items-center justify-center pointer-events-none mt-24 pb-12 px-6">
@@ -196,6 +200,14 @@ export default function Layout({ children }) {
           />
         </div>
       )}
+
+      <Head>
+        {theme.companyProfile?.logoUrl ? (
+          <link rel="icon" href={`${getServerUrl()}${theme.companyProfile.logoUrl}`} />
+        ) : (
+          <link rel="icon" href="/favicon.ico" />
+        )}
+      </Head>
 
       {showNavigation && (
         <div className={`flex flex-col bg-white/90 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-50 ${router.pathname === '/chat' ? 'hidden md:flex' : 'flex'}`}>
@@ -245,7 +257,7 @@ export default function Layout({ children }) {
               <div className="flex items-center gap-3 pl-6 border-l border-gray-100">
                 <div className="text-right hidden sm:block">
                   <p className="text-sm font-bold text-slate-800 leading-none">{user?.name || user?.username || 'Guest'}</p>
-                  <p className="text-[10px] text-slate-400 font-medium mt-0.5">Logged in: {loginTime}</p>
+                  <p className="text-slate-400 text-[10px] font-medium mt-0.5">Logged in: {loginTime}</p>
                 </div>
 
                 {/* Profile Image Trigger */}
@@ -287,6 +299,15 @@ export default function Layout({ children }) {
                     )}
                   </button>
                   <NotificationBell celebrations={celebrations} />
+
+                  {/* Sticky Notes Toggle */}
+                  <button
+                    onClick={() => setShowNotes(!showNotes)}
+                    className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors relative ml-1 ${showNotes ? 'text-yellow-600 bg-yellow-50' : 'text-gray-500'}`}
+                    title="Sticky Notes"
+                  >
+                    <FiFileText className="text-xl" />
+                  </button>
                 </div>
 
                 <button
@@ -296,9 +317,11 @@ export default function Layout({ children }) {
                 >
                   <FiLogOut className="text-xl" />
                 </button>
-              </div>
+              </div >
             </div >
           </header >
+
+          <NotesContainer isVisible={showNotes} onClose={() => setShowNotes(false)} />
 
           {/* 2. Top Navigation Bar */}
           < TopNavigation />
@@ -309,7 +332,7 @@ export default function Layout({ children }) {
       )}
 
       {/* 4. Main Content Area */}
-      <main className={`flex-1 overflow-x-hidden ${router.pathname === '/chat' ? 'p-0 md:p-6' : 'p-6'} relative pb-20`}>
+      <main className={`flex-1 overflow-y-auto overflow-x-hidden ${!showNavigation ? 'p-0' : router.pathname === '/chat' ? 'p-0 md:p-6 pb-20' : router.pathname === '/pos' ? 'p-6 pb-28' : 'p-6 pb-20'} relative`}>
         <div className="max-w-[1920px] mx-auto">
           {children}
         </div>

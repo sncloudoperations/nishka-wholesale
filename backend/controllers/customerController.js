@@ -52,6 +52,19 @@ exports.createCustomer = async (req, res) => {
 
     res.status(201).json(customer);
   } catch (err) {
+    console.error("Create Customer Error:", err);
+
+    if (err.code === 'P2002') {
+      const field = err.meta?.target || '';
+      if (field.includes('phone')) {
+        return res.status(400).json({ error: "A customer with this phone number already exists." });
+      }
+      if (field.includes('email')) {
+        return res.status(400).json({ error: "A customer with this email already exists." });
+      }
+      return res.status(400).json({ error: "A customer with these details already exists." });
+    }
+
     res.status(500).json({ error: err.message });
   }
 };
@@ -78,6 +91,19 @@ exports.updateCustomer = async (req, res) => {
     });
     res.json(customer);
   } catch (err) {
+    console.error("Update Customer Error:", err);
+
+    if (err.code === 'P2002') {
+      const field = err.meta?.target || '';
+      if (field.includes('phone')) {
+        return res.status(400).json({ error: "A customer with this phone number already exists." });
+      }
+      if (field.includes('email')) {
+        return res.status(400).json({ error: "A customer with this email already exists." });
+      }
+      return res.status(400).json({ error: "A customer with these details already exists." });
+    }
+
     res.status(500).json({ error: err.message });
   }
 };

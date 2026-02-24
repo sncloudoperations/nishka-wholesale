@@ -1,17 +1,21 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import { FiPlus, FiPrinter, FiSearch, FiEdit, FiTrash2, FiBox, FiChevronDown } from 'react-icons/fi';
+import { FiPlus, FiPrinter, FiSearch, FiEdit, FiTrash2, FiBox, FiChevronDown, FiXCircle, FiGrid, FiHash, FiLayers, FiPercent, FiDollarSign } from 'react-icons/fi';
 import Barcode from 'react-barcode';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
+import SearchableSelect from '@/components/SearchableSelect';
 
 export default function Products() {
   const { theme } = useTheme();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [branches, setBranches] = useState([]); // Add branches state
+  const [user, setUser] = useState(null); // Add user state
   const [companyProfile, setCompanyProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [activeTab, setActiveTab] = useState('general');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
   const [formData, setFormData] = useState({
@@ -19,7 +23,8 @@ export default function Products() {
     taxRate: '0', taxType: 'none', hsnCode: '',
     barcode: '', hasBarcode: true,
     baseTouch: '0', unitQuantity: '1',
-    minTagWeight: '0', maxTagWeight: '0'
+    minTagWeight: '0', maxTagWeight: '0',
+    purity: ''
   });
   const [file, setFile] = useState(null); // For Image Upload
   const [imagePreview, setImagePreview] = useState(null);
@@ -35,15 +40,18 @@ export default function Products() {
   const fetchProducts = async () => {
     try {
       const storedUser = localStorage.getItem('user');
-      const branchId = storedUser ? JSON.parse(storedUser).branchId : null;
-      const [prodRes, compRes, catRes] = await Promise.all([
-        api.get('/products', { params: { branchId } }),
+      if (storedUser) setUser(JSON.parse(storedUser));
+
+      const [prodRes, compRes, catRes, branchRes] = await Promise.all([
+        api.get('/products'),
         api.get('/company'),
-        api.get('/categories')
+        api.get('/categories'),
+        api.get('/branches')
       ]);
       setProducts(prodRes.data);
       setCompanyProfile(compRes.data);
       setCategories(catRes.data);
+      setBranches(branchRes.data);
     } catch (err) {
       console.error(err);
       toast.error('Failed to fetch products');
@@ -75,7 +83,8 @@ export default function Products() {
       unitQuantity: product.unitQuantity || 1,
       purity: product.purity || '',
       minTagWeight: product.minTagWeight || 0,
-      maxTagWeight: product.maxTagWeight || 0
+      maxTagWeight: product.maxTagWeight || 0,
+      allowedBranchIds: product.allowedBranches ? product.allowedBranches.map(b => b.id) : [] // Load allowed branches
     });
     setShowModal(true);
   };
@@ -84,9 +93,7 @@ export default function Products() {
     e.preventDefault();
 
     try {
-      const storedUser = localStorage.getItem('user');
-      const branchId = storedUser ? JSON.parse(storedUser).branchId : null;
-      const payload = { ...formData, branchId };
+      const payload = { ...formData };
 
       if (formData.id) {
         await api.put(`/products/${formData.id}`, payload);
@@ -144,21 +151,23 @@ export default function Products() {
           <h1 className="text-2xl font-bold text-slate-800 italic">Jewellery Master</h1>
           <p className="text-slate-500 text-sm mt-1 font-medium">Manage your premium jewellery inventory</p>
         </div>
-        <button
-          className="btn text-white shadow-lg transition-transform active:scale-95"
-          style={{ backgroundColor: theme.primaryColor }}
-          onClick={() => {
-            setFormData({
-              name: '', category: '', categoryId: '', price: '0', costPrice: '0',
-              taxRate: '0', taxType: 'none', hsnCode: '',
-              barcode: '', hasBarcode: true,
-              baseTouch: '0', unitQuantity: '1', purity: ''
-            });
-            setShowModal(true);
-          }}
-        >
-          <FiPlus className="text-lg" /> Create Product
-        </button>
+        {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
+          <button
+            className="btn text-white shadow-lg transition-transform active:scale-95"
+            style={{ backgroundColor: theme.primaryColor }}
+            onClick={() => {
+              setFormData({
+                name: '', category: '', categoryId: '', price: '0', costPrice: '0',
+                taxRate: '0', taxType: 'none', hsnCode: '',
+                barcode: '', hasBarcode: true,
+                baseTouch: '0', unitQuantity: '1', purity: ''
+              });
+              setShowModal(true);
+            }}
+          >
+            <FiPlus className="text-lg" /> Create Product
+          </button>
+        )}
       </div>
 
       {/* Filters */}
@@ -251,7 +260,7 @@ export default function Products() {
                 <th>HSN Code</th>
                 <th>GST %</th>
                 <th>Unit Qty</th>
-                <th className="text-right">Actions</th>
+                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <th className="text-right">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -282,23 +291,25 @@ export default function Products() {
                     {product.taxRate}%
                   </td>
                   <td className="font-bold text-slate-600">{product.unitQuantity || 1}</td>
-                  <td className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <button
-                        onClick={() => handleEdit(product)}
-                        className="p-2 rounded-lg transition-colors"
-                        style={{ color: theme.primaryColor }}
-                      >
-                        <FiEdit />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(product)}
-                        className="p-2 hover:bg-red-50 rounded-lg text-red-500 transition-colors"
-                      >
-                        <FiTrash2 />
-                      </button>
-                    </div>
-                  </td>
+                  {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
+                    <td className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          onClick={() => handleEdit(product)}
+                          className="p-2 rounded-lg transition-colors"
+                          style={{ color: theme.primaryColor }}
+                        >
+                          <FiEdit />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(product)}
+                          className="p-2 hover:bg-red-50 rounded-lg text-red-500 transition-colors"
+                        >
+                          <FiTrash2 />
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
               {filteredProducts.length === 0 && (
@@ -316,154 +327,261 @@ export default function Products() {
 
       {/* Add Product Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in run-in duration-200">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 flex-none">
               <h2 className="text-xl font-black text-slate-800 tracking-tight">{formData.id ? 'Edit Jewellery' : 'New Jewellery Piece'}</h2>
-              <button onClick={() => setShowModal(false)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-colors">&times;</button>
+              <button
+                onClick={() => setShowModal(false)}
+                className="p-2 hover:bg-slate-200 rounded-full transition-colors"
+              >
+                <FiXCircle className="text-slate-400" size={24} />
+              </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-8 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Product name</label>
-                <input
-                  required
-                  className="input w-full p-2 bg-slate-50 border rounded-lg focus:bg-white"
-                  value={formData.name}
-                  onChange={e => setFormData({ ...formData, name: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Product Code</label>
-                <input
-                  className="input w-full p-2 bg-slate-50 border rounded-lg focus:bg-white"
-                  value={formData.barcode}
-                  onChange={e => setFormData({ ...formData, barcode: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Category Name</label>
-                <select
-                  required
-                  className="input w-full p-2 bg-slate-50 border rounded-lg"
-                  value={formData.categoryId}
-                  onChange={e => {
-                    const selectedCat = categories.find(c => c.id.toString() === e.target.value);
-                    setFormData({
-                      ...formData,
-                      categoryId: e.target.value,
-                      categoryName: selectedCat ? selectedCat.name : ''
-                    });
-                  }}
-                >
-                  <option value="">Select Category</option>
-                  {categories.map(cat => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">GST %</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  className="input w-full p-2 bg-slate-50 border rounded-lg"
-                  value={formData.taxRate}
-                  onChange={e => setFormData({ ...formData, taxRate: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Base Touch</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  className="input w-full p-2 bg-slate-50 border rounded-lg"
-                  value={formData.baseTouch}
-                  onChange={e => setFormData({ ...formData, baseTouch: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Purity</label>
-                <select
-                  className="input w-full p-2 bg-slate-50 border rounded-lg"
-                  value={formData.purity}
-                  onChange={e => setFormData({ ...formData, purity: e.target.value })}
-                >
-                  <option value="">Select Purity</option>
-                  <option value="24K">24K</option>
-                  <option value="22K">22K</option>
-                  <option value="18K">18K</option>
-                  <option value="14K">14K</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">HSN Code</label>
-                <input
-                  className="input w-full p-2 bg-slate-50 border rounded-lg focus:bg-white"
-                  value={formData.hsnCode}
-                  onChange={e => setFormData({ ...formData, hsnCode: e.target.value })}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Unit Quantity</label>
-                <input
-                  type="number"
-                  className="input w-full p-2 bg-slate-50 border rounded-lg"
-                  value={formData.unitQuantity}
-                  onChange={e => setFormData({ ...formData, unitQuantity: e.target.value })}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Min Tag Weight</label>
-                  <input
-                    type="number"
-                    step="0.001"
-                    className="input w-full p-2 bg-slate-50 border rounded-lg"
-                    value={formData.minTagWeight}
-                    onChange={e => setFormData({ ...formData, minTagWeight: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Max Tag Weight</label>
-                  <input
-                    type="number"
-                    step="0.001"
-                    className="input w-full p-2 bg-slate-50 border rounded-lg"
-                    value={formData.maxTagWeight}
-                    onChange={e => setFormData({ ...formData, maxTagWeight: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 py-2">
-                <input
-                  type="checkbox"
-                  id="nonBarcode"
-                  className="w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary"
-                  checked={!formData.hasBarcode}
-                  onChange={e => setFormData({ ...formData, hasBarcode: !e.target.checked })}
-                />
-                <label htmlFor="nonBarcode" className="text-sm font-bold text-primary uppercase select-none cursor-pointer">Non Barcode Stock</label>
-              </div>
-
-              <div className="flex justify-center pt-6">
+            {/* Tabs */}
+            <div className="flex border-b border-slate-200 px-6 bg-white flex-none">
+              {['general', 'pricing', 'specs', 'settings'].map(tab => (
                 <button
-                  type="submit"
-                  className="w-full flex items-center justify-center gap-2 py-4 bg-[#013547] text-white font-bold rounded-xl shadow-lg transition-all active:scale-95"
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-4 py-3 text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${activeTab === tab
+                    ? 'border-slate-800 text-slate-800'
+                    : 'border-transparent text-slate-400 hover:text-slate-600'
+                    }`}
                 >
-                  <FiPlus className="text-xl border-2 rounded-full" /> Create Product
+                  {tab === 'specs' ? 'Specifications' : tab.charAt(0).toUpperCase() + tab.slice(1)}
                 </button>
-              </div>
-            </form>
+              ))}
+            </div>
+
+            {/* Content - Scrollable */}
+            <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
+              <form id="productForm" onSubmit={handleSubmit} className="space-y-6">
+
+                {/* GENERAL TAB */}
+                {activeTab === 'general' && (
+                  <div className="animate-in slide-in-from-right-4 duration-200 space-y-6">
+                    <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                      <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                        Basic Information
+                      </h3>
+
+                      <div className="space-y-4">
+
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                            <FiLayers /> Product Name <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            required
+                            placeholder="e.g. Gold Ring"
+                            className="w-full px-3 h-[42px] border border-slate-200 rounded-lg text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                            value={formData.name}
+                            onChange={e => setFormData({ ...formData, name: e.target.value })}
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-1.5">
+                            <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                              <FiHash /> Product Code
+                            </label>
+                            <input
+                              placeholder="Auto-generated if empty"
+                              className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                              value={formData.barcode}
+                              onChange={e => setFormData({ ...formData, barcode: e.target.value })}
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                              <FiHash /> HSN Code
+                            </label>
+                            <input
+                              placeholder="e.g. 7113"
+                              className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                              value={formData.hsnCode}
+                              onChange={e => setFormData({ ...formData, hsnCode: e.target.value })}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                            <FiGrid /> Category <span className="text-red-500">*</span>
+                          </label>
+                          <div className="h-[38px]">
+                            <SearchableSelect
+                              options={categories.map(c => ({ value: c.id, label: c.name }))}
+                              value={formData.categoryId}
+                              onChange={(val) => {
+                                const selectedCat = categories.find(c => c.id.toString() === val.toString());
+                                setFormData({
+                                  ...formData,
+                                  categoryId: val,
+                                  categoryName: selectedCat ? selectedCat.name : ''
+                                });
+                              }}
+                              placeholder="Select Category"
+                              className="w-full text-xs h-full"
+                              fixed={true}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                            <FiBox /> Unit Quantity
+                          </label>
+                          <input
+                            type="number"
+                            className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                            value={formData.unitQuantity}
+                            onChange={e => setFormData({ ...formData, unitQuantity: e.target.value })}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* PRICING TAB */}
+                {activeTab === 'pricing' && (
+                  <div className="animate-in slide-in-from-right-4 duration-200 space-y-6">
+                    <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                      <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                        Tax & Pricing
+                      </h3>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                            <FiPercent /> GST Rate (%)
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            placeholder="3.00"
+                            className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                            value={formData.taxRate}
+                            onChange={e => setFormData({ ...formData, taxRate: e.target.value })}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* SPECS TAB */}
+                {activeTab === 'specs' && (
+                  <div className="animate-in slide-in-from-right-4 duration-200 space-y-6">
+                    <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                      <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                        Product Specifications
+                      </h3>
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-1.5">
+                            <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                              <FiLayers /> Purity
+                            </label>
+                            <select
+                              className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                              value={formData.purity}
+                              onChange={e => setFormData({ ...formData, purity: e.target.value })}
+                            >
+                              <option value="">Select Purity</option>
+                              <option value="24K">24K</option>
+                              <option value="22K">22K</option>
+                              <option value="18K">18K</option>
+                              <option value="14K">14K</option>
+                            </select>
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                              <FiPercent /> Base Touch
+                            </label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              placeholder="91.6"
+                              className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                              value={formData.baseTouch}
+                              onChange={e => setFormData({ ...formData, baseTouch: e.target.value })}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 pt-2">
+                          <div className="space-y-1.5">
+                            <label className="text-xs font-bold uppercase tracking-wide text-slate-500">Min Tag Weight</label>
+                            <input
+                              type="number"
+                              step="0.001"
+                              className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                              value={formData.minTagWeight}
+                              onChange={e => setFormData({ ...formData, minTagWeight: e.target.value })}
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="text-xs font-bold uppercase tracking-wide text-slate-500">Max Tag Weight</label>
+                            <input
+                              type="number"
+                              step="0.001"
+                              className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                              value={formData.maxTagWeight}
+                              onChange={e => setFormData({ ...formData, maxTagWeight: e.target.value })}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* SETTINGS TAB */}
+                {activeTab === 'settings' && (
+                  <div className="animate-in slide-in-from-right-4 duration-200 space-y-6">
+                    <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                      <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                        Configuration
+                      </h3>
+                      <div className="flex items-center gap-3 py-2 bg-white p-3 rounded-lg border border-slate-200 shadow-sm cursor-pointer" onClick={() => setFormData({ ...formData, hasBarcode: !formData.hasBarcode })}>
+                        <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${!formData.hasBarcode ? 'bg-primary border-primary' : 'border-slate-300'}`}>
+                          {!formData.hasBarcode && <FiPlus className="text-white text-xs rotate-45" />}
+                        </div>
+                        <div>
+                          <label className="text-sm font-bold text-slate-800 cursor-pointer block">Non-Barcode Stock</label>
+                          <p className="text-xs text-slate-500">Enable this for items sold without unique barcodes (e.g. loose stones)</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+              </form>
+            </div>
+
+            {/* Footer */}
+            <div className="p-5 border-t border-slate-100 bg-slate-50 flex justify-end gap-3 flex-none">
+              <button
+                onClick={() => setShowModal(false)}
+                className="px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-slate-500 hover:bg-white hover:text-slate-700 transition-all border border-transparent hover:border-slate-200"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmit} // Trigger form submit via function since button is outside form
+                className="px-8 py-3 bg-[#013547] text-white font-bold rounded-xl shadow-lg shadow-slate-200 hover:shadow-xl hover:bg-slate-800 transition-all active:scale-95 flex items-center gap-2 text-xs uppercase tracking-wider"
+              >
+                <FiPlus className="text-lg" /> {formData.id ? 'Save Changes' : 'Create Product'}
+              </button>
+            </div>
           </div>
         </div>
       )}

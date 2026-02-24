@@ -2,20 +2,15 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiDollarSign, FiSave, FiList, FiPlus, FiTrash2, FiEdit2, FiCalendar, FiPrinter, FiMessageSquare } from 'react-icons/fi';
-import ConfirmationModal from '@/components/ConfirmationModal';
 import ProfessionalModal from '@/components/ProfessionalModal';
 import VoucherPrint from '@/components/VoucherPrint';
 import SearchableSelect from '@/components/SearchableSelect';
+import { showDeleteConfirm, showConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
 export default function ReceiptVoucher() {
     const [ledgers, setLedgers] = useState([]);
     const [activeTab, setActiveTab] = useState('create');
     const [formData, setFormData] = useState({
-        date: new Date().toISOString().split('T')[0],
-        receiptAccount: '',
-        incomeAccount: '',
-        amount: '',
-        narration: '',
         date: new Date().toISOString().split('T')[0],
         receiptAccount: '',
         incomeAccount: '',
@@ -56,7 +51,9 @@ export default function ReceiptVoucher() {
             const u = JSON.parse(localStorage.getItem('user') || '{}');
             setUser(u);
 
-            if (u.role === 'admin' || u.branchType === 'HEAD_OFFICE') {
+            const isGlobal = u.role === 'admin' && (!u.branchId || u.branchType === 'HEAD_OFFICE');
+
+            if (isGlobal) {
                 if (branchRes.data.length > 0 && !formData.branchId) {
                     setFormData(prev => ({ ...prev, branchId: branchRes.data[0].id.toString() }));
                 }
@@ -99,13 +96,13 @@ export default function ReceiptVoucher() {
                     ...formData,
                     voucherType: 'RECEIPT'
                 });
-                toast.success('Receipt voucher updated successfully!');
+                showSuccess('Updated!', 'Receipt voucher updated successfully!');
             } else {
                 res = await api.post('/accounting/vouchers/receipt', {
                     ...formData,
-                    branchId: user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' ? parseInt(formData.branchId) : user?.branchId
+                    branchId: parseInt(formData.branchId)
                 });
-                toast.success(`Receipt voucher ${res.data.voucherNumber} created successfully!`);
+                showSuccess('Success!', `Receipt voucher ${res.data.voucherNumber} created successfully!`);
 
                 // WhatsApp Integration for Receipts
                 const wsSettings = await api.get('/whatsapp/settings').then(r => r.data).catch(() => null);
@@ -133,7 +130,8 @@ export default function ReceiptVoucher() {
             }
 
             const savedVoucher = res.data;
-            if (window.confirm('Voucher saved. Do you want to print it?')) {
+            const printResult = await showConfirm('Print Voucher?', 'Do you want to print this voucher now?', 'info', 'Yes, Print');
+            if (printResult.isConfirmed) {
                 const fullVoucher = await api.get(`/accounting/vouchers/${savedVoucher.id}`);
                 setPrintVoucher(fullVoucher.data);
             }
@@ -143,7 +141,7 @@ export default function ReceiptVoucher() {
             fetchHistory();
             fetchLedgers();
         } catch (err) {
-            toast.error(err.response?.data?.error || 'Failed to save receipt voucher');
+            showError('Error!', err.response?.data?.error || 'Failed to save receipt voucher');
         } finally {
             setIsSubmitting(false);
         }
@@ -177,20 +175,16 @@ export default function ReceiptVoucher() {
         setActiveTab('create');
     };
 
-    const handleDeleteClick = (id) => {
-        setDeleteId(id);
-        setIsDeleteModalOpen(true);
-    };
-
-    const confirmDelete = async () => {
-        try {
-            await api.delete(`/accounting/vouchers/${deleteId}`);
-            toast.success('Voucher deleted successfully');
-            fetchHistory();
-        } catch (err) {
-            toast.error('Failed to delete voucher');
-        } finally {
-            setIsDeleteModalOpen(false);
+    const handleDeleteClick = async (id) => {
+        const result = await showDeleteConfirm('Confirm Cancellation', 'Are you sure you want to void this receipt voucher? This will immediately reverse all ledger impacts.');
+        if (result.isConfirmed) {
+            try {
+                await api.delete(`/accounting/vouchers/${id}`);
+                showSuccess('Voided!', 'Voucher deleted successfully');
+                fetchHistory();
+            } catch (err) {
+                showError('Error!', 'Failed to delete voucher');
+            }
         }
     };
 
@@ -207,6 +201,8 @@ export default function ReceiptVoucher() {
     const incomeLedgers = ledgers.filter(l =>
         l.group?.groupType === 'INCOME' || l.group?.name === 'Sundry Debtors' || l.group?.name === 'Current Assets'
     );
+
+    const isGlobal = user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE');
 
     const selectedReceiptAccount = ledgers.find(l => l.id == formData.receiptAccount);
     const selectedIncomeAccount = ledgers.find(l => l.id == formData.incomeAccount);
@@ -231,19 +227,34 @@ export default function ReceiptVoucher() {
                     <p className="text-slate-500 text-xs font-medium mt-1 uppercase tracking-wider">Record cash or bank receipts</p>
                 </div>
 
-                <div className="flex bg-slate-100 p-1 rounded-lg w-fit shadow-inner">
-                    <button
-                        onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                <div className="flex flex-col md:flex-row gap-3">
+                    {/* Branch Selection */}
+                    <select
+                        value={formData.branchId}
+                        onChange={e => setFormData({ ...formData, branchId: e.target.value })}
+                        disabled={!isGlobal}
+                        className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold shadow-sm focus:ring-2 focus:ring-primary focus:border-primary placeholder-slate-400 disabled:opacity-70"
                     >
-                        <FiPlus /> {editId ? 'EDIT ENTRY' : 'NEW ENTRY'}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('history')}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
-                    >
-                        <FiList /> HISTORY
-                    </button>
+                        <option value="">Select Branch</option>
+                        {branches.map(b => (
+                            <option key={b.id} value={b.id}>{b.name}</option>
+                        ))}
+                    </select>
+
+                    <div className="flex bg-slate-100 p-1 rounded-lg w-fit shadow-inner">
+                        <button
+                            onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
+                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                            <FiPlus /> {editId ? 'EDIT ENTRY' : 'NEW ENTRY'}
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('history')}
+                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                            <FiList /> HISTORY
+                        </button>
+                    </div>
                 </div>
             </header>
 
@@ -260,27 +271,13 @@ export default function ReceiptVoucher() {
                             </div>
                             {editId && (
                                 <button onClick={resetForm} className="text-[10px] font-bold text-white uppercase tracking-wider hover:underline flex items-center gap-1">
-                                    <FiX size={14} /> Cancel Editing
+                                    <FiTrash2 size={14} /> Cancel Editing
                                 </button>
                             )}
                         </div>
 
                         <form onSubmit={handleSubmit} className="p-6">
-                            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
-                                    <div>
-                                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Branch</label>
-                                        <select
-                                            value={formData.branchId}
-                                            onChange={e => setFormData({ ...formData, branchId: e.target.value })}
-                                            className="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-sm font-semibold transition-all outline-none"
-                                        >
-                                            {branches.map(b => (
-                                                <option key={b.id} value={b.id}>{b.name}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                )}
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                                 <div>
                                     <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Voucher Date</label>
                                     <div className="relative group">
@@ -330,19 +327,19 @@ export default function ReceiptVoucher() {
                                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             Revenue Source (Credit)
                                         </label>
-                                        {selectedRevenueAccount && (
+                                        {selectedIncomeAccount && (
                                             <div className="flex items-center gap-2">
-                                                <div className={`w-1.5 h-1.5 rounded-full ${selectedRevenueAccount.currentBalance >= 0 ? 'bg-primary' : 'bg-red-500'}`} />
+                                                <div className={`w-1.5 h-1.5 rounded-full ${selectedIncomeAccount.currentBalance >= 0 ? 'bg-primary' : 'bg-red-500'}`} />
                                                 <span className="text-[10px] font-bold text-slate-500">
-                                                    Bal: ₹{Math.abs(selectedRevenueAccount.currentBalance).toFixed(2)} {selectedRevenueAccount.currentBalance >= 0 ? 'Dr' : 'Cr'}
+                                                    Bal: ₹{Math.abs(selectedIncomeAccount.currentBalance).toFixed(2)} {selectedIncomeAccount.currentBalance >= 0 ? 'Dr' : 'Cr'}
                                                 </span>
                                             </div>
                                         )}
                                     </div>
                                     <SearchableSelect
-                                        options={revenueLedgers.map(l => ({ value: l.id, label: `${l.name} (${l.group?.name})` }))}
-                                        value={formData.revenueAccount}
-                                        onChange={val => setFormData({ ...formData, revenueAccount: val })}
+                                        options={incomeLedgers.map(l => ({ value: l.id, label: `${l.name} (${l.group?.name})` }))}
+                                        value={formData.incomeAccount}
+                                        onChange={val => setFormData({ ...formData, incomeAccount: val })}
                                         placeholder="Select Income/Party Ledger..."
                                     />
                                     <p className="text-[10px] text-slate-400 mt-2 italic">The account from which funds are coming (Payer).</p>
@@ -353,19 +350,19 @@ export default function ReceiptVoucher() {
                                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                                             Deposit Account (Debit)
                                         </label>
-                                        {selectedDepositAccount && (
+                                        {selectedReceiptAccount && (
                                             <div className="flex items-center gap-2">
-                                                <div className={`w-1.5 h-1.5 rounded-full ${selectedDepositAccount.currentBalance >= 0 ? 'bg-primary' : 'bg-red-500'}`} />
+                                                <div className={`w-1.5 h-1.5 rounded-full ${selectedReceiptAccount.currentBalance >= 0 ? 'bg-primary' : 'bg-red-500'}`} />
                                                 <span className="text-[10px] font-bold text-slate-500">
-                                                    Bal: ₹{Math.abs(selectedDepositAccount.currentBalance).toFixed(2)} {selectedDepositAccount.currentBalance >= 0 ? 'Dr' : 'Cr'}
+                                                    Bal: ₹{Math.abs(selectedReceiptAccount.currentBalance).toFixed(2)} {selectedReceiptAccount.currentBalance >= 0 ? 'Dr' : 'Cr'}
                                                 </span>
                                             </div>
                                         )}
                                     </div>
                                     <SearchableSelect
                                         options={cashBankLedgers.map(l => ({ value: l.id, label: l.name }))}
-                                        value={formData.depositAccount}
-                                        onChange={val => setFormData({ ...formData, depositAccount: val })}
+                                        value={formData.receiptAccount}
+                                        onChange={val => setFormData({ ...formData, receiptAccount: val })}
                                         placeholder="Select Cash/Bank Ledger..."
                                     />
                                     <p className="text-[10px] text-slate-400 mt-2 italic">The account receiving the funds.</p>
@@ -556,14 +553,6 @@ export default function ReceiptVoucher() {
                     </div>
                 </div>
             )}
-
-            <ConfirmationModal
-                isOpen={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                onConfirm={confirmDelete}
-                title="Confirm Cancellation"
-                message="Are you sure you want to void this receipt voucher? This will immediately reverse all ledger impacts. This action cannot be undone."
-            />
 
             <ProfessionalModal
                 isOpen={isSaveModalOpen}

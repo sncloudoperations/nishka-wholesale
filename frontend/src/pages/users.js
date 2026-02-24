@@ -1,10 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
 import api, { getServerUrl } from '@/lib/api';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
 import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { formatDate } from '@/utils/dateUtils';
+import SearchableSelect from '@/components/SearchableSelect';
+
 
 export default function Users() {
   const [users, setUsers] = useState([]);
@@ -15,6 +18,7 @@ export default function Users() {
     designation: '', department: '', joiningDate: '', basicSalary: 0, labourRule: '', nationalId: '',
     employeeCode: '', bankName: '', accountNumber: '', ifscCode: '', branchName: '',
     terminalIds: [], dob: '', weddingDate: '',
+    weekOffDay: 0,
     autoCode: true
   });
   const [editingId, setEditingId] = useState(null);
@@ -64,9 +68,15 @@ export default function Users() {
       const { data } = await api.get('/branches');
       const storedUser = localStorage.getItem('user');
       const u = storedUser ? JSON.parse(storedUser) : null;
-      const isGlobal = u?.role === 'admin' || u?.branchType === 'HEAD_OFFICE';
+      const isAdmin = u?.role === 'admin';
 
-      if (!isGlobal && u?.branchId) {
+      if (isAdmin) {
+        setBranches(data);
+        // Set default branch for new user if not already set
+        if (u?.branchId) {
+          setFormData(prev => ({ ...prev, branchId: prev.branchId || u.branchId }));
+        }
+      } else if (u?.branchId) {
         setBranches(data.filter(b => b.id === u.branchId));
         setFormData(prev => ({ ...prev, branchId: u.branchId }));
       } else {
@@ -130,6 +140,25 @@ export default function Users() {
     }
   };
 
+  const resetForm = () => {
+    const storedUser = localStorage.getItem('user');
+    const u = storedUser ? JSON.parse(storedUser) : null;
+
+    setEditingId(null);
+    setFormData({
+      username: '', name: '', password: '', role: 'staff', branchId: u?.branchId || '', allowedModules: [], incentivePercentage: 0,
+      designation: '', department: '', joiningDate: '', basicSalary: 0, labourRule: '', nationalId: '',
+      employeeCode: '', bankName: '', accountNumber: '', ifscCode: '', branchName: '',
+      terminalIds: [], dob: '', weddingDate: '',
+      weekOffDay: 0,
+      autoCode: true
+    });
+    setImageFile(null);
+    setPreviewImage(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    setActiveTab('general');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -154,17 +183,7 @@ export default function Users() {
         }
       }
       setShowModal(false);
-      setEditingId(null);
-      setFormData({
-        username: '', name: '', password: '', role: 'staff', branchId: '', allowedModules: [], incentivePercentage: 0,
-        designation: '', department: '', joiningDate: '', basicSalary: 0, labourRule: '', nationalId: '',
-        employeeCode: '', bankName: '', accountNumber: '', ifscCode: '', branchName: '',
-        terminalIds: [],
-        autoCode: true
-      });
-      setImageFile(null);
-      setPreviewImage(null);
-
+      resetForm();
       fetchUsers();
     } catch (err) {
       console.error(err);
@@ -197,6 +216,7 @@ export default function Users() {
       terminalIds: user.terminals?.map(t => t.id) || [],
       dob: user.employeeProfile?.dob ? user.employeeProfile.dob.split('T')[0] : '',
       weddingDate: user.employeeProfile?.weddingDate ? user.employeeProfile.weddingDate.split('T')[0] : '',
+      weekOffDay: user.weekOffDay ?? 0,
       autoCode: !user.employeeProfile?.employeeCode
     });
 
@@ -218,7 +238,9 @@ export default function Users() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Are you sure you want to delete this user?')) return;
+    const result = await showDeleteConfirm('Delete User', 'Are you sure you want to delete this user?');
+    if (!result.isConfirmed) return;
+
     try {
       await api.delete(`/users/${id}`);
       toast.success('User deleted');
@@ -253,7 +275,7 @@ export default function Users() {
           <h1 className="text-2xl font-bold text-slate-800">Users</h1>
           <p className="text-slate-500 text-sm mt-1">Manage system access and roles</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setShowModal(true)}>
+        <button className="btn btn-primary" onClick={() => { resetForm(); setShowModal(true); }}>
           <FiPlus className="text-lg" /> Add User
         </button>
       </div>
@@ -395,7 +417,7 @@ export default function Users() {
                   <h2 className="text-xl font-bold text-slate-800 tracking-tight">{editingId ? 'Edit User' : 'Add New User'}</h2>
                   <p className="text-slate-500 text-[11px] font-medium mt-0.5 uppercase tracking-wider">{editingId ? 'Modify existing account' : 'Setup system access for staff'}</p>
                 </div>
-                <button onClick={() => { setShowModal(false); setEditingId(null); }} className="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-100 text-slate-400 hover:text-red-500 hover:border-red-100 transition-all">
+                <button onClick={() => { setShowModal(false); resetForm(); }} className="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-100 text-slate-400 hover:text-red-500 hover:border-red-100 transition-all">
                   <FiPlus className="rotate-45 text-xl" />
                 </button>
               </div>
@@ -519,17 +541,13 @@ export default function Users() {
                     <div className="space-y-4">
                       <div>
                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Assigned Branch</label>
-                        <select
-                          className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm disabled:opacity-50"
+                        <SearchableSelect
+                          options={[{ value: '', label: 'Global / No Branch' }, ...branches.map(b => ({ value: b.id, label: b.name }))]}
                           value={formData.branchId}
-                          onChange={e => setFormData({ ...formData, branchId: e.target.value })}
-                          disabled={!(JSON.parse(localStorage.getItem('user'))?.role === 'admin' || JSON.parse(localStorage.getItem('user'))?.branchType === 'HEAD_OFFICE')}
-                        >
-                          <option value="">Global / No Branch</option>
-                          {branches.map(b => (
-                            <option key={b.id} value={b.id}>{b.name}</option>
-                          ))}
-                        </select>
+                          onChange={val => setFormData({ ...formData, branchId: val })}
+                          placeholder="Select Branch"
+                          disabled={JSON.parse(localStorage.getItem('user'))?.role !== 'admin'}
+                        />
                       </div>
 
                       <div>
@@ -686,29 +704,21 @@ export default function Users() {
                     </div>
                     <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Designation</label>
-                      <select
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                      <SearchableSelect
+                        options={designations.map(d => ({ value: d.id, label: d.name }))}
                         value={formData.designation}
-                        onChange={e => setFormData({ ...formData, designation: e.target.value })}
-                      >
-                        <option value="">Select Designation</option>
-                        {designations.map(d => (
-                          <option key={d.id} value={d.id}>{d.name}</option>
-                        ))}
-                      </select>
+                        onChange={val => setFormData({ ...formData, designation: val })}
+                        placeholder="Select Designation"
+                      />
                     </div>
                     <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Department</label>
-                      <select
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                      <SearchableSelect
+                        options={departments.map(d => ({ value: d.id, label: d.name }))}
                         value={formData.department}
-                        onChange={e => setFormData({ ...formData, department: e.target.value })}
-                      >
-                        <option value="">Select Department</option>
-                        {departments.map(d => (
-                          <option key={d.id} value={d.id}>{d.name}</option>
-                        ))}
-                      </select>
+                        onChange={val => setFormData({ ...formData, department: val })}
+                        placeholder="Select Department"
+                      />
                     </div>
                     <div>
                       <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Joining Date</label>
@@ -768,6 +778,23 @@ export default function Users() {
                         placeholder="ID Number"
                         value={formData.nationalId}
                         onChange={e => setFormData({ ...formData, nationalId: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Weekly Off Day</label>
+                      <SearchableSelect
+                        options={[
+                          { value: 0, label: 'Sunday' },
+                          { value: 1, label: 'Monday' },
+                          { value: 2, label: 'Tuesday' },
+                          { value: 3, label: 'Wednesday' },
+                          { value: 4, label: 'Thursday' },
+                          { value: 5, label: 'Friday' },
+                          { value: 6, label: 'Saturday' }
+                        ]}
+                        value={formData.weekOffDay}
+                        onChange={val => setFormData({ ...formData, weekOffDay: val })}
+                        placeholder="Select Week Off"
                       />
                     </div>
                   </div>

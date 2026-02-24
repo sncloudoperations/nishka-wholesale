@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
-import { FiPlus, FiTrash2, FiPrinter, FiTruck, FiFileText, FiSearch, FiChevronDown, FiChevronUp, FiList, FiFilter, FiEye, FiCalendar, FiMessageSquare } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiPrinter, FiTruck, FiFileText, FiSearch, FiChevronDown, FiChevronUp, FiList, FiFilter, FiEye, FiCalendar, FiMessageSquare, FiCheckCircle, FiClock, FiXCircle } from 'react-icons/fi';
 import GSTInvoicePrint from '@/components/GSTInvoicePrint';
 import SearchableSelect from '@/components/SearchableSelect';
 
@@ -382,8 +382,8 @@ export default function B2BInvoice() {
             <FiFileText className="text-primary" size={20} />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-800">B2B Tax Invoice</h1>
-            <p className="text-sm text-slate-500">Create GST-compliant invoice for registered parties</p>
+            <h1 className="text-xl font-bold text-primary uppercase tracking-tight">B2B Tax Invoice</h1>
+            <p className="text-sm text-slate-500 font-medium">Create GST-compliant invoice for registered parties</p>
           </div>
         </div>
 
@@ -473,16 +473,13 @@ export default function B2BInvoice() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600 mb-1">Branch</label>
-                  <select
+                  <SearchableSelect
+                    options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
                     value={selectedBranch}
-                    onChange={(e) => setSelectedBranch(e.target.value)}
-                    disabled={!(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE')}
-                    className="input"
-                  >
-                    {branches.map(b => (
-                      <option key={b.id} value={b.id}>{b.name}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setSelectedBranch(val)}
+                    disabled={!(user?.role === 'admin' && !user?.branchId)}
+                    placeholder="Select Branch"
+                  />
                 </div>
               </div>
 
@@ -534,13 +531,18 @@ export default function B2BInvoice() {
                 <div className="px-4 pb-4 grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-slate-500 mb-1">Mode</label>
-                    <select value={transportMode} onChange={(e) => setTransportMode(e.target.value)} className="input text-sm">
-                      <option value="">Select</option>
-                      <option value="Road">Road</option>
-                      <option value="Rail">Rail</option>
-                      <option value="Air">Air</option>
-                      <option value="Ship">Ship</option>
-                    </select>
+                    <SearchableSelect
+                      options={[
+                        { value: 'Road', label: 'Road' },
+                        { value: 'Rail', label: 'Rail' },
+                        { value: 'Air', label: 'Air' },
+                        { value: 'Ship', label: 'Ship' }
+                      ]}
+                      value={transportMode}
+                      onChange={val => setTransportMode(val)}
+                      placeholder="Select Mode"
+                      className="text-sm h-10"
+                    />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-500 mb-1">Vehicle No.</label>
@@ -733,16 +735,12 @@ export default function B2BInvoice() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">Customer</label>
-                <select
+                <SearchableSelect
+                  options={[{ value: '', label: 'All Customers' }, ...customers.map(c => ({ value: c.id.toString(), label: c.name }))]}
                   value={filterCustomer}
-                  onChange={(e) => setFilterCustomer(e.target.value)}
-                  className="input text-sm"
-                >
-                  <option value="">All Customers</option>
-                  {customers.map(c => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
+                  onChange={(val) => setFilterCustomer(val)}
+                  placeholder="All Customers"
+                />
               </div>
               <div className="flex items-end">
                 <button
@@ -780,7 +778,7 @@ export default function B2BInvoice() {
                   {invoices.map(inv => (
                     <tr key={inv.id} className="border-b border-slate-50 hover:bg-slate-50">
                       <td className="p-4">
-                        <span className="font-medium text-blue-600">{inv.invoiceNumber}</span>
+                        <span className="font-medium text-primary">{inv.invoiceNumber}</span>
                       </td>
                       <td className="p-4 font-medium text-slate-600">{inv.branch?.name || '-'}</td>
                       <td className="p-4">{new Date(inv.saleDate).toLocaleDateString('en-IN')}</td>
@@ -795,10 +793,20 @@ export default function B2BInvoice() {
                         )}
                       </td>
                       <td className="p-4 text-center">
-                        <span className={`text-xs px-2 py-1 rounded ${inv.status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                          }`}>
-                          {inv.status}
-                        </span>
+                        {(() => {
+                          const status = inv.status || 'pending';
+                          const config = {
+                            completed: { bg: 'bg-emerald-100 text-emerald-700', icon: <FiCheckCircle size={10} /> },
+                            cancelled: { bg: 'bg-red-100 text-red-700', icon: <FiXCircle size={10} /> },
+                            pending: { bg: 'bg-amber-100 text-amber-700', icon: <FiClock size={10} /> }
+                          }[status.toLowerCase()] || { bg: 'bg-slate-100 text-slate-700', icon: <FiClock size={10} /> };
+
+                          return (
+                            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-black uppercase tracking-wide ${config.bg}`}>
+                              {config.icon} {status}
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td className="p-4 text-center">
                         <div className="flex items-center justify-center gap-1">

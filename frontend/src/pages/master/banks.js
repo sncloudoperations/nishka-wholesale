@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { toast } from 'react-toastify';
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiDownload, FiCheck, FiX } from 'react-icons/fi';
 
@@ -66,7 +67,9 @@ export default function BankMaster() {
     };
 
     const handleDelete = async (id) => {
-        if (!confirm('Are you sure you want to delete this bank?')) return;
+        const result = await showDeleteConfirm('Delete Bank', 'Are you sure you want to delete this bank?');
+        if (!result.isConfirmed) return;
+
         try {
             await api.delete(`/banks/${id}`);
             toast.success('Bank deleted successfully');

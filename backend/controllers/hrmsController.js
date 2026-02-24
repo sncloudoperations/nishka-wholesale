@@ -89,7 +89,7 @@ exports.getAttendanceHistory = async (req, res) => {
         };
 
         // Enforce branch filter for non-admins: Only allow viewing history of users in same branch
-        if (req.user.role !== 'admin') {
+        if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
             const userToView = await prisma.user.findUnique({
                 where: { id: parseInt(userId) },
                 select: { branchId: true }
@@ -277,7 +277,7 @@ exports.getLeaveRequests = async (req, res) => {
         if (status) where.status = status;
 
         // Enforce branch filter for non-admins
-        if (req.user.role !== 'admin') {
+        if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
             where.user = { branchId: req.user.branchId };
         }
 
@@ -296,7 +296,7 @@ exports.getLeaveRequests = async (req, res) => {
 };
 
 exports.updateLeaveStatus = async (req, res) => {
-    if (req.user.role !== 'admin') {
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
         return res.status(403).json({ error: 'Only administrators can approve/reject leaves' });
     }
     const { id } = req.params;
@@ -326,7 +326,14 @@ const calculatePayrollData = async ({ userId, fromDate, toDate, basicSalary }) =
     let halfDayCount = 0;
     let paidLeaveDays = 0;
     let unpaidLeaveDays = 0;
-    let weekendDays = 0;
+    let weekendDays = 0; // This will now represent personalized off-days
+
+    const user = await prisma.user.findUnique({
+        where: { id: parseInt(userId) },
+        select: { weekOffDay: true }
+    });
+
+    const userWeekOff = user?.weekOffDay ?? 0; // Default to Sunday
 
     if (fromDate && toDate) {
         const start = new Date(fromDate);
@@ -356,7 +363,7 @@ const calculatePayrollData = async ({ userId, fromDate, toDate, basicSalary }) =
         // Strict Logic: Iterate through each day
         for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
             const dateStr = d.toISOString().split('T')[0];
-            const isWeekend = d.getDay() === 0 || d.getDay() === 6; // Sunday or Saturday
+            const isWeekOff = d.getDay() === userWeekOff;
 
             const att = attendance.find(a => a.date.toISOString().split('T')[0] === dateStr);
             const leave = leaves.find(l => {
@@ -383,8 +390,8 @@ const calculatePayrollData = async ({ userId, fromDate, toDate, basicSalary }) =
                 } else {
                     unpaidLeaveDays++;
                 }
-            } else if (isWeekend) {
-                // If no record and no leave on weekend, it's paid (Standard Holiday)
+            } else if (isWeekOff) {
+                // If no record and no leave on off-day, it's paid (Standard Holiday)
                 payableDays += 1;
                 weekendDays++;
             } else {
@@ -413,7 +420,7 @@ const calculatePayrollData = async ({ userId, fromDate, toDate, basicSalary }) =
 };
 
 exports.generatePayroll = async (req, res) => {
-    if (req.user.role !== 'admin') {
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
         return res.status(403).json({ error: 'Only administrators can generate payroll' });
     }
     const { userId, month, year, allowances, deductions, fromDate, toDate } = req.body;
@@ -527,7 +534,7 @@ exports.getBulkAttendance = async (req, res) => {
         const where = { employeeProfile: { isNot: null } };
 
         // Enforce branch filter for non-admins
-        if (req.user.role !== 'admin') {
+        if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
             where.branchId = req.user.branchId;
         }
 
@@ -570,7 +577,7 @@ exports.getPayrollHistory = async (req, res) => {
         if (status) where.status = status;
 
         // Enforce branch filter for non-admins
-        if (req.user.role !== 'admin') {
+        if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
             where.user = { branchId: req.user.branchId };
         }
 
@@ -604,7 +611,7 @@ exports.getPayrollHistory = async (req, res) => {
 }
 
 exports.updatePayrollStatus = async (req, res) => {
-    if (req.user.role !== 'admin') {
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
         return res.status(403).json({ error: 'Only administrators can update payroll status' });
     }
     const { id } = req.params;
@@ -629,7 +636,7 @@ exports.updatePayrollStatus = async (req, res) => {
 };
 
 exports.deletePayroll = async (req, res) => {
-    if (req.user.role !== 'admin') {
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
         return res.status(403).json({ error: 'Only administrators can delete payroll' });
     }
     const { id } = req.params;

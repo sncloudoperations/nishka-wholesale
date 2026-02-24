@@ -15,6 +15,7 @@ exports.getUsers = async (req, res) => {
       role: true,
       branchId: true,
       allowedModules: true,
+      weekOffDay: true,
       incentivePercentage: true,
       profileImage: true,
       createdAt: true,
@@ -62,7 +63,7 @@ exports.createUser = async (req, res) => {
     username, password, name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
-    themeColor
+    themeColor, weekOffDay
   } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { username } });
@@ -128,6 +129,7 @@ exports.createUser = async (req, res) => {
         role: role || 'staff',
         allowedModules: allowedModules || [],
         branchId: branchId ? parseInt(branchId) : null,
+        weekOffDay: weekOffDay !== undefined ? parseInt(weekOffDay) : 0,
         incentivePercentage: incentivePercentage ? parseFloat(incentivePercentage) : 0,
         terminals: terminalIds && Array.isArray(terminalIds) ? { connect: terminalIds.map(id => ({ id: parseInt(id) })) } : undefined,
         employeeProfile: {
@@ -237,6 +239,7 @@ exports.updateUser = async (req, res) => {
     name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
+    weekOffDay
     // themeColor is already extracted above
   } = req.body;
 
@@ -276,6 +279,7 @@ exports.updateUser = async (req, res) => {
       role: role,
       allowedModules: allowedModules,
       branchId: branchId ? parseInt(branchId) : null,
+      weekOffDay: weekOffDay !== undefined ? parseInt(weekOffDay) : undefined,
       incentivePercentage: incentivePercentage ? parseFloat(incentivePercentage) : 0,
       employeeProfile: {
         upsert: {

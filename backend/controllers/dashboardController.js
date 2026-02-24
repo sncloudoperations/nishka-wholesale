@@ -22,9 +22,6 @@ exports.getDashboardStats = async (req, res) => {
         const where = parsedBranchId ? { branchId: parsedBranchId } : {};
         const isStaff = req.user.role !== 'admin';
 
-        // If staff, also filter inStockProducts by their branch specifically
-        // (The 'where' above handles most things, but some metrics might need careful handling)
-
         // 1. Sales Metrics
         let totalSales = 0;
         let todaySales = 0;
@@ -89,9 +86,6 @@ exports.getDashboardStats = async (req, res) => {
             if (parsedBranchId) {
                 customerWhere.sales = { some: { branchId: parsedBranchId } };
             }
-            // If parsedBranchId is undefined, we count customers with ANY sales implies active? 
-            // Or just all customers? The original logic was "active = has sales".
-            // Let's keep logic simple: Customers with at least one sale.
             if (!parsedBranchId) {
                 customerWhere.sales = { some: {} };
             }
@@ -120,7 +114,6 @@ exports.getDashboardStats = async (req, res) => {
         } catch (e) { console.error("Expenses error:", e); }
 
         try {
-            // Fetch purchases safely by calculating from items to avoid 'Column not found' if totalAmount is missing
             const purchases = await prisma.purchase.findMany({
                 where,
                 select: {
@@ -179,18 +172,14 @@ exports.getDashboardStats = async (req, res) => {
             }));
         } catch (e) { console.error("Fast moving products error:", e); }
 
-        // 7. Today's Celebrations (Birthdays, Work Anniversaries, Wedding Anniversaries)
+        // 7. Today's Celebrations
         let todaysBirthdays = [];
         let workAnniversaries = [];
         let weddingAnniversaries = [];
 
         try {
             const usersWithDates = await prisma.user.findMany({
-                where: {
-                    employeeProfile: {
-                        isNot: null
-                    }
-                },
+                where: { employeeProfile: { isNot: null } },
                 select: {
                     id: true,
                     name: true,
@@ -198,7 +187,6 @@ exports.getDashboardStats = async (req, res) => {
                     branch: { select: { name: true } },
                     employeeProfile: {
                         select: {
-                            employeeCode: true,
                             dob: true,
                             joiningDate: true,
                             weddingDate: true,
@@ -208,112 +196,161 @@ exports.getDashboardStats = async (req, res) => {
                 }
             });
 
-            // Helper to check date match (Local OR UTC)
             const isSameDate = (d1, d2Server) => {
                 if (!d1) return false;
                 const date = new Date(d1);
-                // Check Local
                 const matchLocal = date.getDate() === d2Server.getDate() && date.getMonth() === d2Server.getMonth();
-                // Check UTC (in case DB stores as UTC and Server is Local or vice versa)
                 const matchUTC = date.getUTCDate() === d2Server.getUTCDate() && date.getUTCMonth() === d2Server.getUTCMonth();
-
-                // Check IST Offset (UTC+5:30) - covers "previous day late night" storage
                 const dateIST = new Date(date.getTime() + (5.5 * 60 * 60 * 1000));
                 const matchIST = dateIST.getUTCDate() === d2Server.getUTCDate() && dateIST.getUTCMonth() === d2Server.getUTCMonth();
-
                 return matchLocal || matchUTC || matchIST;
             };
 
             usersWithDates.forEach(u => {
                 if (!u.employeeProfile) return;
-
-                // Check Birthday
-                if (u.employeeProfile.dob) {
-                    if (isSameDate(u.employeeProfile.dob, today)) {
-                        todaysBirthdays.push({
-                            id: u.id,
-                            name: u.name,
-                            type: 'BIRTHDAY',
-                            imageUrl: u.profileImage,
-                            date: u.employeeProfile.dob,
-                            designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
-                            branch: u.branch ? u.branch.name : 'Main Branch'
-                        });
-                    }
+                if (u.employeeProfile.dob && isSameDate(u.employeeProfile.dob, today)) {
+                    todaysBirthdays.push({
+                        id: u.id, name: u.name, type: 'BIRTHDAY', imageUrl: u.profileImage, date: u.employeeProfile.dob,
+                        designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
+                        branch: u.branch ? u.branch.name : 'Main Branch'
+                    });
                 }
-
-                // Check Work Anniversary
                 if (u.employeeProfile.joiningDate) {
                     const joinDate = new Date(u.employeeProfile.joiningDate);
-                    // Ensure it's not the same year
                     if (isSameDate(joinDate, today) && joinDate.getFullYear() !== today.getFullYear()) {
-                        const years = today.getFullYear() - joinDate.getFullYear();
                         workAnniversaries.push({
-                            id: u.id,
-                            name: u.name,
-                            type: 'WORK_ANNIVERSARY',
-                            years: years,
-                            imageUrl: u.profileImage,
-                            date: u.employeeProfile.joiningDate,
+                            id: u.id, name: u.name, type: 'WORK_ANNIVERSARY', years: today.getFullYear() - joinDate.getFullYear(),
+                            imageUrl: u.profileImage, date: u.employeeProfile.joiningDate,
                             designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
                             branch: u.branch ? u.branch.name : 'Main Branch'
                         });
                     }
                 }
-
-                // Check Wedding Anniversary
-                if (u.employeeProfile.weddingDate) {
-                    const weddingDate = new Date(u.employeeProfile.weddingDate);
-                    if (isSameDate(weddingDate, today)) {
-                        const years = today.getFullYear() - weddingDate.getFullYear();
-                        weddingAnniversaries.push({
-                            id: u.id,
-                            name: u.name,
-                            type: 'WEDDING_ANNIVERSARY',
-                            years: years,
-                            imageUrl: u.profileImage,
-                            date: u.employeeProfile.weddingDate,
-                            designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
-                            branch: u.branch ? u.branch.name : 'Main Branch'
-                        });
-                    }
+                if (u.employeeProfile.weddingDate && isSameDate(u.employeeProfile.weddingDate, today)) {
+                    weddingAnniversaries.push({
+                        id: u.id, name: u.name, type: 'WEDDING_ANNIVERSARY', years: today.getFullYear() - new Date(u.employeeProfile.weddingDate).getFullYear(),
+                        imageUrl: u.profileImage, date: u.employeeProfile.weddingDate,
+                        designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
+                        branch: u.branch ? u.branch.name : 'Main Branch'
+                    });
                 }
             });
-
         } catch (e) { console.error("Celebration fetch error:", e); }
 
         res.json({
-            sales: {
-                total: totalSales,
-                today: todaySales,
-                count: totalOrders,
-                todayCount: todaySalesCount
-            },
-            inventory: {
-                totalProducts,
-                inStock: inStockProducts,
-                stockBalance
-            },
-            customers: {
-                total: totalCustomers,
-                active: activeCustomers
-            },
-            finance: {
-                receipts: totalReceipts,
-                expenses: totalExpenses,
-                purchases: totalPurchases,
-                netProfit
-            },
-            recentSales,
-            fastMovingProducts,
-            todaysBirthdays,
-            workAnniversaries,
-            weddingAnniversaries
+            sales: { total: totalSales, today: todaySales, count: totalOrders, todayCount: todaySalesCount },
+            inventory: { totalProducts, inStock: inStockProducts, stockBalance },
+            customers: { total: totalCustomers, active: activeCustomers },
+            finance: { receipts: totalReceipts, expenses: totalExpenses, purchases: totalPurchases, netProfit },
+            recentSales, fastMovingProducts, todaysBirthdays, workAnniversaries, weddingAnniversaries
         });
-
     } catch (error) {
         console.error('Critical Error in getDashboardStats:', error);
         res.status(500).json({ error: 'Failed to fetch dashboard stats', details: error.message });
+    }
+};
+
+// Sales Dashboard Statistics
+exports.getSalesDashboardStats = async (req, res) => {
+    let branchId = req.query.branchId;
+    const { startDate, endDate } = req.query;
+
+    if (req.user.role !== 'admin') {
+        branchId = req.user.branchId;
+    }
+
+    try {
+        const parsedBranchId = branchId && !isNaN(parseInt(branchId)) ? parseInt(branchId) : undefined;
+        const where = { status: { not: 'cancelled' } };
+        if (parsedBranchId) where.branchId = parsedBranchId;
+
+        if (startDate && endDate) {
+            where.saleDate = { gte: new Date(startDate), lte: new Date(endDate) };
+        } else {
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            where.saleDate = { gte: thirtyDaysAgo };
+        }
+
+        const overall = await prisma.sale.aggregate({
+            where, _sum: { totalAmount: true, grossWeight: true, netWeight: true, stoneWeight: true },
+            _count: { id: true }, _avg: { totalAmount: true }
+        });
+
+        const salesTrendRaw = await prisma.sale.groupBy({
+            by: ['saleDate'], where, _sum: { totalAmount: true, netWeight: true }, orderBy: { saleDate: 'asc' }
+        });
+
+        const salesTrend = salesTrendRaw.map(s => ({
+            date: s.saleDate.toISOString().split('T')[0],
+            amount: Number(s._sum.totalAmount) || 0,
+            weight: Number(s._sum.netWeight) || 0
+        }));
+
+        const categoryDataRaw = await prisma.saleItem.groupBy({
+            by: ['productId'], where: { sale: where }, _sum: { total: true, netWeight: true, quantity: true }
+        });
+
+        const catMap = {};
+        for (const item of categoryDataRaw) {
+            const product = await prisma.product.findUnique({
+                where: { id: item.productId }, select: { categoryName: true }
+            });
+            const catName = product?.categoryName || 'Uncategorized';
+            if (!catMap[catName]) catMap[catName] = { name: catName, amount: 0, weight: 0, count: 0 };
+            catMap[catName].amount += Number(item._sum.total) || 0;
+            catMap[catName].weight += Number(item._sum.netWeight) || 0;
+            catMap[catName].count += item._sum.quantity || 0;
+        }
+        const categoryBreakdown = Object.values(catMap).sort((a, b) => b.amount - a.amount);
+
+        const salesmanPerformanceRaw = await prisma.sale.groupBy({
+            by: ['salesmanId'], where, _sum: { totalAmount: true, netWeight: true }, _count: { id: true }
+        });
+
+        const salesmanPerformance = await Promise.all(salesmanPerformanceRaw.map(async s => {
+            let name = 'System';
+            if (s.salesmanId) {
+                const user = await prisma.user.findUnique({ where: { id: s.salesmanId }, select: { name: true } });
+                name = user?.name || 'Unknown';
+            }
+            return {
+                name, revenue: Number(s._sum.totalAmount) || 0, weight: Number(s._sum.netWeight) || 0, invoices: s._count.id
+            };
+        }));
+
+        const topItemsRaw = await prisma.saleItem.groupBy({
+            by: ['productId'], where: { sale: where }, _sum: { quantity: true, total: true },
+            orderBy: { _sum: { total: 'desc' } }, take: 10
+        });
+
+        const topItems = await Promise.all(topItemsRaw.map(async item => {
+            const product = await prisma.product.findUnique({
+                where: { id: item.productId }, select: { name: true, categoryName: true }
+            });
+            return {
+                name: product?.name || 'Unknown', category: product?.categoryName || 'General',
+                sold: item._sum.quantity, revenue: Number(item._sum.total)
+            };
+        }));
+
+        res.json({
+            metrics: {
+                totalRevenue: Number(overall._sum.totalAmount) || 0,
+                grossWeight: Number(overall._sum.grossWeight) || 0,
+                netWeight: Number(overall._sum.netWeight) || 0,
+                stoneWeight: Number(overall._sum.stoneWeight) || 0,
+                invoiceCount: overall._count.id,
+                averageInvoice: Number(overall._avg.totalAmount) || 0
+            },
+            trends: salesTrend,
+            categories: categoryBreakdown,
+            salesmen: salesmanPerformance.sort((a, b) => b.revenue - a.revenue),
+            topItems
+        });
+    } catch (error) {
+        console.error('Sales Dashboard Stats Error:', error);
+        res.status(500).json({ error: error.message });
     }
 };
 
@@ -326,9 +363,7 @@ exports.debugDates = async (req, res) => {
             where: { employeeProfile: { isNot: null } },
             select: {
                 name: true,
-                employeeProfile: {
-                    select: { dob: true, joiningDate: true }
-                }
+                employeeProfile: { select: { dob: true, joiningDate: true } }
             }
         });
 

@@ -3,6 +3,7 @@ import api from '@/lib/api';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { FiPlus, FiTrash2, FiSave, FiUser, FiCalendar } from 'react-icons/fi';
+import SearchableSelect from '@/components/SearchableSelect';
 
 export default function CreateQuotation() {
     const router = useRouter();
@@ -13,6 +14,7 @@ export default function CreateQuotation() {
     // Form State
     const [formData, setFormData] = useState({
         customerId: '',
+        branchId: '',
         quotationDate: new Date().toISOString().split('T')[0],
         validUntil: '',
         notes: '',
@@ -20,6 +22,8 @@ export default function CreateQuotation() {
         isTaxInclusive: false,
         items: []
     });
+    const [branches, setBranches] = useState([]);
+    const [user, setUser] = useState(null);
 
     // Item Search State
     const [searchTerm, setSearchTerm] = useState('');
@@ -31,15 +35,24 @@ export default function CreateQuotation() {
 
     const fetchInitialData = async () => {
         try {
-            const [custRes, prodRes] = await Promise.all([
+            const storedUser = localStorage.getItem('user');
+            if (storedUser) {
+                const u = JSON.parse(storedUser);
+                setUser(u);
+                setFormData(prev => ({ ...prev, branchId: u.branchId }));
+            }
+
+            const [custRes, prodRes, branchRes] = await Promise.all([
                 api.get('/customers'),
-                api.get('/products')
+                api.get('/products'),
+                api.get('/branches')
             ]);
             setCustomers(custRes.data);
             setProducts(prodRes.data);
+            setBranches(branchRes.data);
         } catch (error) {
             console.error(error);
-            toast.error('Failed to load customers/products');
+            toast.error('Failed to load initial data');
         }
     };
 
@@ -128,11 +141,11 @@ export default function CreateQuotation() {
 
         setLoading(true);
         try {
-            const storedUser = localStorage.getItem('user');
-            const branchId = storedUser ? JSON.parse(storedUser).branchId : null;
+            const branchId = formData.branchId;
 
             if (!branchId) {
-                toast.error('Branch not found. Please relogin.');
+                toast.error('Branch not found. Please select a branch.');
+                setLoading(false);
                 return;
             }
 
@@ -181,20 +194,32 @@ export default function CreateQuotation() {
                     </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                    <div className="bg-white p-4 rounded-lg shadow-sm">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+                        <select
+                            className="input w-full"
+                            value={formData.branchId}
+                            onChange={e => setFormData({ ...formData, branchId: e.target.value })}
+                            disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
+                        >
+                            <option value="">Select Branch</option>
+                            {branches.map(b => (
+                                <option key={b.id} value={b.id}>{b.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
                     <div className="bg-white p-4 rounded-lg shadow-sm">
                         <label className="block text-sm font-medium text-gray-700 mb-1">Customer</label>
                         <div className="flex gap-2">
-                            <select
-                                className="input flex-1"
+                            <SearchableSelect
+                                options={customers.map(c => ({ value: c.id, label: `${c.name} (${c.phone})` }))}
                                 value={formData.customerId}
-                                onChange={e => setFormData({ ...formData, customerId: e.target.value })}
-                            >
-                                <option value="">Select Customer</option>
-                                {customers.map(c => (
-                                    <option key={c.id} value={c.id}>{c.name} ({c.phone})</option>
-                                ))}
-                            </select>
+                                onChange={val => setFormData({ ...formData, customerId: val })}
+                                placeholder="Select Customer"
+                                className="flex-1"
+                            />
                         </div>
                     </div>
 

@@ -15,6 +15,20 @@ export default function App({ Component, pageProps }) {
 
   useEffect(() => {
     setMounted(true);
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').then(
+          function (registration) {
+            console.log('Service Worker registration successful with scope: ', registration.scope);
+          },
+          function (err) {
+            console.log('Service Worker registration failed: ', err);
+          }
+        );
+      });
+    }
+
     // Basic Auth Check
     const token = localStorage.getItem('token');
     const publicPaths = ['/login', '/setup'];
@@ -45,7 +59,6 @@ export default function App({ Component, pageProps }) {
               theme="light"
               style={{ zIndex: 99999 }}
             />
-            <NotesContainer />
           </Layout>
         </CartProvider>
       </TabProvider>

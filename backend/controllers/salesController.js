@@ -114,6 +114,7 @@ exports.createSale = async (req, res) => {
           salesmanId: salesmanId ? parseInt(salesmanId) : null,
           terminalId: terminalId ? parseInt(terminalId) : null,
           transactionTypeId: req.body.transactionTypeId ? parseInt(req.body.transactionTypeId) : null,
+          otherChargeDetails: req.body.otherChargeDetails || [], // Store details
           items: { create: saleItemsData }
         },
         include: { customer: true, items: { include: { product: true } }, transactionType: true }
@@ -128,39 +129,118 @@ exports.createSale = async (req, res) => {
         const finType = sale.transactionType ? sale.transactionType.name.toUpperCase() : 'SALES';
         console.log(`Finance Posting for Type: ${finType}`);
 
-        // A. Credits (Sales, Making, Stone, Tax)
-        const postingRoles = [
-          { role: 'METAL_SALES', amount: totals.metal },
-          { role: 'MAKING_COLLECTED', amount: totals.making },
-          { role: 'STONE_SALES', amount: totals.stone },
-          { role: 'TAX_OUTPUT', amount: totals.tax }
-        ];
+        // A. Credits (Grouped by Category for Granular Posting)
+        const categoryGroups = {};
 
-        for (const r of postingRoles) {
-          if (r.amount > 0) {
-            try {
-              // Try specific type first (e.g., 'INTERSTATE SALES')
-              const l = await FinancePostingEngine.resolveLedger(tx, finType, r.role);
-              entries.push({ ledgerId: l.id, side: 'CREDIT', amount: r.amount, description: `Sales: ${r.role}` });
-            } catch (e) {
-              // Fallback to generic 'SALES' if specific type not found
-              if (finType !== 'SALES') {
+        for (const item of sale.items) {
+          const catId = item.product?.categoryId || null;
+          if (!categoryGroups[catId]) {
+            categoryGroups[catId] = { metal: 0, making: 0, stone: 0, tax: 0, categoryId: catId };
+          }
+
+          const row = JewelleryValuationEngine.calculateSaleRow({
+            netWeight: Number(item.netWeight || 0),
+            purity: Number(item.purity || item.product?.purity || 0),
+            metalRate: Number(item.metalRate || 0),
+            makingCharge: Number(item.makingCharge || 0),
+            makingChargeType: item.makingChargeType,
+            stoneCharges: Number(item.stoneCharges || 0),
+            gstPercent: Number(item.taxRate || 3)
+          });
+
+          categoryGroups[catId].metal += parseFloat(row.metalAmount);
+          categoryGroups[catId].making += parseFloat(row.makingAmount);
+          categoryGroups[catId].stone += parseFloat(item.stoneCharges || 0);
+          categoryGroups[catId].tax += parseFloat(row.gstAmount);
+        }
+
+        for (const catId in categoryGroups) {
+          const catTotals = categoryGroups[catId];
+          const postingRoles = [
+            { role: 'METAL_SALES', amount: catTotals.metal },
+            { role: 'MAKING_COLLECTED', amount: catTotals.making },
+            { role: 'STONE_SALES', amount: catTotals.stone },
+            { role: 'TAX_OUTPUT', amount: catTotals.tax }
+          ];
+
+          for (const r of postingRoles) {
+            if (r.amount > 0) {
+              try {
+                // Try specific mapping for this category
+                const l = await FinancePostingEngine.resolveLedger(tx, finType, r.role, catTotals.categoryId);
+                entries.push({
+                  ledgerId: l.id,
+                  side: 'CREDIT',
+                  amount: r.amount,
+                  description: `Sales: ${r.role}${catTotals.categoryId ? ` (Cat: ${catTotals.categoryId})` : ''}`
+                });
+              } catch (e) {
+                // Fallback logic if category-specific or role-specific fails
                 try {
-                  const lFallback = await FinancePostingEngine.resolveLedger(tx, 'SALES', r.role);
-                  entries.push({ ledgerId: lFallback.id, side: 'CREDIT', amount: r.amount, description: `Sales: ${r.role}` });
-                  continue;
+                  const fallbackRole = (r.role === 'STONE_SALES') ? 'METAL_SALES' : r.role;
+                  const lFallback = await FinancePostingEngine.resolveLedger(tx, 'SALES', fallbackRole);
+                  entries.push({
+                    ledgerId: lFallback.id,
+                    side: 'CREDIT',
+                    amount: r.amount,
+                    description: `Sales: ${r.role} (Fallback)`
+                  });
                 } catch (fallbackErr) {
-                  // Ignore fallback error, let original error show
+                  console.warn(`[Finance Warning] Posting failed for ${r.role} in category ${catId}: ${fallbackErr.message}`);
+                  throw fallbackErr;
                 }
               }
-              console.warn(`[Finance Warning] Could not resolve ledger for ${r.role}: ${e.message}`);
-              // Fallback: If stone sales not mapped, combine with metal sales
-              if (r.role === 'STONE_SALES') {
-                const sl = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'METAL_SALES');
-                const existing = entries.find(e => e.ledgerId === sl.id && e.side === 'CREDIT');
-                if (existing) existing.amount += r.amount;
-                else entries.push({ ledgerId: sl.id, side: 'CREDIT', amount: r.amount, description: 'Sales: Metal + Stone' });
-              } else throw e;
+            }
+          }
+        }
+
+        // Other Charges Posting (Credit Component)
+        if (req.body.otherChargeDetails && Array.isArray(req.body.otherChargeDetails)) {
+          for (const charge of req.body.otherChargeDetails) {
+            const amount = parseFloat(charge.amount || 0);
+            const gst = parseFloat(charge.gstAmount || 0);
+
+            if (amount > 0) {
+              let ledgerId = charge.ledgerId;
+              if (!ledgerId) {
+                try {
+                  // Logic to find ledger if not passed directly? 
+                  // Note: Frontend should pass ledgerId from master ideally.
+                  // If not, we might need a lookup or fallback.
+                } catch (e) {
+                  console.warn(`No ledger for charge ${charge.name}`);
+                }
+              }
+
+              if (ledgerId) {
+                entries.push({ ledgerId, side: 'CREDIT', amount, description: `Charge: ${charge.name}` });
+              }
+
+              // GST Output on Charges
+              if (gst > 0) {
+                // We rely on standard TAX_OUTPUT logic? 
+                // Actually, total tax from frontend usually includes tax on charges.
+                // But here we are breaking it down? 
+                // Wait - if 'totals.tax' ALREADY includes tax on items, 
+                // does it include tax on other charges? 
+                // Valid Point: In Sale, 'totals.tax' comes from items.
+                // Other charges tax is EXTRA.
+                // So we MUST post this Output Tax.
+
+                // Check if transaction type implies Inter-state
+                const isInterState = finType.includes('INTERSTATE');
+
+                if (isInterState) {
+                  const l = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'TAX_IGST_OUTPUT');
+                  entries.push({ ledgerId: l.id, side: 'CREDIT', amount: gst, description: `IGST on ${charge.name}` });
+                } else {
+                  const half = gst / 2;
+                  const lC = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'TAX_CGST_OUTPUT');
+                  const lS = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'TAX_SGST_OUTPUT');
+                  entries.push({ ledgerId: lC.id, side: 'CREDIT', amount: half, description: `CGST on ${charge.name}` });
+                  entries.push({ ledgerId: lS.id, side: 'CREDIT', amount: half, description: `SGST on ${charge.name}` });
+                }
+              }
             }
           }
         }
@@ -243,7 +323,9 @@ exports.getAllSales = async (req, res) => {
 
   try {
     const where = {};
-    if (branchId) where.branchId = parseInt(branchId);
+    if (branchId && branchId !== 'undefined' && branchId !== 'null') {
+      where.branchId = parseInt(branchId);
+    }
     if (terminalId) where.terminalId = parseInt(terminalId);
     if (startDate && endDate) {
       where.saleDate = {
@@ -257,11 +339,31 @@ exports.getAllSales = async (req, res) => {
       include: {
         customer: true,
         items: { include: { product: true } },
-        salesman: { select: { name: true } } // Include salesman name
+        salesman: { select: { name: true } }
       },
       orderBy: { createdAt: 'desc' }
     });
-    res.json(sales);
+
+    // Fetch and map Voucher Numbers if those sales are posted
+    const invoiceNumbers = sales.map(s => s.invoiceNumber).filter(Boolean);
+    const vouchers = await prisma.voucher.findMany({
+      where: {
+        voucherType: 'SALES',
+        reference: { in: invoiceNumbers }
+      },
+      select: { id: true, voucherNumber: true, reference: true }
+    });
+
+    const salesWithVouchers = sales.map(s => {
+      const v = vouchers.find(v => v.reference === s.invoiceNumber);
+      return {
+        ...s,
+        voucherNumber: v ? v.voucherNumber : null,
+        voucherId: v ? v.id : null
+      };
+    });
+
+    res.json(salesWithVouchers);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

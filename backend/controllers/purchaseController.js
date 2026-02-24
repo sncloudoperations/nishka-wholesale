@@ -119,6 +119,8 @@ exports.createPurchase = async (req, res) => {
           paymentMethod: paymentMethod || 'Cash',
           boardRate: parseFloat(req.body.boardRate) || 0,
           branchId,
+          otherCharges: parseFloat(req.body.otherCharges) || 0,
+          otherChargeDetails: req.body.otherChargeDetails || [], // Store details as JSON
           items: { create: processedItems }
         },
         include: { supplier: true }
@@ -187,6 +189,47 @@ exports.createPurchase = async (req, res) => {
               entries.push({ ledgerId: l.id, side: 'DEBIT', amount: parseFloat(r.amount) || 0, description: `Purchase: ${r.role} (Fallback)` });
             } else {
               throw e;
+            }
+          }
+        }
+      }
+
+      // Other Charges Posting
+      if (req.body.otherChargeDetails && Array.isArray(req.body.otherChargeDetails)) {
+        for (const charge of req.body.otherChargeDetails) {
+          const amount = parseFloat(charge.amount || 0);
+          const gst = parseFloat(charge.gstAmount || 0);
+
+          if (amount > 0) {
+            // Resolve Ledger: Use provided ledgerId or fallback to lookup
+            let ledgerId = charge.ledgerId;
+            if (!ledgerId) {
+              // Try to find by name if not provided
+              try {
+                const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', charge.name.toUpperCase()); // Might fail, relies on Master
+                ledgerId = l.id;
+              } catch (e) {
+                // Fallback to General Expense? Or log warning
+                console.warn(`Could not resolve ledger for charge ${charge.name}`);
+              }
+            }
+
+            if (ledgerId) {
+              entries.push({ ledgerId, side: 'DEBIT', amount, description: `Charge: ${charge.name}` });
+            }
+
+            // GST on Charges (Input)
+            if (gst > 0) {
+              if (isInterState) {
+                const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_IGST_INPUT');
+                entries.push({ ledgerId: l.id, side: 'DEBIT', amount: gst, description: `IGST on ${charge.name}` });
+              } else {
+                const half = gst / 2;
+                const lC = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_CGST_INPUT');
+                const lS = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_SGST_INPUT');
+                entries.push({ ledgerId: lC.id, side: 'DEBIT', amount: half, description: `CGST on ${charge.name}` });
+                entries.push({ ledgerId: lS.id, side: 'DEBIT', amount: half, description: `SGST on ${charge.name}` });
+              }
             }
           }
         }
@@ -287,16 +330,16 @@ exports.getPurchases = async (req, res) => {
         voucherType: 'PURCHASE',
         reference: { in: allRefs }
       },
-      select: { voucherNumber: true, reference: true }
+      select: { id: true, voucherNumber: true, reference: true }
     });
 
     const purchasesWithVouchers = purchases.map(p => {
-      // Try to find voucher by invoiceNumber first, then by PUR-{id}
       const v = vouchers.find(v => v.reference === p.invoiceNumber) ||
         vouchers.find(v => v.reference === `PUR-${p.id}`);
       return {
         ...p,
-        voucherNumber: v ? v.voucherNumber : null
+        voucherNumber: v ? v.voucherNumber : null,
+        voucherId: v ? v.id : null
       };
     });
 
@@ -352,12 +395,13 @@ exports.getPurchaseById = async (req, res) => {
           { reference: `PUR-${purchase.id}` }
         ]
       },
-      select: { voucherNumber: true }
+      select: { id: true, voucherNumber: true }
     });
 
     res.json({
       ...purchase,
-      voucherNumber: v ? v.voucherNumber : null
+      voucherNumber: v ? v.voucherNumber : null,
+      voucherId: v ? v.id : null
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -394,6 +438,19 @@ exports.deletePurchase = async (req, res) => {
           },
           data: {
             quantity: { decrement: item.quantity }
+          }
+        });
+      }
+
+      // Delete Linked Vouchers (Purchase Journal & Payment)
+      // Vouchers are linked via 'reference' which is either Invoice Number or PUR-{id}
+      const referencesToCheck = [purchase.invoiceNumber, `PUR-${purchase.id}`].filter(Boolean);
+
+      if (referencesToCheck.length > 0) {
+        console.log(`TX: Auto-deleting vouchers for references: ${referencesToCheck.join(', ')}`);
+        await tx.voucher.deleteMany({
+          where: {
+            reference: { in: referencesToCheck }
           }
         });
       }

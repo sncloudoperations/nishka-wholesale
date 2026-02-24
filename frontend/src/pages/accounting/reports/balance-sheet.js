@@ -129,8 +129,10 @@ export default function BalanceSheet() {
     }, []);
 
     useEffect(() => {
-        fetchBalanceSheet();
-    }, [asOfDate, selectedBranch]);
+        if (user) {
+            fetchBalanceSheet();
+        }
+    }, [asOfDate, selectedBranch, user]);
 
     const fetchBranches = async () => {
         try {

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { FiPlus, FiTrash2, FiEdit2, FiTruck, FiMapPin, FiPhone, FiBox, FiSearch, FiCheck, FiLoader } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
@@ -83,7 +84,9 @@ export default function Suppliers() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this supplier?')) return;
+    const result = await showDeleteConfirm('Delete Supplier', 'Are you sure you want to delete this supplier?');
+    if (!result.isConfirmed) return;
+
     try {
       await api.delete(`/suppliers/${id}`);
       toast.success('Supplier deleted');

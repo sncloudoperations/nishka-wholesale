@@ -138,8 +138,10 @@ export default function TrialBalance() {
     }, []);
 
     useEffect(() => {
-        fetchTrialBalance();
-    }, [dateRange, selectedBranch]);
+        if (user) {
+            fetchTrialBalance();
+        }
+    }, [dateRange, selectedBranch, user]);
 
     const fetchBranches = async () => {
         try {

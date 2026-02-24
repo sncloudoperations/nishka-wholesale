@@ -7,6 +7,10 @@ const { initSocket } = require("./utils/socket");
 const { validateEnv } = require('./utils/env');
 const authRoutes = require('./routes/authRoutes');
 const fs = require('fs');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const compression = require('compression');
+const morgan = require('morgan');
 
 // 1. Validate Environment on startup
 validateEnv();
@@ -25,12 +29,34 @@ subDirs.forEach(dir => {
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Trust proxy for rate limiter (if behind Nginx/Heroku/etc)
+app.set('trust proxy', 1);
+
+// Standard Security Headers
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
+
+// Performance: Compression
+app.use(compression());
+
+// Logging
+app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+
 // 2. CORS Configuration - More specific in production
 const corsOptions = {
   origin: process.env.FRONTEND_URL || '*',
   optionsSuccessStatus: 200
 };
 app.use(cors(corsOptions));
+
+// Rate Limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 1000, // Limit each IP to 1000 requests per windowMs
+  message: 'Too many requests from this IP, please try again after 15 minutes'
+});
+app.use('/api/', limiter);
 
 app.use(express.json());
 
@@ -71,6 +97,7 @@ app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/purchases', require('./routes/purchaseRoutes'));
 app.use('/api/purchase-returns', require('./routes/purchaseReturnRoutes'));
 app.use('/api/sales', require('./routes/salesRoutes'));
+app.use('/api/new-pos', require('./routes/newPosRoutes'));
 app.use('/api/reports', require('./routes/reportsRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
@@ -88,7 +115,11 @@ app.use('/api/states', require('./routes/stateRoutes'));
 app.use('/api/gst-settings', require('./routes/gstSettingsRoutes'));
 app.use('/api/gst', require('./routes/gstRoutes'));
 app.use('/api/b2b', require('./routes/b2bRoutes'));
-app.use('/api/delivery-challans', require('./routes/deliveryChallanRoutes'));
+const deliveryChallanRoutes = require('./routes/deliveryChallanRoutes');
+const voucherSequenceRoutes = require('./routes/voucherSequenceRoutes');
+
+app.use('/api/delivery-challans', deliveryChallanRoutes);
+app.use('/api/voucher-sequences', voucherSequenceRoutes);
 app.use('/api/categories', require('./routes/categoryRoutes'));
 app.use('/api/banks', require('./routes/bankRoutes'));
 app.use('/api/financial-years', require('./routes/financialYearRoutes'));
@@ -120,6 +151,10 @@ app.use('/api/access-integration', require('./routes/accessIntegrationRoutes'));
 app.use('/api/data', require('./routes/dataRoutes'));
 app.use('/api/templates', require('./routes/templateRoutes'));
 app.use('/api/notes', require('./routes/noteRoutes'));
+app.use('/api/wholesale', require('./routes/wholesaleRoutes'));
+app.use('/api/stock-verification', require('./routes/stockVerificationRoutes'));
+app.use('/api/advance-plans', require('./routes/advancePlanRoutes'));
+app.use('/api/customer-advances', require('./routes/customerAdvanceRoutes'));
 
 
 // 5. Global Error Handler

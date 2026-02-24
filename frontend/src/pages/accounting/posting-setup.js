@@ -21,6 +21,7 @@ const PostingSetup = () => {
     const [ledgers, setLedgers] = useState([]);
     const [postings, setPostings] = useState([]);
     const [metadata, setMetadata] = useState([]);
+    const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
     const [showAddModal, setShowAddModal] = useState(false);
@@ -35,7 +36,8 @@ const PostingSetup = () => {
         targetTable: 'Sale',
         amountField: '',
         customFormula: '',
-        condition: ''
+        condition: '',
+        categoryId: ''
     });
     const [isEdit, setIsEdit] = useState(false);
 
@@ -46,14 +48,16 @@ const PostingSetup = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [ledgersRes, postingsRes, metadataRes] = await Promise.all([
+            const [ledgersRes, postingsRes, metadataRes, categoriesRes] = await Promise.all([
                 api.get('/accounting/ledgers?limit=1000'),
                 api.get('/accounting/posting-setup'),
-                api.get('/accounting/posting-setup/metadata')
+                api.get('/accounting/posting-setup/metadata'),
+                api.get('/categories')
             ]);
             setLedgers(ledgersRes.data);
             setMetadata(metadataRes.data);
             setPostings(postingsRes.data);
+            setCategories(categoriesRes);
         } catch (err) {
             console.error('Error fetching data:', err);
             toast.error('Failed to load configuration');
@@ -66,7 +70,8 @@ const PostingSetup = () => {
         setNewPosting({
             ...posting,
             ledgerId: posting.ledgerId,
-            targetTable: posting.targetTable || 'Sale'
+            targetTable: posting.targetTable || 'Sale',
+            categoryId: posting.categoryId || ''
         });
         setIsEdit(true);
         setShowAddModal(true);
@@ -83,7 +88,8 @@ const PostingSetup = () => {
             targetTable: 'Sale',
             amountField: '',
             customFormula: '',
-            condition: ''
+            condition: '',
+            categoryId: ''
         });
         setIsEdit(false);
     };
@@ -204,7 +210,8 @@ const PostingSetup = () => {
         (p.label?.toLowerCase().includes(searchQuery.toLowerCase())) ||
         (p.transactionType.toLowerCase().includes(searchQuery.toLowerCase())) ||
         (p.role.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (p.ledger?.name.toLowerCase().includes(searchQuery.toLowerCase()))
+        (p.ledger?.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (p.category?.name?.toLowerCase().includes(searchQuery.toLowerCase()))
     );
 
     const ledgerOptions = ledgers.map(l => ({
@@ -276,9 +283,10 @@ const PostingSetup = () => {
                         <tr className="text-white text-[12px] font-bold uppercase tracking-wider h-10" style={{ backgroundColor: theme.primaryColor }}>
                             <th className="px-4 py-2 border-r border-white/10 w-[20%]">Mapping Label</th>
                             <th className="px-4 py-2 border-r border-white/10 w-[15%]">Type / Role</th>
-                            <th className="px-4 py-2 border-r border-white/10 w-[25%]">Ledger Mapping</th>
+                            <th className="px-4 py-2 border-r border-white/10 w-[10%]">Category</th>
+                            <th className="px-4 py-2 border-r border-white/10 w-[20%]">Ledger Mapping</th>
                             <th className="px-4 py-2 border-r border-white/10 w-[10%] text-center">Side</th>
-                            <th className="px-4 py-2 border-r border-white/10 w-[20%]">Mapping Detail</th>
+                            <th className="px-4 py-2 border-r border-white/10 w-[15%]">Mapping Detail</th>
                             <th className="px-4 py-2 w-[10%] text-center">Action</th>
                         </tr>
                     </thead>
@@ -290,6 +298,9 @@ const PostingSetup = () => {
                                 </td>
                                 <td className="px-4 py-1 border-r border-slate-100 text-[11px] font-bold text-slate-500 uppercase">
                                     {p.transactionType} / {p.role}
+                                </td>
+                                <td className="px-4 py-1 border-r border-slate-100 text-[11px] font-bold text-slate-400">
+                                    {p.category?.name || <span className="text-slate-200">GLOBAL</span>}
                                 </td>
                                 <td className="px-4 py-1 border-r border-slate-100">
                                     <SearchableSelect
@@ -378,6 +389,20 @@ const PostingSetup = () => {
                                     <option value="RECEIPT">RECEIPT</option>
                                     <option value="STOCK_TRANSFER">STOCK_TRANSFER</option>
                                     <option value="STOCK_RECEIPT">STOCK_RECEIPT</option>
+                                </select>
+                            </div>
+                            <div className="space-y-1">
+                                <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Product Category (Optional)</label>
+                                <select
+                                    className="w-full h-11 bg-slate-50 border border-slate-100 rounded-2xl px-4 text-xs font-bold text-slate-700 outline-none focus:ring-2 transition-all"
+                                    style={{ ringColor: theme.primaryColor + '20' }}
+                                    value={newPosting.categoryId}
+                                    onChange={(e) => setNewPosting({ ...newPosting, categoryId: e.target.value })}
+                                >
+                                    <option value="">-- ALL CATEGORIES (GLOBAL) --</option>
+                                    {categories.map(cat => (
+                                        <option key={cat.id} value={cat.id}>{cat.name}</option>
+                                    ))}
                                 </select>
                             </div>
                             <div className="space-y-1">

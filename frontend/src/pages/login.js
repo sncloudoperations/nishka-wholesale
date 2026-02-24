@@ -49,12 +49,12 @@ export default function Login() {
     }
   };
 
-  const primaryColor = theme?.primaryColor || '#10b981';
+  const primaryColor = theme?.primaryColor || '#0f172a';
 
   if (!isSetupChecked) return null;
 
   return (
-    <div className="min-h-screen flex bg-slate-50 overflow-hidden">
+    <div className="h-screen w-full flex bg-slate-50 overflow-hidden">
       {/* Left Side: Branding (Visible on desktop) */}
       <motion.div
         initial={{ x: -100, opacity: 0 }}
@@ -94,7 +94,7 @@ export default function Login() {
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-xl shadow-green-100"
+              className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-xl shadow-slate-200"
               style={{ backgroundColor: primaryColor }}
             >
               <FiLock className="text-white text-3xl" />

@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiDollarSign, FiSave, FiList, FiPlus, FiTrash2, FiEdit2, FiSearch, FiCalendar, FiPrinter, FiX } from 'react-icons/fi';
-import ConfirmationModal from '@/components/ConfirmationModal';
 import ProfessionalModal from '@/components/ProfessionalModal';
 import VoucherPrint from '@/components/VoucherPrint';
 import SearchableSelect from '@/components/SearchableSelect';
 import { useTheme } from '@/context/ThemeContext';
+import { showDeleteConfirm, showConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
 export default function PaymentVoucher() {
     const { theme } = useTheme();
@@ -48,12 +48,11 @@ export default function PaymentVoucher() {
                     const res = await api.get('/branches');
                     setBranches(res.data);
 
-                    if (u.role === 'admin' || u.branchType === 'HEAD_OFFICE') {
-                        // Global user - default to first branch or keep empty if they want to select
-                        // Usually better to select their own branch if applicable, or first one
+                    const isGlobal = u.role === 'admin' && (!u.branchId || u.branchType === 'HEAD_OFFICE');
+
+                    if (isGlobal) {
                         setSelectedBranch(u.branchId?.toString() || res.data[0]?.id?.toString() || '');
                     } else {
-                        // Restricted user
                         setSelectedBranch(u.branchId?.toString() || '');
                     }
                 } catch (err) {
@@ -121,14 +120,15 @@ export default function PaymentVoucher() {
                     ...payload,
                     voucherType: 'PAYMENT'
                 });
-                toast.success('Payment voucher updated successfully!');
+                showSuccess('Updated!', 'Payment voucher updated successfully!');
             } else {
                 res = await api.post('/accounting/vouchers/payment', payload);
-                toast.success(`Payment voucher ${res.data.voucherNumber} created successfully!`);
+                showSuccess('Success!', `Payment voucher ${res.data.voucherNumber} created successfully!`);
             }
 
             const savedVoucher = res.data;
-            if (window.confirm('Voucher saved. Do you want to print it?')) {
+            const printResult = await showConfirm('Print Voucher?', 'Do you want to print this voucher now?', 'info', 'Yes, Print');
+            if (printResult.isConfirmed) {
                 const fullVoucher = await api.get(`/accounting/vouchers/${savedVoucher.id}`);
                 setPrintVoucher(fullVoucher.data);
             }
@@ -138,7 +138,7 @@ export default function PaymentVoucher() {
             fetchHistory();
             fetchLedgers();
         } catch (err) {
-            toast.error(err.response?.data?.error || 'Failed to save payment voucher');
+            showError('Error!', err.response?.data?.error || 'Failed to save payment voucher');
         } finally {
             setIsSubmitting(false);
         }
@@ -169,25 +169,19 @@ export default function PaymentVoucher() {
             narration: v.narration || '',
             reference: v.reference || ''
         });
-        // Also set branch if available in voucher (future proofing)
-        // if (v.branchId) setSelectedBranch(v.branchId.toString());
         setActiveTab('create');
     };
 
-    const handleDeleteClick = (id) => {
-        setDeleteId(id);
-        setIsDeleteModalOpen(true);
-    };
-
-    const confirmDelete = async () => {
-        try {
-            await api.delete(`/accounting/vouchers/${deleteId}`);
-            toast.success('Voucher deleted successfully');
-            fetchHistory();
-        } catch (err) {
-            toast.error('Failed to delete voucher');
-        } finally {
-            setIsDeleteModalOpen(false);
+    const handleDeleteClick = async (id) => {
+        const result = await showDeleteConfirm('Confirm Annulment', 'Are you sure you want to permanently void this payment voucher? This action will immediately reverse the ledger impact.');
+        if (result.isConfirmed) {
+            try {
+                await api.delete(`/accounting/vouchers/${id}`);
+                showSuccess('Voided!', 'Voucher deleted successfully');
+                fetchHistory();
+            } catch (err) {
+                showError('Error!', 'Failed to delete voucher');
+            }
         }
     };
 
@@ -208,7 +202,7 @@ export default function PaymentVoucher() {
     const selectedPaymentAccount = ledgers.find(l => l.id == formData.paymentAccount);
     const selectedExpenseAccount = ledgers.find(l => l.id == formData.expenseAccount);
 
-    const isGlobal = user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE';
+    const isGlobal = user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE');
 
     return (
         <div className="max-w-6xl mx-auto p-4 md:p-6 animate-in fade-in duration-500">
@@ -231,18 +225,18 @@ export default function PaymentVoucher() {
                 </div>
 
                 <div className="flex flex-col md:flex-row gap-3">
-                    {/* Branch Selection for Global Users */}
-                    {isGlobal && (
-                        <select
-                            value={selectedBranch}
-                            onChange={(e) => setSelectedBranch(e.target.value)}
-                            className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold shadow-sm focus:ring-2 focus:ring-primary focus:border-primary placeholder-slate-400"
-                        >
-                            {branches.map(b => (
-                                <option key={b.id} value={b.id}>{b.name}</option>
-                            ))}
-                        </select>
-                    )}
+                    {/* Branch Selection */}
+                    <select
+                        value={selectedBranch}
+                        onChange={(e) => setSelectedBranch(e.target.value)}
+                        disabled={!isGlobal}
+                        className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold shadow-sm focus:ring-2 focus:ring-primary focus:border-primary placeholder-slate-400 disabled:opacity-70"
+                    >
+                        <option value="">Select Branch</option>
+                        {branches.map(b => (
+                            <option key={b.id} value={b.id}>{b.name}</option>
+                        ))}
+                    </select>
 
                     <div className="flex bg-slate-100 p-1 rounded-lg w-fit shadow-inner">
                         <button
@@ -526,14 +520,6 @@ export default function PaymentVoucher() {
                     </div>
                 </div>
             )}
-
-            <ConfirmationModal
-                isOpen={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                onConfirm={confirmDelete}
-                title="Confirm Annulment"
-                message="Are you sure you want to permanently void this payment voucher? This action will immediately reverse the ledger impact. This cannot be undone."
-            />
 
             <ProfessionalModal
                 isOpen={isSaveModalOpen}

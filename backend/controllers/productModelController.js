@@ -3,18 +3,56 @@ const path = require('path');
 const fs = require('fs');
 
 // Get All Product Models
+// Get All Product Models
 exports.getAllProductModels = async (req, res) => {
     const { branchId } = req.query;
+    const isAdmin = req.user.role === 'admin';
+    const effectiveBranchId = isAdmin ? branchId : req.user.branchId;
+
     try {
+        let where = {};
+        const effectiveBranchIdInt = parseInt(effectiveBranchId);
+
+        if (effectiveBranchId) {
+            where = {
+                OR: [
+                    { branchId: effectiveBranchIdInt },
+                    { branchId: null }
+                ]
+            };
+
+            // Advanced filtering for allowedBranches
+            try {
+                where.OR[1] = {
+                    OR: [
+                        { allowedBranches: { some: { id: effectiveBranchIdInt } } },
+                        {
+                            AND: [
+                                { branchId: null },
+                                { allowedBranches: { none: {} } }
+                            ]
+                        }
+                    ]
+                };
+            } catch (e) {
+                console.warn('Prisma Client outdated: Ignoring allowedBranches filter');
+            }
+        }
+
+        const include = {
+            category: true,
+            subCategory: true,
+            brand: true,
+            products: true
+        };
+
+        try {
+            include.allowedBranches = true;
+        } catch (e) { }
+
         const models = await prisma.productModel.findMany({
-            where: branchId ? {
-                OR: [{ branchId: parseInt(branchId) }, { branchId: null }]
-            } : {},
-            include: {
-                category: true,
-                subCategory: true,
-                brand: true
-            },
+            where,
+            include,
             orderBy: { createdAt: 'desc' }
         });
         res.json(models);
@@ -25,12 +63,32 @@ exports.getAllProductModels = async (req, res) => {
 
 // Create Product Model
 exports.createProductModel = async (req, res) => {
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+        return res.status(403).json({ error: 'Only administrators or Head Office can create models' });
+    }
     try {
-        const { name, touchPercent, touchCode, categoryId, subCategoryId, branchId, brandId, designCode, minTagWeight, maxTagWeight, size } = req.body;
+        const {
+            name, touchPercent, touchCode, categoryId, subCategoryId, branchId, brandId, designCode,
+            minTagWeight, maxTagWeight, size,
+            makingChargePercent, makingChargePerGram, makingChargeFixed, mrpRate, isMrpTaxInclusive,
+            allowedBranchIds // Extract allowedBranchIds
+        } = req.body;
 
         let imageUrl = null;
         if (req.file) {
             imageUrl = `/uploads/models/${req.file.filename}`;
+        }
+
+        // Handle allowedBranchIds
+        let allowedBranchesConnect = undefined;
+        if (allowedBranchIds) {
+            let ids = allowedBranchIds;
+            if (typeof ids === 'string') {
+                try { ids = JSON.parse(ids); } catch (e) { ids = []; }
+            }
+            if (Array.isArray(ids) && ids.length > 0) {
+                allowedBranchesConnect = { connect: ids.map(id => ({ id: parseInt(id) })) };
+            }
         }
 
         const model = await prisma.productModel.create({
@@ -41,21 +99,31 @@ exports.createProductModel = async (req, res) => {
                 touchCode,
                 imageUrl,
                 size,
-                size,
                 categoryId: parseInt(categoryId),
                 subCategoryId: subCategoryId ? parseInt(subCategoryId) : null,
                 branchId: branchId ? parseInt(branchId) : null,
                 brandId: brandId ? parseInt(brandId) : null,
                 minTagWeight: minTagWeight ? parseFloat(minTagWeight) : 0,
-                maxTagWeight: maxTagWeight ? parseFloat(maxTagWeight) : 0
+                maxTagWeight: maxTagWeight ? parseFloat(maxTagWeight) : 0,
+                makingChargePercent: makingChargePercent ? parseFloat(makingChargePercent) : 0,
+                makingChargePerGram: makingChargePerGram ? parseFloat(makingChargePerGram) : 0,
+                makingChargeFixed: makingChargeFixed ? parseFloat(makingChargeFixed) : 0,
+                mrpRate: mrpRate ? parseFloat(mrpRate) : 0,
+                isMrpTaxInclusive: isMrpTaxInclusive !== undefined ? (isMrpTaxInclusive === 'true' || isMrpTaxInclusive === true) : true,
+                products: req.body.productIds ? {
+                    connect: JSON.parse(req.body.productIds).map(id => ({ id: parseInt(id) }))
+                } : undefined,
+                allowedBranches: allowedBranchesConnect // Connect allowed branches
             },
             include: {
-                category: true
+                category: true,
+                products: true
             }
         });
 
         res.status(201).json(model);
     } catch (error) {
+        // ... err handling
         if (error.code === 'P2002') {
             return res.status(400).json({ error: 'Design Code must be unique.' });
         }
@@ -66,7 +134,12 @@ exports.createProductModel = async (req, res) => {
 // Update Product Model
 exports.updateProductModel = async (req, res) => {
     const { id } = req.params;
-    const { name, touchPercent, touchCode, categoryId, subCategoryId, branchId, brandId, isActive, designCode, minTagWeight, maxTagWeight, size } = req.body;
+    const {
+        name, touchPercent, touchCode, categoryId, subCategoryId, branchId, brandId, isActive, designCode,
+        minTagWeight, maxTagWeight, size,
+        makingChargePercent, makingChargePerGram, makingChargeFixed, mrpRate, isMrpTaxInclusive,
+        allowedBranchIds // Extract allowedBranchIds
+    } = req.body;
 
     try {
         const existingModel = await prisma.productModel.findUnique({ where: { id: parseInt(id) } });
@@ -82,6 +155,18 @@ exports.updateProductModel = async (req, res) => {
             imageUrl = `/uploads/models/${req.file.filename}`;
         }
 
+        // Prepare allowedBranches update
+        let allowedBranchesUpdate = undefined;
+        if (allowedBranchIds !== undefined) {
+            let ids = allowedBranchIds;
+            if (typeof ids === 'string') {
+                try { ids = JSON.parse(ids); } catch (e) { ids = []; }
+            }
+            if (Array.isArray(ids)) {
+                allowedBranchesUpdate = { set: ids.map(id => ({ id: parseInt(id) })) };
+            }
+        }
+
         const updatedModel = await prisma.productModel.update({
             where: { id: parseInt(id) },
             data: {
@@ -92,15 +177,25 @@ exports.updateProductModel = async (req, res) => {
                 imageUrl,
                 categoryId: categoryId ? parseInt(categoryId) : undefined,
                 subCategoryId: subCategoryId ? parseInt(subCategoryId) : undefined,
-                branchId: branchId ? parseInt(branchId) : undefined,
-                brandId: brandId ? parseInt(brandId) : undefined,
+                branchId: branchId ? parseInt(branchId) : null,
+                brandId: brandId ? parseInt(brandId) : null,
                 isActive: isActive !== undefined ? (isActive === 'true' || isActive === true) : undefined,
                 minTagWeight: minTagWeight ? parseFloat(minTagWeight) : undefined,
                 maxTagWeight: maxTagWeight ? parseFloat(maxTagWeight) : undefined,
-                size: size !== undefined ? size : undefined
+                size: size !== undefined ? size : undefined,
+                makingChargePercent: makingChargePercent ? parseFloat(makingChargePercent) : undefined,
+                makingChargePerGram: makingChargePerGram ? parseFloat(makingChargePerGram) : undefined,
+                makingChargeFixed: makingChargeFixed ? parseFloat(makingChargeFixed) : undefined,
+                mrpRate: mrpRate ? parseFloat(mrpRate) : undefined,
+                isMrpTaxInclusive: isMrpTaxInclusive !== undefined ? (isMrpTaxInclusive === 'true' || isMrpTaxInclusive === true) : undefined,
+                products: req.body.productIds ? {
+                    set: JSON.parse(req.body.productIds).map(id => ({ id: parseInt(id) }))
+                } : undefined,
+                allowedBranches: allowedBranchesUpdate // Update allowed branches
             },
             include: {
-                category: true
+                category: true,
+                products: true
             }
         });
 

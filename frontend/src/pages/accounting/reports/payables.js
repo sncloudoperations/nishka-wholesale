@@ -133,8 +133,10 @@ export default function PayablesReport() {
     }, []);
 
     useEffect(() => {
-        fetchReport();
-    }, [dateRange, selectedBranch]);
+        if (user) {
+            fetchReport();
+        }
+    }, [dateRange, selectedBranch, user]);
 
     const fetchBranches = async () => {
         try {

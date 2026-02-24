@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
 import {
-    FiDownload, FiEye, FiPrinter, FiX, FiCalendar, FiSearch, FiRefreshCw
+    FiDownload, FiEye, FiPrinter, FiX, FiCalendar, FiSearch, FiRefreshCw, FiCheckCircle, FiXCircle, FiClock
 } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import DynamicInvoice from '@/components/DynamicInvoice';
+import SearchableSelect from '@/components/SearchableSelect';
 import { useTheme } from '@/context/ThemeContext';
 
 export default function SalesReport() {
@@ -35,22 +36,7 @@ export default function SalesReport() {
             const u = JSON.parse(storedUser);
             setUser(u);
             const isGlobal = u.role === 'admin' || u.branchType === 'HEAD_OFFICE';
-            if (!isGlobal) {
-                setSelectedBranch(u.branchId?.toString() || '');
-            } else {
-                // For global users, maybe default to 'all' or keep empty to trigger "all"?
-                // Current logic sets to u.branchId. Let's stick to standard:
-                // If we want 'all' by default for admin, we can set it.
-                // But let's just leave it flexible.
-                // Actually, if I look at line 37 in original: `setSelectedBranch(u.branchId?.toString() || '');`
-                // This forces admin to their branch.
-                // Let's modify to:
-                // setSelectedBranch(isGlobal ? 'all' : u.branchId?.toString());
-            }
-            // Actually, best to replicate the pattern from other files:
-            if (!isGlobal) {
-                setSelectedBranch(u.branchId?.toString() || '');
-            }
+            setSelectedBranch(isGlobal ? 'all' : (u.branchId?.toString() || ''));
         }
         api.get('/branches').then(res => setBranches(res.data)).catch(console.error);
     }, []);
@@ -230,22 +216,20 @@ export default function SalesReport() {
                         />
                     </div>
                     {/* Branch Selection (Restricted) */}
-                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
-                        <div>
-                            <label className="block text-xs font-bold text-slate-500 mb-1">Branch</label>
-                            <select
-                                className="border border-slate-300 rounded px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-primary focus:outline-none disabled:opacity-50"
-                                value={selectedBranch}
-                                onChange={(e) => setSelectedBranch(e.target.value)}
-                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
-                            >
-                                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
-                                {branches.map(b => (
-                                    <option key={b.id} value={b.id}>{b.name}</option>
-                                ))}
-                            </select>
-                        </div>
-                    )}
+                    <div>
+                        <label className="block text-xs font-bold text-slate-500 mb-1">Branch</label>
+                        <SearchableSelect
+                            options={[
+                                ...(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' ? [{ value: 'all', label: 'All Branches' }] : []),
+                                ...branches.map(b => ({ value: b.id.toString(), label: b.name }))
+                            ]}
+                            value={selectedBranch}
+                            onChange={(val) => setSelectedBranch(val)}
+                            disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                            placeholder="Select Branch..."
+                            className="w-full"
+                        />
+                    </div>
                     <div className="flex flex-col gap-1 flex-1">
                         <label className="text-[10px] font-bold text-slate-500 uppercase">Search</label>
                         <div className="relative">
@@ -311,12 +295,21 @@ export default function SalesReport() {
                                             ₹{parseFloat(sale.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                         </td>
                                         <td className="p-4 text-center">
-                                            <span className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${sale.status === 'cancelled'
-                                                ? 'bg-rose-50 text-rose-500 border border-rose-100'
-                                                : (sale.isReturn ? 'bg-amber-50 text-amber-600 border border-amber-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100')
-                                                }`}>
-                                                {sale.status === 'cancelled' ? 'Void' : (sale.isReturn ? 'Return' : 'Active')}
-                                            </span>
+                                            {(() => {
+                                                const status = sale.status === 'cancelled' ? 'Void' : (sale.isReturn ? 'Return' : (sale.status === 'DRAFT' ? 'Draft' : 'Active'));
+                                                const config = {
+                                                    Void: { bg: 'bg-rose-50 text-rose-500 border border-rose-100', icon: <FiXCircle size={10} /> },
+                                                    Return: { bg: 'bg-amber-50 text-amber-600 border border-amber-100', icon: <FiRefreshCw size={10} /> },
+                                                    Draft: { bg: 'bg-blue-50 text-blue-600 border border-blue-100', icon: <FiClock size={10} /> },
+                                                    Active: { bg: 'bg-emerald-50 text-emerald-600 border border-emerald-100', icon: <FiCheckCircle size={10} /> }
+                                                }[status] || { bg: 'bg-slate-50 text-slate-500 border border-slate-100', icon: <FiClock size={10} /> };
+
+                                                return (
+                                                    <span className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest flex items-center justify-center gap-1 ${config.bg}`}>
+                                                        {config.icon} {status}
+                                                    </span>
+                                                );
+                                            })()}
                                         </td>
                                         <td className="p-4">
                                             <div className="flex justify-center gap-2">
@@ -326,11 +319,6 @@ export default function SalesReport() {
                                                 <button onClick={() => triggerPrint(sale)} className="p-2 bg-white text-slate-400 border border-slate-200 rounded-lg hover:bg-slate-900 hover:text-white transition-all">
                                                     <FiPrinter size={14} />
                                                 </button>
-                                                {user?.role === 'admin' && sale.status !== 'cancelled' && (
-                                                    <button onClick={() => handleCancelClick(sale)} className="p-2 bg-white text-slate-400 border border-slate-200 rounded-lg hover:bg-rose-500 hover:text-white transition-all">
-                                                        <FiX size={14} />
-                                                    </button>
-                                                )}
                                             </div>
                                         </td>
                                     </tr>

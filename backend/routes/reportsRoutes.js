@@ -12,5 +12,6 @@ router.get('/stock-movement', reportsController.getStockMovementRegister);
 router.get('/stock-summary', reportsController.getStockSummary);
 router.get('/current-stock', reportsController.getCurrentStockBalance);
 router.get('/stock-balance', stockReportController.getStockBalance);
+router.get('/stock-value', reportsController.getStockValueReport);
 
 module.exports = router;

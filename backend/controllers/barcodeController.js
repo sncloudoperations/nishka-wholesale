@@ -1,5 +1,24 @@
 const prisma = require('../utils/prismaClient');
 
+// Helper to record history
+const recordBarcodeHistory = async (tx, barcodeId, action, details, userId) => {
+    try {
+        await tx.barcodeHistory.create({
+            data: {
+                barcodeId,
+                action,
+                details,
+                userId,
+                date: new Date()
+            }
+        });
+    } catch (err) {
+        console.error('Error logging history:', err);
+        // We don't throw here to avoid failing the main transaction for a log error
+        // unless it's a critical audit requirement. In this case, we just log it.
+    }
+};
+
 // Get barcodable lines for a purchase
 exports.getBarcodablePurchaseLines = async (req, res) => {
     const { purchaseId } = req.params;
@@ -196,6 +215,8 @@ exports.createBarcodeDrafts = async (req, res) => {
                     }
                 });
                 createdBarcodes.push(barcode);
+                // Log History
+                await recordBarcodeHistory(tx, barcode.id, 'Created', `Generated via Purchase ${purchase.invoiceNumber || 'N/A'}`, req.user.id);
             }
 
             return createdBarcodes;
@@ -263,6 +284,9 @@ exports.addToStock = async (req, res) => {
                         balanceWt: barcode.netWeight
                     }
                 });
+
+                // Log History
+                await recordBarcodeHistory(tx, barcode.id, 'Stock In', `Inward Wt: ${barcode.netWeight}`, req.user.id);
 
                 updatedBarcodes.push(updatedBarcode);
             }
@@ -516,7 +540,11 @@ exports.getBarcodeHistory = async (req, res) => {
             include: {
                 purchase: { include: { supplier: true } },
                 createdBy: { select: { name: true, username: true } },
-                stockLedger: { orderBy: { createdAt: 'desc' } }
+                stockLedger: { orderBy: { createdAt: 'desc' } },
+                history: {
+                    include: { user: { select: { name: true, username: true } } },
+                    orderBy: { date: 'desc' }
+                }
             }
         });
 
@@ -524,31 +552,54 @@ exports.getBarcodeHistory = async (req, res) => {
 
         const history = [];
 
-        // 1. Creation Event
-        history.push({
-            id: 'creation',
-            date: barcode.createdAt,
-            action: 'Created',
-            details: `Generated via Purchase ${barcode.purchase?.invoiceNumber || 'N/A'}`,
-            user: barcode.createdBy?.name || barcode.createdBy?.username || 'System'
-        });
+        // 1. Legacy/Supplementary: Creation Event (if not in BarcodeHistory yet)
+        const hasCreationInHistory = barcode.history.some(h => h.action === 'Created');
+        if (!hasCreationInHistory) {
+            history.push({
+                id: 'creation',
+                date: barcode.createdAt,
+                action: 'Created',
+                details: `Generated via Purchase ${barcode.purchase?.invoiceNumber || 'N/A'}`,
+                user: barcode.createdBy?.name || barcode.createdBy?.username || 'System'
+            });
+        }
 
-        // 2. Stock Ledger Events
-        barcode.stockLedger.forEach((entry, index) => {
+        // 2. Legacy/Supplementary: Stock Ledger Events (if not in BarcodeHistory)
+        barcode.stockLedger.forEach((entry) => {
             const isStockIn = entry.inwardWt > 0;
             const isStockOut = entry.outwardWt > 0;
 
             if (isStockIn || isStockOut) {
-                history.push({
-                    id: `ledger-${entry.id}`,
-                    date: entry.createdAt,
-                    action: isStockIn ? 'Stock In' : 'Stock Out',
-                    details: isStockIn
-                        ? `Inward Wt: ${entry.inwardWt}`
-                        : `Outward Wt: ${entry.outwardWt}`,
-                    user: 'System'
-                });
+                const action = isStockIn ? 'Stock In' : 'Stock Out';
+                // Check if this ledger event is already recorded in new history
+                const isAlreadyInHistory = barcode.history.some(h =>
+                    h.action === action &&
+                    Math.abs(new Date(h.date) - new Date(entry.createdAt)) < 5000 // Within 5 seconds
+                );
+
+                if (!isAlreadyInHistory) {
+                    history.push({
+                        id: `ledger-${entry.id}`,
+                        date: entry.createdAt,
+                        action: action,
+                        details: isStockIn
+                            ? `Inward Wt: ${entry.inwardWt}`
+                            : `Outward Wt: ${entry.outwardWt}`,
+                        user: 'System'
+                    });
+                }
             }
+        });
+
+        // 3. New History Records
+        barcode.history.forEach((h) => {
+            history.push({
+                id: `history-${h.id}`,
+                date: h.date,
+                action: h.action,
+                details: h.details,
+                user: h.user?.name || h.user?.username || 'System'
+            });
         });
 
         // Sort by date descending
@@ -587,6 +638,26 @@ exports.getBarcode = async (req, res) => {
 };
 
 // Scan Barcode by Code
+// Update Barcode Details (Touch, Stone Charge)
+exports.updateBarcodeDetails = async (req, res) => {
+    const { id } = req.params;
+    const { touch, stoneCharge } = req.body;
+
+    try {
+        const barcode = await prisma.barcodeMaster.update({
+            where: { id: parseInt(id) },
+            data: {
+                touch: touch !== undefined ? (touch === '' ? null : parseFloat(touch)) : undefined,
+                stoneCharge: stoneCharge !== undefined ? (stoneCharge === '' ? 0 : parseFloat(stoneCharge)) : undefined
+            }
+        });
+        res.json(barcode);
+    } catch (error) {
+        console.error('Error updating barcode:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
 // Scan Barcode by Code
 exports.getBarcodeByCode = async (req, res) => {
     const { code } = req.params;
@@ -680,6 +751,7 @@ exports.lockBarcode = async (req, res) => {
             },
             data: {
                 isLocked: true,
+                status: 'Locked',
                 lockedById: userId,
                 lockedAt: new Date()
             }
@@ -688,6 +760,9 @@ exports.lockBarcode = async (req, res) => {
         if (updated.count === 0) {
             return res.status(409).json({ error: 'Could not lock item. It may have just been locked by someone else.' });
         }
+
+        // Log History (Best effort, outside main lock logic but helps track)
+        await recordBarcodeHistory(prisma, barcodeRecord.id, 'Locked', 'Locked for POS scan', userId);
 
         res.json({ message: 'Barcode locked successfully' });
 
@@ -703,18 +778,29 @@ exports.unlockBarcode = async (req, res) => {
     const userId = req.user.id;
 
     try {
+        // Find barcode ID first
+        const barcodeRecord = await prisma.barcodeMaster.findFirst({
+            where: { barcodeNo: barcode },
+            select: { id: true }
+        });
+
         // Unlock only if locked by this user (or if admin override needed later)
-        await prisma.barcodeMaster.updateMany({
+        const updated = await prisma.barcodeMaster.updateMany({
             where: {
                 barcodeNo: barcode,
                 lockedById: userId
             },
             data: {
                 isLocked: false,
+                status: 'Approved',
                 lockedById: null,
                 lockedAt: null
             }
         });
+
+        if (updated.count > 0 && barcodeRecord) {
+            await recordBarcodeHistory(prisma, barcodeRecord.id, 'Unlocked', 'Unlocked from cart', userId);
+        }
 
         res.json({ message: 'Barcode unlocked' });
     } catch (error) {

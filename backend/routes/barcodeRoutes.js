@@ -23,6 +23,7 @@ router.post('/lock', barcodeController.lockBarcode);
 router.post('/unlock', barcodeController.unlockBarcode);
 router.get('/scan/:code', barcodeController.getBarcodeByCode);
 router.get('/:id/history', barcodeController.getBarcodeHistory);
-router.get('/:id', barcodeController.getBarcode);
+router.get('/:id', barcodeController.getBarcode); // Added missing route
+router.put('/:id', barcodeController.updateBarcodeDetails);
 
 module.exports = router;

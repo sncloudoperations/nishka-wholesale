@@ -1,0 +1,174 @@
+﻿
+================ TABLE: Billdetails ================
+Error reading table Billdetails : Table 'Billdetails' is exclusively locked by user 'Admin' on machine 'LAPTOP-LD4I906O'.
+
+================ TABLE: Customer ================
+Column: CustomerID                | Type: Integer         | Size: 4
+Column: Customername              | Type: VarWChar (Text) | Size: 255
+Column: Mobilenumber              | Type: VarWChar (Text) | Size: 255
+Column: Address                   | Type: VarWChar (Text) | Size: 255
+Column: Address1                  | Type: VarWChar (Text) | Size: 255
+Column: Address2                  | Type: VarWChar (Text) | Size: 255
+Column: Billingdate               | Type: Date            | Size: 8
+Column: Saved                     | Type: VarWChar (Text) | Size: 255
+Column: DT                        | Type: VarWChar (Text) | Size: 255
+Column: Invoicenumber             | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Tax                       | Type: Currency        | Size: 8
+Column: Discount                  | Type: VarWChar (Text) | Size: 255
+Column: Billtype                  | Type: VarWChar (Text) | Size: 255
+Column: Billingtype               | Type: VarWChar (Text) | Size: 255
+Column: Salesman                  | Type: VarWChar (Text) | Size: 255
+Column: Cancelled                 | Type: VarWChar (Text) | Size: 255
+Column: TAXBILL                   | Type: Boolean         | Size: 2
+Column: First                     | Type: VarWChar (Text) | Size: 255
+Column: Documentnumber            | Type: Integer         | Size: 4
+Column: Posted                    | Type: VarWChar (Text) | Size: 255
+Column: Finyear                   | Type: VarWChar (Text) | Size: 255
+Column: Time                      | Type: Date            | Size: 8
+Column: Taxinvoice                | Type: LongVarWChar (Memo) | Size: 536870910
+Column: KFC                       | Type: Currency        | Size: 8
+Column: Pannumber                 | Type: VarWChar (Text) | Size: 255
+Column: Salecustomer              | Type: VarWChar (Text) | Size: 255
+Column: CUSTNO                    | Type: VarWChar (Text) | Size: 255
+Column: Canceleduser              | Type: VarWChar (Text) | Size: 255
+Column: Canceleddate              | Type: Date            | Size: 8
+Column: Billstatus                | Type: VarWChar (Text) | Size: 255
+Column: Canceltime                | Type: Date            | Size: 8
+Column: REF                       | Type: VarWChar (Text) | Size: 255
+Column: Masterno                  | Type: LongVarWChar (Memo) | Size: 536870910
+Column: OGBill                    | Type: VarWChar (Text) | Size: 255
+Column: Olddocument               | Type: Integer         | Size: 4
+Column: DP                        | Type: VarWChar (Text) | Size: 255
+Column: Oldinvoice                | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Cash                      | Type: Boolean         | Size: 2
+Column: Converted                 | Type: VarWChar (Text) | Size: 255
+Column: Returndocument            | Type: Integer         | Size: 4
+Column: Saleinvoiceno             | Type: VarWChar (Text) | Size: 255
+Column: Saledate                  | Type: Date            | Size: 8
+Column: SaleCustomerID            | Type: VarWChar (Text) | Size: 255
+Column: SRPRFX                    | Type: VarWChar (Text) | Size: 255
+Column: Returninvoice             | Type: LongVarWChar (Memo) | Size: 536870910
+Column: DTZ                       | Type: VarWChar (Text) | Size: 255
+Column: EntryDatestamp            | Type: Date            | Size: 8
+Column: Entrytimestamp            | Type: Date            | Size: 8
+Column: Packageapplied            | Type: VarWChar (Text) | Size: 255
+Column: Discountapplied           | Type: VarWChar (Text) | Size: 255
+Column: Estimated                 | Type: VarWChar (Text) | Size: 255
+Column: Invoicelogo               | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Item                      | Type: VarWChar (Text) | Size: 255
+Column: Companycode               | Type: VarWChar (Text) | Size: 255
+Column: GSTIN                     | Type: VarWChar (Text) | Size: 255
+Column: PAN                       | Type: VarWChar (Text) | Size: 255
+Column: Billitem                  | Type: VarWChar (Text) | Size: 255
+Column: Repost                    | Type: VarWChar (Text) | Size: 255
+Column: SyncID                    | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Saletype                  | Type: VarWChar (Text) | Size: 255
+Column: Deliveryaddress           | Type: VarWChar (Text) | Size: 255
+Column: Deliveryaddress1          | Type: VarWChar (Text) | Size: 255
+Column: Deliveryaddress2          | Type: VarWChar (Text) | Size: 255
+Column: State                     | Type: VarWChar (Text) | Size: 255
+Column: Statecode                 | Type: VarWChar (Text) | Size: 255
+Column: DeviceID                  | Type: VarWChar (Text) | Size: 255
+Column: Employeecode              | Type: VarWChar (Text) | Size: 255
+Column: Bankname1                 | Type: Integer         | Size: 4
+Column: IFSC                      | Type: VarWChar (Text) | Size: 255
+Column: BankAccount               | Type: VarWChar (Text) | Size: 255
+Column: BankBranch                | Type: VarWChar (Text) | Size: 255
+Column: FaItem                    | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Unittype                  | Type: VarWChar (Text) | Size: 255
+Column: Costcenter                | Type: VarWChar (Text) | Size: 255
+Column: Remarks                   | Type: LongVarWChar (Memo) | Size: 536870910
+Column: MCITEm                    | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Stoneitem                 | Type: LongVarWChar (Memo) | Size: 536870910
+Column: DiscItem                  | Type: LongVarWChar (Memo) | Size: 536870910
+Column: SRItem                    | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Billmonth                 | Type: VarWChar (Text) | Size: 255
+Column: CStatecode                | Type: VarWChar (Text) | Size: 255
+Column: Diffstate                 | Type: Unknown (2)     | Size: 2
+Column: IGST                      | Type: Boolean         | Size: 2
+Column: Bankname                  | Type: VarWChar (Text) | Size: 255
+Column: Pincode                   | Type: VarWChar (Text) | Size: 255
+
+================ TABLE: Billpayment ================
+Column: ID                        | Type: Integer         | Size: 4
+Column: CustomerID                | Type: Integer         | Size: 4
+Column: Invoicenumber             | Type: VarWChar (Text) | Size: 255
+Column: Bycash                    | Type: Currency        | Size: 8
+Column: Bycard                    | Type: Currency        | Size: 8
+Column: Bycredit                  | Type: Currency        | Size: 8
+Column: Bank                      | Type: VarWChar (Text) | Size: 255
+Column: Cardnumber                | Type: VarWChar (Text) | Size: 255
+Column: Creditduedate             | Type: Date            | Size: 8
+Column: Billgrossamount           | Type: Currency        | Size: 8
+Column: Discount                  | Type: Currency        | Size: 8
+Column: Tax                       | Type: Currency        | Size: 8
+Column: KFC                       | Type: Currency        | Size: 8
+Column: Cessamount                | Type: Currency        | Size: 8
+Column: Silverrate                | Type: VarWChar (Text) | Size: 255
+Column: Goldrate                  | Type: VarWChar (Text) | Size: 255
+Column: Advance                   | Type: VarWChar (Text) | Size: 255
+Column: Oldgold                   | Type: Currency        | Size: 8
+Column: Roundof                   | Type: Currency        | Size: 8
+Column: TAXBILL                   | Type: Boolean         | Size: 2
+Column: Accounthead               | Type: VarWChar (Text) | Size: 255
+Column: Accountnumber             | Type: VarWChar (Text) | Size: 255
+Column: Approved                  | Type: VarWChar (Text) | Size: 255
+Column: Expencetype               | Type: VarWChar (Text) | Size: 255
+Column: Accountpost               | Type: VarWChar (Text) | Size: 255
+Column: inv                       | Type: VarWChar (Text) | Size: 255
+Column: Fg                        | Type: VarWChar (Text) | Size: 255
+Column: Totalcredit               | Type: Currency        | Size: 8
+Column: Customername              | Type: VarWChar (Text) | Size: 255
+Column: Mobilenumber              | Type: VarWChar (Text) | Size: 255
+Column: sc                        | Type: VarWChar (Text) | Size: 255
+Column: Type                      | Type: VarWChar (Text) | Size: 255
+Column: Credittype                | Type: VarWChar (Text) | Size: 255
+Column: Settlledamount            | Type: Currency        | Size: 8
+Column: Balancecredit             | Type: Currency        | Size: 8
+Column: Salecustomerno            | Type: VarWChar (Text) | Size: 255
+Column: SGST                      | Type: Double          | Size: 8
+Column: CGST                      | Type: Double          | Size: 8
+Column: Clear                     | Type: Boolean         | Size: 2
+Column: ACC                       | Type: VarWChar (Text) | Size: 255
+Column: Customerdetails           | Type: VarWChar (Text) | Size: 255
+Column: Salesreturn               | Type: Currency        | Size: 8
+Column: ReturnGST                 | Type: Currency        | Size: 8
+Column: Returncess                | Type: Currency        | Size: 8
+Column: Returnnetamount           | Type: Currency        | Size: 8
+Column: Manuel                    | Type: VarWChar (Text) | Size: 255
+Column: Netamount                 | Type: Currency        | Size: 8
+Column: Totalvalue                | Type: Currency        | Size: 8
+Column: Balanceamount             | Type: Currency        | Size: 8
+Column: Updated                   | Type: VarWChar (Text) | Size: 255
+Column: UTRnumber                 | Type: VarWChar (Text) | Size: 255
+Column: RTGSamount                | Type: Currency        | Size: 8
+Column: Totalcollection           | Type: Currency        | Size: 8
+Column: Taxablevalue              | Type: Currency        | Size: 8
+Column: Billanetpay               | Type: Currency        | Size: 8
+Column: Totalpayment              | Type: Currency        | Size: 8
+Column: Ledgername                | Type: VarWChar (Text) | Size: 255
+Column: Payment                   | Type: Currency        | Size: 8
+Column: Entrytype                 | Type: VarWChar (Text) | Size: 255
+Column: Remarks                   | Type: LongVarWChar (Memo) | Size: 536870910
+Column: Entrydate                 | Type: Date            | Size: 8
+Column: Reciept                   | Type: Currency        | Size: 8
+Column: Paymentmode               | Type: VarWChar (Text) | Size: 255
+Column: PurchaseID                | Type: Integer         | Size: 4
+Column: Payedamount               | Type: Currency        | Size: 8
+Column: Customerpayed             | Type: Currency        | Size: 8
+Column: Srpayed                   | Type: Currency        | Size: 8
+Column: ReturnGSTsplit            | Type: Double          | Size: 8
+Column: Careofcredit              | Type: VarWChar (Text) | Size: 255
+Column: Creditallowed             | Type: VarWChar (Text) | Size: 255
+Column: Totalbankpayment          | Type: Currency        | Size: 8
+Column: Accountpostcash           | Type: Double          | Size: 8
+Column: Accountpostbank           | Type: Double          | Size: 8
+Column: Accountpostdiscount       | Type: Double          | Size: 8
+Column: Accountpostcredit         | Type: Double          | Size: 8
+Column: Accountpostnegativebank   | Type: Currency        | Size: 8
+Column: Addroundof                | Type: Currency        | Size: 8
+Column: Accpostroundof            | Type: Double          | Size: 8
+Column: AccountpostSR             | Type: Currency        | Size: 8
+Column: NetOG                     | Type: Currency        | Size: 8
+Column: Companystate              | Type: VarWChar (Text) | Size: 255
+Column: Customerstate             | Type: VarWChar (Text) | Size: 255

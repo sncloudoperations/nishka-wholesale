@@ -79,6 +79,7 @@ export default function LedgerReport() {
 
             // Fetch report data directly using query values to avoid waiting for state update
             const autoFetch = async () => {
+                if (!user) return;
                 setLoading(true);
                 try {
                     const res = await api.get('/accounting/reports/ledger-statement', {
@@ -100,9 +101,10 @@ export default function LedgerReport() {
             };
             autoFetch();
         }
-    }, [router.isReady, router.query]);
+    }, [router.isReady, router.query, user]);
 
     const fetchReport = async () => {
+        if (!user) return;
         if (!selectedLedgerId) {
             toast.error("Please select a ledger");
             return;

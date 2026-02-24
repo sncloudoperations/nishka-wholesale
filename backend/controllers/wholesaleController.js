@@ -1,0 +1,288 @@
+const prisma = require('../utils/prismaClient');
+const WholesaleBillingCalculator = require('../services/wholesaleBillingCalculator');
+const { ensureLedger, postVoucher } = require('../utils/accountingHelper');
+const FinancePostingEngine = require('../utils/financePostingEngine');
+
+// Helper to generate Invoice Number
+async function generateInvoiceNumber(tx) {
+    const startOfFinancialYear = new Date(new Date().getFullYear(), 3, 1); // April 1st
+    // This is a simplified logic. In real world, use FinancialYear model.
+    // For now, simple incrementing string with FY logic or just counter.
+
+    const count = await tx.wholesaleInvoice.count();
+    const nextFn = count + 1;
+    return `WS-${new Date().getFullYear()}-${nextFn.toString().padStart(4, '0')}`;
+}
+
+exports.previewCalculation = async (req, res) => {
+    try {
+        const { items, ...extras } = req.body;
+        const calculatedItems = items.map(item => WholesaleBillingCalculator.calculateLineItem(item));
+        const totals = WholesaleBillingCalculator.calculateInvoiceTotals(calculatedItems, extras);
+
+        res.json({
+            items: calculatedItems,
+            totals
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.createInvoice = async (req, res) => {
+    try {
+        const {
+            partyId,
+            salesmanId,
+            priceLevelId,
+            rateMasterId,
+            creditDays,
+            dueDate,
+            remarks,
+            items, // Array of raw items
+            billDiscount,
+            roundOff,
+            branchId
+        } = req.body;
+
+        const userId = req.user.id;
+        const effectiveBranchId = branchId ? parseInt(branchId) : req.user.branchId;
+
+        if (!items || items.length === 0) {
+            return res.status(400).json({ error: 'No items in invoice' });
+        }
+
+        const result = await prisma.$transaction(async (tx) => {
+            // 1. Generate Invoice Number
+            const invoiceNo = await generateInvoiceNumber(tx);
+
+            // 2. Calculate All Items Backend-Side (Trust but verify)
+            const calculatedItems = items.map(item => ({
+                ...WholesaleBillingCalculator.calculateLineItem(item),
+                originalItemId: item.itemId,
+                designCode: item.designCode,
+                barcode: item.barcode,
+                purity: item.purity,
+                qty: item.qty || 1,
+                metalRate: item.metalRate || 0,
+                makingChargeType: item.makingChargeType,
+                makingChargeRate: item.makingChargeRate,
+                wastagePercent: item.wastagePercent,
+                discountPercent: item.discountPercent,
+                taxPercent: item.taxPercent
+            }));
+
+            // 3. Calculate Totals
+            const totals = WholesaleBillingCalculator.calculateInvoiceTotals(calculatedItems, { billDiscount, roundOff });
+
+            // 4. Create Invoice Header
+            const invoice = await tx.wholesaleInvoice.create({
+                data: {
+                    invoiceNo,
+                    partyId: parseInt(partyId),
+                    salesmanId: salesmanId ? parseInt(salesmanId) : userId, // Default to creator if not set
+                    priceLevelId: priceLevelId ? parseInt(priceLevelId) : null,
+                    rateMasterId: rateMasterId ? parseInt(rateMasterId) : null,
+                    creditDays: parseInt(creditDays || 0),
+                    dueDate: dueDate ? new Date(dueDate) : null,
+                    remarks,
+                    branchId: effectiveBranchId,
+                    createdById: userId,
+                    totalGrossWeight: totals.totalGrossWeight,
+                    totalNetWeight: totals.totalNetWeight,
+                    totalItems: totals.totalItems,
+                    subTotal: totals.subTotal, // Sum of Item Totals
+                    billDiscount: totals.totalDiscount, // Storing Total Discount (Item + Bill)
+                    totalTax: totals.totalTax,
+                    roundOff: parseFloat(roundOff || 0),
+                    grandTotal: totals.grandTotal,
+                    status: 'SAVED'
+                },
+                include: { party: true }
+            });
+
+            // 5. Create Invoice Items
+            for (const item of calculatedItems) {
+                await tx.wholesaleInvoiceItem.create({
+                    data: {
+                        invoiceId: invoice.id,
+                        itemId: item.originalItemId ? parseInt(item.originalItemId) : null,
+                        designCode: item.designCode,
+                        barcode: item.barcode,
+                        qty: item.qty,
+                        grossWeight: item.grossWeight,
+                        stoneWeightPS: item.stoneWeightPS,
+                        stoneWeightCS: item.stoneWeightCS,
+                        netWeight: item.netWeight,
+                        purity: item.purity,
+                        metalRate: item.metalRate,
+
+                        wastagePercent: item.wastagePercent,
+                        wastageWeight: item.wastageWeight,
+                        makingChargeType: item.makingChargeType,
+                        makingChargeRate: item.makingChargeRate,
+                        makingChargeAmount: item.makingChargeAmount,
+                        metalValue: item.metalValue,
+                        discountPercent: item.discountPercent,
+                        discountAmount: item.discountAmount,
+
+                        taxPercent: item.taxPercent,
+                        taxAmount: item.taxAmount,
+                        finalAmount: item.finalAmount,
+                        taxableAmount: item.taxableAmount
+                    }
+                });
+
+                // 6. Stock Update (Deduction)
+                if (item.barcode) {
+                    // Start by checking if barcode exists in THIS branch
+                    const barcodeRecord = await tx.barcodeMaster.findUnique({
+                        where: {
+                            barcodeNo_branchId: {
+                                barcodeNo: item.barcode,
+                                branchId: effectiveBranchId
+                            }
+                        }
+                    });
+
+                    if (barcodeRecord && (barcodeRecord.status === 'Draft' || barcodeRecord.status === 'Approved')) {
+                        await tx.barcodeMaster.update({
+                            where: { id: barcodeRecord.id },
+                            data: { status: 'Sold' },
+                            include: { product: true } // Assuming link exists
+                        });
+
+                        // Create StockLedger Entry
+                        await tx.stockLedger.create({
+                            data: {
+                                barcodeId: barcodeRecord.id,
+                                barcodeNo: item.barcode,
+                                outwardWt: item.grossWeight,
+                                balanceWt: 0
+                            }
+                        });
+                    }
+                }
+            }
+
+            // 7. Ledger Postings
+            // A. Sales Ledger (Credit)
+            const salesLedger = await ensureLedger(tx, 'Wholesale Sales', 'Sales Accounts');
+
+            // B. Party Ledger (Debit)
+            const partyLedger = await ensureLedger(tx, invoice.party.name, 'Sundry Debtors');
+
+            // C. Tax Ledgers (Credit)
+            // Determine Interstate based on company state vs party state?
+            // For now, assuming local (Intrastate) or implement checking logic
+            const company = await tx.companyProfile.findFirst();
+            const companyState = company?.state || 'KERALA';
+            const isInterstate = false; // logic to be added if needed based on party details
+
+            const gstLedgers = await FinancePostingEngine.resolveGSTLedgers(tx, 'SALES', isInterstate);
+
+            const entries = [];
+
+            // Debit Party (Total Receivable)
+            entries.push({
+                ledgerId: partyLedger.id,
+                type: 'DEBIT',
+                amount: totals.grandTotal
+            });
+
+            // Credit Sales (Taxable Amount aka SubTotal in this context)
+            entries.push({
+                ledgerId: salesLedger.id,
+                type: 'CREDIT',
+                amount: totals.subTotal
+            });
+
+            // Debit Discount (if any)
+            if (totals.totalDiscount > 0) {
+                const discountLedger = await ensureLedger(tx, 'Discount Allowed', 'Indirect Expenses');
+                entries.push({
+                    ledgerId: discountLedger.id,
+                    type: 'DEBIT',
+                    amount: totals.totalDiscount
+                });
+            }
+
+            // Credit Tax
+            if (totals.totalTax > 0) {
+                for (const gstLedger of gstLedgers) {
+                    const isIgst = gstLedger.name.includes('IGST');
+                    const shareAmount = isIgst ? totals.totalTax : totals.totalTax / 2;
+                    entries.push({
+                        ledgerId: gstLedger.id,
+                        type: 'CREDIT',
+                        amount: shareAmount
+                    });
+                }
+            }
+
+            // Round Off
+            // Calculation: Dr Party + Dr Discount = GT + Discount.
+            // Cr Sales + Cr Tax = SubTotal + Tax.
+            // GT = SubTotal - Discount + Tax + RoundOff.
+            // So GT + Discount = SubTotal + Tax + RoundOff.
+            // (Dr Side) = (Cr Side) + RoundOff.
+            // If RoundOff > 0, we need Cr RoundOff. (Gain)
+            // If RoundOff < 0, we need Dr RoundOff. (Loss)
+
+            const expectedCrSide = totals.subTotal + totals.totalTax;
+            const currentDrSide = totals.grandTotal + totals.totalDiscount;
+            const diff = currentDrSide - expectedCrSide; // Should equal RoundOff
+
+            if (Math.abs(diff) > 0.001) {
+                const roundOffLedger = await ensureLedger(tx, 'Round Off', 'Indirect Expenses');
+                entries.push({
+                    ledgerId: roundOffLedger.id,
+                    type: diff > 0 ? 'CREDIT' : 'DEBIT', // If Diff > 0, Dr > Cr, so we need Cr to balance
+                    amount: Math.abs(diff)
+                });
+            }
+
+            await postVoucher(tx, {
+                type: 'SALES',
+                date: new Date(),
+                amount: totals.grandTotal,
+                narration: `Wholesale Invoice #${invoiceNo}`,
+                reference: invoiceNo,
+                createdBy: userId
+            }, entries);
+
+            return invoice;
+        });
+
+        res.json(result);
+    } catch (error) {
+        console.error("Wholesale Create Error:", error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.getInvoices = async (req, res) => {
+    try {
+        const invoices = await prisma.wholesaleInvoice.findMany({
+            include: { party: true },
+            orderBy: { createdAt: 'desc' }
+        });
+        res.json(invoices);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.getInvoice = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const invoice = await prisma.wholesaleInvoice.findUnique({
+            where: { id: parseInt(id) },
+            include: { party: true, items: true, salesman: true }
+        });
+        if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
+        res.json(invoice);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};

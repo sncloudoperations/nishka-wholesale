@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import Swal from 'sweetalert2';
-import { FiPlus, FiTrash2, FiEdit2, FiPhone, FiMail, FiBriefcase } from 'react-icons/fi';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
+
+// ... imports
 
 export default function Leads() {
     const [leads, setLeads] = useState([]);
@@ -58,15 +59,7 @@ export default function Leads() {
     };
 
     const handleDelete = async (id) => {
-        const result = await Swal.fire({
-            title: 'Are you sure?',
-            text: "You won't be able to revert this!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#10B981', // primary
-            cancelButtonColor: '#EF4444', // red-500
-            confirmButtonText: 'Yes, delete it!'
-        });
+        const result = await showDeleteConfirm();
 
         if (result.isConfirmed) {
             try {

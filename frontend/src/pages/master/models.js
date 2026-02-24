@@ -12,6 +12,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { useCart } from '@/context/CartContext';
 import { FiShoppingCart } from 'react-icons/fi';
 import SearchableSelect from '@/components/SearchableSelect';
+import MultiSearchableSelect from '@/components/MultiSearchableSelect';
+import { showDeleteConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
 export default function ModelMaster() {
     const { theme } = useTheme();
@@ -22,8 +24,11 @@ export default function ModelMaster() {
     const [subCategories, setSubCategories] = useState([]);
     const [filteredSubCategories, setFilteredSubCategories] = useState([]);
     const [brands, setBrands] = useState([]);
+    const [branches, setBranches] = useState([]); // Add branches state
+    const [user, setUser] = useState(null); // Add user state
+    const [products, setProducts] = useState([]); // New Product state
     const [loading, setLoading] = useState(true);
-    const [viewMode, setViewMode] = useState('list'); // 'list' | 'grid'
+    const [viewMode, setViewMode] = useState('grid'); // 'list' | 'grid'
     const [zoomImage, setZoomImage] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -37,6 +42,7 @@ export default function ModelMaster() {
     const [chatSearch, setChatSearch] = useState('');
     const [isSendingChat, setIsSendingChat] = useState(false);
     const [selectedChatUser, setSelectedChatUser] = useState(null);
+    const [activeTab, setActiveTab] = useState('general'); // 'general', 'pricing', 'specs', 'image'
 
     const [formData, setFormData] = useState({
         name: '',
@@ -45,11 +51,20 @@ export default function ModelMaster() {
         categoryId: '',
         subCategoryId: '',
         brandId: '',
+        brandId: '',
+        productIds: [], // New productIds array
         isActive: true,
         image: null,
         minTagWeight: '',
         maxTagWeight: '',
-        size: ''
+        size: '',
+        makingChargePercent: '',
+        makingChargePerGram: '',
+        makingChargePerGram: '',
+        makingChargeFixed: '',
+        mrpRate: '',
+        isMrpTaxInclusive: true,
+        allowedBranchIds: [] // New allowed branches
     });
 
     const fetchModels = async () => {
@@ -61,6 +76,17 @@ export default function ModelMaster() {
             toast.error('Failed to fetch models');
         } finally {
             setLoading(false);
+        }
+    };
+
+    // New Function to Fetch Products
+    const fetchProducts = async () => {
+        try {
+            const branchId = localStorage.getItem('branchId');
+            const { data } = await api.get(`/products${branchId ? `?branchId=${branchId}` : ''}`);
+            setProducts(data);
+        } catch (error) {
+            console.error('Failed to fetch products');
         }
     };
 
@@ -96,6 +122,12 @@ export default function ModelMaster() {
         fetchCategories();
         fetchBrands();
         fetchSubCategories();
+        fetchProducts(); // Fetch on load
+
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) setUser(JSON.parse(storedUser));
+
+        api.get('/branches').then(res => setBranches(res.data)).catch(err => console.error(err));
     }, []);
 
     useEffect(() => {
@@ -130,9 +162,18 @@ export default function ModelMaster() {
             isActive: true,
             image: null,
             minTagWeight: '',
+            maxTagWeight: '',
+            size: '',
+            makingChargePercent: '',
+            makingChargePerGram: '',
+            makingChargeFixed: '',
+            mrpRate: '',
+            isMrpTaxInclusive: true,
+            allowedBranchIds: []
         });
         setImagePreview(null);
         setEditingModel(null);
+        setActiveTab('general');
         setDesignCodeMode('auto');
         if (fileInputRef.current) fileInputRef.current.value = '';
     };
@@ -166,8 +207,22 @@ export default function ModelMaster() {
         data.append('maxTagWeight', formData.maxTagWeight || '0');
         data.append('size', formData.size || '');
         if (formData.brandId) data.append('brandId', formData.brandId);
+        if (formData.brandId) data.append('brandId', formData.brandId);
+        if (formData.productIds && formData.productIds.length > 0) {
+            data.append('productIds', JSON.stringify(formData.productIds));
+        }
         if (branchId) data.append('branchId', branchId);
         if (formData.image) data.append('image', formData.image);
+        if (formData.allowedBranchIds && formData.allowedBranchIds.length > 0) {
+            data.append('allowedBranchIds', JSON.stringify(formData.allowedBranchIds));
+        }
+
+        // New Fields
+        data.append('makingChargePercent', formData.makingChargePercent || '0');
+        data.append('makingChargePerGram', formData.makingChargePerGram || '0');
+        data.append('makingChargeFixed', formData.makingChargeFixed || '0');
+        data.append('mrpRate', formData.mrpRate || '0');
+        data.append('isMrpTaxInclusive', formData.isMrpTaxInclusive);
 
         try {
             if (editingModel) {
@@ -197,26 +252,41 @@ export default function ModelMaster() {
             touchPercent: model.touchPercent,
             touchCode: model.touchCode || '',
             categoryId: model.categoryId.toString(),
+            subCategoryId: model.subCategoryId ? model.subCategoryId.toString() : '',
             brandId: model.brandId ? model.brandId.toString() : '',
+            brandId: model.brandId ? model.brandId.toString() : '',
+            productIds: model.products ? model.products.map(p => p.id) : [], // Populate productIds
             isActive: model.isActive,
             image: null,
             minTagWeight: model.minTagWeight || '',
             maxTagWeight: model.maxTagWeight || '',
-            size: model.size || ''
+            size: model.size || '',
+            makingChargePercent: model.makingChargePercent || '',
+            makingChargePerGram: model.makingChargePerGram || '',
+            makingChargeFixed: model.makingChargeFixed || '',
+            mrpRate: model.mrpRate || '',
+            makingChargePerGram: model.makingChargePerGram || '',
+            makingChargeFixed: model.makingChargeFixed || '',
+            mrpRate: model.mrpRate || '',
+            isMrpTaxInclusive: model.isMrpTaxInclusive,
+            branchId: model.branchId ? model.branchId.toString() : '', // Populate branch
+            allowedBranchIds: model.allowedBranches ? model.allowedBranches.map(b => b.id) : [] // Load allowed branches
         });
         setDesignCodeMode('manual');
         setImagePreview(model.imageUrl ? `${getServerUrl()}${model.imageUrl}` : null);
         setIsModalOpen(true);
     };
 
-    const handleDelete = async (id) => {
-        if (!confirm('Are you sure you want to delete this model?')) return;
-        try {
-            await api.delete(`/model-masters/${id}`);
-            toast.success('Model deleted successfully');
-            fetchModels();
-        } catch (error) {
-            toast.error('Failed to delete model');
+    const handleDelete = async (model) => {
+        const result = await showDeleteConfirm();
+        if (result.isConfirmed) {
+            try {
+                await api.delete(`/model-masters/${model.id}`);
+                showSuccess('Deleted!', 'Model deleted successfully');
+                fetchModels();
+            } catch (error) {
+                showError('Error!', 'Failed to delete model');
+            }
         }
     };
 
@@ -483,18 +553,20 @@ export default function ModelMaster() {
                     >
                         <FiDownload size={16} /> Export CSV
                     </button>
-                    <button
-                        onClick={() => {
-                            resetForm();
-                            setDesignCodeMode('auto');
-                            setFormData(prev => ({ ...prev, designCode: generateDesignCode() }));
-                            setIsModalOpen(true);
-                        }}
-                        className="text-white px-5 py-2 rounded-lg font-semibold text-[13px] flex items-center gap-2 hover:opacity-90 transition-all shadow-sm"
-                        style={{ backgroundColor: theme.primaryColor }}
-                    >
-                        <FiPlus size={16} /> Add Model
-                    </button>
+                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
+                        <button
+                            onClick={() => {
+                                resetForm();
+                                setDesignCodeMode('auto');
+                                setFormData(prev => ({ ...prev, designCode: generateDesignCode(), branchId: user.branchType === 'HEAD_OFFICE' ? '' : user.branchId }));
+                                setIsModalOpen(true);
+                            }}
+                            className="text-white px-5 py-2 rounded-lg font-semibold text-[13px] flex items-center gap-2 hover:opacity-90 transition-all shadow-sm"
+                            style={{ backgroundColor: theme.primaryColor }}
+                        >
+                            <FiPlus size={16} /> Add Model
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -514,610 +586,851 @@ export default function ModelMaster() {
             </div>
 
             {/* Model Grid Table */}
-            {loading ? (
-                <div className="text-center py-12 text-slate-400 font-medium">Loading models...</div>
-            ) : (
-                viewMode === 'list' ? (
-                    <div className="card shadow-md border border-slate-200 overflow-hidden">
-                        <div className="table-container">
-                            <table className="table-modern">
-                                <thead>
-                                    <tr>
-                                        <th style={{ width: '5%' }}>#</th>
-                                        <th style={{ width: '20%' }}>Model Name</th>
-                                        <th style={{ width: '10%' }}>Size</th>
-                                        <th style={{ width: '15%' }}>Design Code</th>
-                                        <th style={{ width: '10%' }}>Touch %</th>
-                                        <th style={{ width: '20%' }}>Category</th>
-                                        <th style={{ width: '10%' }}>Touch Code</th>
-                                        <th className="text-center" style={{ width: '5%' }}>Status</th>
-                                        <th className="text-center" style={{ width: '10%' }}>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {filteredModels.length === 0 ? (
+            {
+                loading ? (
+                    <div className="text-center py-12 text-slate-400 font-medium">Loading models...</div>
+                ) : (
+                    viewMode === 'list' ? (
+                        <div className="card shadow-md border border-slate-200 overflow-hidden">
+                            <div className="table-container">
+                                <table className="table-modern">
+                                    <thead>
                                         <tr>
-                                            <td colSpan="8" className="text-center py-12 text-slate-400 font-bold uppercase tracking-widest italic">
-                                                No models found
-                                            </td>
+                                            <th style={{ width: '5%' }}>#</th>
+                                            <th style={{ width: '20%' }}>Model Name</th>
+                                            <th style={{ width: '10%' }}>Size</th>
+                                            <th style={{ width: '15%' }}>Design Code</th>
+                                            <th style={{ width: '10%' }}>Touch %</th>
+                                            <th style={{ width: '20%' }}>Category</th>
+                                            <th style={{ width: '10%' }}>Touch Code</th>
+                                            <th className="text-center" style={{ width: '5%' }}>Status</th>
+                                            <th className="text-center" style={{ width: '10%' }}>Actions</th>
                                         </tr>
-                                    ) : (
-                                        filteredModels.map((model, index) => (
-                                            <tr key={model.id} className="hover:bg-slate-50 transition-colors">
-                                                <td className="text-slate-500 font-medium text-[11px]">{index + 1}</td>
-                                                <td className="font-bold text-slate-800 text-sm">
-                                                    <div className="flex items-center gap-3">
-                                                        <div
-                                                            className="w-9 h-9 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center text-slate-400 border border-slate-200/50 cursor-pointer transition-colors"
-                                                            style={{ borderColor: model.imageUrl ? theme.primaryColor + '40' : undefined }} // 40 is hex opacity
-                                                            onClick={() => model.imageUrl && setZoomImage(`${getServerUrl()}${model.imageUrl}`)}
-                                                        >
-                                                            {model.imageUrl ? (
-                                                                <img src={`${getServerUrl()}${model.imageUrl}`} alt={model.name} className="w-full h-full object-cover" />
-                                                            ) : (
-                                                                <FiLayers size={16} />
-                                                            )}
-                                                        </div>
-                                                        {model.name}
-                                                    </div>
-                                                </td>
-                                                <td className="font-medium text-slate-700">{model.size || '-'}</td>
-                                                <td className="font-mono font-bold" style={{ color: theme.secondaryColor }}>{model.designCode || '-'}</td>
-                                                <td className="font-bold" style={{ color: theme.primaryColor }}>
-                                                    {parseFloat(model.touchPercent).toFixed(2)}%
-                                                </td>
-                                                <td>
-                                                    <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold uppercase border border-slate-200">
-                                                        {model.category?.name || 'Uncategorized'}
-                                                    </span>
-                                                </td>
-                                                <td className="font-mono text-slate-600 font-semibold tracking-wider text-xs">
-                                                    {model.touchCode || '-'}
-                                                </td>
-                                                <td className="text-center">
-                                                    <button
-                                                        onClick={() => toggleActive(model)}
-                                                        className={`text-xl transition-all active:scale-90 ${model.isActive ? 'text-green-500' : 'text-slate-300'}`}
-                                                    >
-                                                        {model.isActive ? <FiCheckCircle /> : <FiXCircle />}
-                                                    </button>
-                                                </td>
-                                                <td className="text-center">
-                                                    <div className="flex items-center justify-center gap-2">
-                                                        <button
-                                                            onClick={() => handleEdit(model)}
-                                                            className="p-1.5 hover:bg-slate-100 rounded transition-colors"
-                                                            style={{ color: theme.secondaryColor }}
-                                                            title="Edit"
-                                                        >
-                                                            <FiEdit2 size={16} />
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleDelete(model.id)}
-                                                            className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-                                                            title="Delete"
-                                                        >
-                                                            <FiTrash2 size={16} />
-                                                        </button>
-                                                    </div>
+                                    </thead>
+                                    <tbody>
+                                        {filteredModels.length === 0 ? (
+                                            <tr>
+                                                <td colSpan="8" className="text-center py-12 text-slate-400 font-bold uppercase tracking-widest italic">
+                                                    No models found
                                                 </td>
                                             </tr>
-                                        ))
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {/* Summary Footer */}
-                        <div className="bg-slate-50 border-t border-slate-200 px-6 py-4 flex justify-between items-center">
-                            <div className="text-sm text-slate-600 font-medium">
-                                Showing <span className="font-bold text-slate-800">{filteredModels.length}</span> models
+                                        ) : (
+                                            filteredModels.map((model, index) => (
+                                                <tr key={model.id} className="hover:bg-slate-50 transition-colors">
+                                                    <td className="text-slate-500 font-medium text-[11px]">{index + 1}</td>
+                                                    <td className="font-bold text-slate-800 text-sm">
+                                                        <div className="flex items-center gap-3">
+                                                            <div
+                                                                className="w-9 h-9 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center text-slate-400 border border-slate-200/50 cursor-pointer transition-colors"
+                                                                style={{ borderColor: model.imageUrl ? theme.primaryColor + '40' : undefined }} // 40 is hex opacity
+                                                                onClick={() => model.imageUrl && setZoomImage(`${getServerUrl()}${model.imageUrl}`)}
+                                                            >
+                                                                {model.imageUrl ? (
+                                                                    <img src={`${getServerUrl()}${model.imageUrl}`} alt={model.name} className="w-full h-full object-cover" />
+                                                                ) : (
+                                                                    <FiLayers size={16} />
+                                                                )}
+                                                            </div>
+                                                            {model.name}
+                                                        </div>
+                                                    </td>
+                                                    <td className="font-medium text-slate-700">{model.size || '-'}</td>
+                                                    <td className="font-mono font-bold" style={{ color: theme.secondaryColor }}>{model.designCode || '-'}</td>
+                                                    <td className="font-bold" style={{ color: theme.primaryColor }}>
+                                                        {parseFloat(model.touchPercent).toFixed(2)}%
+                                                    </td>
+                                                    <td>
+                                                        <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold uppercase border border-slate-200">
+                                                            {model.category?.name || 'Uncategorized'}
+                                                        </span>
+                                                    </td>
+                                                    <td className="font-mono text-slate-600 font-semibold tracking-wider text-xs">
+                                                        {model.touchCode || '-'}
+                                                    </td>
+                                                    <td className="text-center">
+                                                        <button
+                                                            onClick={() => toggleActive(model)}
+                                                            className={`text-xl transition-all active:scale-90 ${model.isActive ? 'text-green-500' : 'text-slate-300'}`}
+                                                        >
+                                                            {model.isActive ? <FiCheckCircle /> : <FiXCircle />}
+                                                        </button>
+                                                    </td>
+                                                    <td className="text-center">
+                                                        <div className="flex items-center justify-center gap-2">
+                                                            <button
+                                                                onClick={() => handleEdit(model)}
+                                                                className="p-1.5 hover:bg-slate-100 rounded transition-colors"
+                                                                style={{ color: theme.secondaryColor }}
+                                                                title="Edit"
+                                                            >
+                                                                <FiEdit2 size={16} />
+                                                            </button>
+                                                            <button
+                                                                onClick={() => handleDelete(model)}
+                                                                className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                                                                title="Delete"
+                                                            >
+                                                                <FiTrash2 size={16} />
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        )}
+                                    </tbody>
+                                </table>
                             </div>
-                            <div className="text-sm text-slate-500 italic">
-                                * Touch percentages are normalized to base 100
+
+                            {/* Summary Footer */}
+                            <div className="bg-slate-50 border-t border-slate-200 px-6 py-4 flex justify-between items-center">
+                                <div className="text-sm text-slate-600 font-medium">
+                                    Showing <span className="font-bold text-slate-800">{filteredModels.length}</span> models
+                                </div>
+                                <div className="text-sm text-slate-500 italic">
+                                    * Touch percentages are normalized to base 100
+                                </div>
                             </div>
                         </div>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-                        {filteredModels.map(model => (
-                            <div key={model.id} className="card hover:shadow-lg transition-all group duration-300 flex flex-col">
-                                {/* Image Area */}
-                                <div className="relative aspect-square bg-slate-100 border-b border-slate-100 overflow-hidden group/image">
-                                    {model.imageUrl ? (
-                                        <img
-                                            src={`${getServerUrl()}${model.imageUrl}`}
-                                            alt={model.name}
-                                            className="w-full h-full object-cover transition-transform duration-500 group-hover/image:scale-110"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-slate-300">
-                                            <FiLayers size={48} />
-                                        </div>
-                                    )}
-                                    {/* Zoom Button Overlay */}
-                                    {model.imageUrl && (
-                                        <button
-                                            onClick={() => setZoomImage(`${getServerUrl()}${model.imageUrl}`)}
-                                            className="absolute inset-0 bg-black/40 opacity-0 group-hover/image:opacity-100 flex items-center justify-center text-white transition-opacity"
-                                        >
-                                            <FiMaximize2 size={32} />
-                                        </button>
-                                    )}
-
-                                    {/* QR Code & Share Overlay */}
-                                    <div className="absolute bottom-2 left-2 flex gap-2 items-end z-10 transition-all duration-300 translate-y-2 opacity-0 group-hover/image:translate-y-0 group-hover/image:opacity-100">
-                                        <div className="bg-white p-1 rounded-lg shadow-lg">
-                                            <QRCodeSVG
-                                                value={model.designCode || model.name}
-                                                size={48}
-                                                level="L"
-                                                includeMargin={false}
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                            {filteredModels.map(model => (
+                                <div key={model.id} className="card hover:shadow-lg transition-all group duration-300 flex flex-col">
+                                    {/* Image Area */}
+                                    <div className="relative aspect-square bg-slate-100 border-b border-slate-100 overflow-hidden group/image">
+                                        {model.imageUrl ? (
+                                            <img
+                                                src={`${getServerUrl()}${model.imageUrl}`}
+                                                alt={model.name}
+                                                className="w-full h-full object-cover transition-transform duration-500 group-hover/image:scale-110"
                                             />
-                                        </div>
-                                    </div>
-
-                                    <button
-                                        onClick={() => handleShareClick(model)}
-                                        className="absolute top-2 left-2 z-10 bg-white/90 p-2 rounded-full shadow-lg text-green-600 hover:bg-green-500 hover:text-white transition-all duration-300 -translate-y-2 opacity-0 group-hover/image:translate-y-0 group-hover/image:opacity-100"
-                                        title="Share via WhatsApp"
-                                    >
-                                        <FiShare2 size={18} />
-                                    </button>
-
-                                    <button
-                                        onClick={() => handleChatShareClick(model)}
-                                        className="absolute top-12 left-2 z-10 bg-white/90 p-2 rounded-full shadow-lg transition-all duration-300 -translate-y-2 opacity-0 group-hover/image:translate-y-0 group-hover/image:opacity-100"
-                                        title="Share via Internal Chat"
-                                        style={{ color: theme.primaryColor }}
-                                    >
-                                        <FiMessageSquare size={18} />
-                                    </button>
-
-                                    <button
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            addToCart(model);
-                                        }}
-                                        className="absolute top-2 left-12 z-10 bg-white/90 p-2 rounded-full shadow-lg transition-all duration-300 -translate-y-2 opacity-0 group-hover/image:translate-y-0 group-hover/image:opacity-100"
-                                        title="Add to OMS Cart"
-                                        style={{ color: theme.secondaryColor }}
-                                    >
-                                        <FiShoppingCart size={18} />
-                                        {cartItems.find(item => item.id === model.id) && (
-                                            <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></span>
-                                        )}
-                                    </button>
-                                    {/* Status Badge */}
-                                    <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
-                                        <span className={`px-2 py-1 rounded-md text-xs font-black uppercase tracking-wider backdrop-blur-md ${model.isActive ? 'text-white' : 'bg-slate-500/90 text-white'
-                                            }`}
-                                            style={model.isActive ? { backgroundColor: theme.primaryColor } : {}}
-                                        >
-                                            {model.isActive ? 'Active' : 'Inactive'}
-                                        </span>
-                                        {model.designCode && (
-                                            <span
-                                                className="px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider backdrop-blur-md text-white"
-                                                style={{ backgroundColor: theme.secondaryColor }}
-                                            >
-                                                {model.designCode}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Content */}
-                                <div className="p-4 flex-1 flex flex-col">
-                                    <div className="flex justify-between items-start mb-2">
-                                        <div>
-                                            <h3 className="font-bold text-slate-800 text-base leading-tight mb-1">{model.name}</h3>
-                                            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                                                <FiGrid size={12} /> {model.category?.name || 'Uncategorized'}
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-slate-300">
+                                                <FiLayers size={48} />
                                             </div>
-                                        </div>
-                                        <div className="text-right">
-                                            <div className="text-base font-black" style={{ color: theme.primaryColor }}>
-                                                {parseFloat(model.touchPercent).toFixed(2)}%
-                                            </div>
-                                            <div className="text-xs font-mono text-slate-400">{model.touchCode || '-'}</div>
-                                        </div>
-                                    </div>
-
-                                    {/* Actions */}
-                                    <div className="mt-auto pt-4 flex items-center gap-2 border-t border-slate-100">
-                                        <button onClick={() => toggleActive(model)} className={`flex-1 py-2 rounded-lg text-[13px] font-bold flex items-center justify-center gap-2 transition-colors ${model.isActive ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-50 text-green-600 hover:bg-green-100'}`}>
-                                            {model.isActive ? 'Deactivate' : 'Activate'}
-                                        </button>
-                                        <div className="flex gap-2">
+                                        )}
+                                        {/* Zoom Button Overlay */}
+                                        {model.imageUrl && (
                                             <button
-                                                onClick={() => handleEdit(model)}
-                                                className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
-                                                style={{ color: theme.secondaryColor }}
+                                                onClick={() => setZoomImage(`${getServerUrl()}${model.imageUrl}`)}
+                                                className="absolute inset-0 bg-black/40 opacity-0 group-hover/image:opacity-100 flex items-center justify-center text-white transition-opacity"
                                             >
-                                                <FiEdit2 size={18} />
+                                                <FiMaximize2 size={32} />
                                             </button>
-                                            <button onClick={() => handleDelete(model.id)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                                                <FiTrash2 size={18} />
-                                            </button>
+                                        )}
+
+                                        {/* QR Code & Share Overlay */}
+                                        <div className="absolute bottom-2 left-2 flex gap-2 items-end z-10 transition-all duration-300 translate-y-2 opacity-0 group-hover/image:translate-y-0 group-hover/image:opacity-100">
+                                            <div className="bg-white p-1 rounded-lg shadow-lg">
+                                                <QRCodeSVG
+                                                    value={model.designCode || model.name}
+                                                    size={48}
+                                                    level="L"
+                                                    includeMargin={false}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            onClick={() => handleShareClick(model)}
+                                            className="absolute top-2 left-2 z-10 bg-white/90 p-2 rounded-full shadow-lg text-green-600 hover:bg-green-500 hover:text-white transition-all duration-300 -translate-y-2 opacity-0 group-hover/image:translate-y-0 group-hover/image:opacity-100"
+                                            title="Share via WhatsApp"
+                                        >
+                                            <FiShare2 size={18} />
+                                        </button>
+
+                                        <button
+                                            onClick={() => handleChatShareClick(model)}
+                                            className="absolute top-12 left-2 z-10 bg-white/90 p-2 rounded-full shadow-lg transition-all duration-300 -translate-y-2 opacity-0 group-hover/image:translate-y-0 group-hover/image:opacity-100"
+                                            title="Share via Internal Chat"
+                                            style={{ color: theme.primaryColor }}
+                                        >
+                                            <FiMessageSquare size={18} />
+                                        </button>
+
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                addToCart(model);
+                                            }}
+                                            className="absolute top-2 left-12 z-10 bg-white/90 p-2 rounded-full shadow-lg transition-all duration-300 -translate-y-2 opacity-0 group-hover/image:translate-y-0 group-hover/image:opacity-100"
+                                            title="Add to OMS Cart"
+                                            style={{ color: theme.secondaryColor }}
+                                        >
+                                            <FiShoppingCart size={18} />
+                                            {cartItems.find(item => item.id === model.id) && (
+                                                <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></span>
+                                            )}
+                                        </button>
+                                        {/* Status Badge */}
+                                        <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
+                                            <span className={`px-2 py-1 rounded-md text-xs font-black uppercase tracking-wider backdrop-blur-md ${model.isActive ? 'text-white' : 'bg-slate-500/90 text-white'
+                                                }`}
+                                                style={model.isActive ? { backgroundColor: theme.primaryColor } : {}}
+                                            >
+                                                {model.isActive ? 'Active' : 'Inactive'}
+                                            </span>
+                                            {model.designCode && (
+                                                <span
+                                                    className="px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wider backdrop-blur-md text-white"
+                                                    style={{ backgroundColor: theme.secondaryColor }}
+                                                >
+                                                    {model.designCode}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Content */}
+                                    <div className="p-4 flex-1 flex flex-col">
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div>
+                                                <h3 className="font-bold text-slate-800 text-base leading-tight mb-1">{model.name}</h3>
+                                                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                                                    <FiGrid size={12} /> {model.category?.name || 'Uncategorized'}
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <div className="text-base font-black" style={{ color: theme.primaryColor }}>
+                                                    {parseFloat(model.touchPercent).toFixed(2)}%
+                                                </div>
+                                                <div className="text-xs font-mono text-slate-400">{model.touchCode || '-'}</div>
+                                            </div>
+                                        </div>
+
+                                        {/* Actions */}
+                                        <div className="mt-auto pt-4 flex items-center gap-2 border-t border-slate-100">
+                                            <div className="flex-1 flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
+                                                <span className={`text-[11px] font-bold uppercase tracking-wider ${model.isActive ? 'text-green-600' : 'text-slate-400'}`}>
+                                                    {model.isActive ? 'Active' : 'Inactive'}
+                                                </span>
+                                                <button
+                                                    onClick={() => toggleActive(model)}
+                                                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${model.isActive ? 'bg-green-500' : 'bg-slate-300'}`}
+                                                >
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${model.isActive ? 'translate-x-4' : 'translate-x-0'}`}
+                                                    />
+                                                </button>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <button
+                                                    onClick={() => handleEdit(model)}
+                                                    className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                                                    style={{ color: theme.secondaryColor }}
+                                                >
+                                                    <FiEdit2 size={18} />
+                                                </button>
+                                                <button onClick={() => handleDelete(model)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                                    <FiTrash2 size={18} />
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    )
                 )
-            )}
+            }
 
             {/* Add/Edit Modal */}
-            {isModalOpen && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200">
-                    <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden animate-in zoom-in-95 duration-200">
-                        <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                            <h2 className="text-lg font-bold text-slate-800 tracking-tight">
-                                {editingModel ? 'Update Model Details' : 'Register New Model'}
-                            </h2>
-                            <button
-                                onClick={() => { setIsModalOpen(false); resetForm(); }}
-                                className="p-2 hover:bg-slate-200 rounded-full transition-colors"
-                            >
-                                <FiXCircle className="text-slate-400" size={24} />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleSubmit} className="p-5 space-y-3">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
-                                        <FiLayers /> Model Name *
-                                    </label>
-                                    <input
-                                        required
-                                        type="text"
-                                        placeholder="e.g. Moulding, Handmade"
-                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                        value={formData.name}
-                                        onChange={e => setFormData({ ...formData, name: e.target.value })}
-                                    />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
-                                        <FiHash /> Design Code *
-                                    </label>
-                                    <div className="flex gap-2">
-                                        <div className="flex bg-slate-100 rounded-lg p-1 border border-slate-200">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleDesignCodeModeChange('auto')}
-                                                className={`px-3 py-1 text-[11px] font-bold rounded-md transition-all ${designCodeMode === 'auto' ? 'bg-white shadow' : 'text-slate-500'}`}
-                                                style={designCodeMode === 'auto' ? { color: theme.primaryColor } : {}}
-                                            >
-                                                Auto
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleDesignCodeModeChange('manual')}
-                                                className={`px-3 py-1 text-[11px] font-bold rounded-md transition-all ${designCodeMode === 'manual' ? 'bg-white shadow' : 'text-slate-500'}`}
-                                                style={designCodeMode === 'manual' ? { color: theme.primaryColor } : {}}
-                                            >
-                                                Manual
-                                            </button>
-                                        </div>
-                                        <input
-                                            required
-                                            readOnly={designCodeMode === 'auto'}
-                                            type="text"
-                                            placeholder="Design Code"
-                                            className={`w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 ${designCodeMode === 'auto' ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}`}
-                                            value={formData.designCode || ''}
-                                            onChange={e => setFormData({ ...formData, designCode: e.target.value })}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
-                                        Touch % *
-                                    </label>
-                                    <input
-                                        required
-                                        type="number"
-                                        step="0.01"
-                                        placeholder="91.60"
-                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                        value={formData.touchPercent}
-                                        onChange={e => handleTouchChange(e.target.value)}
-                                    />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
-                                        <FiGrid /> Category Name *
-                                    </label>
-                                    <SearchableSelect
-                                        options={categories.map(c => ({ value: c.id, label: c.name }))}
-                                        value={formData.categoryId}
-                                        onChange={(val) => setFormData({ ...formData, categoryId: val, subCategoryId: '' })}
-                                        placeholder="Select Category"
-                                        className="w-full text-xs"
-                                    />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
-                                        <FiLayers /> Sub-Category Name
-                                    </label>
-                                    <SearchableSelect
-                                        options={filteredSubCategories.map(sc => ({ value: sc.id, label: sc.name }))}
-                                        value={formData.subCategoryId}
-                                        onChange={(val) => setFormData({ ...formData, subCategoryId: val })}
-                                        placeholder="Select Sub-Category"
-                                        className="w-full text-xs"
-                                        disabled={!formData.categoryId}
-                                    />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
-                                        <FiLayers /> Brand Name
-                                    </label>
-                                    <SearchableSelect
-                                        options={brands.map(b => ({ value: b.id, label: b.name }))}
-                                        value={formData.brandId}
-                                        onChange={(val) => setFormData({ ...formData, brandId: val })}
-                                        placeholder="Select Brand"
-                                        className="w-full text-xs"
-                                    />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
-                                        <FiHash /> Touch Code
-                                    </label>
-                                    <input
-                                        type="text"
-                                        placeholder="#090500"
-                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                        value={formData.touchCode}
-                                        onChange={e => setFormData({ ...formData, touchCode: e.target.value })}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-3">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                                        MIN WT (G)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                        value={formData.minTagWeight}
-                                        onChange={(e) => setFormData({ ...formData, minTagWeight: e.target.value })}
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                                        MAX WT (G)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                        value={formData.maxTagWeight}
-                                        onChange={(e) => setFormData({ ...formData, maxTagWeight: e.target.value })}
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                                        SIZE
-                                    </label>
-                                    <input
-                                        type="text"
-                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
-                                        placeholder="Size"
-                                        value={formData.size}
-                                        onChange={(e) => setFormData({ ...formData, size: e.target.value })}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
-                                    <FiImage /> Showcase Image
-                                </label>
-                                <div
-                                    onClick={() => fileInputRef.current.click()}
-                                    className="relative h-24 bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-slate-400 transition-all overflow-hidden group/img"
+            {
+                isModalOpen && (
+                    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200">
+                        <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden animate-in zoom-in-95 duration-200">
+                            <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                                <h2 className="text-lg font-bold text-slate-800 tracking-tight">
+                                    {editingModel ? 'Update Model Details' : 'Register New Model'}
+                                </h2>
+                                <button
+                                    onClick={() => { setIsModalOpen(false); resetForm(); }}
+                                    className="p-2 hover:bg-slate-200 rounded-full transition-colors"
                                 >
-                                    {imagePreview ? (
-                                        <div className="flex items-center gap-4 px-4 w-full">
-                                            <img src={imagePreview} alt="Preview" className="w-16 h-16 object-contain rounded bg-white shadow-sm" />
-                                            <div className="flex-1 min-w-0">
-                                                <p className="text-xs font-medium text-slate-700 truncate">Image Selected</p>
-                                                <p className="text-[10px] text-slate-400">Click to change</p>
+                                    <FiXCircle className="text-slate-400" size={24} />
+                                </button>
+                            </div>
+
+                            <div className="flex border-b border-slate-200 mb-4 overflow-x-auto">
+                                {['general', 'pricing', 'specs', 'image'].map(tab => (
+                                    <button
+                                        key={tab}
+                                        type="button"
+                                        onClick={() => setActiveTab(tab)}
+                                        className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${activeTab === tab
+                                            ? 'border-slate-800 text-slate-800'
+                                            : 'border-transparent text-slate-400 hover:text-slate-600'
+                                            }`}
+                                    >
+                                        {tab === 'specs' ? 'Specifications' : tab.charAt(0).toUpperCase() + tab.slice(1)}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <form onSubmit={handleSubmit} className="p-1 space-y-4">
+                                {/* GENERAL TAB */}
+                                {/* GENERAL TAB */}
+                                {/* GENERAL TAB */}
+                                {/* GENERAL TAB */}
+                                {activeTab === 'general' && (
+                                    <div className="space-y-6 animate-in slide-in-from-right-4 duration-200">
+                                        <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                                <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                                                Model Details
+                                            </h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                                        <FiLayers /> Linked Products
+                                                    </label>
+                                                    <MultiSearchableSelect
+                                                        options={products.map(p => ({ value: p.id, label: p.name }))}
+                                                        value={formData.productIds}
+                                                        onChange={(val) => {
+                                                            const lastId = val[val.length - 1];
+                                                            const prod = products.find(p => p.id === parseInt(lastId));
+                                                            let newCategory = formData.categoryId;
+                                                            if (prod && !newCategory) {
+                                                                newCategory = prod.categoryId ? prod.categoryId.toString() : '';
+                                                            }
+                                                            setFormData({
+                                                                ...formData,
+                                                                productIds: val,
+                                                                categoryId: newCategory
+                                                            });
+                                                        }}
+                                                        placeholder="Select Products (Optional)"
+                                                        fixed={true}
+                                                    />
+                                                </div>
+
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                                        <FiLayers /> Model Name <span className="text-red-500">*</span>
+                                                    </label>
+                                                    <input
+                                                        required
+                                                        type="text"
+                                                        placeholder="e.g. Moulding, Handmade"
+                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                                        value={formData.name}
+                                                        onChange={e => setFormData({ ...formData, name: e.target.value })}
+                                                    />
+                                                </div>
+
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                                        <FiHash /> Design Code <span className="text-red-500">*</span>
+                                                    </label>
+                                                    <div className="flex gap-2 h-[38px]">
+                                                        <div className="flex bg-slate-100 rounded-lg p-1 border border-slate-200 shrink-0">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleDesignCodeModeChange('auto')}
+                                                                className={`px-3 flex items-center justify-center text-[10px] font-bold rounded-md transition-all ${designCodeMode === 'auto' ? 'bg-white shadow text-primary' : 'text-slate-500'}`}
+                                                                style={designCodeMode === 'auto' ? { color: theme.primaryColor } : {}}
+                                                            >
+                                                                Auto
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleDesignCodeModeChange('manual')}
+                                                                className={`px-3 flex items-center justify-center text-[10px] font-bold rounded-md transition-all ${designCodeMode === 'manual' ? 'bg-white shadow text-primary' : 'text-slate-500'}`}
+                                                                style={designCodeMode === 'manual' ? { color: theme.primaryColor } : {}}
+                                                            >
+                                                                Manual
+                                                            </button>
+                                                        </div>
+                                                        <input
+                                                            required
+                                                            readOnly={designCodeMode === 'auto'}
+                                                            type="text"
+                                                            placeholder="Design Code"
+                                                            className={`w-full px-3 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 h-full ${designCodeMode === 'auto' ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : ''}`}
+                                                            value={formData.designCode || ''}
+                                                            onChange={e => setFormData({ ...formData, designCode: e.target.value })}
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                                        <FiPercent /> Touch % <span className="text-red-500">*</span>
+                                                    </label>
+                                                    <input
+                                                        required
+                                                        type="number"
+                                                        step="0.01"
+                                                        min="0"
+                                                        max="100"
+                                                        placeholder="e.g. 91.6"
+                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                                        value={formData.touchPercent}
+                                                        onChange={e => handleTouchChange(e.target.value)}
+                                                    />
+                                                </div>
+
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                                        <FiHash /> Touch Code
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        placeholder="#090500"
+                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                                        value={formData.touchCode}
+                                                        onChange={e => setFormData({ ...formData, touchCode: e.target.value })}
+                                                    />
+                                                </div>
                                             </div>
                                         </div>
-                                    ) : (
-                                        <div className="flex items-center gap-2 text-slate-400">
-                                            <FiPlus className="text-xl" />
-                                            <span className="text-xs font-bold uppercase tracking-widest">Upload Image</span>
-                                        </div>
-                                    )}
-                                </div>
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept="image/*"
-                                    className="hidden"
-                                    onChange={handleImageChange}
-                                />
-                            </div>
 
-                            <div className="flex gap-3 pt-2 border-t border-slate-100 mt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => { setIsModalOpen(false); resetForm(); }}
-                                    className="flex-1 px-4 py-2.5 border border-slate-300 rounded-lg font-bold text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-widest text-xs"
-                                >
-                                    Dismiss
-                                </button>
-                                <button
-                                    type="submit"
-                                    className="flex-1 px-4 py-2.5 rounded-lg font-black text-white flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all active:scale-95 uppercase tracking-tighter text-xs"
-                                    style={{ backgroundColor: theme.primaryColor }}
-                                >
-                                    <FiCheckCircle size={16} />
-                                    {editingModel ? 'Update Model' : 'Save Model'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+                                        <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                                <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                                                Product Classification
+                                            </h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                                        <FiGrid /> Category
+                                                    </label>
+                                                    <div className="h-[38px]">
+                                                        <SearchableSelect
+                                                            options={categories.map(c => ({ value: c.id, label: c.name }))}
+                                                            value={formData.categoryId}
+                                                            onChange={(val) => setFormData({ ...formData, categoryId: val, subCategoryId: '' })}
+                                                            placeholder="Select Category"
+                                                            className="w-full text-xs h-full"
+                                                            fixed={true}
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                                        <FiLayers /> Sub-Category
+                                                    </label>
+                                                    <div className="h-[38px]">
+                                                        <SearchableSelect
+                                                            options={filteredSubCategories.map(sc => ({ value: sc.id, label: sc.name }))}
+                                                            value={formData.subCategoryId}
+                                                            onChange={(val) => setFormData({ ...formData, subCategoryId: val })}
+                                                            placeholder="Select Sub-Category"
+                                                            className="w-full text-xs h-full"
+                                                            disabled={!formData.categoryId}
+                                                            fixed={true}
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div className="space-y-1.5 md:col-span-2">
+                                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                                        <FiLayers /> Brand
+                                                    </label>
+                                                    <div className="h-[38px]">
+                                                        <SearchableSelect
+                                                            options={brands.map(b => ({ value: b.id, label: b.name }))}
+                                                            value={formData.brandId}
+                                                            onChange={(val) => setFormData({ ...formData, brandId: val })}
+                                                            placeholder="Select Brand"
+                                                            className="w-full text-xs h-full"
+                                                            fixed={true}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* PRICING TAB */}
+                                {activeTab === 'pricing' && (
+                                    <div className="space-y-6 animate-in slide-in-from-right-4 duration-200">
+                                        <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                                <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                                                Making Charges
+                                            </h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                                <div className="space-y-1.5">
+                                                    <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">MC Percentage (%)</label>
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        placeholder="0.00%"
+                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        value={formData.makingChargePercent}
+                                                        onChange={e => setFormData({ ...formData, makingChargePercent: e.target.value })}
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">MC Per Gram (₹)</label>
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        placeholder="₹ 0.00"
+                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        value={formData.makingChargePerGram}
+                                                        onChange={e => setFormData({ ...formData, makingChargePerGram: e.target.value })}
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Piece Rate / Fixed (₹)</label>
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        placeholder="₹ 0.00"
+                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        value={formData.makingChargeFixed}
+                                                        onChange={e => setFormData({ ...formData, makingChargeFixed: e.target.value })}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                                <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                                                MRP Settings
+                                            </h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                                <div className="space-y-1.5">
+                                                    <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">MRP Rate (₹)</label>
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        placeholder="₹ 0.00"
+                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        value={formData.mrpRate}
+                                                        onChange={e => setFormData({ ...formData, mrpRate: e.target.value })}
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Tax Type</label>
+                                                    <div className="flex bg-white rounded-lg p-1 border border-slate-200 h-[38px]">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setFormData({ ...formData, isMrpTaxInclusive: true })}
+                                                            className={`flex-1 text-[10px] font-bold rounded transition-all ${formData.isMrpTaxInclusive ? 'bg-slate-800 text-white shadow' : 'text-slate-500 hover:bg-slate-50'}`}
+                                                        >
+                                                            Inclusive
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setFormData({ ...formData, isMrpTaxInclusive: false })}
+                                                            className={`flex-1 text-[10px] font-bold rounded transition-all ${!formData.isMrpTaxInclusive ? 'bg-slate-800 text-white shadow' : 'text-slate-500 hover:bg-slate-50'}`}
+                                                        >
+                                                            Exclusive
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* SPECIFICATIONS TAB */}
+                                {activeTab === 'specs' && (
+                                    <div className="space-y-6 animate-in slide-in-from-right-4 duration-200">
+                                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                                <FiHash className="text-slate-400" /> Weight Range
+                                            </h3>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase">Min Weight (g)</label>
+                                                    <input
+                                                        type="number"
+                                                        step="0.001"
+                                                        className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        value={formData.minTagWeight}
+                                                        onChange={(e) => setFormData({ ...formData, minTagWeight: e.target.value })}
+                                                        placeholder="0.000"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase">Max Weight (g)</label>
+                                                    <input
+                                                        type="number"
+                                                        step="0.001"
+                                                        className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        value={formData.maxTagWeight}
+                                                        onChange={(e) => setFormData({ ...formData, maxTagWeight: e.target.value })}
+                                                        placeholder="0.000"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                                <FiMaximize2 className="text-slate-400" /> Dimensions
+                                            </h3>
+                                            <div className="space-y-1">
+                                                <label className="text-[10px] font-bold text-slate-500 uppercase">Size / Dimensions</label>
+                                                <input
+                                                    type="text"
+                                                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                    placeholder="e.g. 12, 2.4, Free Size"
+                                                    value={formData.size}
+                                                    onChange={(e) => setFormData({ ...formData, size: e.target.value })}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                                <FiLayers className="text-slate-400" /> Branch Access
+                                            </h3>
+                                            <div className="space-y-3">
+                                                <SearchableSelect
+                                                    label="Owner Branch"
+                                                    options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                                                    value={formData.branchId}
+                                                    onChange={(val) => setFormData({ ...formData, branchId: val })}
+                                                    placeholder="Select Owner Branch"
+                                                    fixed={true}
+                                                />
+                                                <div className="mt-3">
+                                                    <SearchableSelect
+                                                        label="Allowed Branches"
+                                                        options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                                                        value={formData.allowedBranchIds}
+                                                        onChange={(vals) => setFormData({ ...formData, allowedBranchIds: vals })}
+                                                        placeholder="Select Allowed Branches"
+                                                        multiple={true}
+                                                        fixed={true}
+                                                    />
+                                                    <p className="text-xs text-slate-400 mt-1">Select branches where this model should be visible.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* IMAGE TAB */}
+                                {activeTab === 'image' && (
+                                    <div className="space-y-2 animate-in slide-in-from-right-4 duration-200">
+                                        <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                            <FiImage /> Showcase Image
+                                        </label>
+                                        <div
+                                            onClick={() => fileInputRef.current.click()}
+                                            className="relative h-64 bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-slate-400 transition-all overflow-hidden group/img"
+                                        >
+                                            {imagePreview ? (
+                                                <div className="w-full h-full relative">
+                                                    <img src={imagePreview} alt="Preview" className="w-full h-full object-contain" />
+                                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity">
+                                                        <p className="text-white font-bold bg-black/50 px-4 py-2 rounded-lg backdrop-blur-sm">Click to Change</p>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="flex flex-col items-center gap-3 text-slate-400">
+                                                    <div className="p-4 bg-white rounded-full shadow-sm">
+                                                        <FiPlus className="text-3xl" />
+                                                    </div>
+                                                    <span className="text-xs font-bold uppercase tracking-widest">Upload New Image</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <input
+                                            ref={fileInputRef}
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={handleImageChange}
+                                        />
+                                        {imagePreview && (
+                                            <div className="text-center">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setFormData({ ...formData, image: null });
+                                                        setImagePreview(null);
+                                                        if (fileInputRef.current) fileInputRef.current.value = '';
+                                                    }}
+                                                    className="text-red-500 text-xs font-bold hover:underline"
+                                                >
+                                                    Remove Image
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                                <div className="flex gap-3 pt-2 border-t border-slate-100 mt-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => { setIsModalOpen(false); resetForm(); }}
+                                        className="flex-1 px-4 py-2.5 border border-slate-300 rounded-lg font-bold text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-widest text-xs"
+                                    >
+                                        Dismiss
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="flex-1 px-4 py-2.5 rounded-lg font-black text-white flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all active:scale-95 uppercase tracking-tighter text-xs"
+                                        style={{ backgroundColor: theme.primaryColor }}
+                                    >
+                                        <FiCheckCircle size={16} />
+                                        {editingModel ? 'Update Model' : 'Save Model'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div >
+                )
+            }
 
             {/* WhatsApp Share Modal */}
-            {shareModel && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[150] p-4 animate-in fade-in duration-200">
-                    <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 animate-in zoom-in-95 duration-200">
-                        <div className="text-center mb-6">
-                            <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3 text-green-600">
-                                <FiShare2 size={24} />
+            {
+                shareModel && (
+                    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[150] p-4 animate-in fade-in duration-200">
+                        <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 animate-in zoom-in-95 duration-200">
+                            <div className="text-center mb-6">
+                                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3 text-green-600">
+                                    <FiShare2 size={24} />
+                                </div>
+                                <h3 className="text-lg font-bold text-slate-800">Share Model</h3>
+                                <p className="text-slate-500 text-sm">Enter phone number to share details via WhatsApp</p>
+                                <div className="mt-2 text-xs font-bold bg-slate-50 py-1 px-2 rounded border border-slate-100 inline-block text-slate-600">
+                                    {shareModel.name}
+                                </div>
                             </div>
-                            <h3 className="text-lg font-bold text-slate-800">Share Model</h3>
-                            <p className="text-slate-500 text-sm">Enter phone number to share details via WhatsApp</p>
-                            <div className="mt-2 text-xs font-bold bg-slate-50 py-1 px-2 rounded border border-slate-100 inline-block text-slate-600">
-                                {shareModel.name}
-                            </div>
-                        </div>
 
-                        <form onSubmit={handleShareSubmit}>
-                            <div className="mb-4">
-                                <label className="block text-xs font-bold uppercase text-slate-400 mb-1">Phone Number (with Country Code)</label>
-                                <input
-                                    autoFocus
-                                    type="text"
-                                    placeholder="e.g. 919876543210"
-                                    className="w-full px-4 py-3 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500"
-                                    value={sharePhone}
-                                    onChange={e => setSharePhone(e.target.value)}
-                                />
+                            <form onSubmit={handleShareSubmit}>
+                                <div className="mb-4">
+                                    <label className="block text-xs font-bold uppercase text-slate-400 mb-1">Phone Number (with Country Code)</label>
+                                    <input
+                                        autoFocus
+                                        type="text"
+                                        placeholder="e.g. 919876543210"
+                                        className="w-full px-4 py-3 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500"
+                                        value={sharePhone}
+                                        onChange={e => setSharePhone(e.target.value)}
+                                    />
+                                </div>
+                                <div className="flex gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShareModel(null)}
+                                        className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-xl transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="flex-1 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl shadow-lg shadow-green-500/30 transition-all active:scale-95"
+                                    >
+                                        Send
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )
+            }
+
+            {/* Internal Chat Share Modal */}
+            {
+                chatShareModel && (
+                    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[150] p-4 animate-in fade-in duration-200">
+                        <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 animate-in zoom-in-95 duration-200 flex flex-col max-h-[80vh]">
+                            <div className="text-center mb-4">
+                                <div
+                                    className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3"
+                                    style={{ backgroundColor: `${theme.primaryColor}20`, color: theme.primaryColor }}
+                                >
+                                    <FiMessageSquare size={24} />
+                                </div>
+                                <h3 className="text-lg font-bold text-slate-800">Share to Internal Chat</h3>
+                                <p className="text-slate-500 text-sm">Select a user to share this model with</p>
                             </div>
-                            <div className="flex gap-3">
+
+                            <div className="mb-4">
+                                <div className="relative">
+                                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <input
+                                        type="text"
+                                        placeholder="Search users..."
+                                        className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2"
+                                        style={{ '--tw-ring-color': `${theme.primaryColor}40` }}
+                                        value={chatSearch}
+                                        onChange={e => setChatSearch(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex-1 overflow-y-auto mb-4 space-y-2 pr-2">
+                                {chatUsers.filter(u => (u.name || u.username).toLowerCase().includes(chatSearch.toLowerCase())).map(user => (
+                                    <div
+                                        key={user.id}
+                                        onClick={() => setSelectedChatUser(user)}
+                                        className={`p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-all ${selectedChatUser?.id === user.id ? 'bg-blue-50 ring-1' : 'border-slate-100 hover:bg-slate-50'}`}
+                                        style={selectedChatUser?.id === user.id ? {
+                                            borderColor: theme.primaryColor,
+                                            backgroundColor: `${theme.primaryColor}10`,
+                                            '--tw-ring-color': theme.primaryColor
+                                        } : {}}
+                                    >
+                                        <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 overflow-hidden">
+                                            {user.profileImage ? (
+                                                <img src={`${getServerUrl()}${user.profileImage}`} alt={user.username} className="w-full h-full object-cover" />
+                                            ) : <FiUser size={20} />}
+                                        </div>
+                                        <div className="flex-1">
+                                            <div className="font-bold text-slate-800 text-sm">{user.name || user.username}</div>
+                                            <div className="text-xs text-slate-500">{user.branch?.name || 'Main Office'}</div>
+                                        </div>
+                                        {selectedChatUser?.id === user.id && <FiCheckCircle style={{ color: theme.primaryColor }} />}
+                                    </div>
+                                ))}
+                                {chatUsers.length === 0 && <div className="text-center text-slate-400 py-4">No users found</div>}
+                            </div>
+
+                            <div className="flex gap-3 mt-auto">
                                 <button
-                                    type="button"
-                                    onClick={() => setShareModel(null)}
+                                    onClick={() => setChatShareModel(null)}
                                     className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-xl transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button
-                                    type="submit"
-                                    className="flex-1 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl shadow-lg shadow-green-500/30 transition-all active:scale-95"
+                                    onClick={handleSendToChat}
+                                    disabled={!selectedChatUser || isSendingChat}
+                                    className="flex-1 py-3 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+                                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}50` }}
                                 >
-                                    Send
+                                    {isSendingChat ? 'Sending...' : 'Send'}
                                 </button>
                             </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {/* Internal Chat Share Modal */}
-            {chatShareModel && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[150] p-4 animate-in fade-in duration-200">
-                    <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 animate-in zoom-in-95 duration-200 flex flex-col max-h-[80vh]">
-                        <div className="text-center mb-4">
-                            <div
-                                className="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3"
-                                style={{ backgroundColor: `${theme.primaryColor}20`, color: theme.primaryColor }}
-                            >
-                                <FiMessageSquare size={24} />
-                            </div>
-                            <h3 className="text-lg font-bold text-slate-800">Share to Internal Chat</h3>
-                            <p className="text-slate-500 text-sm">Select a user to share this model with</p>
-                        </div>
-
-                        <div className="mb-4">
-                            <div className="relative">
-                                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                                <input
-                                    type="text"
-                                    placeholder="Search users..."
-                                    className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2"
-                                    style={{ '--tw-ring-color': `${theme.primaryColor}40` }}
-                                    value={chatSearch}
-                                    onChange={e => setChatSearch(e.target.value)}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto mb-4 space-y-2 pr-2">
-                            {chatUsers.filter(u => (u.name || u.username).toLowerCase().includes(chatSearch.toLowerCase())).map(user => (
-                                <div
-                                    key={user.id}
-                                    onClick={() => setSelectedChatUser(user)}
-                                    className={`p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-all ${selectedChatUser?.id === user.id ? 'bg-blue-50 ring-1' : 'border-slate-100 hover:bg-slate-50'}`}
-                                    style={selectedChatUser?.id === user.id ? {
-                                        borderColor: theme.primaryColor,
-                                        backgroundColor: `${theme.primaryColor}10`,
-                                        '--tw-ring-color': theme.primaryColor
-                                    } : {}}
-                                >
-                                    <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 overflow-hidden">
-                                        {user.profileImage ? (
-                                            <img src={`${getServerUrl()}${user.profileImage}`} alt={user.username} className="w-full h-full object-cover" />
-                                        ) : <FiUser size={20} />}
-                                    </div>
-                                    <div className="flex-1">
-                                        <div className="font-bold text-slate-800 text-sm">{user.name || user.username}</div>
-                                        <div className="text-xs text-slate-500">{user.branch?.name || 'Main Office'}</div>
-                                    </div>
-                                    {selectedChatUser?.id === user.id && <FiCheckCircle style={{ color: theme.primaryColor }} />}
-                                </div>
-                            ))}
-                            {chatUsers.length === 0 && <div className="text-center text-slate-400 py-4">No users found</div>}
-                        </div>
-
-                        <div className="flex gap-3 mt-auto">
-                            <button
-                                onClick={() => setChatShareModel(null)}
-                                className="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-xl transition-colors"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleSendToChat}
-                                disabled={!selectedChatUser || isSendingChat}
-                                className="flex-1 py-3 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
-                                style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}50` }}
-                            >
-                                {isSendingChat ? 'Sending...' : 'Send'}
-                            </button>
                         </div>
                     </div>
-                </div>
-            )}
+                )
+            }
 
             {/* Image Lightbox with Zoom */}
-            {zoomImage && (
-                <div
-                    className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-300"
-                    onClick={() => setZoomImage(null)}
-                >
-                    <button
-                        className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors z-[210]"
+            {
+                zoomImage && (
+                    <div
+                        className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-300"
                         onClick={() => setZoomImage(null)}
                     >
-                        <FiX size={40} />
-                    </button>
-                    <div onClick={(e) => e.stopPropagation()}>
-                        <ImageMagnifier src={zoomImage} />
+                        <button
+                            className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors z-[210]"
+                            onClick={() => setZoomImage(null)}
+                        >
+                            <FiX size={40} />
+                        </button>
+                        <div onClick={(e) => e.stopPropagation()}>
+                            <ImageMagnifier src={zoomImage} />
+                        </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )
+            }
+
+
+        </div >
     );
 }

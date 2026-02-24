@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiBook, FiPlus, FiTrash2, FiSave, FiList, FiEdit2, FiCalendar, FiPrinter, FiX } from 'react-icons/fi';
-import ConfirmationModal from '@/components/ConfirmationModal';
 import ProfessionalModal from '@/components/ProfessionalModal';
 import VoucherPrint from '@/components/VoucherPrint';
 import SearchableSelect from '@/components/SearchableSelect';
+import { showDeleteConfirm, showConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
 export default function JournalEntry() {
     const [ledgers, setLedgers] = useState([]);
@@ -13,8 +13,11 @@ export default function JournalEntry() {
     const [formData, setFormData] = useState({
         date: new Date().toISOString().split('T')[0],
         narration: '',
-        reference: ''
+        reference: '',
+        branchId: ''
     });
+    const [branches, setBranches] = useState([]);
+    const [user, setUser] = useState(null);
 
     // Grid Entries State: Unified array of objects
     const [entries, setEntries] = useState([
@@ -42,11 +45,22 @@ export default function JournalEntry() {
 
     const fetchLedgers = async () => {
         try {
-            const res = await api.get('/accounting/ledgers');
-            setLedgers(res.data);
+            const storedUser = localStorage.getItem('user');
+            if (storedUser) {
+                const u = JSON.parse(storedUser);
+                setUser(u);
+                setFormData(prev => ({ ...prev, branchId: u.branchId }));
+            }
+
+            const [ledgerRes, branchRes] = await Promise.all([
+                api.get('/accounting/ledgers'),
+                api.get('/branches')
+            ]);
+            setLedgers(ledgerRes.data);
+            setBranches(branchRes.data);
         } catch (err) {
             console.error(err);
-            toast.error('Failed to load ledgers');
+            toast.error('Failed to load initial data');
         }
     };
 
@@ -130,17 +144,19 @@ export default function JournalEntry() {
                     totalAmount: totalDebit
                 };
                 res = await api.put(`/accounting/vouchers/${editId}`, updatePayload);
-                toast.success('Journal entry updated successfully!');
+                showSuccess('Updated!', 'Journal entry updated successfully!');
             } else {
                 res = await api.post('/accounting/vouchers/journal', {
                     ...formData,
+                    branchId: formData.branchId,
                     entries: apiEntries
                 });
-                toast.success(`Journal entry ${res.data.voucherNumber} created successfully!`);
+                showSuccess('Success!', `Journal entry ${res.data.voucherNumber} created successfully!`);
             }
 
             const savedVoucher = res.data;
-            if (window.confirm('Journal entry saved. Do you want to print the voucher?')) {
+            const printResult = await showConfirm('Print Voucher?', 'Journal entry saved. Do you want to print the voucher?', 'info', 'Yes, Print');
+            if (printResult.isConfirmed) {
                 const fullVoucher = await api.get(`/accounting/vouchers/${savedVoucher.id}`);
                 setPrintVoucher(fullVoucher.data);
             }
@@ -150,7 +166,7 @@ export default function JournalEntry() {
             fetchHistory();
             fetchLedgers();
         } catch (err) {
-            toast.error(err.response?.data?.error || 'Failed to save journal entry');
+            showError('Error!', err.response?.data?.error || 'Failed to save journal entry');
         } finally {
             setIsSubmitting(false);
         }
@@ -160,7 +176,8 @@ export default function JournalEntry() {
         setFormData({
             date: new Date().toISOString().split('T')[0],
             narration: '',
-            reference: ''
+            reference: '',
+            branchId: user?.branchId || ''
         });
         setEntries([
             { ledgerId: '', debitAmount: '', creditAmount: '', description: '' },
@@ -188,20 +205,16 @@ export default function JournalEntry() {
         setActiveTab('create');
     };
 
-    const handleDeleteClick = (id) => {
-        setDeleteId(id);
-        setIsDeleteModalOpen(true);
-    };
-
-    const confirmDelete = async () => {
-        try {
-            await api.delete(`/accounting/vouchers/${deleteId}`);
-            toast.success('Voucher deleted successfully');
-            fetchHistory();
-        } catch (err) {
-            toast.error('Failed to delete voucher');
-        } finally {
-            setIsDeleteModalOpen(false);
+    const handleDeleteClick = async (id) => {
+        const result = await showDeleteConfirm('Confirm Cancellation', 'Are you sure you want to void this journal entry? This will immediately reverse all ledger impacts.');
+        if (result.isConfirmed) {
+            try {
+                await api.delete(`/accounting/vouchers/${id}`);
+                showSuccess('Voided!', 'Voucher deleted successfully');
+                fetchHistory();
+            } catch (err) {
+                showError('Error!', 'Failed to delete voucher');
+            }
         }
     };
 
@@ -213,6 +226,25 @@ export default function JournalEntry() {
                     onClose={() => setPrintVoucher(null)}
                 />
             )}
+
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <div className="flex items-center gap-4">
+                    <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm flex items-center gap-2">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Branch</label>
+                        <select
+                            className="bg-transparent text-sm font-bold text-slate-700 outline-none min-w-[150px]"
+                            value={formData.branchId}
+                            onChange={e => setFormData({ ...formData, branchId: e.target.value })}
+                            disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
+                        >
+                            <option value="">Select Branch</option>
+                            {branches.map(b => (
+                                <option key={b.id} value={b.id}>{b.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+            </div>
 
             <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                 <div>
@@ -293,7 +325,7 @@ export default function JournalEntry() {
                                         <div className="w-6 h-6 rounded bg-white border border-slate-200 flex items-center justify-center font-bold text-xs text-slate-800">
                                             #
                                         </div>
-                                        <span className="text-xs font-semibold text-slate-400 italic">Auto-generated</span>
+                                        <span className="text-[11px] font-bold text-slate-700">{editId ? 'Editing Mode' : 'Auto Allocation'}</span>
                                     </div>
                                 </div>
                             </div>
@@ -564,14 +596,6 @@ export default function JournalEntry() {
                     </div>
                 </div>
             )}
-
-            <ConfirmationModal
-                isOpen={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                onConfirm={confirmDelete}
-                title="Confirm Cancellation"
-                message="Are you sure you want to void this journal entry? This will immediately reverse all ledger impacts. This action cannot be undone."
-            />
 
             <ProfessionalModal
                 isOpen={isSaveModalOpen}

@@ -4,10 +4,11 @@ import { Resizable } from 'react-resizable';
 import api from '@/lib/api';
 import { FiPlus, FiTrash, FiTrash2, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle, FiHexagon, FiChevronDown, FiChevronUp, FiSearch, FiTag, FiActivity, FiList, FiClock, FiUser, FiCalendar } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-import ConfirmationModal from '@/components/ConfirmationModal';
+import { showDeleteConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 import SearchableSelect from '@/components/SearchableSelect';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
+import OtherChargesModal from '@/components/OtherChargesModal';
 import JewelleryPurchaseCalculationEngine from '../utils/jewelleryPurchaseCalculationEngine';
 import StoneSplitupModal from '@/components/StoneSplitupModal';
 import PurchaseInvoice from '@/components/PurchaseInvoice';
@@ -71,7 +72,7 @@ export default function Purchase() {
       height={0}
       handle={
         <span
-          className="react-resizable-handle group-hover:bg-blue-400/50 transition-colors"
+          className="react-resizable-handle group-hover:bg-primary/50 transition-colors"
           onClick={(e) => e.stopPropagation()}
           style={{ width: '4px', height: '100%', position: 'absolute', right: '0', bottom: 0, cursor: 'col-resize', zIndex: 10 }}
         />
@@ -135,6 +136,7 @@ export default function Purchase() {
   const [boardRate, setBoardRate] = useState(0); // 24k Board Rate
   const [customerName, setCustomerName] = useState('');
   const [manualRoundOff, setManualRoundOff] = useState(''); // Allow manual override
+  const [otherCharges, setOtherCharges] = useState([]); // Array of additional charges
 
   // Line Item Entry State
   const [entry, setEntry] = useState({
@@ -177,6 +179,12 @@ export default function Purchase() {
   const [skuSearch, setSkuSearch] = useState('');
   const [expandedBarcodes, setExpandedBarcodes] = useState([]); // For full detail view of a barcode
 
+  // Audit Trail State
+  const [showAuditModal, setShowAuditModal] = useState(false);
+  const [selectedVoucher, setSelectedVoucher] = useState(null);
+  const [auditEntries, setAuditEntries] = useState([]);
+  const [auditLoading, setAuditLoading] = useState(false);
+
   // Filter State
   const [histStartDate, setHistStartDate] = useState('');
   const [histEndDate, setHistEndDate] = useState('');
@@ -188,9 +196,7 @@ export default function Purchase() {
   const [selectedBranch, setSelectedBranch] = useState('');
   const [user, setUser] = useState(null);
 
-  // Delete Modal State
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [purchaseToDelete, setPurchaseToDelete] = useState(null);
+
 
 
   const [purchaseTypes, setPurchaseTypes] = useState([]);
@@ -411,6 +417,17 @@ export default function Purchase() {
   }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch]);
 
 
+  // Fix: Auto-select branch for staff/managers based on their assigned branch
+  useEffect(() => {
+    if (user && branches.length > 0 && user.role !== 'admin' && user.branchType !== 'HEAD_OFFICE') {
+      const userBranch = branches.find(b => b.id === user.branchId);
+      if (userBranch) {
+        setSelectedBranch(userBranch.id.toString());
+        setCostCenter(userBranch.name);
+      }
+    }
+  }, [user, branches]);
+
   const handleEntryChange = (field, value) => {
     setEntry(prev => ({ ...prev, [field]: value }));
   };
@@ -446,65 +463,71 @@ export default function Purchase() {
 
   const handleSubmit = async () => {
     console.log('FRONTEND: Purchase Save Button Clicked');
-    try {
-      // Step 1: Frontend Validation
-      if (!supplier) {
-        console.warn('VALIDATION FAILED: No supplier selected');
-        toast.error('Please select a supplier');
+    // Step 1: Frontend Validation
+    if (!supplier) {
+      console.warn('VALIDATION FAILED: No supplier selected');
+      toast.error('Please select a supplier');
+      return;
+    }
+
+    if (rows.length === 0) {
+      console.warn('VALIDATION FAILED: No products added');
+      toast.error('Please add at least one product before saving');
+      return;
+    }
+
+    // Check each row for mandatory data
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (parseFloat(r.netWeight) <= 0) {
+        console.warn(`VALIDATION FAILED: Row ${i + 1} has zero/negative net weight`);
+        toast.error(`Product ${r.productName} has invalid Net Weight`);
         return;
       }
-
-      if (rows.length === 0) {
-        console.warn('VALIDATION FAILED: No products added');
-        toast.error('Please add at least one product before saving');
+      if (parseFloat(r.metalRate) <= 0) {
+        console.warn(`VALIDATION FAILED: Row ${i + 1} has zero metal rate`);
+        toast.error(`Product ${r.productName} has no metal rate configured`);
         return;
       }
-
-      // Check each row for mandatory data
-      for (let i = 0; i < rows.length; i++) {
-        const r = rows[i];
-        if (parseFloat(r.netWeight) <= 0) {
-          console.warn(`VALIDATION FAILED: Row ${i + 1} has zero/negative net weight`);
-          toast.error(`Product ${r.productName} has invalid Net Weight`);
-          return;
-        }
-        if (parseFloat(r.metalRate) <= 0) {
-          console.warn(`VALIDATION FAILED: Row ${i + 1} has zero metal rate`);
-          toast.error(`Product ${r.productName} has no metal rate configured`);
-          return;
-        }
-        if (parseFloat(r.taxAmount) < 0) {
-          console.warn(`VALIDATION FAILED: Row ${i + 1} has negative tax`);
-          toast.error(`Product ${r.productName} has invalid GST calculation`);
-          return;
-        }
+      if (parseFloat(r.taxAmount) < 0) {
+        console.warn(`VALIDATION FAILED: Row ${i + 1} has negative tax`);
+        toast.error(`Product ${r.productName} has invalid GST calculation`);
+        return;
       }
+    }
 
-      console.log('VALIDATION SUCCESS: Proceeding to API call');
+    console.log('VALIDATION SUCCESS: Proceeding to API call');
 
-      const user = JSON.parse(localStorage.getItem('user'));
-      const isGlobal = user.role === 'admin' || user.branchType === 'HEAD_OFFICE';
-      const branchIdToUse = isGlobal ? selectedBranch : user.branchId;
+    const user = JSON.parse(localStorage.getItem('user'));
+    const isGlobal = user.role === 'admin' || user.branchType === 'HEAD_OFFICE';
+    const branchIdToUse = isGlobal ? selectedBranch : user.branchId;
 
+    try { // Added missing try block
       if (!branchIdToUse || branchIdToUse === 'all') {
         toast.error('Please select a valid branch');
         return;
       }
 
-      const selectedSupplier = suppliers.find(s => s.id == supplier);
+      // Calculate Round Off
+      const totalBeforeRound = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0);
+      const calculatedRoundOff = Math.round(totalBeforeRound) - totalBeforeRound;
+      const finalRoundOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : calculatedRoundOff;
 
       const payload = {
         supplierId: parseInt(supplier),
-        supplierName: selectedSupplier?.name || 'Unknown',
-        purchaseDate: date,
-        paymentMethod: paymentMethod,
+        // supplierName: selectedSupplier?.name || 'Unknown', // Not needed if ID is sent? Let's keep it safe or check backend.
+        // Backend 'createPurchase' uses: supplierId, branchId, invoiceNumber, purchaseDate, paymentMethod, roundOffAmount, otherCharges, otherChargeDetails, items
+
         branchId: parseInt(branchIdToUse),
         invoiceNumber: invoiceNo,
-        invoiceDate: invoiceDate,
-        costCenter: costCenter,
-        purchaseTypeId: selectedPurchaseType?.id,
-        transactionTypeId: selectedTransactionType?.id,
-        boardRate: parseFloat(boardRate) || 0,
+        purchaseDate: date ? new Date(date) : new Date(),
+        paymentMethod: paymentMethod,
+        roundOffAmount: parseFloat(finalRoundOff) || 0,
+
+        // Other Charges
+        otherCharges: otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0),
+        otherChargeDetails: otherCharges, // stored as JSON
+
         items: rows.map(r => ({
           productId: parseInt(r.productId),
           quantity: parseInt(r.quantity),
@@ -515,33 +538,41 @@ export default function Purchase() {
           pureWeight: parseFloat(r.pureWeight) || 0,
           makingAmount: parseFloat(r.makingTotal) || 0,
           stoneAmount: parseFloat(r.stoneValue) || 0,
-          metalAmount: parseFloat(r.metalAmount) || 0,
+          // metalAmount: parseFloat(r.metalAmount) || 0, // Backend calculates?
           baseTouch: parseFloat(r.baseTouch) || 0,
           boardRate: parseFloat(r.boardRate) || 0,
-          unitCost: parseFloat(r.metalRate) || 0,
+          stoneRate: parseFloat(r.stoneRate) || 0,
+          metalRate: parseFloat(r.metalRate) || 0, // This is unitCost
+          makingCharges: parseFloat(r.makingTotal) || 0,
           taxPercent: parseFloat(r.taxPercent) || 0,
           taxAmount: parseFloat(r.taxAmount) || 0,
           totalAmount: parseFloat(r.totalAmount) || 0,
           stones: r.stones
-        })),
-        roundOffAmount: manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0)) - rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0))
+        }))
       };
 
       const response = await api.post('/purchases', payload);
-      console.log('API RESPONSE SUCCESS:', response.data);
 
       toast.success(`Purchase Saved! Voucher: ${response.data.voucherNumber || 'N/A'}`);
+
+      // Reset
       setRows([]);
       setSupplier('');
+      setInvoiceNo('');
+      setOtherCharges([]);
+
       setManualRoundOff('');
       setPaymentMethod('Cash');
       localStorage.removeItem('purchaseEntryState'); // Clear Persistence
       fetchHistory();
     } catch (err) {
-      console.error('API RESPONSE FAILED:', err.response?.data || err.message);
-      toast.error(err.response?.data?.error || 'Failed to save purchase. Check if Posting Rules are configured.');
+      console.error('API RESPONSE FAILED:', err);
+      const serverError = err.response?.data?.error;
+      const fallbackError = 'Failed to save purchase. Check if Posting Rules are configured.';
+      toast.error(serverError || fallbackError);
     }
   };
+
 
   const handleSupplierSubmit = async (e) => {
     e.preventDefault();
@@ -606,22 +637,33 @@ export default function Purchase() {
     }
   };
 
-  const handleDelete = (id) => {
-    setPurchaseToDelete(id);
-    setDeleteModalOpen(true);
+  const handleDelete = async (id) => {
+    const result = await showDeleteConfirm('Cancel Purchase?', 'Are you sure you want to cancel this purchase? This action cannot be undone.');
+    if (result.isConfirmed) {
+      try {
+        await api.delete(`/purchases/${id}`);
+        showSuccess('Cancelled!', 'Purchase cancelled successfully');
+        fetchHistory();
+      } catch (err) {
+        showError('Error!', err.response?.data?.error || 'Failed to cancel purchase');
+      }
+    }
   };
 
-  const confirmDelete = async () => {
-    if (!purchaseToDelete) return;
+  const openAuditTrail = async (voucherId) => {
+    if (!voucherId) return;
+    setAuditLoading(true);
+    setShowAuditModal(true);
     try {
-      await api.delete(`/purchases/${purchaseToDelete}`);
-      toast.success('Purchase cancelled successfully');
-      fetchHistory();
+      const { data } = await api.get(`/accounting/vouchers/${voucherId}`);
+      setSelectedVoucher(data);
+      setAuditEntries(data.entries || []);
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to cancel purchase');
+      toast.error("Failed to load audit trail details");
+      setShowAuditModal(false);
+    } finally {
+      setAuditLoading(false);
     }
-    setDeleteModalOpen(false);
-    setPurchaseToDelete(null);
   };
 
   const grandTotal = rows.reduce((acc, row) => acc + (parseFloat(row.totalAmount) || 0), 0);
@@ -630,7 +672,7 @@ export default function Purchase() {
     <div>
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-xl font-semibold tracking-tighter text-slate-900 uppercase">Purchase Entry</h1>
+          <h1 className="text-xl font-semibold tracking-tighter text-primary uppercase">Purchase Entry</h1>
           <p className="text-slate-500 text-[11px] mt-1 font-semibold tracking-wide uppercase opacity-70">Inventory Management System</p>
         </div>
 
@@ -667,7 +709,7 @@ export default function Purchase() {
           <div className="bg-white p-2 rounded-xl border-slate-200 border shadow-sm mb-3 flex items-center justify-between">
             <div className="flex gap-2">
               <button
-                className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 shadow-md transition-all font-semibold text-[11px] uppercase tracking-widest"
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:opacity-90 shadow-md transition-all font-semibold text-[11px] uppercase tracking-widest"
                 onClick={handleSubmit}
               >
                 <FiPlus size={14} /> Create Purchase
@@ -714,7 +756,7 @@ export default function Purchase() {
                   </div>
                   <button
                     onClick={() => setShowSupplierModal(true)}
-                    className="h-8 w-8 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center shadow-sm"
+                    className="h-8 w-8 bg-primary text-white rounded-lg hover:opacity-90 transition-colors flex items-center justify-center shadow-sm"
                     title="Add New Supplier"
                   >
                     <FiPlusCircle size={16} />
@@ -726,7 +768,7 @@ export default function Purchase() {
               <div>
                 <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Invoice Number</label>
                 <input
-                  className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
+                  className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
                   value={invoiceNo}
                   onChange={e => setInvoiceNo(e.target.value)}
                   placeholder="Enter Invoice No"
@@ -740,7 +782,7 @@ export default function Purchase() {
                   <DatePicker
                     selected={invoiceDate ? new Date(invoiceDate) : null}
                     onChange={(date) => setInvoiceDate(date ? date.toISOString().split('T')[0] : '')}
-                    className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white"
+                    className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white"
                     placeholderText="Select Date"
                     dateFormat="dd-MM-yyyy"
                   />
@@ -751,7 +793,7 @@ export default function Purchase() {
               <div>
                 <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Payment Method</label>
                 <select
-                  className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white appearance-none cursor-pointer"
+                  className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white appearance-none cursor-pointer"
                   value={paymentMethod}
                   onChange={e => setPaymentMethod(e.target.value)}
                 >
@@ -775,7 +817,7 @@ export default function Purchase() {
                   }}
                   placeholder="Select Branch"
                   className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
-                  disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                  disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
                 />
               </div>
 
@@ -860,7 +902,7 @@ export default function Purchase() {
                     <td className="border-r border-slate-100 p-0 bg-white shadow-inner">
                       <SearchableSelect
                         variant="grid"
-                        options={products.filter(p => !entry.categoryId || p.categoryId === entry.categoryId).map(p => ({ value: p.id, label: p.name }))}
+                        options={products.filter(p => !entry.categoryId || p.categoryId == entry.categoryId).map(p => ({ value: p.id, label: p.name }))}
                         value={entry.productId}
                         onChange={val => {
                           const p = products.find(x => x.id == val);
@@ -878,8 +920,8 @@ export default function Purchase() {
                         className="h-7 text-[11px] font-semibold bg-white"
                       />
                     </td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold" placeholder="0" value={entry.quantity || 0} onChange={e => handleEntryChange('quantity', e.target.value)} /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold" placeholder="0.000" value={entry.grossWeight || 0} onChange={e => handleEntryChange('grossWeight', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.quantity || 0} onChange={e => handleEntryChange('quantity', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0.000" value={entry.grossWeight || 0} onChange={e => handleEntryChange('grossWeight', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0 bg-white shadow-inner">
                       <div className="flex items-center justify-between px-1">
                         <input
@@ -903,31 +945,31 @@ export default function Purchase() {
                     </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-800 font-semibold cursor-not-allowed" value={entry.netWeight || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={entry.baseTouch || 0} disabled /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold text-slate-900" placeholder="0.00" value={entry.purity || ''} onChange={e => handleEntryChange('purity', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-primary" placeholder="0.00" value={entry.purity || ''} onChange={e => handleEntryChange('purity', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.pureWeight || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0">
                       <input
                         type="number"
-                        className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-black text-primary"
+                        className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-black text-primary"
                         placeholder="0"
                         value={boardRate || ''}
                         onChange={e => setBoardRate(e.target.value)}
                       />
                     </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.rate995 || 0} disabled /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white" placeholder="0.00" value={entry.marginPerGram || 0} onChange={e => handleEntryChange('marginPerGram', e.target.value)} /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white" placeholder="0.00" value={entry.conversionFactor || 99.5} onChange={e => handleEntryChange('conversionFactor', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.marginPerGram || 0} onChange={e => handleEntryChange('marginPerGram', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.conversionFactor || 99.5} onChange={e => handleEntryChange('conversionFactor', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.metalRate ? parseFloat(entry.metalRate).toFixed(2) : '0.00'} disabled /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white" placeholder="0.00" value={entry.stoneRate || 0} onChange={e => handleEntryChange('stoneRate', e.target.value)} /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold" placeholder="0.00" value={entry.makingChargePerGram || 0} onChange={e => handleEntryChange('makingChargePerGram', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.stoneRate || 0} onChange={e => handleEntryChange('stoneRate', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0.00" value={entry.makingChargePerGram || 0} onChange={e => handleEntryChange('makingChargePerGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={entry.makingTotal || 0} disabled /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold" placeholder="0.00" value={entry.stoneValue || 0} onChange={e => handleEntryChange('stoneValue', e.target.value)} /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold text-slate-900" placeholder="0.00" value={entry.taxPercent || 3} onChange={e => handleEntryChange('taxPercent', e.target.value)} /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-slate-900 bg-white font-semibold text-slate-800" placeholder="0.00" value={entry.tdsPercent || 0} onChange={e => handleEntryChange('tdsPercent', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0.00" value={entry.stoneValue || 0} onChange={e => handleEntryChange('stoneValue', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-primary" placeholder="0.00" value={entry.taxPercent || 3} onChange={e => handleEntryChange('taxPercent', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-slate-800" placeholder="0.00" value={entry.tdsPercent || 0} onChange={e => handleEntryChange('tdsPercent', e.target.value)} /></td>
                     <td className="border-r border-slate-100 text-right px-2 font-semibold text-slate-900 bg-slate-100/50 flex items-center justify-end h-7 text-[11px]">₹{(parseFloat(entry.totalAmount) || 0).toFixed(2)}</td>
                     <td className="p-0.5 text-center bg-slate-50">
                       <button
-                        className="w-full h-6 bg-slate-900 text-white flex items-center justify-center gap-1 transition-all font-semibold text-[11px] uppercase rounded-md shadow-sm hover:bg-slate-800 active:scale-95"
+                        className="w-full h-6 bg-primary text-white flex items-center justify-center gap-1 transition-all font-semibold text-[11px] uppercase rounded-md shadow-sm hover:opacity-90 active:scale-95"
                         title="Add Row"
                         onClick={addEntryToGrid}
                       >
@@ -942,7 +984,7 @@ export default function Purchase() {
                       <tr key={index} className="hover:bg-slate-50 group border-b border-slate-100 transition-colors">
                         <td className="border-r border-slate-100 text-center px-1 py-1 text-[11px] font-semibold text-slate-400">{index + 1}</td>
                         <td className="border-r border-slate-100 px-2 py-1">
-                          <span className="px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded-md text-[11px] font-semibold uppercase tracking-tighter">
+                          <span className="px-1.5 py-0.5 bg-primary-light text-primary rounded-md text-[11px] font-semibold uppercase tracking-tighter">
                             {categories.find(c => c.id === row.categoryId)?.name?.substring(0, 10) || '-'}
                           </span>
                         </td>
@@ -1073,7 +1115,7 @@ export default function Purchase() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <div className="bg-slate-900 px-4 py-3 rounded-xl flex justify-between items-center shadow-lg shadow-slate-200 transition-all hover:scale-[1.01]">
+                  <div className="bg-primary px-4 py-3 rounded-xl flex justify-between items-center shadow-lg shadow-primary/10 transition-all hover:scale-[1.01]">
                     <span className="text-white/60 font-black uppercase text-xs tracking-[0.2em]">Grand Total</span>
                     <span className="text-white font-black text-3xl tracking-tight">
                       ₹ {(rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + (manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0)) - rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0)))).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1106,13 +1148,15 @@ export default function Purchase() {
               <select
                 value={selectedBranch}
                 onChange={e => setSelectedBranch(e.target.value)}
-                className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white appearance-none cursor-pointer"
-                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white appearance-none cursor-pointer"
+                disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
               >
-                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
-                {branches.map(b => (
-                  <option key={b.id} value={b.id}>{b.name}</option>
-                ))}
+                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' || !user?.branchId) && <option value="all">All Branches</option>}
+                {branches
+                  .filter(b => !(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE')) ? b.id === user?.branchId : true)
+                  .map(b => (
+                    <option key={b.id} value={b.id}>{b.name}</option>
+                  ))}
               </select>
             </div>
             <div className="flex-1 min-w-[200px]">
@@ -1120,7 +1164,7 @@ export default function Purchase() {
               <input
                 type="text"
                 placeholder="Search..."
-                className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
+                className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
                 value={histSearch}
                 onChange={e => setHistSearch(e.target.value)}
               />
@@ -1130,7 +1174,7 @@ export default function Purchase() {
               <DatePicker
                 selected={histStartDate ? new Date(histStartDate) : null}
                 onChange={(date) => setHistStartDate(date ? date.toISOString().split('T')[0] : '')}
-                className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
+                className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
                 placeholderText="Start Date"
                 dateFormat="dd-MM-yyyy"
               />
@@ -1140,7 +1184,7 @@ export default function Purchase() {
               <DatePicker
                 selected={histEndDate ? new Date(histEndDate) : null}
                 onChange={(date) => setHistEndDate(date ? date.toISOString().split('T')[0] : '')}
-                className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
+                className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
                 placeholderText="End Date"
                 dateFormat="dd-MM-yyyy"
               />
@@ -1157,6 +1201,7 @@ export default function Purchase() {
             <table className="w-full text-sm text-left table-auto min-w-[1200px]">
               <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
                 <tr>
+                  <th className="p-3 text-center text-[10px] font-bold uppercase whitespace-nowrap">Actions</th>
                   <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Date</th>
                   <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Voucher #</th>
                   <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Branch</th>
@@ -1172,12 +1217,11 @@ export default function Purchase() {
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Total</th>
                   <th className="p-3 text-center text-[10px] font-bold uppercase whitespace-nowrap">Method</th>
                   <th className="p-3 text-center text-[10px] font-bold uppercase whitespace-nowrap">Status</th>
-                  <th className="p-3 text-center text-[10px] font-bold uppercase whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredPurchases.length === 0 ? (
-                  <tr><td colSpan="15" className="p-8 text-center text-slate-400 font-semibold text-[11px]">No purchase records match your search</td></tr>
+                  <tr><td colSpan="16" className="p-8 text-center text-slate-400 font-semibold text-[11px]">No purchase records match your search</td></tr>
                 ) : (
                   filteredPurchases.map(p => {
                     const grossWt = p.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0;
@@ -1188,29 +1232,24 @@ export default function Purchase() {
                     const stoneAmt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0;
                     const tds = p.items?.reduce((s, i) => s + (parseFloat(i.tdsAmount) || 0), 0) || 0;
                     const tax = p.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
+                    const total = p.items?.reduce((s, i) => s + (parseFloat(i.totalAmount) || 0), 0) || 0;
 
                     return (
                       <tr key={p.id} className="hover:bg-slate-50/50">
-                        <td className="p-3 font-semibold text-[11px] whitespace-nowrap">{new Date(p.purchaseDate).toLocaleDateString()}</td>
-                        <td className="p-3 font-black text-primary text-[11px] whitespace-nowrap">{p.voucherNumber || `PUR-${p.id}`}</td>
-                        <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{p.branch?.name || "-"}</td>
-                        <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{p.supplier?.name || "Unknown"}</td>
-                        <td className="p-3 text-right font-semibold text-slate-600 text-[11px]">{grossWt.toFixed(3)}</td>
-                        <td className="p-3 text-right font-semibold text-slate-600 text-[11px] text-red-400">{stoneWt.toFixed(3)}</td>
-                        <td className="p-3 text-right font-black text-slate-800 text-[11px]">{netWt.toFixed(3)}</td>
-                        <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{metalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                        <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                        <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{stoneAmt.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                        <td className="p-3 text-right font-semibold text-orange-500 text-[11px]">₹{tds.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                        <td className="p-3 text-right font-semibold text-blue-500 text-[11px]">₹{tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                        <td className="p-3 text-right font-black text-primary-dark text-[11px]">₹{parseFloat(p.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                        <td className="p-3 text-center">
-                          <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-2 py-0.5 rounded uppercase">{p.paymentMethod || 'Cash'}</span>
-                        </td>
-                        <td className="p-3 text-center">
-                          <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${p.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-primary-light text-primary-dark'}`}>{p.status}</span>
-                        </td>
                         <td className="p-3 text-center flex justify-center gap-1">
+                          <button
+                            onClick={() => {
+                              if (p.voucherId) {
+                                openAuditTrail(p.voucherId);
+                              } else {
+                                toast.info("No accounting voucher linked to this purchase yet.");
+                              }
+                            }}
+                            className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-all"
+                            title="Finance View (Audit Trail)"
+                          >
+                            <FiActivity size={16} />
+                          </button>
                           <button
                             onClick={() => setSelectedPurchase(p)}
                             className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-all"
@@ -1238,14 +1277,33 @@ export default function Purchase() {
                             </button>
                           )}
                         </td>
+                        <td className="p-3 font-semibold text-[11px] whitespace-nowrap">{new Date(p.purchaseDate).toLocaleDateString()}</td>
+                        <td className="p-3 font-black text-primary text-[11px] whitespace-nowrap">{p.voucherNumber || `PUR-${p.id}`}</td>
+                        <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{p.branch?.name || "-"}</td>
+                        <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{p.supplier?.name || "Unknown"}</td>
+                        <td className="p-3 text-right font-semibold text-slate-600 text-[11px]">{grossWt.toFixed(3)}</td>
+                        <td className="p-3 text-right font-semibold text-slate-600 text-[11px] text-red-400">{stoneWt.toFixed(3)}</td>
+                        <td className="p-3 text-right font-black text-slate-800 text-[11px]">{netWt.toFixed(3)}</td>
+                        <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{metalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{stoneAmt.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-semibold text-orange-500 text-[11px]">₹{tds.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-semibold text-blue-500 text-[11px]">₹{tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-black text-primary-dark text-[11px]">₹{parseFloat(p.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-center">
+                          <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-2 py-0.5 rounded uppercase">{p.paymentMethod || 'Cash'}</span>
+                        </td>
+                        <td className="p-3 text-center">
+                          <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${p.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-primary-light text-primary-dark'}`}>{p.status}</span>
+                        </td>
                       </tr>
                     );
                   })
                 )}
               </tbody>
-              <tfoot className="bg-slate-900 text-white font-black uppercase text-[13px]">
+              <tfoot className="bg-primary text-white font-black uppercase text-[13px]">
                 <tr>
-                  <td className="p-4 border-t border-slate-800" colSpan="4">TOTALS ({filteredPurchases.length} Records)</td>
+                  <td className="p-4 border-t border-slate-800" colSpan="5">TOTALS ({filteredPurchases.length} Records)</td>
                   <td className="p-3 text-right border-t border-slate-800">{historyTotals.gross.toFixed(3)}</td>
                   <td className="p-3 text-right border-t border-slate-800 text-red-200">{historyTotals.stoneWt.toFixed(3)}</td>
                   <td className="p-3 text-right border-t border-slate-800">{historyTotals.net.toFixed(3)}</td>
@@ -1255,7 +1313,7 @@ export default function Purchase() {
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-orange-200">₹{historyTotals.tds.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-blue-200">₹{historyTotals.tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-primary-light text-[16px]">₹{historyTotals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-4 border-t border-slate-800" colSpan="3"></td>
+                  <td className="p-4 border-t border-slate-800" colSpan="2"></td>
                 </tr>
               </tfoot>
             </table>
@@ -1278,14 +1336,14 @@ export default function Purchase() {
                   <div className="flex items-center gap-3 mt-1">
                     <span className="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded uppercase tracking-wider">{new Date(selectedPurchase.purchaseDate).toLocaleDateString()}</span>
                     <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded uppercase tracking-wider">{selectedPurchase.supplier?.name}</span>
-                    <span className="text-[10px] font-bold bg-slate-800 text-white px-2 py-0.5 rounded uppercase tracking-wider">INV: {selectedPurchase.invoiceNumber}</span>
+                    <span className="text-[10px] font-bold bg-primary text-white px-2 py-0.5 rounded uppercase tracking-wider">INV: {selectedPurchase.invoiceNumber}</span>
                     <span className="text-[10px] font-bold bg-primary text-white px-2 py-0.5 rounded uppercase tracking-wider">24k Rate: ₹{(parseFloat(selectedPurchase.boardRate) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setShowPrintInvoice(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-slate-800 text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-slate-700 transition-all shadow-md active:scale-95"
+                    className="flex items-center gap-2 px-4 py-2 bg-primary text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-all shadow-md active:scale-95"
                   >
                     <FiPrinter size={14} /> Print Invoice
                   </button>
@@ -1482,9 +1540,9 @@ export default function Purchase() {
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-6">
+                              <div className="flex justify-between items-center gap-6">
                                 <div className="flex flex-col text-right">
-                                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Status</span>
+                                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</span>
                                   <span className="text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-sm" style={{ backgroundColor: `${theme.primaryColor}20`, color: theme.primaryColor }}>
                                     {barcode.status}
                                   </span>
@@ -1538,6 +1596,7 @@ export default function Purchase() {
                                               <span className="text-[11px] font-black text-slate-900 text-right">₹{(parseFloat(st.rate || 0).toLocaleString())}</span>
                                             </div>
                                           ))}
+
                                           <div className="flex justify-between items-center p-2 rounded-lg border-l-4 mt-2" style={{ backgroundColor: `${theme.primaryColor}05`, borderLeftColor: theme.primaryColor }}>
                                             <span className="text-[10px] font-black uppercase" style={{ color: theme.primaryColor }}>Calculated Stone Charge</span>
                                             <span className="text-[13px] font-black tracking-tight" style={{ color: theme.primaryColor }}>₹{(parseFloat(barcode.stoneCharge) || 0).toLocaleString()}</span>
@@ -1608,7 +1667,7 @@ export default function Purchase() {
                 </div>
 
                 {/* Final Transaction Bar */}
-                <div className="p-6 bg-slate-900 flex justify-between items-center">
+                <div className="p-6 bg-primary flex justify-between items-center">
                   <div className="flex gap-8">
                     <div className="flex flex-col">
                       <span className="text-[10px] font-black text-slate-400 uppercase tracking-[2.5px] items-center flex gap-2"><FiActivity size={10} /> Account Context</span>
@@ -1651,13 +1710,7 @@ export default function Purchase() {
         }}
       />
 
-      <ConfirmationModal
-        isOpen={deleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
-        onConfirm={confirmDelete}
-        title="Cancel Purchase?"
-        message="Are you sure you want to cancel this purchase? This will revert the stock inventory. This action cannot be undone."
-      />
+
 
       {showPrintInvoice && (
         invoiceSettings?.purchase ? (
@@ -1802,7 +1855,7 @@ export default function Purchase() {
                 <button
                   type="submit"
                   disabled={isSubmittingSupplier}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-[11px] uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl bg-primary text-white font-bold text-[11px] uppercase tracking-widest hover:opacity-90 transition-all shadow-lg shadow-primary/10 disabled:opacity-50"
                 >
                   {isSubmittingSupplier ? 'Saving...' : 'Save Supplier'}
                 </button>
@@ -1811,6 +1864,111 @@ export default function Purchase() {
           </div>
         </div>
       )}
-    </div >
+      {/* Audit Trail Modal */}
+      {showAuditModal && (
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setShowAuditModal(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+            <div className="p-5 border-b flex justify-between items-center bg-slate-50">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-primary rounded-lg text-white">
+                  <FiActivity size={18} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight">Finance Audit Trail</h3>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Voucher: {selectedVoucher?.voucherNumber || 'Loading...'}</p>
+                </div>
+              </div>
+              <button onClick={() => setShowAuditModal(false)} className="text-slate-400 hover:text-slate-600 text-xl font-bold">✕</button>
+            </div>
+
+            <div className="flex-1 overflow-auto p-6">
+              {auditLoading ? (
+                <div className="flex flex-col items-center justify-center py-20 gap-4">
+                  <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-[3px]">Retrieving Accounting Entries...</p>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {/* Voucher Info Cards */}
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">Transaction Ref</span>
+                      <span className="text-sm font-black text-slate-800">{selectedVoucher?.reference || '-'}</span>
+                    </div>
+                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">Voucher Type</span>
+                      <span className="text-sm font-black text-primary uppercase">{selectedVoucher?.voucherType || '-'}</span>
+                    </div>
+                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1">Posting Status</span>
+                      <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${selectedVoucher?.status === 'CANCELLED' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
+                        {selectedVoucher?.status || 'POSTED'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Entries Table */}
+                  <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                    <table className="w-full text-sm text-left">
+                      <thead className="bg-primary text-white text-[10px] font-black uppercase tracking-widest">
+                        <tr>
+                          <th className="p-4">Ledger Account</th>
+                          <th className="p-4 text-right">Debit (DR)</th>
+                          <th className="p-4 text-right">Credit (CR)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 bg-white">
+                        {auditEntries.map((entry, idx) => {
+                          const ledgerName = entry.debitLedger?.name || entry.creditLedger?.name || 'Unknown Ledger';
+                          const side = entry.debitLedgerId ? 'DEBIT' : 'CREDIT';
+                          return (
+                            <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
+                              <td className="p-4">
+                                <div className="flex flex-col">
+                                  <span className="font-bold text-slate-800">{ledgerName}</span>
+                                  <span className="text-[9px] text-slate-400 uppercase tracking-tighter">{entry.description}</span>
+                                </div>
+                              </td>
+                              <td className="p-4 text-right font-black text-red-600">
+                                {side === 'DEBIT' ? `₹ ${parseFloat(entry.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
+                              </td>
+                              <td className="p-4 text-right font-black text-green-600">
+                                {side === 'CREDIT' ? `₹ ${parseFloat(entry.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                      <tfoot className="bg-slate-50 border-t border-slate-200 font-black">
+                        <tr>
+                          <td className="p-4 text-[10px] uppercase tracking-widest text-slate-500">Totals</td>
+                          <td className="p-4 text-right text-slate-900">
+                            ₹ {auditEntries.filter(e => e.side === 'DEBIT').reduce((s, e) => s + parseFloat(e.amount), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </td>
+                          <td className="p-4 text-right text-slate-900">
+                            ₹ {auditEntries.filter(e => e.side === 'CREDIT').reduce((s, e) => s + parseFloat(e.amount), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="p-4 bg-slate-50 border-t flex justify-end">
+              <button
+                onClick={() => setShowAuditModal(false)}
+                className="px-6 py-2 bg-primary text-white rounded-xl font-bold text-[11px] uppercase tracking-widest hover:opacity-90 transition-all shadow-md active:scale-95"
+              >
+                Close Audit Trail
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
+
+

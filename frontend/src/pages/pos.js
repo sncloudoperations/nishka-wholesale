@@ -1,925 +1,1558 @@
-import { useState, useEffect, useRef } from 'react';
-import api, { getServerUrl } from '@/lib/api';
-import { FiSearch, FiUser, FiX, FiPlus, FiTrash2, FiCreditCard, FiMonitor, FiShoppingCart, FiClock, FiCalendar, FiEdit2, FiStar, FiZap, FiSave, FiPrinter, FiRefreshCw } from 'react-icons/fi';
-import { useReactToPrint } from 'react-to-print';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import Head from 'next/head';
+import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
-import { motion, AnimatePresence } from 'framer-motion';
-import { getTerminalId, checkTerminalAccess } from '@/lib/terminal';
+import api, { getServerUrl } from '../lib/api';
 import SearchableSelect from '@/components/SearchableSelect';
-import DynamicInvoice from '@/components/DynamicInvoice';
-import MetalRatePulse from '@/components/MetalRatePulse';
-import JewelleryPurchaseCalculationEngine from '@/utils/jewelleryPurchaseCalculationEngine';
+import CustomerModal from '@/components/CustomerModal';
+import InvoiceItemsModal from '@/components/pos/InvoiceItemsModal';
+import { calculateLineItem } from '../utils/posCalculator';
+import { useTheme } from '@/context/ThemeContext'; // Import Theme Hook
+import { useReactToPrint } from 'react-to-print';
+import EstimatePrint from '@/components/EstimatePrint';
+import ConfirmationModal from '@/components/ConfirmationModal';
+import {
+    FaSave, FaEdit, FaTrash, FaBarcode, FaCalendarAlt, FaSync, FaTimes,
+    FaPlus, FaPrint, FaCalculator, FaCog, FaLayerGroup, FaSearch,
+    FaChevronDown, FaChevronUp, FaMapMarkerAlt, FaChartLine, FaUserTie,
+    FaUserCircle, FaWallet, FaPhone, FaUser, FaTag, FaEye, FaSearchPlus, FaCheckCircle, FaUndo
+} from 'react-icons/fa';
 
-export default function POS() {
-    // --- State: Master Data ---
-    const [products, setProducts] = useState([]);
-    const [categories, setCategories] = useState([]); // Added Categories
+export default function NewPOS() {
+    const router = useRouter();
+    const { theme } = useTheme(); // Get Theme
+
+    // --- State ---
+    const [user, setUser] = useState(null);
+    const [currentTime, setCurrentTime] = useState('');
+    const [isRestored, setIsRestored] = useState(false);
+
+    const [viewingImage, setViewingImage] = useState(null);
+    const [zoomPos, setZoomPos] = useState({ x: 0, y: 0 });
+    const [showLens, setShowLens] = useState(false);
+
+    // Master Data
     const [customers, setCustomers] = useState([]);
-    const [metalRates, setMetalRates] = useState([]);
-    const [users, setUsers] = useState([]);
+    const [salesmen, setSalesmen] = useState([]);
     const [branches, setBranches] = useState([]);
-    const [companyProfile, setCompanyProfile] = useState(null);
-    const [invoiceSettings, setInvoiceSettings] = useState(null);
+    const [transactionTypes, setTransactionTypes] = useState([]);
+    const [products, setProducts] = useState([]);
 
-    // --- State: Session & User ---
-    const [currentUser, setCurrentUser] = useState(null);
-    const [terminal, setTerminal] = useState(null);
-    const [selectedBranch, setSelectedBranch] = useState('');
-
-    // --- State: Transaction Header ---
-    const [txType, setTxType] = useState('Sale'); // Sale, Estimate, Return
-    const [txDate, setTxDate] = useState(new Date().toISOString().split('T')[0]);
-    const [customer, setCustomer] = useState(null);
-    const [salesmanId, setSalesmanId] = useState('');
-    const [isFixed, setIsFixed] = useState(true); // State for Fix/Unfix
-
-    // --- State: Cart & Staging ---
-    const [cart, setCart] = useState([]);
-    const [stagingItem, setStagingItem] = useState(getInitialStagingItem());
-
-    // --- State: Footer & Calculation ---
-    const [totals, setTotals] = useState({
-        qty: 0, grossWt: 0, netWt: 0, stoneCharge: 0, subTotal: 0, tax: 0, roundOff: 0, grandTotal: 0
+    // Bill Header Data
+    const [headerData, setHeaderData] = useState({
+        customerId: '',
+        customerName: '', // For display/search
+        contactNumber: '',
+        salesmanId: '',
+        branchId: '',
+        transactionTypeId: '',
+        billDate: new Date().toISOString().split('T')[0],
+        billSeries: 'MAIN', // Placeholder
+        isEstimate: false,
+        gstLocked: false,
+        globalGstRate: 3.00,
+        boardRate: '', // 99.5 Rate
+        conv: 99.5, // Default Conversion
     });
 
-    // --- State: Checkouts & Modals ---
-    const [showCustomerModal, setShowCustomerModal] = useState(false);
-    const [showPaymentModal, setShowPaymentModal] = useState(false);
-    const [paymentData, setPaymentData] = useState({ method: 'Cash', paidAmount: '', notes: '' });
-    const [addedPayments, setAddedPayments] = useState([]); // Split payments
+    // Current Entry Row (The "Active" Item)
+    const [currentItem, setCurrentItem] = useState({
+        productId: '',
+        productName: '',
+        quantity: 1,
+        grossWeight: '',
+        stoneWeight: '',
+        netWeight: '',
+        productTouch: '',
+        salesTouch: '',
+        makingCharge: '',
+        stoneCharge: '',
+        gstRate: '', // From Product
+        metalRate: '', // Calculated/Fetched
+    });
 
-    // --- State: New Customer ---
-    const [newCustomerData, setNewCustomerData] = useState({ name: '', phone: '', address: '', gstin: '', partyType: 'B2C', city: '', state: '', pincode: '' });
-    const [verifyingGST, setVerifyingGST] = useState(false);
-    const [gstVerified, setGstVerified] = useState(false);
+    // Grid Items
+    const [items, setItems] = useState([]);
 
-    const [lastSale, setLastSale] = useState(null); // For Printing
+    // Row Expansion State
+    const [expandedRows, setExpandedRows] = useState(new Set());
 
-    // --- Refs ---
+    const toggleRow = (index) => {
+        const newSet = new Set(expandedRows);
+        if (newSet.has(index)) newSet.delete(index);
+        else newSet.add(index);
+        setExpandedRows(newSet);
+    };
+
+    // Totals
+    const [totals, setTotals] = useState({
+        qty: 0,
+        grossWeight: 0, netWeight: 0, pureWeight: 0, stoneWeight: 0,
+        salesTaxable: 0, returnTaxable: 0,
+        salesTax: 0, returnTax: 0,
+        totalAmount: 0, totalTax: 0, grandTotal: 0,
+        totalCgst: 0, totalSgst: 0, totalIgst: 0,
+        totalMetalValue: 0, totalMakingCharge: 0, totalStoneCharge: 0
+    });
+
+    // Refs
+    // Live Entry Refs
     const barcodeInputRef = useRef(null);
-    const componentRef = useRef();
-    const handlePrint = useReactToPrint({ contentRef: componentRef });
 
-    // --- Helpers ---
-    function getInitialStagingItem() {
-        return {
-            barcode: '', product: null, productId: '', productName: '', categoryId: '',
-            quantity: 1, grossWeight: 0, stoneWeight: 0, netWeight: 0,
-            purity: '91.6', metalRate: 0, makingCharge: 0, makingChargeType: 'per_gram',
-            stoneCharges: 0, taxPercent: 3, unitPrice: 0, discountAmount: 0, hsnCode: '',
-            boardRate: 0, gstLessRate: 0, rate995: 0 // New Fields
-        };
-    }
 
-    // --- Initialization ---
+    // Customer Modal State
+    const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
+
+    // Edit Request ID (for approved edits)
+    const [activeRequestId, setActiveRequestId] = useState(null);
+    const lastLoadedId = useRef(null);
+
+    const [company, setCompany] = useState(null);
+    const [printData, setPrintData] = useState(null);
+    const printRef = useRef();
+    const handlePrint = useReactToPrint({
+        contentRef: printRef,
+        onAfterPrint: () => setPrintData(null)
+    });
+
+    const [isReturnMode, setIsReturnMode] = useState(false);
+    const [returnModalOpen, setReturnModalOpen] = useState(false);
+    const [fetchedReturnInvoice, setFetchedReturnInvoice] = useState(null);
+
+    // Confirmation Modal State
+    const [confirmModal, setConfirmModal] = useState({
+        isOpen: false,
+        title: '',
+        message: '',
+        onConfirm: () => { },
+        variant: 'danger',
+        confirmLabel: 'Confirm'
+    });
+
+    const handleCustomerAdded = (newCustomer) => {
+        setCustomers(prev => [...prev, newCustomer]);
+        setHeaderData(prev => ({
+            ...prev,
+            customerId: newCustomer.id,
+            customerName: newCustomer.name
+        }));
+        setIsCustomerModalOpen(false);
+    };
+
+
+    // --- Effects ---
+
+    // --- Effects ---
+
+    // Load Draft from LocalStorage & Fetch Masters
+    // Load Estimate by ID if present in URL
     useEffect(() => {
-        const storedUser = localStorage.getItem('user');
-        if (storedUser) {
-            const parsed = JSON.parse(storedUser);
-            setCurrentUser(parsed);
-            setCurrentUser(parsed);
-            // Default branch selection logic
-            if (parsed.role === 'admin' || parsed.branchType === 'HEAD_OFFICE') {
-                // Global user will select branch, default to none or first later
-            } else {
-                if (parsed.branchId) setSelectedBranch(parsed.branchId);
+        if (!router.isReady || !router.query.edit) return;
+
+        const loadEstimate = async () => {
+            const editId = router.query.edit;
+            if (lastLoadedId.current === editId) return;
+            lastLoadedId.current = editId;
+
+            try {
+                const res = await api.get(`/new-pos/sales/${editId}`);
+                const est = res.data;
+
+                // Sync Header
+                setHeaderData({
+                    customerId: est.customerId,
+                    customerName: est.customer?.name || '',
+                    contactNumber: est.customer?.phone || '',
+                    salesmanId: est.salesmanId,
+                    branchId: est.branchId,
+                    transactionTypeId: est.transactionTypeId,
+                    billDate: est.saleDate?.split('T')[0] || new Date().toISOString().split('T')[0],
+                    globalGstRate: parseFloat(est.globalGstRate) || 3.00,
+                    boardRate: est.boardRate || est.items?.[0]?.boardRate || company?.dailyRate || '',
+                    id: est.id,
+                    isEstimate: est.status === 'ESTIMATE'
+                });
+
+                // Sync Items
+                setItems(est.items.map(item => ({
+                    ...item,
+                    productName: item.product?.name || 'Unknown',
+                    categoryName: item.product?.category?.name || item.product?.categoryName,
+                    modelName: item.product?.productModels?.[0]?.name,
+                    barcode: item.barcodeNo || 'SKU',
+                    grandTotal: parseFloat(item.total) + parseFloat(item.taxAmount),
+                    finalAmount: parseFloat(item.total),
+                    gstAmount: parseFloat(item.taxAmount),
+                    gstRate: parseFloat(item.taxRate)
+                })));
+
+                if (router.query.requestId) {
+                    setActiveRequestId(router.query.requestId);
+                }
+
+                toast.info(`Editing ${est.status === 'ESTIMATE' ? 'Estimate' : 'Invoice'}: ${est.invoiceNumber}`);
+
+                // Clean URL
+                router.replace('/pos', undefined, { shallow: true });
+            } catch (err) {
+                console.error("Load Sale Error:", err);
+                toast.error("Failed to load sale details");
             }
-        }
+        };
 
-        checkTerminalAccess().then(res => {
-            if (res.authorized && res.terminal) setTerminal(res.terminal);
-        });
+        loadEstimate();
+    }, [router.isReady, router.query.edit, router.query.requestId, company]);
 
-        fetchInitialData();
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setCurrentTime(new Date().toLocaleString());
+        }, 1000);
+
+        const fetchMastersAndRestore = async () => {
+            try {
+                const storedUser = JSON.parse(localStorage.getItem('user'));
+                setUser(storedUser);
+
+                const isGlobal = storedUser?.role === 'admin' && (!storedUser?.branchId || storedUser?.branchType === 'HEAD_OFFICE');
+
+                // Initialize header with branch or load draft
+                let initialHeader = { ...headerData, branchId: storedUser?.branchId || '' };
+
+                // Restore Draft if exists
+                const savedHeader = localStorage.getItem('pos_header_draft');
+                const savedItems = localStorage.getItem('pos_items_draft');
+
+                if (savedHeader) {
+                    const parsedHeader = JSON.parse(savedHeader);
+                    // Ensure date is current if needed, or keep draft date. 
+                    // Let's keep draft date but maybe warn? For now, just restore.
+                    initialHeader = { ...parsedHeader };
+                    // If restored, ensure we don't overwrite with default branch if it was different
+                }
+
+                setHeaderData(initialHeader);
+
+                if (savedItems) {
+                    setItems(JSON.parse(savedItems));
+                }
+
+                console.log("POS: Starting to fetch master data...");
+                console.log("POS: API Base URL:", api.defaults.baseURL);
+
+                const [custRes, userRes, branchRes, typeRes, prodRes, companyRes] = await Promise.all([
+                    api.get('/customers').then(r => { console.log("POS: Customers loaded"); return r; }),
+                    api.get('/users?role=salesman').then(r => { console.log("POS: Salesmen loaded"); return r; }),
+                    api.get('/branches').then(r => { console.log("POS: Branches loaded"); return r; }),
+                    api.get('/new-pos/transaction-types').then(r => { console.log("POS: Transaction Types loaded"); return r; }),
+                    api.get('/products').then(r => { console.log("POS: Products loaded"); return r; }),
+                    api.get('/company').then(r => { console.log("POS: Company loaded"); return r; })
+                ]);
+                console.log("POS: All master data loaded successfully");
+
+                setCustomers(custRes.data);
+                setSalesmen(userRes.data);
+                setBranches(branchRes.data);
+                setTransactionTypes(typeRes.data.filter(t => !/pur|chase/i.test(t.name)));
+                setProducts(prodRes.data);
+                const companyData = companyRes.data;
+                setCompany(companyData);
+
+                // If company has a default conversion, use it, else 99.5
+                if (companyData?.defaultConv && !savedHeader) {
+                    setHeaderData(prev => ({ ...prev, conv: parseFloat(companyData.defaultConv) || 99.5 }));
+                }
+
+                setIsRestored(true);
+            } catch (error) {
+                console.error("POS: Error loading masters", error);
+                if (error.response) {
+                    console.error("POS: Error response data:", error.response.data);
+                    console.error("POS: Error response status:", error.response.status);
+                } else if (error.request) {
+                    console.error("POS: No response received from request:", error.request);
+                } else {
+                    console.error("POS: Error setting up request:", error.message);
+                }
+                toast.error("Failed to load master data");
+                setIsRestored(true); // Allow saving even if masters fail, so user doesn't lose new work
+            }
+        };
+        fetchMastersAndRestore();
+
+        return () => clearInterval(timer);
     }, []);
 
-    const fetchInitialData = async () => {
-        try {
-            const [prodRes, custRes, compRes, userRes, rateRes, branchRes, catRes] = await Promise.all([
-                api.get('/products'),
-                api.get('/customers'),
-                api.get('/company'),
-                api.get('/users'),
-                api.get('/metal-prices'),
-                api.get('/branches'),
-                api.get('/categories') // Fetch Categories
-            ]);
-            setProducts(prodRes.data);
-            setCustomers(custRes.data);
-            setCompanyProfile(compRes.data);
-            setUsers(userRes.data);
-            setMetalRates(rateRes.data || []);
-            setBranches(branchRes.data);
-            setCategories(catRes.data); // Set Categories
+    // Trigger print when data is ready
+    useEffect(() => {
+        if (printData && company) {
+            handlePrint();
+        }
+    }, [printData, company]);
 
-            // Set default branch for global users if not set
-            const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
-            if ((storedUser.role === 'admin' || storedUser.branchType === 'HEAD_OFFICE') && !selectedBranch && branchRes.data.length > 0) {
-                setSelectedBranch(branchRes.data[0].id);
+
+    // Auto-Save Draft
+    useEffect(() => {
+        if (!isRestored) return;
+        localStorage.setItem('pos_header_draft', JSON.stringify(headerData));
+
+        // Detect Return Mode
+        const selectedType = transactionTypes.find(t => t.id === headerData.transactionTypeId);
+        setIsReturnMode(selectedType?.name?.trim().toLowerCase() === 'sales return');
+    }, [headerData, isRestored, transactionTypes]);
+
+    useEffect(() => {
+        if (!isRestored) return;
+        localStorage.setItem('pos_items_draft', JSON.stringify(items));
+    }, [items, isRestored]);
+
+    // --- Calculations ---
+
+    // Calculate the "Current Entry" fields live
+    const calculatedCurrentItem = useCallback(() => {
+        if (!headerData.boardRate) return currentItem;
+
+        // Sanitize board rate (remove commas if any)
+        const sanitizedBoardRate = headerData.boardRate.toString().replace(/,/g, '');
+
+        // Determine Tax Type (Inter/Intra)
+        const branchState = branches.find(b => b.id === parseInt(headerData.branchId))?.state;
+        const customerState = customers.find(c => c.id === parseInt(headerData.customerId))?.state;
+
+        // Default to Intra (State Match) if states not found (Assume Local) or if they match.
+        // Inter State (IGST) if states exist and are different.
+        const isInterState = (branchState && customerState && branchState.trim().toLowerCase() !== customerState.trim().toLowerCase());
+
+        // Use the existing calculator utility
+        const calc = calculateLineItem({
+            ...currentItem,
+            boardRate: sanitizedBoardRate
+        }, headerData.globalGstRate, isInterState, headerData.conv);
+
+        return {
+            ...currentItem,
+            netWeight: calc.netWeight,
+            pureWeight: calc.pureWeight,
+            metalRate: calc.metalRate,
+            finalAmount: calc.finalAmount, // Tax Excl
+            gstAmount: calc.gstAmount,
+            grandTotal: calc.grandTotal,
+            mcPerGramValue: calc.mcPerGramValue,
+
+            // Tax Breakdown
+            isInterState: calc.isInterState,
+            cgstAmount: calc.cgstAmount,
+            sgstAmount: calc.sgstAmount,
+            igstAmount: calc.igstAmount,
+            gstRate: currentItem.gstRate, // Ensure this flows through
+
+            // New Detail Fields
+            gstLs: calc.gstLs,
+            rate995: calc.rate995,
+            metalValue: calc.metalValue,
+            mcPr: calc.mcPr,
+            mcPure: calc.mcPure,
+            conv: headerData.conv,
+            stoneCharge: calc.stoneCharge
+        };
+    }, [currentItem, headerData.boardRate, headerData.globalGstRate, headerData.conv, branches, customers, headerData.branchId, headerData.customerId]);
+
+    const liveItem = calculatedCurrentItem();
+
+    // Recalculate Items when Context Changes (Customer/Branch -> Tax State)
+    useEffect(() => {
+        if (!items.length) return;
+
+        const branchState = branches.find(b => b.id === parseInt(headerData.branchId))?.state;
+        const customerState = customers.find(c => c.id === parseInt(headerData.customerId))?.state;
+
+        // Check if Recalc is needed (Deep check ideally, but for now just recalc)
+        // We only really need to recalc if isInterState logic changes, but simpler to just recalc.
+
+        const isInterState = (branchState && customerState && branchState.trim().toLowerCase() !== customerState.trim().toLowerCase());
+
+        setItems(prevItems => prevItems.map(item => {
+            if (item.isReturn) return item; // Skip recalculation for returns
+
+            const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
+
+            const calc = calculateLineItem({
+                ...item,
+                productTouch: item.productTouch,
+                boardRate: sanitizedBoardRate
+            }, headerData.globalGstRate, isInterState, headerData.conv);
+
+            return {
+                ...item,
+                netWeight: calc.netWeight,
+                pureWeight: calc.pureWeight,
+                metalRate: calc.metalRate,
+                finalAmount: calc.finalAmount,
+                gstAmount: calc.gstAmount,
+                grandTotal: calc.grandTotal,
+                mcPerGramValue: calc.mcPerGramValue,
+
+                // Tax Breakdown
+                isInterState: calc.isInterState,
+                cgstAmount: calc.cgstAmount,
+                sgstAmount: calc.sgstAmount,
+                igstAmount: calc.igstAmount,
+                gstRate: item.gstRate, // Keep original item rate
+
+                // New Detail Fields
+                gstLs: calc.gstLs,
+                rate995: calc.rate995,
+                metalValue: calc.metalValue,
+                mcPr: calc.mcPr,
+                mcPure: calc.mcPure,
+                conv: headerData.conv,
+                stoneCharge: calc.stoneCharge
+            };
+        }));
+    }, [headerData.customerId, headerData.branchId, headerData.boardRate, headerData.conv, headerData.globalGstRate, branches, customers]); // Recalc on these changes
+
+    // Recalculate Grid Totals
+    useEffect(() => {
+        const newTotals = items.reduce((acc, item) => {
+            const isRet = !!item.isReturn;
+            const itemTaxable = parseSafe(item.finalAmount);
+            const itemTax = parseSafe(item.gstAmount);
+
+            // Fallback to sum of components if grandTotal is missing or zero
+            let itemTotal = parseSafe(item.grandTotal);
+            if (itemTotal === 0 && (itemTaxable !== 0 || itemTax !== 0)) {
+                itemTotal = itemTaxable + itemTax;
             }
 
-            setInvoiceSettings(compRes.data?.invoiceSettings);
+            return {
+                qty: acc.qty + parseSafe(item.quantity),
+                grossWeight: acc.grossWeight + parseSafe(item.grossWeight),
+                netWeight: acc.netWeight + parseSafe(item.netWeight),
+                pureWeight: acc.pureWeight + parseSafe(item.pureWeight),
+                stoneWeight: acc.stoneWeight + parseSafe(item.stoneWeight),
 
-            if (storedUser?.id) setSalesmanId(storedUser.id);
+                salesTaxable: acc.salesTaxable + (!isRet ? itemTaxable : 0),
+                returnTaxable: acc.returnTaxable + (isRet ? Math.abs(itemTaxable) : 0),
 
-            // Restore Session
-            const savedSession = localStorage.getItem('pos_session');
-            if (savedSession) {
-                try {
-                    const session = JSON.parse(savedSession);
-                    if (session.cart?.length) setCart(session.cart);
-                    if (session.customer) setCustomer(session.customer);
-                    if (session.txType) setTxType(session.txType);
-                    if (session.salesmanId) setSalesmanId(session.salesmanId);
-                    if (session.selectedBranch) setSelectedBranch(session.selectedBranch);
-                    // if (session.totals) setTotals(session.totals); // Recalculated by effect
-                    toast.info("Session Restored");
-                } catch (e) { console.error(e); }
-            }
+                salesTax: acc.salesTax + (!isRet ? itemTax : 0),
+                returnTax: acc.returnTax + (isRet ? Math.abs(itemTax) : 0),
 
-        } catch (err) {
-            console.error(err);
-            toast.error("Failed to load POS data");
-        }
-    };
+                totalTax: acc.totalTax + itemTax,
+                totalCgst: acc.totalCgst + parseSafe(item.cgstAmount),
+                totalSgst: acc.totalSgst + parseSafe(item.sgstAmount),
+                totalIgst: acc.totalIgst + parseSafe(item.igstAmount),
 
-    // --- Session Persistence ---
-    useEffect(() => {
-        const session = { cart, customer, txType, salesmanId, selectedBranch };
-        if (cart.length > 0 || customer) {
-            localStorage.setItem('pos_session', JSON.stringify(session));
-        }
-    }, [cart, customer, txType, salesmanId, selectedBranch]);
+                salesTotal: acc.salesTotal + (!isRet ? itemTotal : 0),
+                returnTotal: acc.returnTotal + (isRet ? Math.abs(itemTotal) : 0),
 
-    const clearSession = () => {
-        localStorage.removeItem('pos_session');
-        setCart([]);
-        setCustomer(null);
-        setStagingItem(getInitialStagingItem());
-        setAddedPayments([]);
-    };
-
-    // --- Calculation Effects ---
-    useEffect(() => {
-        if (!stagingItem.product) return;
-
-        // 1. Net Weight Calc
-        const nw = Math.max(0, parseFloat(stagingItem.grossWeight || 0) - parseFloat(stagingItem.stoneWeight || 0));
-
-        // 2. Reverse Calculation Engine
-        // If boardRate is entered > 0, we use the engine to calculate the final metal rate
-        let calculatedRate = stagingItem.metalRate;
-        let pRate995 = stagingItem.rate995;
-        let pGstLess = stagingItem.gstLessRate;
-
-        if (parseFloat(stagingItem.boardRate) > 0) {
-            const results = JewelleryPurchaseCalculationEngine.calculateRow({
-                netWeight: nw,
-                baseTouch: parseFloat(stagingItem.purity) || 91.6, // Assuming baseTouch is purity for now or from product
-                touch: parseFloat(stagingItem.purity) || 91.6,
-                boardRate: parseFloat(stagingItem.boardRate),
-                gstPercent: parseFloat(stagingItem.taxPercent) || 3,
-                stoneAmount: parseFloat(stagingItem.stoneCharges) || 0
-            });
-            calculatedRate = results.finalRate;
-            pRate995 = results.rate995;
-            pGstLess = results.gstLessRate;
-        }
-
-        if (nw !== stagingItem.netWeight || (parseFloat(stagingItem.boardRate) > 0 && calculatedRate !== stagingItem.metalRate)) {
-            setStagingItem(prev => ({
-                ...prev,
-                netWeight: parseFloat(nw.toFixed(3)),
-                metalRate: calculatedRate,
-                rate995: pRate995,
-                gstLessRate: pGstLess
-            }));
-        }
-    }, [stagingItem.grossWeight, stagingItem.stoneWeight, stagingItem.boardRate, stagingItem.purity, stagingItem.taxPercent]);
-
-    useEffect(() => {
-        let q = 0, gw = 0, nw = 0, sc = 0, sub = 0, tx = 0;
-        cart.forEach(item => {
-            const calcs = calculateLineTotal(item);
-            q += parseFloat(item.quantity || 0);
-            gw += parseFloat(item.grossWeight || 0);
-            nw += parseFloat(item.netWeight || 0);
-            sc += parseFloat(item.stoneCharges || 0);
-            sub += calcs.base;
-            tx += calcs.tax;
+                totalAmount: acc.totalAmount + itemTaxable,
+                grandTotal: acc.grandTotal + itemTotal,
+                totalMetalValue: acc.totalMetalValue + parseSafe(item.metalValue),
+                totalMakingCharge: acc.totalMakingCharge + (parseSafe(item.mcPerGramValue) * parseSafe(item.netWeight)),
+                totalStoneCharge: acc.totalStoneCharge + parseSafe(item.stoneCharge),
+                isInterState: item.isInterState // Capture state for footer display logic
+            };
+        }, {
+            qty: 0, grossWeight: 0, netWeight: 0, pureWeight: 0, stoneWeight: 0,
+            salesTaxable: 0, returnTaxable: 0,
+            salesTax: 0, returnTax: 0,
+            salesTotal: 0, returnTotal: 0, totalAmount: 0, totalTax: 0, grandTotal: 0,
+            totalCgst: 0, totalSgst: 0, totalIgst: 0,
+            totalMetalValue: 0, totalMakingCharge: 0, totalStoneCharge: 0
         });
+        setTotals(newTotals);
+    }, [items]);
 
-        const grand = sub + tx;
-        const rounded = Math.round(grand);
-        const ro = rounded - grand;
 
-        setTotals({
-            qty: q,
-            grossWt: gw.toFixed(3),
-            netWt: nw.toFixed(3),
-            stoneCharge: sc.toFixed(2),
-            subTotal: sub.toFixed(2),
-            tax: tx.toFixed(2),
-            roundOff: ro.toFixed(2),
-            grandTotal: rounded.toFixed(2)
-        });
-    }, [cart]);
+    // --- Handlers ---
 
-    const calculateLineTotal = (item) => {
-        const qty = parseFloat(item.quantity || 1);
-        const nw = parseFloat(item.netWeight || 0);
-        const mRate = parseFloat(item.metalRate || 0);
-        const mc = parseFloat(item.makingCharge || 0);
-        const sc = parseFloat(item.stoneCharges || 0);
+    const handleHeaderChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        setHeaderData(prev => ({
+            ...prev,
+            [name]: type === 'checkbox' ? checked : value
+        }));
 
-        let labor = 0;
-        if (item.makingChargeType === 'per_gram') labor = nw * mc;
-        else if (item.makingChargeType === 'fixed') labor = mc;
-        else if (item.makingChargeType === 'percentage') labor = (nw * mRate * mc) / 100;
-
-        let basePrice = 0;
-        if (nw === 0 && !item.purity) {
-            basePrice = parseFloat(item.unitPrice || 0) * qty;
-        } else {
-            basePrice = ((nw * mRate) + labor + sc) * qty;
-        }
-
-        const taxRate = parseFloat(item.taxPercent || 3);
-        const taxAmt = (basePrice * taxRate) / 100;
-        return { base: basePrice, tax: taxAmt, total: basePrice + taxAmt };
-    };
-
-    // --- Customer Actions ---
-    const verifyGSTIN = async () => {
-        if (newCustomerData.gstin.length !== 15) return toast.error("Invalid GSTIN length");
-        setVerifyingGST(true);
-        try {
-            const { data } = await api.get(`/gst/verify/${newCustomerData.gstin}`);
-            if (data.valid) {
-                setNewCustomerData(p => ({
-                    ...p,
-                    name: data.legalName || data.tradeName,
-                    address: data.address,
-                    city: data.city,
-                    state: data.state,
-                    pincode: data.pincode,
-                    partyType: 'B2B'
+        // Auto-fill customer details
+        if (name === 'customerId') {
+            const cust = customers.find(c => c.id === parseInt(value));
+            if (cust) {
+                setHeaderData(prev => ({
+                    ...prev,
+                    customerId: value,
+                    customerName: cust.name,
+                    contactNumber: cust.phone,
+                    customerAddress: cust.address,
+                    customerCity: cust.city,
+                    customerGstin: cust.gstin
                 }));
-                setGstVerified(true);
-                toast.success("GST Verified!");
-            } else {
-                toast.error("Invalid GSTIN");
             }
-        } catch (err) {
-            toast.error("Verification failed");
-        } finally {
-            setVerifyingGST(false);
         }
     };
 
-    const handleCreateCustomer = async (e) => {
-        e.preventDefault();
+    const handleCurrentItemChange = (e) => {
+        const { name, value } = e.target;
+        setCurrentItem(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleAddItem = () => {
+        // Validation
+        if (!liveItem.productName) return toast.warning("Select Product");
+        if (!liveItem.grossWeight) return toast.warning("Enter Weight");
+        if (!headerData.boardRate) return toast.warning("Enter Board Rate");
+
+        // Add calculated item to grid
+        setItems(prev => [...prev, {
+            ...liveItem,
+            product: products.find(p => p.id === liveItem.productId)
+        }]);
+
+        // Reset Entry Row (keep some fields like touch?)
+        setCurrentItem({
+            productId: '',
+            productName: '',
+            quantity: 1,
+            grossWeight: '',
+            stoneWeight: '',
+            netWeight: '',
+            productTouch: liveItem.productTouch, // Keep last touch
+            salesTouch: liveItem.salesTouch,     // Keep last touch
+            makingCharge: '',
+            stoneCharge: '',
+            metalRate: '',
+        });
+
+        // Focus back to start
+        if (barcodeInputRef.current) barcodeInputRef.current.focus();
+    };
+
+    const handleRemoveItem = (index) => {
+        setItems(prev => prev.filter((_, i) => i !== index));
+    };
+
+    const handleSave = async (overrideStatus = null) => {
         try {
-            const { data } = await api.post('/customers', newCustomerData);
-            setCustomers(prev => [...prev, data]);
-            setCustomer(data);
-            setShowCustomerModal(false);
-            setNewCustomerData({ name: '', phone: '', address: '', gstin: '', partyType: 'B2C', city: '', state: '', pincode: '' });
-            toast.success("Customer Created");
-        } catch (err) {
-            toast.error("Failed to create customer");
+            if (!headerData.customerId) return toast.error("Select Customer");
+            if (!headerData.salesmanId) return toast.error("Select Salesman");
+            if (items.length === 0) return toast.error("No Items");
+
+            const finalStatus = overrideStatus || (headerData.isEstimate ? 'ESTIMATE' : 'DRAFT');
+
+            const payload = {
+                ...headerData,
+                items: items,
+                status: finalStatus,
+                id: headerData.id, // Include ID for updates
+                requestId: activeRequestId // Mark approval as consumed
+            };
+
+            const res = await api.post('/new-pos/sales', payload);
+
+            const successMsg = finalStatus === 'COMPLETED'
+                ? `Sale Approved & Completed! Ref: ${res.data.sale?.invoiceNumber}`
+                : `Estimate Saved! Sent to Verification. Ref: ${res.data.sale?.invoiceNumber}`;
+
+            toast.success(successMsg);
+
+            // Trigger Print
+            setPrintData({ sale: res.data.sale, company });
+
+            // Clear Draft
+            localStorage.removeItem('pos_header_draft');
+            localStorage.removeItem('pos_items_draft');
+
+            // Reset
+            setItems([]);
+            setHeaderData(prev => ({
+                ...prev,
+                customerId: '',
+                customerName: '',
+                contactNumber: '',
+                customerAddress: '',
+                customerCity: '',
+                customerGstin: '',
+                id: null // Reset ID
+            }));
+            lastLoadedId.current = null;
+        } catch (error) {
+            console.error(error);
+            toast.error(error.response?.data?.error || "Save Failed");
         }
     };
 
-    // --- Actions ---
-    const handleBarcodeScan = async (e) => {
+    const handleReset = () => {
+        if (items.length > 0 || headerData.customerId) {
+            setConfirmModal({
+                isOpen: true,
+                title: 'Reset POS Session?',
+                message: 'All current items and customer details will be cleared. This action cannot be undone.',
+                variant: 'danger',
+                confirmLabel: 'Yes, Reset',
+                onConfirm: () => {
+                    performReset();
+                    setConfirmModal(prev => ({ ...prev, isOpen: false }));
+                }
+            });
+        } else {
+            performReset();
+        }
+    };
+
+    const performReset = () => {
+        setItems([]);
+        setHeaderData({
+            customerId: '',
+            customerName: '',
+            contactNumber: '',
+            customerAddress: '',
+            customerCity: '',
+            customerGstin: '',
+            salesmanId: salesmen[0]?.id || '',
+            branchId: user?.branchId || branches[0]?.id || '',
+            transactionTypeId: transactionTypes[0]?.id || '',
+            billDate: new Date().toISOString().split('T')[0],
+            billSeries: 'MAIN',
+            isEstimate: false,
+            gstLocked: false,
+            globalGstRate: 3.00,
+            boardRate: company?.dailyRate || '',
+            conv: 99.5,
+            id: null
+        });
+
+        setActiveRequestId(null);
+        lastLoadedId.current = null;
+        setIsReturnMode(false);
+        setFetchedReturnInvoice(null);
+
+        localStorage.removeItem('pos_header_draft');
+        localStorage.removeItem('pos_items_draft');
+
+        toast.info("POS Session Cleared");
+    };
+
+    // Keydown for Entry Row
+    const handleEntryKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            // If on the last field (Add Button effectively), trigger add
+            // For now, let's just use the button or a specific shortcut
+        }
+    };
+    // Barcode Handler
+    const handleBarcodeKeyDown = async (e) => {
         if (e.key === 'Enter') {
             const code = e.target.value.trim();
             if (!code) return;
 
-            // 1. Try Local Product Master Lookup
-            const product = products.find(p => p.barcode === code || p.id.toString() === code);
-
-            if (product) {
-                const rateObj = metalRates.find(r =>
-                    r.metalType.toLowerCase().includes(product.purity?.toLowerCase()) ||
-                    (product.category?.name && r.metalType.toLowerCase().includes(product.category.name.toLowerCase()))
-                );
-                const rate = rateObj ? parseFloat(rateObj.ratePerGram) : 0;
-                setStagingItem({
-                    ...stagingItem,
-                    barcode: product.barcode || '',
-                    product: product,
-                    productId: product.id,
-                    productName: product.name,
-                    quantity: 1,
-                    grossWeight: product.grossWeight || 0,
-                    stoneWeight: product.stoneWeight || 0,
-                    netWeight: product.netWeight || 0,
-                    purity: product.purity || '91.6',
-                    metalRate: rate,
-                    makingCharge: product.makingCharge || 0,
-                    makingChargeType: product.makingChargeType || 'per_gram',
-                    stoneCharges: product.stoneCharges || 0,
-                    taxPercent: product.taxRate || 3,
-                    unitPrice: product.price || 0,
-                    taxPercent: product.taxRate || 3,
-                    unitPrice: product.price || 0,
-                    categoryId: product.categoryId || '',
-                    hsnCode: product.hsnCode || ''
-                });
-            } else {
-                // 2. Try Backend Individual Item Lookup
+            if (isReturnMode) {
+                // Sales Return Workflow: Fetch Invoice
                 try {
-                    const { data } = await api.get(`/barcodes/scan/${code}?branchId=${selectedBranch}`);
-
-                    // Determine Metal Rate if possible
-                    let rate = 0;
-                    if (data.product) {
-                        const rateObj = metalRates.find(r =>
-                            r.metalType.toLowerCase().includes(data.product.purity?.toLowerCase()) ||
-                            (data.product.category?.name && r.metalType.toLowerCase().includes(data.product.category.name.toLowerCase()))
-                        );
-                        rate = rateObj ? parseFloat(rateObj.ratePerGram) : 0;
-                    }
-
-                    // Use values from Barcode Line if available, else fallback to product defaults
-                    const itemTouch = data.touch ? parseFloat(data.touch) : (data.product?.purity || '91.6');
-                    const itemStoneCharge = data.stoneCharge ? parseFloat(data.stoneCharge) : (data.product?.stoneCharges || 0);
-
-                    setStagingItem({
-                        ...stagingItem,
-                        barcode: data.barcodeNo,
-                        product: data.product,
-                        productId: data.productId,
-                        productName: data.product?.name || 'Unknown Item',
-                        quantity: 1,
-                        grossWeight: parseFloat(data.grossWeight) || 0,
-                        stoneWeight: parseFloat(data.stoneWeight) || 0,
-                        netWeight: parseFloat(data.netWeight) || 0,
-                        purity: itemTouch,
-                        metalRate: rate,
-                        makingCharge: data.product?.makingCharge || 0,
-                        makingChargeType: data.product?.makingChargeType || 'per_gram',
-                        stoneCharges: itemStoneCharge,
-                        taxPercent: data.product?.taxRate || 3,
-                        unitPrice: data.product?.price || 0,
-                        categoryId: data.product?.categoryId || '',
-                        hsnCode: data.product?.hsnCode || ''
-                    });
-                    toast.success("Item Found");
-                } catch (err) {
-                    toast.error("Product not found!");
-                    setStagingItem({ ...getInitialStagingItem(), barcode: '' });
+                    const res = await api.get(`/new-pos/sales/invoice/${code}`);
+                    setFetchedReturnInvoice(res.data);
+                    setReturnModalOpen(true);
+                    e.target.value = '';
+                } catch (error) {
+                    console.error(error);
+                    toast.error(error.response?.data?.error || "Invoice not found");
                 }
-            }
-        }
-    };
-
-    const addToGrid = async () => {
-        if (!stagingItem.product) { toast.warning("Scan a product"); return; }
-        if (parseFloat(stagingItem.quantity) <= 0) return;
-
-        // Check if already in cart
-        if (stagingItem.barcode && cart.some(item => item.barcode === stagingItem.barcode)) {
-            toast.warning("Item already in cart!");
-            return;
-        }
-
-        // Try to lock the item if it has a barcode
-        if (stagingItem.barcode) {
-            try {
-                await api.post('/barcodes/lock', { barcode: stagingItem.barcode });
-            } catch (err) {
-                if (err.response?.status === 409) {
-                    const locker = err.response.data.lockedBy;
-                    toast.error(`Item is locked by ${locker?.name || 'another user'}`);
-                    return; // Stop addition
-                }
-                // Determine if we should block on other errors? 
-                // For now, let's block to be safe.
-                toast.error("Could not lock item. Please try again.");
                 return;
             }
-        }
 
-        setCart(prev => [...prev, { ...stagingItem, id: Date.now() }]);
-        setStagingItem(getInitialStagingItem());
-        barcodeInputRef.current?.focus();
-    };
+            // --- DUPLICATE CHECK ---
+            const isDuplicate = items.some(item => item.barcode === code);
+            if (isDuplicate) {
+                toast.warning("SKU already added!");
+                e.target.value = '';
+                return;
+            }
 
-    const removeFromCart = async (itemId) => {
-        const item = cart.find(i => i.id === itemId);
-        if (item && item.barcode) {
+            if (!headerData.boardRate && !headerData.isEstimate) {
+                return toast.warning("Please enter Board Rate first");
+            }
+
             try {
-                await api.post('/barcodes/unlock', { barcode: item.barcode });
-            } catch (err) {
-                console.error("Failed to unlock item", err);
-                // Proceed to remove anyway so user isn't stuck
+                const res = await api.get(`/new-pos/sku/${code}`);
+                const data = res.data;
+
+                const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
+
+                // Live Calculation with fetched data
+                const calc = calculateLineItem({
+                    ...data,
+                    boardRate: sanitizedBoardRate
+                }, headerData.globalGstRate, false, headerData.conv || 99.5);
+
+                const newItem = {
+                    ...data,
+                    productId: data.productId,
+                    productName: data.productName || 'Unknown',
+                    categoryName: data.categoryName,
+                    modelName: data.modelName,
+                    productImageUrl: data.productImageUrl,
+                    modelImageUrl: data.modelImageUrl,
+                    quantity: 1,
+                    barcodeId: data.barcodeId,
+
+                    grossWeight: data.grossWeight,
+                    stoneWeight: data.stoneWeight,
+                    netWeight: data.netWeight,
+
+                    productTouch: data.productTouch,
+                    baseTouch: data.baseTouch,
+                    salesTouch: data.salesTouch,
+
+                    makingCharge: data.makingCharge,
+                    stoneCharge: data.stoneCharge,
+                    gstRate: data.gstRate,
+
+                    // Calculated
+                    metalRate: calc.metalRate,
+                    finalAmount: calc.finalAmount,
+                    gstAmount: calc.gstAmount,
+                    grandTotal: calc.grandTotal,
+                    mcPerGramValue: calc.mcPerGramValue,
+
+                    // New Detail Fields
+                    gstLs: calc.gstLs,
+                    rate995: calc.rate995,
+                    metalValue: calc.metalValue,
+                    mcPure: calc.mcPure,
+                    conv: headerData.conv,
+                    stoneCharge: calc.stoneCharge,
+                    product: data.product, // Preserve relation for images
+
+                    // Tax Breakdown
+                    isInterState: calc.isInterState,
+                    cgstAmount: calc.cgstAmount,
+                    sgstAmount: calc.sgstAmount,
+                    igstAmount: calc.igstAmount,
+
+                    // Store SKU info
+                    barcode: data.barcodeNo
+                };
+
+                setItems(prev => [...prev, newItem]);
+                e.target.value = '';
+                toast.success("Item Added");
+
+            } catch (error) {
+                console.error(error);
+                toast.error(error.response?.data?.error || "Scan Failed");
+                e.target.select();
             }
         }
-        setCart(prev => prev.filter(i => i.id !== itemId));
     };
 
-    const initiatePayment = () => {
-        if (cart.length === 0) return toast.error("Cart is empty");
-        setPaymentData({ method: 'Cash', paidAmount: totals.grandTotal, notes: '' });
-        setAddedPayments([]);
-        setShowPaymentModal(true);
+    const parseSafe = (val) => {
+        if (!val) return 0;
+        if (typeof val === 'number') return val;
+        // Strip commas and non-numeric except decimal
+        const sanitized = val.toString().replace(/,/g, '');
+        return parseFloat(sanitized) || 0;
     };
 
-    const handleCheckout = async () => {
-        // Construct final payments array
-        let finalPayments = [...addedPayments];
-        const currentPaid = parseFloat(paymentData.paidAmount || 0);
-        if (currentPaid > 0) {
-            finalPayments.push({ method: paymentData.method, amount: currentPaid });
-        }
+    const handleReturnItemsAdd = (selectedInvoiceItems) => {
+        const returnItems = selectedInvoiceItems.map(item => {
+            // These fields come from the SaleItem model in the backend
+            // SaleItem.total is Tax Exclusive
+            const taxable = -Math.abs(parseSafe(item.total));
+            const tax = -Math.abs(parseSafe(item.taxAmount));
+            const rowTotal = taxable + tax;
 
-        const totalPaid = finalPayments.reduce((s, p) => s + p.amount, 0);
+            const grossWt = Math.abs(parseSafe(item.grossWeight));
+            const stoneWt = Math.abs(parseSafe(item.stoneWeight));
+            const netWt = Math.abs(parseSafe(item.netWeight));
+            const pureWt = Math.abs(parseSafe(item.pureWeight));
 
-        const payload = {
-            customerId: customer?.id || null,
-            customerName: customer?.name || 'Walk-in',
-            branchId: parseInt(selectedBranch),
-            saleDate: txDate,
-            items: cart.map(item => ({
+            return {
                 productId: item.productId,
-                quantity: item.quantity,
-                grossWeight: item.grossWeight,
-                netWeight: item.netWeight,
-                stoneWeight: item.stoneWeight,
-                purity: item.purity,
-                metalRate: item.metalRate,
-                makingCharge: item.makingCharge,
-                makingChargeType: item.makingChargeType,
-                stoneCharges: item.stoneCharges,
-                taxPercent: item.taxPercent,
-                unitPrice: item.product?.netWeight > 0 ? 0 : item.unitPrice
-            })),
-            paymentMethod: finalPayments.length === 1 ? finalPayments[0].method : 'Split',
-            paidAmount: totalPaid,
-            roundOffAmount: totals.roundOff,
-            salesmanId: salesmanId ? parseInt(salesmanId) : null,
-            payments: finalPayments
-        };
+                productName: item.product?.name || 'Unknown',
+                quantity: -Math.abs(item.quantity || 1),
+                barcodeId: item.barcodeId,
 
-        try {
-            const res = await api.post('/sales', payload);
-            toast.success(`invoice #${res.data.invoiceNumber} Saved!`);
+                grossWeight: -grossWt,
+                stoneWeight: -stoneWt,
+                netWeight: -netWt,
+                pureWeight: -pureWt,
 
-            // Prepare for Print
-            setLastSale(res.data);
-            setShowPaymentModal(false);
-            clearSession();
+                productTouch: item.productTouch || item.purity || 0,
+                baseTouch: item.baseTouch || 0,
+                salesTouch: item.salesTouch || 0,
 
-            // Trigger Print
+                makingCharge: parseSafe(item.makingCharge),
+                stoneCharge: parseSafe(item.stoneCharges),
+                gstRate: parseSafe(item.taxRate),
 
-            // Trigger Print
-            setTimeout(() => handlePrint(), 200);
+                // Values (Negated for Sales - Return calculation)
+                metalRate: parseSafe(item.metalRate),
+                finalAmount: taxable,
+                gstAmount: tax,
+                grandTotal: rowTotal,
 
-        } catch (err) {
-            console.error(err);
-            toast.error("Checkout Failed");
-        }
+                barcode: item.barcodeNo || item.product?.barcode || 'RETURN',
+                isReturn: true,
+                product: item.product
+            };
+        });
+
+        setItems(prev => [...prev, ...returnItems]);
+        toast.info(`${returnItems.length} return items added`);
     };
 
     return (
-        <div className="flex h-screen flex-col bg-slate-50">
-            {/* 1. TOP HEADER & TOOLBAR */}
-            <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shrink-0 shadow-sm z-20">
-                <div>
-                    <h1 className="text-xl font-semibold tracking-tighter text-slate-900 uppercase flex items-center gap-2">
-                        <FiShoppingCart className="text-teal-600" /> POS Terminal <span className="text-slate-300">|</span> <span className="text-slate-500 text-sm font-medium tracking-normal capitalize">{isFixed ? 'Retail S' : 'Estimate'}ale</span>
-                    </h1>
-                    <p className="text-slate-500 text-[11px] mt-1 font-semibold tracking-wide uppercase opacity-70">
-                        {terminal?.name || 'Unknown Terminal'} • {currentUser?.name || 'Unknown User'}
-                    </p>
-                </div>
+        <div className="flex flex-col h-[calc(100vh-175px)] bg-white font-sans text-xs overflow-hidden rounded-lg shadow-sm border border-gray-200">
+            <Head>
+                <title>POS Sale | Jewellery ERP</title>
+            </Head>
 
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg border border-slate-200">
-                        <button
-                            onClick={() => setIsFixed(true)}
-                            className={`px-3 py-1.5 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all ${isFixed ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-900'}`}
-                        >
-                            Retail Invoice
-                        </button>
-                        <button
-                            onClick={() => setIsFixed(false)}
-                            className={`px-3 py-1.5 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all ${!isFixed ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-500 hover:text-slate-900'}`}
-                        >
-                            Estimate
-                        </button>
-                    </div>
+            {/* --- HEADER SECTION --- */}
+            <div className="flex-none bg-white border-b border-gray-200">
+                {/* Top Bar */}
+                {/* Top Bar Removed as per request */}
 
-                    <div className="h-8 w-px bg-slate-200 mx-2"></div>
-
-                    <div className="flex items-center gap-3">
-                        <button onClick={() => window.location.reload()} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-all" title="Reset">
-                            <FiRefreshCw size={18} />
-                        </button>
-                        <button onClick={() => window.close()} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all" title="Close">
-                            <FiX size={18} />
-                        </button>
-                    </div>
-                </div>
-            </header>
-            {/* 2. TRANSACTION DETAILS */}
-            <div className="bg-white p-5 rounded-xl border border-slate-200 mb-4 shadow-sm mx-6 mt-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-
-                    {/* Customer Selection */}
-                    <div>
-                        <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Customer</label>
-                        <div className="flex gap-2">
-                            <div className="flex-1">
-                                <SearchableSelect
-                                    options={customers.map(c => ({ value: c.id, label: c.name, ...c }))}
-                                    value={customer?.id || ''}
-                                    onChange={(val) => setCustomer(customers.find(c => c.id === parseInt(val)))}
-                                    placeholder="Select Customer (F4)"
-                                    className="h-8 text-[11px] border-slate-200 rounded-lg bg-slate-50 focus:bg-white transition-all font-semibold"
+                {/* Form Grid */}
+                <div className="px-3 py-3 bg-gray-50/50 border-b border-gray-200">
+                    <div className="grid grid-cols-12 gap-4">
+                        {/* Transaction Metadata Group */}
+                        <div className="col-span-12 lg:col-span-7 grid grid-cols-12 gap-3 bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
+                            <div className="col-span-3">
+                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                                    <FaLayerGroup className="text-primary/70" /> Voucher Type
+                                </label>
+                                <div className="h-8">
+                                    <SearchableSelect
+                                        options={transactionTypes.filter(t => !/pur|chase/i.test(t.name)).map(t => ({ value: t.id, label: t.name }))}
+                                        value={headerData.transactionTypeId}
+                                        onChange={(val) => setHeaderData({ ...headerData, transactionTypeId: val })}
+                                        placeholder="Select Type"
+                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                    />
+                                </div>
+                            </div>
+                            <div className="col-span-4">
+                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                                    <FaMapMarkerAlt className="text-primary/70" /> Branch
+                                </label>
+                                <div className="h-8">
+                                    <SearchableSelect
+                                        options={branches.map(b => ({ value: b.id, label: b.name }))}
+                                        value={headerData.branchId}
+                                        onChange={(val) => setHeaderData({ ...headerData, branchId: val })}
+                                        placeholder="Select Branch"
+                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                        disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
+                                    />
+                                </div>
+                            </div>
+                            <div className="col-span-3">
+                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                                    <FaCalendarAlt className="text-primary/70" /> Date
+                                </label>
+                                <input
+                                    type="date"
+                                    name="billDate"
+                                    value={headerData.billDate}
+                                    onChange={handleHeaderChange}
+                                    className="w-full bg-white border border-gray-300 rounded px-2 h-8 text-xs focus:ring-1 focus:ring-primary outline-none transition-shadow"
                                 />
                             </div>
-                            <button onClick={() => setShowCustomerModal(true)} className="h-8 w-8 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center justify-center shadow-sm">
-                                <FiPlus size={16} />
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Date */}
-                    <div>
-                        <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Date</label>
-                        <input
-                            type="date"
-                            value={txDate}
-                            onChange={e => setTxDate(e.target.value)}
-                            className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
-                        />
-                    </div>
-
-                    {/* Salesman */}
-                    <div>
-                        <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Salesman</label>
-                        <select
-                            value={salesmanId}
-                            onChange={e => setSalesmanId(e.target.value)}
-                            className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white appearance-none cursor-pointer"
-                        >
-                            <option value="">Select</option>
-                            {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                        </select>
-                    </div>
-
-                    {/* Branch / Machine */}
-                    <div>
-                        <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Branch / Machine</label>
-                        <div className="flex gap-2">
-                            {(currentUser?.role === 'admin' || currentUser?.branchType === 'HEAD_OFFICE') ? (
-                                <select
-                                    value={selectedBranch}
-                                    onChange={e => setSelectedBranch(e.target.value)}
-                                    className="flex-1 h-8 px-2 border border-slate-200 rounded-lg text-[11px] font-semibold bg-slate-50 focus:bg-white outline-none"
-                                >
-                                    {branches.map(b => (
-                                        <option key={b.id} value={b.id}>{b.name}</option>
-                                    ))}
-                                </select>
-                            ) : (
-                                <div className="flex-1 h-8 px-3 border border-slate-200 rounded-lg flex items-center bg-slate-50 text-[11px] font-bold text-slate-500 cursor-not-allowed">
-                                    {branches.find(b => b.id == selectedBranch)?.name || 'My Branch'}
+                            <div className="col-span-2">
+                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                                    <FaBarcode className="text-primary/70" /> No.
+                                </label>
+                                <div className="bg-primary-light border border-primary/20 rounded px-2 h-8 flex items-center text-xs font-bold text-primary font-mono">
+                                    {headerData.billSeries ? `${headerData.billSeries}/271` : '271'}
                                 </div>
-                            )}
-                            <div className="h-8 px-3 bg-pink-50 text-pink-700 border border-pink-100 rounded-lg flex items-center text-[10px] font-black tracking-wider shadow-sm">
-                                {terminal?.name || 'TERM-01'}
+                            </div>
+                        </div>
+
+                        {/* Board Rate & GST Group (Themed Gold) */}
+                        <div className="col-span-12 lg:col-span-5 flex flex-col justify-center bg-yellow-50/50 p-3 rounded-lg border border-yellow-100 shadow-sm relative overflow-hidden">
+                            {/* Decorative Background Icon */}
+                            <FaChartLine className="absolute -right-2 -bottom-2 text-yellow-200/20 rotate-12" size={100} />
+
+                            <label className="text-[10px] font-bold text-yellow-700 uppercase tracking-widest flex items-center gap-1.5 mb-1.5 relative z-10">
+                                <FaChartLine className="text-yellow-600" /> Gold & GST Rate
+                            </label>
+
+                            <div className="flex gap-2 items-center relative z-10">
+                                {/* 1. GOLD RATE INPUT */}
+                                <div className="flex-[2] flex border border-yellow-200 rounded overflow-hidden h-8 bg-white shadow-inner focus-within:ring-1 focus-within:ring-yellow-500 transition-all">
+                                    <div className="px-2.5 flex items-center bg-yellow-100/40 border-r border-yellow-200 text-yellow-600 font-bold text-[10px] font-mono">
+                                        GOLD
+                                    </div>
+                                    <input
+                                        name="boardRate"
+                                        value={headerData.boardRate}
+                                        onChange={handleHeaderChange}
+                                        placeholder="0.00"
+                                        className="flex-1 min-w-0 bg-transparent px-2.5 h-full text-sm font-black text-yellow-800 outline-none text-right"
+                                    />
+                                </div>
+
+                                {/* 2. CONVERSION % (99.5) */}
+                                <div className="flex-1 flex border border-blue-200 rounded overflow-hidden h-8 bg-white shadow-inner focus-within:ring-1 focus-within:ring-blue-500 transition-all">
+                                    <div className="px-1.5 flex items-center bg-primary-light border-r border-primary/20 text-primary font-bold text-[9px] uppercase tracking-tighter">
+                                        99.5
+                                    </div>
+                                    <input
+                                        name="conv"
+                                        type="number"
+                                        step="0.01"
+                                        value={headerData.conv}
+                                        onChange={handleHeaderChange}
+                                        className="flex-1 min-w-0 bg-transparent px-1.5 h-full text-[11px] font-bold text-primary outline-none text-center"
+                                    />
+                                </div>
+
+                                {/* 3. GLOBAL GST % */}
+                                <div className="flex-1 flex border border-indigo-200 rounded overflow-hidden h-8 bg-white shadow-inner focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
+                                    <div className="px-1.5 flex items-center bg-primary-light border-r border-primary/20 text-primary font-bold text-[9px] uppercase tracking-tighter">
+                                        GST%
+                                    </div>
+                                    <input
+                                        name="globalGstRate"
+                                        type="number"
+                                        step="0.01"
+                                        value={headerData.globalGstRate}
+                                        onChange={handleHeaderChange}
+                                        className="flex-1 min-w-0 bg-transparent px-1.5 h-full text-[11px] font-bold text-primary outline-none text-center"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* People & Account Group (Themed Tonal) */}
+                        <div className="col-span-12 grid grid-cols-12 gap-4 bg-indigo-50/30 p-3 rounded-lg border border-indigo-100/50 shadow-sm items-center">
+                            <div className="col-span-2">
+                                <label className="text-[10px] font-bold text-indigo-700/70 uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
+                                    <FaUserTie className="text-primary/70" /> Salesman
+                                </label>
+                                <div className="h-8 flex items-center gap-1.5">
+                                    <div className="flex-1 min-w-0">
+                                        <SearchableSelect
+                                            options={salesmen.map(s => ({ value: s.id, label: s.name }))}
+                                            value={headerData.salesmanId}
+                                            onChange={(val) => setHeaderData(prev => ({ ...prev, salesmanId: val }))}
+                                            placeholder="Select"
+                                            className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                        />
+                                    </div>
+                                    {headerData.salesmanId && (() => {
+                                        const sm = salesmen.find(s => s.id === parseInt(headerData.salesmanId));
+                                        return (
+                                            <div key={headerData.salesmanId} className="flex-none w-7 h-7 rounded-full bg-white border border-indigo-200 flex items-center justify-center overflow-hidden shadow-xs animate-in zoom-in-75 duration-300 ring-2 ring-white ring-offset-1 ring-offset-indigo-50">
+                                                {sm?.profileImage ? (
+                                                    <img
+                                                        src={`${getServerUrl()}${sm.profileImage}`}
+                                                        alt={sm.name}
+                                                        className="w-full h-full object-cover"
+                                                        onError={(e) => {
+                                                            e.target.onerror = null;
+                                                            e.target.src = '';
+                                                            e.target.style.display = 'none';
+                                                            e.target.parentElement.innerHTML = `<span class="text-[10px] font-black text-indigo-600 bg-indigo-50 w-full h-full flex items-center justify-center uppercase">${sm?.name?.[0]}</span>`;
+                                                        }}
+                                                    />
+                                                ) : (
+                                                    <span className="text-[10px] font-black text-indigo-600 bg-indigo-50 w-full h-full flex items-center justify-center uppercase">{sm?.name?.[0]}</span>
+                                                )}
+                                            </div>
+                                        );
+                                    })()}
+                                </div>
+                            </div>
+                            <div className="col-span-3">
+                                <label className="text-[10px] font-bold text-indigo-700/70 uppercase tracking-wider flex items-center justify-between mb-1.5">
+                                    <span className="flex items-center gap-1.5"><FaUserCircle className="text-primary/70" /> Party Account</span>
+                                    <button onClick={() => setIsCustomerModalOpen(true)} className="text-primary hover:opacity-80 text-[9px] font-bold tracking-tight bg-white px-1.5 py-0.5 rounded border border-primary/20 shadow-xs transition-all">+ NEW</button>
+                                </label>
+                                <div className="h-8">
+                                    <SearchableSelect
+                                        options={customers.map(c => ({ value: c.id, label: `${c.name} ${c.phone ? `- ${c.phone}` : ''}` }))}
+                                        value={headerData.customerId}
+                                        onChange={(val) => {
+                                            const cust = customers.find(c => c.id === val);
+                                            setHeaderData({ ...headerData, customerId: val, customerName: cust?.name || '' });
+                                        }}
+                                        placeholder="Search Party (F4)..."
+                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Customer Identity Card (The "Blank Space" Utilizer) */}
+                            <div className="col-span-7">
+                                {headerData.customerId ? (() => {
+                                    const cust = customers.find(c => c.id === parseInt(headerData.customerId));
+                                    return (
+                                        <div className="bg-white border border-indigo-200/60 rounded-lg p-2 flex items-center gap-4 h-[58px] shadow-sm animate-in fade-in slide-in-from-right-2 duration-300">
+                                            {/* Avatar/Initial */}
+                                            <div className="flex-none w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg shadow-md border-2 border-white ring-2 ring-primary-light">
+                                                {cust?.name?.[0]?.toUpperCase() || 'C'}
+                                            </div>
+
+                                            {/* Details Grid */}
+                                            <div className="flex-1 grid grid-cols-3 gap-x-4 gap-y-1">
+                                                <div className="col-span-2">
+                                                    <div className="text-[11px] font-black text-primary-dark truncate leading-tight flex items-center gap-1">
+                                                        {cust?.name} <span className="text-[8px] bg-primary-light text-primary px-1.5 py-0.5 rounded-full font-bold uppercase tracking-tighter">{cust?.partyType || 'B2C'}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-3 mt-0.5">
+                                                        <span className="flex items-center gap-1 text-[10px] text-gray-400 font-medium">
+                                                            <FaPhone className="text-[9px] text-indigo-400" /> {cust?.phone || '--'}
+                                                        </span>
+                                                        <span className="flex items-center gap-1 text-[10px] text-gray-400 font-medium truncate max-w-[120px]">
+                                                            <FaMapMarkerAlt className="text-[9px] text-primary/40" /> {cust?.city ? `${cust.city}, ${cust.state || ''}` : '--'}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div className="col-span-1 border-l border-gray-100 pl-4 flex flex-col justify-center">
+                                                    <span className="text-[9px] text-gray-400 font-bold uppercase tracking-widest flex items-center gap-1">
+                                                        <FaWallet size={9} /> Balance
+                                                    </span>
+                                                    <span className="text-sm font-black text-red-600 flex items-center gap-0.5">
+                                                        ₹0.00 <span className="text-[9px] font-bold opacity-80 mt-0.5">Dr</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {/* Secondary Tags/GST */}
+                                            {cust?.gstin && (
+                                                <div className="flex-none border-l border-gray-100 pl-3">
+                                                    <div className="text-[8px] text-gray-400 font-bold uppercase mb-0.5">GSTIN</div>
+                                                    <div className="text-[10px] font-mono font-bold text-primary bg-primary-light px-1.5 py-0.5 rounded border border-primary/20">{cust.gstin}</div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })() : (
+                                    <div className="bg-indigo-100/40 border border-dashed border-indigo-200 rounded-lg p-2 h-[58px] flex items-center justify-center">
+                                        <div className="flex items-center gap-2 text-indigo-400">
+                                            <FaUserCircle className="opacity-40" size={20} />
+                                            <span className="text-[10px] font-bold uppercase tracking-widest opacity-60">Select a party to view profile</span>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-
-            {/* 3. MAIN CONTENT: STAGING & DATA GRID */}
-            <div className="flex-1 flex flex-col min-h-0 mx-6 mb-4 bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-
-                {/* SCANNING TOOLBAR (Barcodes) */}
-                <div className="px-4 py-3 border-b border-slate-100 flex gap-4 bg-slate-50/50">
-                    <div className="flex flex-col w-48">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Scan Barcode</label>
-                        <div className="flex bg-white border border-slate-200 rounded-md overflow-hidden h-8 focus-within:ring-2 focus-within:ring-slate-900/10 transition-all shadow-sm">
-                            <input
-                                ref={barcodeInputRef}
-                                value={stagingItem.barcode}
-                                onChange={e => setStagingItem({ ...stagingItem, barcode: e.target.value })}
-                                onKeyDown={handleBarcodeScan}
-                                className="w-full px-3 text-xs font-bold outline-none uppercase bg-transparent text-slate-700"
-                                placeholder="SCAN"
-                                autoFocus
-                            />
-                            <div className="px-2 flex items-center bg-slate-50 border-l border-slate-100">
-                                <FiZap className="text-slate-400" size={12} />
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex flex-col w-48 opacity-50 pointer-events-none">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Bulk Barcode</label>
-                        <div className="flex bg-slate-50 border border-slate-200 rounded-md overflow-hidden h-8">
-                            <input disabled className="w-full px-3 text-xs font-bold bg-transparent" />
-                        </div>
-                    </div>
-                    <div className="flex-1 flex items-center justify-end gap-3">
-                        {/* Balance Display */}
-                        <div className="flex items-center gap-4 bg-amber-50 px-3 py-1 rounded-lg border border-amber-100">
-                            <div>
-                                <span className="text-[9px] font-bold text-slate-400 uppercase block">Bal Qty</span>
-                                <span className="text-sm font-black text-amber-600 leading-none">0</span>
-                            </div>
-                            <div className="w-px h-6 bg-amber-100"></div>
-                            <div>
-                                <span className="text-[9px] font-bold text-slate-400 uppercase block">Bal Gr.Wt</span>
-                                <span className="text-sm font-black text-amber-600 leading-none">0.000</span>
-                            </div>
-                        </div>
-                        <button className="h-8 px-3 bg-white border border-slate-200 text-slate-600 text-[11px] font-bold rounded-lg shadow-sm hover:bg-slate-50 transition-colors uppercase tracking-wider flex items-center gap-2">
-                            <FiPrinter /> Other Charges
-                        </button>
-                    </div>
+            {/* --- ACTION BAR --- */}
+            {/* --- ACTION BAR --- */}
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-white border-b border-gray-200 shadow-sm z-10">
+                <div className="relative flex-1 max-w-md">
+                    <input
+                        ref={barcodeInputRef}
+                        onKeyDown={handleBarcodeKeyDown}
+                        className="w-full border border-gray-300 rounded pl-8 pr-2 h-7 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                        placeholder={isReturnMode ? "Enter Invoice Number (F2)..." : "Scan Barcode (F2)..."}
+                    />
+                    <FaBarcode className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={12} />
                 </div>
+                <div className="flex items-center gap-2 ml-auto">
+                    <button
+                        onClick={handleReset}
+                        className="bg-red-50 text-red-600 px-4 h-7 rounded hover:bg-red-100 font-bold flex items-center gap-2 text-xs transition-colors border border-red-200"
+                    >
+                        <FaUndo size={11} /> RESET
+                    </button>
+                    {!headerData.isEstimate && (
+                        <button
+                            onClick={() => {
+                                setConfirmModal({
+                                    isOpen: true,
+                                    title: 'Approve & Complete Sale?',
+                                    message: 'This will deduct stock, post accounts, and complete the invoice immediately.',
+                                    variant: 'success',
+                                    confirmLabel: 'Yes, Approve',
+                                    onConfirm: () => {
+                                        handleSave('COMPLETED');
+                                        setConfirmModal(prev => ({ ...prev, isOpen: false }));
+                                    }
+                                });
+                            }}
+                            className="bg-primary text-white px-4 h-7 rounded hover:bg-primary-dark font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"
+                        >
+                            <FaCheckCircle size={11} /> APPROVE
+                        </button>
+                    )}
+                    <button onClick={() => handleSave()} className="bg-primary text-white px-4 h-7 rounded hover:bg-primary-dark font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"><FaSave size={11} /> SAVE</button>
+                    <button onClick={() => setPrintData({ items, headerData, totals, company })} className="bg-gray-800 text-white px-4 h-7 rounded hover:bg-gray-700 font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"><FaPrint size={11} /> PRINT</button>
+                </div>
+            </div>
 
-                {/* TABLE CONTAINER */}
-                <div className="flex-1 overflow-auto relative rounded-b-xl">
-                    <table className="w-full text-left border-collapse">
-                        <thead className="bg-slate-50 sticky top-0 z-20 shadow-sm border-b border-slate-200">
-                            <tr>
-                                {[
-                                    { t: 'Item', w: 'w-12 text-center' }, { t: 'Barcode', w: 'w-32' }, { t: 'Product', w: 'w-48' }, { t: 'HSN', w: 'w-24' },
-                                    { t: 'Qty', w: 'w-16 text-right' }, { t: 'Gross Wt', w: 'w-24 text-right' }, { t: 'St Wt', w: 'w-20 text-right' }, { t: 'Net Wt', w: 'w-24 text-right' },
-                                    { t: 'Touch%', w: 'w-16 text-center' }, { t: 'St.Chg', w: 'w-20 text-right' }, { t: 'Pure Wt', w: 'w-24 text-right' },
-                                    { t: 'GST%', w: 'w-16 text-center' }, { t: 'Board Rate', w: 'w-24 text-right' }, { t: 'Rate', w: 'w-24 text-right' }, { t: 'Amount', w: 'w-32 text-right' },
-                                    { t: 'Action', w: 'w-12 text-center' }
-                                ].map((h, i) => (
-                                    <th key={i} className={`p-2 text-[11px] font-semibold text-slate-500 uppercase tracking-widest whitespace-nowrap ${h.w}`}>
-                                        {h.t}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody className="bg-white">
-                            {/* STAGING ROW (Sticky) */}
-                            <tr className="sticky top-[37px] z-20 bg-white shadow-sm border-b-2 border-slate-100">
-                                <td className="p-1 text-center"><span className="text-[9px] font-black text-teal-500 bg-teal-50 px-1 rounded">NEW</span></td>
-                                <td className="p-1">
-                                    <input className="w-full h-7 bg-slate-50 border-0 rounded text-[11px] font-bold text-slate-500 px-2" value={stagingItem.barcode} readOnly />
-                                </td>
-                                <td className="p-1">
-                                    <div className="flex flex-col gap-1">
-                                        <select
-                                            value={stagingItem.categoryId || ''}
-                                            onChange={(e) => setStagingItem(p => ({ ...p, categoryId: e.target.value }))}
-                                            className="w-full h-6 border border-slate-200 rounded text-[10px] font-bold px-1 outline-none text-slate-600 bg-white focus:border-slate-400"
-                                        >
-                                            <option value="">Cat...</option>
-                                            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                        </select>
-                                        <input
-                                            value={stagingItem.productName}
-                                            readOnly
-                                            className="w-full h-6 bg-slate-50 border-0 rounded px-1 text-[11px] font-bold text-slate-800"
-                                            placeholder="Product Name"
+            {/* --- DATA GRID --- */}
+            <div className="flex-1 overflow-auto bg-white relative">
+                <table className="w-full text-left border-collapse">
+                    <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 sticky top-0 z-10 shadow-sm leading-none">
+                        <tr className="h-8">
+                            <th className="px-2 border-r border-gray-200 w-8 text-center bg-gray-100"></th>
+                            <th className="px-2 border-r border-gray-200 w-10 text-center font-semibold text-[11px]">#</th>
+                            <th className="px-2 border-r border-gray-200 font-semibold text-[11px]">Item Name</th>
+                            <th className="px-2 border-r border-gray-200 w-24 font-semibold text-[11px]">Barcode</th>
+                            <th className="px-2 border-r border-gray-200 w-12 text-center font-semibold text-[11px]">Qty</th>
+                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">G.Wt</th>
+                            <th className="px-2 border-r border-gray-200 w-14 text-right font-semibold text-[11px]">Base T</th>
+                            <th className="px-2 border-r border-gray-200 w-14 text-right font-semibold text-[11px]">SKU T</th>
+                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">N.Wt</th>
+                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">Taxable</th>
+                            <th className="px-2 border-r border-gray-200 w-16 text-right font-semibold text-[11px]">GST</th>
+                            <th className="px-2 w-28 text-right font-bold text-gray-800 text-[11px]">Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                        {/* Input Row */}
+                        {/* Input Row - Main */}
+                        <tr className="bg-yellow-50/40 min-h-[32px] border-b border-gray-100 font-bold">
+                            <td className="p-0 text-center font-bold text-yellow-600 align-middle">+</td>
+                            <td className="p-0 text-center text-gray-400 align-middle text-[10px]">New</td>
+                            <td className="p-0 py-1">
+                                <div className="flex flex-col gap-1 px-1">
+                                    <div className="flex items-center gap-1 h-[28px]">
+                                        <SearchableSelect
+                                            variant="grid"
+                                            options={products.map(p => ({ value: p.name, label: p.name }))}
+                                            value={currentItem.productName}
+                                            onChange={(val) => {
+                                                const prod = products.find(p => p.name === val);
+                                                setCurrentItem(prev => ({
+                                                    ...prev,
+                                                    productId: prod?.id || '',
+                                                    productName: val,
+                                                    categoryName: prod?.category?.name || prod?.categoryName,
+                                                    modelName: prod?.productModels?.[0]?.name,
+                                                    gstRate: prod?.taxRate || prod?.taxPercent || 0,
+                                                    productImageUrl: prod?.imageUrl,
+                                                    modelImageUrl: prod?.productModels?.[0]?.imageUrl
+                                                }));
+                                            }}
+                                            placeholder="Select Item"
+                                            className="flex-1 text-xs"
                                         />
-                                    </div>
-                                </td>
-                                <td className="p-1"><input value={stagingItem.hsnCode || ''} readOnly className="w-full h-7 bg-slate-50 border-0 text-[11px] font-bold text-slate-400 px-2 text-center" /></td>
-
-                                <td className="p-1"><input type="number" className="w-full h-7 border border-slate-200 rounded px-2 text-right text-[11px] font-bold focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all" value={stagingItem.quantity} onChange={e => setStagingItem(p => ({ ...p, quantity: e.target.value }))} /></td>
-                                <td className="p-1"><input type="number" className="w-full h-7 border border-slate-200 rounded px-2 text-right text-[11px] font-bold focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all" value={stagingItem.grossWeight} onChange={e => setStagingItem(p => ({ ...p, grossWeight: e.target.value }))} /></td>
-                                <td className="p-1"><input type="number" className="w-full h-7 border border-slate-200 rounded px-2 text-right text-[11px] font-bold focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all" value={stagingItem.stoneWeight} onChange={e => setStagingItem(p => ({ ...p, stoneWeight: e.target.value }))} /></td>
-                                <td className="p-1"><input type="number" className="w-full h-7 bg-slate-100 border-0 rounded px-2 text-right text-[11px] font-bold text-slate-500 cursor-not-allowed" value={stagingItem.netWeight} readOnly /></td>
-
-                                <td className="p-1"><input type="number" className="w-full h-7 border border-slate-200 rounded px-2 text-center text-[11px] font-bold focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all text-pink-600" value={stagingItem.purity} onChange={e => setStagingItem(p => ({ ...p, purity: e.target.value }))} /></td>
-                                <td className="p-1"><input type="number" className="w-full h-7 border border-slate-200 rounded px-2 text-right text-[11px] font-bold focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all" value={stagingItem.stoneCharges} onChange={e => setStagingItem(p => ({ ...p, stoneCharges: e.target.value }))} /></td>
-                                <td className="p-1"><input type="number" className="w-full h-7 bg-purple-50/50 border-0 rounded px-2 text-right text-[11px] font-bold text-purple-700 cursor-not-allowed" value={(parseFloat(stagingItem.netWeight || 0) * parseFloat(stagingItem.purity || 0) / 100).toFixed(3)} readOnly /></td>
-
-                                <td className="p-1"><input type="number" className="w-full h-7 border border-slate-200 rounded px-2 text-center text-[11px] font-bold text-slate-400" value={stagingItem.taxPercent} onChange={e => setStagingItem(p => ({ ...p, taxPercent: e.target.value }))} /></td>
-                                <td className="p-1"><input type="number" className="w-full h-7 border border-slate-200 rounded px-2 text-right text-[11px] font-bold focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all text-blue-600" placeholder="BR" value={stagingItem.boardRate || ''} onChange={e => setStagingItem(p => ({ ...p, boardRate: e.target.value }))} /></td>
-                                <td className="p-1"><input type="number" className="w-full h-7 border border-slate-200 rounded px-2 text-right text-[11px] font-bold focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all" value={stagingItem.metalRate} onChange={e => setStagingItem(p => ({ ...p, metalRate: e.target.value }))} /></td>
-                                <td className="p-1"><input type="number" className="w-full h-7 bg-slate-50 border-0 rounded px-2 text-right text-[11px] font-bold text-slate-800" value={calculateLineTotal(stagingItem).total.toFixed(2)} readOnly /></td>
-
-                                <td className="p-1 text-center">
-                                    <button onClick={addToGrid} className="w-7 h-7 bg-slate-900 text-white rounded hover:bg-slate-800 transition-colors flex items-center justify-center shadow-sm">
-                                        <FiPlus size={14} />
-                                    </button>
-                                </td>
-                            </tr>
-
-                            {/* CART ITEMS */}
-                            {cart.map((item, index) => {
-                                const calcs = calculateLineTotal(item);
-                                const pureWt = (item.netWeight * item.purity) / 100;
-                                return (
-                                    <tr key={item.id} className="group hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-0">
-                                        <td className="p-2 text-center text-[10px] font-bold text-slate-400">{index + 1}</td>
-                                        <td className="p-2 text-[10px] font-mono font-bold text-slate-600">{item.barcode}</td>
-                                        <td className="p-2 text-[10px] font-bold text-slate-700 truncate max-w-[12rem]">{item.productName}</td>
-                                        <td className="p-2 text-[10px] font-bold text-slate-500">{item.hsnCode}</td>
-                                        <td className="p-2 text-right text-[11px] font-bold text-slate-700">{item.quantity}</td>
-                                        <td className="p-2 text-right text-[11px] font-bold text-slate-600">{parseFloat(item.grossWeight).toFixed(3)}</td>
-                                        <td className="p-2 text-right text-[11px] font-bold text-slate-400">{parseFloat(item.stoneWeight).toFixed(3)}</td>
-                                        <td className="p-2 text-right text-[11px] font-bold text-slate-800 bg-slate-50/50">{parseFloat(item.netWeight).toFixed(3)}</td>
-                                        <td className="p-2 text-center text-[10px] font-bold text-pink-600">{item.purity}%</td>
-                                        <td className="p-2 text-right text-[10px] font-bold text-slate-500">{parseFloat(item.stoneCharges).toFixed(2)}</td>
-                                        <td className="p-2 text-right text-[10px] font-bold text-purple-600">{pureWt.toFixed(3)}</td>
-                                        <td className="p-2 text-center text-[10px] font-bold text-slate-400">{item.taxPercent}%</td>
-                                        <td className="p-2 text-right text-[10px] font-bold text-blue-600">{parseFloat(item.boardRate || 0).toLocaleString()}</td>
-                                        <td className="p-2 text-right text-[11px] font-bold text-slate-600">{parseFloat(item.metalRate).toFixed(2)}</td>
-                                        <td className="p-2 text-right text-[11px] font-bold text-slate-900">{calcs.total.toFixed(2)}</td>
-                                        <td className="p-2 text-center">
+                                        {(currentItem.modelImageUrl || currentItem.productImageUrl) && (
                                             <button
-                                                onClick={() => removeFromCart(item.id)}
-                                                className="text-slate-400 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100">
-                                                <FiTrash2 size={14} />
+                                                onClick={() => setViewingImage(currentItem.modelImageUrl || currentItem.productImageUrl)}
+                                                className="p-1 text-primary hover:opacity-80 hover:bg-primary-light rounded-full transition-all"
+                                                title="View Product Image"
+                                            >
+                                                <FaEye size={14} />
                                             </button>
+                                        )}
+                                    </div>
+                                    {(currentItem.categoryName || currentItem.modelName) && (
+                                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                            {currentItem.categoryName && (
+                                                <span className="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border border-slate-300">
+                                                    {currentItem.categoryName}
+                                                </span>
+                                            )}
+                                            {currentItem.modelName && (
+                                                <span className="bg-primary-light text-primary px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border border-primary/20">
+                                                    {currentItem.modelName}
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            </td>
+                            <td className="p-0"><input disabled placeholder="Scan" className="w-full h-full bg-transparent outline-none px-2 text-xs text-gray-400 placeholder-gray-300" /></td>
+                            <td className="p-0"><input name="quantity" value={currentItem.quantity} onChange={handleCurrentItemChange} type="number" className="w-full h-full text-center bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 text-xs font-semibold" /></td>
+                            <td className="p-0"><input name="grossWeight" value={currentItem.grossWeight} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs font-bold" placeholder="0.000" /></td>
+                            <td className="p-0"><input name="productTouch" value={currentItem.productTouch} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs" placeholder="Base" /></td>
+                            <td className="p-0"><input name="salesTouch" value={currentItem.salesTouch} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs" placeholder="SKU" /></td>
+                            <td className="p-0 px-2 text-right font-bold text-gray-700 align-middle text-xs">{liveItem.netWeight ? Number(liveItem.netWeight).toFixed(3) : ''}</td>
+                            <td className="p-0 px-2 text-right font-bold text-yellow-700 cursor-pointer hover:bg-yellow-100 align-middle text-xs" onClick={handleAddItem}>
+                                {liveItem.grandTotal ? Number(liveItem.grandTotal).toFixed(2) : <span className="text-gray-400 text-[10px] uppercase font-bold">Add</span>}
+                            </td>
+                        </tr>
+                        {/* Input Row - Details (Always Visible for Entry) */}
+                        <tr className="bg-yellow-50/20 border-b border-gray-200">
+                            <td colSpan="12" className="px-8 py-1.5">
+                                <div className="flex items-center gap-6 text-[11px] text-gray-600">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-bold text-gray-400 uppercase text-[9px]">Rate:</span>
+                                        <span className="font-mono font-bold text-gray-800 bg-white px-2 py-0.5 rounded border">{headerData.boardRate}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-bold text-gray-400 uppercase text-[9px]">St.Wt:</span>
+                                        <input name="stoneWeight" value={currentItem.stoneWeight} onChange={handleCurrentItemChange} className="w-16 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0.00" />
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-bold text-gray-400 uppercase text-[9px]">St.Amt:</span>
+                                        <input name="stoneCharge" value={currentItem.stoneCharge} onChange={handleCurrentItemChange} className="w-16 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0" />
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-bold text-gray-400 uppercase text-[9px]">MC:</span>
+                                        <input name="makingCharge" value={currentItem.makingCharge} onChange={handleCurrentItemChange} className="w-16 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0" />
+                                    </div>
+                                    <div className="flex items-center gap-2 border-l border-gray-200 pl-4">
+                                        <span className="text-[9px] text-gray-400 uppercase font-bold">GSTLS:</span>
+                                        <span className="font-mono font-bold text-gray-700">{liveItem.gstLs ? Number(liveItem.gstLs).toFixed(2) : '0.00'}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 border-l border-gray-200 pl-4">
+                                        <span className="text-[9px] text-gray-400 uppercase font-bold">995:</span>
+                                        <span className="font-mono font-bold text-gray-700">{liveItem.rate995 ? Number(liveItem.rate995).toFixed(2) : '0.00'}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 border-l border-gray-200 pl-4">
+                                        <span className="text-[9px] text-gray-400 uppercase font-bold">Rate:</span>
+                                        <span className="font-mono font-bold text-green-700">{liveItem.metalRate ? Number(liveItem.metalRate).toFixed(2) : '0.00'}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 ml-auto text-gray-400 font-mono">
+                                        <span className="text-[9px] text-gray-400 uppercase font-bold">Metal Value:</span>
+                                        <span className="text-primary font-bold text-sm">₹{liveItem.metalValue ? Number(liveItem.metalValue).toLocaleString(undefined, { minimumFractionDigits: 2 }) : '0.00'}</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {items.map((item, index) => (
+                            <React.Fragment key={index}>
+                                <tr className="hover:bg-blue-50 group border-b border-gray-100 min-h-[32px] transition-colors">
+                                    <td className="px-2 text-center cursor-pointer text-gray-400 hover:text-primary" onClick={() => toggleRow(index)}>
+                                        {expandedRows.has(index) ? <FaChevronUp size={10} /> : <FaChevronDown size={10} />}
+                                    </td>
+                                    <td className="px-2 text-center text-gray-400 text-xs">{index + 1}</td>
+                                    <td className="px-2 font-medium text-gray-800 text-xs py-1">
+                                        <div className="flex flex-col gap-0.5">
+                                            <div className="flex items-center gap-2">
+                                                <span className="font-bold">{item.productName}</span>
+                                                {(item.modelImageUrl || item.productImageUrl || item.product?.productModels?.[0]?.imageUrl || item.product?.imageUrl) && (
+                                                    <button
+                                                        className="text-white bg-primary hover:opacity-90 shadow-sm transition-all p-1 rounded-full flex-shrink-0"
+                                                        title="View Product Image"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            const img = item.modelImageUrl || item.productImageUrl || item.product?.productModels?.[0]?.imageUrl || item.product?.imageUrl;
+                                                            setViewingImage(img);
+                                                        }}
+                                                    >
+                                                        <FaEye size={10} />
+                                                    </button>
+                                                )}
+                                            </div>
+                                            {(item.categoryName || item.modelName || item.product?.category?.name || item.product?.productModels?.[0]?.name) && (
+                                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                                    {(item.categoryName || item.product?.category?.name) && (
+                                                        <span className="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border border-slate-300 pointer-events-none">
+                                                            {item.categoryName || item.product?.category?.name}
+                                                        </span>
+                                                    )}
+                                                    {(item.modelName || item.product?.productModels?.[0]?.name) && (
+                                                        <span className="bg-primary-light text-primary px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border border-primary/20 pointer-events-none">
+                                                            {item.modelName || item.product?.productModels?.[0]?.name}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </td>
+                                    <td className="px-2 text-gray-500 font-mono text-[11px]">{item.barcode}</td>
+                                    <td className="px-2 text-center text-xs">{item.quantity}</td>
+                                    <td className="px-2 text-right font-mono text-xs">{Number(item.grossWeight).toFixed(3)}</td>
+                                    <td className="px-2 text-right font-mono text-gray-600 text-[11px]">{item.baseTouch || item.productTouch}</td>
+                                    <td className="px-2 text-right font-mono text-primary font-bold text-[11px]">{item.salesTouch}</td>
+                                    <td className="px-2 text-right font-mono font-bold text-gray-700 text-xs">{Number(item.netWeight).toFixed(3)}</td>
+                                    <td className="px-2 text-right font-mono text-gray-600 text-[11px]">
+                                        {parseSafe(item.finalAmount).toFixed(0)}
+                                    </td>
+                                    <td className="px-2 text-right font-mono text-gray-500 text-[10px]">
+                                        {parseSafe(item.gstAmount).toFixed(0)}
+                                    </td>
+                                    <td className="px-2 text-right font-bold relative group text-xs text-gray-800">
+                                        <span>{(parseSafe(item.finalAmount) + parseSafe(item.gstAmount)).toFixed(0)}</span>
+                                        <button onClick={() => handleRemoveItem(index)} className="absolute right-0 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center justify-center text-red-500 bg-white shadow-md border border-gray-100 w-5 h-5 rounded-full"><FaTrash size={10} /></button>
+                                    </td>
+                                </tr>
+                                {/* Expanded Details */}
+                                {expandedRows.has(index) && (
+                                    <tr className="bg-slate-50 border-b border-gray-200">
+                                        <td colSpan="12" className="px-12 py-1.5 bg-slate-50/80">
+                                            <div className="flex flex-col gap-1.5">
+                                                {/* Compact Detail Row */}
+                                                <div className="flex items-center gap-6 text-[10px] font-mono text-gray-500 border-b border-gray-200 pb-1">
+                                                    <div className="flex gap-1.5">
+                                                        <span className="text-gray-400 uppercase font-bold">Rate:</span>
+                                                        <span className="text-gray-900 font-bold">{Number(item.boardRate || headerData.boardRate).toFixed(0)}</span>
+                                                    </div>
+                                                    <div className="flex gap-1.5 border-l border-gray-200 pl-3">
+                                                        <span className="text-gray-400 uppercase font-bold">St.Wt:</span>
+                                                        <span className="text-gray-900 font-bold">{Number(item.stoneWeight).toFixed(3)}</span>
+                                                    </div>
+                                                    <div className="flex gap-1.5 border-l border-gray-200 pl-3">
+                                                        <span className="text-gray-400 uppercase font-bold">St.Amt:</span>
+                                                        <span className="text-gray-900 font-bold">₹{Number(item.stoneCharge).toFixed(0)}</span>
+                                                    </div>
+                                                    <div className="flex gap-1.5 border-l border-gray-200 pl-3 text-gray-400">
+                                                        <span className="uppercase font-bold">MC:</span>
+                                                        <span className="font-bold">₹{Number(item.makingCharge).toFixed(0)}</span>
+                                                    </div>
+                                                </div>
+
+                                                {/* Calculation Breakdown Grid */}
+                                                <div className="grid grid-cols-4 gap-2">
+                                                    {/* Metal Valuation Column Group */}
+                                                    <div className="space-y-1.5">
+                                                        <div className="bg-yellow-50 px-2 py-1 rounded border border-yellow-100 leading-tight">
+                                                            <div className="text-[8px] text-yellow-600 uppercase font-bold">1. GST Less Rate</div>
+                                                            <div className="text-gray-900 font-bold text-[10px]">{Number(item.gstLs || 0).toFixed(2)}</div>
+                                                        </div>
+                                                        <div className="bg-primary-light px-2 py-1 rounded border border-primary/20 leading-tight">
+                                                            <div className="text-[8px] text-primary uppercase font-bold">2. 995 Rate (Conv: {item.conv}%)</div>
+                                                            <div className="text-gray-900 font-bold text-[10px]">{Number(item.rate995 || 0).toFixed(2)}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="space-y-1.5">
+                                                        <div className="bg-green-50 px-2 py-1 rounded border border-green-100 leading-tight">
+                                                            <div className="text-[8px] text-green-600 uppercase font-bold">3. Metal Rate (Tch: {item.productTouch})</div>
+                                                            <div className="text-gray-900 font-bold text-[10px]">{Number(item.metalRate || 0).toFixed(2)}</div>
+                                                        </div>
+                                                        <div className="bg-primary-light/40 px-2 py-1 rounded border border-primary/10 leading-tight">
+                                                            <div className="text-[8px] text-primary uppercase font-bold">4. Metal Value</div>
+                                                            <div className="text-gray-900 font-bold text-[10px]">₹{Number(item.metalValue || (item.metalRate * item.netWeight)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Making Charge Column Group */}
+                                                    <div className="space-y-1.5">
+                                                        <div className="bg-orange-50 px-2 py-1 rounded border border-orange-100 leading-tight">
+                                                            <div className="text-[8px] text-orange-600 uppercase font-bold">5. Touch Diff ({item.salesTouch}-{item.productTouch})</div>
+                                                            <div className="text-gray-900 font-bold text-[10px]">{Math.abs(Number(item.mcPr || 0)).toFixed(2)}%</div>
+                                                        </div>
+                                                        <div className="bg-purple-50 px-2 py-1 rounded border border-purple-100 leading-tight">
+                                                            <div className="text-[8px] text-purple-600 uppercase font-bold">6. Making Pure</div>
+                                                            <div className="text-gray-900 font-bold text-[10px]">{Number(item.mcPure || 0).toFixed(4)}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Summary Column Group */}
+                                                    <div className="space-y-1.5">
+                                                        <div className="bg-teal-50 px-2 py-1 rounded border border-teal-100 leading-tight">
+                                                            <div className="text-[8px] text-teal-600 uppercase font-bold">7. Making Charge (995Rate * M.Pure)</div>
+                                                            <div className="text-gray-900 font-bold text-[10px]">₹{Number(item.mcPerGramValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                                        </div>
+                                                        <div className="bg-primary-dark px-2 py-1 rounded border border-primary-dark leading-tight shadow-sm">
+                                                            <div className="text-[7px] text-white/50 uppercase font-bold">Taxable Amount</div>
+                                                            <div className="text-white font-bold text-[10px]">₹{Number(item.finalAmount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Tax Footer */}
+                                                <div className="flex justify-between items-center text-[10px] font-mono border-t border-gray-200 pt-1">
+                                                    <div className="flex gap-4 items-center">
+                                                        <div className="text-gray-500">
+                                                            <span className="uppercase font-bold mr-1">GST ({item.gstRate}%):</span>
+                                                            <span className="text-primary font-bold tracking-tight">₹{Number(item.gstAmount || 0).toFixed(2)}</span>
+                                                        </div>
+                                                        <div className="flex gap-3 text-gray-400 text-[9px] border-l border-gray-200 pl-3">
+                                                            {item.isInterState ? (
+                                                                <span className="text-primary">IGST: {Number(item.igstAmount || 0).toFixed(2)}</span>
+                                                            ) : (
+                                                                <>
+                                                                    <span>CGST: {Number(item.cgstAmount || 0).toFixed(2)}</span>
+                                                                    <span>SGST: {Number(item.sgstAmount || 0).toFixed(2)}</span>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    <div className="text-[9px] text-gray-400 uppercase italic">
+                                                        Formula: Metal + Making + Stone ({Number(item.stoneCharge || 0).toFixed(2)})
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </td>
                                     </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
+                                )}
+                            </React.Fragment>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
 
-                {/* FOOTER SUMMARY */}
-                <div className="bg-slate-50 border-t border-slate-200 p-4">
-                    <div className="flex gap-8">
-                        {/* Left: Inventory Stats */}
-                        <div className="flex-1 grid grid-cols-4 gap-4">
-                            <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-sm flex flex-col justify-center">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Qty</span>
-                                <span className="text-xl font-black text-slate-700 leading-none">{totals.qty}</span>
+            {/* --- FOOTER SECTION --- */}
+            <div className="flex-none border-t border-gray-300">
+                <div className="flex items-center justify-between px-4 py-3 border-b overflow-x-auto" style={{ backgroundColor: theme.primaryColor, color: 'white', borderColor: `${theme.primaryColor}20` }}>
+                    <div className="flex gap-2 items-center">
+                        {/* Weights */}
+                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
+                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">Gross</div>
+                            <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[50px] font-mono">{totals.grossWeight.toFixed(3)}</div>
+                        </div>
+                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
+                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">Net</div>
+                            <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[50px] font-mono">{totals.netWeight.toFixed(3)}</div>
+                        </div>
+                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
+                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">Stone</div>
+                            <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[50px] font-mono">{totals.stoneWeight.toFixed(3)}</div>
+                        </div>
+                        <div className="flex border border-white/20 rounded overflow-hidden h-8 border-yellow-400/30">
+                            <div className="bg-yellow-400/20 px-2 flex items-center border-r border-yellow-400/20 text-[10px] font-bold text-yellow-100 uppercase">Pure Wt</div>
+                            <div className="bg-yellow-400/10 px-2 flex items-center text-[12px] font-black text-white min-w-[50px] font-mono">{totals.pureWeight.toFixed(3)}</div>
+                        </div>
+
+
+
+                        {/* Taxable & GST */}
+                        <div className="flex border border-white/20 rounded overflow-hidden h-8 ml-2">
+                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">Taxable</div>
+                            <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[90px] justify-end font-mono">₹{totals.salesTaxable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        </div>
+
+                        {totals.returnTaxable > 0 && (
+                            <div className="flex border border-red-300 rounded overflow-hidden h-8">
+                                <div className="bg-red-500/30 px-2 flex items-center border-r border-red-300/30 text-[10px] font-bold text-white uppercase">Return</div>
+                                <div className="bg-white/10 px-2 flex items-center text-[12px] font-bold text-white min-w-[80px] justify-end font-mono">-₹{totals.returnTaxable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                             </div>
-                            <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-sm flex flex-col justify-center">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Gross</span>
-                                <span className="text-xl font-black text-slate-700 leading-none">{totals.grossWt}<span className="text-xs text-slate-400 font-bold ml-1">g</span></span>
+                        )}
+
+                        <div className="flex border border-white/20 rounded overflow-hidden h-8 ml-2">
+                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">
+                                {totals.totalIgst > 0 ? 'IGST' : 'GST'}
                             </div>
-                            <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-sm flex flex-col justify-center">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Net</span>
-                                <span className="text-xl font-black text-slate-700 leading-none">{totals.netWt}<span className="text-xs text-slate-400 font-bold ml-1">g</span></span>
-                            </div>
-                            <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-sm flex flex-col justify-center">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Tax</span>
-                                <span className="text-xl font-black text-slate-700 leading-none">₹{totals.tax}</span>
+                            <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[70px] justify-end font-mono">
+                                ₹{totals.totalTax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </div>
                         </div>
 
-                        {/* Right: Grand Total & Action */}
-                        <div className="flex-[0.8] flex items-center justify-end gap-6 pl-8 border-l border-slate-200">
-                            <div className="text-right">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Grand Total</span>
-                                <div className="text-4xl font-black text-slate-900 tracking-tighter leading-none mt-1">
-                                    <span className="text-2xl text-slate-400 align-top mr-1">₹</span>
-                                    {Math.round(totals.grandTotal).toLocaleString()}
-                                </div>
+                        {/* Net Payable - High Contrast */}
+                        <div className="flex border border-white/40 rounded overflow-hidden h-8 ml-2 shadow-lg ring-1 ring-white/20">
+                            <div className="bg-white/20 px-2 flex items-center border-r border-white/20 text-[10px] font-bold uppercase text-white">
+                                Net Payable
                             </div>
-                            <button
-                                onClick={initiatePayment}
-                                disabled={cart.length === 0}
-                                className="h-14 px-8 bg-slate-900 text-white rounded-xl font-bold uppercase text-sm tracking-[0.2em] shadow-lg shadow-slate-200 hover:bg-slate-800 disabled:opacity-50 disabled:shadow-none transition-all active:scale-95 flex flex-col items-center justify-center"
-                            >
-                                <span>Complete</span>
-                                <span className="text-[9px] opacity-60 font-medium tracking-normal capitalize">Save & Print</span>
-                            </button>
+                            <div className="bg-white px-3 flex items-center text-[11px] font-bold font-mono" style={{ color: theme.primaryColor }}>
+                                ₹{totals.grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="text-right flex items-center gap-5 ml-4">
+                        <div className="text-[11px] text-white/60 font-bold uppercase tracking-widest whitespace-nowrap">Balance Due</div>
+                        <div className="text-2xl font-bold font-mono leading-none tracking-tight text-white drop-shadow-sm">
+                            ₹{totals.grandTotal?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* PAYMENT MODAL */}
-            <AnimatePresence>
-                {showPaymentModal && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4">
-                        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col pt-6 pb-6 relative">
-                            <button onClick={() => setShowPaymentModal(false)} className="absolute top-4 right-4 text-slate-400 hover:text-red-500"><FiX size={20} /></button>
-                            <h2 className="text-xl font-black text-center text-slate-800 mb-6">Payment Details</h2>
 
-                            <div className="px-8 space-y-6">
-                                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 text-center">
-                                    <p className="text-xs font-bold text-slate-400 uppercase">Payable Amount</p>
-                                    <p className="text-3xl font-black text-slate-900">₹{totals.grandTotal}</p>
-                                </div>
+            <CustomerModal
+                isOpen={isCustomerModalOpen}
+                onClose={() => setIsCustomerModalOpen(false)}
+                onSuccess={handleCustomerAdded}
+            />
+            <InvoiceItemsModal
+                isOpen={returnModalOpen}
+                onClose={() => setReturnModalOpen(false)}
+                invoice={fetchedReturnInvoice}
+                onAddItems={handleReturnItemsAdd}
+            />
 
-                                <div className="grid grid-cols-3 gap-2">
-                                    {['Cash', 'Card', 'UPI'].map(m => (
-                                        <button key={m} onClick={() => setPaymentData(p => ({ ...p, method: m }))} className={`h-10 text-xs font-bold rounded-lg border-2 transition-all ${paymentData.method === m ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-100 text-slate-500'}`}>{m}</button>
-                                    ))}
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-xs font-bold text-slate-500">Amount Received</label>
-                                    <input type="number" autoFocus value={paymentData.paidAmount} onChange={e => setPaymentData(p => ({ ...p, paidAmount: e.target.value }))} className="w-full h-12 border-2 border-slate-200 rounded-xl px-4 text-xl font-black outline-none focus:border-amber-500" placeholder="0.00" />
-                                </div>
+            {/* Hidden Print Component */}
+            <div className="hidden">
+                {printData && company && (
+                    <EstimatePrint
+                        ref={printRef}
+                        data={printData.sale ? printData : {
+                            sale: {
+                                ...printData.headerData,
+                                items: (printData.items || []).map(i => ({
+                                    ...i,
+                                    name: i.productName,
+                                    total: i.finalAmount, // Taxable amount
+                                    purity: i.salesTouch
+                                })),
+                                totalAmount: printData.totals?.grandTotal, // Net Payable
+                                subTotal: printData.totals?.totalAmount, // Total Taxable
+                                taxAmount: printData.totals?.totalTax,
+                                invoiceNumber: (printData.headerData?.billSeries || 'MAIN') + '-' + (printData.headerData?.id || 'DRAFT'),
+                                saleDate: printData.headerData?.billDate,
+                                salesman: { name: salesmen.find(s => s.id === parseInt(printData.headerData?.salesmanId))?.name || 'ADMIN' }
+                            },
+                            company
+                        }}
+                    />
+                )}
+            </div>
+            {/* Image Preview Modal with Lens Zoom */}
+            {viewingImage && (
+                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setViewingImage(null)}>
+                    <div className="bg-white rounded-xl shadow-2xl p-4 relative max-w-xl w-full overflow-hidden" onClick={e => e.stopPropagation()}>
+                        <button
+                            onClick={() => setViewingImage(null)}
+                            className="absolute top-3 right-3 p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors z-[210] shadow-sm"
+                        >
+                            <FaTimes size={14} className="text-gray-600" />
+                        </button>
+
+                        <div className="flex flex-col gap-4">
+                            <div className="flex items-center gap-2 border-b pb-2">
+                                <FaSearchPlus className="text-primary" />
+                                <h3 className="font-bold text-gray-800 text-sm italic uppercase tracking-wider">Lens Zoom Inspector</h3>
                             </div>
 
-                            <div className="px-8 mt-8">
-                                <button onClick={handleCheckout} className="w-full h-14 bg-green-600 hover:bg-green-700 text-white rounded-xl font-black uppercase text-sm tracking-widest shadow-lg shadow-green-200">Confirm Payment</button>
+                            {/* ZOOM CONTAINER */}
+                            <div
+                                className="relative w-full aspect-square bg-gray-50 rounded-lg border overflow-hidden cursor-crosshair group"
+                                onMouseEnter={() => setShowLens(true)}
+                                onMouseLeave={() => setShowLens(false)}
+                                onMouseMove={(e) => {
+                                    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+                                    const x = ((e.clientX - left) / width) * 100;
+                                    const y = ((e.clientY - top) / height) * 100;
+                                    setZoomPos({ x, y });
+                                }}
+                            >
+                                <img
+                                    src={getServerUrl(viewingImage)}
+                                    alt="Product"
+                                    className="w-full h-full object-contain"
+                                />
+
+                                {/* LENS EFFECT */}
+                                {showLens && (
+                                    <div
+                                        className="absolute pointer-events-none border-2 border-white/80 rounded-full shadow-2xl"
+                                        style={{
+                                            width: '180px',
+                                            height: '180px',
+                                            top: `${zoomPos.y}%`,
+                                            left: `${zoomPos.x}%`,
+                                            transform: 'translate(-50%, -50%)',
+                                            backgroundImage: `url(${getServerUrl(viewingImage)})`,
+                                            backgroundSize: '400%',
+                                            backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
+                                            boxShadow: '0 0 40px rgba(0,0,0,0.5)',
+                                            zIndex: 20
+                                        }}
+                                    />
+                                )}
+                            </div>
+
+                            <div className="flex justify-between items-center px-2">
+                                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Hover to magnify details</p>
+                                <div className="flex items-center gap-1.5 text-primary">
+                                    <FaSearchPlus size={10} />
+                                    <span className="text-[10px] font-black">4X ZOOM</span>
+                                </div>
                             </div>
                         </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* CUSTOMER MODAL */}
-            <AnimatePresence>
-                {showCustomerModal && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4">
-                        <motion.div initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-                            <div className="flex justify-between items-center p-6 border-b border-slate-100">
-                                <h2 className="text-lg font-black text-slate-800">New Customer</h2>
-                                <button onClick={() => setShowCustomerModal(false)} className="text-slate-400 hover:text-red-500"><FiX size={20} /></button>
-                            </div>
-
-                            <form onSubmit={handleCreateCustomer} className="p-6 space-y-4 overflow-y-auto">
-                                <div className="bg-slate-900 p-4 rounded-xl text-white space-y-2">
-                                    <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">GST Lookup</label>
-                                    <div className="flex gap-2">
-                                        <input
-                                            value={newCustomerData.gstin}
-                                            onChange={e => setNewCustomerData({ ...newCustomerData, gstin: e.target.value.toUpperCase() })}
-                                            placeholder="15-DIGIT GSTIN"
-                                            className="flex-1 bg-white/10 border border-white/20 rounded-lg px-3 h-10 text-sm font-mono uppercase outline-none focus:bg-white/20"
-                                            maxLength={15}
-                                        />
-                                        <button type="button" onClick={verifyGSTIN} disabled={verifyingGST} className="bg-amber-500 text-white px-4 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-amber-600 disabled:opacity-50">
-                                            {verifyingGST ? '...' : 'Verify'}
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold uppercase text-slate-500">Full Name *</label>
-                                    <input required value={newCustomerData.name} onChange={e => setNewCustomerData({ ...newCustomerData, name: e.target.value })} className="w-full h-10 border border-slate-200 rounded-lg px-3 text-sm font-bold outline-none focus:border-blue-500 bg-slate-50" placeholder="Customer Name" />
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] font-bold uppercase text-slate-500">Phone</label>
-                                        <input value={newCustomerData.phone} onChange={e => setNewCustomerData({ ...newCustomerData, phone: e.target.value })} className="w-full h-10 border border-slate-200 rounded-lg px-3 text-sm font-bold outline-none focus:border-blue-500 bg-slate-50" placeholder="Mobile" />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] font-bold uppercase text-slate-500">Type</label>
-                                        <select value={newCustomerData.partyType} onChange={e => setNewCustomerData({ ...newCustomerData, partyType: e.target.value })} className="w-full h-10 border border-slate-200 rounded-lg px-3 text-sm font-bold outline-none focus:border-blue-500 bg-slate-50">
-                                            <option value="B2C">Retail (B2C)</option>
-                                            <option value="B2B">Business (B2B)</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold uppercase text-slate-500">Address</label>
-                                    <textarea value={newCustomerData.address} onChange={e => setNewCustomerData({ ...newCustomerData, address: e.target.value })} className="w-full h-20 border border-slate-200 rounded-lg px-3 py-2 text-sm font-bold outline-none focus:border-blue-500 bg-slate-50 resize-none" placeholder="Billing Address"></textarea>
-                                </div>
-
-                                <div className="grid grid-cols-3 gap-3">
-                                    <input value={newCustomerData.city} onChange={e => setNewCustomerData({ ...newCustomerData, city: e.target.value })} className="h-10 border border-slate-200 rounded-lg px-3 text-xs font-bold bg-slate-50 outline-none" placeholder="City" />
-                                    <input value={newCustomerData.state} onChange={e => setNewCustomerData({ ...newCustomerData, state: e.target.value })} className="h-10 border border-slate-200 rounded-lg px-3 text-xs font-bold bg-slate-50 outline-none" placeholder="State" />
-                                    <input value={newCustomerData.pincode} onChange={e => setNewCustomerData({ ...newCustomerData, pincode: e.target.value })} className="h-10 border border-slate-200 rounded-lg px-3 text-xs font-bold bg-slate-50 outline-none" placeholder="Pin" />
-                                </div>
-
-                                <button type="submit" className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold uppercase tracking-widest shadow-lg shadow-blue-200 mt-4">Create Customer</button>
-                            </form>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            <div style={{ display: 'none' }}>
-                <DynamicInvoice ref={componentRef} printData={lastSale} companyProfile={companyProfile} invoiceSettings={invoiceSettings} />
-            </div>
-        </div >
-    );
-}
-
-function InputGroup({ label, width, value, onChange, readOnly, bg = 'bg-white', italicLabel, type = 'text', align = 'right' }) {
-    return (
-        <div className={`space-y-0.5 ${width}`}>
-            <label className={`text-[10px] font-bold text-slate-500 uppercase truncate mb-0.5 ${italicLabel ? 'italic text-teal-700' : ''}`}>{label}</label>
-            <input
-                type={type}
-                value={value}
-                onChange={e => onChange && onChange(e.target.value)}
-                readOnly={readOnly}
-                className={`w-full h-8 border border-slate-300 rounded px-2 text-[11px] font-bold text-slate-700 outline-none focus:border-blue-500 ${bg} ${readOnly ? 'cursor-not-allowed text-slate-500' : ''} text-${align}`}
-                onFocus={e => e.target.select()}
+                    </div>
+                </div>
+            )}
+            {/* Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={confirmModal.isOpen}
+                onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+                onConfirm={confirmModal.onConfirm}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                variant={confirmModal.variant}
+                confirmLabel={confirmModal.confirmLabel}
+                cancelLabel="Cancel"
             />
         </div>
     );
 }
-
-function SummaryBlock({ label, value, unit, highlight }) {
-    return (
-        <div className="bg-teal-900 rounded p-2 border border-teal-800 relative overflow-hidden">
-            {highlight && <div className="absolute top-0 right-0 w-6 h-6 bg-teal-500 blur-xl opacity-20" />}
-            <p className="text-[9px] font-bold text-teal-300 uppercase tracking-wide mb-0.5 opacity-80">{label}</p>
-            <p className={`text-lg font-black leading-none ${highlight ? 'text-amber-400' : 'text-slate-100'}`}>{value} <span className="text-[10px] font-bold text-teal-500 ml-0.5">{unit}</span></p>
-        </div>
-    );
-}
-

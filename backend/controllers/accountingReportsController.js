@@ -63,7 +63,11 @@ const fetchLedgerMovements = async (startDate, endDate) => {
 
 exports.getTrialBalance = async (req, res) => {
   try {
-    const { startDate, endDate, branchId, groupName } = req.query;
+    let { startDate, endDate, branchId, groupName } = req.query;
+
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      branchId = req.user.branchId?.toString();
+    }
 
     const start = startDate ? new Date(startDate) : null;
     if (start) start.setHours(0, 0, 0, 0);
@@ -72,8 +76,12 @@ exports.getTrialBalance = async (req, res) => {
     end.setHours(23, 59, 59, 999);
 
     // 0. Fetch Active Branches (For Columns)
+    const branchWhere = { isActive: true };
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      branchWhere.id = req.user.branchId;
+    }
     const allBranches = await prisma.branch.findMany({
-      where: { isActive: true },
+      where: branchWhere,
       select: { id: true, name: true }
     });
 
@@ -317,7 +325,11 @@ exports.getTrialBalance = async (req, res) => {
 
 exports.getGroupReport = async (req, res) => {
   try {
-    const { startDate, endDate, branchId, groupName } = req.query;
+    let { startDate, endDate, branchId, groupName } = req.query;
+
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      branchId = req.user.branchId?.toString();
+    }
     logDebug(`getGroupReport called for group: ${groupName}, branch: ${branchId}, start: ${startDate}, end: ${endDate}`);
 
     if (!groupName) return res.status(400).json({ error: 'Group Name is required' });
@@ -329,8 +341,12 @@ exports.getGroupReport = async (req, res) => {
     end.setHours(23, 59, 59, 999);
 
     // 0. Fetch Active Branches (For Columns)
+    const branchWhere = { isActive: true };
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      branchWhere.id = req.user.branchId;
+    }
     const allBranches = await prisma.branch.findMany({
-      where: { isActive: true },
+      where: branchWhere,
       select: { id: true, name: true }
     });
 
@@ -672,7 +688,11 @@ const calculateStockData = async (date, branchId) => {
 
 exports.getProfitLoss = async (req, res) => {
   try {
-    const { startDate, endDate, branchId } = req.query;
+    let { startDate, endDate, branchId } = req.query;
+
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      branchId = req.user.branchId?.toString();
+    }
     // Start of day
     const start = startDate ? new Date(startDate) : new Date(new Date().getFullYear(), 3, 1); // April 1st default
     const end = endDate ? new Date(endDate) : new Date();
@@ -900,7 +920,11 @@ exports.getProfitLoss = async (req, res) => {
 
 exports.getBalanceSheet = async (req, res) => {
   try {
-    const { asOfDate, branchId } = req.query;
+    let { asOfDate, branchId } = req.query;
+
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      branchId = req.user.branchId?.toString();
+    }
     const date = asOfDate ? new Date(asOfDate) : new Date();
     date.setHours(23, 59, 59, 999);
 
@@ -1080,7 +1104,11 @@ exports.getBalanceSheet = async (req, res) => {
 
 exports.getLedgerStatement = async (req, res) => {
   try {
-    const { ledgerId, startDate, endDate } = req.query;
+    let { ledgerId, startDate, endDate, branchId } = req.query;
+
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      branchId = req.user.branchId?.toString();
+    }
 
     if (!ledgerId) {
       return res.status(400).json({ error: 'Ledger ID is required' });
@@ -1108,7 +1136,8 @@ exports.getLedgerStatement = async (req, res) => {
           debitLedgerId: parseInt(ledgerId),
           voucher: {
             status: 'POSTED',
-            date: { lt: start }
+            date: { lt: start },
+            ...(branchId ? { branchId: parseInt(branchId) } : {})
           }
         }
       });
@@ -1120,7 +1149,8 @@ exports.getLedgerStatement = async (req, res) => {
           creditLedgerId: parseInt(ledgerId),
           voucher: {
             status: 'POSTED',
-            date: { lt: start }
+            date: { lt: start },
+            ...(branchId ? { branchId: parseInt(branchId) } : {})
           }
         }
       });
@@ -1150,7 +1180,8 @@ exports.getLedgerStatement = async (req, res) => {
         debitLedgerId: parseInt(ledgerId),
         voucher: {
           status: 'POSTED',
-          ...dateFilter
+          ...dateFilter,
+          ...(branchId ? { branchId: parseInt(branchId) } : {})
         }
       },
       include: {
@@ -1164,7 +1195,8 @@ exports.getLedgerStatement = async (req, res) => {
         creditLedgerId: parseInt(ledgerId),
         voucher: {
           status: 'POSTED',
-          ...dateFilter
+          ...dateFilter,
+          ...(branchId ? { branchId: parseInt(branchId) } : {})
         }
       },
       include: {
@@ -1232,7 +1264,11 @@ exports.getLedgerStatement = async (req, res) => {
 
 exports.getDayBook = async (req, res) => {
   try {
-    const { date } = req.query;
+    let { date, branchId } = req.query;
+
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      branchId = req.user.branchId?.toString();
+    }
 
     if (!date) {
       return res.status(400).json({ error: 'Date is required' });
@@ -1248,7 +1284,8 @@ exports.getDayBook = async (req, res) => {
           gte: selectedDate,
           lt: nextDate
         },
-        status: 'POSTED'
+        status: 'POSTED',
+        ...(branchId ? { branchId: parseInt(branchId) } : {})
       },
       include: {
         entries: {
@@ -1281,7 +1318,11 @@ exports.getDayBook = async (req, res) => {
 
 exports.getMISReport = async (req, res) => {
   try {
-    const { startDate, endDate, branchId } = req.query;
+    let { startDate, endDate, branchId } = req.query;
+
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      branchId = req.user.branchId?.toString();
+    }
     const start = startDate ? new Date(startDate) : null;
     const end = endDate ? new Date(endDate) : new Date();
     const branch = branchId ? parseInt(branchId) : null;
@@ -1608,3 +1649,82 @@ async function calculateClosingBalance(ledgerId, asOfDate, branchId) {
     branches: branchBalances
   };
 }
+
+// ==================== POSTED ENTRIES ====================
+
+exports.getPostedEntries = async (req, res) => {
+  try {
+    const { startDate, endDate, branchId, ledgerId, searchTerm } = req.query;
+
+    const start = startDate ? new Date(startDate) : new Date(new Date().setDate(new Date().getDate() - 30));
+    start.setHours(0, 0, 0, 0);
+
+    const end = endDate ? new Date(endDate) : new Date();
+    end.setHours(23, 59, 59, 999);
+
+    const where = {
+      voucher: {
+        date: { gte: start, lte: end },
+        status: 'POSTED'
+      }
+    };
+
+    // Branch filter
+    if (req.user.role !== 'admin') {
+      where.voucher.branchId = req.user.branchId;
+    } else if (branchId) {
+      where.voucher.branchId = parseInt(branchId);
+    }
+
+    // Ledger filter
+    if (ledgerId) {
+      where.OR = [
+        { debitLedgerId: parseInt(ledgerId) },
+        { creditLedgerId: parseInt(ledgerId) }
+      ];
+    }
+
+    // Search term (Narration or Voucher Number)
+    if (searchTerm) {
+      where.OR = [
+        { description: { contains: searchTerm, mode: 'insensitive' } },
+        { voucher: { voucherNumber: { contains: searchTerm, mode: 'insensitive' } } },
+        { voucher: { narration: { contains: searchTerm, mode: 'insensitive' } } }
+      ];
+    }
+
+    const entries = await prisma.journalEntry.findMany({
+      where,
+      include: {
+        voucher: {
+          include: {
+            creator: {
+              select: { name: true, username: true }
+            }
+          }
+        },
+        debitLedger: { select: { name: true, id: true } },
+        creditLedger: { select: { name: true, id: true } }
+      },
+      orderBy: {
+        voucher: { date: 'desc' }
+      }
+    });
+
+    // Calculate totals
+    const totals = entries.reduce((acc, entry) => {
+      acc.totalDebit += entry.debitLedgerId ? parseFloat(entry.amount || 0) : 0;
+      acc.totalCredit += entry.creditLedgerId ? parseFloat(entry.amount || 0) : 0;
+      return acc;
+    }, { totalDebit: 0, totalCredit: 0 });
+
+    res.json({
+      entries,
+      totals,
+      filters: { start, end, branchId, ledgerId }
+    });
+  } catch (err) {
+    console.error("Error in getPostedEntries:", err);
+    res.status(500).json({ error: err.message });
+  }
+};

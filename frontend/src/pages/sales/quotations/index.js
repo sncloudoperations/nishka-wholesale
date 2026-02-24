@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
-import { FiPlus, FiPrinter, FiEye, FiCheckCircle, FiFileText, FiDollarSign, FiX, FiMessageSquare } from 'react-icons/fi';
+import { FiPlus, FiPrinter, FiEye, FiCheckCircle, FiFileText, FiDollarSign, FiX, FiMessageSquare, FiClock, FiRefreshCw } from 'react-icons/fi';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
@@ -187,12 +187,19 @@ export default function QuotationsList() {
                                     ₹{Number(q.totalAmount).toFixed(2)}
                                 </td>
                                 <td className="px-6 py-4">
-                                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
-                                            ${q.status === 'CONVERTED' ? 'bg-green-100 text-green-800' :
-                                            q.status === 'DRAFT' ? 'bg-gray-100 text-gray-800' :
-                                                'bg-blue-100 text-blue-800'}`}>
-                                        {q.status}
-                                    </span>
+                                    {(() => {
+                                        const config = {
+                                            CONVERTED: { bg: 'bg-emerald-100 text-emerald-800', icon: <FiCheckCircle size={12} /> },
+                                            DRAFT: { bg: 'bg-slate-100 text-slate-700', icon: <FiClock size={12} /> },
+                                            PENDING: { bg: 'bg-amber-100 text-amber-800', icon: <FiClock size={12} /> }
+                                        }[q.status] || { bg: 'bg-blue-100 text-blue-800', icon: <FiFileText size={12} /> };
+
+                                        return (
+                                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-bold uppercase ${config.bg}`}>
+                                                {config.icon} {q.status}
+                                            </span>
+                                        );
+                                    })()}
                                 </td>
                                 <td className="px-6 py-4 text-right flex justify-end gap-2">
                                     {q.status !== 'CONVERTED' && (

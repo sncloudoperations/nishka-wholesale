@@ -22,11 +22,11 @@ export default function SalesmanReport() {
         if (storedUser) {
             const u = JSON.parse(storedUser);
             setUser(u);
-            setSelectedBranch(u.branchId?.toString() || '');
-            if (u.role === 'admin' || u.branchType === 'HEAD_OFFICE') {
+            const isGlobal = u.role === 'admin' || u.branchType === 'HEAD_OFFICE';
+            setSelectedBranch(isGlobal ? 'all' : (u.branchId?.toString() || ''));
+
+            if (isGlobal) {
                 api.get('/branches').then(res => setBranches(res.data)).catch(console.error);
-            } else {
-                setSelectedBranch(u.branchId?.toString() || '');
             }
         }
     }, []);

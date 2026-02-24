@@ -16,6 +16,9 @@ export default function SalesReturn() {
   const [lastReturn, setLastReturn] = useState(null);
   const [companyProfile, setCompanyProfile] = useState(null);
   const [invoiceSettings, setInvoiceSettings] = useState(null);
+  const [user, setUser] = useState(null);
+  const [branches, setBranches] = useState([]);
+  const [branchId, setBranchId] = useState('');
 
   const componentRef = useRef();
 
@@ -25,13 +28,20 @@ export default function SalesReturn() {
 
   const fetchSettings = async () => {
     try {
-      const user = JSON.parse(localStorage.getItem('user'));
-      const [compRes, branchRes] = await Promise.all([
+      const storedUser = JSON.parse(localStorage.getItem('user'));
+      setUser(storedUser);
+      if (storedUser?.branchId) {
+        setBranchId(storedUser.branchId.toString());
+      }
+
+      const [compRes, branchRes, allBranchesRes] = await Promise.all([
         api.get('/company'),
-        user?.branchId ? api.get(`/branches/${user.branchId}`) : null
+        storedUser?.branchId ? api.get(`/branches/${storedUser.branchId}`) : null,
+        api.get('/branches')
       ]);
 
       setCompanyProfile(compRes.data);
+      setBranches(allBranchesRes.data);
 
       if (branchRes?.data?.invoiceSettings) {
         setInvoiceSettings(branchRes.data.invoiceSettings);
@@ -119,7 +129,8 @@ export default function SalesReturn() {
           price: i.unitPrice,
           discountAmount: i.discountAmount || 0,
           taxPercent: i.taxPercent || 0
-        })).map(i => ({ ...i, quantity: i.returnQty })) // Normalize for createSale
+        })).map(i => ({ ...i, quantity: i.returnQty })), // Normalize for createSale
+        branchId: parseInt(branchId)
       };
 
       const { data } = await api.post('/sales', payload);
@@ -255,10 +266,22 @@ export default function SalesReturn() {
               </button>
             </div>
 
-            <div className="p-4 bg-amber-50 rounded-xl border border-amber-100 flex gap-3">
-              <div className="text-amber-500 mt-1">⚠️</div>
-              <div className="text-xs text-amber-800 leading-relaxed">
-                <strong>Stock Update:</strong> Processing a return will automatically increment the physical stock for the selected items in your inventory.
+            <div className="card border-0 shadow-sm p-6 bg-white rounded-2xl">
+              <h3 className="font-bold text-slate-800 mb-4 border-b pb-2">Branch Selection</h3>
+              <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Return To Branch</label>
+              <SearchableSelect
+                options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                value={branchId}
+                onChange={val => setBranchId(val)}
+                placeholder="Select Branch"
+                disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
+                className="mb-4"
+              />
+              <div className="p-4 bg-amber-50 rounded-xl border border-amber-100 flex gap-3">
+                <div className="text-amber-500 mt-1">⚠️</div>
+                <div className="text-xs text-amber-800 leading-relaxed">
+                  <strong>Stock Update:</strong> Processing a return will automatically increment the physical stock for the selected items in your inventory.
+                </div>
               </div>
             </div>
           </div>

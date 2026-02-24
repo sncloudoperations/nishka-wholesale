@@ -1,15 +1,18 @@
 import { useState, useEffect } from 'react';
-import { FiX, FiPackage, FiCpu, FiUser, FiClock, FiDollarSign, FiBox } from 'react-icons/fi';
+import { FiX, FiPackage, FiCpu, FiUser, FiClock, FiDollarSign, FiBox, FiEdit2, FiCheck } from 'react-icons/fi';
 import api from '@/lib/api';
 import { formatDate } from '@/utils/dateUtils';
 
 export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
     const [details, setDetails] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editForm, setEditForm] = useState({});
 
     useEffect(() => {
         if (isOpen && barcodeId) {
             fetchDetails();
+            setIsEditing(false);
         }
     }, [isOpen, barcodeId]);
 
@@ -18,10 +21,25 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
         try {
             const { data } = await api.get(`/barcodes/${barcodeId}`);
             setDetails(data);
+            setEditForm({
+                touch: data.touch || '',
+                stoneCharge: data.stoneCharge || ''
+            });
         } catch (err) {
             console.error(err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleUpdate = async () => {
+        try {
+            await api.put(`/barcodes/${barcodeId}`, editForm);
+            setIsEditing(false);
+            fetchDetails();
+        } catch (err) {
+            console.error(err);
+            alert('Failed to update details');
         }
     };
 
@@ -42,9 +60,25 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
                             </p>
                         )}
                     </div>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2 hover:bg-slate-100 rounded-full transition-colors">
-                        <FiX size={20} />
-                    </button>
+                    <div className="flex items-center gap-2">
+                        {isEditing ? (
+                            <>
+                                <button onClick={() => setIsEditing(false)} className="text-xs font-bold text-slate-500 hover:text-slate-700 px-3 py-1.5 rounded hover:bg-slate-100 transition-colors">
+                                    Cancel
+                                </button>
+                                <button onClick={handleUpdate} className="text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-3 py-1.5 rounded flex items-center gap-1 transition-colors shadow-sm">
+                                    <FiCheck size={14} /> Save
+                                </button>
+                            </>
+                        ) : (
+                            <button onClick={() => setIsEditing(true)} className="text-slate-400 hover:text-teal-600 p-2 hover:bg-teal-50 rounded-full transition-colors" title="Edit Details">
+                                <FiEdit2 size={18} />
+                            </button>
+                        )}
+                        <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2 hover:bg-slate-100 rounded-full transition-colors ml-1">
+                            <FiX size={20} />
+                        </button>
+                    </div>
                 </div>
 
                 <div className="p-6 max-h-[70vh] overflow-y-auto">
@@ -82,9 +116,44 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
                                     <DetailRow label="Gross Weight" value={`${Number(details.grossWeight).toFixed(3)} g`} />
                                     <DetailRow label="Stone Weight" value={`${Number(details.stoneWeight).toFixed(3)} g`} />
                                     <DetailRow label="Net Weight" value={`${Number(details.netWeight).toFixed(3)} g`} highlight />
-                                    <DetailRow label="Touch" value={details.touch ? `${details.touch}%` : '-'} />
+
+                                    {isEditing ? (
+                                        <>
+                                            <div className="flex justify-between items-center py-1">
+                                                <span className="text-xs text-slate-500 font-medium">Touch</span>
+                                                <div className="flex items-center gap-1 justify-end w-24">
+                                                    <input
+                                                        type="number" step="0.01"
+                                                        value={editForm.touch}
+                                                        onChange={e => setEditForm({ ...editForm, touch: e.target.value })}
+                                                        className="w-full text-right text-xs font-bold border rounded px-1 py-0.5 outline-none focus:ring-1 ring-teal-500"
+                                                        placeholder="%"
+                                                    />
+                                                    <span className="text-[10px] text-slate-400">%</span>
+                                                </div>
+                                            </div>
+                                            <div className="flex justify-between items-center py-1">
+                                                <span className="text-xs text-slate-500 font-medium">Stone Charge</span>
+                                                <div className="flex items-center gap-1 justify-end w-24">
+                                                    <span className="text-[10px] text-slate-400">₹</span>
+                                                    <input
+                                                        type="number" step="0.01"
+                                                        value={editForm.stoneCharge}
+                                                        onChange={e => setEditForm({ ...editForm, stoneCharge: e.target.value })}
+                                                        className="w-full text-right text-xs font-bold border rounded px-1 py-0.5 outline-none focus:ring-1 ring-teal-500"
+                                                        placeholder="0.00"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <DetailRow label="Touch" value={details.touch ? `${details.touch}%` : '-'} />
+                                            <DetailRow label="Stone Charge" value={Number(details.stoneCharge) ? `₹ ${Number(details.stoneCharge).toFixed(2)}` : '-'} />
+                                        </>
+                                    )}
+
                                     <DetailRow label="Touch Code" value={details.touchCode || '-'} />
-                                    <DetailRow label="Stone Charge" value={Number(details.stoneCharge) ? `₹ ${Number(details.stoneCharge).toFixed(2)}` : '-'} />
                                     <DetailRow label="Purchase Cost" value={Number(details.purchaseCost) ? `₹ ${Number(details.purchaseCost).toFixed(2)}` : '-'} />
                                 </div>
                             </div>

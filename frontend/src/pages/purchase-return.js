@@ -48,7 +48,7 @@ export default function PurchaseReturn() {
             height={0}
             handle={
                 <span
-                    className="react-resizable-handle group-hover:bg-blue-400/50 transition-colors"
+                    className="react-resizable-handle group-hover:bg-primary/50 transition-colors"
                     onClick={(e) => e.stopPropagation()}
                     style={{ width: '4px', height: '100%', position: 'absolute', right: '0', bottom: 0, cursor: 'col-resize', zIndex: 10 }}
                 />
@@ -131,7 +131,8 @@ export default function PurchaseReturn() {
         if (storedUser) {
             const u = JSON.parse(storedUser);
             setUser(u);
-            if (u.role !== 'admin' && u.branchType !== 'HEAD_OFFICE') {
+            const isGlobal = u.role === 'admin' && !u.branchId;
+            if (!isGlobal) {
                 setSelectedBranch(u.branchId?.toString() || '');
                 setCostCenter(u.branchName || 'Main');
             }
@@ -453,7 +454,7 @@ export default function PurchaseReturn() {
         <div>
             <div className="flex justify-between items-center mb-8">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tighter text-slate-900 uppercase">
+                    <h1 className="text-xl font-semibold tracking-tighter text-primary uppercase">
                         {editMode ? 'Edit Return (Draft)' : 'Purchase Return'}
                     </h1>
                     <p className="text-slate-500 text-[11px] mt-1 font-semibold tracking-wide uppercase opacity-70">Inventory Management System</p>
@@ -483,14 +484,14 @@ export default function PurchaseReturn() {
                 <div className="flex flex-col h-[calc(100vh-140px)] overflow-hidden">
 
                     {/* SCANNER HEADER */}
-                    <div className="bg-slate-900 p-4 rounded-xl shadow-lg mb-4 flex items-center justify-between text-white">
+                    <div className="bg-primary-dark p-4 rounded-xl shadow-lg mb-4 flex items-center justify-between text-white">
                         <div className="flex items-center gap-4 w-full">
                             <TbBarcode className="text-3xl text-yellow-400" />
                             <div className="flex-1">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Scan Item to Return</p>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">Scan Item to Return</p>
                                 <input
                                     ref={barcodeInputRef}
-                                    className="bg-slate-800 border-none text-white font-mono text-lg w-full focus:ring-0 placeholder-slate-600"
+                                    className="bg-white/10 border-none text-white font-mono text-lg w-full focus:ring-0 placeholder-white/20"
                                     placeholder="Scan Barcode Here..."
                                     value={scanCode}
                                     onChange={(e) => setScanCode(e.target.value)}
@@ -499,11 +500,11 @@ export default function PurchaseReturn() {
                                 />
                             </div>
                         </div>
-                        <div className="pl-6 border-l border-slate-700 flex gap-2">
-                            <button onClick={() => handleSubmit('DRAFT')} className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg font-bold uppercase tracking-wider text-xs transition-all shadow-md">
+                        <div className="pl-6 border-l border-white/20 flex gap-2">
+                            <button onClick={() => handleSubmit('DRAFT')} className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg font-bold uppercase tracking-wider text-xs transition-all shadow-md">
                                 <FiSave size={16} /> Save Draft
                             </button>
-                            <button onClick={() => handleSubmit('COMPLETED')} className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg font-bold uppercase tracking-wider text-xs transition-all shadow-md">
+                            <button onClick={() => handleSubmit('COMPLETED')} className="flex items-center gap-2 bg-red-600 hover:opacity-90 text-white px-6 py-2 rounded-lg font-bold uppercase tracking-wider text-xs transition-all shadow-md">
                                 <FiSave size={16} /> Finalize Return
                             </button>
                         </div>
@@ -542,7 +543,7 @@ export default function PurchaseReturn() {
                                 value={costCenter}
                                 onChange={setCostCenter}
                                 className="h-9 text-xs"
-                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                                disabled={!(user?.role === 'admin' && !user?.branchId)}
                             />
                         </div>
                     </div>
@@ -597,7 +598,7 @@ export default function PurchaseReturn() {
                                         </tr>
                                     ))}
                                 </tbody>
-                                <tfoot className="sticky bottom-0 z-20 bg-slate-900 text-white font-black uppercase text-[13px] border-t-2 border-slate-800">
+                                <tfoot className="sticky bottom-0 z-20 bg-primary-dark text-white font-black uppercase text-[13px] border-t-2 border-primary-dark/20">
                                     <tr>
                                         <td className="p-3 border-r border-slate-800" colSpan="4">TOTALS ({rows.length} Items)</td>
                                         <td className="p-3 text-right border-r border-slate-800">{rows.reduce((s, r) => s + (parseFloat(r.quantity) || 0), 0)}</td>
@@ -636,7 +637,7 @@ export default function PurchaseReturn() {
                                 value={selectedBranch}
                                 onChange={e => setSelectedBranch(e.target.value)}
                                 className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white appearance-none cursor-pointer"
-                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                                disabled={!(user?.role === 'admin' && !user?.branchId)}
                             >
                                 {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
                                 {branches.map(b => (
@@ -729,7 +730,7 @@ export default function PurchaseReturn() {
                                                 <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{metalVal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                                 <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                                 <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{stoneAmt.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                                <td className="p-3 text-right font-semibold text-blue-500 text-[11px]">₹{tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                                <td className="p-3 text-right font-semibold text-primary text-[11px]">₹{tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                                 <td className="p-3 text-right font-black text-red-600 text-[11px]">₹{parseFloat(ret.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                                 <td className="p-3 text-center">
                                                     <span className="text-[10px] font-bold text-slate-400 border border-slate-200 px-2 py-0.5 rounded uppercase">{ret.paymentMethod || 'Note'}</span>
@@ -779,7 +780,7 @@ export default function PurchaseReturn() {
                                     <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.metalVal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                     <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                     <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.stoneAmt.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                    <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-blue-200">₹{historyTotals.tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                    <td className="p-3 text-right border-t border-white/10 whitespace-nowrap text-primary-light">₹{historyTotals.tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                     <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-red-400 text-[16px]">₹{historyTotals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                     <td className="p-4 border-t border-slate-800" colSpan="3"></td>
                                 </tr>

@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiRefreshCw, FiSave, FiList, FiPlus, FiTrash2, FiEdit2, FiCalendar, FiPrinter } from 'react-icons/fi';
-import ConfirmationModal from '@/components/ConfirmationModal';
 import ProfessionalModal from '@/components/ProfessionalModal';
 import VoucherPrint from '@/components/VoucherPrint';
 import SearchableSelect from '@/components/SearchableSelect';
+import { showDeleteConfirm, showConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
 export default function ContraEntry() {
     const [ledgers, setLedgers] = useState([]);
@@ -16,7 +16,8 @@ export default function ContraEntry() {
         toAccount: '',
         amount: '',
         narration: '',
-        reference: ''
+        reference: '',
+        branchId: ''
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -28,17 +29,37 @@ export default function ContraEntry() {
     const [deleteId, setDeleteId] = useState(null);
     const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
 
+    // Branch State
+    const [branches, setBranches] = useState([]);
+    const [user, setUser] = useState(null);
+    const isGlobal = user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE');
+
     // Print State
     const [printVoucher, setPrintVoucher] = useState(null);
 
     useEffect(() => {
-        fetchLedgers();
-        fetchHistory();
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            const u = JSON.parse(storedUser);
+            setUser(u);
+            api.get('/branches').then(res => {
+                setBranches(res.data);
+                const bId = u.branchId?.toString() || res.data[0]?.id?.toString() || '';
+                setFormData(prev => ({ ...prev, branchId: bId }));
+            });
+        }
     }, []);
+
+    useEffect(() => {
+        if (formData.branchId) {
+            fetchLedgers();
+            fetchHistory();
+        }
+    }, [formData.branchId]);
 
     const fetchLedgers = async () => {
         try {
-            const res = await api.get('/accounting/ledgers');
+            const res = await api.get(`/accounting/ledgers?branchId=${formData.branchId}`);
             setLedgers(res.data);
         } catch (err) {
             console.error(err);
@@ -49,7 +70,7 @@ export default function ContraEntry() {
     const fetchHistory = async () => {
         setHistoryLoading(true);
         try {
-            const res = await api.get('/accounting/vouchers?voucherType=CONTRA');
+            const res = await api.get(`/accounting/vouchers?voucherType=CONTRA&branchId=${formData.branchId}`);
             setVouchers(res.data);
         } catch (err) {
             console.error(err);
@@ -77,14 +98,15 @@ export default function ContraEntry() {
                     ...formData,
                     voucherType: 'CONTRA'
                 });
-                toast.success('Contra entry updated successfully!');
+                showSuccess('Updated!', 'Contra entry updated successfully!');
             } else {
                 res = await api.post('/accounting/vouchers/contra', formData);
-                toast.success(`Contra entry ${res.data.voucherNumber} created successfully!`);
+                showSuccess('Success!', `Contra entry ${res.data.voucherNumber} created successfully!`);
             }
 
             const savedVoucher = res.data;
-            if (window.confirm('Entry saved. Do you want to print the voucher?')) {
+            const printResult = await showConfirm('Print Voucher?', 'Entry saved. Do you want to print the voucher?', 'info', 'Yes, Print');
+            if (printResult.isConfirmed) {
                 const fullVoucher = await api.get(`/accounting/vouchers/${savedVoucher.id}`);
                 setPrintVoucher(fullVoucher.data);
             }
@@ -94,7 +116,7 @@ export default function ContraEntry() {
             fetchHistory();
             fetchLedgers();
         } catch (err) {
-            toast.error(err.response?.data?.error || 'Failed to save contra entry');
+            showError('Error!', err.response?.data?.error || 'Failed to save contra entry');
         } finally {
             setIsSubmitting(false);
         }
@@ -107,7 +129,8 @@ export default function ContraEntry() {
             toAccount: '',
             amount: '',
             narration: '',
-            reference: ''
+            reference: '',
+            branchId: user?.branchId?.toString() || branches[0]?.id?.toString() || ''
         });
         setEditId(null);
     };
@@ -123,25 +146,22 @@ export default function ContraEntry() {
             toAccount: debitEntry?.debitLedgerId || '',
             amount: v.totalAmount,
             narration: v.narration || '',
-            reference: v.reference || ''
+            reference: v.reference || '',
+            branchId: v.branchId?.toString() || ''
         });
         setActiveTab('create');
     };
 
-    const handleDeleteClick = (id) => {
-        setDeleteId(id);
-        setIsDeleteModalOpen(true);
-    };
-
-    const confirmDelete = async () => {
-        try {
-            await api.delete(`/accounting/vouchers/${deleteId}`);
-            toast.success('Voucher deleted successfully');
-            fetchHistory();
-        } catch (err) {
-            toast.error('Failed to delete voucher');
-        } finally {
-            setIsDeleteModalOpen(false);
+    const handleDeleteClick = async (id) => {
+        const result = await showDeleteConfirm('Confirm Cancellation', 'Are you sure you want to void this contra entry? This will immediately reverse all ledger impacts.');
+        if (result.isConfirmed) {
+            try {
+                await api.delete(`/accounting/vouchers/${id}`);
+                showSuccess('Voided!', 'Voucher deleted successfully');
+                fetchHistory();
+            } catch (err) {
+                showError('Error!', 'Failed to delete voucher');
+            }
         }
     };
 
@@ -178,19 +198,34 @@ export default function ContraEntry() {
                     <p className="text-slate-500 text-xs font-medium mt-1 uppercase tracking-wider">Transfer between cash and bank accounts</p>
                 </div>
 
-                <div className="flex bg-slate-100 p-1 rounded-lg w-fit shadow-inner">
-                    <button
-                        onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                <div className="flex flex-col md:flex-row gap-3">
+                    {/* Branch Selection */}
+                    <select
+                        value={formData.branchId}
+                        onChange={e => setFormData({ ...formData, branchId: e.target.value })}
+                        disabled={!isGlobal}
+                        className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold shadow-sm focus:ring-2 focus:ring-primary focus:border-primary placeholder-slate-400 disabled:opacity-70"
                     >
-                        <FiPlus /> {editId ? 'EDIT ENTRY' : 'NEW ENTRY'}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('history')}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
-                    >
-                        <FiList /> HISTORY
-                    </button>
+                        <option value="">Select Branch</option>
+                        {branches.map(b => (
+                            <option key={b.id} value={b.id}>{b.name}</option>
+                        ))}
+                    </select>
+
+                    <div className="flex bg-slate-100 p-1 rounded-lg w-fit shadow-inner">
+                        <button
+                            onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
+                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                            <FiPlus /> {editId ? 'EDIT ENTRY' : 'NEW ENTRY'}
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('history')}
+                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                            <FiList /> HISTORY
+                        </button>
+                    </div>
                 </div>
             </header>
 
@@ -207,7 +242,7 @@ export default function ContraEntry() {
                             </div>
                             {editId && (
                                 <button onClick={resetForm} className="text-[10px] font-bold text-white uppercase tracking-wider hover:underline flex items-center gap-1">
-                                    <FiX size={14} /> Cancel Editing
+                                    <FiTrash2 size={14} /> Cancel Editing
                                 </button>
                             )}
                         </div>
@@ -463,14 +498,6 @@ export default function ContraEntry() {
                     </div>
                 </div>
             )}
-
-            <ConfirmationModal
-                isOpen={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                onConfirm={confirmDelete}
-                title="Confirm Cancellation"
-                message="Are you sure you want to void this contra entry? This will immediately reverse all ledger impacts. This action cannot be undone."
-            />
 
             <ProfessionalModal
                 isOpen={isSaveModalOpen}

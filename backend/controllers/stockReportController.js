@@ -6,7 +6,7 @@ exports.getStockBalance = async (req, res) => {
         let queryBranchId = branchId;
 
         // Permission check
-        if (req.user.role !== 'admin') {
+        if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
             queryBranchId = req.user.branchId;
         }
 

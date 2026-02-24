@@ -9,24 +9,40 @@ const prisma = require('./prismaClient');
 
 const FinancePostingEngine = {
     /**
-     * Resolve a ledger for a specific transaction role.
+     * Resolve a ledger for a specific transaction role, optionally for a specific category.
      * @param {Object} tx - Prisma transaction client
      * @param {string} transactionType - e.g. 'PURCHASE', 'SALES'
      * @param {string} role - e.g. 'METAL_PURCHASE', 'TAX_INPUT_CGST'
+     * @param {number|null} categoryId - Optional category identifier
      * @returns {Promise<Object>} Resolved ledger data or throws error
      */
-    resolveLedger: async function (tx, transactionType, role) {
+    resolveLedger: async function (tx, transactionType, role, categoryId = null) {
         const client = tx || prisma;
 
-        const rule = await client.transactionPosting.findUnique({
-            where: {
-                transactionType_role: { transactionType, role }
-            },
-            include: { ledger: true }
-        });
+        // Try Category-Specific Mapping First
+        let rule = null;
+        if (categoryId) {
+            rule = await client.transactionPosting.findUnique({
+                where: {
+                    transactionType_role_categoryId: { transactionType, role, categoryId: parseInt(categoryId) }
+                },
+                include: { ledger: true }
+            });
+        }
+
+        // Fallback to Global Mapping
+        if (!rule) {
+            rule = await client.transactionPosting.findUnique({
+                where: {
+                    transactionType_role_categoryId: { transactionType, role, categoryId: null }
+                },
+                include: { ledger: true }
+            });
+        }
 
         if (!rule || !rule.ledger) {
-            throw new Error(`Finance Posting Error: Missing ledger mapping for [${transactionType} -> ${role}]. Please configure in Finance Posting Setup.`);
+            const catInfo = categoryId ? ` for Category ID ${categoryId}` : '';
+            throw new Error(`Finance Posting Error: Missing ledger mapping for [${transactionType} -> ${role}]${catInfo}. Please configure in Finance Posting Setup.`);
         }
 
         return {

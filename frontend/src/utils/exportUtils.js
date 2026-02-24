@@ -61,7 +61,7 @@ export const exportToPDF = (data, title = 'Report', columns = [], company = null
     // Company Name
     doc.setFontSize(20);
     doc.setFont(undefined, 'bold');
-    doc.setTextColor(theme?.primaryColor || '#10b981');
+    doc.setTextColor(theme?.primaryColor || '#0f172a');
     doc.text(company.companyName || 'My Company', 14, currentY);
     currentY += 8;
 
@@ -118,7 +118,7 @@ export const exportToPDF = (data, title = 'Report', columns = [], company = null
     theme: 'grid',
     styles: { fontSize: 8, cellPadding: 2 },
     headStyles: {
-      fillColor: theme?.primaryColor || [16, 185, 129], // Use theme color or Default Emerald
+      fillColor: theme?.primaryColor || [15, 23, 42], // Use theme color or Default Midnight (#0f172a)
       textColor: 255
     },
   });

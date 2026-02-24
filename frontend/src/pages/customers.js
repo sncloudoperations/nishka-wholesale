@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { FiPlus, FiTrash2, FiEdit2, FiUsers, FiMapPin, FiPhone, FiSearch, FiCheck, FiLoader } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -52,7 +53,9 @@ export default function Customers() {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this customer?')) return;
+    const result = await showDeleteConfirm('Delete Customer', 'Are you sure you want to delete this customer?');
+    if (!result.isConfirmed) return;
+
     try {
       await api.delete(`/customers/${id}`);
       toast.success('Customer deleted');

@@ -4,7 +4,7 @@ import api from '../../lib/api';
 import { FiFilter, FiDownload, FiPrinter, FiRefreshCw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 // Layout is applied globally in _app.js
 
 export default function StockBalanceReport() {
@@ -95,7 +95,7 @@ export default function StockBalanceReport() {
                 { content: cat.totals.pw.toFixed(3), styles: { fontStyle: 'bold' } },
             ]);
 
-            doc.autoTable({
+            autoTable(doc, {
                 startY: yPos,
                 head: [['Product', 'Qty', 'Gross Wt', 'Stone Wt', 'Net Wt', 'Pure Wt']],
                 body: tableData,

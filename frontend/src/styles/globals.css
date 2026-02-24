@@ -27,12 +27,12 @@
 }
 
 :root {
-  --primary: #10b981;
-  /* Emerald 500 */
-  --primary-dark: #059669;
-  /* Emerald 600 */
-  --primary-light: #d1fae5;
-  /* Emerald 100 */
+  --primary: #0f172a;
+  /* Midnight Primary */
+  --primary-dark: #334155;
+  /* Midnight Secondary */
+  --primary-light: rgba(15, 23, 42, 0.1);
+  /* Midnight 10% opacity */
 
   --bg-main: #f8fafc;
   /* Slate 50 */

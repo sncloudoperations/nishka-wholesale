@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiSearch } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
@@ -59,14 +60,15 @@ export default function SubCategories() {
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm('Are you sure you want to delete this sub-category?')) {
-            try {
-                await api.delete(`/sub-categories/${id}`);
-                toast.success('Sub-Category deleted successfully');
-                fetchSubCategories();
-            } catch (error) {
-                toast.error('Failed to delete sub-category');
-            }
+        const result = await showDeleteConfirm('Delete Sub-Category', 'Are you sure you want to delete this sub-category?');
+        if (!result.isConfirmed) return;
+
+        try {
+            await api.delete(`/sub-categories/${id}`);
+            toast.success('Sub-Category deleted successfully');
+            fetchSubCategories();
+        } catch (error) {
+            toast.error('Failed to delete sub-category');
         }
     };
 

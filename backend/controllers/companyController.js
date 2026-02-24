@@ -219,22 +219,31 @@ exports.performDayClosing = async (req, res) => {
       });
     }
 
+    // 4. Expire any APPROVED edit requests that were never consumed
+    //    (user got approval but didn't complete the edit before day close)
+    const expiredCount = await prisma.saleEditRequest.updateMany({
+      where: { status: 'APPROVED' },
+      data: { status: 'EXPIRED' }
+    });
+    if (expiredCount.count > 0) {
+      console.log(`Day closing: expired ${expiredCount.count} open edit request(s).`);
+    }
+
     // If all checks pass, advance the date
     const nextDate = new Date(currentBillDate);
     nextDate.setDate(nextDate.getDate() + 1);
 
-    const updatedCompany = await prisma.companyProfile.update({
+    await prisma.companyProfile.update({
       where: { id: company.id },
-      data: {
-        billDate: nextDate
-      }
+      data: { billDate: nextDate }
     });
 
     res.json({
       success: true,
       message: 'Day Closed Successfully',
       newDate: nextDate,
-      previousDate: currentBillDate
+      previousDate: currentBillDate,
+      expiredEditRequests: expiredCount.count
     });
 
   } catch (error) {

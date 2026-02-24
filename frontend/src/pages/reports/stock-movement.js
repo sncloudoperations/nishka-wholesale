@@ -174,20 +174,20 @@ export default function StockMovementRegister() {
                 </div>
 
                 <div className="flex flex-col md:flex-row gap-4 items-end">
-                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
-                        <div className="flex flex-col gap-1 w-full md:w-64">
-                            <label className="text-[10px] font-bold text-slate-500 uppercase">Branch</label>
-                            <select
-                                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary h-[38px] disabled:opacity-50"
-                                value={selectedBranch}
-                                onChange={e => setSelectedBranch(e.target.value)}
-                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
-                            >
-                                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
-                                {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                            </select>
-                        </div>
-                    )}
+                    <div className="flex flex-col gap-1 w-full md:w-64">
+                        <label className="text-[10px] font-bold text-slate-500 uppercase">Branch</label>
+                        <SearchableSelect
+                            options={[
+                                ...(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' ? [{ value: 'all', label: 'All Branches' }] : []),
+                                ...branches.map(b => ({ value: b.id.toString(), label: b.name }))
+                            ]}
+                            value={selectedBranch}
+                            onChange={(val) => setSelectedBranch(val)}
+                            disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                            placeholder="Select Branch..."
+                            className="w-full"
+                        />
+                    </div>
                     <div className="relative flex-1">
                         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                         <input

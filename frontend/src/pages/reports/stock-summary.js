@@ -5,6 +5,7 @@ import {
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
+import SearchableSelect from '@/components/SearchableSelect';
 import { useTheme } from '@/context/ThemeContext';
 
 export default function StockSummary() {
@@ -48,6 +49,7 @@ export default function StockSummary() {
     };
 
     const fetchReport = async () => {
+        if (!user) return; // Wait for user to be loaded
         try {
             setLoading(true);
             const { data } = await api.get('/reports/stock-summary', {
@@ -76,15 +78,19 @@ export default function StockSummary() {
 
     const handleExport = () => {
         const csvContent = [
-            ['Product Name', 'Category', 'Barcode', 'Opening', 'In (+)', 'Out (-)', 'Closing'],
+            ['Product Name', 'Category', 'Barcode', 'Op Qty', 'Op Wt', 'In Qty', 'In Wt', 'Out Qty', 'Out Wt', 'Cl Qty', 'Cl Wt'],
             ...filteredSummary.map(s => [
                 s.productName,
                 s.category,
                 s.barcode || 'N/A',
                 s.openingStock,
+                s.openingWeight?.toFixed(3) || '0.000',
                 s.periodIn,
+                s.periodInWeight?.toFixed(3) || '0.000',
                 s.periodOut,
-                s.closingStock
+                s.periodOutWeight?.toFixed(3) || '0.000',
+                s.closingStock,
+                s.closingWeight?.toFixed(3) || '0.000'
             ])
         ].map(row => row.join(',')).join('\n');
 
@@ -149,20 +155,20 @@ export default function StockSummary() {
                             onChange={e => setEndDate(e.target.value)}
                         />
                     </div>
-                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
-                        <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">Branch</label>
-                            <select
-                                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
-                                value={selectedBranch}
-                                onChange={e => setSelectedBranch(e.target.value)}
-                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
-                            >
-                                {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="all">All Branches</option>}
-                                {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                            </select>
-                        </div>
-                    )}
+                    <div className="flex flex-col gap-1">
+                        <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">Branch</label>
+                        <SearchableSelect
+                            options={[
+                                ...(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' ? [{ value: 'all', label: 'All Branches' }] : []),
+                                ...branches.map(b => ({ value: b.id.toString(), label: b.name }))
+                            ]}
+                            value={selectedBranch}
+                            onChange={(val) => setSelectedBranch(val)}
+                            disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                            placeholder="Select Branch..."
+                            className="w-full"
+                        />
+                    </div>
                     <div className="flex flex-col gap-1">
                         <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">Category</label>
                         <select
@@ -201,21 +207,31 @@ export default function StockSummary() {
                     </div>
 
                     <div className="table-container">
-                        <table className="table-modern">
+                        <table className="table-modern w-full">
                             <thead>
                                 <tr>
-                                    <th style={{ width: '4%' }}>#</th>
-                                    <th style={{ width: '30%' }}>Product Details</th>
-                                    <th style={{ width: '13%' }} className="text-center border-l border-slate-100">Opening</th>
-                                    <th style={{ width: '13%' }} className="text-center text-emerald-700">In (+)</th>
-                                    <th style={{ width: '13%' }} className="text-center text-red-700">Out (-)</th>
-                                    <th style={{ width: '15%' }} className="text-right border-l border-slate-100">Closing Balance</th>
+                                    <th style={{ width: '4%' }} rowSpan="2">#</th>
+                                    <th style={{ width: '24%' }} rowSpan="2">Product Details</th>
+                                    <th style={{ width: '18%' }} colSpan="2" className="text-center border-l border-slate-100">Opening</th>
+                                    <th style={{ width: '18%' }} colSpan="2" className="text-center text-emerald-700 border-l border-slate-100">In (+)</th>
+                                    <th style={{ width: '18%' }} colSpan="2" className="text-center text-red-700 border-l border-slate-100">Out (-)</th>
+                                    <th style={{ width: '18%' }} colSpan="2" className="text-center border-l border-slate-100">Closing</th>
+                                </tr>
+                                <tr className="text-xs bg-slate-50">
+                                    <th className="text-center border-l border-slate-100">Qty</th>
+                                    <th className="text-center">Wt (g)</th>
+                                    <th className="text-center text-emerald-700 border-l border-slate-100">Qty</th>
+                                    <th className="text-center text-emerald-700">Wt (g)</th>
+                                    <th className="text-center text-red-700 border-l border-slate-100">Qty</th>
+                                    <th className="text-center text-red-700">Wt (g)</th>
+                                    <th className="text-center border-l border-slate-100">Qty</th>
+                                    <th className="text-right pr-4">Wt (g)</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {filteredSummary.length === 0 ? (
                                     <tr>
-                                        <td colSpan="6" className="text-center py-12 text-slate-400 italic">
+                                        <td colSpan="10" className="text-center py-12 text-slate-400 italic">
                                             No movement data found for the selected period
                                         </td>
                                     </tr>
@@ -227,17 +243,37 @@ export default function StockSummary() {
                                                 <div className="font-semibold text-slate-800">{item.productName}</div>
                                                 <div className="text-[10px] text-slate-400 font-medium">{item.category} {item.barcode && `| SKU: ${item.barcode}`}</div>
                                             </td>
-                                            <td className="text-center font-mono text-sm text-slate-600 bg-slate-50/30 border-l border-slate-100">
+
+                                            {/* Opening */}
+                                            <td className="text-center text-sm text-slate-600 bg-slate-50/30 border-l border-slate-100">
                                                 {item.openingStock.toLocaleString()}
                                             </td>
-                                            <td className="text-center font-bold text-emerald-600 tabular-nums">
+                                            <td className="text-center text-sm text-slate-500 bg-slate-50/30">
+                                                {item.openingWeight?.toFixed(3)}
+                                            </td>
+
+                                            {/* In */}
+                                            <td className="text-center font-bold text-emerald-600 tabular-nums border-l border-slate-100">
                                                 {item.periodIn > 0 ? `+${item.periodIn.toLocaleString()}` : '-'}
                                             </td>
-                                            <td className="text-center font-bold text-red-500 tabular-nums">
+                                            <td className="text-center text-sm text-emerald-600 tabular-nums">
+                                                {item.periodInWeight > 0 ? `+${item.periodInWeight.toFixed(3)}` : '-'}
+                                            </td>
+
+                                            {/* Out */}
+                                            <td className="text-center font-bold text-red-500 tabular-nums border-l border-slate-100">
                                                 {item.periodOut > 0 ? `-${item.periodOut.toLocaleString()}` : '-'}
                                             </td>
-                                            <td className="text-right font-black text-slate-800 tabular-nums border-l border-slate-100 pr-4">
+                                            <td className="text-center text-sm text-red-500 tabular-nums">
+                                                {item.periodOutWeight > 0 ? `-${item.periodOutWeight.toFixed(3)}` : '-'}
+                                            </td>
+
+                                            {/* Closing */}
+                                            <td className="text-center font-black text-slate-800 tabular-nums border-l border-slate-100">
                                                 {item.closingStock.toLocaleString()}
+                                            </td>
+                                            <td className="text-right font-bold text-slate-700 tabular-nums pr-4">
+                                                {item.closingWeight?.toFixed(3)}
                                             </td>
                                         </tr>
                                     ))
@@ -247,24 +283,40 @@ export default function StockSummary() {
                     </div>
 
                     {/* Summary Footer */}
-                    <div className="bg-slate-50 border-t border-slate-300 px-6 py-4 flex justify-between items-center">
+                    <div className="bg-slate-50 border-t border-slate-300 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
                         <div className="text-sm text-slate-600">
                             Summary for <span className="font-semibold">{filteredSummary.length}</span> items
                         </div>
-                        <div className="flex gap-10 text-[13px]">
+                        <div className="flex flex-wrap gap-8 text-[13px]">
+                            {/* In Totals */}
                             <div className="flex flex-col items-center">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total In</span>
-                                <span className="font-bold text-emerald-600">+{filteredSummary.reduce((sum, i) => sum + i.periodIn, 0).toLocaleString()}</span>
+                                <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Total In</span>
+                                <div className="flex gap-2">
+                                    <span className="font-bold text-emerald-600">Qty: {filteredSummary.reduce((sum, i) => sum + i.periodIn, 0).toLocaleString()}</span>
+                                    <span className="text-slate-300">|</span>
+                                    <span className="font-bold text-emerald-600">Wt: {filteredSummary.reduce((sum, i) => sum + (i.periodInWeight || 0), 0).toFixed(3)}</span>
+                                </div>
                             </div>
+
+                            {/* Out Totals */}
                             <div className="flex flex-col items-center">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Out</span>
-                                <span className="font-bold text-red-500">-{filteredSummary.reduce((sum, i) => sum + i.periodOut, 0).toLocaleString()}</span>
+                                <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest">Total Out</span>
+                                <div className="flex gap-2">
+                                    <span className="font-bold text-red-500">Qty: {filteredSummary.reduce((sum, i) => sum + i.periodOut, 0).toLocaleString()}</span>
+                                    <span className="text-slate-300">|</span>
+                                    <span className="font-bold text-red-500">Wt: {filteredSummary.reduce((sum, i) => sum + (i.periodOutWeight || 0), 0).toFixed(3)}</span>
+                                </div>
                             </div>
+
+                            {/* Closing Totals */}
                             <div className="flex flex-col items-end">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Closing Value</span>
-                                <span className="font-black text-slate-900 text-base" style={{ color: theme.primaryColor }}>
-                                    {filteredSummary.reduce((sum, i) => sum + i.closingStock, 0).toLocaleString()}
-                                </span>
+                                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">Closing Balance</span>
+                                <div className="flex gap-3 items-baseline">
+                                    <span className="font-bold text-slate-900">Qty: {filteredSummary.reduce((sum, i) => sum + i.closingStock, 0).toLocaleString()}</span>
+                                    <span className="font-black text-lg" style={{ color: theme.primaryColor }}>
+                                        Wt: {filteredSummary.reduce((sum, i) => sum + (i.closingWeight || 0), 0).toFixed(3)} g
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>

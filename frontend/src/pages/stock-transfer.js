@@ -10,6 +10,7 @@ export default function StockTransfer() {
   const [products, setProducts] = useState([]);
   const [rows, setRows] = useState([{ productId: '', quantity: 1, unitCost: 0, taxPercent: 0, total: 0 }]);
   const [toBranchId, setToBranchId] = useState('');
+  const [fromBranchId, setFromBranchId] = useState('');
   const [remarks, setRemarks] = useState('');
   const [outgoingTransfers, setOutgoingTransfers] = useState([]);
   const [activeTab, setActiveTab] = useState('new'); // 'new' | 'history'
@@ -30,10 +31,8 @@ export default function StockTransfer() {
     if (storedUser) {
       const parsed = JSON.parse(storedUser);
       setCurrentUser(parsed);
-      if (parsed.role !== 'admin') {
-        setFilterBranchId(parsed.branchId?.toString() || '');
-      }
-      fetchInitialData(parsed.branchId); // Pass branchId to fetch initial data
+      setFromBranchId(parsed.branchId?.toString() || '');
+      fetchInitialData(parsed.branchId);
     }
   }, []); // Run once on mount
 
@@ -44,10 +43,10 @@ export default function StockTransfer() {
         api.get('/products', { params: { branchId: userBranchId } }), // Use userBranchId for products
         api.get('/company')
       ]);
-      setBranches(branchData.filter(b => b.id !== userBranchId));
+      setBranches(branchData);
       setProducts(productData);
       setCompany(companyData);
-      fetchHistory(userBranchId); // Fetch history for the user's branch
+      fetchHistory(userBranchId);
     } catch (err) {
       toast.error('Failed to load data');
     }
@@ -103,7 +102,7 @@ export default function StockTransfer() {
 
     try {
       await api.post('/transfers', {
-        fromBranchId: currentUser.branchId,
+        fromBranchId: parseInt(fromBranchId),
         toBranchId,
         items: rows,
         remarks
@@ -112,7 +111,7 @@ export default function StockTransfer() {
       setRows([{ productId: '', quantity: 1, unitCost: 0, taxPercent: 0, total: 0 }]);
       setRemarks('');
       setToBranchId('');
-      fetchHistory(currentUser.branchId);
+      fetchHistory(fromBranchId);
       setActiveTab('history');
     } catch (err) {
       toast.error(err.response?.data?.error || 'Transfer failed');
@@ -169,16 +168,28 @@ export default function StockTransfer() {
 
       {activeTab === 'new' ? (
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 max-w-4xl">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2 whitespace-nowrap">Destination Branch</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-2 whitespace-nowrap">From Branch</label>
+              <select
+                className="input w-full"
+                value={fromBranchId}
+                onChange={e => setFromBranchId(e.target.value)}
+                disabled={!(currentUser?.role === 'admin' && (!currentUser?.branchId || currentUser?.branchType === 'HEAD_OFFICE'))}
+              >
+                <option value="">Select Source...</option>
+                {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-slate-700 mb-2 whitespace-nowrap">To Branch</label>
               <select
                 className="input w-full"
                 value={toBranchId}
                 onChange={e => setToBranchId(e.target.value)}
               >
-                <option value="">Select Target Branch...</option>
-                {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                <option value="">Select Target...</option>
+                {branches.filter(b => b.id.toString() !== fromBranchId).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
             </div>
             <div>

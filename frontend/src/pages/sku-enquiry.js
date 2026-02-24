@@ -69,7 +69,8 @@ export default function SkuEnquiry() {
             const u = JSON.parse(storedUser);
             setUser(u);
             // Default to user's branch if not admin, or just keep empty for 'All'
-            if (u.role !== 'admin') {
+            const isGlobal = u?.role === 'admin' && (!u?.branchId || u?.branchType === 'HEAD_OFFICE');
+            if (!isGlobal) {
                 setFilters(prev => ({ ...prev, branchId: u.branchId }));
             }
         }
@@ -263,11 +264,11 @@ export default function SkuEnquiry() {
                                 className="input"
                                 value={filters.branchId || ''}
                                 onChange={e => setFilters({ ...filters, branchId: e.target.value })}
-                                disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
+                                disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
                             >
                                 <option value="">All Branches</option>
                                 {branches
-                                    .filter(b => user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' || b.id === user?.branchId)
+                                    .filter(b => (user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE')) || b.id === user?.branchId)
                                     .map(b => (
                                         <option key={b.id} value={b.id}>{b.name}</option>
                                     ))}

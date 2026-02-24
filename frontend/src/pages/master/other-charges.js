@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { FiPlus, FiEdit, FiTrash2, FiSearch, FiDollarSign, FiPercent, FiHash } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -57,7 +58,9 @@ export default function OtherChargesMaster() {
     };
 
     const handleDelete = async (id) => {
-        if (!confirm('Are you sure you want to delete this charge type?')) return;
+        const result = await showDeleteConfirm('Delete Charge', 'Are you sure you want to delete this charge type?');
+        if (!result.isConfirmed) return;
+
         try {
             await api.delete(`/other-charges/${id}`);
             toast.success('Charge deleted successfully');

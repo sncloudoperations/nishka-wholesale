@@ -35,6 +35,9 @@ export const getApiUrl = () => {
 
         // If we're on localhost or an IP, assume the backend is on port 5000
         if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.match(/^\d+\.\d+\.\d+\.\d+$/)) {
+            if (process.env.NODE_ENV === 'production') {
+                console.warn('⚠️ Production build running on localhost without NEXT_PUBLIC_API_URL!');
+            }
             return `${protocol}//${hostname}:5000/api`;
         }
 

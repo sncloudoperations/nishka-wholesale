@@ -149,29 +149,66 @@ const { postTransaction } = require('../services/dynamicPostingService');
 /**
  * Centralized logic for Sale posting.
  */
-async function processSalePosting(tx, sale, userId) {
-  const { invoiceNumber, grandTotal, finalPaidAmount, paymentMethod, saleDate } = sale;
+async function processSalePosting(tx, sale, userId, payments = null) {
+  const { invoiceNumber, finalPaidAmount, paymentMethod, saleDate } = sale;
 
   // 1. Dynamic Posting for the Sale itself (Ledger Setup handles Dr/Cr for Customers, Sales, Taxes, etc.)
   await postTransaction(tx, 'SALES', sale, userId, invoiceNumber, `Sales Invoice #${invoiceNumber}`);
 
-  // 2. Handle Receipt if paid (Optional: this could also be a dynamic 'PAYMENT' posting rule)
-  if (finalPaidAmount > 0) {
+  // 2. Handle Receipt if paid
+  if (payments && Array.isArray(payments) && payments.length > 0) {
+    // Multi-payment logic
+    for (const p of payments) {
+      if (p.amount <= 0 || (p.mode || '').toUpperCase() === 'CREDIT') continue;
+
+      let role = 'CASH';
+      let defaultLedger = 'Cash';
+      let defaultGroup = 'Cash-in-Hand';
+
+      const mode = (p.mode || 'CASH').toLowerCase();
+      if (mode.includes('online') || mode.includes('bank') || mode.includes('card') || mode.includes('upi')) {
+        role = 'BANK';
+        defaultLedger = 'Bank Account';
+        defaultGroup = 'Bank Accounts';
+
+        // If a bank name or ID is provided, try to use its specific ledger
+        if (p.bankName) {
+          defaultLedger = p.bankName;
+        } else if (p.bankId) {
+          const bank = await tx.bank.findUnique({ where: { id: parseInt(p.bankId) } });
+          if (bank) defaultLedger = bank.name;
+        }
+      }
+
+      const assetLedger = await getLedgerByRole(tx, 'PAYMENT', role, defaultLedger, defaultGroup);
+      const customerLedger = await ensureLedger(tx, sale.customer ? sale.customer.name : 'Walk-in Customer', 'Sundry Debtors');
+
+      await postVoucher(tx, {
+        type: 'RECEIPT',
+        date: saleDate ? new Date(saleDate) : new Date(),
+        amount: p.amount,
+        narration: `Payment via ${p.mode} for #${invoiceNumber}`,
+        reference: invoiceNumber,
+        createdBy: userId
+      }, [
+        { ledgerId: assetLedger.id, type: 'DEBIT', amount: p.amount },
+        { ledgerId: customerLedger.id, type: 'CREDIT', amount: p.amount }
+      ]);
+    }
+  } else if (finalPaidAmount > 0) {
+    // Single payment fallback
     const payMethod = paymentMethod || 'Cash';
     let role = 'CASH';
     let defaultLedger = 'Cash';
     let defaultGroup = 'Cash-in-Hand';
 
-    if (payMethod.toLowerCase().includes('online') || payMethod.toLowerCase().includes('bank') || payMethod.toLowerCase().includes('card')) {
+    if (payMethod.toLowerCase().includes('online') || payMethod.toLowerCase().includes('bank') || payMethod.toLowerCase().includes('card') || payMethod.toLowerCase().includes('upi')) {
       role = 'BANK';
       defaultLedger = 'Bank Account';
       defaultGroup = 'Bank Accounts';
     }
 
     const assetLedger = await getLedgerByRole(tx, 'PAYMENT', role, defaultLedger, defaultGroup);
-
-    // We can use postTransaction here too if we want it setup driven
-    // For now, let's keep the receipt simple or use the service with 'PAYMENT' type
     const customerLedger = await ensureLedger(tx, sale.customer ? sale.customer.name : 'Walk-in Customer', 'Sundry Debtors');
 
     await postVoucher(tx, {

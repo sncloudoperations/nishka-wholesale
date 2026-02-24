@@ -45,9 +45,22 @@ exports.createBranch = async (req, res) => {
     return res.status(403).json({ error: 'Only administrators can create branches' });
   }
   try {
-    const { name, address, phone, email, type, storeNumber } = req.body;
+    const { name, address, phone, email, type, storeNumber, cashLimit, refundLimit, state, defaultBankId, gstin } = req.body;
     const branch = await prisma.branch.create({
-      data: { name, address, phone, email, type: type || 'BRANCH', storeNumber }
+      data: {
+        name,
+        address,
+        phone,
+        email,
+        type: type || 'BRANCH',
+        storeNumber,
+        cashLimit: cashLimit ? parseFloat(cashLimit) : 0,
+        refundLimit: refundLimit ? parseFloat(refundLimit) : 0,
+        state,
+        defaultBankId: defaultBankId ? parseInt(defaultBankId) : null,
+        gstin,
+        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null
+      }
     });
     res.status(201).json(branch);
   } catch (error) {
@@ -61,20 +74,30 @@ exports.updateBranch = async (req, res) => {
   const branchId = parseInt(id);
   if (isNaN(branchId)) return res.status(400).json({ message: 'Invalid Branch ID' });
 
-  const { name, address, phone, email, isActive, type, storeNumber } = req.body;
+  const { name, address, phone, email, isActive, type, storeNumber, cashLimit, refundLimit, state, defaultBankId, gstin } = req.body;
 
   if (req.user.role !== 'admin') {
     return res.status(403).json({ error: 'Only administrators can update branches' });
   }
 
-  if (req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Only administrators can delete branches' });
-  }
-
   try {
     const branch = await prisma.branch.update({
       where: { id: branchId },
-      data: { name, address, phone, email, isActive, type, storeNumber }
+      data: {
+        name,
+        address,
+        phone,
+        email,
+        isActive,
+        type,
+        storeNumber,
+        cashLimit: cashLimit ? parseFloat(cashLimit) : 0,
+        refundLimit: refundLimit ? parseFloat(refundLimit) : 0,
+        state,
+        defaultBankId: defaultBankId ? parseInt(defaultBankId) : null,
+        gstin,
+        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null
+      }
     });
     res.json(branch);
   } catch (error) {

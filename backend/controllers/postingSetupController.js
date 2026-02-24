@@ -15,6 +15,12 @@ exports.getAllPostings = async (req, res) => {
                             }
                         }
                     }
+                },
+                category: {
+                    select: {
+                        id: true,
+                        name: true
+                    }
                 }
             },
             orderBy: { label: 'asc' }
@@ -77,6 +83,11 @@ exports.getSchemaMetadata = async (req, res) => {
                 id: 'SalaryAdvance',
                 name: 'Salary Advance',
                 fields: ['amount']
+            },
+            {
+                id: 'CustomerAdvance',
+                name: 'Customer Advance',
+                fields: ['advanceAmount', 'amountPaid', 'goldRate', 'bookingWeight', 'actualWeight']
             }
         ];
         res.json(metadata);
@@ -96,9 +107,10 @@ exports.upsertPosting = async (req, res) => {
 
         const posting = await prisma.transactionPosting.upsert({
             where: {
-                transactionType_role: {
+                transactionType_role_categoryId: {
                     transactionType,
-                    role
+                    role,
+                    categoryId: req.body.categoryId ? parseInt(req.body.categoryId) : null
                 }
             },
             update: {
@@ -122,7 +134,8 @@ exports.upsertPosting = async (req, res) => {
                 amountField: req.body.amountField || null,
                 customFormula: req.body.customFormula || null,
                 condition: req.body.condition || null,
-                isSystem: req.body.isSystem || false
+                isSystem: req.body.isSystem || false,
+                categoryId: req.body.categoryId ? parseInt(req.body.categoryId) : null
             }
         });
 
@@ -144,9 +157,10 @@ exports.bulkUpsertPostings = async (req, res) => {
         const results = await prisma.$transaction(
             postings.map(p => prisma.transactionPosting.upsert({
                 where: {
-                    transactionType_role: {
+                    transactionType_role_categoryId: {
                         transactionType: p.transactionType,
-                        role: p.role
+                        role: p.role,
+                        categoryId: p.categoryId ? parseInt(p.categoryId) : null
                     }
                 },
                 update: {
@@ -167,7 +181,8 @@ exports.bulkUpsertPostings = async (req, res) => {
                     postingMethod: p.postingMethod || 'SUM',
                     amountField: p.amountField || null,
                     customFormula: p.customFormula || null,
-                    condition: p.condition || null
+                    condition: p.condition || null,
+                    categoryId: p.categoryId ? parseInt(p.categoryId) : null
                 }
             }))
         );

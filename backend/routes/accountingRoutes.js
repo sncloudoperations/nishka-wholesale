@@ -48,7 +48,7 @@ router.post('/vouchers/:id/cancel', authMiddleware, checkFinancialYear, accounti
 
 // ==================== REPORTS ====================
 router.get('/reports/trial-balance', accountingReportsController.getTrialBalance);
-router.get('/reports/trial-balance', accountingReportsController.getTrialBalance);
+router.get('/posted-entries', accountingReportsController.getPostedEntries);
 router.post('/bulk-post', authMiddleware, accountingController.bulkPostTransactions);
 router.get('/reports/profit-loss', accountingReportsController.getProfitLoss);
 router.get('/reports/balance-sheet', accountingReportsController.getBalanceSheet);
