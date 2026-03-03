@@ -172,7 +172,7 @@ export default function TopNavigation() {
                   className="absolute top-full left-0 w-64 pt-2 z-50"
                   onMouseEnter={() => handleMouseEnter(group.title)}
                 >
-                  <div className="bg-white border text-left border-gray-100 rounded-lg shadow-xl py-2 max-h-[450px] overflow-y-auto thin-scrollbar">
+                  <div className="bg-white border text-left border-gray-100 rounded-lg shadow-xl py-2 pb-12 max-h-[70vh] overflow-y-auto thin-scrollbar">
                     {/* Menu Search Input */}
                     <div className="px-3 pb-2 sticky top-0 bg-white z-10 border-b border-gray-50 mb-1">
                       <div className="relative">
@@ -227,7 +227,7 @@ export default function TopNavigation() {
                           </div>
 
                           <div
-                            className={`overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}
+                            className={`overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-[1200px] opacity-100' : 'max-h-0 opacity-0'}`}
                           >
                             <div className="py-1 bg-white/50">
                               {filteredItems.map((item) => (
@@ -273,7 +273,7 @@ export default function TopNavigation() {
 
         {/* Search Results Dropdown */}
         {searchTerm && searchResults.length > 0 && (
-          <div className="absolute top-full right-0 mt-2 w-72 bg-white border border-gray-200 rounded-lg shadow-xl py-2 z-50 max-h-[400px] overflow-y-auto">
+          <div className="absolute top-full right-0 mt-2 w-72 bg-white border border-gray-200 rounded-lg shadow-xl py-2 z-50 max-h-[400px] overflow-y-auto thin-scrollbar">
             <div className="px-3 py-1.5 bg-slate-50 border-b border-gray-50 text-xs font-bold text-slate-400 uppercase mb-1">
               Search Results
             </div>

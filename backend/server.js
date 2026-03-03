@@ -19,7 +19,10 @@ validateEnv();
 process.on('uncaughtException', (err) => {
   console.error('🔥 CRITICAL: Uncaught Exception:', err.message);
   console.error(err.stack);
-  // Optional: Graceful restart or alerting
+  // In production, we should exit so PM2 can restart the process
+  if (process.env.NODE_ENV === 'production') {
+    process.exit(1);
+  }
 });
 
 process.on('unhandledRejection', (reason, promise) => {
@@ -229,7 +232,7 @@ async function startServer() {
       } catch (error) {
         console.error('❌ [Biometric] Auto-Sync Global Error:', error);
       }
-    }, 1 * 60 * 1000);
+    }, 10 * 60 * 1000); // Corrected to 10 minutes for production stability
 
     server.listen(PORT, '0.0.0.0', () => {
       console.log(`🚀 Server running on port ${PORT}`);

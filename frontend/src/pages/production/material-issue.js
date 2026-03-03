@@ -762,37 +762,40 @@ export default function MaterialIssue() {
                                         </table>
                                     </div>
 
-                                    {/* Touch-wise Summary */}
+                                    {/* Total Weight Summary */}
                                     {formData.items.filter(item => item.type === 'PRODUCT' && item.weight).length > 0 && (
-                                        <div className="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
-                                            <h4 className="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-2"><FiBox /> Touch-wise Total Weight Summary</h4>
-                                            <div className="flex gap-4 flex-wrap">
-                                                {Object.entries(
-                                                    formData.items
-                                                        .filter(item => item.type === 'PRODUCT' && item.weight)
-                                                        .reduce((acc, item) => {
-                                                            const purity = item.purity || 'Unknown Purity';
-                                                            if (!acc[purity]) acc[purity] = { grossWeight: 0, pureWeight: 0 };
-                                                            acc[purity].grossWeight += parseFloat(item.weight || 0);
-                                                            acc[purity].pureWeight += parseFloat(item.pureWeight || 0);
-                                                            return acc;
-                                                        }, {})
-                                                ).map(([purity, totals]) => (
-                                                    <div key={purity} className="bg-white px-4 py-3 rounded-lg shadow-sm border border-slate-200 flex gap-5 items-center">
-                                                        <div className="flex flex-col">
-                                                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Touch</span>
-                                                            <span className="text-base font-black text-slate-800">{purity}</span>
-                                                        </div>
-                                                        <div className="flex flex-col pl-4 border-l-2 border-slate-100">
-                                                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Gross Weight</span>
-                                                            <span className="text-sm font-bold text-slate-700">{totals.grossWeight.toFixed(3)} g</span>
-                                                        </div>
-                                                        <div className="flex flex-col pl-4 border-l-2 border-slate-100 bg-emerald-50/50 p-1 -m-1 rounded">
-                                                            <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Pure Weight</span>
-                                                            <span className="text-sm font-black text-emerald-700">{totals.pureWeight.toFixed(3)} g</span>
-                                                        </div>
+                                        <div className="mt-4 p-5 bg-gradient-to-r from-slate-50 to-white border border-slate-200 rounded-2xl shadow-sm">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
+                                                        <FiBox size={20} />
                                                     </div>
-                                                ))}
+                                                    <div>
+                                                        <h4 className="text-sm font-black text-slate-800 tracking-tight">Voucher Total Summary</h4>
+                                                        <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Aggregate weight of all metal items</p>
+                                                    </div>
+                                                </div>
+                                                <div className="flex gap-8 items-center">
+                                                    <div className="flex flex-col text-right">
+                                                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-none mb-1.5">Total Gross Weight</span>
+                                                        <span className="text-xl font-black text-slate-800 tabular-nums">
+                                                            {formData.items
+                                                                .filter(item => item.type === 'PRODUCT' && item.weight)
+                                                                .reduce((sum, item) => sum + parseFloat(item.weight || 0), 0)
+                                                                .toFixed(3)} <span className="text-xs font-bold text-slate-400">g</span>
+                                                        </span>
+                                                    </div>
+                                                    <div className="w-px h-10 bg-slate-100 hidden md:block"></div>
+                                                    <div className="flex flex-col text-right bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-100/50">
+                                                        <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-widest leading-none mb-1.5">Total Pure Weight</span>
+                                                        <span className="text-xl font-black text-emerald-700 tabular-nums">
+                                                            {formData.items
+                                                                .filter(item => item.type === 'PRODUCT' && item.weight)
+                                                                .reduce((sum, item) => sum + parseFloat(item.pureWeight || 0), 0)
+                                                                .toFixed(3)} <span className="text-xs font-bold text-emerald-400">g</span>
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     )}

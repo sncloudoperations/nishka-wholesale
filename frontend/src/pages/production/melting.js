@@ -171,7 +171,7 @@ export default function Melting() {
             date: new Date(v.date).toISOString().split('T')[0],
             workerId: v.workerId,
             jobCardId: v.jobCardId || '',
-            items: v.items.length > 0 ? v.items.map(i => ({
+            items: (v.items && v.items.length > 0) ? v.items.map(i => ({
                 productId: i.productId,
                 weight: i.weight,
                 purity: i.purity,

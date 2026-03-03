@@ -152,7 +152,7 @@ export const MENU_STRUCTURE = [
           { name: 'Model Master', icon: FiLayers, path: '/master/models' },
           { name: 'Other Charges Master', icon: FiDollarSign, path: '/master/other-charges' },
           { name: 'Process Type Master', icon: FiActivity, path: '/master/process-types' },
-          { name: 'Products', icon: FiBox, path: '/products' },
+          { name: 'Product Master', icon: FiBox, path: '/products' },
           { name: 'Purchase Type Master', icon: FiFileText, path: '/master/purchase-type' },
           { name: 'State Master', icon: FiArrowUpRight, path: '/master/states' },
           { name: 'Stone Attributes', icon: FiLayers, path: '/master/stone-attributes' },

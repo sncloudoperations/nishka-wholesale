@@ -657,7 +657,7 @@ export default function Users() {
                           </div>
 
                           <div className="space-y-0.5">
-                            {group.items.map(item => {
+                            {(group.items || group.subGroups?.flatMap(sg => sg.items) || []).map(item => {
                               const permissionKey = `${group.title}:${item.name}`;
                               const isParentSelected = formData.allowedModules?.includes(group.title);
                               const isSelected = formData.allowedModules?.includes(permissionKey);

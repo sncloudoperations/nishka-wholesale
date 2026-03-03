@@ -371,3 +371,34 @@ h2 {
   background-color: #f8fafc;
   min-height: 100vh;
 }
+
+/* Custom Professional Scrollbar */
+.thin-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  /* Slightly wider for visibility */
+  height: 8px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  /* slate-400 (was 300) */
+  border-radius: 20px;
+  border: 1px solid transparent;
+  /* Padding around thumb */
+  background-clip: content-box;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+  /* slate-500 */
+}
+
+/* Firefox Support */
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+}

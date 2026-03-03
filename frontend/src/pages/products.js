@@ -170,80 +170,103 @@ export default function Products() {
         )}
       </div>
 
-      {/* Filters */}
-      <div className="flex items-center gap-4 mb-6">
-        <div className="relative">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search products..."
-            className="input pl-10 h-11 w-72"
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <div className="relative w-64">
-          <button
-            className="input w-full h-11 flex items-center justify-between text-left bg-white focus:ring-2 focus:ring-primary/20"
-            onClick={() => {
-              setShowCategoryDropdown(!showCategoryDropdown);
-              setCategorySearchTerm('');
-            }}
-          >
-            <span className="truncate">{filterCategory || "All Categories"}</span>
-            <FiChevronDown className={`transition-transform duration-200 ${showCategoryDropdown ? 'rotate-180' : ''} text-slate-400`} />
-          </button>
+      {/* Filters & Actions Area */}
+      <div className="bg-white/60 backdrop-blur-md p-4 rounded-2xl border border-slate-100 shadow-sm mb-6">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex-1 min-w-[280px] relative">
+            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search by name or barcode..."
+              className="w-full pl-10 pr-4 h-11 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm"
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+            />
+          </div>
 
-          {showCategoryDropdown && (
-            <div className="absolute top-full left-0 w-full bg-white border border-slate-200 rounded-lg shadow-xl mt-1 z-50 max-h-60 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-100">
-              <div className="p-2 border-b border-slate-50">
-                <input
-                  autoFocus
-                  placeholder="Search..."
-                  className="w-full text-sm p-2 bg-slate-50 rounded-md border border-transparent focus:bg-white focus:border-primary/20 outline-none transition-all placeholder:text-slate-400"
-                  value={categorySearchTerm}
-                  onChange={e => setCategorySearchTerm(e.target.value)}
-                  onClick={e => e.stopPropagation()}
-                />
-              </div>
-              <div className="overflow-y-auto flex-1 p-1 custom-scrollbar">
-                <div
-                  className={`px-3 py-2 text-sm rounded-md cursor-pointer transition-colors ${filterCategory === '' ? 'bg-primary/10 text-primary font-bold' : 'text-slate-700 hover:bg-slate-50'}`}
-                  onClick={() => {
-                    setFilterCategory('');
-                    setShowCategoryDropdown(false);
-                  }}
-                >
-                  All Categories
-                </div>
-                {uniqueCategories
-                  .filter(c => c.toLowerCase().includes(categorySearchTerm.toLowerCase()))
-                  .map(cat => (
-                    <div
-                      key={cat}
-                      className={`px-3 py-2 text-sm rounded-md cursor-pointer transition-colors ${filterCategory === cat ? 'bg-primary/10 text-primary font-bold' : 'text-slate-700 hover:bg-slate-50'}`}
-                      onClick={() => {
-                        setFilterCategory(cat);
-                        setShowCategoryDropdown(false);
-                      }}
-                    >
-                      {cat}
-                    </div>
-                  ))
-                }
-                {uniqueCategories.filter(c => c.toLowerCase().includes(categorySearchTerm.toLowerCase())).length === 0 && (
-                  <div className="px-3 py-8 text-center text-xs text-slate-400 italic">No categories found</div>
-                )}
-              </div>
+          <div className="w-64 relative">
+            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 z-10">
+              <FiGrid size={16} />
             </div>
-          )}
-        </div>
+            <button
+              className="w-full pl-10 pr-4 h-11 flex items-center justify-between text-left bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-sm group"
+              onClick={() => {
+                setShowCategoryDropdown(!showCategoryDropdown);
+                setCategorySearchTerm('');
+              }}
+            >
+              <span className="truncate">{filterCategory || "All Categories"}</span>
+              <FiChevronDown className={`transition-transform duration-200 ${showCategoryDropdown ? 'rotate-180' : ''} text-slate-400 group-hover:text-primary`} />
+            </button>
 
-        <select className="input w-56 h-11" value={filterStock} onChange={e => setFilterStock(e.target.value)}>
-          <option value="all">All Stock Status</option>
-          <option value="low">Low Stock</option>
-          <option value="out">Out of Stock</option>
-        </select>
+            {showCategoryDropdown && (
+              <div className="absolute top-full left-0 w-full bg-white border border-slate-200 rounded-xl shadow-2xl mt-2 z-50 max-h-64 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 border-t-4 border-t-primary">
+                <div className="p-2.5 border-b border-slate-50 bg-slate-50/50">
+                  <div className="relative">
+                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
+                    <input
+                      autoFocus
+                      placeholder="Find category..."
+                      className="w-full pl-8 pr-3 py-2 text-xs bg-white rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all"
+                      value={categorySearchTerm}
+                      onChange={e => setCategorySearchTerm(e.target.value)}
+                      onClick={e => e.stopPropagation()}
+                    />
+                  </div>
+                </div>
+                <div className="overflow-y-auto flex-1 p-1 custom-scrollbar">
+                  <div
+                    className={`px-3 py-2.5 text-xs rounded-lg cursor-pointer transition-all flex items-center justify-between ${filterCategory === '' ? 'bg-primary/10 text-primary font-bold' : 'text-slate-600 hover:bg-slate-50 hover:text-primary'}`}
+                    onClick={() => {
+                      setFilterCategory('');
+                      setShowCategoryDropdown(false);
+                    }}
+                  >
+                    <span>All Categories</span>
+                    {filterCategory === '' && <div className="w-1.5 h-1.5 rounded-full bg-primary" />}
+                  </div>
+                  {uniqueCategories
+                    .filter(c => c.toLowerCase().includes(categorySearchTerm.toLowerCase()))
+                    .map(cat => (
+                      <div
+                        key={cat}
+                        className={`px-3 py-2.5 text-xs rounded-lg cursor-pointer transition-all flex items-center justify-between ${filterCategory === cat ? 'bg-primary/10 text-primary font-bold' : 'text-slate-600 hover:bg-slate-50 hover:text-primary'}`}
+                        onClick={() => {
+                          setFilterCategory(cat);
+                          setShowCategoryDropdown(false);
+                        }}
+                      >
+                        <span className="truncate">{cat}</span>
+                        {filterCategory === cat && <div className="w-1.5 h-1.5 rounded-full bg-primary" />}
+                      </div>
+                    ))
+                  }
+                  {uniqueCategories.filter(c => c.toLowerCase().includes(categorySearchTerm.toLowerCase())).length === 0 && (
+                    <div className="px-3 py-10 text-center text-[10px] text-slate-400 italic">No categories match your search</div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="w-56 relative">
+            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+              <FiBox size={16} />
+            </div>
+            <select
+              className="w-full pl-10 pr-10 h-11 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 appearance-none shadow-sm cursor-pointer hover:border-slate-300 transition-all"
+              value={filterStock}
+              onChange={e => setFilterStock(e.target.value)}
+            >
+              <option value="all">All Stock Status</option>
+              <option value="low">Low Stock Alert</option>
+              <option value="out">Out of Stock</option>
+            </select>
+            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+              <FiChevronDown size={16} />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Product List */}
