@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiFilter, FiCalendar, FiUsers, FiDownload, FiCheck, FiX, FiMinus } from 'react-icons/fi';
+import { FiFilter, FiCalendar, FiUsers, FiDownload, FiCheck, FiX, FiMinus, FiRefreshCw } from 'react-icons/fi';
 
 export default function AttendanceSheet() {
     const [data, setData] = useState([]);
@@ -9,6 +9,7 @@ export default function AttendanceSheet() {
     const [date, setDate] = useState(new Date());
     const [filters, setFilters] = useState({ departmentId: '' });
     const [departments, setDepartments] = useState([]);
+    const [syncing, setSyncing] = useState(false);
 
     useEffect(() => {
         fetchDepartments();
@@ -44,14 +45,52 @@ export default function AttendanceSheet() {
         }
     };
 
+    const handleManualSync = async () => {
+        setSyncing(true);
+        try {
+            // Fetch all active machines first
+            const { data: machines } = await api.get('/hrms/biometric/machines');
+            const activeMachines = machines.filter(m => m.isActive);
+
+            if (activeMachines.length === 0) {
+                toast.info("No active biometric machines configured");
+                setSyncing(false);
+                return;
+            }
+
+            toast.info(`Syncing from ${activeMachines.length} machines...`);
+
+            for (const machine of activeMachines) {
+                await api.post(`/hrms/biometric/sync/logs/${machine.id}`);
+            }
+
+            toast.success("Sync completed successfully");
+            fetchBulkAttendance();
+        } catch (err) {
+            toast.error("Failed to sync from machines");
+        } finally {
+            setSyncing(false);
+        }
+    };
+
     const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
     const daysArr = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
     const getStatus = (user, day) => {
         const currentDate = new Date(date.getFullYear(), date.getMonth(), day);
-        const dateStr = currentDate.toISOString().split('T')[0];
 
-        const att = user.attendance?.find(a => new Date(a.date).toISOString().split('T')[0] === dateStr);
+        // Local date string helper to avoid UTC shift
+        const getLocalDateString = (d) => {
+            const dateObj = new Date(d);
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dayLocal = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${dayLocal}`;
+        };
+
+        const dateStr = getLocalDateString(currentDate);
+
+        const att = user.attendance?.find(a => getLocalDateString(a.date) === dateStr);
         if (att) return att.status;
 
         const leave = user.leaveRequests?.find(l => {
@@ -61,8 +100,8 @@ export default function AttendanceSheet() {
         });
         if (leave) return leave.leaveType?.name || 'LEAVE';
 
-        const isWeekend = currentDate.getDay() === 0 || currentDate.getDay() === 6;
-        if (isWeekend) return 'WEEKEND';
+        const isWeekOff = currentDate.getDay() === (user.weekOffDay ?? 0);
+        if (isWeekOff) return 'WEEKEND';
 
         return 'ABSENT';
     };
@@ -102,6 +141,14 @@ export default function AttendanceSheet() {
                             setDate(new Date(y, m - 1, 1));
                         }}
                     />
+                    <button
+                        className={`btn btn-primary flex items-center gap-2 ${syncing ? 'opacity-70 cursor-not-allowed' : ''}`}
+                        onClick={handleManualSync}
+                        disabled={syncing}
+                    >
+                        <FiRefreshCw className={syncing ? 'animate-spin' : ''} />
+                        {syncing ? 'Syncing...' : 'Sync From Machine'}
+                    </button>
                 </div>
             </header>
 
@@ -160,7 +207,7 @@ export default function AttendanceSheet() {
                     <div className="flex items-center gap-2"><div className="w-5 h-5 rounded-lg bg-amber-100 text-amber-500 flex items-center justify-center"><FiMinus size={10} /></div> Half Day</div>
                     <div className="flex items-center gap-2"><div className="w-5 h-5 rounded-lg bg-blue-100 text-blue-500"></div> Leave</div>
                 </div>
-                <div className="italic text-[10px] normal-case">* Sundays and Saturdays are marked as Weekend by default. Any blank working day is automatically docked.</div>
+                <div className="italic text-[10px] normal-case">* Highlighted days represent the employee's scheduled Week-off. Any blank working day is automatically docked.</div>
             </div>
         </div>
     );

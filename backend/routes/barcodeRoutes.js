@@ -21,6 +21,10 @@ router.post('/unlock-line/:id', barcodeController.unlockPurchaseLine);
 
 router.post('/lock', barcodeController.lockBarcode);
 router.post('/unlock', barcodeController.unlockBarcode);
+// Reversal Routes
+router.post('/reverse', barcodeController.reverseBarcode);
+router.get('/reversal/history', barcodeController.getReversalHistory);
+
 router.get('/scan/:code', barcodeController.getBarcodeByCode);
 router.get('/:id/history', barcodeController.getBarcodeHistory);
 router.get('/:id', barcodeController.getBarcode); // Added missing route

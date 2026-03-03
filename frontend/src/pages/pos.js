@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
@@ -11,14 +11,23 @@ import { useTheme } from '@/context/ThemeContext'; // Import Theme Hook
 import { useReactToPrint } from 'react-to-print';
 import EstimatePrint from '@/components/EstimatePrint';
 import ConfirmationModal from '@/components/ConfirmationModal';
+import OtherChargesModal from '@/components/OtherChargesModal';
 import {
     FaSave, FaEdit, FaTrash, FaBarcode, FaCalendarAlt, FaSync, FaTimes,
     FaPlus, FaPrint, FaCalculator, FaCog, FaLayerGroup, FaSearch,
     FaChevronDown, FaChevronUp, FaMapMarkerAlt, FaChartLine, FaUserTie,
-    FaUserCircle, FaWallet, FaPhone, FaUser, FaTag, FaEye, FaSearchPlus, FaCheckCircle, FaUndo
+    FaUserCircle, FaWallet, FaPhone, FaUser, FaTag, FaEye, FaSearchPlus, FaCheckCircle, FaUndo, FaExclamationTriangle
 } from 'react-icons/fa';
 
 export default function NewPOS() {
+    const parseSafe = (val) => {
+        if (!val) return 0;
+        if (typeof val === 'number') return val;
+        // Strip commas and non-numeric except decimal
+        const sanitized = val.toString().replace(/,/g, '');
+        return parseFloat(sanitized) || 0;
+    };
+
     const router = useRouter();
     const { theme } = useTheme(); // Get Theme
 
@@ -37,6 +46,7 @@ export default function NewPOS() {
     const [branches, setBranches] = useState([]);
     const [transactionTypes, setTransactionTypes] = useState([]);
     const [products, setProducts] = useState([]);
+    const [headerCollapsed, setHeaderCollapsed] = useState(false);
 
     // Bill Header Data
     const [headerData, setHeaderData] = useState({
@@ -69,6 +79,7 @@ export default function NewPOS() {
         stoneCharge: '',
         gstRate: '', // From Product
         metalRate: '', // Calculated/Fetched
+        barcodeNo: '', // Added for non-barcode stock tracking
     });
 
     // Grid Items
@@ -106,6 +117,9 @@ export default function NewPOS() {
     // Edit Request ID (for approved edits)
     const [activeRequestId, setActiveRequestId] = useState(null);
     const lastLoadedId = useRef(null);
+
+    const [otherCharges, setOtherCharges] = useState([]);
+    const [showOtherChargesModal, setShowOtherChargesModal] = useState(false);
 
     const [company, setCompany] = useState(null);
     const [printData, setPrintData] = useState(null);
@@ -210,6 +224,12 @@ export default function NewPOS() {
 
         const fetchMastersAndRestore = async () => {
             try {
+                const token = localStorage.getItem('token');
+                if (!token || token === 'null' || token === 'undefined') {
+                    console.warn("POS: No authentication token found. Redirecting to login...");
+                    return; // Let _app.js or api.js interceptor handle the actual redirect
+                }
+
                 const storedUser = JSON.parse(localStorage.getItem('user'));
                 setUser(storedUser);
 
@@ -221,13 +241,17 @@ export default function NewPOS() {
                 // Restore Draft if exists
                 const savedHeader = localStorage.getItem('pos_header_draft');
                 const savedItems = localStorage.getItem('pos_items_draft');
+                const savedOtherCharges = localStorage.getItem('pos_other_charges_draft');
 
                 if (savedHeader) {
                     const parsedHeader = JSON.parse(savedHeader);
                     // Ensure date is current if needed, or keep draft date. 
                     // Let's keep draft date but maybe warn? For now, just restore.
                     initialHeader = { ...parsedHeader };
-                    // If restored, ensure we don't overwrite with default branch if it was different
+                    // FORCE correct branch for non-global users to prevent sticky branch from drafts
+                    if (!isGlobal && storedUser?.branchId) {
+                        initialHeader.branchId = storedUser.branchId.toString();
+                    }
                 }
 
                 setHeaderData(initialHeader);
@@ -236,11 +260,20 @@ export default function NewPOS() {
                     setItems(JSON.parse(savedItems));
                 }
 
+                if (savedOtherCharges) {
+                    setOtherCharges(JSON.parse(savedOtherCharges));
+                }
+
+                const savedCollapsed = localStorage.getItem('pos_header_collapsed');
+                if (savedCollapsed) {
+                    setHeaderCollapsed(JSON.parse(savedCollapsed));
+                }
+
                 console.log("POS: Starting to fetch master data...");
                 console.log("POS: API Base URL:", api.defaults.baseURL);
 
                 const [custRes, userRes, branchRes, typeRes, prodRes, companyRes] = await Promise.all([
-                    api.get('/customers').then(r => { console.log("POS: Customers loaded"); return r; }),
+                    api.get('/customers?global=true').then(r => { console.log("POS: Customers loaded globally"); return r; }),
                     api.get('/users?role=salesman').then(r => { console.log("POS: Salesmen loaded"); return r; }),
                     api.get('/branches').then(r => { console.log("POS: Branches loaded"); return r; }),
                     api.get('/new-pos/transaction-types').then(r => { console.log("POS: Transaction Types loaded"); return r; }),
@@ -252,15 +285,42 @@ export default function NewPOS() {
                 setCustomers(custRes.data);
                 setSalesmen(userRes.data);
                 setBranches(branchRes.data);
-                setTransactionTypes(typeRes.data.filter(t => !/pur|chase/i.test(t.name)));
+                const filteredTypes = typeRes.data.filter(t => !/pur|chase/i.test(t.name));
+                setTransactionTypes(filteredTypes);
                 setProducts(prodRes.data);
                 const companyData = companyRes.data;
                 setCompany(companyData);
 
-                // If company has a default conversion, use it, else 99.5
-                if (companyData?.defaultConv && !savedHeader) {
-                    setHeaderData(prev => ({ ...prev, conv: parseFloat(companyData.defaultConv) || 99.5 }));
+                // Pre-fill boardRate and conv from company settings if empty
+                setHeaderData(prev => ({
+                    ...prev,
+                    boardRate: prev.boardRate || companyData?.dailyRate || '',
+                    conv: prev.conv || parseFloat(companyData?.defaultConv) || 99.5
+                }));
+
+                // Ensure Branch and Transaction Type are set if not restored from draft
+                if (!savedHeader) {
+                    const defaultBranchId = storedUser?.branchId || branchRes.data[0]?.id || '';
+                    const defaultTypeId = filteredTypes[0]?.id || '';
+
+                    setHeaderData(prev => ({
+                        ...prev,
+                        branchId: defaultBranchId,
+                        transactionTypeId: defaultTypeId,
+                        conv: parseFloat(companyData?.defaultConv) || 99.5
+                    }));
+                } else {
+                    // Even if restored, if branchId is missing or incorrect for non-global users, fix it
+                    if (!initialHeader.branchId || (!isGlobal && initialHeader.branchId !== storedUser?.branchId?.toString())) {
+                        setHeaderData(prev => ({
+                            ...prev,
+                            branchId: storedUser?.branchId?.toString() || branchRes.data[0]?.id?.toString() || ''
+                        }));
+                    }
                 }
+
+                // Fetch non-barcode stock lots
+                fetchNonBarcodeStock(storedUser?.branchId || branchRes.data[0]?.id);
 
                 setIsRestored(true);
             } catch (error) {
@@ -290,7 +350,13 @@ export default function NewPOS() {
     }, [printData, company]);
 
 
-    // Auto-Save Draft
+    // Re-fetch stock when branch changes
+    useEffect(() => {
+        if (headerData.branchId) {
+            fetchNonBarcodeStock(headerData.branchId);
+        }
+    }, [headerData.branchId]);
+
     useEffect(() => {
         if (!isRestored) return;
         localStorage.setItem('pos_header_draft', JSON.stringify(headerData));
@@ -305,11 +371,26 @@ export default function NewPOS() {
         localStorage.setItem('pos_items_draft', JSON.stringify(items));
     }, [items, isRestored]);
 
+    useEffect(() => {
+        if (!isRestored) return;
+        localStorage.setItem('pos_other_charges_draft', JSON.stringify(otherCharges));
+    }, [otherCharges, isRestored]);
+
     // --- Calculations ---
 
     // Calculate the "Current Entry" fields live
     const calculatedCurrentItem = useCallback(() => {
-        if (!headerData.boardRate) return currentItem;
+        // Basic calculations that don't depend on rates
+        const grossWeight = parseFloat(currentItem.grossWeight) || 0;
+        const stoneWeight = parseFloat(currentItem.stoneWeight) || 0;
+        const netWeightVal = grossWeight - stoneWeight;
+
+        if (!headerData.boardRate) {
+            return {
+                ...currentItem,
+                netWeight: netWeightVal > 0 ? netWeightVal.toFixed(3) : 0
+            };
+        }
 
         // Sanitize board rate (remove commas if any)
         const sanitizedBoardRate = headerData.boardRate.toString().replace(/,/g, '');
@@ -412,6 +493,12 @@ export default function NewPOS() {
 
     // Recalculate Grid Totals
     useEffect(() => {
+        const otherTotals = otherCharges.reduce((acc, c) => ({
+            base: acc.base + parseSafe(c.amount),
+            tax: acc.tax + parseSafe(c.gstAmount || c.gst),
+            total: acc.total + parseSafe(c.total)
+        }), { base: 0, tax: 0, total: 0 });
+
         const newTotals = items.reduce((acc, item) => {
             const isRet = !!item.isReturn;
             const itemTaxable = parseSafe(item.finalAmount);
@@ -459,11 +546,26 @@ export default function NewPOS() {
             totalCgst: 0, totalSgst: 0, totalIgst: 0,
             totalMetalValue: 0, totalMakingCharge: 0, totalStoneCharge: 0
         });
+
+        // Add other charges into grand totals
+        newTotals.salesTaxable += otherTotals.base;
+        newTotals.totalAmount += otherTotals.base;
+        newTotals.salesTax += otherTotals.tax;
+        newTotals.totalTax += otherTotals.tax;
+        newTotals.grandTotal += otherTotals.total;
+
         setTotals(newTotals);
-    }, [items]);
+    }, [items, otherCharges]);
 
 
     // --- Handlers ---
+
+    // Save Collapsed State
+    useEffect(() => {
+        if (isRestored) {
+            localStorage.setItem('pos_header_collapsed', JSON.stringify(headerCollapsed));
+        }
+    }, [headerCollapsed, isRestored]);
 
     const handleHeaderChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -494,9 +596,91 @@ export default function NewPOS() {
         setCurrentItem(prev => ({ ...prev, [name]: value }));
     };
 
+    const [nonBarcodeStock, setNonBarcodeStock] = useState([]);
+
+    const fetchNonBarcodeStock = async (branchId) => {
+        try {
+            const res = await api.get(`/new-pos/non-barcode-stock?branchId=${branchId}`);
+            setNonBarcodeStock(res.data);
+        } catch (error) {
+            console.error("Failed to fetch non-barcode stock:", error);
+        }
+    };
+
+    const aggregatedStock = useMemo(() => {
+        const groups = {};
+        // 1. Group base stock from server (now includes all Approved items)
+        nonBarcodeStock.forEach(s => {
+            const key = s.productName;
+            if (!groups[key]) {
+                groups[key] = {
+                    ...s,
+                    quantity: 0,
+                    grossWeight: 0,
+                    stoneWeight: 0,
+                    netWeight: 0,
+                    lotDetails: []
+                };
+            }
+            groups[key].quantity += (s.quantity || 1);
+            groups[key].grossWeight += (s.grossWeight || 0);
+            groups[key].stoneWeight += (s.stoneWeight || 0);
+            groups[key].netWeight += (s.netWeight || 0);
+            groups[key].lotDetails.push(s);
+        });
+
+        // 2. Subtract items currently in the POS grid (draft/restored)
+        items.forEach(item => {
+            const key = item.productName;
+            if (groups[key]) {
+                const group = groups[key];
+                group.quantity -= parseSafe(item.quantity);
+                group.grossWeight -= parseSafe(item.grossWeight);
+                group.stoneWeight -= parseSafe(item.stoneWeight);
+                group.netWeight -= parseSafe(item.netWeight);
+            }
+        });
+
+        return Object.values(groups).filter(g => g.quantity > 0 || g.grossWeight > 0.001);
+    }, [nonBarcodeStock, items]);
+
+    const stockShortage = useMemo(() => {
+        if (!liveItem.productName) return null;
+        const stockEntry = aggregatedStock.find(s => s.productName === liveItem.productName);
+
+        const requestedQty = parseSafe(liveItem.quantity);
+        const requestedWt = parseSafe(liveItem.grossWeight);
+
+        // Case: No stock at all for this product
+        if (!stockEntry) {
+            if (requestedWt > 0) return { type: 'WT', available: 0, unit: 'g' };
+            if (requestedQty > 0) return { type: 'QTY', available: 0, unit: 'Pcs' };
+            return null;
+        }
+
+        if (requestedQty > stockEntry.quantity) {
+            return { type: 'QTY', available: stockEntry.quantity, unit: 'Pcs' };
+        }
+        if (requestedWt > stockEntry.grossWeight + 0.001) { // Small buffer for floats
+            return { type: 'WT', available: stockEntry.grossWeight, unit: 'g' };
+        }
+        return null;
+    }, [liveItem, aggregatedStock]);
+
+
     const handleAddItem = () => {
         // Validation
         if (!liveItem.productName) return toast.warning("Select Product");
+
+        // Stock Validation
+        const stockEntry = aggregatedStock.find(s => s.productName === liveItem.productName);
+        const requestedWt = parseSafe(liveItem.grossWeight);
+        const availableWt = stockEntry ? stockEntry.grossWeight : 0;
+
+        if (requestedWt > availableWt + 0.001) {
+            return toast.error(`Weight exceeds available stock! Max available: ${availableWt.toFixed(3)}g`);
+        }
+
         if (!liveItem.grossWeight) return toast.warning("Enter Weight");
         if (!headerData.boardRate) return toast.warning("Enter Board Rate");
 
@@ -519,6 +703,7 @@ export default function NewPOS() {
             makingCharge: '',
             stoneCharge: '',
             metalRate: '',
+            barcodeNo: '',
         });
 
         // Focus back to start
@@ -529,11 +714,19 @@ export default function NewPOS() {
         setItems(prev => prev.filter((_, i) => i !== index));
     };
 
+    const handleRemoveOtherCharge = (index) => {
+        setOtherCharges(prev => prev.filter((_, i) => i !== index));
+    };
+
+
     const handleSave = async (overrideStatus = null) => {
         try {
             if (!headerData.customerId) return toast.error("Select Customer");
             if (!headerData.salesmanId) return toast.error("Select Salesman");
             if (items.length === 0) return toast.error("No Items");
+            if (!headerData.boardRate || parseFloat(headerData.boardRate) <= 0) {
+                return toast.error("Gold Rate (99.5) is required for calculation");
+            }
 
             const finalStatus = overrideStatus || (headerData.isEstimate ? 'ESTIMATE' : 'DRAFT');
 
@@ -542,26 +735,32 @@ export default function NewPOS() {
                 items: items,
                 status: finalStatus,
                 id: headerData.id, // Include ID for updates
-                requestId: activeRequestId // Mark approval as consumed
+                requestId: activeRequestId, // Mark approval as consumed
+                otherCharges: otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0),
+                otherChargeDetails: otherCharges
             };
 
             const res = await api.post('/new-pos/sales', payload);
 
-            const successMsg = finalStatus === 'COMPLETED'
-                ? `Sale Approved & Completed! Ref: ${res.data.sale?.invoiceNumber}`
-                : `Estimate Saved! Sent to Verification. Ref: ${res.data.sale?.invoiceNumber}`;
+            const successMsg = finalStatus === 'APPROVED'
+                ? `Sale Approved! Sent to Cash Counter. Ref: ${res.data.invoiceNumber}`
+                : (finalStatus === 'COMPLETED'
+                    ? `Sale Completed! Ref: ${res.data.invoiceNumber}`
+                    : `Draft Saved! Ref: ${res.data.invoiceNumber}`);
 
             toast.success(successMsg);
 
             // Trigger Print
-            setPrintData({ sale: res.data.sale, company });
+            setPrintData({ sale: res.data, company });
 
             // Clear Draft
             localStorage.removeItem('pos_header_draft');
             localStorage.removeItem('pos_items_draft');
+            localStorage.removeItem('pos_other_charges_draft');
 
             // Reset
             setItems([]);
+            setOtherCharges([]);
             setHeaderData(prev => ({
                 ...prev,
                 customerId: '',
@@ -599,6 +798,7 @@ export default function NewPOS() {
 
     const performReset = () => {
         setItems([]);
+        setOtherCharges([]);
         setHeaderData({
             customerId: '',
             customerName: '',
@@ -615,7 +815,7 @@ export default function NewPOS() {
             gstLocked: false,
             globalGstRate: 3.00,
             boardRate: company?.dailyRate || '',
-            conv: 99.5,
+            conv: parseFloat(company?.defaultConv) || 99.5,
             id: null
         });
 
@@ -626,6 +826,7 @@ export default function NewPOS() {
 
         localStorage.removeItem('pos_header_draft');
         localStorage.removeItem('pos_items_draft');
+        localStorage.removeItem('pos_other_charges_draft');
 
         toast.info("POS Session Cleared");
     };
@@ -710,6 +911,7 @@ export default function NewPOS() {
                     gstAmount: calc.gstAmount,
                     grandTotal: calc.grandTotal,
                     mcPerGramValue: calc.mcPerGramValue,
+                    stones: data.stones || [],
 
                     // New Detail Fields
                     gstLs: calc.gstLs,
@@ -742,13 +944,7 @@ export default function NewPOS() {
         }
     };
 
-    const parseSafe = (val) => {
-        if (!val) return 0;
-        if (typeof val === 'number') return val;
-        // Strip commas and non-numeric except decimal
-        const sanitized = val.toString().replace(/,/g, '');
-        return parseFloat(sanitized) || 0;
-    };
+
 
     const handleReturnItemsAdd = (selectedInvoiceItems) => {
         const returnItems = selectedInvoiceItems.map(item => {
@@ -805,12 +1001,33 @@ export default function NewPOS() {
             </Head>
 
             {/* --- HEADER SECTION --- */}
-            <div className="flex-none bg-white border-b border-gray-200">
-                {/* Top Bar */}
-                {/* Top Bar Removed as per request */}
+            <div className={`flex-none bg-white border-b border-gray-200 transition-all duration-300 ease-in-out ${headerCollapsed ? 'h-auto' : ''}`}>
+                {/* Header Actions / Toggle */}
+                <div className="flex items-center justify-between px-3 py-1 bg-gray-100/50 border-b border-gray-200">
+                    <div className="flex items-center gap-4">
+                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Transaction Details</span>
+                        {headerCollapsed && headerData.customerName && (
+                            <div className="flex items-center gap-2 animate-in fade-in slide-in-from-left-2 transition-all">
+                                <span className="w-1.5 h-1.5 rounded-full bg-primary ring-2 ring-primary/20"></span>
+                                <span className="text-[11px] font-black text-primary truncate max-w-[200px]">{headerData.customerName}</span>
+                                <span className="text-[9px] font-bold text-gray-400">|</span>
+                                <span className="text-[10px] font-mono font-bold text-gray-600 bg-white px-1.5 rounded border border-gray-200 uppercase tracking-tighter">
+                                    {headerData.billSeries ? `${headerData.billSeries}/271` : '271'}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                    <button
+                        onClick={() => setHeaderCollapsed(!headerCollapsed)}
+                        className="text-gray-400 hover:text-primary p-1 rounded hover:bg-white transition-all transform duration-300"
+                        title={headerCollapsed ? "Expand Header" : "Collapse Header"}
+                    >
+                        {headerCollapsed ? <FaChevronDown size={14} className="rotate-0" /> : <FaChevronDown size={14} className="rotate-180" />}
+                    </button>
+                </div>
 
                 {/* Form Grid */}
-                <div className="px-3 py-3 bg-gray-50/50 border-b border-gray-200">
+                <div className={`px-3 py-3 bg-gray-50/50 border-b border-gray-200 transition-all duration-300 overflow-hidden ${headerCollapsed ? 'max-h-0 py-0 opacity-0' : 'max-h-[500px] opacity-100'}`}>
                     <div className="grid grid-cols-12 gap-4">
                         {/* Transaction Metadata Group */}
                         <div className="col-span-12 lg:col-span-7 grid grid-cols-12 gap-3 bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
@@ -825,6 +1042,7 @@ export default function NewPOS() {
                                         onChange={(val) => setHeaderData({ ...headerData, transactionTypeId: val })}
                                         placeholder="Select Type"
                                         className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                        fixed={true}
                                     />
                                 </div>
                             </div>
@@ -834,12 +1052,13 @@ export default function NewPOS() {
                                 </label>
                                 <div className="h-8">
                                     <SearchableSelect
-                                        options={branches.map(b => ({ value: b.id, label: b.name }))}
-                                        value={headerData.branchId}
+                                        options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                                        value={headerData.branchId?.toString()}
                                         onChange={(val) => setHeaderData({ ...headerData, branchId: val })}
                                         placeholder="Select Branch"
                                         className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
                                         disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
+                                        fixed={true}
                                     />
                                 </div>
                             </div>
@@ -935,6 +1154,7 @@ export default function NewPOS() {
                                             onChange={(val) => setHeaderData(prev => ({ ...prev, salesmanId: val }))}
                                             placeholder="Select"
                                             className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                            fixed={true}
                                         />
                                     </div>
                                     {headerData.salesmanId && (() => {
@@ -968,7 +1188,7 @@ export default function NewPOS() {
                                 </label>
                                 <div className="h-8">
                                     <SearchableSelect
-                                        options={customers.map(c => ({ value: c.id, label: `${c.name} ${c.phone ? `- ${c.phone}` : ''}` }))}
+                                        options={customers.map(c => ({ value: c.id, label: `${c.name} ${c.phone ? `- ${c.phone}` : ''} ${c.branch?.name ? `(${c.branch.name})` : ''}`.trim() }))}
                                         value={headerData.customerId}
                                         onChange={(val) => {
                                             const cust = customers.find(c => c.id === val);
@@ -976,6 +1196,7 @@ export default function NewPOS() {
                                         }}
                                         placeholder="Search Party (F4)..."
                                         className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                        fixed={true}
                                     />
                                 </div>
                             </div>
@@ -1053,11 +1274,19 @@ export default function NewPOS() {
                 </div>
                 <div className="flex items-center gap-2 ml-auto">
                     <button
+                        onClick={() => setShowOtherChargesModal(true)}
+                        className="bg-indigo-50 text-indigo-600 px-4 h-7 rounded hover:bg-indigo-100 font-bold flex items-center gap-2 text-xs transition-colors border border-indigo-200"
+                        title="Add Service/Stone/Other Charges"
+                    >
+                        <FaLayerGroup size={11} /> CHARGES
+                    </button>
+                    <button
                         onClick={handleReset}
                         className="bg-red-50 text-red-600 px-4 h-7 rounded hover:bg-red-100 font-bold flex items-center gap-2 text-xs transition-colors border border-red-200"
                     >
                         <FaUndo size={11} /> RESET
                     </button>
+
                     {!headerData.isEstimate && (
                         <button
                             onClick={() => {
@@ -1068,7 +1297,7 @@ export default function NewPOS() {
                                     variant: 'success',
                                     confirmLabel: 'Yes, Approve',
                                     onConfirm: () => {
-                                        handleSave('COMPLETED');
+                                        handleSave('APPROVED');
                                         setConfirmModal(prev => ({ ...prev, isOpen: false }));
                                     }
                                 });
@@ -1113,22 +1342,64 @@ export default function NewPOS() {
                                     <div className="flex items-center gap-1 h-[28px]">
                                         <SearchableSelect
                                             variant="grid"
-                                            options={products.map(p => ({ value: p.name, label: p.name }))}
+                                            options={[
+                                                ...aggregatedStock.map(s => ({
+                                                    value: s.productName,
+                                                    label: `${s.productName} | Bal: ${s.quantity} ${s.quantity > 1 ? 'Pcs' : 'Pc'} | ${s.grossWeight.toFixed(3)}g`,
+                                                    type: 'stock',
+                                                    data: s
+                                                })),
+                                                // Fallback for products with 0 stock if needed, or filter them out
+                                                ...products.filter(p => !aggregatedStock.find(s => s.productName === p.name)).map(p => ({
+                                                    value: p.name,
+                                                    label: `${p.name} (No Stock)`,
+                                                    type: 'product',
+                                                    data: p
+                                                }))
+                                            ]}
                                             value={currentItem.productName}
-                                            onChange={(val) => {
-                                                const prod = products.find(p => p.name === val);
-                                                setCurrentItem(prev => ({
-                                                    ...prev,
-                                                    productId: prod?.id || '',
-                                                    productName: val,
-                                                    categoryName: prod?.category?.name || prod?.categoryName,
-                                                    modelName: prod?.productModels?.[0]?.name,
-                                                    gstRate: prod?.taxRate || prod?.taxPercent || 0,
-                                                    productImageUrl: prod?.imageUrl,
-                                                    modelImageUrl: prod?.productModels?.[0]?.imageUrl
-                                                }));
+                                            onChange={(val, opt) => {
+                                                if (opt.type === 'stock') {
+                                                    const s = opt.data;
+                                                    setCurrentItem(prev => ({
+                                                        ...prev,
+                                                        productId: s.productId,
+                                                        productName: s.productName,
+                                                        barcodeNo: s.hasBarcode ? s.barcodeNo : '',
+                                                        categoryName: s.categoryName,
+                                                        modelName: s.modelName,
+                                                        gstRate: s.gstRate,
+                                                        productImageUrl: s.productImageUrl,
+                                                        modelImageUrl: s.modelImageUrl,
+                                                        grossWeight: s.hasBarcode ? s.grossWeight : '',
+                                                        netWeight: s.hasBarcode ? s.netWeight : '',
+                                                        stoneWeight: s.hasBarcode ? s.stoneWeight : '',
+                                                        productTouch: s.baseTouch || s.touch,
+                                                        salesTouch: s.touch,
+                                                        stoneCharge: s.hasBarcode ? s.stoneCharge : '',
+                                                        makingCharge: s.makingCharge,
+                                                        quantity: 1
+                                                    }));
+                                                } else {
+                                                    const prod = opt.data;
+                                                    setCurrentItem(prev => ({
+                                                        ...prev,
+                                                        productId: prod?.id || '',
+                                                        productName: val,
+                                                        barcodeNo: '',
+                                                        categoryName: prod?.category?.name || prod?.categoryName,
+                                                        modelName: prod?.productModels?.[0]?.name,
+                                                        gstRate: prod?.taxRate || prod?.taxPercent || 0,
+                                                        productImageUrl: prod?.imageUrl,
+                                                        modelImageUrl: prod?.productModels?.[0]?.imageUrl,
+                                                        grossWeight: '',
+                                                        netWeight: '',
+                                                        stoneWeight: '',
+                                                        quantity: 1
+                                                    }));
+                                                }
                                             }}
-                                            placeholder="Select Item"
+                                            placeholder="Search Product / Stock..."
                                             className="flex-1 text-xs"
                                         />
                                         {(currentItem.modelImageUrl || currentItem.productImageUrl) && (
@@ -1163,9 +1434,13 @@ export default function NewPOS() {
                             <td className="p-0"><input name="productTouch" value={currentItem.productTouch} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs" placeholder="Base" /></td>
                             <td className="p-0"><input name="salesTouch" value={currentItem.salesTouch} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs" placeholder="SKU" /></td>
                             <td className="p-0 px-2 text-right font-bold text-gray-700 align-middle text-xs">{liveItem.netWeight ? Number(liveItem.netWeight).toFixed(3) : ''}</td>
-                            <td className="p-0 px-2 text-right font-bold text-yellow-700 cursor-pointer hover:bg-yellow-100 align-middle text-xs" onClick={handleAddItem}>
+                            <td
+                                className={`p-0 px-2 text-right font-bold align-middle text-xs transition-all ${stockShortage && stockShortage.type === 'WT' ? 'bg-red-50 text-red-300 cursor-not-allowed' : 'text-yellow-700 cursor-pointer hover:bg-yellow-100'}`}
+                                onClick={stockShortage && stockShortage.type === 'WT' ? null : handleAddItem}
+                            >
                                 {liveItem.grandTotal ? Number(liveItem.grandTotal).toFixed(2) : <span className="text-gray-400 text-[10px] uppercase font-bold">Add</span>}
                             </td>
+
                         </tr>
                         {/* Input Row - Details (Always Visible for Entry) */}
                         <tr className="bg-yellow-50/20 border-b border-gray-200">
@@ -1198,6 +1473,41 @@ export default function NewPOS() {
                                     <div className="flex items-center gap-2 border-l border-gray-200 pl-4">
                                         <span className="text-[9px] text-gray-400 uppercase font-bold">Rate:</span>
                                         <span className="font-mono font-bold text-green-700">{liveItem.metalRate ? Number(liveItem.metalRate).toFixed(2) : '0.00'}</span>
+                                    </div>
+
+                                    <div className="flex items-center gap-4 flex-1">
+                                        {currentItem.productName && (
+                                            <div className="flex flex-wrap gap-2 items-center">
+                                                {aggregatedStock.find(s => s.productName === currentItem.productName) ? (
+                                                    <div className="flex items-center gap-2 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 shadow-sm transition-all hover:bg-blue-100">
+                                                        <span className="text-[10px] font-bold text-blue-600 uppercase tracking-tight">In Stock:</span>
+                                                        <span className="text-[11px] font-medium text-blue-800">
+                                                            {aggregatedStock.find(s => s.productName === currentItem.productName).quantity} Pcs
+                                                        </span>
+                                                        <span className="text-blue-300">|</span>
+                                                        <span className="text-[11px] font-semibold text-blue-900">
+                                                            {aggregatedStock.find(s => s.productName === currentItem.productName).grossWeight.toFixed(3)}g
+                                                        </span>
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-[10px] text-red-500 font-medium italic">No available stock in this branch</span>
+                                                )}
+
+                                                {stockShortage && (
+                                                    <div className={`flex items-center gap-2 px-3 py-1 rounded-lg shadow-sm border animate-pulse ${stockShortage.type === 'WT' ? 'bg-red-600 text-white border-red-700' : 'bg-orange-500 text-white border-orange-600'}`}>
+                                                        <FaExclamationTriangle size={12} className="flex-shrink-0" />
+                                                        <div className="flex flex-col leading-tight">
+                                                            <span className="font-black text-[9px] uppercase tracking-tighter opacity-90">
+                                                                {stockShortage.type === 'WT' ? 'Weight Limit Exceeded!' : 'Insufficient Quantity'}
+                                                            </span>
+                                                            <span className="font-bold text-[11px] whitespace-nowrap">
+                                                                Available: {Number(stockShortage.available).toFixed(stockShortage.type === 'WT' ? 3 : 0)} {stockShortage.unit}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                     <div className="flex items-center gap-2 ml-auto text-gray-400 font-mono">
                                         <span className="text-[9px] text-gray-400 uppercase font-bold">Metal Value:</span>
@@ -1339,6 +1649,38 @@ export default function NewPOS() {
                                                     </div>
                                                 </div>
 
+                                                {/* Stone Splitup Table */}
+                                                {item.stones?.length > 0 && (
+                                                    <div className="mt-2 border rounded overflow-hidden">
+                                                        <table className="w-full text-[9px] font-mono">
+                                                            <thead className="bg-slate-200/50 text-slate-500 font-bold uppercase tracking-tighter">
+                                                                <tr>
+                                                                    <th className="px-2 py-1 text-left">Stone</th>
+                                                                    <th className="px-2 py-1 text-right">Pcs</th>
+                                                                    <th className="px-2 py-1 text-right">Weight</th>
+                                                                    <th className="px-2 py-1 text-center">Unit</th>
+                                                                    <th className="px-2 py-1 text-right">Rate</th>
+                                                                    <th className="px-2 py-1 text-right">Amount</th>
+                                                                    <th className="px-2 py-1 text-left">Description</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody className="divide-y divide-slate-100 bg-white">
+                                                                {item.stones.map((st, sIndex) => (
+                                                                    <tr key={sIndex}>
+                                                                        <td className="px-2 py-1 font-bold text-slate-700">{st.stone?.name || 'Stone'}</td>
+                                                                        <td className="px-2 py-1 text-right">{st.pieces}</td>
+                                                                        <td className="px-2 py-1 text-right">{Number(st.weight).toFixed(3)}</td>
+                                                                        <td className="px-2 py-1 text-center text-slate-400 capitalize">{st.unit}</td>
+                                                                        <td className="px-2 py-1 text-right">₹{Number(st.rate).toFixed(0)}</td>
+                                                                        <td className="px-2 py-1 text-right font-bold text-primary">₹{Number(st.amount).toFixed(0)}</td>
+                                                                        <td className="px-2 py-1 text-slate-400 truncate max-w-[100px]">{st.description}</td>
+                                                                    </tr>
+                                                                ))}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                )}
+
                                                 {/* Tax Footer */}
                                                 <div className="flex justify-between items-center text-[10px] font-mono border-t border-gray-200 pt-1">
                                                     <div className="flex gap-4 items-center">
@@ -1367,6 +1709,44 @@ export default function NewPOS() {
                                 )}
                             </React.Fragment>
                         ))}
+
+                        {/* Other Charges Rows */}
+                        {otherCharges.map((charge, cIndex) => (
+                            <tr key={`charge-${cIndex}`} className="bg-indigo-50/20 hover:bg-indigo-50 group border-b border-indigo-100 min-h-[32px] transition-colors italic">
+                                <td className="px-2 text-center text-indigo-400">
+                                    <FaCog size={10} className="animate-spin-slow" />
+                                </td>
+                                <td className="px-2 text-center text-indigo-300 text-[10px] uppercase font-bold">Chg</td>
+                                <td className="px-2 py-1">
+                                    <div className="flex flex-col gap-0.5">
+                                        <span className="font-bold text-indigo-800 text-xs tracking-tight">{charge.name}</span>
+                                        <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-tighter">Service / Other Charge</span>
+                                    </div>
+                                </td>
+                                <td className="px-2 text-indigo-400 font-mono text-[10px]">{charge.hsn || '--'}</td>
+                                <td className="px-2 text-center text-xs font-bold text-gray-700">{charge.quantity}</td>
+                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+                                <td className="px-2 text-right font-mono text-gray-700 text-[11px]">{Number(charge.rate).toFixed(0)}</td>
+                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+                                <td className="px-2 text-right font-mono text-gray-700 font-bold text-[11px]">
+                                    {Number(charge.amount).toFixed(0)}
+                                </td>
+                                <td className="px-2 text-right font-mono text-indigo-500 font-bold text-[10px]">
+                                    {Number(charge.gstAmount).toFixed(0)}
+                                </td>
+                                <td className="px-2 text-right font-black relative group text-xs text-indigo-900 bg-indigo-50/40">
+                                    <span>{Number(charge.total).toFixed(0)}</span>
+                                    <button
+                                        onClick={() => handleRemoveOtherCharge(cIndex)}
+                                        className="absolute right-0 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center justify-center text-red-500 bg-white shadow-md border border-red-100 w-5 h-5 rounded-full z-10 hover:scale-110 transition-transform"
+                                    >
+                                        <FaTrash size={9} />
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+
                     </tbody>
                 </table>
             </div>
@@ -1377,6 +1757,7 @@ export default function NewPOS() {
                     <div className="flex gap-2 items-center">
                         {/* Weights */}
                         <div className="flex border border-white/20 rounded overflow-hidden h-8">
+
                             <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">Gross</div>
                             <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[50px] font-mono">{totals.grossWeight.toFixed(3)}</div>
                         </div>
@@ -1462,13 +1843,18 @@ export default function NewPOS() {
                                     ...i,
                                     name: i.productName,
                                     total: i.finalAmount, // Taxable amount
+                                    taxAmount: i.gstAmount,
                                     purity: i.salesTouch
                                 })),
-                                totalAmount: printData.totals?.grandTotal, // Net Payable
-                                subTotal: printData.totals?.totalAmount, // Total Taxable
-                                taxAmount: printData.totals?.totalTax,
+                                totalAmount: printData.totals?.grandTotal || 0, // Net Payable
+                                subTotal: printData.totals?.totalAmount || 0, // Total Taxable
+                                taxAmount: printData.totals?.totalTax || 0,
+                                discountAmount: printData.headerData?.discountAmount || 0,
+                                roundOffAmount: printData.headerData?.roundOffAmount || 0,
+                                paidAmount: printData.headerData?.paidAmount || 0,
+                                balanceAmount: (printData.totals?.grandTotal || 0) - (printData.headerData?.paidAmount || 0),
                                 invoiceNumber: (printData.headerData?.billSeries || 'MAIN') + '-' + (printData.headerData?.id || 'DRAFT'),
-                                saleDate: printData.headerData?.billDate,
+                                saleDate: printData.headerData?.billDate || new Date().toISOString(),
                                 salesman: { name: salesmen.find(s => s.id === parseInt(printData.headerData?.salesmanId))?.name || 'ADMIN' }
                             },
                             company
@@ -1553,6 +1939,17 @@ export default function NewPOS() {
                 confirmLabel={confirmModal.confirmLabel}
                 cancelLabel="Cancel"
             />
+            {showOtherChargesModal && (
+                <OtherChargesModal
+                    isOpen={showOtherChargesModal}
+                    onClose={() => setShowOtherChargesModal(false)}
+                    onSave={(charges) => {
+                        setOtherCharges(charges);
+                        setShowOtherChargesModal(false);
+                    }}
+                    initialCharges={otherCharges}
+                />
+            )}
         </div>
     );
 }

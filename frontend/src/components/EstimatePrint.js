@@ -38,20 +38,54 @@ const EstimatePrint = React.forwardRef(({ data, estimate, company: companyProp }
     const sale = data?.sale || estimate;
     const company = data?.company || companyProp;
 
+    const formatSafe = (val, dec = 2) => {
+        const num = parseFloat(val);
+        return isNaN(num) ? (0).toFixed(dec) : num.toFixed(dec);
+    };
+
     const amountInWords = useMemo(() => {
-        if (!sale?.totalAmount) return '';
-        return numberToWords(parseFloat(sale.totalAmount));
+        const amt = parseFloat(sale?.totalAmount);
+        if (isNaN(amt) || amt <= 0) return '';
+        return numberToWords(amt);
     }, [sale?.totalAmount]);
+
+    const formatDate = (dateStr) => {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB');
+    };
 
     if (!sale || !company) return null;
 
-    // Split items into Sale (Jewellery) and Other (Charges/Services)
-    const saleItems = sale.items.filter(i => (i.netWeight && parseFloat(i.netWeight) > 0) || (i.purity));
-    const otherItems = sale.items.filter(i => !((i.netWeight && parseFloat(i.netWeight) > 0) || (i.purity)));
+    const saleItems = sale.items.filter(i =>
+        (parseFloat(i.netWeight) > 0) ||
+        (parseFloat(i.grossWeight) > 0) ||
+        (i.purity) ||
+        (i.salesTouch && parseFloat(i.salesTouch) > 0) ||
+        (i.productTouch && parseFloat(i.productTouch) > 0)
+    );
+
+    // Extract Other Charges from the dedicated field
+    const otherChargesFromDetails = sale.otherChargeDetails ?
+        (typeof sale.otherChargeDetails === 'string' ? JSON.parse(sale.otherChargeDetails) : sale.otherChargeDetails)
+        : [];
+
+    const normalizedOtherCharges = otherChargesFromDetails.map(oc => ({
+        name: oc.chargeName || oc.name || 'Other Charge',
+        quantity: oc.quantity || 1,
+        total: parseFloat(oc.total || oc.amount || 0),
+        taxAmount: parseFloat(oc.gstAmount || oc.gst || 0),
+        isOtherCharge: true
+    }));
+
+    const otherItems = [
+        ...sale.items.filter(i => !saleItems.includes(i)),
+        ...normalizedOtherCharges
+    ];
 
     // Calculate Subtotals (tax-inclusive grand total per section)
     const saleTotal = saleItems.reduce((acc, i) => acc + parseFloat(i.total || 0) + parseFloat(i.taxAmount || 0), 0);
-    const otherTotal = otherItems.reduce((acc, i) => acc + parseFloat(i.total || 0) + parseFloat(i.taxAmount || 0), 0);
+    const otherTotal = otherItems.reduce((acc, i) => acc + parseFloat(i.total || 0) + (i.isOtherCharge ? parseFloat(i.taxAmount || 0) : parseFloat(i.taxAmount || 0)), 0);
 
     return (
         <div ref={ref} className="bg-white text-black font-sans" style={{ width: '210mm', minHeight: '297mm', padding: '20px' }}>
@@ -67,7 +101,7 @@ const EstimatePrint = React.forwardRef(({ data, estimate, company: companyProp }
                 </div>
                 <div>
                     <p>Estimate No. # <span className="ml-2 font-mono">{sale.invoiceNumber}</span></p>
-                    <p className="mt-1">Billing Date <span className="ml-2">{new Date(sale.saleDate).toLocaleDateString('en-GB')}</span></p>
+                    <p className="mt-1">Billing Date <span className="ml-2">{formatDate(sale.saleDate)}</span></p>
                 </div>
             </div>
 
@@ -98,25 +132,25 @@ const EstimatePrint = React.forwardRef(({ data, estimate, company: companyProp }
                                 <tr key={idx} className="border-b border-gray-200">
                                     <td className="py-1">{item.product?.name || item.name}</td>
                                     <td className="text-center py-1">{item.quantity}</td>
-                                    <td className="text-right py-1">{parseFloat(item.grossWeight || 0).toFixed(3)}</td>
-                                    <td className="text-right py-1">{parseFloat(item.stoneWeight || 0).toFixed(3)}</td>
-                                    <td className="text-right py-1">{parseFloat(item.netWeight || 0).toFixed(3)}</td>
+                                    <td className="text-right py-1">{formatSafe(item.grossWeight || 0, 3)}</td>
+                                    <td className="text-right py-1">{formatSafe(item.stoneWeight || 0, 3)}</td>
+                                    <td className="text-right py-1">{formatSafe(item.netWeight || 0, 3)}</td>
                                     <td className="text-center py-1">{touch > 0 ? touch : '-'}</td>
-                                    <td className="text-right py-1">{item.pureWeight ? parseFloat(item.pureWeight).toFixed(3) : '-'}</td>
-                                    <td className="text-right py-1 font-bold">{itemGrand.toFixed(2)}</td>
+                                    <td className="text-right py-1">{item.pureWeight ? formatSafe(item.pureWeight, 3) : '-'}</td>
+                                    <td className="text-right py-1 font-bold">{formatSafe(itemGrand)}</td>
                                 </tr>
                             );
                         })}
                         {/* Sale Total Row */}
                         <tr className="border-t border-gray-300 font-bold bg-gray-50">
                             <td className="py-1 text-gray-500">(Sale Total)</td>
-                            <td className="text-center py-1">{saleItems.reduce((s, i) => s + i.quantity, 0)}</td>
-                            <td className="text-right py-1">{saleItems.reduce((s, i) => s + parseFloat(i.grossWeight || 0), 0).toFixed(3)}</td>
-                            <td className="text-right py-1">{saleItems.reduce((s, i) => s + parseFloat(i.stoneWeight || 0), 0).toFixed(3)}</td>
-                            <td className="text-right py-1">{saleItems.reduce((s, i) => s + parseFloat(i.netWeight || 0), 0).toFixed(3)}</td>
+                            <td className="text-center py-1">{saleItems.reduce((s, i) => s + (parseInt(i.quantity) || 0), 0)}</td>
+                            <td className="text-right py-1">{formatSafe(saleItems.reduce((s, i) => s + parseFloat(i.grossWeight || 0), 0), 3)}</td>
+                            <td className="text-right py-1">{formatSafe(saleItems.reduce((s, i) => s + parseFloat(i.stoneWeight || 0), 0), 3)}</td>
+                            <td className="text-right py-1">{formatSafe(saleItems.reduce((s, i) => s + parseFloat(i.netWeight || 0), 0), 3)}</td>
                             <td></td>
-                            <td className="text-right py-1">{saleItems.reduce((s, i) => s + parseFloat(i.pureWeight || i.netWeight * (i.purity / 100) || 0), 0).toFixed(3)}</td>
-                            <td className="text-right py-1">{saleTotal.toFixed(2)}</td>
+                            <td className="text-right py-1">{formatSafe(saleItems.reduce((s, i) => s + parseFloat(i.pureWeight || i.netWeight * (i.purity / 100) || 0), 0), 3)}</td>
+                            <td className="text-right py-1">{formatSafe(saleTotal)}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -149,19 +183,19 @@ const EstimatePrint = React.forwardRef(({ data, estimate, company: companyProp }
                                     <td className="text-right py-1">0.000</td>
                                     <td className="text-center py-1">-</td>
                                     <td className="text-right py-1">0.000</td>
-                                    <td className="text-right py-1 font-bold">{parseFloat(item.total).toFixed(2)}</td>
+                                    <td className="text-right py-1 font-bold">{formatSafe(item.total)}</td>
                                 </tr>
                             ))}
                             {/* Other Total Row */}
                             <tr className="border-t border-gray-300 font-bold bg-gray-50">
                                 <td className="py-1 text-gray-500">(Other Total)</td>
-                                <td className="text-center py-1">{otherItems.reduce((s, i) => s + i.quantity, 0)}</td>
+                                <td className="text-center py-1">{otherItems.reduce((s, i) => s + (parseInt(i.quantity) || 0), 0)}</td>
                                 <td className="text-right py-1">0.000</td>
                                 <td className="text-right py-1">0.000</td>
                                 <td className="text-right py-1">0.000</td>
                                 <td></td>
                                 <td className="text-right py-1">0.000</td>
-                                <td className="text-right py-1">{otherTotal.toFixed(2)}</td>
+                                <td className="text-right py-1">{formatSafe(otherTotal)}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -173,12 +207,12 @@ const EstimatePrint = React.forwardRef(({ data, estimate, company: companyProp }
                 <span>Items Total</span>
                 <div className="flex gap-8">
                     <span>{sale.items.length}</span>
-                    <span className="w-16 text-right">{sale.items.reduce((s, i) => s + parseFloat(i.grossWeight || 0), 0).toFixed(3)}</span>
-                    <span className="w-16 text-right">{sale.items.reduce((s, i) => s + parseFloat(i.stoneWeight || 0), 0).toFixed(3)}</span>
-                    <span className="w-16 text-right">{sale.items.reduce((s, i) => s + parseFloat(i.netWeight || 0), 0).toFixed(3)}</span>
+                    <span className="w-16 text-right">{formatSafe(sale.items.reduce((s, i) => s + parseFloat(i.grossWeight || 0), 0), 3)}</span>
+                    <span className="w-16 text-right">{formatSafe(sale.items.reduce((s, i) => s + parseFloat(i.stoneWeight || 0), 0), 3)}</span>
+                    <span className="w-16 text-right">{formatSafe(sale.items.reduce((s, i) => s + parseFloat(i.netWeight || 0), 0), 3)}</span>
                     <span className="w-12">0.000</span>
-                    <span className="w-16 text-right">{saleItems.reduce((s, i) => s + parseFloat(i.pureWeight || i.netWeight * (i.purity / 100) || 0), 0).toFixed(3)}</span>
-                    <span className="w-20 text-right">{parseFloat(sale.totalAmount).toFixed(2)}</span>
+                    <span className="w-16 text-right">{formatSafe(saleItems.reduce((s, i) => s + parseFloat(i.pureWeight || i.netWeight * (i.purity / 100) || 0), 0), 3)}</span>
+                    <span className="w-20 text-right">{formatSafe(sale.totalAmount)}</span>
                 </div>
             </div>
 
@@ -190,12 +224,12 @@ const EstimatePrint = React.forwardRef(({ data, estimate, company: companyProp }
                         <div className="space-y-1">
                             <div className="flex justify-between bg-gray-50 p-1 border border-gray-200 w-64">
                                 <span>Cash Received</span>
-                                <span className="font-bold">{parseFloat(sale.paidAmount).toFixed(2)}</span>
+                                <span className="font-bold">{formatSafe(sale.paidAmount)}</span>
                             </div>
                             {parseFloat(sale.balanceAmount) > 0 && (
                                 <div className="flex justify-between bg-red-50 p-1 border border-red-200 w-64 text-red-700">
                                     <span>Balance</span>
-                                    <span className="font-bold">{parseFloat(sale.balanceAmount).toFixed(2)}</span>
+                                    <span className="font-bold">{formatSafe(sale.balanceAmount)}</span>
                                 </div>
                             )}
                         </div>
@@ -205,31 +239,31 @@ const EstimatePrint = React.forwardRef(({ data, estimate, company: companyProp }
                 <div className="w-64 space-y-1">
                     <div className="flex justify-between">
                         <span>Bill Gross Amount (Excl. GST)</span>
-                        <span className="font-bold">{parseFloat(sale.subTotal || 0).toFixed(2)}</span>
+                        <span className="font-bold">{formatSafe(sale.subTotal || 0)}</span>
                     </div>
                     <div className="flex justify-between">
                         <span>GST Amount</span>
-                        <span className="font-bold">{parseFloat(sale.taxAmount || 0).toFixed(2)}</span>
+                        <span className="font-bold">{formatSafe(sale.taxAmount || 0)}</span>
                     </div>
                     {parseFloat(sale.discountAmount) > 0 && (
                         <div className="flex justify-between">
                             <span>Discount</span>
-                            <span>{parseFloat(sale.discountAmount).toFixed(2)}</span>
+                            <span>{formatSafe(sale.discountAmount)}</span>
                         </div>
                     )}
-                    {parseFloat(sale.roundOffAmount) !== 0 && (
+                    {(parseFloat(sale.roundOffAmount) || 0) !== 0 && (
                         <div className="flex justify-between">
                             <span>Round Off</span>
-                            <span>{parseFloat(sale.roundOffAmount).toFixed(2)}</span>
+                            <span>{formatSafe(sale.roundOffAmount)}</span>
                         </div>
                     )}
                     <div className="flex justify-between border-t border-black pt-1 mt-1">
                         <span>Bill Amount</span>
-                        <span className="font-bold">{parseFloat(sale.totalAmount).toFixed(3)}</span>
+                        <span className="font-bold">{formatSafe(sale.totalAmount, 3)}</span>
                     </div>
                     <div className="flex justify-between bg-gray-300 p-1 font-bold text-sm">
                         <span>Bill Net Payed</span>
-                        <span>{parseFloat(sale.totalAmount).toFixed(2)}</span>
+                        <span>{formatSafe(sale.totalAmount)}</span>
                     </div>
                 </div>
             </div>

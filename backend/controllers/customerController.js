@@ -4,15 +4,19 @@ const { ensureLedger } = require('../utils/accountingHelper');
 // Get all customers
 exports.getCustomers = async (req, res) => {
   const isAdmin = req.user.role === 'admin';
-  const { branchId } = req.query;
+  const { branchId, global } = req.query;
+  const isGlobal = global === 'true';
   const effectiveBranchId = isAdmin ? branchId : req.user.branchId;
 
   try {
-    const where = effectiveBranchId ? { branchId: parseInt(effectiveBranchId) } : {};
+    const where = (isGlobal || !effectiveBranchId) ? {} : { branchId: parseInt(effectiveBranchId) };
     const customers = await prisma.customer.findMany({
       where,
-      orderBy: { createdAt: 'desc' },
+      orderBy: { name: 'asc' },
       include: {
+        branch: {
+          select: { name: true }
+        },
         _count: {
           select: { sales: true }
         }

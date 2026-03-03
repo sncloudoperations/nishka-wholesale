@@ -107,12 +107,11 @@ async function postVoucher(tx, params, entries) {
 async function getLedgerByRole(tx, transactionType, role, defaultLedgerName, defaultGroupName) {
   const client = tx || prisma;
 
-  const setup = await client.transactionPosting.findUnique({
+  const setup = await client.transactionPosting.findFirst({
     where: {
-      transactionType_role: {
-        transactionType,
-        role
-      }
+      transactionType,
+      role,
+      categoryId: null
     },
     include: { ledger: true }
   });
@@ -147,81 +146,255 @@ async function getLedgerByRole(tx, transactionType, role, defaultLedgerName, def
 const { postTransaction } = require('../services/dynamicPostingService');
 
 /**
- * Centralized logic for Sale posting.
+ * Centralized logic for Sale posting with Category splits and GST breakdown.
+ */
+/**
+ * Centralized logic for Sale posting with Category splits and GST breakdown.
  */
 async function processSalePosting(tx, sale, userId, payments = null) {
-  const { invoiceNumber, finalPaidAmount, paymentMethod, saleDate } = sale;
+  const FinancePostingEngine = require('./financePostingEngine');
+  const VoucherPostingService = require('../services/voucherPostingService');
 
-  // 1. Dynamic Posting for the Sale itself (Ledger Setup handles Dr/Cr for Customers, Sales, Taxes, etc.)
-  await postTransaction(tx, 'SALES', sale, userId, invoiceNumber, `Sales Invoice #${invoiceNumber}`);
+  const { invoiceNumber, saleDate, branchId, customer, items, totalAmount, roundOffAmount, paymentMethod, paidAmount } = sale;
+  const effectiveDate = saleDate ? new Date(saleDate) : new Date();
 
-  // 2. Handle Receipt if paid
-  if (payments && Array.isArray(payments) && payments.length > 0) {
-    // Multi-payment logic
-    for (const p of payments) {
-      if (p.amount <= 0 || (p.mode || '').toUpperCase() === 'CREDIT') continue;
+  console.log(`[Finance] Refining Posting for Sale: ${invoiceNumber}`);
 
-      let role = 'CASH';
-      let defaultLedger = 'Cash';
-      let defaultGroup = 'Cash-in-Hand';
+  try {
+    const entries = [];
 
-      const mode = (p.mode || 'CASH').toLowerCase();
-      if (mode.includes('online') || mode.includes('bank') || mode.includes('card') || mode.includes('upi')) {
-        role = 'BANK';
-        defaultLedger = 'Bank Account';
-        defaultGroup = 'Bank Accounts';
+    // 1. Group items by Category and calculate granular totals
+    const categoryGroups = {};
+    const gstGroups = {}; // { "3.00": { tax: 0 }, "18.00": { tax: 0 } }
 
-        // If a bank name or ID is provided, try to use its specific ledger
-        if (p.bankName) {
-          defaultLedger = p.bankName;
-        } else if (p.bankId) {
-          const bank = await tx.bank.findUnique({ where: { id: parseInt(p.bankId) } });
-          if (bank) defaultLedger = bank.name;
-        }
+    for (const item of items) {
+      const catId = item.product?.categoryId || 1;
+      if (!categoryGroups[catId]) {
+        categoryGroups[catId] = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, categoryId: catId };
       }
 
-      const assetLedger = await getLedgerByRole(tx, 'PAYMENT', role, defaultLedger, defaultGroup);
-      const customerLedger = await ensureLedger(tx, sale.customer ? sale.customer.name : 'Walk-in Customer', 'Sundry Debtors');
+      // USE PRE-CALCULATED TOTALS to ensure accounting balances exactly
+      const total = parseFloat(item.total || 0);
+      const making = parseFloat(item.makingCharge || item.makingCharges || 0);
+      const stone = parseFloat(item.stoneCharges || item.stoneValue || 0);
+      const tax = parseFloat(item.taxAmount || 0);
 
-      await postVoucher(tx, {
-        type: 'RECEIPT',
-        date: saleDate ? new Date(saleDate) : new Date(),
-        amount: p.amount,
-        narration: `Payment via ${p.mode} for #${invoiceNumber}`,
-        reference: invoiceNumber,
-        createdBy: userId
-      }, [
-        { ledgerId: assetLedger.id, type: 'DEBIT', amount: p.amount },
-        { ledgerId: customerLedger.id, type: 'CREDIT', amount: p.amount }
-      ]);
-    }
-  } else if (finalPaidAmount > 0) {
-    // Single payment fallback
-    const payMethod = paymentMethod || 'Cash';
-    let role = 'CASH';
-    let defaultLedger = 'Cash';
-    let defaultGroup = 'Cash-in-Hand';
+      // Metal is the remainder to ensure (Metal + Making + Stone) === Total
+      const metal = parseFloat((total - making - stone).toFixed(2));
+      const rate = parseFloat(item.taxRate || 0).toFixed(2);
 
-    if (payMethod.toLowerCase().includes('online') || payMethod.toLowerCase().includes('bank') || payMethod.toLowerCase().includes('card') || payMethod.toLowerCase().includes('upi')) {
-      role = 'BANK';
-      defaultLedger = 'Bank Account';
-      defaultGroup = 'Bank Accounts';
+      categoryGroups[catId].metal += metal;
+      categoryGroups[catId].making += making;
+      categoryGroups[catId].stone += stone;
+      categoryGroups[catId].tax += tax;
+
+      if (!gstGroups[rate]) gstGroups[rate] = { tax: 0 };
+      gstGroups[rate].tax += tax;
     }
 
-    const assetLedger = await getLedgerByRole(tx, 'PAYMENT', role, defaultLedger, defaultGroup);
-    const customerLedger = await ensureLedger(tx, sale.customer ? sale.customer.name : 'Walk-in Customer', 'Sundry Debtors');
+    // 2. Identify Hallmarking in Other Charges
+    if (sale.otherChargeDetails && Array.isArray(sale.otherChargeDetails)) {
+      for (const charge of sale.otherChargeDetails) {
+        const amt = parseFloat(charge.amount || 0);
+        const tax = parseFloat(charge.gstAmount || charge.gst || 0);
+        const rate = parseFloat(charge.gstPercent || 0).toFixed(2);
 
-    await postVoucher(tx, {
-      type: 'RECEIPT',
-      date: saleDate ? new Date(saleDate) : new Date(),
-      amount: finalPaidAmount,
-      narration: `Payment for #${invoiceNumber}`,
-      reference: invoiceNumber,
-      createdBy: userId
-    }, [
-      { ledgerId: assetLedger.id, type: 'DEBIT', amount: finalPaidAmount },
-      { ledgerId: customerLedger.id, type: 'CREDIT', amount: finalPaidAmount }
-    ]);
+        if (tax > 0) {
+          if (!gstGroups[rate]) gstGroups[rate] = { tax: 0 };
+          gstGroups[rate].tax += tax;
+        }
+
+        if (amt > 0) {
+          // Detect Hallmarking
+          const isHallmarking = charge.name && (charge.name.toLowerCase().includes('hallmark') || charge.name.toLowerCase().includes('huid'));
+          const role = isHallmarking ? 'HALLMARKING_INCOME' : (charge.role || 'OTHER_CHARGES');
+
+          const l = await FinancePostingEngine.resolveLedger(tx, 'SALES', role, charge.categoryId).catch(() =>
+            FinancePostingEngine.resolveLedger(tx, 'SALES', 'OTHER_CHARGES')
+          ).catch(() => charge.ledgerId ? { id: charge.ledgerId } : null);
+
+          if (l && l.id) {
+            entries.push({ ledgerId: l.id, side: 'CREDIT', amount: amt, description: `Charge: ${charge.name}` });
+          }
+        }
+      }
+    }
+
+    // 3. Determine Interstate Logic
+    const company = await tx.companyProfile.findFirst();
+    const isInterState = await FinancePostingEngine.isInterState(tx, company?.state, customer?.state);
+
+    // 4. Credits (Sales Revenue Split by Roles & Categories)
+    for (const catId in categoryGroups) {
+      const g = categoryGroups[catId];
+      const roles = [
+        { role: 'METAL_SALES', amount: g.metal },
+        { role: 'MAKING_COLLECTED', amount: g.making },
+        { role: 'STONE_SALES', amount: g.stone }
+      ];
+
+      for (const r of roles) {
+        if (parseFloat(r.amount.toFixed(2)) > 0) {
+          const l = await FinancePostingEngine.resolveLedger(tx, 'SALES', r.role, parseInt(catId));
+          entries.push({ ledgerId: l.id, side: 'CREDIT', amount: parseFloat(r.amount.toFixed(2)), description: `${r.role} - Cat ${catId}` });
+        }
+      }
+    }
+
+    // 4.1 Credits (GST Split-up by specific components)
+    for (const rateStr in gstGroups) {
+      const g = gstGroups[rateStr];
+      const rate = parseFloat(rateStr);
+      if (parseFloat(g.tax.toFixed(2)) > 0) {
+        if (isInterState) {
+          const l = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'TAX_IGST_OUTPUT');
+          entries.push({ ledgerId: l.id, side: 'CREDIT', amount: parseFloat(g.tax.toFixed(2)), description: `IGST ${rate}% Output` });
+        } else {
+          const halfRate = (rate / 2).toFixed(2).replace(/\.00$/, '');
+          const halfTax = parseFloat((g.tax / 2).toFixed(2));
+          const otherHalfTax = parseFloat((g.tax - halfTax).toFixed(2));
+
+          const lC = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'TAX_CGST_OUTPUT');
+          const lS = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'TAX_SGST_OUTPUT');
+
+          entries.push({ ledgerId: lC.id, side: 'CREDIT', amount: halfTax, description: `CGST ${halfRate}% Output` });
+          entries.push({ ledgerId: lS.id, side: 'CREDIT', amount: otherHalfTax, description: `SGST ${halfRate}% Output` });
+        }
+      }
+    }
+
+    // 5. Round Off (Credit/Debit)
+    if (Math.abs(parseFloat(roundOffAmount)) > 0.001) {
+      const rl = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'ROUND_OFF');
+      entries.push({
+        ledgerId: rl.id,
+        side: roundOffAmount > 0 ? 'CREDIT' : 'DEBIT',
+        amount: Math.abs(parseFloat(roundOffAmount)),
+        description: 'Round Off'
+      });
+    }
+
+    // 6. Debit (Asset or Customer Ledger) - Balances the entire invoice
+    const isCreditSale = (paymentMethod || '').toUpperCase() === 'CREDIT';
+    const totalToDebit = parseFloat(parseFloat(totalAmount).toFixed(2));
+
+    if (!isCreditSale) {
+      // NON-CREDIT: Debit the asset accounts directly in the Sales voucher
+      if (payments && Array.isArray(payments) && payments.length > 0) {
+        let paymentTotal = 0;
+        for (const p of payments) {
+          const amt = parseFloat(p.amount || 0);
+          if (amt <= 0) continue;
+          paymentTotal += amt;
+
+          let role = 'CASH';
+          let defaultLedger = 'Cash';
+          let defaultGroup = 'Cash-in-Hand';
+
+          const mode = (p.mode || 'CASH').toLowerCase();
+          if (mode.includes('bank') || mode.includes('card') || mode.includes('upi') || mode.includes('online')) {
+            role = 'BANK';
+            defaultLedger = p.bankName || 'Bank Account';
+            defaultGroup = 'Bank Accounts';
+          }
+
+          const assetLedger = await FinancePostingEngine.resolveLedger(tx, 'RECEIPT', role).catch(() =>
+            FinancePostingEngine.resolvePartyLedger(tx, defaultLedger, defaultGroup)
+          );
+
+          entries.push({ ledgerId: assetLedger.id, side: 'DEBIT', amount: amt, description: `Payment via ${p.mode}` });
+        }
+
+        // If payments don't cover the full amount, the rest goes to customer? 
+        // Given the requirement "If Credit Payment then only post to Customer", 
+        // we'll post any remaining balance to Customer ledger if it exists.
+        if (parseFloat((totalToDebit - paymentTotal).toFixed(2)) > 0) {
+          const customerLedger = await FinancePostingEngine.resolvePartyLedger(tx, customer?.name || 'Walk-in Customer', 'Sundry Debtors');
+          entries.push({
+            ledgerId: customerLedger.id,
+            side: 'DEBIT',
+            amount: parseFloat((totalToDebit - paymentTotal).toFixed(2)),
+            description: `Balance on Credit (#${invoiceNumber})`
+          });
+        }
+      } else {
+        // Single payment mode fallback
+        const mode = (paymentMethod || 'Cash').toLowerCase();
+        let role = mode.includes('bank') || mode.includes('card') || mode.includes('upi') ? 'BANK' : 'CASH';
+
+        const assetLedger = await FinancePostingEngine.resolveLedger(tx, 'RECEIPT', role).catch(() =>
+          FinancePostingEngine.resolvePartyLedger(tx, role === 'BANK' ? 'Bank Account' : 'Cash', role === 'BANK' ? 'Bank Accounts' : 'Cash-in-Hand')
+        );
+
+        entries.push({ ledgerId: assetLedger.id, side: 'DEBIT', amount: totalToDebit, description: `Payment via ${paymentMethod}` });
+      }
+    } else {
+      // CREDIT SALE: Debit the Customer Ledger directly
+      const customerLedger = await FinancePostingEngine.resolvePartyLedger(tx, customer?.name || 'Walk-in Customer', 'Sundry Debtors');
+      entries.push({ ledgerId: customerLedger.id, side: 'DEBIT', amount: totalToDebit, description: `Sales Invoice #${invoiceNumber}` });
+    }
+
+    // 7. Post Main Sale Voucher
+    await VoucherPostingService.postVoucher(tx, {
+      type: 'SALES', date: effectiveDate, reference: invoiceNumber, branchId, userId,
+      narration: `Sales Invoice #${invoiceNumber} to ${customer?.name || 'Walk-in'}`
+    }, entries);
+
+    // 8. Handle Payment Split-up (Receipts) - ONLY for CREDIT sales with partial payments
+    // (For non-credit sales, we already debited the assets in the primary SALES voucher above)
+    if (isCreditSale) {
+      const customerLedger = await FinancePostingEngine.resolvePartyLedger(tx, customer?.name || 'Walk-in Customer', 'Sundry Debtors');
+
+      if (payments && Array.isArray(payments) && payments.length > 0) {
+        for (const p of payments) {
+          const amt = parseFloat(p.amount || 0);
+          if (amt <= 0 || (p.mode || '').toUpperCase() === 'CREDIT') continue;
+
+          let role = 'CASH';
+          let defaultLedger = 'Cash';
+          let defaultGroup = 'Cash-in-Hand';
+
+          const mode = (p.mode || 'CASH').toLowerCase();
+          if (mode.includes('bank') || mode.includes('card') || mode.includes('upi') || mode.includes('online')) {
+            role = 'BANK';
+            defaultLedger = p.bankName || 'Bank Account';
+            defaultGroup = 'Bank Accounts';
+          }
+
+          const assetLedger = await FinancePostingEngine.resolveLedger(tx, 'RECEIPT', role).catch(() =>
+            FinancePostingEngine.resolvePartyLedger(tx, defaultLedger, defaultGroup)
+          );
+
+          await VoucherPostingService.postVoucher(tx, {
+            type: 'RECEIPT', date: effectiveDate, reference: invoiceNumber, branchId, userId,
+            narration: `Receipt via ${p.mode} for #${invoiceNumber}`
+          }, [
+            { ledgerId: assetLedger.id, side: 'DEBIT', amount: amt, description: `Payment via ${p.mode}` },
+            { ledgerId: customerLedger.id, side: 'CREDIT', amount: amt, description: `Settlement of INV #${invoiceNumber}` }
+          ]);
+        }
+      } else if (parseFloat(paidAmount) > 0) {
+        const pAmt = parseFloat(paidAmount);
+        const mode = (paymentMethod || 'Cash').toLowerCase();
+        let role = mode.includes('bank') || mode.includes('card') || mode.includes('upi') ? 'BANK' : 'CASH';
+
+        const assetLedger = await FinancePostingEngine.resolveLedger(tx, 'RECEIPT', role).catch(() =>
+          FinancePostingEngine.resolvePartyLedger(tx, role === 'BANK' ? 'Bank Account' : 'Cash', role === 'BANK' ? 'Bank Accounts' : 'Cash-in-Hand')
+        );
+
+        await VoucherPostingService.postVoucher(tx, {
+          type: 'RECEIPT', date: effectiveDate, reference: invoiceNumber, branchId, userId,
+          narration: `Receipt for #${invoiceNumber}`
+        }, [
+          { ledgerId: assetLedger.id, side: 'DEBIT', amount: pAmt, description: `Payment via ${paymentMethod}` },
+          { ledgerId: customerLedger.id, side: 'CREDIT', amount: pAmt, description: `Settlement of INV #${invoiceNumber}` }
+        ]);
+      }
+    }
+
+  } catch (error) {
+    console.error(`[Finance Error] Sales Posting Failed for ${invoiceNumber}:`, error.message);
+    throw error;
   }
 }
 

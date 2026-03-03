@@ -2,6 +2,7 @@ const prisma = require('../utils/prismaClient');
 const JewelleryValuationEngine = require('../utils/jewelleryValuationEngine');
 const FinancePostingEngine = require('../utils/financePostingEngine');
 const VoucherPostingService = require('../services/voucherPostingService');
+const sequenceUtils = require('../utils/sequenceUtils');
 
 // Helper to resolve ledger with fallback
 const resolveLedgerWithFallback = async (tx, role) => {
@@ -91,8 +92,7 @@ exports.createPurchaseReturn = async (req, res) => {
             const grandTotal = parseFloat((totals.taxable + totals.tax + (parseFloat(roundOffAmount) || 0)).toFixed(2));
 
             // Generate Return Number
-            const count = await tx.purchaseReturn.count();
-            const returnNumber = `PR-${String(count + 1).padStart(4, '0')}`;
+            const returnNumber = await sequenceUtils.getNextVoucherNumber(tx, branchId, 'DEBIT_NOTE', effectiveDate);
 
             // 4. Create Purchase Return Header
             const purchaseReturn = await tx.purchaseReturn.create({

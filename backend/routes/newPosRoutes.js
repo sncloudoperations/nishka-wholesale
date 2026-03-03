@@ -12,6 +12,7 @@ router.post('/sales/push/:id', protect, posController.pushToCashCounter);
 router.post('/sales/reverse/:id', protect, posController.reverseToEstimate);
 router.get('/transaction-types', protect, posController.getTransactionTypes);
 router.get('/sku/:code', protect, posController.getSkuDetails);
+router.get('/non-barcode-stock', protect, posController.getNonBarcodeStock);
 router.get('/sales/:id', protect, posController.getSaleById);
 router.get('/sales/invoice/:invoiceNumber', protect, posController.getInvoiceByNumber);
 

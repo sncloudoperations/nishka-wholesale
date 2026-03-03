@@ -2,6 +2,7 @@ const prisma = require('../utils/prismaClient');
 const JewelleryValuationEngine = require('../utils/jewelleryValuationEngine');
 const FinancePostingEngine = require('../utils/financePostingEngine');
 const VoucherPostingService = require('../services/voucherPostingService');
+const sequenceUtils = require('../utils/sequenceUtils');
 
 /**
  * Create Old Gold Purchase
@@ -42,9 +43,10 @@ exports.createOldGoldPurchase = async (req, res) => {
             });
 
             // 1. Create Old Gold Record
+            const invoiceNumber = await sequenceUtils.getNextVoucherNumber(tx, branchId, 'OLDGOLD', effectiveDate);
             const oldGold = await tx.oldGoldPurchase.create({
                 data: {
-                    invoiceNumber: `OGP-${Date.now()}`,
+                    invoiceNumber,
                     customerId: customerId ? parseInt(customerId) : null,
                     purchaseDate: effectiveDate,
                     totalAmount,

@@ -110,6 +110,27 @@ exports.getConversations = async (req, res) => {
             }
         });
 
+        // Get last message for each conversation to sort by active activity
+        const lastMessages = await prisma.chatMessage.groupBy({
+            by: ['senderId', 'receiverId'],
+            where: {
+                OR: [{ senderId: userId }, { receiverId: userId }]
+            },
+            _max: {
+                createdAt: true
+            }
+        });
+
+        const lastMessageMap = {};
+        lastMessages.forEach(m => {
+            const otherPeer = m.senderId === userId ? m.receiverId : m.senderId;
+            const currentMax = lastMessageMap[otherPeer];
+            const candidateMax = m._max.createdAt;
+            if (!currentMax || candidateMax > currentMax) {
+                lastMessageMap[otherPeer] = candidateMax;
+            }
+        });
+
         // Get unread counts for each conversation
         const unreadCounts = await prisma.chatMessage.groupBy({
             by: ['senderId'],
@@ -129,8 +150,20 @@ exports.getConversations = async (req, res) => {
 
         const result = users.map(user => ({
             ...user,
-            unreadCount: countsMap[user.id] || 0
+            unreadCount: countsMap[user.id] || 0,
+            lastMessageAt: lastMessageMap[user.id] || null
         }));
+
+        // Sort: Unread first, then by last message timestamp
+        result.sort((a, b) => {
+            if (a.unreadCount > 0 && b.unreadCount === 0) return -1;
+            if (a.unreadCount === 0 && b.unreadCount > 0) return 1;
+
+            // If both have unread or both don't, sort by time
+            const timeA = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
+            const timeB = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
+            return timeB - timeA;
+        });
 
         res.json(result);
     } catch (error) {

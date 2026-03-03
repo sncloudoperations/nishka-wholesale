@@ -1,6 +1,8 @@
 const prisma = require('../utils/prismaClient');
 const posCalculator = require('../services/posCalculatorService');
 const { processSalePosting } = require('../utils/accountingHelper');
+const sequenceUtils = require('../utils/sequenceUtils');
+const StockService = require('../services/stockService');
 
 // Helper to record history
 const recordBarcodeHistory = async (tx, barcodeId, action, details, userId) => {
@@ -57,6 +59,11 @@ exports.createSale = async (req, res) => {
             return res.status(400).json({ error: "Invalid Transaction Type" });
         }
 
+        // Validate Gold Rate (boardRate) for all items
+        if (!boardRate && items.some(i => !i.boardRate)) {
+            return res.status(400).json({ error: "Gold Rate (99.5) is required for calculation. Please set it in Company Profile or enter manually." });
+        }
+
         // 3. Determine Tax Type (Inter/Intra)
         let isInterState = false;
         if (customerId) {
@@ -80,23 +87,21 @@ exports.createSale = async (req, res) => {
             // 3. Process Items & Calculate
             const processedItems = items.map(item => {
                 const itemRate = item.boardRate || boardRate;
-                if (!itemRate) {
-                    throw new Error("Gold Rate (99.5) is required for calculation");
-                }
+                // Validation moved outside map
 
                 const calc = posCalculator.calculateLineItem({
                     ...item,
                     boardRate: itemRate
                 }, globalGstRate, isInterState, conv);
 
-                totalAmount += calc.grandTotal;
-                totalTaxAmount += calc.gstAmount;
-                totalCgst += calc.cgstAmount;
-                totalSgst += calc.sgstAmount;
-                totalIgst += calc.igstAmount;
-                totalGrossWeight += calc.grossWeight;
-                totalNetWeight += calc.netWeight;
-                totalPureWeight += calc.pureWeight;
+                totalAmount = parseFloat((totalAmount + calc.grandTotal).toFixed(2));
+                totalTaxAmount = parseFloat((totalTaxAmount + calc.gstAmount).toFixed(2));
+                totalCgst = parseFloat((totalCgst + calc.cgstAmount).toFixed(2));
+                totalSgst = parseFloat((totalSgst + calc.sgstAmount).toFixed(2));
+                totalIgst = parseFloat((totalIgst + calc.igstAmount).toFixed(2));
+                totalGrossWeight = parseFloat((totalGrossWeight + calc.grossWeight).toFixed(3));
+                totalNetWeight = parseFloat((totalNetWeight + calc.netWeight).toFixed(3));
+                totalPureWeight = parseFloat((totalPureWeight + calc.pureWeight).toFixed(3));
 
                 return {
                     productId: parseInt(item.productId),
@@ -111,37 +116,67 @@ exports.createSale = async (req, res) => {
                     mcPerGramValue: calc.mcPerGramValue,
                     pureWeight: calc.pureWeight,
                     metalRate: calc.metalRate,
-                    makingCharge: item.makingCharge || 0,
                     taxAmount: calc.gstAmount,
                     taxRate: parseFloat(globalGstRate),
                     discountAmount: 0,
                     discountPercent: 0,
                     barcodeId: item.barcodeId,
-                    boardRate: itemRate
+                    boardRate: itemRate,
+                    purity: (item.purity || "100").toString(),
+                    stoneCharges: calc.stoneCharge,
+                    makingCharge: calc.mcPerGramValue,
+                    stones: {
+                        create: (item.stones || []).map(s => ({
+                            stoneId: parseInt(s.stoneId),
+                            pieces: parseInt(s.pieces) || 0,
+                            weight: parseFloat(s.weight) || 0,
+                            rate: parseFloat(s.rate) || 0,
+                            amount: parseFloat(s.amount) || 0,
+                            description: s.description,
+                            unit: s.unit || 'ct'
+                        }))
+                    }
                 };
             });
 
+            // 3.1 Process Other Charges into calculation
+            const otherChargeDetails = req.body.otherChargeDetails || [];
+            if (Array.isArray(otherChargeDetails)) {
+                for (const charge of otherChargeDetails) {
+                    const cTax = parseFloat(charge.gstAmount || 0) || 0;
+                    const cAmt = parseFloat(charge.amount || 0) || 0;
+                    totalTaxAmount = parseFloat((totalTaxAmount + cTax).toFixed(2));
+                    totalAmount = parseFloat((totalAmount + (cAmt + cTax)).toFixed(2));
+                }
+            }
+
             // 4. Create or Update Sale Record
+            const rOff = parseFloat(req.body.roundOffAmount || 0) || 0;
+            const finalTotal = totalAmount + rOff;
+
             let sale;
             const saleData = {
-                customerId: parseInt(customerId),
-                salesmanId: parseInt(salesmanId),
+                customerId: customerId ? parseInt(customerId) : null,
+                salesmanId: salesmanId ? parseInt(salesmanId) : null,
                 branchId: parseInt(branchId),
+                otherCharges: parseFloat(req.body.otherCharges || 0) || 0,
+                otherChargeDetails: req.body.otherChargeDetails || [],
                 transactionTypeId: parseInt(transactionTypeId),
                 saleDate: new Date(billDate || Date.now()),
-                subTotal: totalAmount - totalTaxAmount,
+                subTotal: (totalAmount - totalTaxAmount),
                 taxAmount: totalTaxAmount,
-                totalAmount: totalAmount,
+                totalAmount: finalTotal,
                 status: saleStatus,
                 grossWeight: totalGrossWeight,
                 netWeight: totalNetWeight,
                 stoneWeight: items.reduce((acc, i) => acc + (parseFloat(i.stoneWeight) || 0), 0),
                 paymentMethod,
                 paidAmount: paidAmount ? parseFloat(paidAmount) : 0,
-                balanceAmount: totalAmount - (paidAmount ? parseFloat(paidAmount) : 0),
-                globalGstRate: parseFloat(globalGstRate),
+                balanceAmount: finalTotal - (paidAmount ? parseFloat(paidAmount) : 0),
+                globalGstRate: parseFloat(globalGstRate) || 0,
                 gstRule,
-                boardRate: parseFloat(boardRate || 0)
+                boardRate: parseFloat(boardRate || 0) || 0,
+                roundOffAmount: rOff
             };
 
             if (req.body.id) {
@@ -190,7 +225,10 @@ exports.createSale = async (req, res) => {
                         ...saleData,
                         invoiceNumber: existingSale.invoiceNumber, // Preserve invoice number for updates
                         items: {
-                            create: processedItems.map(({ barcodeId, ...rest }) => rest)
+                            create: processedItems.map(({ barcodeId, stones, ...rest }) => ({
+                                ...rest,
+                                stones: stones
+                            }))
                         }
                     },
                     include: {
@@ -200,14 +238,24 @@ exports.createSale = async (req, res) => {
                 });
             } else {
                 // Create New
-                const prefix = saleStatus === 'DRAFT' ? 'DRT' : (transType.prefix || 'INV');
-                const invoiceNumber = await generateInvoiceNumber(tx, branchId, prefix);
+                const isReturn = transType.name === 'Sales Return';
+                const isOldGold = transType.name === 'Old Gold';
+
+                let seqType = 'SALES';
+                if (saleStatus === 'DRAFT') seqType = 'DRAFT';
+                else if (isReturn) seqType = 'CREDIT_NOTE';
+                else if (isOldGold) seqType = 'OLDGOLD';
+
+                const invoiceNumber = await sequenceUtils.getNextVoucherNumber(tx, parseInt(branchId), seqType, new Date(billDate || Date.now()));
                 sale = await tx.sale.create({
                     data: {
                         ...saleData,
                         invoiceNumber,
                         items: {
-                            create: processedItems.map(({ barcodeId, ...rest }) => rest)
+                            create: processedItems.map(({ barcodeId, stones, ...rest }) => ({
+                                ...rest,
+                                stones: stones
+                            }))
                         }
                     },
                     include: {
@@ -233,7 +281,7 @@ exports.createSale = async (req, res) => {
             const barcodeIds = processedItems.filter(i => i.barcodeId).map(i => i.barcodeId);
 
             if (barcodeIds.length > 0) {
-                if (saleStatus === 'DRAFT' || saleStatus === 'ESTIMATE') {
+                if (saleStatus === 'DRAFT' || saleStatus === 'ESTIMATE' || saleStatus === 'APPROVED') {
                     // Lock Barcodes
                     await tx.barcodeMaster.updateMany({
                         where: { id: { in: barcodeIds } },
@@ -259,7 +307,7 @@ exports.createSale = async (req, res) => {
 
                 // Log History for each barcode
                 for (const bId of barcodeIds) {
-                    const isTemp = saleStatus === 'DRAFT' || saleStatus === 'ESTIMATE';
+                    const isTemp = saleStatus === 'DRAFT' || saleStatus === 'ESTIMATE' || saleStatus === 'APPROVED';
                     const action = isTemp ? 'Locked' : 'Sold';
                     const details = isTemp ? `${saleStatus} Bill: ${sale.invoiceNumber}` : `Invoice: ${sale.invoiceNumber}`;
                     await recordBarcodeHistory(tx, bId, action, details, req.user?.id || 1);
@@ -277,7 +325,10 @@ exports.createSale = async (req, res) => {
         res.json(result);
     } catch (error) {
         console.error("POS Sale Error:", error);
-        res.status(500).json({ error: error.message });
+        res.status(500).json({
+            error: error.message,
+            stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+        });
     }
 };
 
@@ -328,7 +379,12 @@ async function processStockAndLedger(tx, sale, items, transType, userId, payment
     // For RETURN/OLD_GOLD, I might need custom calls to `postTransaction`.
 
     if (isSale) {
-        await processSalePosting(tx, sale, userId, payments);
+        // We must ensure the sale object has items and customer for the posting helper
+        const fullSale = await tx.sale.findUnique({
+            where: { id: sale.id },
+            include: { items: { include: { product: true } }, customer: true, transactionType: true }
+        });
+        await processSalePosting(tx, fullSale, userId, payments);
     } else {
         // Implement Return/Old Gold Posting logic if `processSalePosting` isn't sufficient.
         // For now, let's assume standard Sale posting for the MVP or add TODO.
@@ -366,8 +422,13 @@ exports.finalizeSale = async (req, res) => {
             }
 
             // Generate final invoice number if it was a draft
-            const prefix = sale.transactionType?.prefix || 'INV';
-            const finalInvoiceNumber = await generateInvoiceNumber(tx, sale.branchId, prefix);
+            const isReturn = sale.transactionType?.name === 'Sales Return';
+            const isOldGold = sale.transactionType?.name === 'Old Gold';
+            let seqType = 'SALES';
+            if (isReturn) seqType = 'CREDIT_NOTE';
+            else if (isOldGold) seqType = 'OLDGOLD';
+
+            const finalInvoiceNumber = await sequenceUtils.getNextVoucherNumber(tx, sale.branchId, seqType, new Date());
 
             const updatedSale = await tx.sale.update({
                 where: { id: sale.id },
@@ -429,6 +490,12 @@ exports.finalizeSale = async (req, res) => {
             }
 
             // Process Stock & Ledger
+            const isReturnSub = sale.transactionType?.name === 'Sales Return';
+            const isOldGoldSub = sale.transactionType?.name === 'Old Gold';
+            let seqTypeSub = 'SALES';
+            if (isReturnSub) seqTypeSub = 'CREDIT_NOTE';
+            else if (isOldGoldSub) seqTypeSub = 'OLDGOLD';
+
             await processStockAndLedger(tx, updatedSale, sale.items, sale.transactionType, req.user?.id || 1, payments);
 
             return updatedSale;
@@ -446,9 +513,15 @@ exports.getDrafts = async (req, res) => {
         const { branchId } = req.query;
         console.log(`[POS] Fetching drafts for branchId: ${branchId}`);
 
-        const where = { status: 'DRAFT' };
-        if (branchId && !isNaN(parseInt(branchId))) {
-            where.branchId = parseInt(branchId);
+        const isAdmin = req.user.role === 'admin';
+        const isHO = req.user.branchType === 'HEAD_OFFICE';
+        const effectiveBranchId = (isAdmin || isHO) ? (branchId || req.user.branchId) : req.user.branchId;
+
+        const where = {
+            status: { in: ['DRAFT', 'APPROVED'] }
+        };
+        if (effectiveBranchId && !isNaN(parseInt(effectiveBranchId))) {
+            where.branchId = parseInt(effectiveBranchId);
         }
 
         const drafts = await prisma.sale.findMany({
@@ -463,6 +536,9 @@ exports.getDrafts = async (req, res) => {
                                 productModels: true,
                                 category: true
                             }
+                        },
+                        stones: {
+                            include: { stone: true }
                         }
                     }
                 }
@@ -507,12 +583,20 @@ exports.getSkuDetails = async (req, res) => {
                         productModels: true,
                         category: true
                     }
+                },
+                stones: {
+                    include: { stone: true }
                 }
             }
         });
 
         if (!barcode) {
             return res.status(404).json({ error: "Barcode not found" });
+        }
+
+        // 1.5 Block non-barcode products
+        if (barcode.product && barcode.product.hasBarcode === false) {
+            return res.status(400).json({ error: "Non-barcode items must be selected from the product dropdown." });
         }
 
         // 2. Validate Status
@@ -531,7 +615,7 @@ exports.getSkuDetails = async (req, res) => {
             barcodeId: barcode.id,
             barcodeNo: barcode.barcodeNo,
             productId: barcode.productId,
-            productName: barcode.product?.name,
+            productName: `${barcode.product?.name} (${barcode.purity || barcode.product?.purity || '100'})`,
             productImageUrl: barcode.product?.imageUrl,
             modelImageUrl: barcode.product?.productModels?.[0]?.imageUrl,
             categoryName: barcode.product?.category?.name || barcode.product?.categoryName,
@@ -549,6 +633,7 @@ exports.getSkuDetails = async (req, res) => {
             stoneCharge: parseFloat(barcode.stoneCharge || 0),
             makingCharge: parseFloat(barcode.product?.makingCharge || 0), // Fallback if needed
             gstRate: parseFloat(barcode.product?.taxRate || 0), // GST % from Product Master
+            stones: barcode.stones || []
         };
 
         console.log("POS SKU Response Data:", { barcode: data.barcodeNo, category: data.categoryName, model: data.modelName });
@@ -557,6 +642,51 @@ exports.getSkuDetails = async (req, res) => {
     } catch (error) {
         console.error("SKU Fetch Error:", error);
         res.status(500).json({ error: error.message });
+    }
+};
+
+
+// Fetch stock balance for all products in a branch
+exports.getNonBarcodeStock = async (req, res) => {
+    try {
+        const { branchId } = req.query;
+        const effectiveBranchId = branchId ? parseInt(branchId) : req.user.branchId;
+
+        if (!effectiveBranchId) {
+            return res.status(400).json({ error: "Branch ID required" });
+        }
+
+        // Get unified stock data from Service
+        const stockBalance = await StockService.getBranchStockBalance(effectiveBranchId);
+
+        // Map to format expected by POS frontend
+        const result = stockBalance.map(item => ({
+            id: item.productId, // Product ID as unique identifier for the lot
+            barcodeNo: 'SKU', // Placeholder for non-barcode identified lots
+            productId: item.productId,
+            productName: `${item.productName} (${item.purity})`,
+            productImageUrl: item.productImageUrl,
+            modelImageUrl: item.modelImageUrl,
+            categoryName: item.categoryName,
+            modelName: item.modelName,
+            quantity: item.quantity,
+            grossWeight: item.grossWeight,
+            stoneWeight: item.stoneWeight,
+            netWeight: item.netWeight,
+            touch: item.touch,
+            makingCharge: item.makingCharge,
+            baseTouch: item.baseTouch,
+            gstRate: item.gstRate,
+            hasBarcode: item.hasBarcode
+        }));
+
+        res.json(result);
+    } catch (error) {
+        console.error("Stock Summary Fetch Error:", error);
+        res.status(500).json({
+            error: error.message,
+            stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+        });
     }
 };
 
@@ -571,7 +701,7 @@ exports.deleteDraft = async (req, res) => {
             });
 
             if (!sale) throw new Error("Sale not found");
-            if (sale.status !== 'DRAFT' && sale.status !== 'ESTIMATE') throw new Error("Only Drafts or Estimates can be deleted");
+            if (sale.status !== 'DRAFT' && sale.status !== 'ESTIMATE' && sale.status !== 'APPROVED') throw new Error("Only Drafts, Estimates or Approved bills can be deleted");
 
             // Unlock SKUs
             await tx.barcodeMaster.updateMany({
@@ -607,9 +737,13 @@ exports.deleteDraft = async (req, res) => {
 exports.getEstimates = async (req, res) => {
     try {
         const { branchId } = req.query;
+        const isAdmin = req.user.role === 'admin';
+        const isHO = req.user.branchType === 'HEAD_OFFICE';
+        const effectiveBranchId = (isAdmin || isHO) ? (branchId || req.user.branchId) : req.user.branchId;
+
         const where = { status: 'ESTIMATE' };
-        if (branchId && !isNaN(parseInt(branchId))) {
-            where.branchId = parseInt(branchId);
+        if (effectiveBranchId && !isNaN(parseInt(effectiveBranchId))) {
+            where.branchId = parseInt(effectiveBranchId);
         }
 
         const estimates = await prisma.sale.findMany({
@@ -624,6 +758,9 @@ exports.getEstimates = async (req, res) => {
                                 productModels: true,
                                 category: true
                             }
+                        },
+                        stones: {
+                            include: { stone: true }
                         }
                     }
                 }
@@ -675,6 +812,9 @@ exports.getInvoiceByNumber = async (req, res) => {
                                 productModels: true,
                                 category: true
                             }
+                        },
+                        stones: {
+                            include: { stone: true }
                         }
                     }
                 },

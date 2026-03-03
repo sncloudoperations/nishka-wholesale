@@ -53,8 +53,22 @@ export default function PurchaseInvoice({ purchase, onClose }) {
 
     // Calculate tax groups (by HSN if available, otherwise general)
     const taxGroups = {};
-    purchase.items?.forEach(item => {
-        const hsn = item.product?.hsn || "998892";
+    // Combine items and other charges for display
+    const displayItems = [
+        ...(purchase.items || []).map(i => ({ ...i, isCharge: false })),
+        ...(Array.isArray(purchase.otherChargeDetails) ? purchase.otherChargeDetails.map(c => ({
+            ...c,
+            isCharge: true,
+            product: { name: c.name },
+            totalCost: c.amount, // taxable value
+            taxAmount: c.gstAmount,
+            taxPercent: c.gstPercent,
+            hsn: c.hsn
+        })) : [])
+    ];
+
+    displayItems.forEach(item => {
+        const hsn = item.hsn || item.product?.hsn || "998892";
         if (!taxGroups[hsn]) {
             taxGroups[hsn] = {
                 hsn,
@@ -199,11 +213,25 @@ export default function PurchaseInvoice({ purchase, onClose }) {
                             <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Final Rate</th>
                             <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Making</th>
                             <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Stone</th>
+                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Other Chg</th>
                             <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Amount</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                        {purchase.items?.map((item, idx) => {
+                        {displayItems.map((item, idx) => {
+                            if (item.isCharge) {
+                                return (
+                                    <tr key={idx} className="font-bold border-b border-slate-50 last:border-0 bg-slate-50/30">
+                                        <td className="py-1.5 text-slate-400">{idx + 1}</td>
+                                        <td className="py-1.5 text-primary uppercase font-black" colSpan={10}>
+                                            {item.product?.name} <span className="text-[9px] text-slate-400 ml-2 font-bold italic underline decoration-primary/20">SERVICE / OTHER CHARGE</span>
+                                        </td>
+                                        <td className="py-1.5 text-right text-slate-400">-</td>
+                                        <td className="py-1.5 text-right text-slate-900 font-black">₹{(parseFloat(item.totalCost) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                    </tr>
+                                );
+                            }
+
                             const netWt = parseFloat(item.netWeight) || 0;
                             const purity = parseFloat(item.purity) || 0;
                             const pureWt = (netWt * purity) / 100;
@@ -223,6 +251,7 @@ export default function PurchaseInvoice({ purchase, onClose }) {
                                     <td className="py-1.5 text-right text-primary-dark font-black">{finalRate.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                     <td className="py-1.5 text-right text-slate-600">{(parseFloat(item.makingCharges) || 0).toLocaleString()}</td>
                                     <td className="py-1.5 text-right text-slate-600">{(parseFloat(item.stoneValue) || 0).toLocaleString()}</td>
+                                    <td className="py-1.5 text-right text-slate-400">{(parseFloat(item.otherCharges) || 0).toLocaleString()}</td>
                                     <td className="py-1.5 text-right text-slate-900">₹{totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                 </tr>
                             );
@@ -240,7 +269,8 @@ export default function PurchaseInvoice({ purchase, onClose }) {
                             <td className="py-2"></td>
                             <td className="py-2 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0).toLocaleString()}</td>
                             <td className="py-2 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0).toLocaleString()}</td>
-                            <td className="py-2 text-right text-slate-900 font-black">₹{(purchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                            <td className="py-2 text-right text-slate-400">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.otherCharges) || 0), 0) || 0).toLocaleString()}</td>
+                            <td className="py-2 text-right text-slate-900 font-black">₹{displayItems.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         </tr>
                     </tfoot>
                 </table>

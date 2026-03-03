@@ -15,6 +15,17 @@ const morgan = require('morgan');
 // 1. Validate Environment on startup
 validateEnv();
 
+// Global Exception Handlers to prevent third-party library crashes from killing the server
+process.on('uncaughtException', (err) => {
+  console.error('🔥 CRITICAL: Uncaught Exception:', err.message);
+  console.error(err.stack);
+  // Optional: Graceful restart or alerting
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('🔥 CRITICAL: Unhandled Rejection at:', promise, 'reason:', reason);
+});
+
 // 2. Ensure Uploads directory and subdirectories exist
 const uploadsDir = path.join(__dirname, 'uploads');
 const subDirs = ['', 'models', 'chat'];
@@ -53,7 +64,7 @@ app.use(cors(corsOptions));
 // Rate Limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 1000, // Limit each IP to 1000 requests per windowMs
+  max: 5000, // Increased to 5000 to allow multiple dashboard widgets polling
   message: 'Too many requests from this IP, please try again after 15 minutes'
 });
 app.use('/api/', limiter);
@@ -91,6 +102,8 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
+app.get('/api/ping', (req, res) => res.json({ message: 'pong', time: new Date() }));
+
 app.use('/api/auth', authRoutes);
 app.use('/api/company', require('./routes/companyRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
@@ -106,7 +119,7 @@ app.use('/api/suppliers', require('./routes/supplierRoutes'));
 app.use('/api/accounts', require('./routes/accountsRoutes'));
 app.use('/api/branches', require('./routes/branchRoutes'));
 app.use('/api/transfers', require('./routes/stockTransferRoutes'));
-app.use('/api/barcode-settings', require('./routes/barcodeSettingRoutes'));
+app.use('/api/hrms/biometric', require('./routes/biometricRoutes'));
 app.use('/api/hrms', require('./routes/hrmsRoutes'));
 app.use('/api/crm', require('./routes/crmRoutes'));
 app.use('/api/credits', require('./routes/creditRoutes'));
@@ -130,6 +143,7 @@ app.use('/api/terminals', require('./routes/terminalRoutes'));
 app.use('/api/accounting/reconciliation', require('./routes/bankReconciliationRoutes'));
 app.use('/api/chat', require('./routes/chatRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
+app.use('/api/alerts', require('./routes/notificationRoutes'));
 app.use('/api/metal-prices', require('./routes/metalPriceRoutes'));
 app.use('/api/model-masters', require('./routes/productModelRoutes'));
 app.use('/api/purchase-types', require('./routes/purchaseTypeRoutes'));
@@ -155,6 +169,9 @@ app.use('/api/wholesale', require('./routes/wholesaleRoutes'));
 app.use('/api/stock-verification', require('./routes/stockVerificationRoutes'));
 app.use('/api/advance-plans', require('./routes/advancePlanRoutes'));
 app.use('/api/customer-advances', require('./routes/customerAdvanceRoutes'));
+app.use('/api/production', require('./routes/productionRoutes'));
+app.use('/api/process-types', require('./routes/processTypeRoutes'));
+
 
 
 // 5. Global Error Handler
@@ -181,7 +198,40 @@ async function startServer() {
     await prisma.$connect();
     console.log("✅ Database connected successfully.");
 
-    server.listen(PORT, () => {
+    // Biometric Auto-Sync (Every 10 minutes)
+    const biometricController = require('./controllers/biometricController');
+    setInterval(async () => {
+      try {
+        console.log('⏰ [Biometric] Starting Auto-Sync...');
+        const machines = await prisma.biometricMachine.findMany({
+          where: { isActive: true }
+        });
+
+        if (machines.length === 0) {
+          console.log('ℹ️ [Biometric] No active machines found for sync.');
+          return;
+        }
+
+        for (const machine of machines) {
+          try {
+            console.log(`🔄 [Biometric] Syncing logs for ${machine.name} (${machine.ip})...`);
+            // Simulate req/res for the controller
+            await biometricController.syncLogsFromMachine(
+              { params: { id: machine.id } },
+              { json: () => { }, status: () => ({ json: () => { } }) }
+            );
+          } catch (mErr) {
+            console.error(`❌ [Biometric] Sync failed for machine ${machine.name}:`, mErr.message);
+            // syncLogsFromMachine already updates isOnline: false on connection error
+          }
+        }
+        console.log('✅ [Biometric] Auto-Sync cycle completed.');
+      } catch (error) {
+        console.error('❌ [Biometric] Auto-Sync Global Error:', error);
+      }
+    }, 1 * 60 * 1000);
+
+    server.listen(PORT, '0.0.0.0', () => {
       console.log(`🚀 Server running on port ${PORT}`);
       console.log(`📡 Environment: ${process.env.NODE_ENV || 'development'}`);
     });

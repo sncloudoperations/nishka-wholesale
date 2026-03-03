@@ -110,6 +110,10 @@ const SalesInvoicePrint = React.forwardRef(({ data, pageSize = 'A4' }, ref) => {
         return Object.values(hsnGroups);
     }, [sale?.items, company?.state, sale?.placeOfSupply]);
 
+    const totalCalculatedGst = useMemo(() => {
+        return taxSummary.reduce((sum, g) => sum + (g.cgst || 0) + (g.sgst || 0) + (g.igst || 0), 0);
+    }, [taxSummary]);
+
     if (!sale || !company) return null;
 
     // Standard Page Sizing & Margins
@@ -313,10 +317,9 @@ const SalesInvoicePrint = React.forwardRef(({ data, pageSize = 'A4' }, ref) => {
 
                     <div className="w-72 flex flex-col gap-1 text-[11px] font-bold">
                         <div className="flex justify-between"><span>Bill Gross Amount</span> <span>{parseFloat(sale.subTotal).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                        <div className="flex justify-between"><span>Discount</span> <span>{parseFloat(sale.discountAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                        <div className="flex justify-between"><span>Discount Value</span> <span>{parseFloat(sale.discountAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
                         <div className="flex justify-between"><span>Round Off</span> <span>{parseFloat(sale.roundOffAmount || 0).toFixed(2)}</span></div>
-                        <div className="flex justify-between"><span>CGST</span> <span>{parseFloat(sale.cgstAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                        <div className="flex justify-between border-b border-black pb-1 mb-1"><span>SGST</span> <span>{parseFloat(sale.sgstAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                        <div className="flex justify-between border-b border-black pb-1 mb-1"><span>Total GST Amount</span> <span>{totalCalculatedGst.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
 
                         <div className="net-pay-box flex justify-between items-center mt-1 mb-2">
                             <span className="text-[10px] uppercase font-bold tracking-widest">Net Pay Amount</span>

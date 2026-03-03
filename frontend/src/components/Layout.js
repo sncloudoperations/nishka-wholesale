@@ -1,5 +1,6 @@
 import { useRouter } from 'next/router';
 import { useState, useEffect, useRef } from 'react';
+import { useTabs } from '@/context/TabContext';
 import Head from 'next/head';
 import TopNavigation from './TopNavigation';
 import TabBar from './TabBar';
@@ -16,6 +17,7 @@ import NotesContainer from './NotesContainer';
 export default function Layout({ children }) {
   const router = useRouter();
   const { theme } = useTheme();
+  const { closeAllTabs } = useTabs();
   const noLauncher = ['/login', '/setup', '/_error'];
   const showNavigation = !noLauncher.includes(router.pathname);
   const [user, setUser] = useState(null);
@@ -64,31 +66,35 @@ export default function Layout({ children }) {
   const fetchGlobalData = async () => {
     try {
       const results = await Promise.allSettled([
-        api.get('/metal-prices'),
-        api.get('/dashboard/stats')
+        api.get('/metal-prices').catch(e => { throw { type: 'METAL_RATES', reason: e }; }),
+        api.get('/dashboard/stats').catch(e => { throw { type: 'STATS', reason: e }; })
       ]);
 
-      // Handle Metal Rates
-      if (results[0].status === 'fulfilled') {
-        setMetalRates(results[0].value.data);
-      } else {
-        console.error("Failed to fetch metal rates", results[0].reason);
+      // Safely handle results[0] - Metal Rates
+      if (results[0] && results[0].status === 'fulfilled') {
+        setMetalRates(results[0].value.data || []);
+      } else if (results[0]) {
+        const reason = results[0].reason?.reason || results[0].reason;
+        console.error("Failed to fetch metal rates:", reason?.message || reason);
       }
 
-      // Handle Celebrations
-      if (results[1].status === 'fulfilled') {
+      // Safely handle results[1] - Dashboard Stats / Celebrations
+      if (results[1] && results[1].status === 'fulfilled') {
         const statsRes = results[1].value;
         const allCelebrations = [];
-        if (statsRes.data?.todaysBirthdays) allCelebrations.push(...statsRes.data.todaysBirthdays.map(c => ({ ...c, type: 'BIRTHDAY' })));
-        if (statsRes.data?.weddingAnniversaries) allCelebrations.push(...statsRes.data.weddingAnniversaries.map(c => ({ ...c, type: 'WEDDING_ANNIVERSARY' })));
-        if (statsRes.data?.workAnniversaries) allCelebrations.push(...statsRes.data.workAnniversaries.map(c => ({ ...c, type: 'WORK_ANNIVERSARY' })));
-        setCelebrations(allCelebrations);
+        const data = statsRes.data || {};
 
-      } else {
-        console.error("Failed to fetch dashboard stats", results[1].reason);
+        if (data.todaysBirthdays) allCelebrations.push(...data.todaysBirthdays.map(c => ({ ...c, type: 'BIRTHDAY' })));
+        if (data.weddingAnniversaries) allCelebrations.push(...data.weddingAnniversaries.map(c => ({ ...c, type: 'WEDDING_ANNIVERSARY' })));
+        if (data.workAnniversaries) allCelebrations.push(...data.workAnniversaries.map(c => ({ ...c, type: 'WORK_ANNIVERSARY' })));
+
+        setCelebrations(allCelebrations);
+      } else if (results[1]) {
+        const reason = results[1].reason?.reason || results[1].reason;
+        console.error("Failed to fetch dashboard stats:", reason?.message || reason);
       }
     } catch (err) {
-      console.error("Critical error in fetchGlobalData", err);
+      console.error("Unexpected error in fetchGlobalData:", err.message || err);
     }
   };
 
@@ -98,42 +104,48 @@ export default function Layout({ children }) {
   }, []);
 
   useEffect(() => {
-    // Company Profile is now managed by ThemeContext
+    const syncUser = () => {
+      const storedUser = localStorage.getItem('user');
+      const token = localStorage.getItem('token');
 
-    const storedUser = localStorage.getItem('user');
-    const token = localStorage.getItem('token');
+      if (storedUser && token && token !== 'null' && token !== 'undefined') {
+        const userData = JSON.parse(storedUser);
+        setUser(userData);
 
-    if (storedUser && token && token !== 'null' && token !== 'undefined') {
-      const userData = JSON.parse(storedUser);
-      setUser(userData);
-      initSocket(userData.id);
-      fetchUnreadCount();
-
-      const socket = initSocket(userData.id);
-      socket.on('receive_message', () => {
+        // Socket initialization (only if not already connected or if user changed)
+        const socket = initSocket(userData.id);
         fetchUnreadCount();
-      });
 
-      // Fallback: Fetch branch name if missing from existing session
-      if (userData.branchId && !userData.branchName) {
-        api.get(`/branches/${userData.branchId}`)
-          .then(res => {
-            setBranch(res.data);
-            // Update localStorage for next time
-            const updatedUser = { ...userData, branchName: res.data.name };
-            localStorage.setItem('user', JSON.stringify(updatedUser));
-          })
-          .catch(err => console.error("Error fetching branch:", err));
-      } else if (userData.branchName) {
-        setBranch({ name: userData.branchName });
+        socket.off('receive_message');
+        socket.on('receive_message', () => {
+          fetchUnreadCount();
+        });
+
+        // Sync branch info
+        if (userData.branchId && !userData.branchName) {
+          api.get(`/branches/${userData.branchId}`)
+            .then(res => {
+              setBranch(res.data);
+              const updatedUser = { ...userData, branchName: res.data.name };
+              localStorage.setItem('user', JSON.stringify(updatedUser));
+            })
+            .catch(err => console.error("Error fetching branch:", err));
+        } else if (userData.branchName) {
+          setBranch({ name: userData.branchName });
+        }
+      } else {
+        setUser(null);
+        setBranch(null);
       }
-    }
+    };
 
-    // Set login time (simulated for today's session)
+    syncUser();
+
+    // Set login time if not set
     if (!loginTime) {
       setLoginTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     }
-  }, [router.pathname]);
+  }, [router.pathname]); // Re-sync on every route change
 
   const fetchUnreadCount = async () => {
     try {
@@ -148,6 +160,7 @@ export default function Layout({ children }) {
 
   const handleLogout = () => {
     disconnectSocket();
+    closeAllTabs();
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     localStorage.removeItem('openTabs'); // Clear open tabs on logout

@@ -9,7 +9,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useReactToPrint } from 'react-to-print';
 import EstimatePrint from '@/components/EstimatePrint';
 import {
-    FaSync, FaSearch, FaPlus, FaTrash, FaPrint, FaEye, FaCheck, FaTimes, FaClock, FaArrowRight, FaBarcode, FaChevronLeft, FaSave, FaList, FaThLarge
+    FaSync, FaSearch, FaPlus, FaTrash, FaPrint, FaEye, FaCheck, FaTimes, FaClock, FaArrowRight, FaBarcode, FaChevronLeft, FaSave, FaList, FaThLarge, FaCloudUploadAlt
 } from 'react-icons/fa';
 import { showConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
@@ -120,8 +120,7 @@ export default function SalesEstimate() {
         setLoading(true);
         try {
             const bId = branchIdOverride || selectedBranch;
-            if (!bId) return;
-            const res = await api.get(`/new-pos/sales/estimates?branchId=${bId}`);
+            const res = await api.get(`/new-pos/sales/estimates?branchId=${bId || ''}`);
             setEstimates(res.data);
         } catch (error) {
             console.error(error);
@@ -131,10 +130,9 @@ export default function SalesEstimate() {
     };
 
     useEffect(() => {
-        if (!selectedBranch) return;
-        fetchEstimates();
-        const interval = setInterval(fetchEstimates, 15000);
-        return () => clearInterval(interval);
+        if (selectedBranch) {
+            fetchEstimates();
+        }
     }, [selectedBranch]);
 
     // --- Form Logic ---
@@ -244,27 +242,22 @@ export default function SalesEstimate() {
         }
     };
 
-    const handleEditEstimate = (est) => {
-        router.push(`/pos?edit=${est.id}`);
-    };
-
-    const handleDeleteEstimate = async (estimateId) => {
+    const handleRepostToFinance = async (est) => {
         const result = await showConfirm(
-            'Delete Estimate?',
-            'This will permanently remove this record and unlock any associated SKUs.',
-            'Yes, Delete it!',
-            'warning'
+            'Post to Finance?',
+            `This will manually (re)post Invoice #${est.invoiceNumber} to the finance module.`,
+            'Yes, Post it!',
+            'info'
         );
         if (!result.isConfirmed) return;
 
         setProcessing(true);
         try {
-            await api.delete(`/new-pos/sales/${estimateId}`);
-            showSuccess("Deleted!", "The estimate has been removed.");
-            setViewingEstimate(null);
+            await api.post(`/accounting/repost/SALE/${est.id}`);
+            showSuccess("Posted!", "Transaction successfully posted to finance.");
             fetchEstimates();
         } catch (err) {
-            toast.error("Delete failed");
+            toast.error(err.response?.data?.error || "Finance posting failed");
         } finally {
             setProcessing(false);
         }
@@ -340,7 +333,7 @@ export default function SalesEstimate() {
                     )}
                     {isDashboard && (
                         <button
-                            onClick={fetchEstimates}
+                            onClick={() => fetchEstimates()}
                             className="p-2.5 text-gray-400 hover:text-primary transition-all bg-gray-50 rounded-full border border-gray-100 hover:shadow-sm"
                             style={{ color: theme.primaryColor }}
                         >
@@ -400,45 +393,67 @@ export default function SalesEstimate() {
                                             </div>
                                         </div>
 
-                                        {/* Line Items & Weight Summary */}
-                                        <div className="pt-3 border-t border-dashed border-gray-100 flex justify-between text-[11px] font-black text-gray-400 uppercase tracking-widest mb-4">
-                                            <span>{est.items?.length || 0} Items</span>
-                                            <span className="text-gray-600 bg-gray-50 px-2.5 py-1 rounded-full border">{(parseFloat(est.grossWeight) || 0).toFixed(3)}g</span>
+                                        {/* Financial & Weight Summary */}
+                                        <div className="pt-3 border-t border-dashed border-gray-100 space-y-2 mb-4">
+                                            <div className="flex justify-between text-[11px] font-black uppercase tracking-widest">
+                                                <span className="text-gray-400">{est.items?.length || 0} Items</span>
+                                                <div className="flex gap-2">
+                                                    <span className="text-gray-400">GW: <span className="text-gray-600">{(parseFloat(est.grossWeight) || 0).toFixed(3)}g</span></span>
+                                                    <span className="text-gray-400">NW: <span className="text-gray-600">{(parseFloat(est.netWeight) || 0).toFixed(3)}g</span></span>
+                                                </div>
+                                            </div>
+                                            <div className="flex justify-between text-[10px] font-bold uppercase tracking-tighter">
+                                                <span className="text-gray-400">SW: {(parseFloat(est.stoneWeight) || 0).toFixed(3)}g</span>
+                                                <div className="flex gap-2 text-right">
+                                                    <span className="text-gray-400">Taxable: <span className="text-gray-800">₹{parseFloat(est.subTotal || 0).toLocaleString()}</span></span>
+                                                    <span className="text-gray-400">Tax: <span className="text-gray-800">₹{parseFloat(est.taxAmount || 0).toLocaleString()}</span></span>
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        {/* Quick Action Buttons */}
-                                        <div className="mt-auto grid grid-cols-4 gap-2">
+                                        <div className="mt-auto grid grid-cols-5 gap-1.5">
                                             <button
                                                 onClick={() => setViewingEstimate(est)}
-                                                className="p-2 bg-gray-50 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
+                                                className="p-1.5 bg-gray-50 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
                                                 title="View Details"
                                             >
-                                                <FaEye size={14} />
+                                                <FaEye size={12} />
                                                 <span className="text-[8px] font-black uppercase tracking-tighter">View</span>
                                             </button>
                                             <button
                                                 onClick={() => handleEditEstimate(est)}
-                                                className="p-2 bg-gray-50 text-gray-400 hover:text-primary hover:bg-primary-light rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
+                                                className="p-1.5 bg-gray-50 text-gray-400 hover:text-primary hover:bg-primary-light rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
                                                 title="Edit Estimate"
                                             >
-                                                <FaPlus className="rotate-45" size={12} />
+                                                <FaPlus className="rotate-45" size={10} />
                                                 <span className="text-[8px] font-black uppercase tracking-tighter">Edit</span>
                                             </button>
                                             <button
                                                 onClick={() => handlePushEstimate(est.id)}
-                                                className="p-2 bg-gray-50 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
+                                                className="p-1.5 bg-gray-50 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
                                                 title="Push to Cashier"
                                                 disabled={processing}
                                             >
-                                                <FaArrowRight size={14} />
+                                                <FaArrowRight size={12} />
                                                 <span className="text-[8px] font-black uppercase tracking-tighter">Push</span>
                                             </button>
+                                            {user?.role === 'admin' && (
+                                                <button
+                                                    onClick={() => handleRepostToFinance(est)}
+                                                    className="p-1.5 bg-gray-50 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
+                                                    title="Post to Finance"
+                                                    disabled={processing}
+                                                >
+                                                    <FaCloudUploadAlt size={12} />
+                                                    <span className="text-[8px] font-black uppercase tracking-tighter">Post</span>
+                                                </button>
+                                            )}
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setPrintEstimate(est); }}
-                                                className="p-2 bg-gray-50 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
+                                                className="p-1.5 bg-gray-50 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
                                                 title="Print Estimate"
                                             >
-                                                <FaPrint size={14} />
+                                                <FaPrint size={12} />
                                                 <span className="text-[8px] font-black uppercase tracking-tighter">Print</span>
                                             </button>
                                         </div>
@@ -454,10 +469,12 @@ export default function SalesEstimate() {
                                             <th className="p-5 text-left">Bill Info</th>
                                             <th className="p-5 text-left">Customer</th>
                                             <th className="p-5 text-left">Salesman</th>
-                                            <th className="p-5 text-right">Items</th>
-                                            <th className="p-5 text-right">Gross Wt</th>
-                                            <th className="p-5 text-right">Net Wt</th>
-                                            <th className="p-5 text-right">Amount</th>
+                                            <th className="p-5 text-right">Qty</th>
+                                            <th className="p-5 text-right tracking-tighter">G.Wt / N.Wt</th>
+                                            <th className="p-5 text-right font-black">S.Wt</th>
+                                            <th className="p-5 text-right">Taxable</th>
+                                            <th className="p-5 text-right">GST</th>
+                                            <th className="p-5 text-right">Grand Total</th>
                                             <th className="p-5 text-center">Actions</th>
                                         </tr>
                                     </thead>
@@ -476,13 +493,20 @@ export default function SalesEstimate() {
                                                     <span className="font-bold text-gray-600 block">{est.salesman?.name}</span>
                                                 </td>
                                                 <td className="p-5 text-right font-black text-gray-400">
-                                                    {est.items?.length || 0} ITEMS
+                                                    {est.items?.length || 0}
                                                 </td>
-                                                <td className="p-5 text-right font-mono font-black text-gray-500">
-                                                    {parseFloat(est.grossWeight).toFixed(3)}G
+                                                <td className="p-5 text-right">
+                                                    <div className="font-mono font-black text-gray-600">{parseFloat(est.grossWeight).toFixed(3)}g</div>
+                                                    <div className="text-[10px] font-bold text-gray-400">{parseFloat(est.netWeight).toFixed(3)}g</div>
                                                 </td>
-                                                <td className="p-5 text-right font-mono font-black text-gray-500">
-                                                    {parseFloat(est.netWeight).toFixed(3)}G
+                                                <td className="p-5 text-right font-mono font-bold text-gray-400">
+                                                    {parseFloat(est.stoneWeight || 0).toFixed(3)}g
+                                                </td>
+                                                <td className="p-5 text-right font-bold text-gray-500">
+                                                    ₹{parseFloat(est.subTotal || 0).toLocaleString()}
+                                                </td>
+                                                <td className="p-5 text-right font-bold text-gray-500">
+                                                    ₹{parseFloat(est.taxAmount || 0).toLocaleString()}
                                                 </td>
                                                 <td className="p-5 text-right">
                                                     <span className="text-base font-black" style={{ color: theme.primaryColor }}>₹{parseFloat(est.totalAmount).toLocaleString()}</span>
@@ -673,8 +697,22 @@ export default function SalesEstimate() {
                             </table>
 
                             <div className="mt-8 flex flex-col items-end space-y-3 pt-6 border-t border-dashed border-gray-200">
+                                <div className="flex flex-col items-end w-full mb-4 border-b pb-4 border-gray-100 border-dashed">
+                                    <div className="flex justify-between w-64 text-[9px] font-black uppercase tracking-widest text-gray-400">
+                                        <span>Gross Weight:</span>
+                                        <span className="text-gray-600">{(parseFloat(viewingEstimate.grossWeight) || 0).toFixed(3)}g</span>
+                                    </div>
+                                    <div className="flex justify-between w-64 text-[9px] font-black uppercase tracking-widest text-gray-400">
+                                        <span>Stone Weight:</span>
+                                        <span className="text-gray-600">{(parseFloat(viewingEstimate.stoneWeight) || 0).toFixed(3)}g</span>
+                                    </div>
+                                    <div className="flex justify-between w-64 text-[10px] font-black uppercase tracking-widest text-gray-800 mt-1">
+                                        <span>Net Weight:</span>
+                                        <span>{(parseFloat(viewingEstimate.netWeight) || 0).toFixed(3)}g</span>
+                                    </div>
+                                </div>
                                 <div className="flex justify-between w-64 text-[10px] font-black uppercase tracking-widest text-gray-400">
-                                    <span>Subtotal (Exc. GST):</span>
+                                    <span>Taxable Amount:</span>
                                     <span className="text-gray-600">₹{parseFloat(viewingEstimate.subTotal).toLocaleString()}</span>
                                 </div>
                                 <div className="flex justify-between w-64 text-[10px] font-black uppercase tracking-widest text-gray-400">

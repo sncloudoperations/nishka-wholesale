@@ -9,6 +9,7 @@ export default function AttendanceCalendar() {
     const [loading, setLoading] = useState(false);
     const [user, setUser] = useState(null);
     const [stats, setStats] = useState({ present: 0, halfDay: 0, totalHours: 0 });
+    const [weekOffDay, setWeekOffDay] = useState(0); // 0 = Sunday
 
     useEffect(() => {
         const storedUser = localStorage.getItem('user');
@@ -26,9 +27,9 @@ export default function AttendanceCalendar() {
         try {
             const month = date.getMonth() + 1;
             const year = date.getFullYear();
-            const res = await api.get(`/hrms/attendance/history?userId=${user.id}&month=${month}&year=${year}`);
             setAttendanceData(res.data.attendance || []);
             setLeaveData(res.data.leaves || []);
+            setWeekOffDay(res.data.weekOffDay || 0);
             calculateStats(res.data.attendance || []);
         } catch (err) {
             console.error(err);
@@ -83,15 +84,21 @@ export default function AttendanceCalendar() {
         // Days of current month
         for (let day = 1; day <= daysInMonth; day++) {
             const currentDayDate = new Date(year, month, day);
-            // reset hours for comparison
-            const dateString = currentDayDate.toISOString().split('T')[0];
+
+            // Local date string helper to avoid UTC shift
+            const getLocalDateString = (d) => {
+                const dateObj = new Date(d);
+                const y = dateObj.getFullYear();
+                const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const dayLocal = String(dateObj.getDate()).padStart(2, '0');
+                return `${y}-${m}-${dayLocal}`;
+            };
+
+            const dateString = getLocalDateString(currentDayDate);
 
             // Find attendance record for this day
-            // Note: DB date might be datetime. We need to match YYYY-MM-DD.
-            // Find attendance record for this day
             const record = attendanceData.find(a => {
-                const recordDate = new Date(a.date).toISOString().split('T')[0];
-                return recordDate === dateString;
+                return getLocalDateString(a.date) === dateString;
             });
 
             // Find leave record for this day
@@ -105,7 +112,7 @@ export default function AttendanceCalendar() {
                 currentDayDate.getMonth() === today.getMonth() &&
                 currentDayDate.getFullYear() === today.getFullYear();
 
-            const isWeekend = currentDayDate.getDay() === 0 || currentDayDate.getDay() === 6; // Sun or Sat
+            const isWeekOff = currentDayDate.getDay() === weekOffDay;
 
             // Determine Background Color
             let bgClass = '';
@@ -116,14 +123,14 @@ export default function AttendanceCalendar() {
             if (leave) {
                 // If leave exists, use its color with opacity
                 customStyle = { backgroundColor: `${leave.leaveType?.color}20`, borderColor: leave.leaveType?.color };
-            } else if (!record && !isWeekend && currentDayDate < today) {
+            } else if (!record && !isWeekOff && currentDayDate < today) {
                 bgClass = 'bg-red-50/50';
             }
 
             days.push(
                 <div key={day} className={`h-24 border border-slate-100 p-2 relative group transition-all hover:bg-slate-50 ${bgClass}`} style={customStyle}>
                     <div className="flex justify-between items-start">
-                        <span className={`text-sm font-medium w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-primary text-white' : isWeekend ? 'text-red-400' : 'text-slate-700'}`}>
+                        <span className={`text-sm font-medium w-6 h-6 flex items-center justify-center rounded-full ${isToday ? 'bg-primary text-white' : isWeekOff ? 'text-red-400 font-black' : 'text-slate-700'}`}>
                             {day}
                         </span>
 
@@ -162,7 +169,7 @@ export default function AttendanceCalendar() {
                             )}
                         </div>
                     ) : (
-                        !isWeekend && !leave && currentDayDate < today && (
+                        !isWeekOff && !leave && currentDayDate < today && (
                             <div className="mt-4 flex justify-center">
                                 <span className="text-[10px] text-red-500 font-black tracking-widest bg-red-100 px-2 py-0.5 rounded-full">ABSENT</span>
                             </div>

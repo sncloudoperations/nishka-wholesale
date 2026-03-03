@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import api, { getServerUrl } from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
-import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2 } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2, FiUpload } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { formatDate } from '@/utils/dateUtils';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -19,6 +19,7 @@ export default function Users() {
     employeeCode: '', bankName: '', accountNumber: '', ifscCode: '', branchName: '',
     terminalIds: [], dob: '', weddingDate: '',
     weekOffDay: 0,
+    biometricId: '',
     autoCode: true
   });
   const [editingId, setEditingId] = useState(null);
@@ -105,6 +106,28 @@ export default function Users() {
     }
   };
 
+  const handlePushToDevice = async (userId, name) => {
+    try {
+      setLoading(true);
+      const { data } = await api.post(`/hrms/biometric/sync/single-user/${userId}`);
+
+      const successMachines = data.results.filter(r => r.status === 'Success');
+      const failMachines = data.results.filter(r => r.status === 'Failed');
+
+      if (successMachines.length > 0) {
+        toast.success(`Successfully pushed ${name} to: ${successMachines.map(m => m.machine).join(', ')}`);
+      }
+
+      if (failMachines.length > 0) {
+        toast.error(`Failed on: ${failMachines.map(m => `${m.machine} (${m.error})`).join(', ')}`);
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to push user to machine');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const fetchBankMaster = async () => {
     try {
       const { data } = await api.get('/banks');
@@ -151,6 +174,7 @@ export default function Users() {
       employeeCode: '', bankName: '', accountNumber: '', ifscCode: '', branchName: '',
       terminalIds: [], dob: '', weddingDate: '',
       weekOffDay: 0,
+      biometricId: '',
       autoCode: true
     });
     setImageFile(null);
@@ -217,6 +241,7 @@ export default function Users() {
       dob: user.employeeProfile?.dob ? user.employeeProfile.dob.split('T')[0] : '',
       weddingDate: user.employeeProfile?.weddingDate ? user.employeeProfile.weddingDate.split('T')[0] : '',
       weekOffDay: user.weekOffDay ?? 0,
+      biometricId: user.employeeProfile?.biometricId || '',
       autoCode: !user.employeeProfile?.employeeCode
     });
 
@@ -382,6 +407,17 @@ export default function Users() {
                   <td className="text-right">
                     <div className="flex justify-end gap-2">
                       <button
+                        onClick={() => handlePushToDevice(user.id, user.name)}
+                        className={`p-2 rounded-lg transition-colors ${user.employeeProfile?.employeeCode
+                          ? "text-emerald-500 hover:bg-emerald-50"
+                          : "text-slate-300 cursor-not-allowed"
+                          }`}
+                        title={user.employeeProfile?.employeeCode ? "Push to Biometric Machine" : "Employee Code Required"}
+                        disabled={!user.employeeProfile?.employeeCode}
+                      >
+                        <FiUpload />
+                      </button>
+                      <button
                         onClick={() => openEditModal(user)}
                         className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-colors"
                         title="Edit User"
@@ -444,7 +480,7 @@ export default function Users() {
                     onClick={() => setActiveTab('salary')}
                     className={`pb-3 text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${activeTab === 'salary' ? 'text-primary border-primary' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                   >
-                    Salary & Info
+                    Salary & Biometric
                   </button>
                   <button
                     type="button"
@@ -855,6 +891,6 @@ export default function Users() {
         )
       }
 
-    </div>
+    </div >
   );
 }

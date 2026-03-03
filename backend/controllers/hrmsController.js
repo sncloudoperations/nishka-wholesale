@@ -126,7 +126,12 @@ exports.getAttendanceHistory = async (req, res) => {
             orderBy: { startDate: 'asc' }
         });
 
-        res.json({ attendance, leaves });
+        const user = await prisma.user.findUnique({
+            where: { id: parseInt(userId) },
+            select: { weekOffDay: true }
+        });
+
+        res.json({ attendance, leaves, weekOffDay: user?.weekOffDay ?? 0 });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

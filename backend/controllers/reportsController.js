@@ -86,16 +86,15 @@ exports.getDailyPaymentReport = async (req, res) => {
 };
 
 exports.getStockMovementRegister = async (req, res) => {
-  const { productId, branchId, startDate, endDate } = req.query;
+  const { startDate, endDate } = req.query;
+  const pId = parseInt(req.query.productId);
+  let branchIdQuery = req.query.branchId;
 
-  if (!productId) {
-    return res.status(400).json({ error: "Product ID is required for Stock Movement Register" });
+  if (!pId) {
+    return res.status(400).json({ error: 'Product ID is required' });
   }
 
   try {
-    const pId = parseInt(productId);
-    let branchIdQuery = req.query.branchId;
-
     // Enforce branch filter for non-admin users
     if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
       branchIdQuery = req.user.branchId;
@@ -106,86 +105,99 @@ exports.getStockMovementRegister = async (req, res) => {
     const end = endDate ? new Date(endDate) : new Date();
     end.setHours(23, 59, 59, 999);
 
-    // 1. Calculate Opening Balance (Transactions BEFORE start date)
-    const openingCriteria = {
-      product: { id: pId },
-      dateBefore: start
-    };
+    const product = await prisma.product.findUnique({ where: { id: pId }, select: { netWeight: true } });
+    const productNetWeight = parseFloat(product?.netWeight || 0);
 
+    // 1. Calculate Opening Balance (Transactions BEFORE start date)
     const getAggregates = async (beforeDate) => {
       // Purchases
       const purchases = await prisma.purchaseItem.findMany({
-        where: {
-          productId: pId,
-          purchase: {
-            purchaseDate: { lt: beforeDate },
-            ...(bId ? { branchId: bId } : {})
-          }
-        },
-        select: { quantity: true }
+        where: { productId: pId, purchase: { purchaseDate: { lt: beforeDate }, ...(bId ? { branchId: bId } : {}) } },
+        select: { quantity: true, netWeight: true }
       });
       const purchaseIn = purchases.reduce((sum, item) => sum + item.quantity, 0);
+      const purchaseInWt = purchases.reduce((sum, item) => sum + (parseFloat(item.netWeight) || (item.quantity * productNetWeight)), 0);
 
       // Sales
       const sales = await prisma.saleItem.findMany({
-        where: {
-          productId: pId,
-          sale: {
-            saleDate: { lt: beforeDate },
-            status: { not: 'cancelled' },
-            ...(bId ? { branchId: bId } : {})
-          }
-        },
+        where: { productId: pId, sale: { saleDate: { lt: beforeDate }, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
         include: { sale: { select: { isReturn: true } } }
       });
       const saleOut = sales.reduce((sum, item) => sum + (item.sale.isReturn ? 0 : item.quantity), 0);
+      const saleOutWt = sales.reduce((sum, item) => sum + (item.sale.isReturn ? 0 : (parseFloat(item.netWeight) || (item.quantity * productNetWeight))), 0);
       const saleReturnIn = sales.reduce((sum, item) => sum + (item.sale.isReturn ? item.quantity : 0), 0);
+      const saleReturnInWt = sales.reduce((sum, item) => sum + (item.sale.isReturn ? (parseFloat(item.netWeight) || (item.quantity * productNetWeight)) : 0), 0);
 
       // Transfers In
       const transfersIn = await prisma.stockTransferItem.findMany({
-        where: {
-          productId: pId,
-          transfer: {
-            transferDate: { lt: beforeDate },
-            status: 'RECEIVED',
-            ...(bId ? { toBranchId: bId } : {})
-          }
-        },
+        where: { productId: pId, transfer: { transferDate: { lt: beforeDate }, status: 'RECEIVED', ...(bId ? { toBranchId: bId } : {}) } },
         select: { quantity: true }
       });
       const transferIn = transfersIn.reduce((sum, item) => sum + item.quantity, 0);
+      const transferInWt = transferIn * productNetWeight;
 
-      // Purchase Returns (Reduces stock)
-      const purchaseReturns = await prisma.purchaseReturnItem.findMany({
-        where: {
-          productId: pId,
-          purchaseReturn: {
-            returnDate: { lt: beforeDate },
-            status: { not: 'cancelled' },
-            ...(bId ? { branchId: bId } : {})
-          }
-        },
+      // Transfers Out
+      const transfersOut = await prisma.stockTransferItem.findMany({
+        where: { productId: pId, transfer: { transferDate: { lt: beforeDate }, status: { not: 'CANCELLED' }, ...(bId ? { fromBranchId: bId } : {}) } },
         select: { quantity: true }
       });
-      const purchaseReturnOut = purchaseReturns.reduce((sum, item) => sum + item.quantity, 0);
+      const transferOut = transfersOut.reduce((sum, item) => sum + item.quantity, 0);
+      const transferOutWt = transferOut * productNetWeight;
 
-      return (purchaseIn + transferIn + saleReturnIn) - (saleOut + transferOut + challanOut + purchaseReturnOut);
+      // Challans Out
+      const challansOut = await prisma.deliveryChallanItem.findMany({
+        where: { productId: pId, challan: { challanDate: { lt: beforeDate }, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
+        select: { quantity: true }
+      });
+      const challanOut = challansOut.reduce((sum, item) => sum + item.quantity, 0);
+      const challanOutWt = challanOut * productNetWeight;
+
+      // Purchase Returns
+      const purchaseReturns = await prisma.purchaseReturnItem.findMany({
+        where: { productId: pId, purchaseReturn: { returnDate: { lt: beforeDate }, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
+        select: { quantity: true, netWeight: true }
+      });
+      const purchaseReturnOut = purchaseReturns.reduce((sum, item) => sum + item.quantity, 0);
+      const purchaseReturnOutWt = purchaseReturns.reduce((sum, item) => sum + (parseFloat(item.netWeight) || (item.quantity * productNetWeight)), 0);
+
+      // Production Outflows & Inflows
+      const issues = await prisma.productionIssueItem.aggregate({
+        where: { productId: pId, issue: { date: { lt: beforeDate }, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
+        _sum: { quantity: true, weight: true }
+      });
+      const receipts = await prisma.productionReceiptItem.aggregate({
+        where: { productId: pId, receipt: { date: { lt: beforeDate }, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
+        _sum: { quantity: true, weight: true }
+      });
+      const meltings = await prisma.meltingVoucherItem.aggregate({
+        where: { productId: pId, melting: { date: { lt: beforeDate }, ...(bId ? { branchId: bId } : {}) } },
+        _sum: { weight: true }
+      });
+
+      const issueOut = issues._sum.quantity || 0;
+      const issueOutWt = Number(issues._sum.weight) || (issueOut * productNetWeight);
+
+      const receiptIn = receipts._sum.quantity || 0;
+      const receiptInWt = Number(receipts._sum.weight) || (receiptIn * productNetWeight);
+
+      const meltingOutWt = Number(meltings._sum.weight) || 0;
+
+      return {
+        stock: (purchaseIn + transferIn + saleReturnIn + receiptIn) - (saleOut + transferOut + challanOut + purchaseReturnOut + issueOut),
+        weight: (purchaseInWt + transferInWt + saleReturnInWt + receiptInWt) - (saleOutWt + transferOutWt + challanOutWt + purchaseReturnOutWt + issueOutWt + meltingOutWt)
+      };
     };
 
-    const openingStock = await getAggregates(start);
+    const opening = await getAggregates(start);
+    let currentBalance = opening.stock;
+    let currentWeight = opening.weight;
 
     // 2. Fetch Movements (Transactions WITHIN date range)
     const movements = [];
 
     // Purchases
     const pItems = await prisma.purchaseItem.findMany({
-      where: {
-        productId: pId,
-        purchase: {
-          purchaseDate: { gte: start, lte: end },
-          ...(bId ? { branchId: bId } : {})
-        }
-      },
+      where: { productId: pId, purchase: { purchaseDate: { gte: start, lte: end }, ...(bId ? { branchId: bId } : {}) } },
       include: { purchase: { include: { supplier: true } } }
     });
     pItems.forEach(item => {
@@ -195,44 +207,35 @@ exports.getStockMovementRegister = async (req, res) => {
         type: 'Purchase',
         party: item.purchase.supplier?.name || 'Cash Supplier',
         inQty: item.quantity,
-        outQty: 0
+        inWt: parseFloat(item.netWeight) || (item.quantity * productNetWeight),
+        outQty: 0,
+        outWt: 0
       });
     });
 
     // Sales
     const sItems = await prisma.saleItem.findMany({
-      where: {
-        productId: pId,
-        sale: {
-          saleDate: { gte: start, lte: end },
-          status: { not: 'cancelled' },
-          ...(bId ? { branchId: bId } : {})
-        }
-      },
+      where: { productId: pId, sale: { saleDate: { gte: start, lte: end }, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
       include: { sale: { include: { customer: true } } }
     });
     sItems.forEach(item => {
       const isReturn = item.sale.isReturn;
+      const wt = parseFloat(item.netWeight) || (item.quantity * productNetWeight);
       movements.push({
         date: item.sale.saleDate,
         reference: item.sale.invoiceNumber,
         type: isReturn ? 'Sales Return' : 'Sale',
         party: item.sale.customer?.name || 'Walk-in Customer',
         inQty: isReturn ? item.quantity : 0,
-        outQty: isReturn ? 0 : item.quantity
+        inWt: isReturn ? wt : 0,
+        outQty: isReturn ? 0 : item.quantity,
+        outWt: isReturn ? 0 : wt
       });
     });
 
     // Transfers In
     const transIn = await prisma.stockTransferItem.findMany({
-      where: {
-        productId: pId,
-        transfer: {
-          transferDate: { gte: start, lte: end },
-          status: 'RECEIVED',
-          ...(bId ? { toBranchId: bId } : {})
-        }
-      },
+      where: { productId: pId, transfer: { transferDate: { gte: start, lte: end }, status: 'RECEIVED', ...(bId ? { toBranchId: bId } : {}) } },
       include: { transfer: { include: { fromBranch: true } } }
     });
     transIn.forEach(item => {
@@ -242,20 +245,15 @@ exports.getStockMovementRegister = async (req, res) => {
         type: 'Transfer In',
         party: `From ${item.transfer.fromBranch.name}`,
         inQty: item.quantity,
-        outQty: 0
+        inWt: item.quantity * productNetWeight,
+        outQty: 0,
+        outWt: 0
       });
     });
 
     // Transfers Out
     const transOut = await prisma.stockTransferItem.findMany({
-      where: {
-        productId: pId,
-        transfer: {
-          transferDate: { gte: start, lte: end },
-          status: { not: 'CANCELLED' },
-          ...(bId ? { fromBranchId: bId } : {})
-        }
-      },
+      where: { productId: pId, transfer: { transferDate: { gte: start, lte: end }, status: { not: 'CANCELLED' }, ...(bId ? { fromBranchId: bId } : {}) } },
       include: { transfer: { include: { toBranch: true } } }
     });
     transOut.forEach(item => {
@@ -265,20 +263,15 @@ exports.getStockMovementRegister = async (req, res) => {
         type: 'Transfer Out',
         party: `To ${item.transfer.toBranch.name}`,
         inQty: 0,
-        outQty: item.quantity
+        inWt: 0,
+        outQty: item.quantity,
+        outWt: item.quantity * productNetWeight
       });
     });
 
     // Purchase Returns
     const prItems = await prisma.purchaseReturnItem.findMany({
-      where: {
-        productId: pId,
-        purchaseReturn: {
-          returnDate: { gte: start, lte: end },
-          status: { not: 'cancelled' },
-          ...(bId ? { branchId: bId } : {})
-        }
-      },
+      where: { productId: pId, purchaseReturn: { returnDate: { gte: start, lte: end }, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
       include: { purchaseReturn: { include: { supplier: true } } }
     });
     prItems.forEach(item => {
@@ -288,20 +281,15 @@ exports.getStockMovementRegister = async (req, res) => {
         type: 'Purchase Return',
         party: item.purchaseReturn.supplier?.name || 'Supplier',
         inQty: 0,
-        outQty: item.quantity
+        inWt: 0,
+        outQty: item.quantity,
+        outWt: parseFloat(item.netWeight) || (item.quantity * productNetWeight)
       });
     });
 
     // Challans
     const cItems = await prisma.deliveryChallanItem.findMany({
-      where: {
-        productId: pId,
-        challan: {
-          challanDate: { gte: start, lte: end },
-          status: { not: 'cancelled' },
-          ...(bId ? { branchId: bId } : {})
-        }
-      },
+      where: { productId: pId, challan: { challanDate: { gte: start, lte: end }, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
       include: { challan: { include: { customer: true } } }
     });
     cItems.forEach(item => {
@@ -311,24 +299,82 @@ exports.getStockMovementRegister = async (req, res) => {
         type: 'Delivery Challan',
         party: item.challan.customer?.name || 'Manual Dispatch',
         inQty: 0,
-        outQty: item.quantity
+        inWt: 0,
+        outQty: item.quantity,
+        outWt: item.quantity * productNetWeight
+      });
+    });
+
+    // Production Issues
+    const issueItems = await prisma.productionIssueItem.findMany({
+      where: { productId: pId, issue: { date: { gte: start, lte: end }, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
+      include: { issue: { include: { worker: true } } }
+    });
+    issueItems.forEach(item => {
+      movements.push({
+        date: item.issue.date,
+        reference: item.issue.issueNumber,
+        type: 'Material Issue',
+        party: item.issue.worker?.name || 'Worker',
+        inQty: 0,
+        inWt: 0,
+        outQty: item.quantity || 0,
+        outWt: parseFloat(item.weight) || ((item.quantity || 0) * productNetWeight)
+      });
+    });
+
+    // Production Receipts
+    const receiptItems = await prisma.productionReceiptItem.findMany({
+      where: { productId: pId, receipt: { date: { gte: start, lte: end }, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
+      include: { receipt: { include: { worker: true } } }
+    });
+    receiptItems.forEach(item => {
+      movements.push({
+        date: item.receipt.date,
+        reference: item.receipt.receiptNumber,
+        type: 'Material Receipt',
+        party: item.receipt.worker?.name || 'Worker',
+        inQty: item.quantity || 0,
+        inWt: parseFloat(item.weight) || ((item.quantity || 0) * productNetWeight),
+        outQty: 0,
+        outWt: 0
+      });
+    });
+
+    // Melting Vouchers
+    const meltingItems = await prisma.meltingVoucherItem.findMany({
+      where: { productId: pId, melting: { date: { gte: start, lte: end }, ...(bId ? { branchId: bId } : {}) } },
+      include: { melting: { include: { worker: true } } }
+    });
+    meltingItems.forEach(item => {
+      movements.push({
+        date: item.melting.date,
+        reference: item.melting.voucherNumber,
+        type: 'Melting Out',
+        party: item.melting.worker?.name || 'Melting Process',
+        inQty: 0,
+        inWt: 0,
+        outQty: 0,
+        outWt: parseFloat(item.weight) || 0
       });
     });
 
     // Sort movements by date
     movements.sort((a, b) => new Date(a.date) - new Date(b.date));
 
-    // Calculate running balance
-    let currentBalance = openingStock;
+    // Calculate running balances
     const result = movements.map(m => {
       currentBalance = currentBalance + m.inQty - m.outQty;
-      return { ...m, balance: currentBalance };
+      currentWeight = currentWeight + m.inWt - m.outWt;
+      return { ...m, balance: currentBalance, balanceWt: currentWeight };
     });
 
     res.json({
-      openingStock,
+      openingStock: opening.stock,
+      openingWeight: opening.weight,
       movements: result,
-      closingStock: currentBalance
+      closingStock: currentBalance,
+      closingWeight: currentWeight
     });
   } catch (err) {
     console.error(err);
@@ -419,7 +465,7 @@ exports.getStockSummary = async (req, res) => {
       const getPeriodAggregation = async (sDate, eDate) => {
         const dateFilter = eDate ? { gte: sDate, lte: eDate } : { lt: sDate };
 
-        const [purchases, sales, transIn, transOut, challans, purchaseReturns] = await Promise.all([
+        const [purchases, sales, transIn, transOut, challans, purchaseReturns, issues, receipts, melting] = await Promise.all([
           prisma.purchaseItem.findMany({
             where: { productId: pId, purchase: { purchaseDate: dateFilter, ...(bId ? { branchId: bId } : {}) } },
             select: { quantity: true, netWeight: true }
@@ -443,6 +489,18 @@ exports.getStockSummary = async (req, res) => {
           prisma.purchaseReturnItem.findMany({
             where: { productId: pId, purchaseReturn: { returnDate: dateFilter, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
             select: { quantity: true, netWeight: true }
+          }),
+          prisma.productionIssueItem.aggregate({
+            where: { productId: pId, issue: { date: dateFilter, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
+            _sum: { quantity: true, weight: true }
+          }),
+          prisma.productionReceiptItem.aggregate({
+            where: { productId: pId, receipt: { date: dateFilter, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
+            _sum: { quantity: true, weight: true }
+          }),
+          prisma.meltingVoucherItem.aggregate({
+            where: { productId: pId, melting: { date: dateFilter, ...(bId ? { branchId: bId } : {}) } },
+            _sum: { weight: true }
           })
         ]);
 
@@ -473,11 +531,21 @@ exports.getStockSummary = async (req, res) => {
         const cOut = challans._sum.quantity || 0;
         const cOutWt = cOut * productNetWeight;
 
+        // Production Tracking
+        const issOut = issues._sum.quantity || 0;
+        const issOutWt = Number(issues._sum.weight) || (issOut * productNetWeight);
+
+        const recIn = receipts._sum.quantity || 0;
+        const recInWt = Number(receipts._sum.weight) || (recIn * productNetWeight);
+
+        const meltOutWt = Number(melting._sum.weight) || 0;
+        // Melting typically doesn't track piece count out, just weight
+
         return {
-          in: pIn + tIn + sReturnIn,
-          inWt: pWt + tInWt + sReturnInWt,
-          out: sOut + tOut + cOut + prOut,
-          outWt: sOutWt + tOutWt + cOutWt + prOutWt
+          in: pIn + tIn + sReturnIn + recIn,
+          inWt: pWt + tInWt + sReturnInWt + recInWt,
+          out: sOut + tOut + cOut + prOut + issOut, // Melting doesn't decrement piece count
+          outWt: sOutWt + tOutWt + cOutWt + prOutWt + issOutWt + meltOutWt
         };
       };
 
@@ -669,11 +737,39 @@ exports.getStockValueReport = async (req, res) => {
         const cOutQty = challans.reduce((s, i) => s + i.quantity, 0);
         const cOutWt = cOutQty * defaultWt;
 
+        // Production Actions (Issues, Receipts, Melting)
+        const issues = await prisma.productionIssueItem.aggregate({
+          where: { productId: pId, issue: { date: dateFilter, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
+          _sum: { quantity: true, weight: true }
+        });
+        const receipts = await prisma.productionReceiptItem.aggregate({
+          where: { productId: pId, receipt: { date: dateFilter, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
+          _sum: { quantity: true, weight: true }
+        });
+        const meltingAgg = await prisma.meltingVoucherItem.aggregate({
+          where: {
+            productId: pId,
+            melting: {
+              date: dateFilter,
+              ...(bId ? { branchId: bId } : {})
+            }
+          },
+          _sum: { weight: true }
+        });
+
+        const issOutQty = issues._sum.quantity || 0;
+        const issOutWt = Number(issues._sum.weight) || (issOutQty * defaultWt);
+
+        const recInQty = receipts._sum.quantity || 0;
+        const recInWt = Number(receipts._sum.weight) || (recInQty * defaultWt);
+
+        const meltOutWt = Number(melting._sum.weight) || 0;
+
         return {
-          inQty: pQty + tInQty + sRetQty,
-          inWt: pWt + tInWt + sRetWt,
-          outQty: sOutQty + tOutQty + cOutQty,
-          outWt: sOutWt + tOutWt + cOutWt
+          inQty: pQty + tInQty + sRetQty + recInQty,
+          inWt: pWt + tInWt + sRetWt + recInWt,
+          outQty: sOutQty + tOutQty + cOutQty + issOutQty,
+          outWt: sOutWt + tOutWt + cOutWt + issOutWt + meltOutWt
         };
       };
 
@@ -727,6 +823,237 @@ exports.getStockValueReport = async (req, res) => {
 
   } catch (err) {
     console.error('Stock Value Report Error:', err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// Category-wise Stock Register
+exports.getCategoryStockRegister = async (req, res) => {
+  try {
+    const { startDate, endDate, branchId } = req.query;
+    let queryBranchId = branchId;
+
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      queryBranchId = req.user.branchId;
+    }
+
+    const bId = queryBranchId && queryBranchId !== 'all' ? parseInt(queryBranchId) : null;
+
+    // Convert inputs exactly to 'YYYY-MM-DD' ignoring local JVM timezones
+    const formatStrDate = (dString) => {
+      if (!dString) return null;
+      return new Date(dString).toISOString().split('T')[0];
+    };
+
+    const startIso = formatStrDate(startDate) || '1970-01-01';
+    const endIso = formatStrDate(endDate) || new Date().toISOString().split('T')[0];
+
+    const bWhere = bId ? { branchId: bId } : {};
+
+    // 1. Fetch Categories & Products to map ProductId -> CategoryId
+    const categories = await prisma.category.findMany({ select: { id: true, name: true } });
+    const products = await prisma.product.findMany({ select: { id: true, categoryId: true, netWeight: true } });
+
+    const catMap = {}; // Maps CategoryId -> Data
+    categories.forEach(c => {
+      catMap[c.id] = {
+        categoryId: c.id,
+        categoryName: c.name,
+        opening: { qty: 0, gw: 0, sw: 0, nw: 0 },
+        inward: {
+          purchase: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          receipt: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          transferIn: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          saleReturn: { qty: 0, gw: 0, sw: 0, nw: 0 }
+        },
+        outward: {
+          sale: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          issue: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          transferOut: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          purchaseReturn: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          melting: { qty: 0, gw: 0, sw: 0, nw: 0 } // usually weight only
+        },
+        closing: { qty: 0, gw: 0, sw: 0, nw: 0 }
+      };
+    });
+
+    const prodToCat = {};
+    const prodNetWts = {};
+    products.forEach(p => {
+      prodToCat[p.id] = p.categoryId;
+      prodNetWts[p.id] = parseFloat(p.netWeight) || 0;
+    });
+
+    // Helper to add data to category
+    const addData = (catId, phase, type, qty, gw, sw, nw) => {
+      if (!catMap[catId]) return;
+      const target = type ? catMap[catId][phase][type] : catMap[catId][phase];
+      target.qty += (qty || 0);
+      target.gw += (gw || 0);
+      target.sw += (sw || 0);
+      target.nw += (nw || 0);
+    };
+
+    // --- AGGREGATION ENGINE ---
+
+    // Purchases
+    const purchases = await prisma.purchaseItem.findMany({
+      where: { purchase: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { productId: true, quantity: true, grossWeight: true, stoneWeight: true, netWeight: true, purchase: { select: { purchaseDate: true } } }
+    });
+    purchases.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const nw = parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]);
+      const gw = parseFloat(i.grossWeight) || nw;
+      const sw = parseFloat(i.stoneWeight) || 0;
+      const dbIso = new Date(i.purchase.purchaseDate).toISOString().split('T')[0];
+      if (dbIso < startIso) addData(cId, 'opening', null, i.quantity, gw, sw, nw);
+      else if (dbIso <= endIso) addData(cId, 'inward', 'purchase', i.quantity, gw, sw, nw);
+    });
+
+    // Sales
+    const sales = await prisma.saleItem.findMany({
+      where: { sale: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { productId: true, quantity: true, grossWeight: true, stoneWeight: true, netWeight: true, sale: { select: { saleDate: true, isReturn: true } } }
+    });
+    sales.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const nw = parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]);
+      const gw = parseFloat(i.grossWeight) || nw;
+      const sw = parseFloat(i.stoneWeight) || 0;
+      const isRet = i.sale.isReturn;
+      const dbIso = new Date(i.sale.saleDate).toISOString().split('T')[0];
+
+      if (dbIso < startIso) {
+        if (isRet) addData(cId, 'opening', null, i.quantity, gw, sw, nw);
+        else addData(cId, 'opening', null, -i.quantity, -gw, -sw, -nw);
+      } else if (dbIso <= endIso) {
+        if (isRet) addData(cId, 'inward', 'saleReturn', i.quantity, gw, sw, nw);
+        else addData(cId, 'outward', 'sale', i.quantity, gw, sw, nw);
+      }
+    });
+
+    // Purchase Returns
+    const pReturns = await prisma.purchaseReturnItem.findMany({
+      where: { purchaseReturn: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { productId: true, quantity: true, grossWeight: true, stoneWeight: true, netWeight: true, purchaseReturn: { select: { returnDate: true } } }
+    });
+    pReturns.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const nw = parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]);
+      const gw = parseFloat(i.grossWeight) || nw;
+      const sw = parseFloat(i.stoneWeight) || 0;
+      const dbIso = new Date(i.purchaseReturn.returnDate).toISOString().split('T')[0];
+      if (dbIso < startIso) addData(cId, 'opening', null, -i.quantity, -gw, -sw, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'purchaseReturn', i.quantity, gw, sw, nw);
+    });
+
+    // Transfers In
+    const transfersIn = await prisma.stockTransferItem.findMany({
+      where: { transfer: { status: 'RECEIVED', ...(bId ? { toBranchId: bId } : {}) } },
+      select: { productId: true, quantity: true, transfer: { select: { transferDate: true } } }
+    });
+    transfersIn.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const nw = (i.quantity * prodNetWts[i.productId]);
+      const dbIso = new Date(i.transfer.transferDate).toISOString().split('T')[0];
+      if (dbIso < startIso) addData(cId, 'opening', null, i.quantity, nw, 0, nw);
+      else if (dbIso <= endIso) addData(cId, 'inward', 'transferIn', i.quantity, nw, 0, nw);
+    });
+
+    // Transfers Out
+    const transfersOut = await prisma.stockTransferItem.findMany({
+      where: { transfer: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...(bId ? { fromBranchId: bId } : {}) } },
+      select: { productId: true, quantity: true, transfer: { select: { transferDate: true } } }
+    });
+    transfersOut.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const nw = (i.quantity * prodNetWts[i.productId]);
+      const dbIso = new Date(i.transfer.transferDate).toISOString().split('T')[0];
+      if (dbIso < startIso) addData(cId, 'opening', null, -i.quantity, -nw, 0, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'transferOut', i.quantity, nw, 0, nw);
+    });
+
+    // Delivery Challans (Outward)
+    const challans = await prisma.deliveryChallanItem.findMany({
+      where: { challan: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { productId: true, quantity: true, challan: { select: { challanDate: true } } }
+    });
+    challans.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const nw = (i.quantity * prodNetWts[i.productId]);
+      const dbIso = new Date(i.challan.challanDate).toISOString().split('T')[0];
+      if (dbIso < startIso) addData(cId, 'opening', null, -i.quantity, -nw, 0, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'sale', i.quantity, nw, 0, nw); // Treated as Sale equivalent outward
+    });
+
+    // Issues
+    const issues = await prisma.productionIssueItem.findMany({
+      where: { issue: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { productId: true, quantity: true, weight: true, issue: { select: { date: true } } }
+    });
+    issues.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const nw = parseFloat(i.weight) || (i.quantity * prodNetWts[i.productId]);
+      const dbIso = new Date(i.issue.date).toISOString().split('T')[0];
+      if (dbIso < startIso) addData(cId, 'opening', null, -(i.quantity || 0), -nw, 0, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'issue', (i.quantity || 0), nw, 0, nw);
+    });
+
+    // Receipts
+    const receipts = await prisma.productionReceiptItem.findMany({
+      where: { receipt: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { productId: true, quantity: true, weight: true, receipt: { select: { date: true } } }
+    });
+    receipts.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const nw = parseFloat(i.weight) || (i.quantity * prodNetWts[i.productId]);
+      const dbIso = new Date(i.receipt.date).toISOString().split('T')[0];
+      if (dbIso < startIso) addData(cId, 'opening', null, (i.quantity || 0), nw, 0, nw);
+      else if (dbIso <= endIso) addData(cId, 'inward', 'receipt', (i.quantity || 0), nw, 0, nw);
+    });
+
+    // Meltings (Outward Weight)
+    const meltings = await prisma.meltingVoucherItem.findMany({
+      where: { melting: { ...bWhere } },
+      select: { productId: true, weight: true, melting: { select: { date: true } } }
+    });
+    meltings.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const nw = parseFloat(i.weight) || 0;
+      const dbIso = new Date(i.melting.date).toISOString().split('T')[0];
+      if (dbIso < startIso) addData(cId, 'opening', null, 0, -nw, 0, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'melting', 0, nw, 0, nw);
+    });
+
+    // Calculate Closings
+    const result = Object.values(catMap).map(cat => {
+      const In = cat.inward;
+      const Out = cat.outward;
+
+      const totInQty = In.purchase.qty + In.receipt.qty + In.transferIn.qty + In.saleReturn.qty;
+      const totInGw = In.purchase.gw + In.receipt.gw + In.transferIn.gw + In.saleReturn.gw;
+      const totInSw = In.purchase.sw + In.receipt.sw + In.transferIn.sw + In.saleReturn.sw;
+      const totInNw = In.purchase.nw + In.receipt.nw + In.transferIn.nw + In.saleReturn.nw;
+
+      const totOutQty = Out.sale.qty + Out.issue.qty + Out.transferOut.qty + Out.purchaseReturn.qty + Out.melting.qty;
+      const totOutGw = Out.sale.gw + Out.issue.gw + Out.transferOut.gw + Out.purchaseReturn.gw + Out.melting.gw;
+      const totOutSw = Out.sale.sw + Out.issue.sw + Out.transferOut.sw + Out.purchaseReturn.sw + Out.melting.sw;
+      const totOutNw = Out.sale.nw + Out.issue.nw + Out.transferOut.nw + Out.purchaseReturn.nw + Out.melting.nw;
+
+      cat.closing = {
+        qty: cat.opening.qty + totInQty - totOutQty,
+        gw: cat.opening.gw + totInGw - totOutGw,
+        sw: cat.opening.sw + totInSw - totOutSw,
+        nw: cat.opening.nw + totInNw - totOutNw
+      };
+
+      return cat;
+    });
+
+    res.json(result);
+  } catch (err) {
+    console.error("CATEGORY STOCK REGISTER ERROR:", err);
     res.status(500).json({ error: err.message });
   }
 };

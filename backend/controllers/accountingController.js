@@ -72,7 +72,7 @@ exports.getLedgers = async (req, res) => {
 
 exports.createLedger = async (req, res) => {
   try {
-    const { name, groupId, openingBalance, balanceType, description } = req.body;
+    const { name, groupId, openingBalance, balanceType, description, branchBalances } = req.body;
 
     const ledger = await prisma.ledger.create({
       data: {
@@ -81,10 +81,18 @@ exports.createLedger = async (req, res) => {
         openingBalance: parseFloat(openingBalance || 0),
         balanceType: balanceType || 'DEBIT',
         description,
-        isSystem: false // Manual ledgers are never system
+        isSystem: false,
+        branchBalances: {
+          create: (branchBalances || []).map(bb => ({
+            branchId: parseInt(bb.branchId),
+            openingBalance: parseFloat(bb.openingBalance || 0),
+            balanceType: bb.balanceType || balanceType || 'DEBIT'
+          }))
+        }
       },
       include: {
-        group: true
+        group: true,
+        branchBalances: true
       }
     });
 
@@ -97,24 +105,49 @@ exports.createLedger = async (req, res) => {
 exports.updateLedger = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, groupId, openingBalance, balanceType, description, isActive } = req.body;
+    const { name, groupId, openingBalance, balanceType, description, isActive, branchBalances } = req.body;
 
-    const ledger = await prisma.ledger.update({
-      where: { id: parseInt(id) },
-      data: {
-        name,
-        groupId: groupId ? parseInt(groupId) : undefined,
-        openingBalance: openingBalance !== undefined ? parseFloat(openingBalance) : undefined,
-        balanceType,
-        description,
-        isActive
-      },
-      include: {
-        group: true
+    const result = await prisma.$transaction(async (tx) => {
+      // 1. Update main ledger details
+      const ledger = await tx.ledger.update({
+        where: { id: parseInt(id) },
+        data: {
+          name,
+          groupId: groupId ? parseInt(groupId) : undefined,
+          openingBalance: openingBalance !== undefined ? parseFloat(openingBalance) : undefined,
+          balanceType,
+          description,
+          isActive
+        }
+      });
+
+      // 2. Update branch-specific balances if provided
+      if (branchBalances) {
+        // Clear existing branch balances for this ledger
+        await tx.branchLedgerBalance.deleteMany({
+          where: { ledgerId: parseInt(id) }
+        });
+
+        // Create new ones
+        if (branchBalances.length > 0) {
+          await tx.branchLedgerBalance.createMany({
+            data: branchBalances.map(bb => ({
+              ledgerId: parseInt(id),
+              branchId: parseInt(bb.branchId),
+              openingBalance: parseFloat(bb.openingBalance || 0),
+              balanceType: bb.balanceType || balanceType || 'DEBIT'
+            }))
+          });
+        }
       }
+
+      return await tx.ledger.findUnique({
+        where: { id: parseInt(id) },
+        include: { group: true, branchBalances: true }
+      });
     });
 
-    res.json(ledger);
+    res.json(result);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1307,6 +1340,73 @@ exports.bulkPostTransactions = async (req, res) => {
 
     res.json(results);
   } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+/**
+ * Repost a single transaction to finance (Admin Only)
+ * Supports SALE, PURCHASE, EXPENSE, PAYMENT, RECEIPT
+ */
+exports.repostSingleTransaction = async (req, res) => {
+  try {
+    const { type, id } = req.params;
+    const userId = req.user ? req.user.id : 1;
+
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'Only admins can perform manual posting.' });
+    }
+
+    const { processSalePosting, processPurchasePosting } = require('../utils/accountingHelper');
+
+    const result = await prisma.$transaction(async (tx) => {
+      let reference = '';
+
+      if (type.toUpperCase() === 'SALE') {
+        const sale = await tx.sale.findUnique({ where: { id: parseInt(id) }, include: { customer: true } });
+        if (!sale) throw new Error('Sale not found');
+        reference = sale.invoiceNumber;
+
+        await tx.journalEntry.deleteMany({ where: { voucher: { reference } } });
+        await tx.voucher.deleteMany({ where: { reference } });
+        await processSalePosting(tx, sale, userId);
+      }
+      else if (type.toUpperCase() === 'PURCHASE') {
+        const purchase = await tx.purchase.findUnique({ where: { id: parseInt(id) }, include: { supplier: true } });
+        if (!purchase) throw new Error('Purchase not found');
+        reference = purchase.invoiceNumber || purchase.id.toString();
+
+        await tx.journalEntry.deleteMany({ where: { voucher: { reference } } });
+        await tx.voucher.deleteMany({ where: { reference } });
+        await processPurchasePosting(tx, purchase, userId);
+      }
+      else if (['EXPENSE', 'PAYMENT', 'RECEIPT'].includes(type.toUpperCase())) {
+        const modelName = type.toLowerCase();
+        const transaction = await tx[modelName].findUnique({
+          where: { id: parseInt(id) },
+          include: {
+            customer: true,
+            supplier: true
+          }
+        });
+        if (!transaction) throw new Error(`${type} not found`);
+
+        reference = transaction.reference || (type.toUpperCase() === 'EXPENSE' ? `EXP-${transaction.id}` : `PAY-${transaction.id}`);
+
+        await tx.journalEntry.deleteMany({ where: { voucher: { reference } } });
+        await tx.voucher.deleteMany({ where: { reference } });
+
+        const description = transaction.title || transaction.description || `${type} #${id}`;
+        await postTransaction(tx, type.toUpperCase(), transaction, userId, reference, description);
+      }
+      // Add more types as needed...
+
+      return { message: `${type} #${id} posted successfully to finance.`, reference };
+    });
+
+    res.json(result);
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: err.message });
   }
 };

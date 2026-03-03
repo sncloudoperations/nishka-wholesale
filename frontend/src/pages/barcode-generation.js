@@ -34,6 +34,7 @@ export default function BarcodeGeneration() {
         designCode: '',
         productCode: '',
         category: '',
+        categoryId: '',
         purity: '',
         touch: '',
         grossWeight: 0,
@@ -41,6 +42,8 @@ export default function BarcodeGeneration() {
         otherWeight: 0,
         netWeight: 0,
         quantity: 1,
+        unitQuantity: 1,
+        hasBarcode: true,
         isManual: false,
         stones: []
     });
@@ -165,7 +168,9 @@ export default function BarcodeGeneration() {
             effectiveGrossBal: parseFloat(line.balanceGrossWeight) - usedGross,
             effectiveStoneBal: parseFloat(line.balanceStoneWeight) - usedStone,
             effectiveNetBal: parseFloat(line.balanceNetWeight) - usedNet,
-            effectiveQtyBal: line.balanceQty - usedQty
+            effectiveQtyBal: line.balanceQty - usedQty,
+            hasBarcode: line.hasBarcode,
+            unitQuantity: line.unitQuantity
         };
     };
 
@@ -191,7 +196,7 @@ export default function BarcodeGeneration() {
 
     const fetchPurchases = async (branchId = '') => {
         try {
-            const url = branchId ? `/purchases?branchId=${branchId}` : '/purchases';
+            const url = branchId ? `/purchases?branchId=${branchId}&pendingBarcodes=true` : '/purchases?pendingBarcodes=true';
             const res = await api.get(url);
             setPurchases(res.data);
         } catch (err) {
@@ -274,13 +279,16 @@ export default function BarcodeGeneration() {
             productName: line.productName,
             productCode: line.product?.barcode || '',
             category: line.category,
+            categoryId: line.categoryId,
             labelTemplateId: line.labelTemplateId, // Capture template ID
             purity: line.purity,
             grossWeight: eff.effectiveQtyBal > 0 ? eff.effectiveGrossBal / eff.effectiveQtyBal : 0,
             stoneWeight: eff.effectiveQtyBal > 0 ? eff.effectiveStoneBal / eff.effectiveQtyBal : 0,
             otherWeight: 0,
             netWeight: eff.effectiveQtyBal > 0 ? eff.effectiveNetBal / eff.effectiveQtyBal : 0,
-            quantity: 1,
+            quantity: line.unitQuantity || 1,
+            unitQuantity: line.unitQuantity || 1,
+            hasBarcode: line.hasBarcode !== false, // Default to true if not explicitly false
             stones: (line.stones || []).map(s => ({
                 ...s,
                 pieces: Math.round((s.pieces || 0) / line.quantity), // Distribute pieces
@@ -439,6 +447,7 @@ export default function BarcodeGeneration() {
             touch: entry.touch,
             touchCode: entry.touchCode,
             templateId: entry.labelTemplateId, // Store template ID
+            quantity: entry.quantity,
             stones: entry.stones
         };
 
@@ -462,6 +471,7 @@ export default function BarcodeGeneration() {
             otherWeight: 0,
             netWeight: 0,
             stoneCharge: 0,
+            quantity: selectedLine?.unitQuantity || 1,
             isManual: false,
             stones: (selectedLine?.stones || []).map(s => ({
                 ...s,
@@ -557,6 +567,7 @@ export default function BarcodeGeneration() {
                     designCode: b.designCode,
                     stoneCharge: b.stoneCharge,
                     templateId: b.templateId,
+                    quantity: b.quantity,
                     stones: b.stones
                 }))
             });
@@ -695,7 +706,11 @@ export default function BarcodeGeneration() {
                                 </label>
                                 <SearchableSelect
                                     options={masterProducts
-                                        .filter(p => !entry.category || p.category?.name === entry.category)
+                                        .filter(p => {
+                                            if (entry.categoryId) return p.categoryId === entry.categoryId;
+                                            if (entry.category) return p.category?.name === entry.category;
+                                            return true;
+                                        })
                                         .map(p => ({
                                             value: p.id, label: p.name, code: p.barcode, purity: p.purity, category: p.category?.name
                                         }))}
@@ -837,7 +852,7 @@ export default function BarcodeGeneration() {
                                     </div>
                                 )}
 
-                                <div className="grid grid-cols-3 gap-3">
+                                <div className="grid grid-cols-4 gap-3">
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Gross Wt</label>
                                         <input
@@ -871,6 +886,23 @@ export default function BarcodeGeneration() {
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Stone Chg</label>
                                         <input type="number" step="0.01" placeholder="0.00" className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all" value={entry.stoneCharge} onChange={e => setEntry({ ...entry, stoneCharge: e.target.value })} />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Quantity</label>
+                                        <div className="relative">
+                                            <input
+                                                type="number"
+                                                className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${!entry.hasBarcode ? 'border-primary/30 bg-white' : 'border-slate-100 bg-slate-50 text-slate-400'}`}
+                                                value={entry.quantity}
+                                                onChange={e => setEntry({ ...entry, quantity: parseInt(e.target.value) || 0 })}
+                                                disabled={entry.hasBarcode}
+                                            />
+                                            {entry.hasBarcode && (
+                                                <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                                                    <FiLock size={10} className="text-slate-300" />
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -1006,8 +1038,14 @@ export default function BarcodeGeneration() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-50">
-                                    {purchaseLines.length > 0 ? (
-                                        purchaseLines.map((line) => {
+                                    {purchaseLines.filter(line => {
+                                        const eff = getEffectiveLine(line);
+                                        return eff.effectiveNetBal > 0.0001 || selectedLine?.id === line.id;
+                                    }).length > 0 ? (
+                                        purchaseLines.filter(line => {
+                                            const eff = getEffectiveLine(line);
+                                            return eff.effectiveNetBal > 0.0001 || selectedLine?.id === line.id;
+                                        }).map((line) => {
                                             const eff = getEffectiveLine(line);
                                             const isLocked = !!line.lockedBy;
                                             const isSelected = selectedLine?.id === line.id;
@@ -1087,7 +1125,7 @@ export default function BarcodeGeneration() {
                                         <tr key={b.id} className={`transition-all ${editingId === b.id ? 'bg-primary/5 ring-1 ring-inset ring-primary' : 'hover:bg-slate-50'}`}>
                                             <td className="px-3 py-2 font-bold text-slate-900 tracking-wider font-mono text-[10px]">{b.barcodeNo}</td>
                                             <td className="px-3 py-2 font-semibold text-slate-700 max-w-[200px] truncate leading-tight" title={b.productName}>{b.productName}</td>
-                                            <td className="px-3 py-2 text-center font-bold text-slate-800">1</td>
+                                            <td className="px-3 py-2 text-center font-bold text-slate-800">{b.quantity}</td>
                                             <td className="px-3 py-2 text-right font-medium text-slate-600">{parseFloat(b.grossWeight).toFixed(3)}</td>
                                             <td className="px-3 py-2 text-right font-medium text-slate-600">
                                                 <div className="flex items-center justify-end gap-1.5 group/wt">

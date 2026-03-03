@@ -3,10 +3,16 @@ import { getApiUrl } from '../utils/env';
 
 const api = axios.create({
   baseURL: getApiUrl(),
+  timeout: 30000, // 30 seconds timeout to prevent infinite hangs
 });
 
-export const getServerUrl = () => {
-  return api.defaults.baseURL.replace('/api', '');
+export const getServerUrl = (path = '') => {
+  const baseUrl = api.defaults.baseURL.replace('/api', '');
+  if (!path) return baseUrl;
+  // Ensure path starts with /
+  const cleanPath = path.startsWith('http') ? path : (path.startsWith('/') ? path : `/${path}`);
+  if (path.startsWith('http')) return path; // Return as is if already full URL
+  return `${baseUrl}${cleanPath}`;
 };
 
 api.interceptors.request.use((config) => {

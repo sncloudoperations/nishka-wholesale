@@ -105,39 +105,45 @@ exports.upsertPosting = async (req, res) => {
             return res.status(400).json({ error: 'Missing required fields' });
         }
 
-        const posting = await prisma.transactionPosting.upsert({
-            where: {
-                transactionType_role_categoryId: {
+        const catId = req.body.categoryId ? parseInt(req.body.categoryId) : null;
+
+        const existing = await prisma.transactionPosting.findFirst({
+            where: { transactionType, role, categoryId: catId }
+        });
+
+        let posting;
+        if (existing) {
+            posting = await prisma.transactionPosting.update({
+                where: { id: existing.id },
+                data: {
+                    ledgerId: parseInt(ledgerId),
+                    label: req.body.label || null,
+                    targetTable: req.body.targetTable || null,
+                    side: req.body.side || 'CREDIT',
+                    postingMethod: req.body.postingMethod || 'SUM',
+                    amountField: req.body.amountField || null,
+                    customFormula: req.body.customFormula || null,
+                    condition: req.body.condition || null
+                }
+            });
+        } else {
+            posting = await prisma.transactionPosting.create({
+                data: {
                     transactionType,
                     role,
-                    categoryId: req.body.categoryId ? parseInt(req.body.categoryId) : null
+                    label: req.body.label || null,
+                    ledgerId: parseInt(ledgerId),
+                    side: req.body.side || 'CREDIT',
+                    targetTable: req.body.targetTable || null,
+                    postingMethod: req.body.postingMethod || 'SUM',
+                    amountField: req.body.amountField || null,
+                    customFormula: req.body.customFormula || null,
+                    condition: req.body.condition || null,
+                    isSystem: req.body.isSystem || false,
+                    categoryId: catId
                 }
-            },
-            update: {
-                ledgerId: parseInt(ledgerId),
-                label: req.body.label || null,
-                targetTable: req.body.targetTable || null,
-                side: req.body.side || 'CREDIT',
-                postingMethod: req.body.postingMethod || 'SUM',
-                amountField: req.body.amountField || null,
-                customFormula: req.body.customFormula || null,
-                condition: req.body.condition || null
-            },
-            create: {
-                transactionType,
-                role,
-                label: req.body.label || null,
-                ledgerId: parseInt(ledgerId),
-                side: req.body.side || 'CREDIT',
-                targetTable: req.body.targetTable || null,
-                postingMethod: req.body.postingMethod || 'SUM',
-                amountField: req.body.amountField || null,
-                customFormula: req.body.customFormula || null,
-                condition: req.body.condition || null,
-                isSystem: req.body.isSystem || false,
-                categoryId: req.body.categoryId ? parseInt(req.body.categoryId) : null
-            }
-        });
+            });
+        }
 
         res.json(posting);
     } catch (err) {
@@ -154,38 +160,46 @@ exports.bulkUpsertPostings = async (req, res) => {
             return res.status(400).json({ error: 'Postings must be an array' });
         }
 
-        const results = await prisma.$transaction(
-            postings.map(p => prisma.transactionPosting.upsert({
-                where: {
-                    transactionType_role_categoryId: {
-                        transactionType: p.transactionType,
-                        role: p.role,
-                        categoryId: p.categoryId ? parseInt(p.categoryId) : null
-                    }
-                },
-                update: {
-                    ledgerId: parseInt(p.ledgerId),
-                    side: p.side || 'CREDIT',
-                    targetTable: p.targetTable || null,
-                    postingMethod: p.postingMethod || 'SUM',
-                    amountField: p.amountField || null,
-                    customFormula: p.customFormula || null,
-                    condition: p.condition || null
-                },
-                create: {
-                    transactionType: p.transactionType,
-                    role: p.role,
-                    ledgerId: parseInt(p.ledgerId),
-                    side: p.side || 'CREDIT',
-                    targetTable: p.targetTable || null,
-                    postingMethod: p.postingMethod || 'SUM',
-                    amountField: p.amountField || null,
-                    customFormula: p.customFormula || null,
-                    condition: p.condition || null,
-                    categoryId: p.categoryId ? parseInt(p.categoryId) : null
+        const results = await prisma.$transaction(async (tx) => {
+            const batch = [];
+            for (const p of postings) {
+                const catId = p.categoryId ? parseInt(p.categoryId) : null;
+                const existing = await tx.transactionPosting.findFirst({
+                    where: { transactionType: p.transactionType, role: p.role, categoryId: catId }
+                });
+
+                if (existing) {
+                    batch.push(tx.transactionPosting.update({
+                        where: { id: existing.id },
+                        data: {
+                            ledgerId: parseInt(p.ledgerId),
+                            side: p.side || 'CREDIT',
+                            targetTable: p.targetTable || null,
+                            postingMethod: p.postingMethod || 'SUM',
+                            amountField: p.amountField || null,
+                            customFormula: p.customFormula || null,
+                            condition: p.condition || null
+                        }
+                    }));
+                } else {
+                    batch.push(tx.transactionPosting.create({
+                        data: {
+                            transactionType: p.transactionType,
+                            role: p.role,
+                            ledgerId: parseInt(p.ledgerId),
+                            side: p.side || 'CREDIT',
+                            targetTable: p.targetTable || null,
+                            postingMethod: p.postingMethod || 'SUM',
+                            amountField: p.amountField || null,
+                            customFormula: p.customFormula || null,
+                            condition: p.condition || null,
+                            categoryId: catId
+                        }
+                    }));
                 }
-            }))
-        );
+            }
+            return Promise.all(batch);
+        });
 
         res.json(results);
     } catch (err) {
@@ -267,37 +281,47 @@ exports.importPostings = async (req, res) => {
                         continue;
                     }
 
-                    const posting = await tx.transactionPosting.upsert({
+                    const existing = await tx.transactionPosting.findFirst({
                         where: {
-                            transactionType_role: {
-                                transactionType,
-                                role
-                            }
-                        },
-                        update: {
-                            ledgerId: ledger.id,
-                            label: label || undefined,
-                            targetTable: targetTable || undefined,
-                            side: side || 'CREDIT',
-                            postingMethod: postingMethod || 'SUM',
-                            amountField: amountField || undefined,
-                            customFormula: customFormula || undefined,
-                            condition: condition || undefined
-                        },
-                        create: {
                             transactionType,
                             role,
-                            label: label || null,
-                            ledgerId: ledger.id,
-                            side: side || 'CREDIT',
-                            targetTable: targetTable || null,
-                            postingMethod: postingMethod || 'SUM',
-                            amountField: amountField || null,
-                            customFormula: customFormula || null,
-                            condition: condition || null,
-                            isSystem: false
+                            categoryId: null // Import usually handles global rules
                         }
                     });
+
+                    let posting;
+                    if (existing) {
+                        posting = await tx.transactionPosting.update({
+                            where: { id: existing.id },
+                            data: {
+                                ledgerId: ledger.id,
+                                label: label || undefined,
+                                targetTable: targetTable || undefined,
+                                side: side || 'CREDIT',
+                                postingMethod: postingMethod || 'SUM',
+                                amountField: amountField || undefined,
+                                customFormula: customFormula || undefined,
+                                condition: condition || undefined
+                            }
+                        });
+                    } else {
+                        posting = await tx.transactionPosting.create({
+                            data: {
+                                transactionType,
+                                role,
+                                label: label || null,
+                                ledgerId: ledger.id,
+                                side: side || 'CREDIT',
+                                targetTable: targetTable || null,
+                                postingMethod: postingMethod || 'SUM',
+                                amountField: amountField || null,
+                                customFormula: customFormula || null,
+                                condition: condition || null,
+                                isSystem: false,
+                                categoryId: null
+                            }
+                        });
+                    }
 
                     imported.push(posting);
                 } catch (itemErr) {

@@ -16,11 +16,14 @@ exports.getBranches = async (req, res) => {
   }
 };
 
-// Get Single Branch
 exports.getBranchById = async (req, res) => {
   const { id } = req.params;
   const branchId = parseInt(id);
-  if (isNaN(branchId)) return res.status(400).json({ message: 'Invalid Branch ID' });
+  console.log('API: getBranchById hit', { id, branchId });
+  if (isNaN(branchId)) {
+    console.warn('API: Invalid Branch ID received:', id);
+    return res.status(400).json({ message: 'Invalid Branch ID' });
+  }
 
   try {
     // Non-global users can only see their own branch details
@@ -29,12 +32,15 @@ exports.getBranchById = async (req, res) => {
       return res.status(403).json({ message: 'Access denied. You can only view your own branch.' });
     }
 
+    console.log('API: Fetching branch from DB...', branchId);
     const branch = await prisma.branch.findUnique({
       where: { id: branchId }
     });
+    console.log('API: Branch found:', branch ? branch.name : 'NOT FOUND');
     if (!branch) return res.status(404).json({ message: 'Branch not found' });
     res.json(branch);
   } catch (error) {
+    console.error('API ERROR: getBranchById failed', error);
     res.status(500).json({ error: error.message });
   }
 };

@@ -1,75 +1,22 @@
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
-
-// Get format string: Prefix/FY/Sequence
-const getFinancialYearString = (date) => {
-    const d = new Date(date);
-    const month = d.getMonth() + 1;
-    const year = d.getFullYear();
-    const fyStart = month >= 4 ? year : year - 1;
-    const fyEnd = (fyStart + 1).toString().slice(-2);
-    return `${fyStart}-${fyEnd}`;
-};
+const sequenceUtils = require('../utils/sequenceUtils');
 
 // Generate Voucher Number
 const generateVoucherNumber = async (branchId, type, date = new Date()) => {
-    let sequence = await prisma.voucherSequence.findUnique({
-        where: {
-            branchId_type: {
-                branchId: parseInt(branchId),
-                type
-            }
-        }
+    const voucherNumber = await sequenceUtils.generateSequence(prisma, branchId, type, date);
+    // Note: This helper returns { voucherNumber, nextSeq } for some legacy calls if needed
+    // But most places just need the number. 
+    // In sequenceUtils, currentSequence is tracked.
+    const seq = await prisma.voucherSequence.findUnique({
+        where: { branchId_type: { branchId: parseInt(branchId), type: type.toUpperCase() } }
     });
-
-    // If no sequence defined, create default
-    if (!sequence) {
-        sequence = await prisma.voucherSequence.create({
-            data: {
-                branchId: parseInt(branchId),
-                type,
-                prefix: type.substring(0, 3).toUpperCase(),
-                currentSequence: 0
-            }
-        });
-    }
-
-    const nextSeq = sequence.currentSequence + 1;
-    const paddedSeq = nextSeq.toString().padStart(sequence.padding, '0');
-    const separator = sequence.separator;
-
-    let voucherNumber = '';
-
-    // Prefix
-    if (sequence.prefix) voucherNumber += `${sequence.prefix}${separator}`;
-
-    // Financial Year
-    if (sequence.includeFiscalYear) {
-        voucherNumber += `${getFinancialYearString(date)}${separator}`;
-    }
-
-    // Sequence
-    voucherNumber += paddedSeq;
-
-    // Suffix
-    if (sequence.suffix) voucherNumber += `${separator}${sequence.suffix}`;
-
-    return { voucherNumber, nextSeq };
+    return { voucherNumber, nextSeq: (seq?.currentSequence || 0) + 1 };
 };
 
-// Increment Sequence (Call this after successful transaction)
+// Increment Sequence
 const incrementSequence = async (branchId, type) => {
-    await prisma.voucherSequence.update({
-        where: {
-            branchId_type: {
-                branchId: parseInt(branchId),
-                type
-            }
-        },
-        data: {
-            currentSequence: { increment: 1 }
-        }
-    });
+    await sequenceUtils.incrementSequence(prisma, branchId, type);
 };
 
 // API: Get Settings for a Branch

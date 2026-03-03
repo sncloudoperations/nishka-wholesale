@@ -5,6 +5,7 @@ import { FiPlus, FiTrash2, FiEdit2, FiUsers, FiMapPin, FiPhone, FiSearch, FiChec
 import { toast } from 'react-toastify';
 
 import { useTheme } from '@/context/ThemeContext';
+import SearchableSelect from '@/components/SearchableSelect';
 
 export default function Customers() {
   const { theme } = useTheme();
@@ -17,10 +18,21 @@ export default function Customers() {
   const [searchQuery, setSearchQuery] = useState('');
   const [verifyingGST, setVerifyingGST] = useState(false);
   const [gstVerified, setGstVerified] = useState(false);
+  const [states, setStates] = useState([]);
 
   useEffect(() => {
     fetchCustomers();
+    fetchStates();
   }, []);
+
+  const fetchStates = async () => {
+    try {
+      const { data } = await api.get('/states');
+      setStates(data.map(s => ({ value: s.name, label: s.name })));
+    } catch (err) {
+      console.error('Failed to fetch states', err);
+    }
+  };
 
   const fetchCustomers = async () => {
     try {
@@ -309,7 +321,13 @@ export default function Customers() {
                 </div>
                 <div>
                   <label className="label">State</label>
-                  <input className="input" value={formData.state} onChange={e => setFormData({ ...formData, state: e.target.value })} />
+                  <SearchableSelect
+                    options={states}
+                    value={formData.state}
+                    onChange={(val) => setFormData({ ...formData, state: val })}
+                    placeholder="Select State"
+                    variant="standard"
+                  />
                 </div>
                 <div>
                   <label className="label">Pincode</label>

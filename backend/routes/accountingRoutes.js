@@ -6,8 +6,6 @@ const accountingReportsController = require('../controllers/accountingReportsCon
 const authMiddleware = require('../middleware/authMiddleware');
 const checkFinancialYear = require('../middleware/checkFinancialYear');
 
-// TEMP DEBUG: Bypass auth for this route
-router.get('/reports/group', accountingReportsController.getGroupReport);
 
 router.use(authMiddleware);
 
@@ -50,10 +48,12 @@ router.post('/vouchers/:id/cancel', authMiddleware, checkFinancialYear, accounti
 router.get('/reports/trial-balance', accountingReportsController.getTrialBalance);
 router.get('/posted-entries', accountingReportsController.getPostedEntries);
 router.post('/bulk-post', authMiddleware, accountingController.bulkPostTransactions);
+router.post('/repost/:type/:id', authMiddleware, accountingController.repostSingleTransaction);
 router.get('/reports/profit-loss', accountingReportsController.getProfitLoss);
 router.get('/reports/balance-sheet', accountingReportsController.getBalanceSheet);
 router.get('/reports/ledger-statement', accountingReportsController.getLedgerStatement);
 router.get('/reports/day-book', accountingReportsController.getDayBook);
 router.get('/reports/mis', accountingReportsController.getMISReport);
+router.get('/reports/group', accountingReportsController.getGroupReport);
 
 module.exports = router;

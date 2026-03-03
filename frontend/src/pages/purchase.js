@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { Resizable } from 'react-resizable';
 import api from '@/lib/api';
-import { FiPlus, FiTrash, FiTrash2, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle, FiHexagon, FiChevronDown, FiChevronUp, FiSearch, FiTag, FiActivity, FiList, FiClock, FiUser, FiCalendar } from 'react-icons/fi';
+import { FiPlus, FiTrash, FiTrash2, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle, FiHexagon, FiChevronDown, FiChevronUp, FiSearch, FiTag, FiActivity, FiList, FiClock, FiUser, FiCalendar, FiUploadCloud } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-import { showDeleteConfirm, showSuccess, showError } from '@/utils/sweetAlert';
+import { showDeleteConfirm, showSuccess, showError, showConfirm } from '@/utils/sweetAlert';
 import SearchableSelect from '@/components/SearchableSelect';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
@@ -48,6 +48,7 @@ export default function Purchase() {
     stValue: 110,
     tax: 80,
     tds: 80,
+    otherChg: 100,
     total: 130,
     action: 80
   });
@@ -137,6 +138,7 @@ export default function Purchase() {
   const [customerName, setCustomerName] = useState('');
   const [manualRoundOff, setManualRoundOff] = useState(''); // Allow manual override
   const [otherCharges, setOtherCharges] = useState([]); // Array of additional charges
+  const [showOtherChargesModal, setShowOtherChargesModal] = useState(false);
 
   // Line Item Entry State
   const [entry, setEntry] = useState({
@@ -253,6 +255,7 @@ export default function Purchase() {
         if (parsed.transactionType) setTransactionType(parsed.transactionType);
         if (parsed.boardRate) setBoardRate(parsed.boardRate);
         if (parsed.manualRoundOff) setManualRoundOff(parsed.manualRoundOff);
+        if (parsed.otherCharges) setOtherCharges(parsed.otherCharges);
       } catch (e) {
         console.error("Failed to load persistence", e);
       }
@@ -276,7 +279,8 @@ export default function Purchase() {
       purchaseTypeId,
       transactionType,
       boardRate,
-      manualRoundOff
+      manualRoundOff,
+      otherCharges
     };
     localStorage.setItem('purchaseEntryState', JSON.stringify(stateToSave));
   }, [supplier, date, rows, paymentMethod, invoiceNo, invoiceDate, costCenter, selectedBranch, purchaseTypeId, transactionType, boardRate, manualRoundOff, isLoaded]);
@@ -367,6 +371,7 @@ export default function Purchase() {
     const pMetalVal = p.items?.reduce((s, i) => s + (parseFloat(i.unitCost) * parseFloat(i.netWeight) || 0), 0) || 0;
     const pMaking = p.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0;
     const pStoneAmt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0;
+    const pOtherChg = parseFloat(p.otherCharges) || 0;
     const pTds = p.items?.reduce((s, i) => s + (parseFloat(i.tdsAmount) || 0), 0) || 0;
     const pTax = p.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
     const pTotal = parseFloat(p.totalAmount) || 0;
@@ -378,11 +383,12 @@ export default function Purchase() {
       metalVal: acc.metalVal + pMetalVal,
       making: acc.making + pMaking,
       stoneAmt: acc.stoneAmt + pStoneAmt,
+      otherChg: acc.otherChg + pOtherChg,
       tds: acc.tds + pTds,
       tax: acc.tax + pTax,
       total: acc.total + pTotal
     };
-  }, { gross: 0, stoneWt: 0, net: 0, metalVal: 0, making: 0, stoneAmt: 0, tds: 0, tax: 0, total: 0 });
+  }, { gross: 0, stoneWt: 0, net: 0, metalVal: 0, making: 0, stoneAmt: 0, otherChg: 0, tds: 0, tax: 0, total: 0 });
 
   // Calculation Logic
   useEffect(() => {
@@ -398,7 +404,8 @@ export default function Purchase() {
       touch: entry.purity,
       boardRate: entry.boardRate || boardRate,
       gstPercent: entry.taxPercent,
-      stoneAmount: entry.stoneValue // Manual stone amount
+      stoneAmount: entry.stoneValue, // Manual stone amount
+      otherCharges: entry.otherCharges // Line-level other charges
     });
 
     setEntry(prev => ({
@@ -414,7 +421,7 @@ export default function Purchase() {
       metalAmount: results.metalAmount,
       taxableAmount: results.taxableAmount
     }));
-  }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch]);
+  }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch, entry.otherCharges]);
 
 
   // Fix: Auto-select branch for staff/managers based on their assigned branch
@@ -452,7 +459,7 @@ export default function Purchase() {
       productId: '', productName: '', productCode: '',
       quantity: 1, grossWeight: 0, stoneWeight: 0, netWeight: 0, pureWeight: 0,
       metalRate: 0, rate995: 0, metalAmount: 0,
-      makingChargePerGram: 0, makingTotal: 0, stoneValue: 0, otherCharges: 0,
+      makingChargePerGram: 0, makingTotal: 0, stoneValue: 0,
       taxAmount: 0, taxableAmount: 0, totalAmount: 0, stones: []
     }));
   };
@@ -498,6 +505,18 @@ export default function Purchase() {
 
     console.log('VALIDATION SUCCESS: Proceeding to API call');
 
+    // Professional Confirmation Popup
+    const result = await showConfirm(
+      'Save Purchase?',
+      `Are you sure you want to save this purchase for ₹${grandTotal.toFixed(2)}?`,
+      'Yes, Save'
+    );
+
+    if (!result.isConfirmed) {
+      console.log('USER CANCELLED: Save aborted');
+      return;
+    }
+
     const user = JSON.parse(localStorage.getItem('user'));
     const isGlobal = user.role === 'admin' || user.branchType === 'HEAD_OFFICE';
     const branchIdToUse = isGlobal ? selectedBranch : user.branchId;
@@ -525,10 +544,24 @@ export default function Purchase() {
         roundOffAmount: parseFloat(finalRoundOff) || 0,
 
         // Other Charges
-        otherCharges: otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0),
-        otherChargeDetails: otherCharges, // stored as JSON
-
-        items: rows.map(r => ({
+        // Other Charges
+        otherCharges: rows.filter(r => r.isCharge).reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0),
+        otherChargeDetails: [
+          ...rows.filter(r => r.isCharge).map(r => ({
+            chargeId: r.chargeId,
+            name: r.productName,
+            quantity: r.quantity,
+            rate: r.metalRate,
+            amount: r.taxableAmount,
+            gstPercent: r.taxPercent,
+            gstAmount: r.taxAmount,
+            total: r.totalAmount,
+            ledgerId: r.ledgerId,
+            hsn: r.hsn
+          })),
+          ...otherCharges
+        ],
+        items: rows.filter(r => !r.isCharge).map(r => ({
           productId: parseInt(r.productId),
           quantity: parseInt(r.quantity),
           grossWeight: parseFloat(r.grossWeight) || 0,
@@ -546,6 +579,7 @@ export default function Purchase() {
           makingCharges: parseFloat(r.makingTotal) || 0,
           taxPercent: parseFloat(r.taxPercent) || 0,
           taxAmount: parseFloat(r.taxAmount) || 0,
+          otherCharges: 0,
           totalAmount: parseFloat(r.totalAmount) || 0,
           stones: r.stones
         }))
@@ -634,6 +668,24 @@ export default function Purchase() {
       toast.error("GST Verification failed");
     } finally {
       setVerifyingGST(false);
+    }
+  };
+
+  const handleRepostToFinance = async (p) => {
+    const result = await showConfirm(
+      'Post to Finance?',
+      `This will manually (re)post Purchase Voucher #${p.voucherNumber || p.id} to the finance module.`,
+      'Yes, Post it!',
+      'info'
+    );
+    if (!result.isConfirmed) return;
+
+    try {
+      await api.post(`/accounting/repost/PURCHASE/${p.id}`);
+      showSuccess("Posted!", "Transaction successfully posted to finance.");
+      fetchHistory();
+    } catch (err) {
+      toast.error(err.response?.data?.error || "Finance posting failed");
     }
   };
 
@@ -881,6 +933,7 @@ export default function Purchase() {
                     <ResizableHeader colKey="stValue" title="ST VAL" align="right" />
                     <ResizableHeader colKey="tax" title="TAX%" align="right" />
                     <ResizableHeader colKey="tds" title="TDS%" align="right" />
+                    <ResizableHeader colKey="otherChg" title="OTHER CHG" align="right" />
                     <ResizableHeader colKey="total" title="TOTAL" align="right" />
                     <ResizableHeader colKey="action" title="ACTIONS" align="center" />
                   </tr>
@@ -966,6 +1019,7 @@ export default function Purchase() {
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0.00" value={entry.stoneValue || 0} onChange={e => handleEntryChange('stoneValue', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-primary" placeholder="0.00" value={entry.taxPercent || 3} onChange={e => handleEntryChange('taxPercent', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-slate-800" placeholder="0.00" value={entry.tdsPercent || 0} onChange={e => handleEntryChange('tdsPercent', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-primary" placeholder="0.00" value={entry.otherCharges || 0} onChange={e => handleEntryChange('otherCharges', e.target.value)} /></td>
                     <td className="border-r border-slate-100 text-right px-2 font-semibold text-slate-900 bg-slate-100/50 flex items-center justify-end h-7 text-[11px]">₹{(parseFloat(entry.totalAmount) || 0).toFixed(2)}</td>
                     <td className="p-0.5 text-center bg-slate-50">
                       <button
@@ -980,52 +1034,82 @@ export default function Purchase() {
 
                   {/* Data Rows */}
                   {rows.length > 0 ? (
-                    rows.map((row, index) => (
-                      <tr key={index} className="hover:bg-slate-50 group border-b border-slate-100 transition-colors">
-                        <td className="border-r border-slate-100 text-center px-1 py-1 text-[11px] font-semibold text-slate-400">{index + 1}</td>
-                        <td className="border-r border-slate-100 px-2 py-1">
-                          <span className="px-1.5 py-0.5 bg-primary-light text-primary rounded-md text-[11px] font-semibold uppercase tracking-tighter">
-                            {categories.find(c => c.id === row.categoryId)?.name?.substring(0, 10) || '-'}
-                          </span>
-                        </td>
-                        <td className="border-r border-slate-100 px-2 py-1 text-[11px] text-slate-900 truncate font-semibold">{row.productName}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{row.quantity}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{(parseFloat(row.grossWeight) || 0).toFixed(3)}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">
-                          <div className="flex items-center justify-end gap-1">
-                            {(parseFloat(row.stoneWeight) || 0).toFixed(3)}
-                            {row.stones?.length > 0 && (
-                              <span className="text-[9px] bg-slate-100 px-1 rounded text-slate-500 font-bold" title={`${row.stones.length} stones`}>
-                                {row.stones.length}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.netWeight) || 0).toFixed(3)}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{row.baseTouch}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.purity) || 0).toFixed(3)}%</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.pureWeight) || 0).toFixed(3)}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{(parseFloat(row.boardRate) || 0).toLocaleString()}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.rate995) || 0).toLocaleString()}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{(parseFloat(row.marginPerGram) || 0).toFixed(2)}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[10px] text-slate-400 italic">{(parseFloat(row.conversionFactor) || 0).toFixed(1)}%</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.metalRate) || 0).toLocaleString()}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{(parseFloat(row.stoneRate) || 0).toFixed(0)}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{(parseFloat(row.makingChargePerGram) || 0).toFixed(2)}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-500 font-medium">{(parseFloat(row.makingTotal) || 0).toFixed(0)}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-800 font-semibold">{(parseFloat(row.stoneValue) || 0).toFixed(0)}</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.taxPercent) || 0)}%</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{(parseFloat(row.tdsPercent) || 0)}%</td>
-                        <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] font-semibold text-slate-900 bg-slate-100/50">₹{(parseFloat(row.totalAmount) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                        <td className="text-center py-1 px-1">
-                          <button onClick={() => removeRow(index)} className="text-slate-300 hover:text-red-500 transition-all p-1 rounded-md hover:bg-red-50 active:scale-95 shadow-none">
-                            <FiTrash size={12} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))) : (
+                    rows.map((row, index) => {
+                      if (row.isCharge) {
+                        return (
+                          <tr key={index} className="hover:bg-primary/5 group border-b border-primary/10 transition-colors bg-primary/[0.02]">
+                            <td className="border-r border-slate-100 text-center px-1 py-1 text-[11px] font-semibold text-slate-400">{index + 1}</td>
+                            <td className="border-r border-slate-100 px-2 py-1 flex items-center gap-2">
+                              <span className="px-1.5 py-0.5 bg-primary text-white rounded text-[10px] font-black uppercase tracking-tighter">CHG</span>
+                            </td>
+                            <td className="border-r border-slate-100 px-2 py-1 text-[11px] text-primary truncate font-black uppercase" colSpan={13}>
+                              {row.productName} <span className="text-[10px] text-slate-400 font-bold ml-2 italic">SERVICE / OTHER CHARGE</span>
+                              {row.hsn && <span className="ml-2 text-[9px] bg-slate-100 px-1 rounded text-slate-500 font-bold">HSN: {row.hsn}</span>}
+                            </td>
+                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{row.quantity}</td>
+                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-black">₹{(parseFloat(row.metalRate) || 0).toLocaleString()}</td>
+                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-500 font-medium whitespace-nowrap">₹{(parseFloat(row.taxableAmount) || 0).toLocaleString()}</td>
+                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-800 font-bold">{row.taxPercent}%</td>
+                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">0%</td>
+                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] font-black text-primary bg-primary/5">₹{(parseFloat(row.totalAmount) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                            <td className="text-center py-1 px-1">
+                              <button onClick={() => removeRow(index)} className="text-slate-300 hover:text-red-500 transition-all p-1 rounded-md hover:bg-red-50 active:scale-95 shadow-none">
+                                <FiTrash size={12} />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      }
+
+                      return (
+                        <tr key={index} className="hover:bg-slate-50 group border-b border-slate-100 transition-colors">
+                          <td className="border-r border-slate-100 text-center px-1 py-1 text-[11px] font-semibold text-slate-400">{index + 1}</td>
+                          <td className="border-r border-slate-100 px-2 py-1">
+                            <span className="px-1.5 py-0.5 bg-primary-light text-primary rounded-md text-[11px] font-semibold uppercase tracking-tighter">
+                              {categories.find(c => c.id === row.categoryId)?.name?.substring(0, 10) || '-'}
+                            </span>
+                          </td>
+                          <td className="border-r border-slate-100 px-2 py-1 text-[11px] text-slate-900 truncate font-semibold">{row.productName}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{row.quantity}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{(parseFloat(row.grossWeight) || 0).toFixed(3)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">
+                            <div className="flex items-center justify-end gap-1">
+                              {(parseFloat(row.stoneWeight) || 0).toFixed(3)}
+                              {row.stones?.length > 0 && (
+                                <span className="text-[9px] bg-slate-100 px-1 rounded text-slate-500 font-bold" title={`${row.stones.length} stones`}>
+                                  {row.stones.length}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.netWeight) || 0).toFixed(3)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{row.baseTouch}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.purity) || 0).toFixed(3)}%</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.pureWeight) || 0).toFixed(3)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{(parseFloat(row.boardRate) || 0).toLocaleString()}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.rate995) || 0).toLocaleString()}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{(parseFloat(row.marginPerGram) || 0).toFixed(2)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[10px] text-slate-400 italic">{(parseFloat(row.conversionFactor) || 0).toFixed(1)}%</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.metalRate) || 0).toLocaleString()}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{(parseFloat(row.stoneRate) || 0).toFixed(0)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{(parseFloat(row.makingChargePerGram) || 0).toFixed(2)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-500 font-medium">{(parseFloat(row.makingTotal) || 0).toFixed(0)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-800 font-semibold">{(parseFloat(row.stoneValue) || 0).toFixed(0)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{row.taxPercent}%</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{row.tdsPercent}%</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">₹{(parseFloat(row.otherCharges) || 0).toLocaleString()}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] font-semibold text-slate-900 bg-slate-100/50">₹{(parseFloat(row.totalAmount) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                          <td className="text-center py-1 px-1">
+                            <button onClick={() => removeRow(index)} className="text-slate-300 hover:text-red-500 transition-all p-1 rounded-md hover:bg-red-50 active:scale-95 shadow-none">
+                              <FiTrash size={12} />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    }
+                    )) : (
                     <tr>
-                      <td colSpan={23} className="py-8 text-center text-slate-400 italic text-sm">
+                      <td colSpan={24} className="py-8 text-center text-slate-400 italic text-sm">
                         No items added yet. Use the form above to add products.
                       </td>
                     </tr>
@@ -1091,13 +1175,30 @@ export default function Purchase() {
               {/* Right Side: Financial Summary & Actions */}
               <div className="w-full lg:w-[400px] p-4 bg-white flex flex-col gap-4">
                 <div className="space-y-2">
+                  <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-2 border-b border-slate-100 pb-1">
+                    <span>Financial Summary</span>
+                    <button
+                      onClick={() => setShowOtherChargesModal(true)}
+                      className="text-primary hover:bg-primary-light px-2 py-0.5 rounded transition-all flex items-center gap-1 border border-primary/20"
+                    >
+                      <FiPlus size={10} /> Other Charges
+                    </button>
+                  </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Taxable Amt</span>
-                    <span className="text-[11px] font-semibold text-slate-700">₹ {rows.reduce((sum, r) => sum + (parseFloat(r.taxableAmount || r.metalAmount + r.makingTotal + r.stoneValue) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Item Taxable</span>
+                    <span className="text-[11px] font-semibold text-slate-700">₹ {rows.reduce((sum, r) => sum + (parseFloat(r.taxableAmount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Line Other Charges</span>
+                    <span className="text-[11px] font-semibold text-primary">₹ {rows.filter(r => r.isCharge).reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Additional Charges (Global)</span>
+                    <span className="text-[11px] font-semibold text-slate-700">₹ {otherCharges.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">GST Total</span>
-                    <span className="text-[11px] font-semibold text-slate-700">₹ {rows.reduce((sum, r) => sum + (parseFloat(r.taxAmount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span className="text-[11px] font-semibold text-slate-700">₹ {(rows.reduce((sum, r) => sum + (parseFloat(r.taxAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.gstAmount || c.gst) || 0), 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
                   <div className="flex justify-between items-center pt-2 border-t border-slate-50">
                     <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Round Off</span>
@@ -1118,7 +1219,11 @@ export default function Purchase() {
                   <div className="bg-primary px-4 py-3 rounded-xl flex justify-between items-center shadow-lg shadow-primary/10 transition-all hover:scale-[1.01]">
                     <span className="text-white/60 font-black uppercase text-xs tracking-[0.2em]">Grand Total</span>
                     <span className="text-white font-black text-3xl tracking-tight">
-                      ₹ {(rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + (manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0)) - rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0)))).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      ₹ {(() => {
+                        const baseTotal = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0);
+                        const rOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(baseTotal) - baseTotal);
+                        return (baseTotal + rOff).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                      })()}
                     </span>
                   </div>
 
@@ -1212,6 +1317,7 @@ export default function Purchase() {
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Metal Value</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Making</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Stone</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Other Chg</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">TDS</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Tax</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Total</th>
@@ -1230,6 +1336,7 @@ export default function Purchase() {
                     const metalValue = p.items?.reduce((s, i) => s + (parseFloat(i.unitCost) * parseFloat(i.netWeight) || 0), 0) || 0;
                     const making = p.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0;
                     const stoneAmt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0;
+                    const otherChgAmt = p.items?.reduce((s, i) => s + (parseFloat(i.otherCharges) || 0), 0) || 0;
                     const tds = p.items?.reduce((s, i) => s + (parseFloat(i.tdsAmount) || 0), 0) || 0;
                     const tax = p.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
                     const total = p.items?.reduce((s, i) => s + (parseFloat(i.totalAmount) || 0), 0) || 0;
@@ -1267,6 +1374,15 @@ export default function Purchase() {
                           >
                             <FiPrinter size={16} />
                           </button>
+                          {p.status !== 'CANCELLED' && user?.role === 'admin' && (
+                            <button
+                              onClick={() => handleRepostToFinance(p)}
+                              className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                              title="Post to Finance"
+                            >
+                              <FiUploadCloud size={16} />
+                            </button>
+                          )}
                           {p.status !== 'CANCELLED' && (
                             <button
                               onClick={() => handleDelete(p.id)}
@@ -1287,6 +1403,7 @@ export default function Purchase() {
                         <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{metalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{stoneAmt.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-3 text-right font-semibold text-primary text-[11px]">₹{otherChgAmt.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         <td className="p-3 text-right font-semibold text-orange-500 text-[11px]">₹{tds.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         <td className="p-3 text-right font-semibold text-blue-500 text-[11px]">₹{tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         <td className="p-3 text-right font-black text-primary-dark text-[11px]">₹{parseFloat(p.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
@@ -1310,6 +1427,7 @@ export default function Purchase() {
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.metalVal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.stoneAmt.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-primary-light">₹{historyTotals.otherChg.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-orange-200">₹{historyTotals.tds.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-blue-200">₹{historyTotals.tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap text-primary-light text-[16px]">₹{historyTotals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
@@ -1400,6 +1518,7 @@ export default function Purchase() {
                         <th className="p-4 text-right text-[10px]">Purity</th>
                         <th className="p-4 text-right text-[10px]">Making</th>
                         <th className="p-4 text-right text-[10px]">Stone Val</th>
+                        <th className="p-4 text-right text-[10px]">Other Chg</th>
                         <th className="p-4 text-right text-[10px]">Taxable</th>
                         <th className="p-4 text-right text-[10px]">Tax</th>
                         <th className="p-4 text-right pr-6 text-[10px]">Grand Total</th>
@@ -1444,6 +1563,7 @@ export default function Purchase() {
                               <td className="p-4 text-right text-[11px] font-bold text-slate-600">{(parseFloat(item.purity) || 0).toFixed(3)}%</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-600">₹{(parseFloat(item.makingCharges) || 0).toLocaleString()}</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-600">₹{(parseFloat(item.stoneValue) || 0).toLocaleString()}</td>
+                              <td className="p-4 text-right text-[11px] font-bold text-slate-400">₹{(parseFloat(item.otherCharges) || 0).toLocaleString()}</td>
                               <td className="p-4 text-right text-[11px] font-black text-slate-900 leading-none">₹{lineTaxable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                               <td className="p-4 text-right text-[11px] font-black text-slate-500">₹{lineTax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                               <td className="p-4 text-right pr-6 font-black text-[13px] text-primary">₹{lineTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
@@ -1966,6 +2086,31 @@ export default function Purchase() {
             </div>
           </div>
         </div>
+      )}
+      {showOtherChargesModal && (
+        <OtherChargesModal
+          isOpen={showOtherChargesModal}
+          onClose={() => setShowOtherChargesModal(false)}
+          onSave={(charges) => {
+            const chargeRows = charges.map(c => ({
+              id: Date.now() + Math.random(),
+              isCharge: true,
+              chargeId: c.chargeId,
+              productName: c.name,
+              quantity: c.quantity,
+              metalRate: c.rate, // charge rate
+              taxableAmount: c.amount,
+              taxPercent: c.gstPercent,
+              taxAmount: c.gstAmount,
+              totalAmount: c.total,
+              ledgerId: c.ledgerId,
+              hsn: c.hsn
+            }));
+            setRows([...rows, ...chargeRows]);
+            setShowOtherChargesModal(false);
+          }}
+          initialCharges={otherCharges}
+        />
       )}
     </div>
   );

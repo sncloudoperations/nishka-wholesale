@@ -322,6 +322,11 @@ export default function CashCounter() {
                                                     ADVANCE
                                                 </span>
                                             )}
+                                            {draft.status === 'APPROVED' && (
+                                                <span className="text-[10px] font-black bg-green-50 px-2 py-0.5 rounded text-green-600 uppercase tracking-widest border border-green-100">
+                                                    APPROVED
+                                                </span>
+                                            )}
                                         </div>
                                         <div className="text-base font-black text-gray-800 mt-2 truncate max-w-[150px]">{draft.customer?.name || "Walk-in"}</div>
                                         <div className="text-[10px] text-gray-500 font-bold mt-1 uppercase tracking-tight">{draft.salesman?.name ? `By ${draft.salesman.name}` : ''}</div>
@@ -331,9 +336,24 @@ export default function CashCounter() {
                                         <div className="text-[10px] text-gray-400 font-mono mt-1 font-bold">{new Date(draft.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                                     </div>
                                 </div>
-                                <div className="mt-auto pt-3 border-t border-dashed flex justify-between text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    <span>{draft.items?.length || 0} Items</span>
-                                    <span className="text-gray-600">{(parseFloat(draft.grossWeight) || 0).toFixed(3)}g</span>
+                                {/* Financial & Weight Summary */}
+                                <div className="mt-auto pt-3 border-t border-dashed space-y-2">
+                                    <div className="flex justify-between text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                        <span>{draft.items?.length || 0} Items</span>
+                                        <div className="flex gap-2">
+                                            <span>GW: <span className="text-gray-600">{(parseFloat(draft.grossWeight) || 0).toFixed(3)}g</span></span>
+                                            <span>NW: <span className="text-gray-600">{(parseFloat(draft.netWeight) || 0).toFixed(3)}g</span></span>
+                                        </div>
+                                    </div>
+                                    {draft._type === 'SALE' && (
+                                        <div className="flex justify-between text-[9px] font-bold text-gray-400 uppercase tracking-tighter">
+                                            <span>SW: {(parseFloat(draft.stoneWeight) || 0).toFixed(3)}g</span>
+                                            <div className="flex gap-2">
+                                                <span>Taxable: <span className="text-gray-700">₹{parseFloat(draft.subTotal || 0).toLocaleString()}</span></span>
+                                                <span>Tax: <span className="text-gray-700">₹{parseFloat(draft.taxAmount || 0).toLocaleString()}</span></span>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div className="mt-3 flex gap-2">
@@ -370,9 +390,12 @@ export default function CashCounter() {
                                     <th className="p-5 text-left">Bill Info</th>
                                     <th className="p-5 text-left">Customer</th>
                                     <th className="p-5 text-left">Salesman</th>
-                                    <th className="p-5 text-right">Items</th>
-                                    <th className="p-5 text-right">Gross Wt</th>
-                                    <th className="p-5 text-right text-primary" style={{ color: theme.primaryColor }}>Amount</th>
+                                    <th className="p-5 text-right">Qty</th>
+                                    <th className="p-5 text-right tracking-tighter">G.Wt / N.Wt</th>
+                                    <th className="p-5 text-right font-black">S.Wt</th>
+                                    <th className="p-5 text-right">Taxable</th>
+                                    <th className="p-5 text-right">GST</th>
+                                    <th className="p-5 text-right text-primary" style={{ color: theme.primaryColor }}>Grand Total</th>
                                     <th className="p-5 text-center">Actions</th>
                                 </tr>
                             </thead>
@@ -385,6 +408,9 @@ export default function CashCounter() {
                                                 {draft._type === 'ADVANCE' && (
                                                     <span className="text-[8px] font-black px-1.5 py-0.5 bg-primary-light text-primary rounded-md border border-primary/20">ADVANCE</span>
                                                 )}
+                                                {draft.status === 'APPROVED' && (
+                                                    <span className="text-[8px] font-black px-1.5 py-0.5 bg-green-50 text-green-600 rounded-md border border-green-200">APPROVED</span>
+                                                )}
                                             </div>
                                             <span className="text-[10px] text-gray-400 font-mono mt-0.5 block">{new Date(draft.createdAt).toLocaleString()}</span>
                                         </td>
@@ -396,10 +422,20 @@ export default function CashCounter() {
                                             <span className="font-bold text-gray-600 block">{draft.salesman?.name}</span>
                                         </td>
                                         <td className="p-5 text-right font-black text-gray-400">
-                                            {draft.items?.length || 0} ITEMS
+                                            {draft.items?.length || 0}
                                         </td>
-                                        <td className="p-5 text-right font-mono font-black text-gray-500">
-                                            {parseFloat(draft.grossWeight).toFixed(3)}G
+                                        <td className="p-5 text-right">
+                                            <div className="font-mono font-black text-gray-600">{(parseFloat(draft.grossWeight) || 0).toFixed(3)}g</div>
+                                            <div className="text-[10px] font-bold text-gray-400">{(parseFloat(draft.netWeight) || 0).toFixed(3)}g</div>
+                                        </td>
+                                        <td className="p-5 text-right font-mono font-bold text-gray-400">
+                                            {(parseFloat(draft.stoneWeight) || 0).toFixed(3)}g
+                                        </td>
+                                        <td className="p-5 text-right font-bold text-gray-500">
+                                            ₹{parseFloat((draft._type === 'SALE' ? draft.subTotal : draft.totalAmount) || 0).toLocaleString()}
+                                        </td>
+                                        <td className="p-5 text-right font-bold text-gray-500">
+                                            ₹{parseFloat(draft.taxAmount || 0).toLocaleString()}
                                         </td>
                                         <td className="p-5 text-right">
                                             <span className="text-base font-black" style={{ color: theme.primaryColor }}>₹{parseFloat(draft.totalAmount).toLocaleString()}</span>
@@ -481,7 +517,10 @@ export default function CashCounter() {
                                 <div className="p-4 bg-gray-50/50 rounded-2xl border border-gray-100 flex flex-col gap-1 group hover:border-primary/20 transition-all">
                                     <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Total Weight</span>
                                     <div className="text-sm font-black text-gray-700">{(parseFloat(selectedDraft.grossWeight) || 0).toFixed(3)}g</div>
-                                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-tight">Net: {(parseFloat(selectedDraft.netWeight) || 0).toFixed(3)}g</div>
+                                    <div className="flex justify-between text-[8px] text-gray-400 font-bold uppercase tracking-tight">
+                                        <span>NW: {(parseFloat(selectedDraft.netWeight) || 0).toFixed(3)}g</span>
+                                        <span>SW: {(parseFloat(selectedDraft.stoneWeight) || 0).toFixed(3)}g</span>
+                                    </div>
                                 </div>
                                 <div className="p-4 bg-gray-50/50 rounded-2xl border border-gray-100 flex flex-col gap-1 group hover:border-primary/20 transition-all">
                                     <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Taxable Amount</span>
@@ -691,18 +730,32 @@ export default function CashCounter() {
                                     </tbody>
                                 </table>
 
-                                <div className="mt-6 flex flex-col items-end space-y-2 border-t pt-4">
-                                    <div className="flex justify-between w-48 text-gray-500">
-                                        <span>Subtotal:</span>
-                                        <span>₹ {parseFloat(viewingDraft.subTotal).toLocaleString()}</span>
+                                <div className="mt-6 flex flex-col items-end space-y-2 border-t pt-4 border-dashed border-gray-200">
+                                    <div className="flex flex-col items-end w-full mb-3 border-b pb-3 border-gray-100 border-dashed">
+                                        <div className="flex justify-between w-48 text-[9px] font-black uppercase tracking-widest text-gray-400">
+                                            <span>Gross Weight:</span>
+                                            <span className="text-gray-600">{(parseFloat(viewingDraft.grossWeight) || 0).toFixed(3)}g</span>
+                                        </div>
+                                        <div className="flex justify-between w-48 text-[9px] font-black uppercase tracking-widest text-gray-400">
+                                            <span>Stone Weight:</span>
+                                            <span className="text-gray-600">{(parseFloat(viewingDraft.stoneWeight) || 0).toFixed(3)}g</span>
+                                        </div>
+                                        <div className="flex justify-between w-48 text-[10px] font-black uppercase tracking-widest text-gray-800 mt-1">
+                                            <span>Net Weight:</span>
+                                            <span>{(parseFloat(viewingDraft.netWeight) || 0).toFixed(3)}g</span>
+                                        </div>
                                     </div>
-                                    <div className="flex justify-between w-48 text-gray-500 line-through opacity-50">
-                                        <span>Discount:</span>
-                                        <span>₹ {parseFloat(viewingDraft.discountAmount || 0).toLocaleString()}</span>
+                                    <div className="flex justify-between w-48 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                        <span>Taxable:</span>
+                                        <span className="text-gray-600">₹{parseFloat((viewingDraft._type === 'SALE' ? viewingDraft.subTotal : viewingDraft.totalAmount) || 0).toLocaleString()}</span>
                                     </div>
-                                    <div className="flex justify-between w-56 text-lg font-bold" style={{ color: theme.primaryColor }}>
-                                        <span>Grand Total:</span>
-                                        <span>₹ {parseFloat(viewingDraft.totalAmount).toLocaleString()}</span>
+                                    <div className="flex justify-between w-48 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                        <span>GST Amount:</span>
+                                        <span className="text-gray-600">₹{parseFloat(viewingDraft.taxAmount || 0).toLocaleString()}</span>
+                                    </div>
+                                    <div className="flex justify-between w-56 text-lg font-black pt-2" style={{ color: theme.primaryColor }}>
+                                        <span className="uppercase tracking-tighter">Grand Total:</span>
+                                        <span>₹{parseFloat(viewingDraft.totalAmount).toLocaleString()}</span>
                                     </div>
                                 </div>
                             </div>

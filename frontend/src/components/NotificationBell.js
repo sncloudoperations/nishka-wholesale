@@ -51,19 +51,31 @@ const NotificationBell = ({ variant = 'default', celebrations = [] }) => {
         if (!token || token === 'null' || token === 'undefined') return;
 
         try {
-            const res = await api.get('/notifications');
-            setNotifications(res.data);
+            // Use 'alerts' alias to bypass potential AdBlockers that block '/notifications'
+            const res = await api.get('/alerts');
+            if (res.data) {
+                setNotifications(res.data);
+            }
         } catch (error) {
-            console.error('Error fetching notifications:', error);
+            // Detailed logging for Network Error
+            if (!error.response) {
+                console.group('CRITICAL: Network Error in Alerts');
+                console.warn('The request failed before reaching the server.');
+                console.log('Possible causes: AdBlocker, Connection Issue, or SSL Mismatch.');
+                console.log('URL Attempted:', `${api.defaults.baseURL}/alerts`);
+                console.groupEnd();
+            } else {
+                console.error(`Error ${error.response.status} fetching alerts:`, error.response.data);
+            }
         }
     };
 
     const markAsRead = async (id) => {
         try {
-            await api.put(`/notifications/${id}/read`);
+            await api.put(`/alerts/${id}/read`);
             setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
         } catch (error) {
-            console.error('Error marking notification as read:', error);
+            console.error('Error marking as read:', error);
         }
     };
 

@@ -22,9 +22,9 @@ const FinancePostingEngine = {
         // Try Category-Specific Mapping First
         let rule = null;
         if (categoryId) {
-            rule = await client.transactionPosting.findUnique({
+            rule = await client.transactionPosting.findFirst({
                 where: {
-                    transactionType_role_categoryId: { transactionType, role, categoryId: parseInt(categoryId) }
+                    transactionType, role, categoryId: parseInt(categoryId)
                 },
                 include: { ledger: true }
             });
@@ -32,9 +32,9 @@ const FinancePostingEngine = {
 
         // Fallback to Global Mapping
         if (!rule) {
-            rule = await client.transactionPosting.findUnique({
+            rule = await client.transactionPosting.findFirst({
                 where: {
-                    transactionType_role_categoryId: { transactionType, role, categoryId: null }
+                    transactionType, role, categoryId: null
                 },
                 include: { ledger: true }
             });

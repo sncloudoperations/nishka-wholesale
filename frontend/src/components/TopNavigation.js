@@ -13,6 +13,7 @@ export default function TopNavigation() {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [menuSearch, setMenuSearch] = useState(''); // New state for menu search
+  const [expandedGroups, setExpandedGroups] = useState({}); // New state for sub-menu collapse
   const searchRef = useRef(null);
   const closeTimeoutRef = useRef(null);
 
@@ -20,6 +21,8 @@ export default function TopNavigation() {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
+    } else {
+      setUser(null);
     }
 
     // Click outside to close search
@@ -30,7 +33,7 @@ export default function TopNavigation() {
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [router.pathname]);
 
   const handleMouseEnter = (groupTitle) => {
     if (closeTimeoutRef.current) {
@@ -39,6 +42,7 @@ export default function TopNavigation() {
     }
     if (activeDropdown !== groupTitle) {
       setMenuSearch('');
+      setExpandedGroups({}); // Reset collapse state when switching groups
     }
     setActiveDropdown(groupTitle);
   };
@@ -47,6 +51,7 @@ export default function TopNavigation() {
     closeTimeoutRef.current = setTimeout(() => {
       setActiveDropdown(null);
       setMenuSearch(''); // Clear menu search when closing
+      setExpandedGroups({});
     }, 300); // 300ms delay for stability
   };
 
@@ -69,13 +74,19 @@ export default function TopNavigation() {
         const allowedModules = user.allowedModules || [];
         const hasFullGroupAccess = allowedModules.includes(group.title);
 
+        // Get all items (flattened)
+        const allItems = [
+          ...(group.items || []),
+          ...(group.subGroups?.flatMap(sg => sg.items) || [])
+        ];
+
         // Skip group if no item is accessible
-        const hasAccessibleItems = group.items.some(item =>
+        const hasAccessibleItems = allItems.some(item =>
           hasFullGroupAccess || allowedModules.includes(`${group.title}:${item.name}`)
         );
         if (!hasAccessibleItems) return;
 
-        group.items.forEach(item => {
+        allItems.forEach(item => {
           const hasAccess = hasFullGroupAccess || allowedModules.includes(`${group.title}:${item.name}`);
           if (hasAccess && item.name.toLowerCase().includes(searchTerm.toLowerCase())) {
             results.push({ ...item, group: group.title });
@@ -83,7 +94,11 @@ export default function TopNavigation() {
         });
       } else {
         // Admin or fallback
-        group.items.forEach(item => {
+        const allItems = [
+          ...(group.items || []),
+          ...(group.subGroups?.flatMap(sg => sg.items) || [])
+        ];
+        allItems.forEach(item => {
           if (item.name.toLowerCase().includes(searchTerm.toLowerCase())) {
             results.push({ ...item, group: group.title });
           }
@@ -100,17 +115,30 @@ export default function TopNavigation() {
     const allowedModules = user.allowedModules || [];
     const hasFullGroupAccess = allowedModules.includes(group.title);
 
-    const visibleItems = group.items.filter(item => {
+    const filterItems = (items) => items?.filter(item => {
       if (hasFullGroupAccess) return true;
       if (allowedModules.includes(`${group.title}:${item.name}`)) return true;
       return false;
-    });
+    }) || [];
 
-    if (visibleItems.length > 0) {
-      return { ...group, items: visibleItems };
+    const visibleItems = filterItems(group.items);
+    const visibleSubGroups = group.subGroups?.map(sg => {
+      const items = filterItems(sg.items);
+      return items.length > 0 ? { ...sg, items } : null;
+    }).filter(Boolean) || [];
+
+    if (visibleItems.length > 0 || visibleSubGroups.length > 0) {
+      return { ...group, items: visibleItems, subGroups: visibleSubGroups };
     }
     return null;
   }).filter(Boolean);
+
+  const toggleGroup = (groupName) => {
+    setExpandedGroups(prev => ({
+      ...prev,
+      [groupName]: !prev[groupName]
+    }));
+  };
 
   return (
     <nav className="bg-gradient-to-r from-primary-dark to-primary px-4 h-12 flex items-center justify-between gap-1 shadow-md relative z-30">
@@ -160,7 +188,8 @@ export default function TopNavigation() {
                       </div>
                     </div>
 
-                    {group.items.filter(item => item.name.toLowerCase().includes(menuSearch.toLowerCase())).map((item) => (
+                    {/* Main items (not in sub-groups) */}
+                    {group.items?.filter(item => item.name.toLowerCase().includes(menuSearch.toLowerCase())).map((item) => (
                       <div
                         key={item.path}
                         onClick={() => handleItemClick(item)}
@@ -172,6 +201,54 @@ export default function TopNavigation() {
                         {item.name}
                       </div>
                     ))}
+
+                    {/* Sub-groups */}
+                    {group.subGroups?.map((sg, sgIdx) => {
+                      const filteredItems = sg.items.filter(item => item.name.toLowerCase().includes(menuSearch.toLowerCase()));
+                      if (filteredItems.length === 0) return null;
+
+                      const isExpanded = expandedGroups[sg.name];
+
+                      return (
+                        <div key={sgIdx} className="border-b border-gray-50/50 last:border-0 overflow-hidden">
+                          <div
+                            onClick={(e) => { e.stopPropagation(); toggleGroup(sg.name); }}
+                            className={`flex items-center justify-between px-4 py-3 cursor-pointer transition-all duration-200 
+                                      ${isExpanded ? 'bg-primary-light/30' : 'hover:bg-slate-50'}`}
+                          >
+                            <div className="flex items-center gap-2">
+                              {/* Small accent dot or icon could go here if needed */}
+                              <span className={`text-[11px] font-bold uppercase tracking-wider transition-colors duration-200
+                                              ${isExpanded ? 'text-primary-dark' : 'text-slate-400'}`}>
+                                {sg.name}
+                              </span>
+                            </div>
+                            <FiChevronDown className={`text-slate-400 transition-transform duration-300 ease-in-out ${isExpanded ? 'rotate-180 text-primary' : ''}`} />
+                          </div>
+
+                          <div
+                            className={`overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}
+                          >
+                            <div className="py-1 bg-white/50">
+                              {filteredItems.map((item) => (
+                                <div
+                                  key={item.path}
+                                  onClick={() => handleItemClick(item)}
+                                  className={`flex items-center gap-3 px-6 py-2.5 text-sm cursor-pointer transition-all duration-200
+                                                        ${router.pathname === item.path
+                                      ? 'bg-primary-light text-primary-dark font-bold border-l-4 border-primary'
+                                      : 'text-slate-600 hover:bg-slate-50 hover:text-primary-dark hover:pl-7'}
+                                                    `}
+                                >
+                                  <item.icon className={`transition-colors duration-200 ${router.pathname === item.path ? 'text-primary' : 'text-slate-300 group-hover:text-primary'}`} />
+                                  <span>{item.name}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}

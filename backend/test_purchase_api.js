@@ -1,16 +1,15 @@
 const api = require('./controllers/purchaseController');
 const prisma = require('./utils/prismaClient');
 
-// Mock Request and Response
 const req = {
     user: { id: 1, role: 'admin', branchId: 1 },
     body: {
         supplierName: 'Sangam Chains And Gold Llp',
         branchId: 1,
-        invoiceNumber: 'TEST-INV-001',
+        invoiceNumber: 'TEST-INV-' + Date.now(),
         purchaseDate: new Date().toISOString(),
         items: [{
-            productId: 1, // Will need to fetch a valid product ID
+            productId: 10,
             quantity: 1,
             grossWeight: 100,
             stoneWeight: 0,
@@ -29,28 +28,24 @@ const req = {
 };
 
 const res = {
-    status: function (code) {
-        this.statusCode = code;
-        return this;
-    },
+    status: function (code) { this.statusCode = code; return this; },
     json: function (data) {
         console.log(`Response Status: ${this.statusCode}`);
-        console.log('Response Body:', JSON.stringify(data, null, 2));
+        if (this.statusCode === 500) {
+            console.log('Error Body:', data.error);
+        } else {
+            console.log('Voucher Number:', data.voucherNumber);
+        }
     }
 };
 
 async function runTest() {
     try {
-        // Fetch a valid product first
-        const product = await prisma.product.findFirst();
-        if (product) {
-            req.body.items[0].productId = product.id;
-            req.body.items[0].makingChargeType = 'per_gram'; // Mocking needed fields
-            console.log('Using Product ID:', product.id);
-        } else {
-            console.log('No products found, test might fail validation');
-        }
+        console.log('--- TEST RUN 1 ---');
+        await api.createPurchase(req, res);
 
+        console.log('\n--- TEST RUN 2 ---');
+        req.body.invoiceNumber = 'TEST-INV-' + Date.now();
         await api.createPurchase(req, res);
     } catch (e) {
         console.error('Test Script Error:', e);

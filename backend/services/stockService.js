@@ -1,0 +1,225 @@
+const prisma = require('../utils/prismaClient');
+
+/**
+ * Stock Service - Unified Backend Calculation for Stock Balance
+ * Matches logic between Stock Balance Report and POS availability.
+ */
+const StockService = {
+
+    /**
+     * Fetch synchronized stock balance for a branch.
+     * Consolidates Barcoded Inventory minus Production/Melting adjustments.
+     */
+    getBranchStockBalance: async (branchId) => {
+        const bId = parseInt(branchId);
+        if (isNaN(bId)) throw new Error("Invalid Branch ID");
+
+        // 1. Fetch Barcodes Status 'Approved' (In Stock)
+        const [barcodes, nonBarcodedStocks] = await Promise.all([
+            prisma.barcodeMaster.findMany({
+                where: {
+                    status: 'Approved',
+                    branchId: bId
+                },
+                include: {
+                    product: {
+                        include: {
+                            category: true,
+                            productModels: true
+                        }
+                    }
+                }
+            }),
+            prisma.productStock.findMany({
+                where: {
+                    branchId: bId,
+                    product: { hasBarcode: false },
+                    quantity: { gt: 0 }
+                },
+                include: {
+                    product: {
+                        include: {
+                            category: true,
+                            productModels: true
+                        }
+                    }
+                }
+            })
+        ]);
+
+        // 2. Fetch Production & Melting Adjustments to find "issued but not sold" weight
+        // Note: These adjustments apply to "Bulk/Non-Barcoded" stocks or 
+        // they might be deductions from general inventory if they aren't linked to barcodes.
+        // As per stockReportController, they are deducted from the barcoded aggregate per product/purity.
+        const [issuesAgg, receiptsAgg, meltingAgg] = await Promise.all([
+            prisma.productionIssueItem.groupBy({
+                by: ['productId', 'purity'],
+                where: { issue: { branchId: bId, status: { not: 'CANCELLED' } } },
+                _sum: { weight: true }
+            }),
+            prisma.productionReceiptItem.groupBy({
+                by: ['productId', 'purity'],
+                where: { receipt: { branchId: bId, status: { not: 'CANCELLED' } } },
+                _sum: { weight: true }
+            }),
+            prisma.meltingVoucherItem.groupBy({
+                by: ['productId', 'purity'],
+                where: { melting: { branchId: bId } },
+                _sum: { weight: true }
+            })
+        ]);
+
+        // 3. Group Barcodes and Apply Deductions
+        const productsMap = {};
+
+        // Grouping barcodes
+        barcodes.forEach(b => {
+            const p = b.product;
+            if (!p) return;
+
+            const pid = p.id;
+            const purity = (b.purity || p.purity || "100").toString();
+            const key = `${pid}_${purity}`;
+
+            if (!productsMap[key]) {
+                const model = p.productModels?.[0];
+                productsMap[key] = {
+                    productId: pid,
+                    productName: p.name,
+                    purity: purity,
+                    categoryName: p.category?.name || 'Uncategorized',
+                    productImageUrl: p.imageUrl,
+                    modelImageUrl: model?.imageUrl,
+                    modelName: model?.name,
+                    quantity: 0,
+                    grossWeight: 0,
+                    netWeight: 0,
+                    stoneWeight: 0,
+                    pureWeight: 0,
+                    touch: parseFloat(b.touch || p.purity || 91.6) || 0,
+                    makingCharge: parseFloat(p.makingCharge || 0) || 0,
+                    baseTouch: parseFloat(p.baseTouch || 0) || 0,
+                    gstRate: parseFloat(p.taxRate || p.taxPercent || 0) || 0,
+                    hasBarcode: p.hasBarcode || false
+                };
+            }
+
+            const row = productsMap[key];
+            row.quantity += (parseInt(b.quantity) || 1);
+            row.grossWeight += parseFloat(b.grossWeight || 0) || 0;
+            row.netWeight += parseFloat(b.netWeight || 0) || 0;
+            row.stoneWeight += parseFloat(b.stoneWeight || 0) || 0;
+        });
+
+        // Grouping non-barcoded stocks
+        nonBarcodedStocks.forEach(s => {
+            const p = s.product;
+            if (!p) return;
+
+            const pid = p.id;
+            const purity = (p.purity || "100").toString();
+            const key = `${pid}_${purity}`;
+
+            if (!productsMap[key]) {
+                const model = p.productModels?.[0];
+                productsMap[key] = {
+                    productId: pid,
+                    productName: p.name,
+                    purity: purity,
+                    categoryName: p.category?.name || 'Uncategorized',
+                    productImageUrl: p.imageUrl,
+                    modelImageUrl: model?.imageUrl,
+                    modelName: model?.name,
+                    quantity: 0,
+                    grossWeight: 0,
+                    netWeight: 0,
+                    stoneWeight: 0,
+                    pureWeight: 0,
+                    touch: parseFloat(p.purity || 91.6) || 0,
+                    makingCharge: parseFloat(p.makingCharge || 0) || 0,
+                    baseTouch: parseFloat(p.baseTouch || 0) || 0,
+                    gstRate: parseFloat(p.taxRate || p.taxPercent || 0) || 0,
+                    hasBarcode: false
+                };
+            }
+
+            const row = productsMap[key];
+            const qty = parseInt(s.quantity) || 0;
+            row.quantity += qty;
+            row.grossWeight += (parseFloat(p.grossWeight || 0) || 0) * qty;
+            row.netWeight += (parseFloat(p.netWeight || 0) || 0) * qty;
+            row.stoneWeight += (parseFloat(p.stoneWeight || 0) || 0) * qty;
+        });
+
+        // Apply Adjustments (Issue - Receipt + Melting)
+        // Adjustments are per Product & Purity bucket
+        Object.keys(productsMap).forEach(key => {
+            const row = productsMap[key];
+            const pid = row.productId;
+            const purity = row.purity;
+
+            const matchPurity = (p) => (p || "100").toString() === purity;
+
+            const issueWt = (issuesAgg || [])
+                .filter(i => i.productId === pid && matchPurity(i.purity))
+                .reduce((s, i) => s + Number(i._sum?.weight || 0), 0);
+
+            const receiptWt = (receiptsAgg || [])
+                .filter(r => r.productId === pid && matchPurity(r.purity))
+                .reduce((s, r) => s + Number(r._sum?.weight || 0), 0);
+
+            const meltingWt = (meltingAgg || [])
+                .filter(m => m.productId === pid && matchPurity(m.purity))
+                .reduce((s, m) => s + Number(m._sum?.weight || 0), 0);
+
+            const bulkDeduction = issueWt - receiptWt + meltingWt;
+
+            // Reduce from current stock weights
+            row.grossWeight = Math.max(0, row.grossWeight - bulkDeduction);
+            row.netWeight = Math.max(0, row.netWeight - bulkDeduction);
+            row.pureWeight = row.netWeight * (row.touch / 100);
+
+            // If weight is now effectively 0 (less than 0.001g), adjust quantity to 0
+            if (row.netWeight < 0.001) {
+                row.quantity = 0;
+                row.pureWeight = 0;
+            }
+        });
+
+        // 6. Subtract Pending Sales (Drafts/Estimates) 
+        // For barcoded items, they are already filtered out via BarcodeMaster status ('Locked').
+        // For non-barcoded items (where barcodeId is null in SaleItem), we MUST subtract here.
+        const pendingSaleItems = await prisma.saleItem.findMany({
+            where: {
+                sale: {
+                    branchId: bId,
+                    status: { in: ['DRAFT', 'ESTIMATE'] }
+                },
+                product: { hasBarcode: false } // Only non-barcoded products need manual deduction from bulk stock
+            },
+            include: { product: true }
+        });
+
+        pendingSaleItems.forEach(item => {
+            const pid = item.productId;
+            const purity = (item.product?.purity || 91.6).toString();
+            const key = `${pid}_${purity}`;
+
+            if (productsMap[key]) {
+                const p = productsMap[key];
+                const itemQty = parseInt(item.quantity) || 0;
+                p.quantity -= itemQty;
+                p.grossWeight -= (parseFloat(item.grossWeight || 0) || 0);
+                p.netWeight -= (parseFloat(item.netWeight || 0) || 0);
+                p.stoneWeight -= (parseFloat(item.stoneWeight || 0) || 0);
+                // Pure weight reduction based on the net weight being subtracted
+                const purityVal = parseFloat(purity) || 91.6;
+                p.pureWeight -= ((parseFloat(item.netWeight || 0) || 0) * (purityVal / 100));
+            }
+        });
+
+        return Object.values(productsMap).filter(row => row.quantity >= 0 || row.netWeight > 0.001);
+    }
+};
+
+module.exports = StockService;

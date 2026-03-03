@@ -2,15 +2,30 @@ const prisma = require('../utils/prismaClient');
 const JewelleryValuationEngine = require('../utils/jewelleryValuationEngine');
 const FinancePostingEngine = require('../utils/financePostingEngine');
 const VoucherPostingService = require('../services/voucherPostingService');
+const sequenceUtils = require('../utils/sequenceUtils');
 
 // Create Purchase (Inward Stock)
 exports.createPurchase = async (req, res) => {
-  const { supplierName, items, paymentMethod, branchId: bodyBranchId, roundOffAmount } = req.body;
+  const { supplierId, supplierName, items, paymentMethod, branchId: bodyBranchId, roundOffAmount, otherCharges, otherChargeDetails } = req.body;
   const user = req.user;
 
   // 1. Branch Context
-  let branchId = user?.role === 'admin' ? (bodyBranchId ? parseInt(bodyBranchId) : user?.branchId) : user?.branchId;
-  if (!branchId) return res.status(403).json({ error: 'Unauthorized: No branch assigned.' });
+  let branchId = user?.role === 'admin'
+    ? (bodyBranchId ? parseInt(bodyBranchId) : user?.branchId)
+    : user?.branchId;
+
+  console.log('API: Purchase branch resolution', {
+    userId: user?.id,
+    role: user?.role,
+    userBranch: user?.branchId,
+    bodyBranchId,
+    resolvedBranchId: branchId
+  });
+
+  if (!branchId || isNaN(parseInt(branchId))) {
+    return res.status(403).json({ error: 'Unauthorized: No valid branch assigned or selected.' });
+  }
+  branchId = parseInt(branchId);
 
   if (!items || items.length === 0) return res.status(400).json({ error: 'Purchase must have at least one item' });
 
@@ -43,7 +58,13 @@ exports.createPurchase = async (req, res) => {
 
       // 2. Resolve Supplier
       console.log('TX: Resolving Supplier Ledgers');
-      let supplier = await tx.supplier.findFirst({ where: { name: supplierName } });
+      let supplier = null;
+      if (supplierId) {
+        supplier = await tx.supplier.findUnique({ where: { id: parseInt(supplierId) } });
+      } else if (supplierName) {
+        supplier = await tx.supplier.findFirst({ where: { name: supplierName } });
+      }
+
       if (!supplier && supplierName) {
         console.log('TX: Creating new supplier:', supplierName);
         supplier = await tx.supplier.create({
@@ -51,26 +72,52 @@ exports.createPurchase = async (req, res) => {
         });
       }
 
+      if (!supplier && !supplierName) {
+        throw new Error('Supplier is required. Please select or enter a supplier.');
+      }
+
       // 3. Process Items with Valuation Engine
       console.log('TX: Processing Item Valuations');
-      let totals = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, pureWt: 0 };
+      let totals = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, pureWt: 0, itemOtherCharges: 0 };
+      const categoryTotals = {}; // { categoryId: { metal: 0, making: 0, stone: 0 } }
+
+      // Fetch products to get categories
+      const productIds = items.map(i => parseInt(i.productId));
+      const productsFromDb = await tx.product.findMany({
+        where: { id: { in: productIds } },
+        select: { id: true, categoryId: true }
+      });
+      const productCategoryMap = productsFromDb.reduce((acc, p) => {
+        acc[p.id] = p.categoryId;
+        return acc;
+      }, {});
 
       const processedItems = items.map(item => {
+        const categoryId = productCategoryMap[item.productId] || null;
+        if (!categoryTotals[categoryId]) categoryTotals[categoryId] = { metal: 0, making: 0, stone: 0 };
+
         const row = JewelleryValuationEngine.calculatePurchaseRow({
           netWeight: item.netWeight,
           touch: item.purity,
           baseTouch: item.baseTouch,
           boardRate: item.boardRate,
           gstPercent: item.taxPercent,
-          stoneAmount: item.stoneAmount
+          stoneAmount: item.stoneAmount,
+          otherCharges: item.otherCharges
         });
 
         totals.metal += row.metalAmount;
         totals.making += row.makingAmount;
         totals.stone += row.stoneAmount;
+        totals.itemOtherCharges += row.otherCharges;
         totals.tax += row.gstAmount;
         totals.taxable += row.taxableAmount;
         totals.pureWt += row.pureWeight;
+
+        // Group by category
+        categoryTotals[categoryId].metal += row.metalAmount;
+        categoryTotals[categoryId].making += row.makingAmount + row.otherCharges;
+        categoryTotals[categoryId].stone += row.stoneAmount;
 
         return {
           productId: item.productId,
@@ -82,6 +129,7 @@ exports.createPurchase = async (req, res) => {
           pureWeight: row.pureWeight,
           makingCharges: row.makingAmount,
           stoneValue: row.stoneAmount,
+          otherCharges: row.otherCharges,
           taxPercent: item.taxPercent,
           taxAmount: row.gstAmount,
           unitCost: row.finalRate,
@@ -101,14 +149,23 @@ exports.createPurchase = async (req, res) => {
         };
       });
 
-      const grandTotal = parseFloat((totals.taxable + totals.tax + (parseFloat(roundOffAmount) || 0)).toFixed(2));
+      const otherChargesAmount = parseFloat(req.body.otherCharges) || 0;
+      const grandTotal = parseFloat((totals.taxable + totals.tax + otherChargesAmount + (parseFloat(roundOffAmount) || 0)).toFixed(2));
 
       // 4. Create Purchase Record
       console.log('TX: Saving Purchase Header and Items', { grandTotal });
+
+      let autoVoucherNumber = null;
+      if (!req.body.invoiceNumber) {
+        autoVoucherNumber = await sequenceUtils.getNextVoucherNumber(tx, branchId, 'PURCHASE', effectiveDate);
+      }
+
+      const invoiceNumber = req.body.invoiceNumber || autoVoucherNumber;
+
       const purchase = await tx.purchase.create({
         data: {
           supplierId: supplier?.id,
-          invoiceNumber: req.body.invoiceNumber,
+          invoiceNumber,
           purchaseDate: effectiveDate,
           subTotal: totals.taxable,
           taxAmount: totals.tax,
@@ -143,9 +200,19 @@ exports.createPurchase = async (req, res) => {
       console.log('TX: Inventory Sync Success');
 
       // 6. FINANCIAL POSTING
-      console.log('TX: Resolving Standard Posting Rules');
       const entries = [];
       const ref = purchase.invoiceNumber || `PUR-${purchase.id}`;
+      const gstGroups = {}; // { "3.00": { tax: 0 }, "18.00": { tax: 0 } }
+
+      // Map item-level taxes into groups
+      for (const item of processedItems) {
+        const rate = parseFloat(item.taxPercent || 0).toFixed(2);
+        const tax = parseFloat(item.taxAmount || 0);
+        if (tax > 0) {
+          if (!gstGroups[rate]) gstGroups[rate] = { tax: 0 };
+          gstGroups[rate].tax += tax;
+        }
+      }
 
       // GST Split Logic
       const companyState = company?.state?.toLowerCase()?.trim();
@@ -156,81 +223,95 @@ exports.createPurchase = async (req, res) => {
         isInterState = true;
       }
 
-      console.log(`TX: GST Logic - Company: ${companyState}, Supplier: ${supplierState}, Type: ${isInterState ? 'INTER-STATE (IGST)' : 'INTRA-STATE (CGST+SGST)'}`);
+      // A. Debits (Purchases) Category-wise
+      for (const catId in categoryTotals) {
+        const catTotals = categoryTotals[catId];
+        const categoryId = catId === 'null' ? null : parseInt(catId);
 
-      // A. Debits (Purchases & Taxes)
-      const postingRoles = [
-        { role: 'METAL_PURCHASE', amount: totals.metal },
-        { role: 'MAKING_CHARGE', amount: totals.making },
-        { role: 'STONE_PURCHASE', amount: totals.stone }
-      ];
+        const postingRoles = [
+          { role: 'METAL_PURCHASE', amount: catTotals.metal },
+          { role: 'MAKING_CHARGE', amount: catTotals.making },
+          { role: 'STONE_PURCHASE', amount: catTotals.stone }
+        ];
 
-      // Add split taxes
-      if (totals.tax > 0) {
-        if (isInterState) {
-          postingRoles.push({ role: 'TAX_IGST_INPUT', amount: totals.tax });
-        } else {
-          const halfTax = parseFloat((totals.tax / 2).toFixed(2));
-          postingRoles.push({ role: 'TAX_CGST_INPUT', amount: halfTax });
-          postingRoles.push({ role: 'TAX_SGST_INPUT', amount: parseFloat((totals.tax - halfTax).toFixed(2)) }); // Handle odd cent by subtraction
-        }
-      }
-
-      for (const r of postingRoles) {
-        if (r.amount > 0) {
-          try {
-            const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', r.role);
-            entries.push({ ledgerId: l.id, side: 'DEBIT', amount: parseFloat(r.amount) || 0, description: `Purchase: ${r.role}` });
-          } catch (e) {
-            // Fallback for Tax rules if specific ones are missing, try generic TAX_INPUT (Legacy support)
-            if (r.role.includes('TAX')) {
-              console.warn(`Missing rule for ${r.role}, trying TAX_INPUT fallback...`);
-              const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT');
-              entries.push({ ledgerId: l.id, side: 'DEBIT', amount: parseFloat(r.amount) || 0, description: `Purchase: ${r.role} (Fallback)` });
-            } else {
-              throw e;
+        for (const r of postingRoles) {
+          if (r.amount > 0) {
+            try {
+              const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', r.role, categoryId);
+              entries.push({
+                ledgerId: l.id,
+                side: 'DEBIT',
+                amount: parseFloat(r.amount.toFixed(2)) || 0,
+                description: `Purchase: ${r.role}${categoryId ? ` (Cat ID: ${categoryId})` : ''}`
+              });
+            } catch (e) {
+              // Fallback for Tax rules if specific ones are missing, try generic TAX_INPUT (Legacy support)
+              if (r.role.includes('TAX')) {
+                console.warn(`Missing rule for ${r.role}, trying TAX_INPUT fallback...`);
+                const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT', categoryId);
+                entries.push({
+                  ledgerId: l.id,
+                  side: 'DEBIT',
+                  amount: parseFloat(r.amount.toFixed(2)) || 0,
+                  description: `Purchase: ${r.role} (Fallback)`
+                });
+              } else {
+                throw e;
+              }
             }
           }
         }
       }
 
-      // Other Charges Posting
+      // Other Charges Posting & Tax inclusion
       if (req.body.otherChargeDetails && Array.isArray(req.body.otherChargeDetails)) {
         for (const charge of req.body.otherChargeDetails) {
           const amount = parseFloat(charge.amount || 0);
-          const gst = parseFloat(charge.gstAmount || 0);
+          const gst = parseFloat(charge.gstAmount || charge.gst || 0);
+          const rate = parseFloat(charge.gstPercent || 0).toFixed(2);
+
+          if (gst > 0) {
+            if (!gstGroups[rate]) gstGroups[rate] = { tax: 0 };
+            gstGroups[rate].tax += gst;
+          }
 
           if (amount > 0) {
-            // Resolve Ledger: Use provided ledgerId or fallback to lookup
             let ledgerId = charge.ledgerId;
             if (!ledgerId) {
-              // Try to find by name if not provided
               try {
-                const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', charge.name.toUpperCase()); // Might fail, relies on Master
+                const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', charge.name.toUpperCase());
                 ledgerId = l.id;
               } catch (e) {
-                // Fallback to General Expense? Or log warning
                 console.warn(`Could not resolve ledger for charge ${charge.name}`);
               }
             }
-
             if (ledgerId) {
               entries.push({ ledgerId, side: 'DEBIT', amount, description: `Charge: ${charge.name}` });
+            } else {
+              // Fallback to MAKING_CHARGE ledger if specific charge ledger not found
+              const fallbackLedger = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'MAKING_CHARGE');
+              entries.push({ ledgerId: fallbackLedger.id, side: 'DEBIT', amount, description: `Charge: ${charge.name} (Fallback)` });
             }
+          }
+        }
+      }
 
-            // GST on Charges (Input)
-            if (gst > 0) {
-              if (isInterState) {
-                const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_IGST_INPUT');
-                entries.push({ ledgerId: l.id, side: 'DEBIT', amount: gst, description: `IGST on ${charge.name}` });
-              } else {
-                const half = gst / 2;
-                const lC = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_CGST_INPUT');
-                const lS = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_SGST_INPUT');
-                entries.push({ ledgerId: lC.id, side: 'DEBIT', amount: half, description: `CGST on ${charge.name}` });
-                entries.push({ ledgerId: lS.id, side: 'DEBIT', amount: half, description: `SGST on ${charge.name}` });
-              }
-            }
+      // Add split taxes from grouping
+      for (const rateStr in gstGroups) {
+        const g = gstGroups[rateStr];
+        const rate = parseFloat(rateStr);
+        if (g.tax > 0) {
+          if (isInterState) {
+            const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_IGST_INPUT');
+            entries.push({ ledgerId: l.id, side: 'DEBIT', amount: g.tax, description: `IGST ${rate}% Input` });
+          } else {
+            const halfRate = (rate / 2).toFixed(2).replace(/\.00$/, '');
+            const halfTax = parseFloat((g.tax / 2).toFixed(2));
+            const lC = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_CGST_INPUT');
+            const lS = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_SGST_INPUT');
+
+            entries.push({ ledgerId: lC.id, side: 'DEBIT', amount: halfTax, description: `CGST ${halfRate}% Input` });
+            entries.push({ ledgerId: lS.id, side: 'DEBIT', amount: parseFloat((g.tax - halfTax).toFixed(2)), description: `SGST ${halfRate}% Input` });
           }
         }
       }
@@ -248,7 +329,8 @@ exports.createPurchase = async (req, res) => {
       // C. Post Main Voucher
       console.log('TX: Posting Main Purchase Voucher');
       const mainVoucher = await VoucherPostingService.postVoucher(tx, {
-        type: 'PURCHASE', date: effectiveDate, reference: ref, branchId, userId: user.id
+        type: 'PURCHASE', date: effectiveDate, reference: ref, branchId, userId: user.id,
+        voucherNumber: autoVoucherNumber // Use the same number if auto-generated
       }, entries);
 
       // D. Handle Payment (If not credit)
@@ -282,7 +364,7 @@ exports.createPurchase = async (req, res) => {
 };
 
 exports.getPurchases = async (req, res) => {
-  const { branchId } = req.query;
+  const { branchId, pendingBarcodes } = req.query;
   const user = req.user;
 
   try {
@@ -293,6 +375,18 @@ exports.getPurchases = async (req, res) => {
       if (branchId) where.branchId = parseInt(branchId);
     } else {
       where.branchId = user.branchId;
+    }
+
+    // Apply pendingBarcodes filter if requested
+    if (pendingBarcodes === 'true') {
+      where.items = {
+        some: {
+          OR: [
+            { barcodedQty: { lt: prisma.purchaseItem.fields.quantity } },
+            { barcodedGrossWeight: { lt: prisma.purchaseItem.fields.grossWeight } }
+          ]
+        }
+      };
     }
 
     const purchases = await prisma.purchase.findMany({

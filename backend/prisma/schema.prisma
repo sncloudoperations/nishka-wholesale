@@ -55,7 +55,16 @@ model User {
   customerAdvances      CustomerAdvance[]
   editRequestsRequested SaleEditRequest[]  @relation("EditRequestedBy")
   editRequestsApproved  SaleEditRequest[]  @relation("EditApprovedBy")
+  barcodeReversals      BarcodeReversal[]
+  biometricLogs         BiometricLog[]
+  
+  workerIssues          ProductionIssue[]      @relation("WorkerIssues")
+  workerReceipts        ProductionReceipt[]    @relation("WorkerReceipts")
+  workerMelting         MeltingVoucher[]       @relation("WorkerMelting")
+  workerSetting         StoneSettingVoucher[]  @relation("WorkerSetting")
+  workerPolishing       PolishingVoucher[]     @relation("WorkerPolishing")
 }
+
 
 model Branch {
   id                     Int                   @id @default(autoincrement())
@@ -106,7 +115,18 @@ model Branch {
   stockVerifications     StockVerification[]
   advancePlans           AdvancePlanMaster[]
   customerAdvances       CustomerAdvance[]
+  barcodeReversals       BarcodeReversal[]
+  biometricMachines      BiometricMachine[]
+  ledgerBalances         BranchLedgerBalance[]
+  
+  jobCards               JobCard[]               @relation("BranchJobCards")
+  productionIssues       ProductionIssue[]        @relation("BranchProductionIssues")
+  productionReceipts     ProductionReceipt[]      @relation("BranchProductionReceipts")
+  meltingVouchers        MeltingVoucher[]         @relation("BranchMelting")
+  stoneSettingVouchers   StoneSettingVoucher[]    @relation("BranchSetting")
+  polishingVouchers      PolishingVoucher[]       @relation("BranchPolishing")
 }
+
 
 model Order {
   id             Int         @id @default(autoincrement())
@@ -134,6 +154,8 @@ model OrderItem {
   quantity       Int
   expectedWeight Decimal?     @db.Decimal(10, 3)
 }
+
+
 
 model CompanyProfile {
   id                      Int            @id @default(autoincrement())
@@ -164,6 +186,8 @@ model CompanyProfile {
   billDate                DateTime       @default(now())
   defaultLabelTemplateId  Int?
   defaultLabelTemplate    LabelTemplate? @relation(fields: [defaultLabelTemplateId], references: [id])
+  dailyRate               Decimal        @default(0) @db.Decimal(10, 2)
+  defaultConv             Decimal        @default(99.5) @db.Decimal(5, 2)
 }
 
 model State {
@@ -173,6 +197,14 @@ model State {
   country   String   @default("India")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model ProcessType {
+  id               Int               @id @default(autoincrement())
+  name             String            @unique
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  productionIssues ProductionIssue[]
 }
 
 model Customer {
@@ -307,8 +339,13 @@ model Product {
   wholesaleItems      WholesaleInvoiceItem[]
 
   stockVerificationItems StockVerificationItem[]
+  
+  productionIssues       ProductionIssueItem[]
+  productionReceipts     ProductionReceiptItem[]
+  meltingItems           MeltingVoucherItem[]
 
   @@unique([barcode])
+
   @@index([categoryId])
   @@index([brandId])
 }
@@ -379,6 +416,7 @@ model PurchaseItem {
   pureWeight          Decimal?            @db.Decimal(10, 3)
   makingCharges       Decimal?            @db.Decimal(10, 2)
   stoneValue          Decimal?            @db.Decimal(10, 2)
+  otherCharges        Decimal?            @db.Decimal(10, 2)
   taxPercent          Decimal?            @db.Decimal(5, 2)
   taxAmount           Decimal?            @db.Decimal(10, 2)
   tdsPercent          Decimal?            @db.Decimal(5, 2)
@@ -508,6 +546,7 @@ model SaleItem {
 
   product Product @relation(fields: [productId], references: [id])
   sale    Sale    @relation(fields: [saleId], references: [id])
+  stones  SaleItemStone[]
 
   @@index([saleId])
   @@index([productId])
@@ -692,8 +731,37 @@ model EmployeeProfile {
   branchName    String?
   dob           DateTime?
   weddingDate   DateTime?
+  biometricId   String?      @unique
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
+}
+
+model BiometricMachine {
+  id        Int            @id @default(autoincrement())
+  name      String
+  ip        String
+  port      Int            @default(4370)
+  branchId  Int?
+  branch    Branch?        @relation(fields: [branchId], references: [id])
+  lastSync  DateTime?
+  isActive  Boolean        @default(true)
+  isOnline  Boolean?
+  logs      BiometricLog[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+model BiometricLog {
+  id          Int              @id @default(autoincrement())
+  biometricId Int
+  machine     BiometricMachine @relation(fields: [biometricId], references: [id])
+  userId      Int?
+  user        User?            @relation(fields: [userId], references: [id])
+  timestamp   DateTime
+  machineId   String?
+  status      String?
+  synced      Boolean          @default(false)
+  createdAt   DateTime         @default(now())
 }
 
 model Designation {
@@ -889,8 +957,21 @@ model Ledger {
   postings       TransactionPosting[]
   otherCharges   OtherCharge[]
   noteItems      NoteItem[]
+  branchBalances BranchLedgerBalance[]
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
+}
+
+model BranchLedgerBalance {
+  id              Int      @id @default(autoincrement())
+  branchId        Int
+  ledgerId        Int
+  openingBalance  Decimal  @default(0) @db.Decimal(15, 2)
+  balanceType     String   @default("DEBIT") // DEBIT or CREDIT
+  branch          Branch   @relation(fields: [branchId], references: [id])
+  ledger          Ledger   @relation(fields: [ledgerId], references: [id])
+
+  @@unique([branchId, ledgerId])
 }
 
 model TransactionPosting {
@@ -1184,7 +1265,11 @@ model ProductModel {
   updatedAt           DateTime     @updatedAt
   orderItems          OrderItem[]
   allowedBranches     Branch[]     @relation("ModelAllowedBranches")
+  jobCards            JobCard[]
 }
+
+
+
 
 model PurchaseType {
   id              Int              @id @default(autoincrement())
@@ -1310,6 +1395,7 @@ model BarcodeMaster {
   branch         Branch?             @relation(fields: [branchId], references: [id])
   saleId         Int?
   sale           Sale?               @relation("SaleBarcodes", fields: [saleId], references: [id])
+  quantity       Int                 @default(1)
 
   stones BarcodeStone[]
   history BarcodeHistory[]
@@ -1324,6 +1410,31 @@ model BarcodeMaster {
   @@index([productId])
   @@index([status])
   @@index([branchId])
+}
+
+model BarcodeReversal {
+  id               Int      @id @default(autoincrement())
+  barcodeNo        String
+  purchaseId       Int?
+  purchaseItemId   Int?
+  productId        Int?
+  productName      String?
+  categoryName     String?
+  supplierName     String?
+  grossWeight      Decimal  @db.Decimal(10, 3)
+  stoneWeight      Decimal  @default(0) @db.Decimal(10, 3)
+  netWeight        Decimal  @db.Decimal(10, 3)
+  quantity         Int      @default(1)
+  reversalDate     DateTime @default(now())
+  reversalById     Int
+  reversalBy       User     @relation(fields: [reversalById], references: [id])
+  reversalType     String   @default("NORMAL") // NORMAL or TO_OLD
+  branchId         Int?
+  branch           Branch?  @relation(fields: [branchId], references: [id])
+  purchaseInvoice  String?
+  
+  @@index([branchId])
+  @@index([reversalDate])
 }
 
 model BarcodeHistory {
@@ -1345,6 +1456,7 @@ model StockLedger {
   inwardWt  Decimal       @default(0) @db.Decimal(10, 3)
   outwardWt Decimal       @default(0) @db.Decimal(10, 3)
   balanceWt Decimal       @default(0) @db.Decimal(10, 3)
+  quantity  Int           @default(0)
   createdAt DateTime      @default(now())
 }
 
@@ -1550,7 +1662,11 @@ model StoneMaster {
 
   purchaseStones PurchaseItemStone[]
   barcodeStones  BarcodeStone[]
+  saleStones     SaleItemStone[]
+  
+  productionIssues ProductionIssueItem[]
 }
+
 
 model PurchaseItemStone {
   id             Int          @id @default(autoincrement())
@@ -1570,12 +1686,32 @@ model PurchaseItemStone {
   unit      String   @default("ct")
 }
 
+
+
 model BarcodeStone {
   id        Int           @id @default(autoincrement())
   barcodeId Int
   barcode   BarcodeMaster @relation(fields: [barcodeId], references: [id], onDelete: Cascade)
   stoneId   Int
   stone     StoneMaster   @relation(fields: [stoneId], references: [id])
+
+  pieces      Int     @default(0)
+  weight      Decimal @default(0) @db.Decimal(10, 3)
+  rate        Decimal @default(0) @db.Decimal(10, 2)
+  amount      Decimal @default(0) @db.Decimal(10, 2)
+  description String?
+  unit        String  @default("ct")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SaleItemStone {
+  id         Int      @id @default(autoincrement())
+  saleItemId Int
+  saleItem   SaleItem @relation(fields: [saleItemId], references: [id], onDelete: Cascade)
+  stoneId    Int
+  stone      StoneMaster @relation(fields: [stoneId], references: [id])
 
   pieces      Int     @default(0)
   weight      Decimal @default(0) @db.Decimal(10, 3)
@@ -2242,3 +2378,163 @@ model CustomerAdvance {
   @@index([branchId])
   @@index([salesmanId])
 }
+
+// ==================== PRODUCTION (FACTORY) MODULE ====================
+
+model JobCard {
+  id              Int               @id @default(autoincrement())
+  jobCardNumber   String            @unique
+  date            DateTime          @default(now())
+  targetDate      DateTime?
+  modelId         Int
+  model           ProductModel      @relation(fields: [modelId], references: [id])
+  quantity        Int
+  expectedWeight  Decimal?          @db.Decimal(10, 3)
+  remarks         String?
+  status          String            @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, CANCELLED
+  branchId        Int
+  branch          Branch            @relation("BranchJobCards", fields: [branchId], references: [id])
+  issues          ProductionIssue[]
+  receipts        ProductionReceipt[]
+  
+  // Process steps tracking
+  meltingEntries   MeltingVoucher[]
+  settingEntries   StoneSettingVoucher[]
+  polishingEntries PolishingVoucher[]
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+model ProductionIssue {
+  id              Int                   @id @default(autoincrement())
+  issueNumber     String                @unique
+  date            DateTime              @default(now())
+  jobCardId       Int?
+  jobCard         JobCard?              @relation(fields: [jobCardId], references: [id])
+  workerId        Int                   // User ID with worker role
+  worker          User                  @relation("WorkerIssues", fields: [workerId], references: [id])
+  status          String                @default("ISSUED") // ISSUED, RECEIVED_PARTIAL, RECEIVED_FULL
+  remarks         String?
+  branchId        Int
+  branch          Branch                @relation("BranchProductionIssues", fields: [branchId], references: [id])
+  processTypeId   Int?
+  processType     ProcessType?          @relation(fields: [processTypeId], references: [id])
+  items           ProductionIssueItem[]
+  
+  receipts        ProductionReceipt[]   @relation("IssueReceipts")
+  
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+}
+
+model ProductionIssueItem {
+  id              Int             @id @default(autoincrement())
+  issueId         Int
+  issue           ProductionIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  productId       Int?            // e.g., Gold 24K, 22K
+  product         Product?        @relation(fields: [productId], references: [id])
+  stoneId         Int?
+  stone           StoneMaster?    @relation(fields: [stoneId], references: [id])
+  quantity        Int             @default(1)
+  weight          Decimal         @db.Decimal(10, 3)
+  purity          String?
+  pureWeight      Decimal         @default(0) @db.Decimal(10, 3)
+}
+
+model ProductionReceipt {
+  id              Int                    @id @default(autoincrement())
+  receiptNumber   String                 @unique
+  date            DateTime               @default(now())
+  jobCardId       Int?
+  jobCard         JobCard?               @relation(fields: [jobCardId], references: [id])
+  issueId         Int?
+  issue           ProductionIssue?       @relation("IssueReceipts", fields: [issueId], references: [id])
+  workerId        Int
+  worker          User                   @relation("WorkerReceipts", fields: [workerId], references: [id])
+  branchId        Int
+  branch          Branch                 @relation("BranchProductionReceipts", fields: [branchId], references: [id])
+  items           ProductionReceiptItem[]
+  wastageWeight   Decimal                @default(0) @db.Decimal(10, 3)
+  pureWeight      Decimal                @default(0) @db.Decimal(10, 3)
+  remarks         String?
+  status          String                 @default("RECEIVED") // RECEIVED, CANCELLED
+  
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+}
+
+model ProductionReceiptItem {
+  id              Int               @id @default(autoincrement())
+  receiptId       Int
+  receipt         ProductionReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  productId       Int?
+  product         Product?          @relation(fields: [productId], references: [id])
+  quantity        Int               @default(1)
+  weight          Decimal           @db.Decimal(10, 3)
+  purity          String?
+  pureWeight      Decimal           @default(0) @db.Decimal(10, 3)
+  isSemiFinished  Boolean           @default(false)
+}
+
+model MeltingVoucher {
+  id              Int                  @id @default(autoincrement())
+  voucherNumber   String               @unique
+  date            DateTime             @default(now())
+  jobCardId       Int?
+  jobCard         JobCard?             @relation(fields: [jobCardId], references: [id])
+  items           MeltingVoucherItem[]
+  inputWeight     Decimal              @db.Decimal(10, 3)
+  outputWeight    Decimal              @db.Decimal(10, 3)
+  wastage         Decimal              @db.Decimal(10, 3)
+  mixMetalWeight  Decimal              @default(0) @db.Decimal(10, 3)
+  workerId        Int
+  worker          User                 @relation("WorkerMelting", fields: [workerId], references: [id])
+  branchId        Int
+  branch          Branch               @relation("BranchMelting", fields: [branchId], references: [id])
+  remarks         String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+}
+
+model MeltingVoucherItem {
+  id              Int            @id @default(autoincrement())
+  meltingId       Int
+  melting         MeltingVoucher @relation(fields: [meltingId], references: [id], onDelete: Cascade)
+  productId       Int?
+  product         Product?       @relation(fields: [productId], references: [id])
+  weight          Decimal        @db.Decimal(10, 3)
+  purity          String?
+  pureWeight      Decimal        @default(0) @db.Decimal(10, 3)
+}
+
+model StoneSettingVoucher {
+  id              Int      @id @default(autoincrement())
+  voucherNumber   String   @unique
+  date            DateTime @default(now())
+  jobCardId       Int?
+  jobCard         JobCard? @relation(fields: [jobCardId], references: [id])
+  workerId        Int
+  worker          User     @relation("WorkerSetting", fields: [workerId], references: [id])
+  branchId        Int
+  branch          Branch   @relation("BranchSetting", fields: [branchId], references: [id])
+  remarks         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model PolishingVoucher {
+  id              Int      @id @default(autoincrement())
+  voucherNumber   String   @unique
+  date            DateTime @default(now())
+  jobCardId       Int?
+  jobCard         JobCard? @relation(fields: [jobCardId], references: [id])
+  workerId        Int
+  worker          User     @relation("WorkerPolishing", fields: [workerId], references: [id])
+  branchId        Int
+  branch          Branch   @relation("BranchPolishing", fields: [branchId], references: [id])
+  remarks         String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+

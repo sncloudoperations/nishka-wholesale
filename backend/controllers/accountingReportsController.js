@@ -65,7 +65,7 @@ exports.getTrialBalance = async (req, res) => {
   try {
     let { startDate, endDate, branchId, groupName } = req.query;
 
-    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+    if (req.user && req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
       branchId = req.user.branchId?.toString();
     }
 
@@ -77,7 +77,7 @@ exports.getTrialBalance = async (req, res) => {
 
     // 0. Fetch Active Branches (For Columns)
     const branchWhere = { isActive: true };
-    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+    if (req.user && req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
       branchWhere.id = req.user.branchId;
     }
     const allBranches = await prisma.branch.findMany({
@@ -115,6 +115,16 @@ exports.getTrialBalance = async (req, res) => {
       orderBy: { name: 'asc' }
     });
 
+    // 1.1 Fetch All Ledgers with Branch Balances for Opening Calculation
+    const allLedgersWithBranches = await prisma.ledger.findMany({
+      where: { id: { in: groups.flatMap(g => g.ledgers.map(l => l.id)) } },
+      include: { branchBalances: true }
+    });
+    const ledgerBranchMap = allLedgersWithBranches.reduce((acc, l) => {
+      acc[l.id] = l;
+      return acc;
+    }, {});
+
     // 2. Fetch Movements (Opening and Period)
     const periodStart = start || new Date(0);
     const openingEnd = new Date(periodStart);
@@ -125,13 +135,14 @@ exports.getTrialBalance = async (req, res) => {
 
     // 3. Process Ledgers
     const ledgerBalances = {};
-    const allLedgers = groups.flatMap(g => g.ledgers);
+    const allLedgerIds = groups.flatMap(g => g.ledgers.map(l => l.id));
     const targetBranchId = branchId ? parseInt(branchId) : null;
 
-    for (const ledger of allLedgers) {
+    for (const lId of allLedgerIds) {
+      const ledger = ledgerBranchMap[lId];
       // Helper to extract data
-      const getStats = (map, lId) => {
-        const data = map[lId];
+      const getStats = (map, id) => {
+        const data = map[id];
         if (!data) return { total: { debit: 0, credit: 0 }, branches: {} };
 
         if (targetBranchId) {
@@ -147,7 +158,21 @@ exports.getTrialBalance = async (req, res) => {
 
       const calcBal = (dr, cr, type) => type === 'DEBIT' ? (dr - cr) : (cr - dr);
 
-      let staticOp = targetBranchId ? 0 : parseFloat(ledger.openingBalance || 0);
+      // Determine static opening balance for this ledger/branch
+      let staticOp = 0;
+      if (targetBranchId) {
+        const branchOp = ledger.branchBalances.find(b => b.branchId === targetBranchId);
+        if (branchOp) {
+          staticOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingBalance) : -parseFloat(branchOp.openingBalance);
+        }
+      } else {
+        // Global view: Sum of all branch-specific openings + Global legacy opening
+        const branchOpeningsSum = ledger.branchBalances.reduce((sum, bb) => {
+          const amt = (bb.balanceType === ledger.balanceType) ? parseFloat(bb.openingBalance) : -parseFloat(bb.openingBalance);
+          return sum + amt;
+        }, 0);
+        staticOp = parseFloat(ledger.openingBalance || 0) + branchOpeningsSum;
+      }
 
       const opDr = opStats.total.debit;
       const opCr = opStats.total.credit;
@@ -163,17 +188,31 @@ exports.getTrialBalance = async (req, res) => {
 
       if (!targetBranchId) {
         // Create set of all branch keys involved
-        const allKeys = new Set([...Object.keys(opStats.branches), ...Object.keys(perStats.branches)]);
+        const allKeys = new Set([...Object.keys(opStats.branches), ...Object.keys(perStats.branches), ...ledger.branchBalances.map(b => b.branchId.toString())]);
         allKeys.forEach(k => {
+          const bId = parseInt(k);
           const bOpDr = opStats.branches[k]?.debit || 0;
           const bOpCr = opStats.branches[k]?.credit || 0;
           const bPerDr = perStats.branches[k]?.debit || 0;
           const bPerCr = perStats.branches[k]?.credit || 0;
 
-          const bOp = calcBal(bOpDr, bOpCr, ledger.balanceType);
+          // Branch static opening
+          const bBranchOp = ledger.branchBalances.find(b => b.branchId === bId);
+          let bStaticOp = 0;
+          if (bBranchOp) {
+            bStaticOp = (bBranchOp.balanceType === ledger.balanceType) ? parseFloat(bBranchOp.openingBalance) : -parseFloat(bBranchOp.openingBalance);
+          }
+
+          const bOp = bStaticOp + calcBal(bOpDr, bOpCr, ledger.balanceType);
           const bPer = calcBal(bPerDr, bPerCr, ledger.balanceType);
           branchClosing[k] = bOp + bPer;
         });
+
+        // Add global legacy opening to 'null' branch or spread it? 
+        // For now, if there's a global legacy opening, we add it back to the total but not necessarily to a specific branch unless it's 'null'.
+        if (parseFloat(ledger.openingBalance) !== 0) {
+          branchClosing['null'] = (branchClosing['null'] || 0) + parseFloat(ledger.openingBalance);
+        }
       } else {
         branchClosing[targetBranchId] = clBal;
       }
@@ -327,7 +366,7 @@ exports.getGroupReport = async (req, res) => {
   try {
     let { startDate, endDate, branchId, groupName } = req.query;
 
-    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+    if (req.user && req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
       branchId = req.user.branchId?.toString();
     }
     logDebug(`getGroupReport called for group: ${groupName}, branch: ${branchId}, start: ${startDate}, end: ${endDate}`);
@@ -342,7 +381,7 @@ exports.getGroupReport = async (req, res) => {
 
     // 0. Fetch Active Branches (For Columns)
     const branchWhere = { isActive: true };
-    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+    if (req.user && req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
       branchWhere.id = req.user.branchId;
     }
     const allBranches = await prisma.branch.findMany({
@@ -1124,7 +1163,27 @@ exports.getLedgerStatement = async (req, res) => {
     }
 
     // 1. Calculate Opening Balance as of startDate
-    let calculatedOpeningBalance = parseFloat(ledger.openingBalance); // Initial Opening Balance
+    const ledgerWithBranches = await prisma.ledger.findUnique({
+      where: { id: ledger.id },
+      include: { branchBalances: true }
+    });
+
+    let staticOp = 0;
+    if (branchId) {
+      const bId = parseInt(branchId);
+      const branchOp = ledgerWithBranches.branchBalances.find(b => b.branchId === bId);
+      if (branchOp) {
+        staticOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingBalance) : -parseFloat(branchOp.openingBalance);
+      }
+    } else {
+      const branchOpeningsSum = ledgerWithBranches.branchBalances.reduce((sum, bb) => {
+        const amt = (bb.balanceType === ledger.balanceType) ? parseFloat(bb.openingBalance) : -parseFloat(bb.openingBalance);
+        return sum + amt;
+      }, 0);
+      staticOp = parseFloat(ledger.openingBalance || 0) + branchOpeningsSum;
+    }
+
+    let calculatedOpeningBalance = staticOp;
 
     if (startDate) {
       const start = new Date(startDate);
@@ -1327,10 +1386,12 @@ exports.getMISReport = async (req, res) => {
     const end = endDate ? new Date(endDate) : new Date();
     const branch = branchId ? parseInt(branchId) : null;
 
-    // 1. Fetch All Groups and Ledgers
+    // 1. Fetch All Groups and Ledgers with Branch Balances
     const groups = await prisma.accountGroup.findMany({
       include: {
-        ledgers: true
+        ledgers: {
+          include: { branchBalances: true }
+        }
       },
       orderBy: { name: 'asc' }
     });
@@ -1342,10 +1403,23 @@ exports.getMISReport = async (req, res) => {
 
     const allLedgers = groups.flatMap(g => g.ledgers);
 
-    // To optimize, we could aggregate all entries in one go, but a loop with calculated opening is safer for accuracy
     for (const ledger of allLedgers) {
       // Opening
-      let opening = parseFloat(ledger.openingBalance || 0);
+      let staticOp = 0;
+      if (branch) {
+        const branchOp = ledger.branchBalances.find(b => b.branchId === branch);
+        if (branchOp) {
+          staticOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingBalance) : -parseFloat(branchOp.openingBalance);
+        }
+      } else {
+        const branchOpeningsSum = ledger.branchBalances.reduce((sum, bb) => {
+          const amt = (bb.balanceType === ledger.balanceType) ? parseFloat(bb.openingBalance) : -parseFloat(bb.openingBalance);
+          return sum + amt;
+        }, 0);
+        staticOp = parseFloat(ledger.openingBalance || 0) + branchOpeningsSum;
+      }
+
+      let opening = staticOp;
       if (start) {
         const preDebit = await prisma.journalEntry.aggregate({
           _sum: { amount: true },
@@ -1568,12 +1642,18 @@ async function calculateNetChange(ledgerId, startDate, endDate, branchId) {
 }
 
 async function calculateClosingBalance(ledgerId, asOfDate, branchId) {
-  const ledger = await prisma.ledger.findUnique({ where: { id: ledgerId } });
+  const ledger = await prisma.ledger.findUnique({
+    where: { id: ledgerId },
+    include: {
+      branchBalances: true
+    }
+  });
   if (!ledger) return { total: 0, branches: {} };
 
-  // If specific branch filter is applied, use existing logic (fast)
+  // If specific branch filter is applied
   if (branchId) {
-    const voucherFilter = { status: 'POSTED', branchId: parseInt(branchId) };
+    const bId = parseInt(branchId);
+    const voucherFilter = { status: 'POSTED', branchId: bId };
 
     const debit = await prisma.journalEntry.aggregate({
       _sum: { amount: true },
@@ -1587,17 +1667,29 @@ async function calculateClosingBalance(ledgerId, asOfDate, branchId) {
     const totalDebit = parseFloat(debit._sum.amount || 0);
     const totalCredit = parseFloat(credit._sum.amount || 0);
 
-    let balance = 0; // Branch specific ignores global opening
+    // Fetch branch-specific opening balance
+    const branchOp = ledger.branchBalances.find(b => b.branchId === bId);
+    let openingBalance = branchOp ? parseFloat(branchOp.openingBalance) : 0;
+    const openingBalanceType = branchOp ? branchOp.balanceType : ledger.balanceType;
+
+    let movement = 0;
     if (ledger.balanceType === 'CREDIT') {
-      balance = totalCredit - totalDebit;
+      movement = totalCredit - totalDebit;
     } else {
-      balance = totalDebit - totalCredit;
+      movement = totalDebit - totalCredit;
     }
-    return { total: balance, branches: { [branchId]: balance } };
+
+    // Adjust opening balance if its type differs from ledger's primary type
+    let adjustedOpening = openingBalance;
+    if (openingBalanceType !== ledger.balanceType) {
+      adjustedOpening = -openingBalance;
+    }
+
+    const total = adjustedOpening + movement;
+    return { total, branches: { [branchId]: total } };
   }
 
   // If NO branch filter (All Branches), calculate breakdown
-  // We use raw query for performance
   const breakdown = await prisma.$queryRaw`
     SELECT 
       v."branchId",
@@ -1612,37 +1704,29 @@ async function calculateClosingBalance(ledgerId, asOfDate, branchId) {
   `;
 
   const branchBalances = {};
-  let aggregatedBalance = 0;
 
-  // Global Opening Balance
-  const globalOpening = parseFloat(ledger.openingBalance || 0);
-
-  // Initialize with global opening if we want total to match
-  let totalBalance = globalOpening;
-
-  breakdown.forEach(b => {
-    const bId = b.branchId || 'null'; // Handle null branch as 'null' key
-    const debit = parseFloat(b.debit || 0);
-    const credit = parseFloat(b.credit || 0);
-    let bal = 0;
-    if (ledger.balanceType === 'CREDIT') {
-      bal = credit - debit;
-    } else {
-      bal = debit - credit;
-    }
-    branchBalances[bId] = bal;
-    aggregatedBalance += bal;
+  // 1. Initialize with Branch-wise Opening Balances
+  ledger.branchBalances.forEach(bb => {
+    const bId = bb.branchId.toString();
+    const op = parseFloat(bb.openingBalance || 0);
+    // Adjust if branch op type differs from ledger type
+    branchBalances[bId] = (bb.balanceType === ledger.balanceType) ? op : -op;
   });
 
-  // Total should be Global Opening + Aggregated Movements
-  if (ledger.balanceType === 'CREDIT') {
-    totalBalance = globalOpening + aggregatedBalance;
-  } else {
-    totalBalance = globalOpening + aggregatedBalance;
-    // Wait, aggregatedBalance is already signed correctly above? 
-    // Yes: if CREDIT, bal = c - d. sum is (c-d). 
-    // Total = Opening + Sum(c-d). Correct.
-  }
+  // 2. Add Movements
+  breakdown.forEach(b => {
+    const bId = (b.branchId || 'null').toString();
+    const mov = (ledger.balanceType === 'CREDIT')
+      ? (parseFloat(b.credit || 0) - parseFloat(b.debit || 0))
+      : (parseFloat(b.debit || 0) - parseFloat(b.credit || 0));
+
+    branchBalances[bId] = (branchBalances[bId] || 0) + mov;
+  });
+
+  // 3. Add Global Legacy Opening Balance (if any)
+  const globalOpening = parseFloat(ledger.openingBalance || 0);
+
+  const totalBalance = Object.values(branchBalances).reduce((sum, val) => sum + val, 0) + globalOpening;
 
   return {
     total: totalBalance,

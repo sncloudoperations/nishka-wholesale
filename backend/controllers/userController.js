@@ -63,7 +63,7 @@ exports.createUser = async (req, res) => {
     username, password, name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
-    themeColor, weekOffDay
+    themeColor, weekOffDay, biometricId
   } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { username } });
@@ -144,6 +144,7 @@ exports.createUser = async (req, res) => {
             accountNumber,
             ifscCode,
             branchName,
+            biometricId: biometricId || null,
             dob: dob ? new Date(dob) : null,
             weddingDate: weddingDate ? new Date(weddingDate) : null
           }
@@ -239,7 +240,7 @@ exports.updateUser = async (req, res) => {
     name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
-    weekOffDay
+    weekOffDay, biometricId
     // themeColor is already extracted above
   } = req.body;
 
@@ -295,6 +296,7 @@ exports.updateUser = async (req, res) => {
             accountNumber,
             ifscCode,
             branchName,
+            biometricId: biometricId || null,
             dob: dob ? new Date(dob) : null,
             weddingDate: weddingDate ? new Date(weddingDate) : null
           },
@@ -310,6 +312,7 @@ exports.updateUser = async (req, res) => {
             accountNumber,
             ifscCode,
             branchName,
+            biometricId: biometricId || null,
             dob: dob ? new Date(dob) : null,
             weddingDate: weddingDate ? new Date(weddingDate) : null
           }

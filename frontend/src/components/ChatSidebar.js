@@ -105,19 +105,29 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
     const messagesEndRef = useRef(null);
     const { theme } = useTheme();
 
+    // List of conversations sorted by unread first, then by last message time
+    const sortedConversations = [...conversations].sort((a, b) => {
+        if (a.unreadCount > 0 && b.unreadCount === 0) return -1;
+        if (a.unreadCount === 0 && b.unreadCount > 0) return 1;
+
+        const timeA = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
+        const timeB = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
+        return timeB - timeA;
+    });
+
     // Filtered conversations based on search
-    const filteredConversations = conversations.filter(c =>
+    const filteredConversations = sortedConversations.filter(c =>
         (c.name || c.username || '').toLowerCase().includes(searchConv.toLowerCase())
     );
 
     useEffect(() => {
         if (isOpen && targetUserId && conversations.length > 0) {
             const target = conversations.find(c => c.id === parseInt(targetUserId));
-            if (target) {
+            if (target && (!selectedUser || selectedUser.id !== target.id)) {
                 handleSelectUser(target);
             }
         }
-    }, [isOpen, targetUserId, conversations]);
+    }, [isOpen, targetUserId, conversations, selectedUser]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -191,6 +201,7 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
     };
 
     const handleSelectUser = (user) => {
+        if (selectedUser?.id === user.id) return;
         setSelectedUser(user);
         fetchMessages(user.id);
         markAsRead(user.id);
@@ -373,7 +384,9 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
                                                 <div className="ml-4 flex-1 overflow-hidden">
                                                     <div className="flex justify-between items-start mb-0.5">
                                                         <h3 className="font-semibold text-gray-800 truncate">{convUser.name || convUser.username}</h3>
-                                                        <span className="text-[10px] text-gray-400">12:30</span>
+                                                        <span className="text-[10px] text-gray-400">
+                                                            {convUser.lastMessageAt ? moment(convUser.lastMessageAt).format('HH:mm') : ''}
+                                                        </span>
                                                     </div>
                                                     <div className="flex justify-between items-center">
                                                         <p className="text-xs text-gray-500 truncate">{convUser.branch?.name || 'Main Office'}</p>

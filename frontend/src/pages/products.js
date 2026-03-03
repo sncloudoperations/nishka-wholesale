@@ -258,6 +258,7 @@ export default function Products() {
                 <th>Purity</th>
                 <th>Base Touch</th>
                 <th>HSN Code</th>
+                <th>Stock Type</th>
                 <th>GST %</th>
                 <th>Unit Qty</th>
                 {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <th className="text-right">Actions</th>}
@@ -287,6 +288,11 @@ export default function Products() {
                     {product.baseTouch !== null && product.baseTouch !== undefined ? `${product.baseTouch}%` : '-'}
                   </td>
                   <td className="text-slate-500 text-sm">{product.hsnCode || '-'}</td>
+                  <td>
+                    <span className={`px-2 py-1 rounded text-[10px] font-bold ${product.hasBarcode ? 'bg-blue-50 text-blue-600' : 'bg-orange-50 text-orange-600'}`}>
+                      {product.hasBarcode ? 'BARCODE' : 'NON-BARCODE'}
+                    </span>
+                  </td>
                   <td className="text-slate-500 text-sm">
                     {product.taxRate}%
                   </td>

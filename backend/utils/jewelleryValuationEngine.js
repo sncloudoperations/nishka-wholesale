@@ -50,7 +50,8 @@ const JewelleryValuationEngine = {
         baseTouch = 0,  // Standard purity for product
         boardRate = 0,
         gstPercent = 3,
-        stoneAmount = 0
+        stoneAmount = 0,
+        otherCharges = 0
     }) {
         const rate995 = this.getRate995(boardRate, gstPercent);
         const pureWeight = this.getPureWeight(netWeight, touch);
@@ -66,7 +67,7 @@ const JewelleryValuationEngine = {
         const makingPerGram = this.round(parseFloat(rate995) * (touchDiff / 100), 2);
         const makingAmount = this.round(makingPerGram * parseFloat(netWeight), 2);
 
-        const taxableAmount = this.round(parseFloat(metalAmount) + parseFloat(makingAmount) + parseFloat(stoneAmount), 2);
+        const taxableAmount = this.round(parseFloat(metalAmount) + parseFloat(makingAmount) + parseFloat(stoneAmount) + parseFloat(otherCharges), 2);
         const gstAmount = this.round(taxableAmount * (parseFloat(gstPercent) / 100), 2);
 
         return {
@@ -76,6 +77,7 @@ const JewelleryValuationEngine = {
             metalAmount: parseFloat(metalAmount),
             makingAmount: parseFloat(makingAmount),
             stoneAmount: parseFloat(stoneAmount),
+            otherCharges: parseFloat(otherCharges),
             taxableAmount: parseFloat(taxableAmount),
             gstAmount: parseFloat(gstAmount),
             grandTotal: this.round(parseFloat(taxableAmount) + parseFloat(gstAmount), 2)

@@ -91,6 +91,8 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
                     balanceStoneWeight: parseFloat(item.stoneWeight || 0) - parseFloat(item.barcodedStoneWeight || 0),
                     balanceNetWeight: parseFloat(item.netWeight || 0) - parseFloat(item.barcodedWeight || 0),
                     productName: item.product.name,
+                    hasBarcode: item.product.hasBarcode,
+                    unitQuantity: item.product.unitQuantity,
                     category: item.product.category?.name || 'Uncategorized',
                     categoryId: item.product.category?.id,
                     labelTemplateId: item.product.category?.labelTemplateId,
@@ -199,6 +201,7 @@ exports.createBarcodeDrafts = async (req, res) => {
                         touch: touch,
                         touchCode: touchCode,
                         stoneCharge: stoneCharge,
+                        quantity: parseInt(b.quantity) || 1,
                         status: 'Draft',
                         createdById: req.user.id,
                         stones: {
@@ -268,7 +271,7 @@ exports.addToStock = async (req, res) => {
                     await tx.purchaseItem.update({
                         where: { id: purchaseLine.id },
                         data: {
-                            barcodedQty: { increment: 1 },
+                            barcodedQty: { increment: barcode.quantity || 1 },
                             barcodedGrossWeight: { increment: barcode.grossWeight },
                             barcodedStoneWeight: { increment: barcode.stoneWeight },
                             barcodedWeight: { increment: barcode.netWeight }
@@ -281,7 +284,8 @@ exports.addToStock = async (req, res) => {
                     data: {
                         barcodeId: barcode.id, // Use ID relation
                         inwardWt: barcode.netWeight,
-                        balanceWt: barcode.netWeight
+                        balanceWt: barcode.netWeight,
+                        quantity: barcode.quantity || 1
                     }
                 });
 
@@ -480,6 +484,7 @@ exports.searchBarcodes = async (req, res) => {
     console.log('SKU SEARCH Query:', JSON.stringify(where));
 
     try {
+        // 1. Fetch Barcoded Items
         const barcodes = await prisma.barcodeMaster.findMany({
             where,
             include: {
@@ -497,7 +502,46 @@ exports.searchBarcodes = async (req, res) => {
             orderBy: { createdAt: 'desc' }
         });
 
-        const result = barcodes.map(b => ({
+        // 2. Fetch Bulk Stock (only if searching by barcode is NOT the primary goal, or if specific filters match)
+        let bulkResults = [];
+        if (!barcode || barcodes.length === 0) {
+            const bulkWhere = {
+                quantity: { gt: 0 },
+                product: { hasBarcode: false }
+            };
+
+            if (branchId && branchId !== 'all') bulkWhere.branchId = parseInt(branchId);
+            if (productId) bulkWhere.productId = parseInt(productId);
+            if (categoryId) bulkWhere.product = { ...bulkWhere.product, categoryId: parseInt(categoryId) };
+
+            const bulkStocks = await prisma.productStock.findMany({
+                where: bulkWhere,
+                include: {
+                    product: {
+                        include: { category: true }
+                    }
+                }
+            });
+
+            bulkResults = bulkStocks.map(s => ({
+                id: `bulk-${s.id}`,
+                barcode: 'BULK',
+                productName: s.product?.name,
+                category: s.product?.category?.name,
+                categoryId: s.product?.category?.id,
+                supplierName: '-',
+                grossWeight: (s.product?.grossWeight || 0) * s.quantity,
+                netWeight: (s.product?.netWeight || 0) * s.quantity,
+                stoneWeight: (s.product?.stoneWeight || 0) * s.quantity,
+                status: 'STOCK',
+                createdAt: s.product?.createdAt || new Date(),
+                purity: s.product?.purity || '-',
+                quantity: s.quantity,
+                isBulk: true
+            }));
+        }
+
+        const barcodedResults = barcodes.map(b => ({
             id: b.id,
             barcode: b.barcodeNo,
             productName: b.product?.name,
@@ -520,10 +564,11 @@ exports.searchBarcodes = async (req, res) => {
             purchaseCost: b.purchaseCost,
             createdBy: b.createdBy?.name || b.createdBy?.username,
             createdById: b.createdById,
-            stones: b.stones
+            stones: b.stones,
+            isBulk: false
         }));
 
-        res.json(result);
+        res.json([...barcodedResults, ...bulkResults]);
     } catch (error) {
         console.error('Error searching barcodes:', error);
         res.status(500).json({ error: error.message });
@@ -805,6 +850,123 @@ exports.unlockBarcode = async (req, res) => {
         res.json({ message: 'Barcode unlocked' });
     } catch (error) {
         console.error('Error unlocking barcode:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// SKU Reversal (Reverse generated barcode back to purchase line)
+exports.reverseBarcode = async (req, res) => {
+    const { barcodeNo, type = 'NORMAL' } = req.body;
+    const userId = req.user.id;
+
+    try {
+        const result = await prisma.$transaction(async (tx) => {
+            // 1. Fetch barcode details
+            const barcode = await tx.barcodeMaster.findFirst({
+                where: { barcodeNo },
+                include: {
+                    purchase: { include: { supplier: true } },
+                    product: { include: { category: true } }
+                }
+            });
+
+            if (!barcode) {
+                throw new Error('Barcode not found');
+            }
+
+            if (barcode.status === 'Sold') {
+                throw new Error('Cannot reverse a sold barcode');
+            }
+
+            // 2. Create Reversal Record
+            await tx.barcodeReversal.create({
+                data: {
+                    barcodeNo: barcode.barcodeNo,
+                    purchaseId: barcode.purchaseId,
+                    purchaseItemId: barcode.purchaseItemId,
+                    productId: barcode.productId,
+                    productName: barcode.product?.name,
+                    categoryName: barcode.product?.category?.name,
+                    supplierName: barcode.purchase?.supplier?.name,
+                    grossWeight: barcode.grossWeight,
+                    stoneWeight: barcode.stoneWeight,
+                    netWeight: barcode.netWeight,
+                    quantity: barcode.quantity,
+                    reversalById: userId,
+                    reversalType: type,
+                    branchId: barcode.branchId,
+                    purchaseInvoice: barcode.purchase?.invoiceNumber
+                }
+            });
+
+            // 3. Update Purchase Item Balance (Restore)
+            if (barcode.purchaseItemId) {
+                await tx.purchaseItem.update({
+                    where: { id: barcode.purchaseItemId },
+                    data: {
+                        barcodedQty: { decrement: barcode.quantity },
+                        barcodedGrossWeight: { decrement: barcode.grossWeight },
+                        barcodedStoneWeight: { decrement: barcode.stoneWeight },
+                        barcodedWeight: { decrement: barcode.netWeight }
+                    }
+                });
+            }
+
+            // 4. Delete related records that don't cascade automatically
+            await tx.stockLedger.deleteMany({
+                where: { barcodeId: barcode.id }
+            });
+
+            // 5. Delete Barcode Master (Cascades to Stones and History)
+            await tx.barcodeMaster.delete({
+                where: { id: barcode.id }
+            });
+
+            return { message: 'Barcode reversed successfully', barcodeNo };
+        });
+
+        res.json(result);
+    } catch (error) {
+        console.error('Error reversing barcode:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// Get Reversal History
+exports.getReversalHistory = async (req, res) => {
+    const { startDate, endDate, branchId, barcode } = req.query;
+
+    try {
+        const where = {};
+
+        if (branchId && branchId !== 'all') {
+            where.branchId = parseInt(branchId);
+        }
+
+        if (startDate && endDate) {
+            const end = new Date(endDate);
+            end.setHours(23, 59, 59, 999);
+            where.reversalDate = {
+                gte: new Date(startDate),
+                lte: end
+            };
+        }
+
+        if (barcode) {
+            where.barcodeNo = { contains: barcode, mode: 'insensitive' };
+        }
+
+        const history = await prisma.barcodeReversal.findMany({
+            where,
+            include: {
+                reversalBy: { select: { name: true, username: true } }
+            },
+            orderBy: { reversalDate: 'desc' }
+        });
+
+        res.json(history);
+    } catch (error) {
+        console.error('Error fetching reversal history:', error);
         res.status(500).json({ error: error.message });
     }
 };

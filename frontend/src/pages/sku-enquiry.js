@@ -421,14 +421,18 @@ export default function SkuEnquiry() {
                                                     onChange={() => toggleSelection(item.id)}
                                                 />
                                             </td>
-                                            <td className="px-4 py-3 font-mono font-medium text-slate-700">{item.barcode}</td>
+                                            <td className="px-4 py-3 font-mono font-medium text-slate-700">
+                                                {item.isBulk ? (
+                                                    <span className="px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded text-[10px] font-bold border border-slate-200">BULK</span>
+                                                ) : item.barcode}
+                                            </td>
                                             <td className="px-4 py-3">
                                                 <div className="font-medium">{item.productName}</div>
                                                 <div className="text-xs text-slate-500">{item.category}</div>
                                             </td>
                                             <td className="px-4 py-3">
                                                 <div className="text-sm font-medium text-slate-700">
-                                                    {item.designCode || designs.find(d => d.id === item.designId)?.name || '-'}
+                                                    {item.isBulk ? '-' : (item.designCode || designs.find(d => d.id === item.designId)?.name || '-')}
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3 text-slate-600">{item.supplierName}</td>
@@ -444,11 +448,11 @@ export default function SkuEnquiry() {
                                             </td>
                                             <td className="px-4 py-3 text-right">
                                                 <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600">
-                                                    {Math.floor((new Date() - new Date(item.createdAt)) / (1000 * 60 * 60 * 24))}d
+                                                    {item.isBulk ? `${item.quantity} pcs` : `${Math.floor((new Date() - new Date(item.createdAt)) / (1000 * 60 * 60 * 24))}d`}
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3">
-                                                <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${item.status === 'Approved' ? 'bg-green-100 text-green-700' :
+                                                <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${item.status === 'Approved' || item.status === 'STOCK' ? 'bg-green-100 text-green-700' :
                                                     item.status === 'Draft' ? 'bg-amber-100 text-amber-700' :
                                                         'bg-slate-100 text-slate-600'
                                                     }`}>

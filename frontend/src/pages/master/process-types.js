@@ -1,0 +1,216 @@
+import { useState, useEffect } from 'react';
+import Layout from '@/components/Layout';
+import api from '@/lib/api';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
+import { toast } from 'react-toastify';
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiX, FiSave } from 'react-icons/fi';
+
+export default function ProcessTypeMaster() {
+    const [processTypes, setProcessTypes] = useState([]);
+    const [search, setSearch] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    // Form State
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingId, setEditingId] = useState(null);
+    const [formData, setFormData] = useState({ name: '' });
+
+    useEffect(() => {
+        fetchProcessTypes();
+    }, []);
+
+    const fetchProcessTypes = async () => {
+        setLoading(true);
+        try {
+            const res = await api.get('/process-types');
+            setProcessTypes(res.data);
+        } catch (err) {
+            toast.error('Failed to load process types');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            if (editingId) {
+                await api.put(`/process-types/${editingId}`, formData);
+                toast.success('Process type updated successfully');
+            } else {
+                await api.post('/process-types', formData);
+                toast.success('Process type added successfully');
+            }
+            closeModal();
+            fetchProcessTypes();
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Operation failed');
+        }
+    };
+
+    const handleDelete = async (id) => {
+        const result = await showDeleteConfirm('Delete Process Type', 'Are you sure you want to delete this process type?');
+        if (!result.isConfirmed) return;
+
+        try {
+            await api.delete(`/process-types/${id}`);
+            toast.success('Process type deleted');
+            fetchProcessTypes();
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Failed to delete');
+        }
+    };
+
+    const openModal = (item = null) => {
+        if (item) {
+            setEditingId(item.id);
+            setFormData({ name: item.name });
+        } else {
+            setEditingId(null);
+            setFormData({ name: '' });
+        }
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setEditingId(null);
+        setFormData({ name: '' });
+    };
+
+    const filteredItems = processTypes.filter(s =>
+        s.name.toLowerCase().includes(search.toLowerCase())
+    );
+
+    return (
+        <div className="p-6 max-w-[1600px] mx-auto">
+            {/* Header */}
+            <div className="flex justify-between items-center mb-6">
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800">Process Type Master</h1>
+                    <p className="text-slate-500 text-sm mt-1">{filteredItems.length} types</p>
+                </div>
+                <button
+                    onClick={() => openModal()}
+                    className="bg-primary text-white px-5 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-primary-dark transition-all shadow-sm"
+                >
+                    <FiPlus size={16} /> Add Process Type
+                </button>
+            </div>
+
+            {/* Search Bar */}
+            <div className="mb-4">
+                <div className="relative max-w-md">
+                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                    <input
+                        type="text"
+                        placeholder="Search process types..."
+                        className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                </div>
+            </div>
+
+            <div className="card shadow-md border border-slate-200">
+                <div className="table-container">
+                    <table className="table-modern">
+                        <thead>
+                            <tr>
+                                <th style={{ width: '5%' }}>#</th>
+                                <th style={{ width: '80%' }}>Process Name</th>
+                                <th className="text-center" style={{ width: '15%' }}>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {loading ? (
+                                <tr><td colSpan="3" className="text-center py-8 text-slate-400">Loading...</td></tr>
+                            ) : filteredItems.length === 0 ? (
+                                <tr><td colSpan="3" className="text-center py-8 text-slate-400">No types found</td></tr>
+                            ) : (
+                                filteredItems.map((item, index) => (
+                                    <tr key={item.id}>
+                                        <td className="text-slate-500">{index + 1}</td>
+                                        <td className="font-semibold text-slate-800">{item.name}</td>
+                                        <td className="text-center">
+                                            <div className="flex items-center justify-center gap-2">
+                                                <button
+                                                    onClick={() => openModal(item)}
+                                                    className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                                                    title="Edit"
+                                                >
+                                                    <FiEdit2 size={14} />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDelete(item.id)}
+                                                    className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                                                    title="Delete"
+                                                >
+                                                    <FiTrash2 size={14} />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+
+                {/* Footer Summary */}
+                <div className="bg-slate-50 border-t border-slate-300 px-4 py-2 flex justify-between items-center">
+                    <div className="text-xs text-slate-500">
+                        Showing <span className="font-semibold">{filteredItems.length}</span> types
+                    </div>
+                </div>
+            </div>
+
+            {/* Modal */}
+            {isModalOpen && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+                    <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
+                        <div className="p-6 border-b border-slate-200 flex justify-between items-center">
+                            <h2 className="text-xl font-bold text-slate-800">
+                                {editingId ? 'Edit Process Type' : 'Add New Process Type'}
+                            </h2>
+                            <button onClick={closeModal} className="text-slate-400 hover:text-slate-600">
+                                <FiX size={20} />
+                            </button>
+                        </div>
+                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Process Name *</label>
+                                <input
+                                    type="text"
+                                    required
+                                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                    value={formData.name}
+                                    onChange={e => setFormData({ ...formData, name: e.target.value })}
+                                    placeholder="e.g. Casting, Polishing, Hallmarking"
+                                />
+                            </div>
+
+                            <div className="flex gap-3 pt-4">
+                                <button
+                                    type="button"
+                                    onClick={closeModal}
+                                    className="flex-1 px-4 py-2 border border-slate-300 rounded-lg font-semibold text-sm text-slate-700 hover:bg-slate-50 transition-all"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="flex-1 px-4 py-2 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-primary-dark transition-all flex justify-center items-center gap-2"
+                                >
+                                    <FiSave size={16} /> {editingId ? 'Update Type' : 'Create Type'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+ProcessTypeMaster.getLayout = (page) => <Layout>{page}</Layout>;

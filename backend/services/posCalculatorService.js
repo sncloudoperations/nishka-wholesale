@@ -90,6 +90,7 @@ const PosCalculatorService = {
             finalAmount: finalAmount.toDecimalPlaces(2).toNumber(),
             gstAmount: gstAmount.toDecimalPlaces(2).toNumber(),
             grandTotal: grandTotal.toDecimalPlaces(2).toNumber(),
+            stoneCharge: stoneCharge.toDecimalPlaces(2).toNumber(),
 
             // Intermediate Steps
             gstLs: gstLs.toDecimalPlaces(2).toNumber(),

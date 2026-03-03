@@ -1,0 +1,823 @@
+import { useState, useEffect } from 'react';
+import Layout from '@/components/Layout';
+import api from '@/lib/api';
+import { FiPlus, FiTrash2, FiSave, FiUser, FiFileText, FiEdit2, FiEye, FiBox } from 'react-icons/fi';
+import { showDeleteConfirm } from '@/utils/sweetAlert';
+import SearchableSelect from '@/components/SearchableSelect';
+import { toast } from 'react-toastify';
+
+export default function MaterialIssue() {
+    const [issues, setIssues] = useState([]);
+    const [workers, setWorkers] = useState([]);
+    const [products, setProducts] = useState([]);
+    const [jobCards, setJobCards] = useState([]);
+    const [stones, setStones] = useState([]);
+    const [processTypes, setProcessTypes] = useState([]);
+    const [bulkStock, setBulkStock] = useState({ metals: [], stones: [] });
+    const [showModal, setShowModal] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [editingId, setEditingId] = useState(null);
+    const [isViewOnly, setIsViewOnly] = useState(false);
+
+    const [formData, setFormData] = useState({
+        issueNumber: `ISS-${Date.now().toString().slice(-6)}`,
+        date: new Date().toISOString().split('T')[0],
+        workerId: '',
+        jobCardId: '',
+        processTypeId: '',
+        remarks: '',
+        items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', purity: '', pureWeight: '' }],
+        branchId: '', // Added for admin
+    });
+
+    const [filters, setFilters] = useState({
+        startDate: '',
+        endDate: '',
+        workerId: '',
+        jobCardId: '',
+        status: ''
+    });
+
+    const [user, setUser] = useState(null);
+    const [branches, setBranches] = useState([]);
+
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            const userData = JSON.parse(storedUser);
+            setUser(userData);
+            if (userData.role === 'admin') {
+                fetchBranches();
+            }
+        }
+        fetchInitialData();
+    }, []);
+
+    useEffect(() => {
+        if (showModal) {
+            if (user?.role !== 'admin' || formData.branchId) {
+                fetchBulkStock(formData.branchId);
+            }
+        }
+    }, [showModal, formData.branchId, user]);
+
+    const fetchBulkStock = async (branchId) => {
+        if (user?.role === 'admin' && !branchId) {
+            setBulkStock({ metals: [], stones: [] });
+            return;
+        }
+        try {
+            const url = `/production/bulk-stock${branchId ? `?branchId=${branchId}` : ''}`;
+            const res = await api.get(url);
+            setBulkStock(res.data);
+        } catch (error) {
+            console.error('Error fetching bulk stock:', error);
+            // Optionally set empty stock on error to avoid stale data
+            setBulkStock({ metals: [], stones: [] });
+        }
+    };
+
+    const fetchBranches = async () => {
+        try {
+            const res = await api.get('/branches');
+            setBranches(res.data);
+        } catch (error) {
+            console.error('Error fetching branches:', error);
+        }
+    };
+
+
+    const fetchInitialData = async () => {
+        try {
+            const queryParams = new URLSearchParams();
+            if (filters.startDate) queryParams.append('startDate', filters.startDate);
+            if (filters.endDate) queryParams.append('endDate', filters.endDate);
+            if (filters.workerId) queryParams.append('workerId', filters.workerId);
+            if (filters.jobCardId) queryParams.append('jobCardId', filters.jobCardId);
+            if (filters.status) queryParams.append('status', filters.status);
+
+            const [issueRes, workerRes, productRes, jcRes, stoneRes, ptRes] = await Promise.all([
+                api.get(`/production/issues?${queryParams.toString()}`),
+                api.get('/users?role=worker'),
+                api.get('/products'),
+                api.get('/production/job-cards'),
+                api.get('/stones'),
+                api.get('/process-types')
+            ]);
+            setIssues(issueRes.data);
+            setWorkers(workerRes.data);
+            setProducts(productRes.data);
+            setJobCards(jcRes.data);
+            setStones(stoneRes.data || []);
+            setProcessTypes(ptRes.data || []);
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchInitialData();
+    }, [filters]);
+
+    const addItem = () => {
+        setFormData({
+            ...formData,
+            items: [...formData.items, { productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', purity: '', pureWeight: '' }]
+        });
+    };
+
+    const removeItem = (idx) => {
+        const newItems = formData.items.filter((_, i) => i !== idx);
+        setFormData({ ...formData, items: newItems });
+    };
+
+    const updateItem = (idx, field, value) => {
+        const newItems = [...formData.items];
+        newItems[idx][field] = value;
+
+        // Auto-calculate pure weight if weight or purity changes (for Metals)
+        if (newItems[idx].type === 'PRODUCT' && (field === 'weight' || field === 'purity')) {
+            const weight = parseFloat(newItems[idx].weight || 0);
+            const purity = parseFloat(newItems[idx].purity || 0);
+            if (weight && purity) {
+                newItems[idx].pureWeight = (weight * purity / 100).toFixed(3);
+            }
+        }
+
+        setFormData({ ...formData, items: newItems });
+
+        // Auto-calculate pureWeight
+        if (field === 'weight' || field === 'purity' || field === 'productId') {
+            const it = newItems[idx];
+            if (it.type === 'PRODUCT' && it.weight && it.purity) {
+                const w = parseFloat(it.weight || 0);
+                const p = parseFloat(it.purity || 0);
+                newItems[idx].pureWeight = (w * p / 100).toFixed(3);
+            }
+        }
+
+        setFormData({ ...formData, items: newItems });
+
+        // Real-time validation for weight/quantity
+        if (field === 'weight' || field === 'quantity' || field === 'productId' || field === 'stoneId' || field === 'purity') {
+            const item = newItems[idx];
+            if (item.type === 'PRODUCT' && item.productId && item.purity) {
+                const stock = bulkStock.metals.find(m => m.id === parseInt(item.productId) && m.purity === item.purity.toString());
+                if (stock) {
+                    const totalUsed = newItems.reduce((sum, it) => (it.type === 'PRODUCT' && it.productId === item.productId && it.purity === item.purity) ? sum + parseFloat(it.weight || 0) : sum, 0);
+                    if (totalUsed > parseFloat(stock.availableWeight)) {
+                        toast.warning(`Total weight for ${stock.name} (${item.purity}) exceeds available stock!`, { toastId: `stock-warn-${item.productId}-${item.purity}` });
+                    }
+                }
+            } else if (item.type === 'STONE' && item.stoneId) {
+                const stock = bulkStock.stones.find(s => s.id === parseInt(item.stoneId));
+                if (stock) {
+                    const totalUsedWeight = newItems.reduce((sum, it) => (it.type === 'STONE' && it.stoneId === item.stoneId) ? sum + parseFloat(it.weight || 0) : sum, 0);
+                    const totalUsedQty = newItems.reduce((sum, it) => (it.type === 'STONE' && it.stoneId === item.stoneId) ? sum + parseInt(it.quantity || 0) : sum, 0);
+                    if (totalUsedWeight > parseFloat(stock.availableWeight) || totalUsedQty > parseInt(stock.availablePieces)) {
+                        toast.warning(`Total for ${stock.name} exceeds available stock!`, { toastId: `stock-warn-${item.stoneId}` });
+                    }
+                }
+            }
+        }
+    };
+
+    const handleView = (issue) => {
+        setEditingId(issue.id);
+        setIsViewOnly(true);
+        const transformedItems = issue.items.map(item => ({
+            type: item.productId ? 'PRODUCT' : 'STONE',
+            productId: item.productId || '',
+            stoneId: item.stoneId || '',
+            weight: item.weight,
+            quantity: item.quantity,
+            purity: item.purity || '',
+            pureWeight: item.pureWeight || ''
+        }));
+
+        setFormData({
+            issueNumber: issue.issueNumber,
+            date: new Date(issue.date).toISOString().split('T')[0],
+            workerId: issue.workerId,
+            jobCardId: issue.jobCardId || '',
+            processTypeId: issue.processTypeId || '',
+            remarks: issue.remarks || '',
+            items: transformedItems,
+            branchId: issue.branchId
+        });
+        setShowModal(true);
+    };
+
+    const handleEdit = (issue) => {
+        setEditingId(issue.id);
+        setIsViewOnly(false);
+        const transformedItems = issue.items.map(item => ({
+            type: item.productId ? 'PRODUCT' : 'STONE',
+            productId: item.productId || '',
+            stoneId: item.stoneId || '',
+            weight: item.weight,
+            quantity: item.quantity,
+            purity: item.purity || '',
+            pureWeight: item.pureWeight || ''
+        }));
+
+        setFormData({
+            issueNumber: issue.issueNumber,
+            date: new Date(issue.date).toISOString().split('T')[0],
+            workerId: issue.workerId,
+            jobCardId: issue.jobCardId || '',
+            processTypeId: issue.processTypeId || '',
+            remarks: issue.remarks || '',
+            items: transformedItems,
+            branchId: issue.branchId
+        });
+        setShowModal(true);
+    };
+
+    const handleDelete = async (id) => {
+        const result = await showDeleteConfirm('Cancel Issue', 'Are you sure you want to cancel this material issue? This action cannot be undone.');
+        if (result.isConfirmed) {
+            try {
+                await api.delete(`/production/issues/${id}`);
+                toast.success('Material issue cancelled successfully');
+                fetchInitialData();
+            } catch (error) {
+                console.error('Error deleting issue:', error);
+                toast.error(error.response?.data?.error || 'Failed to cancel issue');
+            }
+        }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        // Frontend Validation
+        if (!formData.workerId) {
+            toast.error('Please select a Smith / Worker');
+            return;
+        }
+
+        if (user?.role === 'admin' && !formData.branchId) {
+            toast.error('Please select a Target Branch');
+            return;
+        }
+
+        if (formData.items.length === 0) {
+            toast.error('At least one item is required');
+            return;
+        }
+
+        for (let i = 0; i < formData.items.length; i++) {
+            const item = formData.items[i];
+            const weight = parseFloat(item.weight || 0);
+            if (weight <= 0) {
+                toast.error(`Weight for item ${i + 1} must be greater than 0`);
+                return;
+            }
+            if (item.type === 'PRODUCT' && !item.productId) {
+                toast.error(`Please select a metal for item ${i + 1}`);
+                return;
+            }
+            if (item.type === 'STONE' && !item.stoneId) {
+                toast.error(`Please select a stone for item ${i + 1}`);
+                return;
+            }
+            if (item.type === 'PRODUCT' && item.productId) {
+                const stock = bulkStock.metals.find(m => m.id === parseInt(item.productId));
+                const totalUsedWeight = formData.items.reduce((sum, it) => (it.type === 'PRODUCT' && it.productId === item.productId) ? sum + parseFloat(it.weight || 0) : sum, 0);
+                const available = parseFloat(stock?.availableWeight || 0);
+                if (totalUsedWeight > available) {
+                    toast.error(`Insufficient stock for ${stock?.name || 'Metal'}. Total requested: ${totalUsedWeight.toFixed(3)}g, Available: ${available.toFixed(3)}g`);
+                    return;
+                }
+            } else if (item.type === 'STONE' && item.stoneId) {
+                const stock = bulkStock.stones.find(s => s.id === parseInt(item.stoneId));
+                const totalUsedWeight = formData.items.reduce((sum, it) => (it.type === 'STONE' && it.stoneId === item.stoneId) ? sum + parseFloat(it.weight || 0) : sum, 0);
+                const totalUsedQty = formData.items.reduce((sum, it) => (it.type === 'STONE' && it.stoneId === item.stoneId) ? sum + parseInt(it.quantity || 0) : sum, 0);
+
+                const availableWeight = parseFloat(stock?.availableWeight || 0);
+                const availablePieces = parseInt(stock?.availablePieces || 0);
+
+                if (totalUsedWeight > availableWeight) {
+                    toast.error(`Insufficient weight for ${stock?.name || 'Stone'}. Total requested: ${totalUsedWeight.toFixed(3)}ct, Available: ${availableWeight.toFixed(3)}ct`);
+                    return;
+                }
+                if (totalUsedQty > availablePieces) {
+                    toast.error(`Insufficient pieces for ${stock?.name || 'Stone'}. Total requested: ${totalUsedQty} pcs, Available: ${availablePieces} pcs`);
+                    return;
+                }
+            }
+        }
+
+        try {
+            if (editingId) {
+                await api.put(`/production/issues/${editingId}`, formData);
+                toast.success('Material issue updated successfully');
+            } else {
+                await api.post('/production/issues', formData);
+                toast.success('Material issue saved successfully');
+            }
+            setShowModal(false);
+            setEditingId(null);
+            setIsViewOnly(false);
+            fetchInitialData();
+            // Force refresh bulk stock for the next open
+            if (user?.role !== 'admin' || formData.branchId) {
+                fetchBulkStock(formData.branchId);
+            }
+            setFormData({
+                issueNumber: `ISS-${Date.now().toString().slice(-6)}`,
+                date: new Date().toISOString().split('T')[0],
+                workerId: '',
+                jobCardId: '',
+                processTypeId: '',
+                remarks: '',
+                items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', purity: '', pureWeight: '' }]
+            });
+        } catch (error) {
+            console.error('Error creating issue:', error);
+            const msg = error.response?.data?.error || error.response?.data?.message || 'Failed to save issue';
+            toast.error(`Error: ${msg}`);
+        }
+    };
+
+    return (
+        <div className="space-y-6">
+            <div className="bg-primary p-6 rounded-xl text-white flex justify-between items-center shadow-lg">
+                <div>
+                    <h1 className="text-2xl font-bold text-white mb-0.5">Material Issue</h1>
+                    <p className="text-blue-100 text-sm opacity-90">Issue raw gold and stones to smiths/workers</p>
+                </div>
+                <button
+                    onClick={() => {
+                        setIsViewOnly(false);
+                        setEditingId(null);
+                        setFormData({
+                            issueNumber: `ISS-${Date.now().toString().slice(-6)}`,
+                            date: new Date().toISOString().split('T')[0],
+                            workerId: '',
+                            jobCardId: '',
+                            processTypeId: '',
+                            remarks: '',
+                            items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', purity: '', pureWeight: '' }],
+                            branchId: ''
+                        });
+                        setShowModal(true);
+                    }}
+                    className="flex items-center gap-2 bg-white text-primary hover:bg-blue-50 px-6 py-2.5 rounded-lg transition-all font-bold shadow-md transform hover:scale-105 active:scale-95"
+                >
+                    <FiPlus /> New Issue
+                </button>
+            </div>
+
+            {/* Filter Bar */}
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 grid grid-cols-2 md:grid-cols-5 gap-4 items-end">
+                <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-gray-500 uppercase">Start Date</label>
+                    <input type="date" className="w-full px-3 py-2 border rounded-lg text-sm" value={filters.startDate} onChange={e => setFilters({ ...filters, startDate: e.target.value })} />
+                </div>
+                <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-gray-500 uppercase">End Date</label>
+                    <input type="date" className="w-full px-3 py-2 border rounded-lg text-sm" value={filters.endDate} onChange={e => setFilters({ ...filters, endDate: e.target.value })} />
+                </div>
+                <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-gray-500 uppercase">Worker</label>
+                    <SearchableSelect
+                        options={workers.map(w => ({ label: w.name, value: w.id }))}
+                        value={filters.workerId}
+                        onChange={val => setFilters({ ...filters, workerId: val })}
+                        placeholder="All Workers"
+                        variant="standard"
+                        className="w-full"
+                    />
+                </div>
+                <div className="space-y-1">
+                    <label className="text-[10px] font-bold text-gray-500 uppercase">Status</label>
+                    <SearchableSelect
+                        options={[
+                            { label: 'Issued', value: 'ISSUED' },
+                            { label: 'Cancelled', value: 'CANCELLED' }
+                        ]}
+                        value={filters.status}
+                        onChange={val => setFilters({ ...filters, status: val })}
+                        placeholder="All Status"
+                        variant="standard"
+                        className="w-full"
+                    />
+                </div>
+                <div className="flex gap-2">
+                    <button onClick={() => setFilters({ startDate: '', endDate: '', workerId: '', jobCardId: '', status: '' })} className="text-xs text-red-500 hover:underline">Reset Filters</button>
+                </div>
+            </div>
+
+            {/* Issues List */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <table className="w-full text-left">
+                    <thead className="bg-gray-50 border-b border-gray-100">
+                        <tr>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Issue No</th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Date</th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Worker</th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Process Type</th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Job Card</th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Items</th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Gross Wt</th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Pure Wt</th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Status</th>
+                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase text-center">Actions</th>
+                        </tr>
+
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 text-sm">
+                        {issues.map((issue) => (
+                            <tr key={issue.id} className={issue.status === 'CANCELLED' ? 'bg-gray-50 opacity-60' : ''}>
+                                <td className={`px-6 py-4 font-bold ${issue.status === 'CANCELLED' ? 'text-gray-400 line-through' : 'text-primary'}`}>{issue.issueNumber}</td>
+                                <td className="px-6 py-4">{new Date(issue.date).toLocaleDateString()}</td>
+                                <td className="px-6 py-4 flex items-center gap-2">
+                                    <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px]"><FiUser /></div>
+                                    {issue.worker.name}
+                                </td>
+                                <td className="px-6 py-4">
+                                    {issue.processType ? (
+                                        <span className="bg-slate-100 px-2 py-1 rounded border border-slate-200 text-[10px] font-bold text-slate-600">
+                                            {issue.processType.name}
+                                        </span>
+                                    ) : '-'}
+                                </td>
+                                <td className="px-6 py-4">{issue.jobCard?.jobCardNumber || '-'}</td>
+                                <td className="px-6 py-4">{issue.items.length} Items</td>
+                                <td className="px-6 py-4 font-medium text-slate-700">{issue.items.reduce((sum, item) => sum + parseFloat(item.weight || 0), 0).toFixed(3)}g</td>
+                                <td className="px-6 py-4 font-medium text-green-600">{issue.items.reduce((sum, item) => sum + parseFloat(item.pureWeight || 0), 0).toFixed(3)}g</td>
+                                <td className="px-6 py-4">
+                                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold ${issue.status === 'CANCELLED' ? 'bg-red-100 text-red-600' : 'bg-primary/10 text-primary'}`}>
+                                        {issue.status}
+                                    </span>
+                                </td>
+                                <td className="px-6 py-4">
+                                    <div className="flex justify-center items-center gap-2">
+                                        <button onClick={() => handleView(issue)} className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors" title="View Details">
+                                            <FiEye size={16} />
+                                        </button>
+                                        {issue.status !== 'CANCELLED' ? (
+                                            <>
+                                                <button onClick={() => handleEdit(issue)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors" title="Edit">
+                                                    <FiEdit2 size={16} />
+                                                </button>
+                                                <button onClick={() => handleDelete(issue.id)} className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors" title="Cancel/Delete">
+                                                    <FiTrash2 size={16} />
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <span className="text-[10px] text-gray-400 font-bold italic px-1">Cancelled</span>
+                                        )}
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+
+                        {/* Grid Summary Row */}
+                        {issues.length > 0 && (
+                            <tr className="bg-slate-50 font-black border-t-2 border-slate-200">
+                                <td className="px-6 py-4 text-primary uppercase tracking-wider text-xs">Total Summary</td>
+                                <td className="px-6 py-4 text-gray-500 font-bold">{issues.filter(i => i.status !== 'CANCELLED').length} Active</td>
+                                <td className="px-6 py-4" colSpan={3}></td>
+                                <td className="px-6 py-4">
+                                    <div className="text-primary font-bold">{issues.reduce((sum, i) => sum + (i.status !== 'CANCELLED' ? i.items.length : 0), 0)} Items</div>
+                                </td>
+                                <td className="px-6 py-4 text-slate-700 font-black">
+                                    {issues.reduce((sum, i) => sum + (i.status !== 'CANCELLED' ? i.items.reduce((acc, item) => acc + parseFloat(item.weight || 0), 0) : 0), 0).toFixed(3)}g
+                                </td>
+                                <td className="px-6 py-4 text-green-600 font-black">
+                                    {issues.reduce((sum, i) => sum + (i.status !== 'CANCELLED' ? i.items.reduce((acc, item) => acc + parseFloat(item.pureWeight || 0), 0) : 0), 0).toFixed(3)}g
+                                </td>
+                                <td className="px-6 py-4" colSpan={2}></td>
+                            </tr>
+
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            {/* Modal */}
+            {showModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-8 animate-in slide-in-from-bottom-4 duration-300">
+                        <form onSubmit={handleSubmit}>
+                            <div className="bg-[#1e293b] p-4 flex justify-between items-center text-white border-b border-white/10">
+                                <h2 className="text-xl font-bold flex items-center gap-3 text-white">
+                                    <FiFileText className="text-blue-400" />
+                                    {isViewOnly ? 'View Material Issue' : (editingId ? 'Edit Material Issue' : 'New Material Issue Voucher')}
+                                </h2>
+                                <button
+                                    type="button"
+                                    onClick={() => { setShowModal(false); setEditingId(null); setIsViewOnly(false); }}
+                                    className="text-white hover:bg-white/10 p-2 rounded-full transition-colors"
+                                >
+                                    <FiPlus className="rotate-45" size={24} />
+                                </button>
+                            </div>
+
+                            <div className="p-6 space-y-6">
+                                <div className="grid grid-cols-4 gap-4">
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-500 uppercase">Voucher No</label>
+                                        <input readOnly className="w-full px-3 py-2 bg-gray-50 border rounded-lg outline-none" value={formData.issueNumber} />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-500 uppercase">Issue Date</label>
+                                        <input type="date" disabled={isViewOnly} className="w-full px-3 py-2 border rounded-lg outline-none focus:ring-1 focus:ring-primary" value={formData.date} onChange={e => setFormData({ ...formData, date: e.target.value })} />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-500 uppercase">Smith / Worker</label>
+                                        <SearchableSelect
+                                            options={workers.map(w => ({ label: w.name, value: w.id }))}
+                                            value={formData.workerId}
+                                            onChange={val => setFormData({ ...formData, workerId: val || '' })}
+                                            placeholder="Select Worker"
+                                            variant="standard"
+                                            className="w-full"
+                                            disabled={isViewOnly}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-500 uppercase">Link Job Card</label>
+                                        <SearchableSelect
+                                            options={jobCards.map(jc => ({ label: jc.jobCardNumber, value: jc.id }))}
+                                            value={formData.jobCardId}
+                                            onChange={val => setFormData({ ...formData, jobCardId: val || '' })}
+                                            placeholder="No Job Card"
+                                            variant="standard"
+                                            className="w-full"
+                                            disabled={isViewOnly}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-500 uppercase">Process Type</label>
+                                        <SearchableSelect
+                                            options={processTypes.map(pt => ({ label: pt.name, value: pt.id }))}
+                                            value={formData.processTypeId}
+                                            onChange={val => setFormData({ ...formData, processTypeId: val || '' })}
+                                            placeholder="Select Process"
+                                            variant="standard"
+                                            className="w-full"
+                                            disabled={isViewOnly}
+                                        />
+                                    </div>
+                                    {user?.role === 'admin' && (
+                                        <div className="space-y-1">
+                                            <label className="text-xs font-bold text-gray-500 uppercase text-primary">Target Branch</label>
+                                            <SearchableSelect
+                                                options={branches.map(b => ({ label: b.name, value: b.id }))}
+                                                value={formData.branchId}
+                                                onChange={val => setFormData({ ...formData, branchId: val || '' })}
+                                                placeholder="Select Branch"
+                                                variant="standard"
+                                                className="w-full"
+                                                disabled={isViewOnly}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+
+
+                                <div className="space-y-3">
+                                    <div className="flex justify-between items-center">
+                                        <h3 className="text-xs font-bold text-gray-500 uppercase">Material Items</h3>
+                                        {!isViewOnly && (
+                                            <button type="button" onClick={addItem} className="text-primary text-xs font-bold hover:underline flex items-center gap-1">
+                                                <FiPlus /> Add Row
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="border border-gray-100 rounded-lg overflow-hidden">
+                                        <table className="w-full">
+                                            <thead className="bg-gray-50 text-[10px] font-bold text-gray-500 uppercase">
+                                                <tr>
+                                                    <th className="px-4 py-2 text-left">Type</th>
+                                                    <th className="px-4 py-2 text-left">Item</th>
+                                                    <th className="px-4 py-2 text-left text-primary">Available</th>
+                                                    <th className="px-4 py-2 text-left">Quantity</th>
+                                                    <th className="px-4 py-2 text-left">Purity</th>
+                                                    <th className="px-4 py-2 text-left">Weight (g/ct)</th>
+                                                    <th className="px-4 py-2 text-left">Pure Weight</th>
+                                                    <th className="px-4 py-2"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-50">
+                                                {formData.items.map((item, idx) => {
+                                                    const getStockInfo = () => {
+                                                        if (item.type === 'PRODUCT' && item.productId && item.purity) {
+                                                            const m = bulkStock.metals.find(x => x.id === parseInt(item.productId) && x.purity === item.purity.toString());
+                                                            if (!m) return '0.000 g';
+                                                            const alreadyUsed = formData.items.slice(0, idx).reduce((sum, it) =>
+                                                                (it.type === 'PRODUCT' && it.productId === item.productId && it.purity === item.purity) ? sum + parseFloat(it.weight || 0) : sum
+                                                                , 0);
+                                                            const remaining = Math.max(0, parseFloat(m.availableWeight) - alreadyUsed);
+                                                            return `${remaining.toFixed(3)} g`;
+                                                        } else if (item.type === 'STONE' && item.stoneId) {
+                                                            const s = bulkStock.stones.find(x => x.id === parseInt(item.stoneId));
+                                                            if (!s) return '0 pcs / 0.000 ct';
+                                                            const alreadyUsedWeight = formData.items.slice(0, idx).reduce((sum, it) =>
+                                                                (it.type === 'STONE' && it.stoneId === item.stoneId) ? sum + parseFloat(it.weight || 0) : sum
+                                                                , 0);
+                                                            const alreadyUsedQty = formData.items.slice(0, idx).reduce((sum, it) =>
+                                                                (it.type === 'STONE' && it.stoneId === item.stoneId) ? sum + parseInt(it.quantity || 0) : sum
+                                                                , 0);
+                                                            const remainingWeight = Math.max(0, parseFloat(s.availableWeight) - alreadyUsedWeight);
+                                                            const remainingQty = Math.max(0, parseInt(s.availablePieces) - alreadyUsedQty);
+                                                            return `${remainingQty} pcs / ${remainingWeight.toFixed(3)} ct`;
+                                                        }
+                                                        return '-';
+                                                    };
+
+                                                    const productTotals = bulkStock.metals.reduce((acc, m) => {
+                                                        acc[m.id] = (acc[m.id] || 0) + Number(m.availableWeight);
+                                                        return acc;
+                                                    }, {});
+
+                                                    const metalOptions = bulkStock.metals.map(m => ({
+                                                        label: `${m.name} (${m.purity} - ${Number(m.availableWeight).toFixed(3)}g)`,
+                                                        value: `${m.id}-${m.purity}`,
+                                                        productId: m.id,
+                                                        purity: m.purity,
+                                                        groupName: `${m.name} (Total: ${productTotals[m.id].toFixed(3)}g)`
+                                                    }));
+
+                                                    const stoneOptions = bulkStock.stones.map(s => ({
+                                                        label: `${s.name} (${s.availablePieces}pcs / ${s.availableWeight}ct)`,
+                                                        value: s.id
+                                                    }));
+
+                                                    return (
+                                                        <tr key={idx}>
+                                                            <td className="px-2 py-2 w-24 min-w-[96px]">
+                                                                <select disabled={isViewOnly} className="w-full px-2 py-1 text-sm border-none bg-transparent outline-none font-bold text-gray-700" value={item.type} onChange={e => updateItem(idx, 'type', e.target.value)}>
+                                                                    <option value="PRODUCT">Metal</option>
+                                                                    <option value="STONE">Stone</option>
+                                                                </select>
+                                                            </td>
+                                                            <td className="px-2 py-2 min-w-[200px]">
+                                                                {item.type === 'PRODUCT' ? (
+                                                                    <SearchableSelect
+                                                                        options={metalOptions}
+                                                                        value={item.productId ? `${item.productId}-${item.purity}` : ''}
+                                                                        onChange={(val, opt) => {
+                                                                            if (opt) {
+                                                                                updateItem(idx, 'productId', opt.productId);
+                                                                                updateItem(idx, 'purity', opt.purity);
+                                                                            }
+                                                                        }}
+                                                                        placeholder="Search Metal..."
+                                                                        variant="grid"
+                                                                        className="w-full"
+                                                                        disabled={isViewOnly}
+                                                                    />
+                                                                ) : (
+                                                                    <SearchableSelect
+                                                                        options={stoneOptions}
+                                                                        value={item.stoneId}
+                                                                        onChange={(val) => updateItem(idx, 'stoneId', val)}
+                                                                        placeholder="Search Stone..."
+                                                                        variant="grid"
+                                                                        className="w-full"
+                                                                        disabled={isViewOnly}
+                                                                    />
+                                                                )}
+                                                            </td>
+                                                            <td className="px-2 py-2 text-xs font-bold text-primary whitespace-nowrap">
+                                                                {getStockInfo()}
+                                                            </td>
+                                                            <td className="px-2 py-2">
+                                                                <input
+                                                                    type="number"
+                                                                    disabled={isViewOnly}
+                                                                    className={`w-full px-2 py-1 text-sm border-none bg-transparent outline-none focus:bg-white rounded transition-colors ${(() => {
+                                                                        if (item.type === 'STONE' && item.stoneId) {
+                                                                            const s = bulkStock.stones.find(x => x.id === parseInt(item.stoneId));
+                                                                            if (s) {
+                                                                                const totalUsed = formData.items.reduce((sum, it) => (it.type === 'STONE' && it.stoneId === item.stoneId) ? sum + parseInt(it.quantity || 0) : sum, 0);
+                                                                                return totalUsed > parseInt(s.availablePieces) ? 'bg-red-50 text-red-600 font-bold' : '';
+                                                                            }
+                                                                        }
+                                                                        return '';
+                                                                    })()}`}
+                                                                    value={item.quantity}
+                                                                    onChange={e => updateItem(idx, 'quantity', e.target.value)}
+                                                                />
+                                                            </td>
+                                                            <td className="px-2 py-2">
+                                                                <input type="text" disabled={isViewOnly} className="w-full px-2 py-1 text-sm border-none bg-transparent outline-none" value={item.purity} onChange={e => updateItem(idx, 'purity', e.target.value)} placeholder="e.g. 91.6" />
+                                                            </td>
+                                                            <td className="px-2 py-2">
+                                                                <input
+                                                                    type="number"
+                                                                    step="0.001"
+                                                                    disabled={isViewOnly}
+                                                                    className={`w-full px-2 py-1 text-sm border-none bg-transparent outline-none focus:bg-white rounded transition-colors ${(() => {
+                                                                        if (item.type === 'PRODUCT' && item.productId && item.purity) {
+                                                                            const m = bulkStock.metals.find(x => x.id === parseInt(item.productId) && x.purity === item.purity.toString());
+                                                                            if (m) {
+                                                                                const totalUsed = formData.items.reduce((sum, it) => (it.type === 'PRODUCT' && it.productId === item.productId && it.purity === item.purity) ? sum + parseFloat(it.weight || 0) : sum, 0);
+                                                                                return totalUsed > parseFloat(m.availableWeight) ? 'bg-red-50 text-red-600 font-bold' : '';
+                                                                            }
+                                                                        } else if (item.type === 'STONE' && item.stoneId) {
+                                                                            const s = bulkStock.stones.find(x => x.id === parseInt(item.stoneId));
+                                                                            if (s) {
+                                                                                const totalUsed = formData.items.reduce((sum, it) => (it.type === 'STONE' && it.stoneId === item.stoneId) ? sum + parseFloat(it.weight || 0) : sum, 0);
+                                                                                return totalUsed > parseFloat(s.availableWeight) ? 'bg-red-50 text-red-600 font-bold' : '';
+                                                                            }
+                                                                        }
+                                                                        return '';
+                                                                    })()}`}
+                                                                    value={item.weight}
+                                                                    onChange={e => updateItem(idx, 'weight', e.target.value)}
+                                                                    placeholder="0.000"
+                                                                />
+                                                            </td>
+                                                            <td className="px-2 py-2">
+                                                                <input
+                                                                    type="number"
+                                                                    step="0.001"
+                                                                    disabled={isViewOnly}
+                                                                    className="w-full px-2 py-1 text-sm border-none bg-transparent font-bold text-primary outline-none"
+                                                                    value={item.pureWeight}
+                                                                    onChange={e => updateItem(idx, 'pureWeight', e.target.value)}
+                                                                    placeholder="0.000"
+                                                                />
+                                                            </td>
+                                                            <td className="px-2 py-2 text-center">
+                                                                {!isViewOnly && (
+                                                                    <button type="button" onClick={() => removeItem(idx)} className="text-red-400 hover:text-red-600 transition-colors p-1 rounded-full hover:bg-red-50">
+                                                                        <FiTrash2 size={16} />
+                                                                    </button>
+                                                                )}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    {/* Touch-wise Summary */}
+                                    {formData.items.filter(item => item.type === 'PRODUCT' && item.weight).length > 0 && (
+                                        <div className="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                                            <h4 className="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-2"><FiBox /> Touch-wise Total Weight Summary</h4>
+                                            <div className="flex gap-4 flex-wrap">
+                                                {Object.entries(
+                                                    formData.items
+                                                        .filter(item => item.type === 'PRODUCT' && item.weight)
+                                                        .reduce((acc, item) => {
+                                                            const purity = item.purity || 'Unknown Purity';
+                                                            if (!acc[purity]) acc[purity] = { grossWeight: 0, pureWeight: 0 };
+                                                            acc[purity].grossWeight += parseFloat(item.weight || 0);
+                                                            acc[purity].pureWeight += parseFloat(item.pureWeight || 0);
+                                                            return acc;
+                                                        }, {})
+                                                ).map(([purity, totals]) => (
+                                                    <div key={purity} className="bg-white px-4 py-3 rounded-lg shadow-sm border border-slate-200 flex gap-5 items-center">
+                                                        <div className="flex flex-col">
+                                                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Touch</span>
+                                                            <span className="text-base font-black text-slate-800">{purity}</span>
+                                                        </div>
+                                                        <div className="flex flex-col pl-4 border-l-2 border-slate-100">
+                                                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Gross Weight</span>
+                                                            <span className="text-sm font-bold text-slate-700">{totals.grossWeight.toFixed(3)} g</span>
+                                                        </div>
+                                                        <div className="flex flex-col pl-4 border-l-2 border-slate-100 bg-emerald-50/50 p-1 -m-1 rounded">
+                                                            <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Pure Weight</span>
+                                                            <span className="text-sm font-black text-emerald-700">{totals.pureWeight.toFixed(3)} g</span>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-xs font-bold text-gray-500 uppercase">Remarks</label>
+                                    <textarea disabled={isViewOnly} className="w-full px-3 py-2 border rounded-lg h-20 outline-none focus:ring-1 focus:ring-primary resize-none" value={formData.remarks} onChange={e => setFormData({ ...formData, remarks: e.target.value })} placeholder="Labour instructions..." />
+                                </div>
+
+                                <div className="flex justify-end gap-3 pt-4">
+                                    <button type="button" onClick={() => { setShowModal(false); setEditingId(null); setIsViewOnly(false); }} className="px-6 py-2 border rounded-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors">{isViewOnly ? 'Close' : 'Cancel'}</button>
+                                    {!isViewOnly && (
+                                        <button type="submit" className="px-6 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-bold shadow-lg transition-all flex items-center gap-2">
+                                            <FiSave /> {editingId ? 'Update Issue' : 'Save Issue'}
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+MaterialIssue.getLayout = (page) => <Layout>{page}</Layout>;

@@ -3,6 +3,7 @@ import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
 import { FiLoader, FiCheck } from 'react-icons/fi';
+import SearchableSelect from './SearchableSelect';
 
 const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
     const { theme } = useTheme();
@@ -13,6 +14,7 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
     });
     const [verifyingGST, setVerifyingGST] = useState(false);
     const [gstVerified, setGstVerified] = useState(false);
+    const [states, setStates] = useState([]);
 
     useEffect(() => {
         if (isOpen) {
@@ -35,6 +37,21 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
             }
         }
     }, [isOpen, initialData]);
+
+    useEffect(() => {
+        if (isOpen) {
+            fetchStates();
+        }
+    }, [isOpen]);
+
+    const fetchStates = async () => {
+        try {
+            const { data } = await api.get('/states');
+            setStates(data.map(s => ({ value: s.name, label: s.name })));
+        } catch (err) {
+            console.error('Failed to fetch states', err);
+        }
+    };
 
     const handleGSTINChange = (value) => {
         setFormData({ ...formData, gstin: value.toUpperCase() });
@@ -214,10 +231,12 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-1">State</label>
-                            <input
-                                className="w-full border border-slate-300 rounded-md h-9 px-3 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                            <SearchableSelect
+                                options={states}
                                 value={formData.state}
-                                onChange={e => setFormData({ ...formData, state: e.target.value })}
+                                onChange={(val) => setFormData({ ...formData, state: val })}
+                                placeholder="Select State"
+                                className="h-9"
                             />
                         </div>
                         <div>

@@ -9,12 +9,14 @@ export default function ChartOfAccounts() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [branches, setBranches] = useState([]);
     const [formData, setFormData] = useState({
         name: '',
         groupId: '',
         openingBalance: '0',
         balanceType: 'DEBIT',
-        description: ''
+        description: '',
+        branchBalances: [] // [{ branchId, openingBalance, balanceType }]
     });
     const [editingId, setEditingId] = useState(null);
 
@@ -36,7 +38,17 @@ export default function ChartOfAccounts() {
 
     useEffect(() => {
         fetchData();
+        fetchBranches();
     }, []);
+
+    const fetchBranches = async () => {
+        try {
+            const res = await api.get('/branches');
+            setBranches(res.data);
+        } catch (err) {
+            console.error('Failed to fetch branches', err);
+        }
+    };
 
     // ... (rest of fetchData)
 
@@ -80,11 +92,17 @@ export default function ChartOfAccounts() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            // Filter out zero balances if necessary, or send all
+            const payload = {
+                ...formData,
+                branchBalances: formData.branchBalances.filter(b => parseFloat(b.openingBalance) !== 0)
+            };
+
             if (editingId) {
-                await api.put(`/accounting/ledgers/${editingId}`, formData);
+                await api.put(`/accounting/ledgers/${editingId}`, payload);
                 toast.success('Ledger updated successfully');
             } else {
-                await api.post('/accounting/ledgers', formData);
+                await api.post('/accounting/ledgers', payload);
                 toast.success('Ledger created successfully');
             }
             setIsModalOpen(false);
@@ -101,7 +119,12 @@ export default function ChartOfAccounts() {
             groupId: ledger.groupId.toString(),
             openingBalance: ledger.openingBalance.toString(),
             balanceType: ledger.balanceType,
-            description: ledger.description || ''
+            description: ledger.description || '',
+            branchBalances: (ledger.branchBalances || []).map(bb => ({
+                branchId: bb.branchId,
+                openingBalance: bb.openingBalance.toString(),
+                balanceType: bb.balanceType
+            }))
         });
         setEditingId(ledger.id);
         setIsModalOpen(true);
@@ -125,9 +148,25 @@ export default function ChartOfAccounts() {
             groupId: '',
             openingBalance: '0',
             balanceType: 'DEBIT',
-            description: ''
+            description: '',
+            branchBalances: []
         });
         setEditingId(null);
+    };
+
+    const handleBranchBalanceChange = (branchId, field, value) => {
+        setFormData(prev => {
+            const existing = prev.branchBalances.find(b => b.branchId === branchId);
+            let newBalances = [];
+            if (existing) {
+                newBalances = prev.branchBalances.map(b =>
+                    b.branchId === branchId ? { ...b, [field]: value } : b
+                );
+            } else {
+                newBalances = [...prev.branchBalances, { branchId, openingBalance: '0', balanceType: prev.balanceType, [field]: value }];
+            }
+            return { ...prev, branchBalances: newBalances };
+        });
     };
 
     // Filter ledgers based on search
@@ -470,7 +509,7 @@ export default function ChartOfAccounts() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">
-                                        Opening Balance
+                                        Legacy Opening Balance
                                     </label>
                                     <input
                                         type="number"
@@ -492,6 +531,45 @@ export default function ChartOfAccounts() {
                                         <option value="DEBIT">Debit</option>
                                         <option value="CREDIT">Credit</option>
                                     </select>
+                                </div>
+                            </div>
+
+                            {/* Branch-wise Opening Balances */}
+                            <div className="mt-4 border-t border-slate-100 pt-4">
+                                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-3">
+                                    Branch-wise Opening Balances
+                                </label>
+                                <div className="space-y-3 max-h-48 overflow-y-auto pr-2">
+                                    {branches.map(branch => {
+                                        const branchData = formData.branchBalances.find(b => b.branchId === branch.id) || { openingBalance: '0', balanceType: formData.balanceType };
+                                        return (
+                                            <div key={branch.id} className="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-lg border border-slate-200">
+                                                <div className="col-span-4 text-xs font-medium text-slate-700 truncate" title={branch.name}>
+                                                    {branch.name}
+                                                </div>
+                                                <div className="col-span-5">
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        placeholder="Balance"
+                                                        className="w-full px-2 py-1 border border-slate-300 rounded text-xs focus:ring-1 focus:ring-primary outline-none"
+                                                        value={branchData.openingBalance}
+                                                        onChange={e => handleBranchBalanceChange(branch.id, 'openingBalance', e.target.value)}
+                                                    />
+                                                </div>
+                                                <div className="col-span-3">
+                                                    <select
+                                                        className="w-full px-1 py-1 border border-slate-300 rounded text-[10px] focus:ring-1 focus:ring-primary outline-none bg-white"
+                                                        value={branchData.balanceType}
+                                                        onChange={e => handleBranchBalanceChange(branch.id, 'balanceType', e.target.value)}
+                                                    >
+                                                        <option value="DEBIT">Dr</option>
+                                                        <option value="CREDIT">Cr</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             </div>
                             <div>

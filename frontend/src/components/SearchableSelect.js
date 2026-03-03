@@ -117,23 +117,51 @@ const SearchableSelect = ({ options, value, onChange, placeholder = "Select opti
                     </div>
                     <div className="max-h-60 overflow-y-auto py-1">
                         {filteredOptions.length > 0 ? (
-                            filteredOptions.map((opt) => {
-                                const isSelected = multiple
-                                    ? (value || []).includes(opt.value)
-                                    : value === opt.value;
+                            (() => {
+                                const groups = {};
+                                const ungrouped = [];
+
+                                filteredOptions.forEach(opt => {
+                                    if (opt.groupName) {
+                                        if (!groups[opt.groupName]) groups[opt.groupName] = [];
+                                        groups[opt.groupName].push(opt);
+                                    } else {
+                                        ungrouped.push(opt);
+                                    }
+                                });
+
+                                const renderOption = (opt) => {
+                                    const isSelected = multiple
+                                        ? (value || []).some(v => v == opt.value)
+                                        : value == opt.value;
+
+                                    return (
+                                        <div
+                                            key={opt.value}
+                                            onClick={() => handleSelect(opt.value)}
+                                            className={`px-3 py-2 text-[12px] cursor-pointer transition-colors flex items-center justify-between ${isSelected ? 'bg-slate-100 font-bold' : 'hover:bg-slate-50 text-slate-700'}`}
+                                            style={isSelected ? { color: theme.primaryColor } : {}}
+                                        >
+                                            <span className="truncate flex-1">{opt.label}</span>
+                                            {multiple && isSelected && <span className="text-xs ml-2">✓</span>}
+                                        </div>
+                                    );
+                                };
 
                                 return (
-                                    <div
-                                        key={opt.value}
-                                        onClick={() => handleSelect(opt.value)}
-                                        className={`px-3 py-2 text-[12px] cursor-pointer transition-colors flex items-center justify-between ${isSelected ? 'bg-slate-100 font-bold' : 'hover:bg-slate-50 text-slate-700'}`}
-                                        style={isSelected ? { color: theme.primaryColor } : {}}
-                                    >
-                                        {opt.label}
-                                        {multiple && isSelected && <span className="text-xs">✓</span>}
-                                    </div>
+                                    <>
+                                        {Object.entries(groups).map(([groupName, groupOptions]) => (
+                                            <div key={groupName} className="mb-1">
+                                                <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 border-y border-slate-100/50">
+                                                    {groupName}
+                                                </div>
+                                                {groupOptions.map(renderOption)}
+                                            </div>
+                                        ))}
+                                        {ungrouped.map(renderOption)}
+                                    </>
                                 );
-                            })
+                            })()
                         ) : (
                             <div className="px-3 py-4 text-center text-xs text-slate-400">
                                 No results found

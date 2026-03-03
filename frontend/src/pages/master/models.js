@@ -26,6 +26,7 @@ export default function ModelMaster() {
     const [brands, setBrands] = useState([]);
     const [branches, setBranches] = useState([]); // Add branches state
     const [user, setUser] = useState(null); // Add user state
+    const isStaff = user?.role?.toLowerCase() === 'staff';
     const [products, setProducts] = useState([]); // New Product state
     const [loading, setLoading] = useState(true);
     const [viewMode, setViewMode] = useState('grid'); // 'list' | 'grid'
@@ -553,7 +554,7 @@ export default function ModelMaster() {
                     >
                         <FiDownload size={16} /> Export CSV
                     </button>
-                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
+                    {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && !isStaff && (
                         <button
                             onClick={() => {
                                 resetForm();
@@ -649,8 +650,9 @@ export default function ModelMaster() {
                                                     </td>
                                                     <td className="text-center">
                                                         <button
+                                                            disabled={isStaff}
                                                             onClick={() => toggleActive(model)}
-                                                            className={`text-xl transition-all active:scale-90 ${model.isActive ? 'text-green-500' : 'text-slate-300'}`}
+                                                            className={`text-xl transition-all active:scale-90 ${model.isActive ? 'text-green-500' : 'text-slate-300'} ${isStaff ? 'cursor-not-allowed opacity-50' : ''}`}
                                                         >
                                                             {model.isActive ? <FiCheckCircle /> : <FiXCircle />}
                                                         </button>
@@ -661,17 +663,19 @@ export default function ModelMaster() {
                                                                 onClick={() => handleEdit(model)}
                                                                 className="p-1.5 hover:bg-slate-100 rounded transition-colors"
                                                                 style={{ color: theme.secondaryColor }}
-                                                                title="Edit"
+                                                                title={isStaff ? "View Details" : "Edit"}
                                                             >
-                                                                <FiEdit2 size={16} />
+                                                                {isStaff ? <FiLayers size={16} /> : <FiEdit2 size={16} />}
                                                             </button>
-                                                            <button
-                                                                onClick={() => handleDelete(model)}
-                                                                className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-                                                                title="Delete"
-                                                            >
-                                                                <FiTrash2 size={16} />
-                                                            </button>
+                                                            {!isStaff && (
+                                                                <button
+                                                                    onClick={() => handleDelete(model)}
+                                                                    className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                                                                    title="Delete"
+                                                                >
+                                                                    <FiTrash2 size={16} />
+                                                                </button>
+                                                            )}
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -804,8 +808,9 @@ export default function ModelMaster() {
                                                     {model.isActive ? 'Active' : 'Inactive'}
                                                 </span>
                                                 <button
+                                                    disabled={isStaff}
                                                     onClick={() => toggleActive(model)}
-                                                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${model.isActive ? 'bg-green-500' : 'bg-slate-300'}`}
+                                                    className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${model.isActive ? 'bg-green-500' : 'bg-slate-300'} ${isStaff ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
                                                 >
                                                     <span
                                                         aria-hidden="true"
@@ -818,12 +823,15 @@ export default function ModelMaster() {
                                                     onClick={() => handleEdit(model)}
                                                     className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
                                                     style={{ color: theme.secondaryColor }}
+                                                    title={isStaff ? "View Details" : "Edit"}
                                                 >
-                                                    <FiEdit2 size={18} />
+                                                    {isStaff ? <FiLayers size={18} /> : <FiEdit2 size={18} />}
                                                 </button>
-                                                <button onClick={() => handleDelete(model)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                                                    <FiTrash2 size={18} />
-                                                </button>
+                                                {!isStaff && (
+                                                    <button onClick={() => handleDelete(model)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                                        <FiTrash2 size={18} />
+                                                    </button>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -841,7 +849,7 @@ export default function ModelMaster() {
                         <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden animate-in zoom-in-95 duration-200">
                             <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                                 <h2 className="text-lg font-bold text-slate-800 tracking-tight">
-                                    {editingModel ? 'Update Model Details' : 'Register New Model'}
+                                    {isStaff ? 'Model Details (View Only)' : (editingModel ? 'Update Model Details' : 'Register New Model')}
                                 </h2>
                                 <button
                                     onClick={() => { setIsModalOpen(false); resetForm(); }}
@@ -902,6 +910,7 @@ export default function ModelMaster() {
                                                         }}
                                                         placeholder="Select Products (Optional)"
                                                         fixed={true}
+                                                        disabled={isStaff}
                                                     />
                                                 </div>
 
@@ -913,8 +922,9 @@ export default function ModelMaster() {
                                                         required
                                                         type="text"
                                                         placeholder="e.g. Moulding, Handmade"
-                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                                        className={`w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : ''}`}
                                                         value={formData.name}
+                                                        readOnly={isStaff}
                                                         onChange={e => setFormData({ ...formData, name: e.target.value })}
                                                     />
                                                 </div>
@@ -927,16 +937,18 @@ export default function ModelMaster() {
                                                         <div className="flex bg-slate-100 rounded-lg p-1 border border-slate-200 shrink-0">
                                                             <button
                                                                 type="button"
+                                                                disabled={isStaff}
                                                                 onClick={() => handleDesignCodeModeChange('auto')}
-                                                                className={`px-3 flex items-center justify-center text-[10px] font-bold rounded-md transition-all ${designCodeMode === 'auto' ? 'bg-white shadow text-primary' : 'text-slate-500'}`}
+                                                                className={`px-3 flex items-center justify-center text-[10px] font-bold rounded-md transition-all ${designCodeMode === 'auto' ? 'bg-white shadow text-primary' : 'text-slate-500'} ${isStaff ? 'opacity-50' : ''}`}
                                                                 style={designCodeMode === 'auto' ? { color: theme.primaryColor } : {}}
                                                             >
                                                                 Auto
                                                             </button>
                                                             <button
                                                                 type="button"
+                                                                disabled={isStaff}
                                                                 onClick={() => handleDesignCodeModeChange('manual')}
-                                                                className={`px-3 flex items-center justify-center text-[10px] font-bold rounded-md transition-all ${designCodeMode === 'manual' ? 'bg-white shadow text-primary' : 'text-slate-500'}`}
+                                                                className={`px-3 flex items-center justify-center text-[10px] font-bold rounded-md transition-all ${designCodeMode === 'manual' ? 'bg-white shadow text-primary' : 'text-slate-500'} ${isStaff ? 'opacity-50' : ''}`}
                                                                 style={designCodeMode === 'manual' ? { color: theme.primaryColor } : {}}
                                                             >
                                                                 Manual
@@ -944,10 +956,10 @@ export default function ModelMaster() {
                                                         </div>
                                                         <input
                                                             required
-                                                            readOnly={designCodeMode === 'auto'}
+                                                            readOnly={designCodeMode === 'auto' || isStaff}
                                                             type="text"
                                                             placeholder="Design Code"
-                                                            className={`w-full px-3 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 h-full ${designCodeMode === 'auto' ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : ''}`}
+                                                            className={`w-full px-3 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 h-full ${designCodeMode === 'auto' || isStaff ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : ''}`}
                                                             value={formData.designCode || ''}
                                                             onChange={e => setFormData({ ...formData, designCode: e.target.value })}
                                                         />
@@ -960,12 +972,13 @@ export default function ModelMaster() {
                                                     </label>
                                                     <input
                                                         required
+                                                        readOnly={isStaff}
                                                         type="number"
                                                         step="0.01"
                                                         min="0"
                                                         max="100"
                                                         placeholder="e.g. 91.6"
-                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                                        className={`w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : ''}`}
                                                         value={formData.touchPercent}
                                                         onChange={e => handleTouchChange(e.target.value)}
                                                     />
@@ -976,9 +989,10 @@ export default function ModelMaster() {
                                                         <FiHash /> Touch Code
                                                     </label>
                                                     <input
+                                                        readOnly={isStaff}
                                                         type="text"
                                                         placeholder="#090500"
-                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                                        className={`w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : ''}`}
                                                         value={formData.touchCode}
                                                         onChange={e => setFormData({ ...formData, touchCode: e.target.value })}
                                                     />
@@ -1004,12 +1018,10 @@ export default function ModelMaster() {
                                                             placeholder="Select Category"
                                                             className="w-full text-xs h-full"
                                                             fixed={true}
+                                                            disabled={isStaff}
                                                         />
                                                     </div>
-                                                </div>
-
-                                                <div className="space-y-1.5">
-                                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                                    streams/1013:                                                     <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
                                                         <FiLayers /> Sub-Category
                                                     </label>
                                                     <div className="h-[38px]">
@@ -1019,7 +1031,7 @@ export default function ModelMaster() {
                                                             onChange={(val) => setFormData({ ...formData, subCategoryId: val })}
                                                             placeholder="Select Sub-Category"
                                                             className="w-full text-xs h-full"
-                                                            disabled={!formData.categoryId}
+                                                            disabled={!formData.categoryId || isStaff}
                                                             fixed={true}
                                                         />
                                                     </div>
@@ -1037,6 +1049,7 @@ export default function ModelMaster() {
                                                             placeholder="Select Brand"
                                                             className="w-full text-xs h-full"
                                                             fixed={true}
+                                                            disabled={isStaff}
                                                         />
                                                     </div>
                                                 </div>
@@ -1057,10 +1070,11 @@ export default function ModelMaster() {
                                                 <div className="space-y-1.5">
                                                     <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">MC Percentage (%)</label>
                                                     <input
+                                                        readOnly={isStaff}
                                                         type="number"
                                                         step="0.01"
                                                         placeholder="0.00%"
-                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        className={`w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : 'bg-white'}`}
                                                         value={formData.makingChargePercent}
                                                         onChange={e => setFormData({ ...formData, makingChargePercent: e.target.value })}
                                                     />
@@ -1068,10 +1082,11 @@ export default function ModelMaster() {
                                                 <div className="space-y-1.5">
                                                     <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">MC Per Gram (₹)</label>
                                                     <input
+                                                        readOnly={isStaff}
                                                         type="number"
                                                         step="0.01"
                                                         placeholder="₹ 0.00"
-                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        className={`w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : 'bg-white'}`}
                                                         value={formData.makingChargePerGram}
                                                         onChange={e => setFormData({ ...formData, makingChargePerGram: e.target.value })}
                                                     />
@@ -1079,10 +1094,11 @@ export default function ModelMaster() {
                                                 <div className="space-y-1.5">
                                                     <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Piece Rate / Fixed (₹)</label>
                                                     <input
+                                                        readOnly={isStaff}
                                                         type="number"
                                                         step="0.01"
                                                         placeholder="₹ 0.00"
-                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        className={`w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : 'bg-white'}`}
                                                         value={formData.makingChargeFixed}
                                                         onChange={e => setFormData({ ...formData, makingChargeFixed: e.target.value })}
                                                     />
@@ -1099,10 +1115,11 @@ export default function ModelMaster() {
                                                 <div className="space-y-1.5">
                                                     <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">MRP Rate (₹)</label>
                                                     <input
+                                                        readOnly={isStaff}
                                                         type="number"
                                                         step="0.01"
                                                         placeholder="₹ 0.00"
-                                                        className="w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        className={`w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : 'bg-white'}`}
                                                         value={formData.mrpRate}
                                                         onChange={e => setFormData({ ...formData, mrpRate: e.target.value })}
                                                     />
@@ -1111,16 +1128,18 @@ export default function ModelMaster() {
                                                     <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Tax Type</label>
                                                     <div className="flex bg-white rounded-lg p-1 border border-slate-200 h-[38px]">
                                                         <button
+                                                            disabled={isStaff}
                                                             type="button"
                                                             onClick={() => setFormData({ ...formData, isMrpTaxInclusive: true })}
-                                                            className={`flex-1 text-[10px] font-bold rounded transition-all ${formData.isMrpTaxInclusive ? 'bg-slate-800 text-white shadow' : 'text-slate-500 hover:bg-slate-50'}`}
+                                                            className={`flex-1 text-[10px] font-bold rounded transition-all ${formData.isMrpTaxInclusive ? 'bg-slate-800 text-white shadow' : 'text-slate-500 hover:bg-slate-50'} ${isStaff ? 'opacity-50' : ''}`}
                                                         >
                                                             Inclusive
                                                         </button>
                                                         <button
+                                                            disabled={isStaff}
                                                             type="button"
                                                             onClick={() => setFormData({ ...formData, isMrpTaxInclusive: false })}
-                                                            className={`flex-1 text-[10px] font-bold rounded transition-all ${!formData.isMrpTaxInclusive ? 'bg-slate-800 text-white shadow' : 'text-slate-500 hover:bg-slate-50'}`}
+                                                            className={`flex-1 text-[10px] font-bold rounded transition-all ${!formData.isMrpTaxInclusive ? 'bg-slate-800 text-white shadow' : 'text-slate-500 hover:bg-slate-50'} ${isStaff ? 'opacity-50' : ''}`}
                                                         >
                                                             Exclusive
                                                         </button>
@@ -1142,9 +1161,10 @@ export default function ModelMaster() {
                                                 <div className="space-y-1">
                                                     <label className="text-[10px] font-bold text-slate-500 uppercase">Min Weight (g)</label>
                                                     <input
+                                                        readOnly={isStaff}
                                                         type="number"
                                                         step="0.001"
-                                                        className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        className={`w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : 'bg-white'}`}
                                                         value={formData.minTagWeight}
                                                         onChange={(e) => setFormData({ ...formData, minTagWeight: e.target.value })}
                                                         placeholder="0.000"
@@ -1153,9 +1173,10 @@ export default function ModelMaster() {
                                                 <div className="space-y-1">
                                                     <label className="text-[10px] font-bold text-slate-500 uppercase">Max Weight (g)</label>
                                                     <input
+                                                        readOnly={isStaff}
                                                         type="number"
                                                         step="0.001"
-                                                        className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                        className={`w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : 'bg-white'}`}
                                                         value={formData.maxTagWeight}
                                                         onChange={(e) => setFormData({ ...formData, maxTagWeight: e.target.value })}
                                                         placeholder="0.000"
@@ -1171,27 +1192,21 @@ export default function ModelMaster() {
                                             <div className="space-y-1">
                                                 <label className="text-[10px] font-bold text-slate-500 uppercase">Size / Dimensions</label>
                                                 <input
+                                                    readOnly={isStaff}
                                                     type="text"
-                                                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                                    className={`w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : 'bg-white'}`}
                                                     placeholder="e.g. 12, 2.4, Free Size"
                                                     value={formData.size}
                                                     onChange={(e) => setFormData({ ...formData, size: e.target.value })}
                                                 />
-                                            </div>
-                                        </div>
-
-                                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-3 flex items-center gap-2">
-                                                <FiLayers className="text-slate-400" /> Branch Access
-                                            </h3>
-                                            <div className="space-y-3">
-                                                <SearchableSelect
+                                                streams/1188:                                                 <SearchableSelect
                                                     label="Owner Branch"
                                                     options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
                                                     value={formData.branchId}
                                                     onChange={(val) => setFormData({ ...formData, branchId: val })}
                                                     placeholder="Select Owner Branch"
                                                     fixed={true}
+                                                    disabled={isStaff}
                                                 />
                                                 <div className="mt-3">
                                                     <SearchableSelect
@@ -1202,6 +1217,7 @@ export default function ModelMaster() {
                                                         placeholder="Select Allowed Branches"
                                                         multiple={true}
                                                         fixed={true}
+                                                        disabled={isStaff}
                                                     />
                                                     <p className="text-xs text-slate-400 mt-1">Select branches where this model should be visible.</p>
                                                 </div>
@@ -1266,16 +1282,18 @@ export default function ModelMaster() {
                                         onClick={() => { setIsModalOpen(false); resetForm(); }}
                                         className="flex-1 px-4 py-2.5 border border-slate-300 rounded-lg font-bold text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-widest text-xs"
                                     >
-                                        Dismiss
+                                        {isStaff ? 'Close' : 'Dismiss'}
                                     </button>
-                                    <button
-                                        type="submit"
-                                        className="flex-1 px-4 py-2.5 rounded-lg font-black text-white flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all active:scale-95 uppercase tracking-tighter text-xs"
-                                        style={{ backgroundColor: theme.primaryColor }}
-                                    >
-                                        <FiCheckCircle size={16} />
-                                        {editingModel ? 'Update Model' : 'Save Model'}
-                                    </button>
+                                    {!isStaff && (
+                                        <button
+                                            type="submit"
+                                            className="flex-1 px-4 py-2.5 rounded-lg font-black text-white flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all active:scale-95 uppercase tracking-tighter text-xs"
+                                            style={{ backgroundColor: theme.primaryColor }}
+                                        >
+                                            <FiCheckCircle size={16} />
+                                            {editingModel ? 'Update Model' : 'Save Model'}
+                                        </button>
+                                    )}
                                 </div>
                             </form>
                         </div>
