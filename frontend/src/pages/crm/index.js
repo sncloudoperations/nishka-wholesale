@@ -28,7 +28,8 @@ export default function CRMDashboard() {
         totalLeads: 0,
         newLeads: 0,
         totalPipelineValue: 0,
-        dealStages: {}
+        dealStages: {},
+        stages: []
     });
     const [loading, setLoading] = useState(true);
 
@@ -52,24 +53,45 @@ export default function CRMDashboard() {
     };
 
     // Chart Data
+    // Map tailwind bg classes to RGBA for ChartJS
+    const colorMap = {
+        'bg-blue-500': 'rgba(54, 162, 235, 0.5)',
+        'bg-indigo-500': 'rgba(99, 102, 241, 0.5)',
+        'bg-purple-500': 'rgba(168, 85, 247, 0.5)',
+        'bg-pink-500': 'rgba(244, 114, 182, 0.5)',
+        'bg-red-500': 'rgba(239, 68, 68, 0.5)',
+        'bg-orange-500': 'rgba(249, 115, 22, 0.5)',
+        'bg-amber-500': 'rgba(245, 158, 11, 0.5)',
+        'bg-yellow-500': 'rgba(234, 179, 8, 0.5)',
+        'bg-green-500': 'rgba(34, 197, 94, 0.5)',
+        'bg-emerald-500': 'rgba(16, 185, 129, 0.5)',
+        'bg-teal-500': 'rgba(20, 184, 166, 0.5)',
+        'bg-cyan-500': 'rgba(6, 182, 212, 0.5)',
+        'bg-slate-500': 'rgba(100, 116, 139, 0.5)',
+    };
+
     const stageData = {
-        labels: Object.keys(stats.dealStages),
+        labels: stats.stages.length > 0 ? stats.stages.map(s => s.name) : Object.keys(stats.dealStages),
         datasets: [
             {
                 label: '# of Deals',
-                data: Object.values(stats.dealStages),
-                backgroundColor: [
-                    'rgba(255, 99, 132, 0.5)', // Lost
-                    'rgba(54, 162, 235, 0.5)', // Prospecting
-                    'rgba(255, 206, 86, 0.5)', // Negotiation
-                    'rgba(75, 192, 192, 0.5)', // Won
-                ],
-                borderColor: [
-                    'rgba(255, 99, 132, 1)',
-                    'rgba(54, 162, 235, 1)',
-                    'rgba(255, 206, 86, 1)',
-                    'rgba(75, 192, 192, 1)',
-                ],
+                data: stats.stages.length > 0 ? stats.stages.map(s => stats.dealStages[s.name] || 0) : Object.values(stats.dealStages),
+                backgroundColor: stats.stages.length > 0
+                    ? stats.stages.map(s => colorMap[s.color] || 'rgba(148, 163, 184, 0.5)')
+                    : [
+                        'rgba(255, 99, 132, 0.5)', // Lost
+                        'rgba(54, 162, 235, 0.5)', // Prospecting
+                        'rgba(255, 206, 86, 0.5)', // Negotiation
+                        'rgba(75, 192, 192, 0.5)', // Won
+                    ],
+                borderColor: stats.stages.length > 0
+                    ? stats.stages.map(s => (colorMap[s.color] || 'rgba(148, 163, 184, 1)').replace('0.5', '1'))
+                    : [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                    ],
                 borderWidth: 1,
             },
         ],

@@ -1,9 +1,16 @@
 const express = require('express');
 const router = express.Router();
 const crmController = require('../controllers/crmController');
+const crmStageController = require('../controllers/crmStageController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 router.use(authMiddleware);
+
+// Stages (Master)
+router.get('/stages', crmStageController.getStages);
+router.post('/stages', crmStageController.createStage);
+router.put('/stages/:id', crmStageController.updateStage);
+router.delete('/stages/:id', crmStageController.deleteStage);
 
 // Leads
 router.post('/leads', crmController.createLead);

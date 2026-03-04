@@ -675,6 +675,13 @@ exports.getBarcode = async (req, res) => {
 
         if (!barcode) return res.status(404).json({ error: 'Barcode not found' });
 
+        // Include Model Details if designId exists
+        if (barcode.designId) {
+            barcode.productModel = await prisma.productModel.findUnique({
+                where: { id: parseInt(barcode.designId) }
+            });
+        }
+
         res.json(barcode);
     } catch (error) {
         console.error('Error fetching barcode details:', error);
@@ -726,6 +733,15 @@ exports.getBarcodeByCode = async (req, res) => {
         });
 
         if (barcodes.length === 0) return res.status(404).json({ error: 'Barcode not found' });
+
+        const barcode = barcodes[0];
+
+        // Include Model Details if designId exists
+        if (barcode.designId) {
+            barcode.productModel = await prisma.productModel.findUnique({
+                where: { id: parseInt(barcode.designId) }
+            });
+        }
 
         if (barcodes.length > 1) {
             // Ambiguous scan: return list of branches to let user select

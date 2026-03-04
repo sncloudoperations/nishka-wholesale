@@ -5,7 +5,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import {
     FiPlus, FiEdit2, FiTrash2, FiSearch, FiLayers,
     FiPercent, FiHash, FiImage, FiCheckCircle, FiXCircle, FiGrid, FiDownload,
-    FiList, FiMaximize2, FiX, FiShare2, FiMessageSquare, FiUser
+    FiList, FiMaximize2, FiX, FiShare2, FiMessageSquare, FiUser, FiChevronDown
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
@@ -44,6 +44,27 @@ export default function ModelMaster() {
     const [isSendingChat, setIsSendingChat] = useState(false);
     const [selectedChatUser, setSelectedChatUser] = useState(null);
     const [activeTab, setActiveTab] = useState('general'); // 'general', 'pricing', 'specs', 'image'
+    const [selectedStockModel, setSelectedStockModel] = useState(null);
+    const [expandedModels, setExpandedModels] = useState(new Set());
+    const [expandedStockBranches, setExpandedStockBranches] = useState(new Set());
+
+    const toggleExpand = (modelId) => {
+        setExpandedModels(prev => {
+            const next = new Set(prev);
+            if (next.has(modelId)) next.delete(modelId);
+            else next.add(modelId);
+            return next;
+        });
+    };
+
+    const toggleStockBranch = (branchId) => {
+        setExpandedStockBranches(prev => {
+            const next = new Set(prev);
+            if (next.has(branchId)) next.delete(branchId);
+            else next.add(branchId);
+            return next;
+        });
+    };
 
     const [formData, setFormData] = useState({
         name: '',
@@ -65,6 +86,7 @@ export default function ModelMaster() {
         makingChargeFixed: '',
         mrpRate: '',
         isMrpTaxInclusive: true,
+        useTouchCalculation: true,
         allowedBranchIds: [] // New allowed branches
     });
 
@@ -131,6 +153,18 @@ export default function ModelMaster() {
         api.get('/branches').then(res => setBranches(res.data)).catch(err => console.error(err));
     }, []);
 
+    // Handle Deep Linking via ID Query Parameter
+    useEffect(() => {
+        if (router.query.id && models.length > 0) {
+            const model = models.find(m => m.id.toString() === router.query.id.toString());
+            if (model) {
+                handleEdit(model);
+                // Clear the query param to avoid re-opening on manual refreshes if desired, 
+                // but usually, it's fine to keep it.
+            }
+        }
+    }, [router.query.id, models]);
+
     useEffect(() => {
         if (formData.categoryId) {
             const filtered = subCategories.filter(sc => sc.categoryId === parseInt(formData.categoryId));
@@ -170,6 +204,7 @@ export default function ModelMaster() {
             makingChargeFixed: '',
             mrpRate: '',
             isMrpTaxInclusive: true,
+            useTouchCalculation: true,
             allowedBranchIds: []
         });
         setImagePreview(null);
@@ -224,6 +259,7 @@ export default function ModelMaster() {
         data.append('makingChargeFixed', formData.makingChargeFixed || '0');
         data.append('mrpRate', formData.mrpRate || '0');
         data.append('isMrpTaxInclusive', formData.isMrpTaxInclusive);
+        data.append('useTouchCalculation', formData.useTouchCalculation);
 
         try {
             if (editingModel) {
@@ -270,6 +306,7 @@ export default function ModelMaster() {
             makingChargeFixed: model.makingChargeFixed || '',
             mrpRate: model.mrpRate || '',
             isMrpTaxInclusive: model.isMrpTaxInclusive,
+            useTouchCalculation: model.useTouchCalculation !== false,
             branchId: model.branchId ? model.branchId.toString() : '', // Populate branch
             allowedBranchIds: model.allowedBranches ? model.allowedBranches.map(b => b.id) : [] // Load allowed branches
         });
@@ -554,6 +591,13 @@ export default function ModelMaster() {
                     >
                         <FiDownload size={16} /> Export CSV
                     </button>
+                    {/* Total Stock Summary Label */}
+                    <div className="flex bg-slate-100 px-3 rounded-lg border border-slate-200 h-[42px] items-center gap-2">
+                        <span className="text-[10px] font-black uppercase text-slate-400">Inventory</span>
+                        <span className="text-sm font-black text-slate-800" style={{ color: theme.primaryColor }}>
+                            {filteredModels.reduce((sum, m) => sum + (m.totalQuantity || 0), 0)} PCS
+                        </span>
+                    </div>
                     {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && !isStaff && (
                         <button
                             onClick={() => {
@@ -605,6 +649,7 @@ export default function ModelMaster() {
                                             <th style={{ width: '20%' }}>Category</th>
                                             <th style={{ width: '10%' }}>Touch Code</th>
                                             <th className="text-center" style={{ width: '5%' }}>Status</th>
+                                            <th className="text-center" style={{ width: '10%' }}>Stock</th>
                                             <th className="text-center" style={{ width: '10%' }}>Actions</th>
                                         </tr>
                                     </thead>
@@ -616,14 +661,21 @@ export default function ModelMaster() {
                                                 </td>
                                             </tr>
                                         ) : (
-                                            filteredModels.map((model, index) => (
-                                                <tr key={model.id} className="hover:bg-slate-50 transition-colors">
+                                            <React.Fragment key={model.id}>
+                                                <tr className="hover:bg-slate-50 transition-colors">
                                                     <td className="text-slate-500 font-medium text-[11px]">{index + 1}</td>
                                                     <td className="font-bold text-slate-800 text-sm">
                                                         <div className="flex items-center gap-3">
+                                                            <button
+                                                                onClick={(e) => { e.stopPropagation(); toggleExpand(model.id); }}
+                                                                className={`p-1 hover:bg-slate-200 rounded transition-all ${expandedModels.has(model.id) ? 'rotate-180' : ''}`}
+                                                                style={{ color: theme.primaryColor }}
+                                                            >
+                                                                <FiChevronDown size={14} />
+                                                            </button>
                                                             <div
                                                                 className="w-9 h-9 rounded-lg bg-slate-100 overflow-hidden flex items-center justify-center text-slate-400 border border-slate-200/50 cursor-pointer transition-colors"
-                                                                style={{ borderColor: model.imageUrl ? theme.primaryColor + '40' : undefined }} // 40 is hex opacity
+                                                                style={{ borderColor: model.imageUrl ? theme.primaryColor + '40' : undefined }}
                                                                 onClick={() => model.imageUrl && setZoomImage(`${getServerUrl()}${model.imageUrl}`)}
                                                             >
                                                                 {model.imageUrl ? (
@@ -649,12 +701,25 @@ export default function ModelMaster() {
                                                         {model.touchCode || '-'}
                                                     </td>
                                                     <td className="text-center">
+                                                        <div className="flex justify-center">
+                                                            <button
+                                                                disabled={isStaff}
+                                                                onClick={() => toggleActive(model)}
+                                                                className={`relative inline-flex h-4 w-7 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${model.isActive ? 'bg-green-500' : 'bg-slate-300'} ${isStaff ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                                                            >
+                                                                <span
+                                                                    className={`pointer-events-none inline-block h-3 w-3 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${model.isActive ? 'translate-x-3' : 'translate-x-0'}`}
+                                                                />
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                    <td className="text-center">
                                                         <button
-                                                            disabled={isStaff}
-                                                            onClick={() => toggleActive(model)}
-                                                            className={`text-xl transition-all active:scale-90 ${model.isActive ? 'text-green-500' : 'text-slate-300'} ${isStaff ? 'cursor-not-allowed opacity-50' : ''}`}
+                                                            onClick={(e) => { e.stopPropagation(); setSelectedStockModel(model); }}
+                                                            className="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-xs font-black transition-all"
+                                                            style={{ color: theme.primaryColor }}
                                                         >
-                                                            {model.isActive ? <FiCheckCircle /> : <FiXCircle />}
+                                                            {model.totalQuantity || 0}
                                                         </button>
                                                     </td>
                                                     <td className="text-center">
@@ -679,7 +744,43 @@ export default function ModelMaster() {
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            ))
+                                                {/* Expanded Price Row */}
+                                                {expandedModels.has(model.id) && (
+                                                    <tr className="bg-slate-50/50 border-b border-slate-100">
+                                                        <td colSpan="10" className="px-12 py-3">
+                                                            <div className="flex items-center gap-8 animate-in slide-in-from-left-2 duration-300">
+                                                                <div className="flex flex-col">
+                                                                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">Making Charges</span>
+                                                                    <div className="flex gap-4">
+                                                                        {parseFloat(model.makingChargePercent) > 0 && <span className="text-xs font-black text-slate-700 bg-white px-2 py-1 rounded border border-slate-100">{model.makingChargePercent}% Rate</span>}
+                                                                        {parseFloat(model.makingChargePerGram) > 0 && <span className="text-xs font-black text-slate-700 bg-white px-2 py-1 rounded border border-slate-100">₹{model.makingChargePerGram}/g</span>}
+                                                                        {parseFloat(model.makingChargeFixed) > 0 && <span className="text-xs font-black text-slate-700 bg-white px-2 py-1 rounded border border-slate-100">₹{model.makingChargeFixed} Fixed</span>}
+                                                                        {!parseFloat(model.makingChargePercent) && !parseFloat(model.makingChargePerGram) && !parseFloat(model.makingChargeFixed) &&
+                                                                            <span className="text-xs font-bold text-slate-300 italic">No charges defined</span>
+                                                                        }
+                                                                    </div>
+                                                                </div>
+                                                                <div className="h-8 w-px bg-slate-200"></div>
+                                                                <div className="flex flex-col">
+                                                                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">MRP Specs</span>
+                                                                    <div className="flex items-center gap-2">
+                                                                        <span className="text-sm font-black text-slate-900">₹{model.mrpRate || 0}</span>
+                                                                        <span className="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 px-1.5 py-0.5 rounded">
+                                                                            {model.isMrpTaxInclusive ? 'Tax Incl' : 'Tax Excl'}
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                                <div className="ml-auto flex items-center gap-3">
+                                                                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Pricing Logic</span>
+                                                                    <div className={`px-2 py-1 rounded-md text-[10px] font-black uppercase ${model.useTouchCalculation ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'}`}>
+                                                                        {model.useTouchCalculation ? 'Touch Calculation Active' : 'Standard Pricing'}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            </React.Fragment>
                                         )}
                                     </tbody>
                                 </table>
@@ -801,37 +902,98 @@ export default function ModelMaster() {
                                             </div>
                                         </div>
 
-                                        {/* Actions */}
-                                        <div className="mt-auto pt-4 flex items-center gap-2 border-t border-slate-100">
-                                            <div className="flex-1 flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
-                                                <span className={`text-[11px] font-bold uppercase tracking-wider ${model.isActive ? 'text-green-600' : 'text-slate-400'}`}>
-                                                    {model.isActive ? 'Active' : 'Inactive'}
+                                        {/* Stock Summary Row */}
+                                        <div className="flex items-center gap-3 mb-4 bg-slate-50 p-2 rounded-lg border border-slate-100/50">
+                                            <div className="flex flex-col flex-1">
+                                                <span className="text-[9px] font-black uppercase text-slate-400 leading-none mb-1">Stock Availability</span>
+                                                <span className="text-sm font-black text-slate-800">
+                                                    {model.totalQuantity || 0} <span className="text-[10px] opacity-50">Pieces</span>
                                                 </span>
-                                                <button
-                                                    disabled={isStaff}
-                                                    onClick={() => toggleActive(model)}
-                                                    className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${model.isActive ? 'bg-green-500' : 'bg-slate-300'} ${isStaff ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
-                                                >
-                                                    <span
-                                                        aria-hidden="true"
-                                                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${model.isActive ? 'translate-x-4' : 'translate-x-0'}`}
-                                                    />
-                                                </button>
                                             </div>
-                                            <div className="flex gap-2">
-                                                <button
-                                                    onClick={() => handleEdit(model)}
-                                                    className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
-                                                    style={{ color: theme.secondaryColor }}
-                                                    title={isStaff ? "View Details" : "Edit"}
-                                                >
-                                                    {isStaff ? <FiLayers size={18} /> : <FiEdit2 size={18} />}
-                                                </button>
-                                                {!isStaff && (
-                                                    <button onClick={() => handleDelete(model)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                                                        <FiTrash2 size={18} />
+                                            <button
+                                                onClick={(e) => { e.stopPropagation(); setSelectedStockModel(model); }}
+                                                className="px-3 py-1.5 bg-white border border-slate-200 rounded-md text-[10px] font-black uppercase hover:shadow-sm transition-all active:scale-95 flex items-center gap-1.5"
+                                                style={{ color: theme.primaryColor }}
+                                            >
+                                                <FiLayers size={12} /> Breakdown
+                                            </button>
+                                        </div>
+
+                                        {/* Actions */}
+                                        <div className="mt-auto pt-4 flex flex-col gap-3 border-t border-slate-100">
+                                            {/* Expandable Price Details */}
+                                            {expandedModels.has(model.id) && (
+                                                <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-100 animate-in slide-in-from-top-2 duration-200">
+                                                    <span className="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Price Specifications</span>
+                                                    <div className="grid grid-cols-2 gap-3">
+                                                        <div className="space-y-1">
+                                                            <span className="text-[9px] font-bold text-slate-500 uppercase">Making Charges</span>
+                                                            <div className="flex flex-col gap-1">
+                                                                {parseFloat(model.makingChargePercent) > 0 && <span className="text-[11px] font-black text-slate-700">{model.makingChargePercent}% Rate</span>}
+                                                                {parseFloat(model.makingChargePerGram) > 0 && <span className="text-[11px] font-black text-slate-700">₹{model.makingChargePerGram}/g</span>}
+                                                                {parseFloat(model.makingChargeFixed) > 0 && <span className="text-[11px] font-black text-slate-700">₹{model.makingChargeFixed} Fix</span>}
+                                                                {!parseFloat(model.makingChargePercent) && !parseFloat(model.makingChargePerGram) && !parseFloat(model.makingChargeFixed) &&
+                                                                    <span className="text-[11px] font-bold text-slate-300 italic">Not set</span>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                        <div className="space-y-1">
+                                                            <span className="text-[9px] font-bold text-slate-500 uppercase">MRP Info</span>
+                                                            <div className="flex flex-col gap-1">
+                                                                <span className="text-[11px] font-black text-slate-900">₹{model.mrpRate || 0}</span>
+                                                                <span className="text-[9px] font-bold text-slate-400 capitalize">{model.isMrpTaxInclusive ? 'Tax Inclusive' : 'Tax Exclusive'}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="mt-2 pt-2 border-t border-slate-200/50 flex items-center justify-between">
+                                                        <span className="text-[9px] font-bold text-slate-400 uppercase">Logic</span>
+                                                        <span className={`text-[9px] font-black uppercase ${model.useTouchCalculation ? 'text-green-600' : 'text-slate-400'}`}>
+                                                            {model.useTouchCalculation ? 'Touch Based' : 'Standard'}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            <div className="flex items-center gap-2">
+                                                <div className="flex-1 flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className={`text-[11px] font-bold uppercase tracking-wider ${model.isActive ? 'text-green-600' : 'text-slate-400'}`}>
+                                                            {model.isActive ? 'Active' : 'Inactive'}
+                                                        </span>
+                                                        <button
+                                                            onClick={(e) => { e.stopPropagation(); toggleExpand(model.id); }}
+                                                            className={`p-1 hover:bg-white hover:shadow-sm rounded transition-all ${expandedModels.has(model.id) ? 'rotate-180' : ''}`}
+                                                            style={{ color: theme.primaryColor }}
+                                                        >
+                                                            <FiChevronDown size={14} />
+                                                        </button>
+                                                    </div>
+                                                    <button
+                                                        disabled={isStaff}
+                                                        onClick={() => toggleActive(model)}
+                                                        className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${model.isActive ? 'bg-green-500' : 'bg-slate-300'} ${isStaff ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                                                    >
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${model.isActive ? 'translate-x-4' : 'translate-x-0'}`}
+                                                        />
                                                     </button>
-                                                )}
+                                                </div>
+                                                <div className="flex gap-2">
+                                                    <button
+                                                        onClick={() => handleEdit(model)}
+                                                        className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                                                        style={{ color: theme.secondaryColor }}
+                                                        title={isStaff ? "View Details" : "Edit"}
+                                                    >
+                                                        {isStaff ? <FiLayers size={18} /> : <FiEdit2 size={18} />}
+                                                    </button>
+                                                    {!isStaff && (
+                                                        <button onClick={() => handleDelete(model)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                                            <FiTrash2 size={18} />
+                                                        </button>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -984,14 +1146,14 @@ export default function ModelMaster() {
                                                     />
                                                 </div>
 
-                                                <div className="space-y-1.5">
+                                                <div className="space-y-1.5 md:col-span-2">
                                                     <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
                                                         <FiHash /> Touch Code
                                                     </label>
                                                     <input
                                                         readOnly={isStaff}
                                                         type="text"
-                                                        placeholder="#090500"
+                                                        placeholder="e.g. #090500"
                                                         className={`w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : ''}`}
                                                         value={formData.touchCode}
                                                         onChange={e => setFormData({ ...formData, touchCode: e.target.value })}
@@ -1021,7 +1183,10 @@ export default function ModelMaster() {
                                                             disabled={isStaff}
                                                         />
                                                     </div>
-                                                    streams/1013:                                                     <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
+                                                </div>
+
+                                                <div className="space-y-1.5">
+                                                    <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
                                                         <FiLayers /> Sub-Category
                                                     </label>
                                                     <div className="h-[38px]">
@@ -1062,10 +1227,23 @@ export default function ModelMaster() {
                                 {activeTab === 'pricing' && (
                                     <div className="space-y-6 animate-in slide-in-from-right-4 duration-200">
                                         <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
-                                            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                                                <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
-                                                Making Charges
-                                            </h3>
+                                            <div className="flex justify-between items-center mb-4">
+                                                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                                                    <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                                                    Making Charges
+                                                </h3>
+                                                <div className="flex items-center gap-2 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">
+                                                    <span className={`text-[9px] font-black uppercase tracking-tighter ${!formData.useTouchCalculation ? 'text-primary' : 'text-slate-400'}`}>Manual</span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setFormData(prev => ({ ...prev, useTouchCalculation: !prev.useTouchCalculation }))}
+                                                        className={`w-8 h-4 rounded-full relative transition-all duration-300 ${formData.useTouchCalculation ? 'bg-primary' : 'bg-slate-300'}`}
+                                                    >
+                                                        <div className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow-sm transition-all duration-300 ${formData.useTouchCalculation ? 'right-0.5' : 'left-0.5'}`}></div>
+                                                    </button>
+                                                    <span className={`text-[9px] font-black uppercase tracking-tighter ${formData.useTouchCalculation ? 'text-primary' : 'text-slate-400'}`}>Touch Wise</span>
+                                                </div>
+                                            </div>
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                                                 <div className="space-y-1.5">
                                                     <label className="text-[10px] font-bold uppercase tracking-wide text-slate-500">MC Percentage (%)</label>
@@ -1189,26 +1367,31 @@ export default function ModelMaster() {
                                             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-3 flex items-center gap-2">
                                                 <FiMaximize2 className="text-slate-400" /> Dimensions
                                             </h3>
-                                            <div className="space-y-1">
-                                                <label className="text-[10px] font-bold text-slate-500 uppercase">Size / Dimensions</label>
-                                                <input
-                                                    readOnly={isStaff}
-                                                    type="text"
-                                                    className={`w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : 'bg-white'}`}
-                                                    placeholder="e.g. 12, 2.4, Free Size"
-                                                    value={formData.size}
-                                                    onChange={(e) => setFormData({ ...formData, size: e.target.value })}
-                                                />
-                                                streams/1188:                                                 <SearchableSelect
-                                                    label="Owner Branch"
-                                                    options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
-                                                    value={formData.branchId}
-                                                    onChange={(val) => setFormData({ ...formData, branchId: val })}
-                                                    placeholder="Select Owner Branch"
-                                                    fixed={true}
-                                                    disabled={isStaff}
-                                                />
-                                                <div className="mt-3">
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                                                <div className="space-y-1.5">
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase">Size / Dimensions</label>
+                                                    <input
+                                                        readOnly={isStaff}
+                                                        type="text"
+                                                        className={`w-full px-3 h-[38px] border border-slate-200 rounded-lg text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 ${isStaff ? 'bg-slate-50' : 'bg-white'}`}
+                                                        placeholder="e.g. 12, 2.4, Free Size"
+                                                        value={formData.size}
+                                                        onChange={(e) => setFormData({ ...formData, size: e.target.value })}
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5">
+                                                    <SearchableSelect
+                                                        label="Owner Branch"
+                                                        options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                                                        value={formData.branchId}
+                                                        onChange={(val) => setFormData({ ...formData, branchId: val })}
+                                                        placeholder="Select Owner Branch"
+                                                        fixed={true}
+                                                        disabled={isStaff}
+                                                        className="h-[38px]"
+                                                    />
+                                                </div>
+                                                <div className="space-y-1.5 md:col-span-2">
                                                     <SearchableSelect
                                                         label="Allowed Branches"
                                                         options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
@@ -1219,7 +1402,7 @@ export default function ModelMaster() {
                                                         fixed={true}
                                                         disabled={isStaff}
                                                     />
-                                                    <p className="text-xs text-slate-400 mt-1">Select branches where this model should be visible.</p>
+                                                    <p className="text-[10px] text-slate-400 font-medium">Select branches where this model should be visible.</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -1448,7 +1631,110 @@ export default function ModelMaster() {
                 )
             }
 
+            {/* Stock Breakdown Modal */}
+            {selectedStockModel && (
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[250] p-4 animate-in fade-in duration-200">
+                    <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+                        <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
+                            <div>
+                                <h3 className="font-bold text-slate-800">Stock Availability</h3>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{selectedStockModel.name}</p>
+                            </div>
+                            <button onClick={() => setSelectedStockModel(null)} className="p-2 hover:bg-slate-200 rounded-full">
+                                <FiX size={20} className="text-slate-500" />
+                            </button>
+                        </div>
 
+                        <div className="p-6 overflow-y-auto">
+                            <div className="space-y-3">
+                                <div className="flex justify-between items-center p-4 rounded-xl text-white mb-6 shadow-lg shadow-slate-200" style={{ backgroundColor: theme.primaryColor }}>
+                                    <span className="text-xs font-bold uppercase tracking-widest opacity-60">Total Quantity</span>
+                                    <span className="text-2xl font-black">{selectedStockModel.totalQuantity || 0} <span className="text-xs opacity-40">PCS</span></span>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Branch-wise Breakdown</span>
+                                    {(selectedStockModel.branchStock && selectedStockModel.branchStock.length > 0) ? (
+                                        selectedStockModel.branchStock.map((stock, i) => {
+                                            const isExpanded = expandedStockBranches.has(stock.branchId) || (selectedStockModel.branchStock.length === 1);
+                                            return (
+                                                <div key={i} className="mb-4 bg-slate-50 rounded-xl border border-slate-100 overflow-hidden transition-all duration-300">
+                                                    <div
+                                                        className="flex justify-between items-center p-3 bg-slate-100/50 border-b border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors"
+                                                        onClick={() => toggleStockBranch(stock.branchId)}
+                                                    >
+                                                        <div className="flex items-center gap-3">
+                                                            <FiChevronDown
+                                                                size={16}
+                                                                className={`text-slate-400 transition-transform duration-300 ${isExpanded ? 'rotate-0' : '-rotate-90'}`}
+                                                            />
+                                                            <div className="flex items-center gap-2">
+                                                                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: theme.primaryColor }}></div>
+                                                                <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">{stock.branchName}</span>
+                                                            </div>
+                                                        </div>
+                                                        <span className="text-[10px] font-black text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">{stock.quantity} PCS</span>
+                                                    </div>
+
+                                                    {isExpanded && (
+                                                        <div className="overflow-x-auto animate-in slide-in-from-top-2 duration-300">
+                                                            <table className="w-full text-[10px]">
+                                                                <thead className="bg-white text-slate-400 uppercase font-black tracking-tighter border-b border-slate-100">
+                                                                    <tr>
+                                                                        <th className="px-3 py-2 text-left">Barcode</th>
+                                                                        <th className="px-3 py-2 text-right">Gross Wt</th>
+                                                                        <th className="px-3 py-2 text-right">Net Wt</th>
+                                                                        <th className="px-3 py-2 text-right">Aged</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody className="divide-y divide-slate-100">
+                                                                    {(stock.items || []).map((item, idx) => (
+                                                                        <tr key={idx} className="hover:bg-white transition-colors">
+                                                                            <td className="px-3 py-2 font-mono font-bold text-slate-700">{item.barcodeNo}</td>
+                                                                            <td className="px-3 py-2 text-right font-bold text-slate-900">{Number(item.grossWeight || 0).toFixed(3)}g</td>
+                                                                            <td className="px-3 py-2 text-right font-bold text-slate-500">{Number(item.netWeight || 0).toFixed(3)}g</td>
+                                                                            <td className="px-3 py-2 text-right font-bold">
+                                                                                <span className={`px-1.5 py-0.5 rounded ${item.agedDays > 90 ? 'bg-red-50 text-red-600' :
+                                                                                        item.agedDays > 30 ? 'bg-orange-50 text-orange-600' :
+                                                                                            'bg-green-50 text-green-600'
+                                                                                    }`}>
+                                                                                    {item.agedDays} d
+                                                                                </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                    ))}
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })
+                                    ) : (
+                                        <div className="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                                            <FiLayers className="mx-auto text-slate-300 mb-2" size={32} />
+                                            <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">No stock available</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-4 border-t border-slate-100 shrink-0">
+                            <button
+                                onClick={() => setSelectedStockModel(null)}
+                                className="w-full py-3 text-white font-black uppercase tracking-widest text-xs rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+                                style={{
+                                    backgroundColor: theme.primaryColor,
+                                    boxShadow: `0 10px 15px -3px ${theme.primaryColor}40`
+                                }}
+                            >
+                                Close Breakdown
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div >
     );
 }

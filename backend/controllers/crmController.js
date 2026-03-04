@@ -2,7 +2,10 @@ const prisma = require('../utils/prismaClient');
 
 // Leads
 exports.createLead = async (req, res) => {
-    const { name, company, email, phone, source, assignedTo, notes } = req.body;
+    const { name, company, email, phone, source, assignedTo, notes,
+        visitedDate, marriageDate, weightInGrams, religion, gender,
+        customerType, dateNotFixed, sourceOfAddress, areaName,
+        locationName, response, address } = req.body;
     try {
         const lead = await prisma.lead.create({
             data: {
@@ -13,6 +16,18 @@ exports.createLead = async (req, res) => {
                 source,
                 assignedTo: assignedTo ? parseInt(assignedTo) : null,
                 notes,
+                visitedDate: visitedDate ? new Date(visitedDate) : null,
+                marriageDate: marriageDate ? new Date(marriageDate) : null,
+                weightInGrams: weightInGrams ? parseFloat(weightInGrams) : null,
+                religion,
+                gender,
+                customerType,
+                dateNotFixed: !!dateNotFixed,
+                sourceOfAddress,
+                areaName,
+                locationName,
+                response,
+                address,
                 status: 'NEW'
             }
         });
@@ -48,7 +63,10 @@ exports.updateLead = async (req, res) => {
             where: { id: parseInt(id) },
             data: {
                 ...data,
-                assignedTo: data.assignedTo ? parseInt(data.assignedTo) : undefined
+                assignedTo: data.assignedTo ? parseInt(data.assignedTo) : undefined,
+                visitedDate: data.visitedDate ? new Date(data.visitedDate) : undefined,
+                marriageDate: data.marriageDate ? new Date(data.marriageDate) : undefined,
+                weightInGrams: data.weightInGrams ? parseFloat(data.weightInGrams) : undefined,
             }
         });
         res.json(lead);
@@ -204,25 +222,32 @@ exports.getDashboardStats = async (req, res) => {
             where.assignedUser = { branchId: req.user.branchId };
         }
 
-        const [totalLeads, newLeads, pipelines] = await Promise.all([
+        const [totalLeads, newLeads, pipelines, stages] = await Promise.all([
             prisma.lead.count({ where }),
             prisma.lead.count({ where: { ...where, status: 'NEW' } }),
-            prisma.deal.findMany({ where })
+            prisma.deal.findMany({ where }),
+            prisma.cRMStage.findMany({ orderBy: { order: 'asc' } })
         ]);
 
         const totalPipelineValue = pipelines.reduce((sum, deal) => sum + Number(deal.value), 0);
 
-        // Group deals by stage
-        const dealStages = pipelines.reduce((acc, deal) => {
-            acc[deal.stage] = (acc[deal.stage] || 0) + 1;
+        // Group deals by stage (use stage name from CRMStage or fallback to string)
+        const dealStages = stages.reduce((acc, s) => {
+            acc[s.name] = 0;
             return acc;
         }, {});
+
+        pipelines.forEach(deal => {
+            const stageName = deal.stage; // Existing deals might only have the string stage
+            dealStages[stageName] = (dealStages[stageName] || 0) + 1;
+        });
 
         res.json({
             totalLeads,
             newLeads,
             totalPipelineValue,
-            dealStages
+            dealStages,
+            stages // Include stages metadata for colors/ordering
         });
     } catch (error) {
         res.status(500).json({ error: error.message });

@@ -56,26 +56,60 @@ const PosCalculatorService = {
         // Formula 5: MetalValue = MetalRate * NetWeight
         const metalValue = metalRate.times(netWeight);
 
-        // Formula 6: MCPR = SalesTouch - ProductTouch
-        const mcPr = salesTouch.minus(productTouch);
+        // Formula 6: Calculate Making Charge Value
+        let mcPerGramValue = new Decimal(0);
+        let mcPr = new Decimal(0);
+        let mcPure = new Decimal(0);
+        let currentFinalAmount = new Decimal(0);
 
-        // Formula 7: MCPURE = MCPR * NetWeight / 100
-        const mcPure = mcPr.times(netWeight).div(100);
+        if (item.mrpRate && parseFloat(item.mrpRate) > 0) {
+            // MRP Mode
+            const mrp = new Decimal(item.mrpRate);
+            if (item.isMrpTaxInclusive !== false) {
+                // MRP is Inclusive of Tax: FinalAmount = MRP / (1 + GST/100)
+                currentFinalAmount = mrp.div(gstRate.div(100).plus(1));
+            } else {
+                // MRP is Exclusive of Tax
+                currentFinalAmount = mrp;
+            }
+            mcPerGramValue = currentFinalAmount.minus(metalValue).minus(stoneCharge);
+        } else if (item.useTouchCalculation !== false) {
+            // Formula 6.1: MCPR = SalesTouch - ProductTouch
+            mcPr = salesTouch.minus(productTouch);
 
-        // Formula 8: MCPERGRAMVALUE = 995Rate * MCPURE
-        const mcPerGramValue = rate995.times(mcPure);
+            // Formula 6.2: MCPURE = MCPR * NetWeight / 100
+            mcPure = mcPr.times(netWeight).div(100);
 
-        // Formula 9: PureWeight = NetWeight * ProductTouch / 100
-        const pureWeight = netWeight.times(productTouch).div(100);
+            // Formula 6.3: MCPERGRAMVALUE = 995Rate * MCPURE
+            mcPerGramValue = rate995.times(mcPure);
+            currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge);
+        } else {
+            // Manual Making Charge logic
+            if (item.makingChargeFixed && parseFloat(item.makingChargeFixed) > 0) {
+                // Piece Rate / Fixed
+                mcPerGramValue = new Decimal(item.makingChargeFixed);
+            } else if (item.makingChargePercent && parseFloat(item.makingChargePercent) > 0) {
+                // Percentage: Metal Amount * MC%
+                mcPerGramValue = metalValue.times(item.makingChargePercent).div(100);
+            } else {
+                // Per Gram
+                const mcManual = new Decimal(item.makingChargePerGram || item.makingCharge || 0);
+                mcPerGramValue = mcManual.times(netWeight);
+            }
+            currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge);
+        }
 
-        // Formula 10: FinalAmount = MetalValue + MCPERGRAMVALUE + StoneCharge
-        const finalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge);
+        // Formula 10: FinalAmount
+        const finalAmount = currentFinalAmount;
 
         // Formula 11: GSTAmount = FinalAmount * GSTRate / 100
         const gstAmount = finalAmount.times(gstRate).div(100);
 
         // Formula 12: GrandTotal = FinalAmount + GSTAmount
         const grandTotal = finalAmount.plus(gstAmount);
+
+        // Formula 9: PureWeight = NetWeight * ProductTouch / 100
+        const pureWeight = netWeight.times(productTouch).div(100);
 
         // Formatting
         return {

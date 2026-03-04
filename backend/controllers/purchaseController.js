@@ -3,6 +3,7 @@ const JewelleryValuationEngine = require('../utils/jewelleryValuationEngine');
 const FinancePostingEngine = require('../utils/financePostingEngine');
 const VoucherPostingService = require('../services/voucherPostingService');
 const sequenceUtils = require('../utils/sequenceUtils');
+const { ensureLedger } = require('../utils/accountingHelper');
 
 // Create Purchase (Inward Stock)
 exports.createPurchase = async (req, res) => {
@@ -53,16 +54,23 @@ exports.createPurchase = async (req, res) => {
 
     const result = await prisma.$transaction(async (tx) => {
       console.log('TX START: Resolving company and effective date');
-      const company = await tx.companyProfile.findFirst();
-      const effectiveDate = req.body.purchaseDate ? new Date(req.body.purchaseDate) : (company?.billDate || new Date());
+      // Fetch Branch Settings for Bill Date
+      const branch = await tx.branch.findUnique({ where: { id: branchId } });
+      const effectiveDate = req.body.purchaseDate ? new Date(req.body.purchaseDate) : (branch?.billDate || new Date());
 
       // 2. Resolve Supplier
       console.log('TX: Resolving Supplier Ledgers');
       let supplier = null;
       if (supplierId) {
-        supplier = await tx.supplier.findUnique({ where: { id: parseInt(supplierId) } });
+        supplier = await tx.supplier.findUnique({
+          where: { id: parseInt(supplierId) },
+          include: { tds: true }
+        });
       } else if (supplierName) {
-        supplier = await tx.supplier.findFirst({ where: { name: supplierName } });
+        supplier = await tx.supplier.findFirst({
+          where: { name: supplierName },
+          include: { tds: true }
+        });
       }
 
       if (!supplier && supplierName) {
@@ -81,20 +89,33 @@ exports.createPurchase = async (req, res) => {
       let totals = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, pureWt: 0, itemOtherCharges: 0 };
       const categoryTotals = {}; // { categoryId: { metal: 0, making: 0, stone: 0 } }
 
-      // Fetch products to get categories
+      // Fetch products to get categories and category names
       const productIds = items.map(i => parseInt(i.productId));
       const productsFromDb = await tx.product.findMany({
         where: { id: { in: productIds } },
-        select: { id: true, categoryId: true }
+        select: {
+          id: true,
+          categoryId: true,
+          category: { select: { name: true } }
+        }
       });
       const productCategoryMap = productsFromDb.reduce((acc, p) => {
-        acc[p.id] = p.categoryId;
+        acc[p.id] = { id: p.categoryId, name: p.category?.name || 'Uncategorized' };
         return acc;
       }, {});
 
       const processedItems = items.map(item => {
-        const categoryId = productCategoryMap[item.productId] || null;
-        if (!categoryTotals[categoryId]) categoryTotals[categoryId] = { metal: 0, making: 0, stone: 0 };
+        const catInfo = productCategoryMap[item.productId] || { id: null, name: 'Uncategorized' };
+        const categoryId = catInfo.id;
+
+        if (!categoryTotals[categoryId]) {
+          categoryTotals[categoryId] = {
+            metal: 0,
+            making: 0,
+            stone: 0,
+            name: catInfo.name
+          };
+        }
 
         const row = JewelleryValuationEngine.calculatePurchaseRow({
           netWeight: item.netWeight,
@@ -150,7 +171,19 @@ exports.createPurchase = async (req, res) => {
       });
 
       const otherChargesAmount = parseFloat(req.body.otherCharges) || 0;
+
+      // Calculate TDS
+      let tdsAmount = 0;
+      if (supplier?.tds) {
+        const panAvailable = !!supplier.panNumber;
+        const tdsRate = panAvailable ? parseFloat(supplier.tds.rateWithPan) : parseFloat(supplier.tds.rateWithoutPan);
+        if (tdsRate > 0) {
+          tdsAmount = parseFloat((totals.taxable * (tdsRate / 100)).toFixed(2));
+        }
+      }
+
       const grandTotal = parseFloat((totals.taxable + totals.tax + otherChargesAmount + (parseFloat(roundOffAmount) || 0)).toFixed(2));
+      const payableAmount = parseFloat((grandTotal - tdsAmount).toFixed(2));
 
       // 4. Create Purchase Record
       console.log('TX: Saving Purchase Header and Items', { grandTotal });
@@ -170,9 +203,10 @@ exports.createPurchase = async (req, res) => {
           subTotal: totals.taxable,
           taxAmount: totals.tax,
           totalAmount: grandTotal,
+          tdsAmount: tdsAmount,
           roundOffAmount: parseFloat(roundOffAmount) || 0,
-          paidAmount: paymentMethod === 'Credit' ? 0 : grandTotal,
-          balanceAmount: paymentMethod === 'Credit' ? grandTotal : 0,
+          paidAmount: paymentMethod === 'Credit' ? 0 : payableAmount,
+          balanceAmount: paymentMethod === 'Credit' ? payableAmount : 0,
           paymentMethod: paymentMethod || 'Cash',
           boardRate: parseFloat(req.body.boardRate) || 0,
           branchId,
@@ -242,7 +276,7 @@ exports.createPurchase = async (req, res) => {
                 ledgerId: l.id,
                 side: 'DEBIT',
                 amount: parseFloat(r.amount.toFixed(2)) || 0,
-                description: `Purchase: ${r.role}${categoryId ? ` (Cat ID: ${categoryId})` : ''}`
+                description: `${r.role.replace('_', ' ')} - ${catTotals.name}`
               });
             } catch (e) {
               // Fallback for Tax rules if specific ones are missing, try generic TAX_INPUT (Legacy support)
@@ -322,9 +356,40 @@ exports.createPurchase = async (req, res) => {
         entries.push({ ledgerId: rl.id, side: purchase.roundOffAmount > 0 ? 'DEBIT' : 'CREDIT', amount: Math.abs(parseFloat(purchase.roundOffAmount)) || 0 });
       }
 
-      // B. Credits (Supplier Account)
+      // B. Credits (Supplier Account & TDS)
       const supplierLedger = await FinancePostingEngine.resolvePartyLedger(tx, supplier?.name || 'Walk-in Supplier', 'Sundry Creditors');
-      entries.push({ ledgerId: supplierLedger.id, side: 'CREDIT', amount: parseFloat(grandTotal) || 0, description: `Purchase Invoice #${ref}` });
+
+      if (tdsAmount > 0) {
+        // Post TDS Amount to TDS Ledger
+        let tdsLedgerId = supplier.tds?.ledgerId;
+        if (!tdsLedgerId) {
+          // Fallback: Resolve or create a 'TDS Payable' ledger
+          const tdsLedger = await ensureLedger(tx, 'TDS Payable', 'Duties & Taxes');
+          tdsLedgerId = tdsLedger.id;
+        }
+
+        entries.push({
+          ledgerId: tdsLedgerId,
+          side: 'CREDIT',
+          amount: tdsAmount,
+          description: `TDS @ ${payableAmount < grandTotal ? ((tdsAmount / totals.taxable) * 100).toFixed(2) : 0}% on #${ref}`
+        });
+
+        // Supplier gets the net amount
+        entries.push({
+          ledgerId: supplierLedger.id,
+          side: 'CREDIT',
+          amount: payableAmount,
+          description: `Purchase Invoice #${ref} (Net of TDS)`
+        });
+      } else {
+        entries.push({
+          ledgerId: supplierLedger.id,
+          side: 'CREDIT',
+          amount: parseFloat(grandTotal) || 0,
+          description: `Purchase Invoice #${ref}`
+        });
+      }
 
       // C. Post Main Voucher
       console.log('TX: Posting Main Purchase Voucher');
@@ -410,7 +475,10 @@ exports.getPurchases = async (req, res) => {
           }
         }
       },
-      orderBy: { purchaseDate: 'desc' },
+      orderBy: [
+        { purchaseDate: 'desc' },
+        { id: 'desc' }
+      ],
       take: 100 // Limit for performance in SKU selection
     });
 

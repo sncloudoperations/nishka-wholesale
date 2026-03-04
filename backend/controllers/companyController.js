@@ -1,8 +1,18 @@
 const prisma = require('../utils/prismaClient');
 
+// In-Memory Cache for company profile
+let cachedCompany = null;
+let lastCompanyFetch = 0;
+const CACHE_TTL = 2 * 60 * 1000; // 2 minutes
+
 // Get Company Profile
 exports.getCompanyProfile = async (req, res) => {
   try {
+    const now = Date.now();
+    if (cachedCompany && (now - lastCompanyFetch < CACHE_TTL)) {
+      return res.json(cachedCompany);
+    }
+
     let company = await prisma.companyProfile.findFirst({
       include: { bank: true }
     });
@@ -12,7 +22,7 @@ exports.getCompanyProfile = async (req, res) => {
       console.log('No company profile found, creating default...');
       company = await prisma.companyProfile.create({
         data: {
-          companyName: 'Pillow Spot',
+          companyName: 'Jewellery Store',
           address: '',
           city: '',
           state: '',
@@ -32,18 +42,22 @@ exports.getCompanyProfile = async (req, res) => {
       console.log('Default company profile created.');
     }
 
+    cachedCompany = company;
+    lastCompanyFetch = now;
     res.json(company);
   } catch (error) {
     console.error('Company profile fetch error:', error);
-    // console.error(error.stack); // Optional: log stack trace
     res.status(500).json({ error: error.message });
   }
 };
 
 // Update Company Profile
 exports.updateCompanyProfile = async (req, res) => {
-  if (req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Only administrators can update company profile' });
+  const hasSettingsPermission = req.user.role === 'admin' ||
+    req.user.allowedModules?.some(m => m.toUpperCase() === 'SETTINGS');
+
+  if (!hasSettingsPermission) {
+    return res.status(403).json({ error: 'Only administrators or users with Settings permission can update company profile' });
   }
   console.log('Update Body:', req.body);
 
@@ -51,7 +65,7 @@ exports.updateCompanyProfile = async (req, res) => {
   const {
     companyName, address, city, state, pincode, phone, email, website, registrationNumber,
     currencyCode, currencySymbol, country, taxSystem, bankId,
-    primaryColor, secondaryColor, gradientType, billDate, defaultLabelTemplateId,
+    primaryColor, secondaryColor, gradientType, defaultLabelTemplateId,
     dailyRate, defaultConv
   } = req.body;
 
@@ -93,10 +107,6 @@ exports.updateCompanyProfile = async (req, res) => {
     if (country !== undefined) data.country = country;
     if (taxSystem !== undefined) data.taxSystem = taxSystem;
 
-    // Date Fields
-    if (billDate !== undefined) {
-      data.billDate = new Date(billDate);
-    }
 
     // Computed / Boolean fields
     if (req.body.showOnlyLogoOnDashboard !== undefined) {
@@ -126,6 +136,9 @@ exports.updateCompanyProfile = async (req, res) => {
         where: { id: company.id },
         data,
       });
+      // Invalidate cache
+      cachedCompany = updated;
+      lastCompanyFetch = Date.now();
       res.json(updated);
     } else {
       // Create - requires minimum fields, or defaults will take over if we didn't populate data
@@ -138,6 +151,9 @@ exports.updateCompanyProfile = async (req, res) => {
       const newCompany = await prisma.companyProfile.create({
         data,
       });
+      // Invalidate cache
+      cachedCompany = newCompany;
+      lastCompanyFetch = Date.now();
       res.json(newCompany);
     }
   } catch (error) {
@@ -146,111 +162,4 @@ exports.updateCompanyProfile = async (req, res) => {
   }
 };
 
-// Perform Day Closing
-exports.performDayClosing = async (req, res) => {
-  if (req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Only administrators can perform day closing' });
-  }
-  try {
-    const company = await prisma.companyProfile.findFirst();
-    if (!company) {
-      return res.status(404).json({ error: 'Company profile not found' });
-    }
-
-    const currentBillDate = new Date(company.billDate);
-    // Normalize to start of day for comparison
-    const startOfDay = new Date(currentBillDate);
-    startOfDay.setHours(0, 0, 0, 0);
-
-    // Normalize to end of day
-    const endOfDay = new Date(currentBillDate);
-    endOfDay.setHours(23, 59, 59, 999);
-
-    console.log(`Checking Day Closing for: ${startOfDay.toISOString()} to ${endOfDay.toISOString()}`);
-
-    // 1. Check for Pending Sales
-    const pendingSales = await prisma.sale.count({
-      where: {
-        saleDate: {
-          gte: startOfDay,
-          lte: endOfDay
-        },
-        status: { not: 'completed' }
-      }
-    });
-
-    if (pendingSales > 0) {
-      return res.status(400).json({
-        error: 'Day Closing Failed',
-        reason: `There are ${pendingSales} pending sales for ${currentBillDate.toDateString()}. Please complete or cancel them.`
-      });
-    }
-
-    // 2. Check for Pending Purchases
-    const pendingPurchases = await prisma.purchase.count({
-      where: {
-        purchaseDate: {
-          gte: startOfDay,
-          lte: endOfDay
-        },
-        status: { not: 'completed' }
-      }
-    });
-
-    if (pendingPurchases > 0) {
-      return res.status(400).json({
-        error: 'Day Closing Failed',
-        reason: `There are ${pendingPurchases} pending purchases. Please complete them.`
-      });
-    }
-
-    // 3. Check for Pending Stock Transfers
-    const pendingTransfers = await prisma.stockTransfer.count({
-      where: {
-        transferDate: {
-          gte: startOfDay,
-          lte: endOfDay
-        },
-        status: 'PENDING'
-      }
-    });
-
-    if (pendingTransfers > 0) {
-      return res.status(400).json({
-        error: 'Day Closing Failed',
-        reason: `There are ${pendingTransfers} pending stock transfers given today.`
-      });
-    }
-
-    // 4. Expire any APPROVED edit requests that were never consumed
-    //    (user got approval but didn't complete the edit before day close)
-    const expiredCount = await prisma.saleEditRequest.updateMany({
-      where: { status: 'APPROVED' },
-      data: { status: 'EXPIRED' }
-    });
-    if (expiredCount.count > 0) {
-      console.log(`Day closing: expired ${expiredCount.count} open edit request(s).`);
-    }
-
-    // If all checks pass, advance the date
-    const nextDate = new Date(currentBillDate);
-    nextDate.setDate(nextDate.getDate() + 1);
-
-    await prisma.companyProfile.update({
-      where: { id: company.id },
-      data: { billDate: nextDate }
-    });
-
-    res.json({
-      success: true,
-      message: 'Day Closed Successfully',
-      newDate: nextDate,
-      previousDate: currentBillDate,
-      expiredEditRequests: expiredCount.count
-    });
-
-  } catch (error) {
-    console.error("Day closing error:", error);
-    res.status(500).json({ error: error.message });
-  }
-};
+// exports.performDayClosing has been moved to branchController.js as branch-specific day closing.

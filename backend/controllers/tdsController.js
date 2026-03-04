@@ -1,15 +1,54 @@
-const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+const prisma = require('../utils/prismaClient');
+
+exports.getTDSReport = async (req, res) => {
+    try {
+        const { startDate, endDate, branchId } = req.query;
+
+        const where = {
+            tdsAmount: { gt: 0 }
+        };
+
+        if (startDate || endDate) {
+            where.purchaseDate = {};
+            if (startDate) where.purchaseDate.gte = new Date(startDate);
+            if (endDate) where.purchaseDate.lte = new Date(endDate);
+        }
+
+        if (branchId && branchId !== 'all') {
+            where.branchId = parseInt(branchId);
+        }
+
+        const report = await prisma.purchase.findMany({
+            where,
+            include: {
+                supplier: {
+                    include: {
+                        tds: true
+                    }
+                }
+            },
+            orderBy: { purchaseDate: 'desc' }
+        });
+
+        res.json(report);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Failed to fetch TDS report data' });
+    }
+};
 
 exports.getTDS = async (req, res) => {
     try {
+        console.log('[TDS] Fetching rules...');
         const tds = await prisma.tDS.findMany({
-            orderBy: { sectionCode: 'asc' }
+            orderBy: { sectionCode: 'asc' },
+            include: { ledger: true }
         });
+        console.log(`[TDS] Found ${tds.length} rules.`);
         res.json(tds);
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Failed to fetch TDS rules' });
+        console.error('[TDS Error]:', error);
+        res.status(500).json({ error: 'Failed to fetch TDS rules', details: error.message });
     }
 };
 
@@ -28,7 +67,7 @@ exports.getTDSById = async (req, res) => {
 
 exports.createTDS = async (req, res) => {
     try {
-        const { sectionCode, description, thresholdSingle, thresholdAggregate, rateWithPan, rateWithoutPan, isActive } = req.body;
+        const { sectionCode, description, thresholdSingle, thresholdAggregate, rateWithPan, rateWithoutPan, isActive, ledgerId } = req.body;
 
         // Check for duplicate section code
         const existing = await prisma.tDS.findUnique({ where: { sectionCode } });
@@ -42,7 +81,8 @@ exports.createTDS = async (req, res) => {
                 thresholdAggregate: thresholdAggregate || 0,
                 rateWithPan: rateWithPan || 0,
                 rateWithoutPan: rateWithoutPan || 0,
-                isActive: isActive !== undefined ? isActive : true
+                isActive: isActive !== undefined ? isActive : true,
+                ledgerId: ledgerId ? parseInt(ledgerId) : null
             }
         });
         res.status(201).json(tds);
@@ -55,7 +95,7 @@ exports.createTDS = async (req, res) => {
 exports.updateTDS = async (req, res) => {
     try {
         const { id } = req.params;
-        const { sectionCode, description, thresholdSingle, thresholdAggregate, rateWithPan, rateWithoutPan, isActive } = req.body;
+        const { sectionCode, description, thresholdSingle, thresholdAggregate, rateWithPan, rateWithoutPan, isActive, ledgerId } = req.body;
 
         const tds = await prisma.tDS.update({
             where: { id: parseInt(id) },
@@ -66,7 +106,8 @@ exports.updateTDS = async (req, res) => {
                 thresholdAggregate: thresholdAggregate !== undefined ? thresholdAggregate : undefined,
                 rateWithPan: rateWithPan !== undefined ? rateWithPan : undefined,
                 rateWithoutPan: rateWithoutPan !== undefined ? rateWithoutPan : undefined,
-                isActive: isActive !== undefined ? isActive : undefined
+                isActive: isActive !== undefined ? isActive : undefined,
+                ledgerId: ledgerId ? parseInt(ledgerId) : (ledgerId === null ? null : undefined)
             }
         });
         res.json(tds);

@@ -22,17 +22,30 @@ export default function Suppliers() {
     pincode: '',
     gstin: '',
     contactPerson: '',
-    partyType: 'B2B'
+    partyType: 'B2B',
+    tdsId: '',
+    panNumber: ''
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [verifyingGST, setVerifyingGST] = useState(false);
   const [gstVerified, setGstVerified] = useState(false);
   const [states, setStates] = useState([]);
+  const [tdsRules, setTdsRules] = useState([]);
 
   useEffect(() => {
     fetchSuppliers();
     fetchStates();
+    fetchTDSRules();
   }, []);
+
+  const fetchTDSRules = async () => {
+    try {
+      const { data } = await api.get('/tds');
+      setTdsRules(data.filter(r => r.isActive));
+    } catch (err) {
+      console.error('Failed to fetch TDS rules', err);
+    }
+  };
 
   const fetchStates = async () => {
     try {
@@ -108,7 +121,9 @@ export default function Suppliers() {
       pincode: '',
       gstin: supplier.gstNumber || '',
       contactPerson: supplier.contactPerson || '',
-      partyType: 'B2B'
+      partyType: 'B2B',
+      tdsId: supplier.tdsId || '',
+      panNumber: supplier.panNumber || ''
     });
     setCurrentId(supplier.id);
     setIsEdit(true);
@@ -127,7 +142,9 @@ export default function Suppliers() {
       pincode: '',
       gstin: '',
       contactPerson: '',
-      partyType: 'B2B'
+      partyType: 'B2B',
+      tdsId: '',
+      panNumber: ''
     });
     setIsEdit(false);
     setCurrentId(null);
@@ -361,6 +378,25 @@ export default function Suppliers() {
                 <div>
                   <label className="label">Pincode</label>
                   <input className="input" value={formData.pincode} onChange={e => setFormData({ ...formData, pincode: e.target.value })} placeholder="Pincode" />
+                </div>
+                <div>
+                  <label className="label">PAN Number</label>
+                  <input className="input font-mono uppercase" value={formData.panNumber} onChange={e => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })} placeholder="ABCDE1234F" maxLength={10} />
+                </div>
+                <div>
+                  <label className="label">TDS Rule</label>
+                  <select
+                    className="input"
+                    value={formData.tdsId}
+                    onChange={e => setFormData({ ...formData, tdsId: e.target.value })}
+                  >
+                    <option value="">No TDS</option>
+                    {tdsRules.map(rule => (
+                      <option key={rule.id} value={rule.id}>
+                        {rule.sectionCode} - {rule.description} ({rule.rateWithPan}%)
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
               <div className="flex justify-end gap-3 mt-6">

@@ -49,7 +49,7 @@ async function main() {
             name: 'System Admin',
             role: 'admin',
             branchId: branch.id, // Associate with Head Office
-            allowedModules: ["dashboard", "master", "purchase", "sales", "accounting", "reports", "users", "settings"]
+            allowedModules: ["DASHBOARD", "MASTER", "PURCHASE", "SALES", "ACCOUNTING", "REPORTS", "USERS", "SETTINGS"]
         }
     });
     console.log(`Admin User verified: ${admin.username} / 123456`);

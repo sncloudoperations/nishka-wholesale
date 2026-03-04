@@ -76,7 +76,7 @@ export default function PurchaseReturn() {
 
     // Return Header State
     const [supplier, setSupplier] = useState('');
-    const [returnDate, setReturnDate] = useState(new Date());
+    const [returnDate, setReturnDate] = useState(theme.companyProfile?.billDate ? new Date(theme.companyProfile.billDate) : new Date());
     const [originalInvoiceNo, setOriginalInvoiceNo] = useState('');
     const [paymentMethod, setPaymentMethod] = useState('Note');
     const [costCenter, setCostCenter] = useState('');
@@ -213,6 +213,14 @@ export default function PurchaseReturn() {
             setCategories(catRes.data);
             setPurchaseTypes(ptRes.data.filter(pt => pt.isActive));
             setTransactionTypes(ttRes.data.filter(tt => tt.isActive));
+
+            const currentBranchId = user.branchId || branchRes.data[0]?.id;
+            if (currentBranchId) {
+                const b = branchRes.data.find(b => b.id.toString() === currentBranchId.toString());
+                if (b && b.billDate) {
+                    setReturnDate(new Date(b.billDate));
+                }
+            }
         } catch (err) {
             console.error("Error fetching data", err);
             toast.error("Failed to load helper data");

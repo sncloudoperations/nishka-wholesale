@@ -49,13 +49,14 @@ const authMiddleware = async (req, res, next) => {
     req.user = processedUser;
     next();
   } catch (error) {
+    console.error('🔥 [Auth Error]:', error);
     if (error.name === 'JsonWebTokenError') {
       return res.status(401).json({ error: 'Invalid token' });
     }
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({ error: 'Token expired' });
     }
-    return res.status(500).json({ error: 'Authentication failed' });
+    return res.status(500).json({ error: 'Authentication failed', details: error.message });
   }
 };
 

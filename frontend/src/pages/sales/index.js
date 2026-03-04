@@ -99,11 +99,15 @@ export default function SalesEstimate() {
                 if (savedItems) setItems(JSON.parse(savedItems));
 
                 const defaultType = filteredTypes.find(t => /sale/i.test(t.name)) || filteredTypes[0];
+                const defaultBranchId = prevHeader?.branchId || storedUser?.branchId || '';
+                const defaultBranch = branchRes.data.find(b => b.id.toString() === defaultBranchId.toString());
+
                 setHeaderData(prev => ({
                     ...prev,
-                    branchId: prev.branchId || storedUser?.branchId || '',
+                    branchId: defaultBranchId,
                     transactionTypeId: prev.transactionTypeId || defaultType?.id || '',
-                    boardRate: prev.boardRate || companyRes.data?.dailyRate || ''
+                    boardRate: prev.boardRate || companyRes.data?.dailyRate || '',
+                    billDate: defaultBranch?.billDate ? new Date(defaultBranch.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
                 }));
 
                 setIsDashboard(true); // PRIMARY LANDING IS DASHBOARD
@@ -213,14 +217,71 @@ export default function SalesEstimate() {
             salesmanId: user?.id || '',
             branchId: user?.branchId || '',
             transactionTypeId: headerData.transactionTypeId,
-            billDate: new Date().toISOString().split('T')[0],
+            billDate: theme.companyProfile?.billDate ? new Date(theme.companyProfile.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
             globalGstRate: 3.00,
             boardRate: company?.dailyRate || '',
         });
     };
 
     // --- Action Handlers ---
+    const handleEditEstimate = (est) => {
+        // Load estimate into form
+        setHeaderData({
+            id: est.id,
+            customerId: est.customerId?.toString() || '',
+            customerName: est.customer?.name || '',
+            salesmanId: est.salesmanId?.toString() || '',
+            branchId: est.branchId?.toString() || '',
+            transactionTypeId: est.transactionTypeId?.toString() || '',
+            billDate: new Date(est.saleDate || est.createdAt).toISOString().split('T')[0],
+            globalGstRate: parseFloat(est.globalGstRate || 3.00),
+            boardRate: est.boardRate || company?.dailyRate || '',
+        });
+
+        // Map items
+        const mappedItems = est.items.map(item => ({
+            ...item,
+            productId: item.productId,
+            productName: item.product?.name || item.name,
+            barcode: item.barcodeNo,
+            grossWeight: item.grossWeight,
+            netWeight: item.netWeight,
+            salesTouch: item.touch,
+            grandTotal: item.total
+        }));
+        setItems(mappedItems);
+
+        setIsDashboard(false); // Switch to entry form
+        setViewingEstimate(null); // Close modal if open
+        toast.info(`Editing Estimate: ${est.invoiceNumber}`);
+    };
+
+    const handleDeleteEstimate = async (id) => {
+        const result = await showConfirm(
+            'Delete Estimate?',
+            'This will permanently remove this estimate and unlock any associated SKUs.',
+            'Yes, Delete it!',
+            'warning'
+        );
+        if (!result.isConfirmed) return;
+
+        setProcessing(true);
+        try {
+            await api.delete(`/new-pos/sales/${id}`);
+            showSuccess("Deleted!", "Estimate successfully deleted.");
+            setViewingEstimate(null);
+            fetchEstimates();
+        } catch (err) {
+            toast.error(err.response?.data?.error || "Delete failed");
+        } finally {
+            setProcessing(false);
+        }
+    };
+
     const handlePushEstimate = async (estimateId) => {
+        const id = estimateId || viewingEstimate?.id;
+        if (!id) return;
+
         const result = await showConfirm(
             'Push to Cash Counter?',
             'This will make the estimate available for billing at the cash counter.',
@@ -231,7 +292,7 @@ export default function SalesEstimate() {
 
         setProcessing(true);
         try {
-            await api.post(`/new-pos/sales/push/${estimateId}`);
+            await api.post(`/new-pos/sales/push/${id}`);
             showSuccess("Pushed!", "Estimate successfully sent to Cash Counter.");
             setViewingEstimate(null);
             fetchEstimates();
@@ -242,26 +303,6 @@ export default function SalesEstimate() {
         }
     };
 
-    const handleRepostToFinance = async (est) => {
-        const result = await showConfirm(
-            'Post to Finance?',
-            `This will manually (re)post Invoice #${est.invoiceNumber} to the finance module.`,
-            'Yes, Post it!',
-            'info'
-        );
-        if (!result.isConfirmed) return;
-
-        setProcessing(true);
-        try {
-            await api.post(`/accounting/repost/SALE/${est.id}`);
-            showSuccess("Posted!", "Transaction successfully posted to finance.");
-            fetchEstimates();
-        } catch (err) {
-            toast.error(err.response?.data?.error || "Finance posting failed");
-        } finally {
-            setProcessing(false);
-        }
-    };
 
     const filteredEstimates = estimates.filter(est =>
         (est.invoiceNumber?.toLowerCase().includes(searchTerm.toLowerCase())) ||
@@ -405,8 +446,8 @@ export default function SalesEstimate() {
                                             <div className="flex justify-between text-[10px] font-bold uppercase tracking-tighter">
                                                 <span className="text-gray-400">SW: {(parseFloat(est.stoneWeight) || 0).toFixed(3)}g</span>
                                                 <div className="flex gap-2 text-right">
-                                                    <span className="text-gray-400">Taxable: <span className="text-gray-800">₹{parseFloat(est.subTotal || 0).toLocaleString()}</span></span>
-                                                    <span className="text-gray-400">Tax: <span className="text-gray-800">₹{parseFloat(est.taxAmount || 0).toLocaleString()}</span></span>
+                                                    <span className="text-gray-400">Taxable: <span className="text-gray-800">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(est.subTotal || 0).toLocaleString()}</span></span>
+                                                    <span className="text-gray-400">Tax: <span className="text-gray-800">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(est.taxAmount || 0).toLocaleString()}</span></span>
                                                 </div>
                                             </div>
                                         </div>
@@ -437,17 +478,6 @@ export default function SalesEstimate() {
                                                 <FaArrowRight size={12} />
                                                 <span className="text-[8px] font-black uppercase tracking-tighter">Push</span>
                                             </button>
-                                            {user?.role === 'admin' && (
-                                                <button
-                                                    onClick={() => handleRepostToFinance(est)}
-                                                    className="p-1.5 bg-gray-50 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
-                                                    title="Post to Finance"
-                                                    disabled={processing}
-                                                >
-                                                    <FaCloudUploadAlt size={12} />
-                                                    <span className="text-[8px] font-black uppercase tracking-tighter">Post</span>
-                                                </button>
-                                            )}
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setPrintEstimate(est); }}
                                                 className="p-1.5 bg-gray-50 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors flex flex-col items-center gap-1 group/btn"
@@ -503,13 +533,13 @@ export default function SalesEstimate() {
                                                     {parseFloat(est.stoneWeight || 0).toFixed(3)}g
                                                 </td>
                                                 <td className="p-5 text-right font-bold text-gray-500">
-                                                    ₹{parseFloat(est.subTotal || 0).toLocaleString()}
+                                                    {theme.companyProfile?.currencySymbol || '₹'}{parseFloat(est.subTotal || 0).toLocaleString()}
                                                 </td>
                                                 <td className="p-5 text-right font-bold text-gray-500">
-                                                    ₹{parseFloat(est.taxAmount || 0).toLocaleString()}
+                                                    {theme.companyProfile?.currencySymbol || '₹'}{parseFloat(est.taxAmount || 0).toLocaleString()}
                                                 </td>
                                                 <td className="p-5 text-right">
-                                                    <span className="text-base font-black" style={{ color: theme.primaryColor }}>₹{parseFloat(est.totalAmount).toLocaleString()}</span>
+                                                    <span className="text-base font-black" style={{ color: theme.primaryColor }}>{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(est.totalAmount).toLocaleString()}</span>
                                                 </td>
                                                 <td className="p-5" onClick={(e) => e.stopPropagation()}>
                                                     <div className="flex justify-center gap-2">
@@ -565,8 +595,8 @@ export default function SalesEstimate() {
                                     <FaBarcode className="absolute left-4.5 top-4 text-gray-300 group-focus-within:text-primary transition-colors" size={20} />
                                 </div>
                                 <div className="text-right px-6 py-2 bg-white rounded-xl border border-gray-100 shadow-sm">
-                                    <span className="text-[9px] text-gray-400 uppercase font-black block tracking-widest mb-1">Global Rate</span>
-                                    <span className="text-xl font-black text-gray-800 leading-none">₹{headerData.boardRate}</span>
+                                    <span className="text-[9px] text-gray-400 uppercase font-black block mb-1">Global Rate</span>
+                                    <span className="text-xl font-black text-gray-800 leading-none">{theme.companyProfile?.currencySymbol || '₹'}{headerData.boardRate}</span>
                                 </div>
                             </div>
                             <div className="overflow-auto max-h-[45vh]">
@@ -591,7 +621,7 @@ export default function SalesEstimate() {
                                                 <td className="p-4 text-right font-mono text-gray-400">{parseFloat(item.grossWeight).toFixed(3)}</td>
                                                 <td className="p-4 text-right font-mono text-gray-800 font-black">{parseFloat(item.netWeight).toFixed(3)}</td>
                                                 <td className="p-4 text-right font-mono text-primary font-bold">{item.salesTouch}%</td>
-                                                <td className="p-4 text-right font-black text-gray-900 pr-6">₹{parseFloat(item.grandTotal || 0).toLocaleString()}</td>
+                                                <td className="p-4 text-right font-black text-gray-900 pr-6">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(item.grandTotal || 0).toLocaleString()}</td>
                                                 <td className="p-4">
                                                     <button onClick={() => setItems(items.filter((_, idx) => idx !== i))} className="text-gray-200 hover:text-red-500 transition-all p-2 hover:bg-red-50 rounded-full">
                                                         <FaTrash size={14} />
@@ -632,7 +662,7 @@ export default function SalesEstimate() {
                                     <span className="text-[10px] text-gray-400 uppercase font-black block mb-2 tracking-widest">Estimated Total</span>
                                     <div className="flex items-center gap-1">
                                         <span className="text-5xl font-black tracking-tighter pr-1" style={{ color: theme.primaryColor }}>
-                                            ₹{Math.round(totals.grandTotal).toLocaleString()}
+                                            {theme.companyProfile?.currencySymbol || '₹'}{Math.round(totals.grandTotal).toLocaleString()}
                                         </span>
                                     </div>
                                 </div>
@@ -690,7 +720,7 @@ export default function SalesEstimate() {
                                                 <div className="text-[10px] text-gray-400 font-mono tracking-widest mt-1">#{item.barcodeNo}</div>
                                             </td>
                                             <td className="text-right py-4 px-4 font-mono font-black text-gray-500">{(parseFloat(item.netWeight) || 0).toFixed(3)}g</td>
-                                            <td className="text-right py-4 font-black text-gray-800">₹{parseFloat(item.total).toLocaleString()}</td>
+                                            <td className="text-right py-4 font-black text-gray-800">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(item.total).toLocaleString()}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -713,15 +743,15 @@ export default function SalesEstimate() {
                                 </div>
                                 <div className="flex justify-between w-64 text-[10px] font-black uppercase tracking-widest text-gray-400">
                                     <span>Taxable Amount:</span>
-                                    <span className="text-gray-600">₹{parseFloat(viewingEstimate.subTotal).toLocaleString()}</span>
+                                    <span className="text-gray-600">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(viewingEstimate.subTotal).toLocaleString()}</span>
                                 </div>
                                 <div className="flex justify-between w-64 text-[10px] font-black uppercase tracking-widest text-gray-400">
                                     <span>GST Amount:</span>
-                                    <span className="text-gray-600">₹{parseFloat(viewingEstimate.taxAmount || 0).toLocaleString()}</span>
+                                    <span className="text-gray-600">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(viewingEstimate.taxAmount || 0).toLocaleString()}</span>
                                 </div>
                                 <div className="flex justify-between w-72 text-2xl font-black pt-2" style={{ color: theme.primaryColor }}>
                                     <span className="uppercase tracking-tighter">Total Estimate:</span>
-                                    <span>₹{Math.round(viewingEstimate.totalAmount).toLocaleString()}</span>
+                                    <span>{theme.companyProfile?.currencySymbol || '₹'}{Math.round(viewingEstimate.totalAmount).toLocaleString()}</span>
                                 </div>
                             </div>
                         </div>

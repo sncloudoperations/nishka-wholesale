@@ -36,11 +36,14 @@ exports.createSale = async (req, res) => {
             paymentMethod,
             paidAmount,
             gstRule, // IGST, CGST_SGST
-            status // DRAFT (Hold) or COMPLETED
+            status, // DRAFT (Hold) or COMPLETED
+            useTouchCalculation
         } = req.body;
 
         const saleStatus = (status || 'COMPLETED').toUpperCase();
-        console.log(`[POS] Creating sale with status: ${saleStatus}`);
+        const useTouch = useTouchCalculation !== false; // Default to true
+
+        console.log(`[POS] Creating sale with status: ${saleStatus}, useTouch: ${useTouch}`);
 
         // 1. Basic Validation
         if (!items || items.length === 0) {
@@ -91,7 +94,8 @@ exports.createSale = async (req, res) => {
 
                 const calc = posCalculator.calculateLineItem({
                     ...item,
-                    boardRate: itemRate
+                    boardRate: itemRate,
+                    useTouchCalculation: item.useTouchCalculation ?? useTouch
                 }, globalGstRate, isInterState, conv);
 
                 totalAmount = parseFloat((totalAmount + calc.grandTotal).toFixed(2));
@@ -125,6 +129,11 @@ exports.createSale = async (req, res) => {
                     purity: (item.purity || "100").toString(),
                     stoneCharges: calc.stoneCharge,
                     makingCharge: calc.mcPerGramValue,
+                    makingChargePercent: parseFloat(item.makingChargePercent || 0) || 0,
+                    makingChargeFixed: parseFloat(item.makingChargeFixed || 0) || 0,
+                    mrpRate: parseFloat(item.mrpRate || 0) || 0,
+                    isMrpTaxInclusive: item.isMrpTaxInclusive !== false,
+                    useTouchCalculation: item.useTouchCalculation ?? useTouch,
                     stones: {
                         create: (item.stones || []).map(s => ({
                             stoneId: parseInt(s.stoneId),
@@ -176,7 +185,8 @@ exports.createSale = async (req, res) => {
                 globalGstRate: parseFloat(globalGstRate) || 0,
                 gstRule,
                 boardRate: parseFloat(boardRate || 0) || 0,
-                roundOffAmount: rOff
+                roundOffAmount: rOff,
+                useTouchCalculation: useTouch
             };
 
             if (req.body.id) {
@@ -243,6 +253,7 @@ exports.createSale = async (req, res) => {
 
                 let seqType = 'SALES';
                 if (saleStatus === 'DRAFT') seqType = 'DRAFT';
+                else if (saleStatus === 'ESTIMATE') seqType = 'ESTIMATE';
                 else if (isReturn) seqType = 'CREDIT_NOTE';
                 else if (isOldGold) seqType = 'OLDGOLD';
 
@@ -334,9 +345,11 @@ exports.createSale = async (req, res) => {
 
 // Extracted Helper for Stock/Ledger logic so it can be reused in finalize
 async function processStockAndLedger(tx, sale, items, transType, userId, payments = null) {
-    const isReturn = transType.name === 'Sales Return';
-    const isOldGold = transType.name === 'Old Gold';
-    const isSale = transType.name === 'Sales';
+    // Robustness: Fallback if transType is null
+    const typeName = transType?.name || 'Sales';
+    const isReturn = typeName === 'Sales Return';
+    const isOldGold = typeName === 'Old Gold';
+    const isSale = typeName === 'Sales';
 
     // Stock Impact
     for (const item of items) {
@@ -441,6 +454,69 @@ exports.finalizeSale = async (req, res) => {
                 }
             });
 
+            // Handle Advance Conversion
+            const advancePayment = payments?.find(p => (p.mode || '').toUpperCase() === 'CONVERT_TO_ADVANCE');
+            if (advancePayment && Math.abs(parseFloat(advancePayment.amount)) > 0) {
+                const advanceAmount = Math.abs(parseFloat(advancePayment.amount));
+
+                // Generate Advance Number
+                const dateStr = new Date().getFullYear().toString();
+                const lastAdvance = await tx.customerAdvance.findFirst({
+                    orderBy: { id: 'desc' },
+                    where: { advanceNumber: { contains: `ADV-${dateStr}` } }
+                });
+
+                let nextId = 1;
+                if (lastAdvance && lastAdvance.advanceNumber) {
+                    const parts = lastAdvance.advanceNumber.split('-');
+                    const lastNum = parseInt(parts[parts.length - 1]);
+                    if (!isNaN(lastNum)) nextId = lastNum + 1;
+                }
+                const advanceNumber = `ADV-${dateStr}-${nextId.toString().padStart(4, '0')}`;
+
+                // Calculate weight if rate is available
+                let weight = 0;
+                if (sale.boardRate > 0) {
+                    weight = parseFloat((advanceAmount / sale.boardRate).toFixed(3));
+                }
+
+                const newAdvance = await tx.customerAdvance.create({
+                    data: {
+                        advanceNumber,
+                        advanceDate: new Date(),
+                        dueDate: new Date(),
+                        customerId: sale.customerId,
+                        salesmanId: sale.salesmanId,
+                        branchId: sale.branchId,
+                        advanceAmount: advanceAmount,
+                        paidAmount: advanceAmount,
+                        balanceAmount: 0,
+                        goldRate: parseFloat(sale.boardRate || 0),
+                        bookingWeight: weight,
+                        actualWeight: weight,
+                        bookingPercentage: 0,
+                        purity: "99.9", // Standard Gold Advance
+                        status: 'OPEN',
+                        remarks: `Converted from Change of Invoice: ${finalInvoiceNumber}`
+                    }
+                });
+
+                // Create a payment record for the advance as well for reporting consistency
+                await tx.payment.create({
+                    data: {
+                        type: 'RECEIPT',
+                        amount: advanceAmount,
+                        mode: 'SALE_CONVERSION',
+                        reference: finalInvoiceNumber,
+                        paymentDate: new Date(),
+                        customerId: sale.customerId,
+                        customerAdvanceId: newAdvance.id,
+                        branchId: sale.branchId,
+                        description: `Advance received via conversion from Invoice #${finalInvoiceNumber}`
+                    }
+                });
+            }
+
             // Create individual Payment records
             if (payments && Array.isArray(payments)) {
                 for (const p of payments) {
@@ -498,7 +574,27 @@ exports.finalizeSale = async (req, res) => {
 
             await processStockAndLedger(tx, updatedSale, sale.items, sale.transactionType, req.user?.id || 1, payments);
 
-            return updatedSale;
+            // Fetch the final sale with all relations for printing
+            const finalSale = await tx.sale.findUnique({
+                where: { id: updatedSale.id },
+                include: {
+                    items: {
+                        include: {
+                            product: {
+                                include: {
+                                    productModels: true,
+                                    category: true
+                                }
+                            }
+                        }
+                    },
+                    customer: true,
+                    salesman: true,
+                    transactionType: true
+                }
+            });
+
+            return { sale: finalSale };
         });
 
         res.json(result);
@@ -594,10 +690,8 @@ exports.getSkuDetails = async (req, res) => {
             return res.status(404).json({ error: "Barcode not found" });
         }
 
-        // 1.5 Block non-barcode products
-        if (barcode.product && barcode.product.hasBarcode === false) {
-            return res.status(400).json({ error: "Non-barcode items must be selected from the product dropdown." });
-        }
+        // 1.5 Previously we blocked non-barcode products here, but we now allow them 
+        // if a valid unique barcode record exists in barcodeMaster.
 
         // 2. Validate Status
         if (barcode.status === 'Sold') {
@@ -677,7 +771,15 @@ exports.getNonBarcodeStock = async (req, res) => {
             makingCharge: item.makingCharge,
             baseTouch: item.baseTouch,
             gstRate: item.gstRate,
-            hasBarcode: item.hasBarcode
+            hasBarcode: item.hasBarcode,
+
+            // Advanced Pricing
+            makingChargePercent: item.makingChargePercent,
+            makingChargePerGram: item.makingChargePerGram,
+            makingChargeFixed: item.makingChargeFixed,
+            mrpRate: item.mrpRate,
+            isMrpTaxInclusive: item.isMrpTaxInclusive,
+            useTouchCalculation: item.useTouchCalculation
         }));
 
         res.json(result);

@@ -1,11 +1,12 @@
 import { useState, useRef } from 'react';
-import { FiImage, FiLayers, FiMaximize2, FiTrash2 } from 'react-icons/fi';
+import { FiImage, FiLayers, FiMaximize2, FiTrash2, FiChevronDown } from 'react-icons/fi';
 import { getServerUrl } from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
 
 export default function ModelCard({ model, onClear }) {
     const { theme } = useTheme();
     const [zoom, setZoom] = useState(false);
+    const [expanded, setExpanded] = useState(false);
     const [lensPos, setLensPos] = useState({ x: 0, y: 0 });
     const imgRef = useRef(null);
 
@@ -69,14 +70,24 @@ export default function ModelCard({ model, onClear }) {
                                 {model.category?.name || 'Uncategorized'}
                             </p>
                         </div>
-                        {onClear && (
+                        <div className="flex items-center gap-1">
                             <button
-                                onClick={onClear}
-                                className="p-1 text-slate-300 hover:text-rose-500 transition-colors"
+                                onClick={() => setExpanded(!expanded)}
+                                className={`p-1.5 hover:bg-slate-100 rounded-lg transition-all ${expanded ? 'rotate-180' : ''}`}
+                                style={{ color: theme.primaryColor }}
+                                title="Pricing Details"
                             >
-                                <FiTrash2 size={14} />
+                                <FiChevronDown size={14} />
                             </button>
-                        )}
+                            {onClear && (
+                                <button
+                                    onClick={onClear}
+                                    className="p-1 text-slate-300 hover:text-rose-500 transition-colors"
+                                >
+                                    <FiTrash2 size={14} />
+                                </button>
+                            )}
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-x-6 gap-y-2 mt-3">
@@ -92,12 +103,6 @@ export default function ModelCard({ model, onClear }) {
                                 {parseFloat(model.touchPercent || 0).toFixed(2)}%
                             </span>
                         </div>
-                        {model.size && (
-                            <div className="flex flex-col">
-                                <span className="text-[8px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5">Size</span>
-                                <span className="text-xs font-black text-slate-700">{model.size}</span>
-                            </div>
-                        )}
                         <div className="flex flex-col">
                             <span className="text-[8px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5">Status</span>
                             <div className="flex items-center gap-1">
@@ -105,9 +110,47 @@ export default function ModelCard({ model, onClear }) {
                                 <span className="text-[10px] font-bold text-slate-500 uppercase">{model.isActive ? 'Active' : 'Inactive'}</span>
                             </div>
                         </div>
+                        {model.size && (
+                            <div className="flex flex-col">
+                                <span className="text-[8px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5">Size</span>
+                                <span className="text-xs font-black text-slate-700">{model.size}</span>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
+
+            {/* Collapsible Pricing Details */}
+            {expanded && (
+                <div className="mt-4 pt-4 border-t border-slate-100 animate-in slide-in-from-top-2 duration-200">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100/50">
+                            <span className="text-[9px] font-black uppercase text-slate-400 mb-1.5 block tracking-widest">Making Charges</span>
+                            <div className="flex flex-col gap-1">
+                                {parseFloat(model.makingChargePercent) > 0 && <span className="text-[11px] font-black text-slate-700">{model.makingChargePercent}% Rate</span>}
+                                {parseFloat(model.makingChargePerGram) > 0 && <span className="text-[11px] font-black text-slate-700">₹{model.makingChargePerGram}/g</span>}
+                                {parseFloat(model.makingChargeFixed) > 0 && <span className="text-[11px] font-black text-slate-700">₹{model.makingChargeFixed} Fix</span>}
+                                {!parseFloat(model.makingChargePercent) && !parseFloat(model.makingChargePerGram) && !parseFloat(model.makingChargeFixed) &&
+                                    <span className="text-[11px] font-bold text-slate-300 italic">Not set</span>
+                                }
+                            </div>
+                        </div>
+                        <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100/50">
+                            <span className="text-[9px] font-black uppercase text-slate-400 mb-1.5 block tracking-widest">MRP Info</span>
+                            <div className="flex flex-col gap-1">
+                                <span className="text-[11px] font-black text-slate-900">₹{model.mrpRate || 0}</span>
+                                <span className="text-[9px] font-bold text-slate-400 capitalize">{model.isMrpTaxInclusive ? 'Tax Inclusive' : 'Tax Exclusive'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between px-2 py-1.5 bg-slate-50/50 rounded-lg">
+                        <span className="text-[9px] font-bold text-slate-400 uppercase">Logic</span>
+                        <span className={`text-[9px] font-black uppercase ${model.useTouchCalculation ? 'text-green-600' : 'text-slate-400'}`}>
+                            {model.useTouchCalculation ? 'Touch Based' : 'Standard'}
+                        </span>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

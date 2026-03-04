@@ -1,48 +1,67 @@
 import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
 import {
-  FiDollarSign, FiShoppingBag, FiBox, FiUsers, FiTrendingUp, FiArrowUpRight, FiPrinter, FiGift
+  FiDollarSign, FiShoppingBag, FiBox, FiUsers, FiTrendingUp, FiArrowUpRight, FiPrinter, FiGift, FiPieChart
 } from 'react-icons/fi';
 import { HiOutlineReceiptRefund } from 'react-icons/hi';
 import { TbBusinessplan } from 'react-icons/tb';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell
+} from 'recharts';
 import DynamicInvoice from '@/components/DynamicInvoice';
 import { useTheme } from '../context/ThemeContext';
+import SearchableSelect from '@/components/SearchableSelect';
 
 export default function Dashboard() {
   const { theme } = useTheme();
-  const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null);
   const [printSale, setPrintSale] = useState(null);
   const [companyProfile, setCompanyProfile] = useState(null);
   const [invoiceSettings, setInvoiceSettings] = useState(null);
-  // Metal rates moved to Layout.js
   const componentRef = useRef();
+  const [branches, setBranches] = useState([]);
+  const [selectedBranch, setSelectedBranch] = useState('all');
+  const [data, setData] = useState(null);
 
   useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      const parsed = JSON.parse(storedUser);
+      setUserData(parsed);
+      if (parsed.branchType !== 'HEAD_OFFICE' && parsed.role !== 'admin') {
+        setSelectedBranch(parsed.branchId?.toString() || 'all');
+      }
+    }
     fetchDashboardData();
     fetchCompanyData();
-    fetchCompanyData();
-    // fetchMetalRates(); // Moved to Layout
+    fetchBranches();
     const interval = setInterval(() => {
       fetchDashboardData();
     }, 30000);
     return () => clearInterval(interval);
-  }, []);
+  }, [selectedBranch]);
 
-  // Metal rates fetch moved to Layout.js
+  const fetchBranches = async () => {
+    try {
+      const res = await api.get('/branches');
+      setBranches(res.data);
+    } catch (err) {
+      console.error('Failed to fetch branches', err);
+    }
+  };
 
   const fetchCompanyData = async () => {
     try {
       const storedUser = localStorage.getItem('user');
-      let branchId = null;
+      let bId = null;
       if (storedUser) {
         try {
           const parsed = JSON.parse(storedUser);
           if (parsed && !isNaN(parseInt(parsed.branchId))) {
-            branchId = parseInt(parsed.branchId);
+            bId = parseInt(parsed.branchId);
           }
         } catch (e) {
           console.error("Error parsing stored user", e);
@@ -51,7 +70,7 @@ export default function Dashboard() {
 
       const [compRes, branchRes] = await Promise.all([
         api.get('/company'),
-        branchId ? api.get(`/branches/${branchId}`) : null
+        bId ? api.get(`/branches/${bId}`) : null
       ]);
 
       if (compRes.data) {
@@ -70,21 +89,10 @@ export default function Dashboard() {
 
   const fetchDashboardData = async () => {
     try {
-      const storedUser = localStorage.getItem('user');
-      let branchId = null;
-      if (storedUser) {
-        try {
-          const parsed = JSON.parse(storedUser);
-          if (parsed && !isNaN(parseInt(parsed.branchId))) {
-            branchId = parseInt(parsed.branchId);
-          }
-        } catch (e) { console.error(e); }
-      }
-      const res = await api.get('/dashboard/stats', { params: { branchId } });
+      const res = await api.get('/dashboard/stats', {
+        params: { branchId: selectedBranch === 'all' ? undefined : selectedBranch }
+      });
       setData(res.data);
-      if (storedUser) {
-        setUserData(JSON.parse(storedUser));
-      }
     } catch (err) {
       console.error('Failed to fetch dashboard stats', err);
     } finally {
@@ -136,12 +144,32 @@ export default function Dashboard() {
   return (
     <div className="space-y-8 font-sans relative">
       <header className="flex justify-between items-end relative z-10">
-        <div>
+        <div className="flex flex-col">
           <h1 className="text-3xl font-bold text-slate-800 tracking-tight">Main Menu</h1>
           <p className="text-slate-500 mt-1">Welcome back, {userData?.name || userData?.username || 'User'}!</p>
         </div>
-        <div className="text-sm text-slate-400 font-medium">
-          {new Date().toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+
+        <div className="flex items-center gap-4">
+          {(userData?.role === 'admin' || userData?.branchType === 'HEAD_OFFICE') && (
+            <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl shadow-sm border border-slate-100">
+              <FiPieChart className="text-slate-400" size={16} />
+              <div className="w-[180px]">
+                <SearchableSelect
+                  options={[
+                    { value: 'all', label: 'Global View' },
+                    ...branches.map(b => ({ value: b.id.toString(), label: b.name }))
+                  ]}
+                  value={selectedBranch}
+                  onChange={(val) => setSelectedBranch(val)}
+                  placeholder="Filter by Branch"
+                  className="border-none shadow-none bg-transparent"
+                />
+              </div>
+            </div>
+          )}
+          <div className="text-sm text-slate-400 font-medium">
+            {new Date().toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          </div>
         </div>
       </header>
 
@@ -180,6 +208,57 @@ export default function Dashboard() {
             subtext={`${data.customers.active} Active customers`}
             icon={<FiUsers />}
           />
+        )}
+      </div>
+
+      {/* Charts Section */}
+      <div className="grid grid-cols-1 gap-6">
+        {hasAccess('SALES') && (
+          <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 transition-all hover:shadow-md">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center space-x-2">
+                <FiPieChart style={{ color: theme.primaryColor }} />
+                <h3 className="text-lg font-bold text-slate-800">Sales by Category</h3>
+              </div>
+              <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Revenue Distribution</p>
+            </div>
+
+            <div className="h-[300px] w-full">
+              {!data.categorySales || data.categorySales.length === 0 ? (
+                <div className="h-full flex items-center justify-center text-slate-400 text-sm italic">
+                  No category data available for the current period
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.categorySales} layout="vertical" margin={{ left: 40, right: 30 }}>
+                    <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f1f5f9" />
+                    <XAxis type="number" hide />
+                    <YAxis
+                      dataKey="name"
+                      type="category"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: '#64748b', fontSize: 12, fontWeight: 600 }}
+                      width={100}
+                    />
+                    <Tooltip
+                      cursor={{ fill: '#f8fafc' }}
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                      formatter={(value) => [`₹${Number(value).toLocaleString()}`, 'Revenue']}
+                    />
+                    <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={20}>
+                      {data.categorySales.map((entry, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={index === 0 ? theme.primaryColor : `${theme.primaryColor}80`}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </div>
         )}
       </div>
 

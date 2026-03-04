@@ -242,9 +242,12 @@ exports.createInvoice = async (req, res) => {
                 });
             }
 
+            const branch = await tx.branch.findUnique({ where: { id: effectiveBranchId } });
+            const effectiveDate = branch?.billDate || new Date();
+
             await postVoucher(tx, {
                 type: 'SALES',
-                date: new Date(),
+                date: effectiveDate,
                 amount: totals.grandTotal,
                 narration: `Wholesale Invoice #${invoiceNo}`,
                 reference: invoiceNo,

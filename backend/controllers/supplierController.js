@@ -6,6 +6,7 @@ exports.getSuppliers = async (req, res) => {
     const suppliers = await prisma.supplier.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
+        tds: true,
         _count: {
           select: { purchases: true }
         }
@@ -19,10 +20,20 @@ exports.getSuppliers = async (req, res) => {
 
 // Create supplier
 exports.createSupplier = async (req, res) => {
-  const { name, phone, email, address, gstNumber, contactPerson, state } = req.body;
+  const { name, phone, email, address, gstNumber, contactPerson, state, tdsId, panNumber } = req.body;
   try {
     const supplier = await prisma.supplier.create({
-      data: { name, phone, email, address, gstNumber, contactPerson, state }
+      data: {
+        name,
+        phone,
+        email,
+        address,
+        gstNumber,
+        contactPerson,
+        state,
+        tdsId: tdsId ? parseInt(tdsId) : null,
+        panNumber
+      }
     });
     res.status(201).json(supplier);
   } catch (err) {
@@ -36,8 +47,7 @@ const FinanceCorrectionService = require('../services/financeCorrectionService')
 // Update supplier
 exports.updateSupplier = async (req, res) => {
   const { id } = req.params;
-  const { name, phone, email, address, gstNumber, contactPerson, state } = req.body;
-
+  const { name, phone, email, address, gstNumber, contactPerson, state, tdsId, panNumber } = req.body;
   try {
     // 1. Get current supplier state to check for changes
     const currentSupplier = await prisma.supplier.findUnique({ where: { id: parseInt(id) } });
@@ -45,7 +55,17 @@ exports.updateSupplier = async (req, res) => {
     // 2. Update Supplier
     const supplier = await prisma.supplier.update({
       where: { id: parseInt(id) },
-      data: { name, phone, email, address, gstNumber, contactPerson, state }
+      data: {
+        name,
+        phone,
+        email,
+        address,
+        gstNumber,
+        contactPerson,
+        state,
+        tdsId: tdsId ? parseInt(tdsId) : (tdsId === null ? null : undefined),
+        panNumber
+      }
     });
 
     // 3. Retroactive Correction: If state changed, update purchase taxes

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import { FiPlus, FiEdit2, FiMapPin, FiPhone, FiMail } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiMapPin, FiPhone, FiMail, FiCalendar, FiDollarSign, FiClock, FiHash, FiCreditCard } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
 const VOUCHER_TYPES = [
@@ -170,10 +170,10 @@ export default function Branches() {
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState('basic');
   const [formData, setFormData] = useState({
-    name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH', storeNumber: '',
-    cashLimit: '', refundLimit: '', state: '', defaultBankId: '', gstin: '', currentFinancialYearId: ''
+    cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', billDate: new Date().toISOString().split('T')[0]
   });
   const [editingId, setEditingId] = useState(null);
+  const [expandedBranches, setExpandedBranches] = useState({});
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -234,9 +234,13 @@ export default function Branches() {
   const resetForm = () => {
     setFormData({
       name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH', storeNumber: '',
-      cashLimit: '', refundLimit: '', state: '', defaultBankId: '', gstin: '', currentFinancialYearId: ''
+      cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', billDate: new Date().toISOString().split('T')[0]
     });
     setActiveTab('basic');
+  };
+
+  const toggleExpand = (id) => {
+    setExpandedBranches(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
   const openEditModal = (branch) => {
@@ -252,9 +256,12 @@ export default function Branches() {
       cashLimit: branch.cashLimit || '',
       refundLimit: branch.refundLimit || '',
       state: branch.state || '',
+      country: branch.country || 'India',
+      currencySymbol: branch.currencySymbol || '₹',
       defaultBankId: branch.defaultBankId || '',
       gstin: branch.gstin || '',
-      currentFinancialYearId: branch.currentFinancialYearId || ''
+      currentFinancialYearId: branch.currentFinancialYearId || '',
+      billDate: branch.billDate ? new Date(branch.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
     });
     setActiveTab('basic');
     setShowModal(true);
@@ -277,65 +284,128 @@ export default function Branches() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {branches.map(branch => (
-          <div key={branch.id} className="card p-6 border-0 shadow-lg hover:shadow-xl transition-shadow relative overflow-hidden group">
-            <div className={`absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 rounded-full transition-colors ${branch.isActive ? 'bg-primary-light/10' : 'bg-slate-50'} group-hover:scale-110`}></div>
+        {branches.map(branch => {
+          const isExpanded = expandedBranches[branch.id];
+          return (
+            <div key={branch.id} className="card p-6 border-0 shadow-lg hover:shadow-xl transition-all relative overflow-hidden group">
+              <div className={`absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 rounded-full transition-colors ${branch.isActive ? 'bg-primary-light/10' : 'bg-slate-50'} group-hover:scale-110`}></div>
 
-            <div className="relative">
-              <div className="flex justify-between items-start mb-4">
-                <div className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${branch.isActive ? 'bg-primary-light/10 text-primary border border-primary/20' : 'bg-slate-100 text-slate-500 border border-slate-200'}`}>
-                  {branch.isActive ? 'Active' : 'Inactive'}
-                </div>
-                {user?.role === 'admin' && (
-                  <div className="flex gap-2">
-                    <button onClick={() => openEditModal(branch)} className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light/10 rounded-lg transition-colors">
-                      <FiEdit2 size={16} />
-                    </button>
-
+              <div className="relative">
+                <div className="flex justify-between items-start mb-4">
+                  <div className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${branch.isActive ? 'bg-primary-light/10 text-primary border border-primary/20' : 'bg-slate-100 text-slate-500 border border-slate-200'}`}>
+                    {branch.isActive ? 'Active' : 'Inactive'}
                   </div>
-                )}
-              </div>
+                  {user?.role === 'admin' && (
+                    <div className="flex gap-2">
+                      <button onClick={() => openEditModal(branch)} className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light/10 rounded-lg transition-colors">
+                        <FiEdit2 size={16} />
+                      </button>
+                    </div>
+                  )}
+                </div>
 
-              <h3 className="text-lg font-bold text-slate-800 mb-1">{branch.name}</h3>
-              <div className="flex gap-2 mb-4">
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded border inline-block ${branch.type === 'HEAD_OFFICE' ? 'bg-purple-50 text-purple-700 border-purple-100' : 'bg-blue-50 text-blue-700 border-blue-100'}`}>
-                  {branch.type === 'HEAD_OFFICE' ? 'HEAD OFFICE' : 'BRANCH'}
-                </span>
-                {branch.storeNumber && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded border inline-block bg-emerald-50 text-emerald-700 border-emerald-100">
-                    {branch.storeNumber}
+                <h3 className="text-lg font-bold text-slate-800 mb-1">{branch.name}</h3>
+                <div className="flex gap-2 mb-4">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded border inline-block ${branch.type === 'HEAD_OFFICE' ? 'bg-purple-50 text-purple-700 border-purple-100' : 'bg-blue-50 text-blue-700 border-blue-100'}`}>
+                    {branch.type === 'HEAD_OFFICE' ? 'HEAD OFFICE' : 'BRANCH'}
                   </span>
-                )}
-              </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded border inline-block bg-amber-50 text-amber-700 border-amber-100">
+                    {branch.currencySymbol || '₹'}
+                  </span>
+                  {branch.storeNumber && (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded border inline-block bg-emerald-50 text-emerald-700 border-emerald-100">
+                      {branch.storeNumber}
+                    </span>
+                  )}
+                </div>
 
-              <div className="space-y-3 text-sm text-slate-600">
-                <div className="flex items-center gap-3">
-                  <FiMapPin className="text-slate-400" />
-                  <span>{branch.address || 'No address'}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <FiPhone className="text-slate-400" />
-                  <span>{branch.phone || 'No phone'}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <FiMail className="text-slate-400" />
-                  <span>{branch.email || 'No email'}</span>
-                </div>
-                {branch.state && (
+                <div className="space-y-3 text-sm text-slate-600">
                   <div className="flex items-center gap-3">
-                    <span className="text-slate-400 text-xs uppercase font-bold w-4">ST</span>
-                    <span>{branch.state}</span>
+                    <FiPhone className="text-slate-400" />
+                    <span>{branch.phone || 'No phone'}</span>
                   </div>
-                )}
-              </div>
+                  <div className="flex items-center gap-3">
+                    <FiMail className="text-slate-400" />
+                    <span>{branch.email || 'No email'}</span>
+                  </div>
 
-              <div className="mt-6 pt-4 border-t border-slate-50 flex items-center justify-between">
-                <span className="text-xs text-slate-400 font-mono">ID: BR-{branch.id.toString().padStart(3, '0')}</span>
-                <span className="text-xs text-slate-400">Created {new Date(branch.createdAt).toLocaleDateString()}</span>
+                  {/* Collapsible Section */}
+                  <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-[500px] opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
+                    <div className="space-y-3 pt-4 border-t border-slate-50">
+                      <div className="flex items-start gap-3">
+                        <FiMapPin className="text-slate-400 mt-1 shrink-0" />
+                        <span>{branch.address || 'No address'}</span>
+                      </div>
+                      {branch.country && (
+                        <div className="flex items-center gap-3">
+                          <FiMapPin className="text-slate-400 invisible shrink-0" />
+                          <span className="text-slate-400 text-[10px] font-black mr-1">CN</span>
+                          <span>{branch.country}</span>
+                        </div>
+                      )}
+                      {branch.state && (
+                        <div className="flex items-center gap-3">
+                          <span className="text-slate-400 text-xs uppercase font-bold w-4 ml-1 shrink-0">ST</span>
+                          <span>{branch.state}</span>
+                        </div>
+                      )}
+
+                      {/* Financial Info Grid */}
+                      <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] bg-slate-50/50 p-3 rounded-xl border border-slate-100">
+                        {branch.billDate && (
+                          <div className="flex items-center gap-2 text-slate-500">
+                            <FiCalendar className="text-primary/60" size={12} />
+                            <span className="font-bold">Bill Date:</span> {new Date(branch.billDate).toLocaleDateString()}
+                          </div>
+                        )}
+                        {branch.gstin && (
+                          <div className="flex items-center gap-2 text-slate-500">
+                            <FiHash className="text-primary/60" size={12} />
+                            <span className="font-bold">GSTIN:</span> {branch.gstin || '---'}
+                          </div>
+                        )}
+                        <div className="flex items-center gap-2 text-slate-500">
+                          <FiClock className="text-primary/60" size={12} />
+                          <span className="font-bold">FY:</span> {financialYears.find(fy => fy.id === branch.currentFinancialYearId)?.name || '---'}
+                        </div>
+                        <div className="flex items-center gap-2 text-slate-500">
+                          <FiCreditCard className="text-primary/60" size={12} />
+                          <span className="font-bold truncate" title={banks.find(b => b.id === branch.defaultBankId)?.name}>
+                            Bank: {banks.find(b => b.id === branch.defaultBankId)?.name || '---'}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-slate-500">
+                          <FiDollarSign className="text-primary/60" size={12} />
+                          <span className="font-bold">Cash Lmt:</span> ₹{parseFloat(branch.cashLimit || 0).toLocaleString()}
+                        </div>
+                        <div className="flex items-center gap-2 text-slate-500">
+                          <FiDollarSign className="text-primary/60" size={12} />
+                          <span className="font-bold">Ref. Lmt:</span> ₹{parseFloat(branch.refundLimit || 0).toLocaleString()}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between">
+                  <button
+                    onClick={() => toggleExpand(branch.id)}
+                    className="text-[10px] font-black uppercase tracking-widest text-primary hover:text-primary-dark transition-colors flex items-center gap-1"
+                  >
+                    {isExpanded ? 'View Less' : 'View More Details'}
+                    <svg className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div className="text-right">
+                    <span className="block text-[8px] text-slate-400 font-mono">ID: BR-{branch.id.toString().padStart(3, '0')}</span>
+                    <span className="block text-[8px] text-slate-400">Created {new Date(branch.createdAt).toLocaleDateString()}</span>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         {branches.length === 0 && !loading && (
           <div className="col-span-full py-20 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
             <p className="text-slate-400">No branches added yet. Click 'Add Branch' to get started.</p>
@@ -506,6 +576,26 @@ export default function Branches() {
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Country</label>
+                    <input
+                      className="input w-full"
+                      placeholder="e.g. India"
+                      value={formData.country}
+                      onChange={e => setFormData({ ...formData, country: e.target.value })}
+                    />
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1">
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Currency Symbol</label>
+                    <input
+                      className="input w-full"
+                      placeholder="e.g. ₹ or $"
+                      value={formData.currencySymbol}
+                      onChange={e => setFormData({ ...formData, currencySymbol: e.target.value })}
+                    />
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1">
                     <label className="block text-sm font-medium text-slate-700 mb-1">Default Bank</label>
                     <select
                       className="input w-full"
@@ -539,6 +629,17 @@ export default function Branches() {
                       value={formData.refundLimit}
                       onChange={e => setFormData({ ...formData, refundLimit: e.target.value })}
                     />
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1">
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Current Bill Date</label>
+                    <input
+                      type="date"
+                      className="input w-full"
+                      value={formData.billDate}
+                      onChange={e => setFormData({ ...formData, billDate: e.target.value })}
+                    />
+                    <p className="text-[10px] text-slate-400 mt-1 italic">Default transaction date for this branch.</p>
                   </div>
 
                   <div className="col-span-2 flex items-center gap-2 py-2 mt-2">

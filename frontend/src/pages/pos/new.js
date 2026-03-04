@@ -62,10 +62,22 @@ export default function NewPOS() {
                 ]);
 
                 setCustomers(custRes.data);
-                setSalesmen(userRes.data); // backend usually returns list
+                setSalesmen(userRes.data);
                 setBranches(branchRes.data);
                 setTransactionTypes(typeRes.data);
-                setProducts(prodRes.data); // Should optimize search later
+                setProducts(prodRes.data);
+
+                const currentBranchId = storedUser?.branchId || branchRes.data[0]?.id;
+                if (currentBranchId) {
+                    const b = branchRes.data.find(b => b.id.toString() === currentBranchId.toString());
+                    if (b && b.billDate) {
+                        setFormData(prev => ({
+                            ...prev,
+                            branchId: currentBranchId,
+                            billDate: b.billDate.split('T')[0]
+                        }));
+                    }
+                }
 
             } catch (error) {
                 console.error("Error fetching master data", error);

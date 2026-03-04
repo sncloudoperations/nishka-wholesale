@@ -12,6 +12,9 @@ export default function QuotationsList() {
     const [loading, setLoading] = useState(true);
     const [companyProfile, setCompanyProfile] = useState(null);
     const [invoiceSettings, setInvoiceSettings] = useState(null);
+    const [branches, setBranches] = useState([]);
+    const [selectedBranch, setSelectedBranch] = useState('');
+    const [user, setUser] = useState(null);
     const router = useRouter();
 
     // Print/View State
@@ -21,9 +24,31 @@ export default function QuotationsList() {
     const handlePrint = useReactToPrint({ contentRef: printRef });
 
     useEffect(() => {
-        fetchQuotations();
+        const storedUser = JSON.parse(localStorage.getItem('user'));
+        setUser(storedUser);
+        if (storedUser?.role === 'admin') {
+            setSelectedBranch(''); // All matches default empty for backend findMany where {}
+            fetchBranches();
+        } else {
+            setSelectedBranch(storedUser?.branchId || '');
+        }
         fetchSettings();
     }, []);
+
+    useEffect(() => {
+        if (user) {
+            fetchQuotations();
+        }
+    }, [selectedBranch, user]);
+
+    const fetchBranches = async () => {
+        try {
+            const { data } = await api.get('/branches');
+            setBranches(data);
+        } catch (err) {
+            console.error('Failed to fetch branches:', err);
+        }
+    };
 
     const fetchSettings = async () => {
         try {
@@ -42,7 +67,8 @@ export default function QuotationsList() {
 
     const fetchQuotations = async () => {
         try {
-            const { data } = await api.get('/quotations');
+            const url = selectedBranch ? `/quotations?branchId=${selectedBranch}` : '/quotations';
+            const { data } = await api.get(url);
             setQuotations(data);
         } catch (error) {
             console.error(error);
@@ -147,12 +173,29 @@ export default function QuotationsList() {
                     <h1 className="text-2xl font-bold text-slate-800">Quotations</h1>
                     <p className="text-slate-500 text-sm">Manage and track customer quotations</p>
                 </div>
-                <button
-                    onClick={() => router.push('/sales/quotations/create')}
-                    className="btn btn-primary flex items-center gap-2"
-                >
-                    <FiPlus /> New Quotation
-                </button>
+                <div className="flex items-center gap-3">
+                    {user?.role === 'admin' && (
+                        <div className="flex items-center gap-2">
+                            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Branch:</label>
+                            <select
+                                value={selectedBranch}
+                                onChange={(e) => setSelectedBranch(e.target.value)}
+                                className="bg-white border border-slate-200 rounded px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:ring-1 focus:ring-primary shadow-sm min-w-[150px]"
+                            >
+                                <option value="">All Branches</option>
+                                {branches.map(b => (
+                                    <option key={b.id} value={b.id}>{b.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
+                    <button
+                        onClick={() => router.push('/sales/quotations/create')}
+                        className="btn btn-primary flex items-center gap-2"
+                    >
+                        <FiPlus /> New Quotation
+                    </button>
+                </div>
             </div>
 
             <div className="bg-white rounded-lg shadow overflow-hidden">

@@ -80,6 +80,30 @@ export function ThemeProvider({ children }) {
         }
 
         setTheme(newTheme);
+
+        // CHECK FOR BRANCH SPECIFIC SETTINGS (CURRENCY/COUNTRY)
+        if (userStr) {
+          try {
+            const user = JSON.parse(userStr);
+            if (user.branchId) {
+              const { data: branchData } = await api.get(`/branches/${user.branchId}`);
+              if (branchData) {
+                setTheme(prev => ({
+                  ...prev,
+                  companyProfile: {
+                    ...prev.companyProfile,
+                    currencySymbol: branchData.currencySymbol || prev.companyProfile?.currencySymbol || '₹',
+                    country: branchData.country || prev.companyProfile?.country || 'India',
+                    billDate: branchData.billDate || prev.companyProfile?.billDate
+                  }
+                }));
+              }
+            }
+          } catch (e) {
+            console.error("Error fetching branch theme overrides", e);
+          }
+        }
+
         // Only overwrite app_theme if it's NOT a specific user theme, OR if we want to sync company updates
         // But if user has a custom theme, we don't want to overwrite it with company defaults
         if (!newTheme.isUserTheme) {

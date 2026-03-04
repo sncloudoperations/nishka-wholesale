@@ -441,9 +441,15 @@ exports.syncLogsFromMachine = async (req, res) => {
             where: { id: machine.id },
             data: { isOnline: true }
         });
-        console.log(`Fetched ${logs.data.length} logs from machine`);
+        const logsData = logs.data || [];
+        console.log(`Fetched ${logsData.length} logs from machine`);
 
-        // Build a mapping from employeeCode to userId
+        if (logsData.length === 0) {
+            await zkInstance.disconnect();
+            return res.json({ message: 'No logs found on machine' });
+        }
+
+        // 1. Build a mapping from employeeCode to userId
         const employees = await prisma.employeeProfile.findMany({
             where: {
                 employeeCode: { not: null, notIn: ['', '-'] }
@@ -456,40 +462,59 @@ exports.syncLogsFromMachine = async (req, res) => {
             if (e.employeeCode && e.employeeCode !== '-') empMap.set(e.employeeCode, e.userId);
         });
 
+        // 2. Fetch existing logs in bulk to avoid N+1 findFirst
+        const logTimes = logsData.map(l => new Date(l.recordTime));
+        const minDate = new Date(Math.min(...logTimes));
+        const maxDate = new Date(Math.max(...logTimes));
+
+        const existingLogs = await prisma.biometricLog.findMany({
+            where: {
+                biometricId: machine.id,
+                timestamp: { gte: minDate, lte: maxDate }
+            },
+            select: { machineId: true, timestamp: true }
+        });
+
+        const existingLogSet = new Set(existingLogs.map(l => `${l.machineId}_${l.timestamp.getTime()}`));
+
         let newLogsCount = 0;
-        for (const log of logs.data) {
+        const logsToCreate = [];
+        const attendanceToProcess = [];
+
+        for (const log of logsData) {
             const mUserIdentifier = log.deviceUserId?.toString();
             if (!mUserIdentifier) continue;
 
-            const userId = empMap.get(mUserIdentifier) || null;
             const logTime = new Date(log.recordTime);
+            const logKey = `${mUserIdentifier}_${logTime.getTime()}`;
 
-            // Avoid duplicates using biometicId, machineId (device user id), and timestamp
-            const existing = await prisma.biometricLog.findFirst({
-                where: {
+            if (!existingLogSet.has(logKey)) {
+                const userId = empMap.get(mUserIdentifier) || null;
+                logsToCreate.push({
                     biometricId: machine.id,
+                    userId,
+                    timestamp: logTime,
                     machineId: mUserIdentifier,
-                    timestamp: logTime
-                }
-            });
-
-            if (!existing) {
-                await prisma.biometricLog.create({
-                    data: {
-                        biometricId: machine.id,
-                        userId, // Can be null
-                        timestamp: logTime,
-                        machineId: mUserIdentifier,
-                        status: log.type === 0 ? 'CHECK_IN' : 'CHECK_OUT',
-                        synced: true
-                    }
+                    status: log.type === 0 ? 'CHECK_IN' : 'CHECK_OUT',
+                    synced: true
                 });
-                newLogsCount++;
 
-                // Process into Attendance table ONLY if user is mapped
                 if (userId) {
-                    await processAttendance(userId, logTime);
+                    attendanceToProcess.push({ userId, timestamp: logTime });
                 }
+                newLogsCount++;
+                // Add to set to avoid duplicates within the same batch
+                existingLogSet.add(logKey);
+            }
+        }
+
+        if (logsToCreate.length > 0) {
+            await prisma.biometricLog.createMany({ data: logsToCreate });
+
+            // Process Attendance in slightly better way (still one-by-one but only for new logs)
+            // Ideally this could be batched too, but processAttendance has "earliest/latest" logic.
+            for (const att of attendanceToProcess) {
+                await processAttendance(att.userId, att.timestamp);
             }
         }
 
@@ -690,41 +715,58 @@ exports.fullSyncMachine = async (req, res) => {
         // 2. PULL LOGS
         console.log(`[Full Sync] Step 2: Pulling Logs...`);
         const logs = await zkInstance.getAttendances();
+        const logsData = logs.data || [];
         const empMap = new Map(employees.map(e => [e.employeeCode, e.userId]));
 
         let newLogsCount = 0;
-        for (const log of logs.data) {
-            const mUserIdentifier = log.deviceUserId?.toString();
-            if (!mUserIdentifier) continue;
+        const logsToCreate = [];
+        const attendanceToProcess = [];
 
-            const userId = empMap.get(mUserIdentifier) || null;
-            const logTime = new Date(log.recordTime);
+        if (logsData.length > 0) {
+            const logTimes = logsData.map(l => new Date(l.recordTime));
+            const minDate = new Date(Math.min(...logTimes));
+            const maxDate = new Date(Math.max(...logTimes));
 
-            // Avoid duplicates using biometicId, machineId (device user id), and timestamp
-            const existing = await prisma.biometricLog.findFirst({
+            const existingLogs = await prisma.biometricLog.findMany({
                 where: {
                     biometricId: machine.id,
-                    machineId: mUserIdentifier,
-                    timestamp: logTime
-                }
+                    timestamp: { gte: minDate, lte: maxDate }
+                },
+                select: { machineId: true, timestamp: true }
             });
 
-            if (!existing) {
-                await prisma.biometricLog.create({
-                    data: {
+            const existingLogSet = new Set(existingLogs.map(l => `${l.machineId}_${l.timestamp.getTime()}`));
+
+            for (const log of logsData) {
+                const mUserIdentifier = log.deviceUserId?.toString();
+                if (!mUserIdentifier) continue;
+
+                const logTime = new Date(log.recordTime);
+                const logKey = `${mUserIdentifier}_${logTime.getTime()}`;
+
+                if (!existingLogSet.has(logKey)) {
+                    const userId = empMap.get(mUserIdentifier) || null;
+                    logsToCreate.push({
                         biometricId: machine.id,
-                        userId, // Can be null
+                        userId,
                         timestamp: logTime,
                         machineId: mUserIdentifier,
                         status: log.type === 0 ? 'CHECK_IN' : 'CHECK_OUT',
                         synced: true
-                    }
-                });
-                newLogsCount++;
+                    });
 
-                // Process into Attendance table ONLY if user is mapped
-                if (userId) {
-                    await processAttendance(userId, logTime);
+                    if (userId) {
+                        attendanceToProcess.push({ userId, timestamp: logTime });
+                    }
+                    newLogsCount++;
+                    existingLogSet.add(logKey);
+                }
+            }
+
+            if (logsToCreate.length > 0) {
+                await prisma.biometricLog.createMany({ data: logsToCreate });
+                for (const att of attendanceToProcess) {
+                    await processAttendance(att.userId, att.timestamp);
                 }
             }
         }

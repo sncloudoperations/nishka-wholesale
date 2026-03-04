@@ -51,7 +51,7 @@ exports.createBranch = async (req, res) => {
     return res.status(403).json({ error: 'Only administrators can create branches' });
   }
   try {
-    const { name, address, phone, email, type, storeNumber, cashLimit, refundLimit, state, defaultBankId, gstin } = req.body;
+    const { name, address, phone, email, type, storeNumber, cashLimit, refundLimit, state, country, currencySymbol, defaultBankId, gstin, billDate, primaryColor, secondaryColor, gradientType, defaultLabelTemplateId, dailyRate, defaultConv } = req.body;
     const branch = await prisma.branch.create({
       data: {
         name,
@@ -63,9 +63,18 @@ exports.createBranch = async (req, res) => {
         cashLimit: cashLimit ? parseFloat(cashLimit) : 0,
         refundLimit: refundLimit ? parseFloat(refundLimit) : 0,
         state,
+        country,
+        currencySymbol,
         defaultBankId: defaultBankId ? parseInt(defaultBankId) : null,
         gstin,
-        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null
+        billDate: billDate ? new Date(billDate) : new Date(),
+        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null,
+        primaryColor,
+        secondaryColor,
+        gradientType,
+        defaultLabelTemplateId: defaultLabelTemplateId ? parseInt(defaultLabelTemplateId) : null,
+        dailyRate: dailyRate ? parseFloat(dailyRate) : null,
+        defaultConv
       }
     });
     res.status(201).json(branch);
@@ -80,7 +89,7 @@ exports.updateBranch = async (req, res) => {
   const branchId = parseInt(id);
   if (isNaN(branchId)) return res.status(400).json({ message: 'Invalid Branch ID' });
 
-  const { name, address, phone, email, isActive, type, storeNumber, cashLimit, refundLimit, state, defaultBankId, gstin } = req.body;
+  const { name, address, phone, email, isActive, type, storeNumber, cashLimit, refundLimit, state, country, currencySymbol, defaultBankId, gstin, billDate } = req.body;
 
   if (req.user.role !== 'admin') {
     return res.status(403).json({ error: 'Only administrators can update branches' });
@@ -100,8 +109,11 @@ exports.updateBranch = async (req, res) => {
         cashLimit: cashLimit ? parseFloat(cashLimit) : 0,
         refundLimit: refundLimit ? parseFloat(refundLimit) : 0,
         state,
+        country,
+        currencySymbol,
         defaultBankId: defaultBankId ? parseInt(defaultBankId) : null,
         gstin,
+        billDate: billDate ? new Date(billDate) : new Date(),
         currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null
       }
     });
@@ -150,6 +162,115 @@ exports.updateInvoiceSettings = async (req, res) => {
     });
     res.json(branch);
   } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+// Perform Day Closing for a Specific Branch
+exports.performBranchDayClosing = async (req, res) => {
+  const { id } = req.params;
+  const branchId = parseInt(id);
+  if (isNaN(branchId)) return res.status(400).json({ message: 'Invalid Branch ID' });
+
+  // Access control
+  const isGlobal = req.user.role === 'admin' || req.user.branchType === 'HEAD_OFFICE';
+  if (!isGlobal && req.user.branchId !== branchId) {
+    return res.status(403).json({ message: 'Access denied. You can only perform day closing for your own branch.' });
+  }
+
+  try {
+    const branch = await prisma.branch.findUnique({
+      where: { id: branchId }
+    });
+    if (!branch) {
+      return res.status(404).json({ error: 'Branch not found' });
+    }
+
+    const currentBillDate = new Date(branch.billDate);
+    // Normalize to start of day for comparison
+    const startOfDay = new Date(currentBillDate);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    // Normalize to end of day
+    const endOfDay = new Date(currentBillDate);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    console.log(`Checking Day Closing for Branch ${branchId} (${branch.name}): ${startOfDay.toISOString()} to ${endOfDay.toISOString()}`);
+
+    // 1. Check for Pending Sales
+    const pendingSales = await prisma.sale.count({
+      where: {
+        branchId: branchId,
+        saleDate: {
+          gte: startOfDay,
+          lte: endOfDay
+        },
+        status: { not: 'completed' }
+      }
+    });
+
+    if (pendingSales > 0) {
+      return res.status(400).json({
+        error: 'Day Closing Failed',
+        reason: `There are ${pendingSales} pending sales for ${currentBillDate.toDateString()} in this branch. Please complete or cancel them.`
+      });
+    }
+
+    // 2. Check for Pending Purchases
+    const pendingPurchases = await prisma.purchase.count({
+      where: {
+        branchId: branchId,
+        purchaseDate: {
+          gte: startOfDay,
+          lte: endOfDay
+        },
+        status: { not: 'completed' }
+      }
+    });
+
+    if (pendingPurchases > 0) {
+      return res.status(400).json({
+        error: 'Day Closing Failed',
+        reason: `There are ${pendingPurchases} pending purchases in this branch. Please complete them.`
+      });
+    }
+
+    // 3. Check for Pending Stock Transfers
+    const pendingTransfers = await prisma.stockTransfer.count({
+      where: {
+        fromBranchId: branchId,
+        transferDate: {
+          gte: startOfDay,
+          lte: endOfDay
+        },
+        status: 'PENDING'
+      }
+    });
+
+    if (pendingTransfers > 0) {
+      return res.status(400).json({
+        error: 'Day Closing Failed',
+        reason: `There are ${pendingTransfers} pending stock transfers given today from this branch.`
+      });
+    }
+
+    // Advance the date
+    const nextDate = new Date(currentBillDate);
+    nextDate.setDate(nextDate.getDate() + 1);
+
+    await prisma.branch.update({
+      where: { id: branchId },
+      data: { billDate: nextDate }
+    });
+
+    res.json({
+      success: true,
+      message: `Day Closed Successfully for ${branch.name}`,
+      newDate: nextDate,
+      previousDate: currentBillDate
+    });
+
+  } catch (error) {
+    console.error("Branch Day closing error:", error);
     res.status(500).json({ error: error.message });
   }
 };

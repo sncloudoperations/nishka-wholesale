@@ -13,16 +13,14 @@ export default function Login() {
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isSetupChecked, setIsSetupChecked] = useState(false);
+  const [isSetupChecked, setIsSetupChecked] = useState(true);
 
   useEffect(() => {
-    // Check if setup is needed
+    // Check if setup is needed (in background)
     api.get('/auth/check-setup')
       .then(res => {
         if (!res.data.isSetup) {
           router.push('/setup');
-        } else {
-          setIsSetupChecked(true);
         }
       })
       .catch(err => console.error("Setup check failed", err));

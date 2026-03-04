@@ -35,6 +35,7 @@ export const MENU_STRUCTURE = [
           { name: 'Payables', icon: FiTrendingDown, path: '/accounting/reports/payables' },
           { name: 'Profit & Loss', icon: FiPieChart, path: '/accounting/reports/profit-loss' },
           { name: 'Receivables', icon: FiTrendingUp, path: '/accounting/reports/receivables' },
+          { name: 'TDS Report', icon: FiPercent, path: '/reports/tds' },
           { name: 'Trial Balance', icon: FiActivity, path: '/accounting/reports/trial-balance' },
         ]
       },
@@ -62,6 +63,7 @@ export const MENU_STRUCTURE = [
     items: [
       { name: 'Dashboard', icon: FiBarChart2, path: '/crm' },
       { name: 'Deals Pipeline', icon: FiBriefcase, path: '/crm/deals' },
+      { name: 'Stage Master', icon: FiSettings, path: '/crm/stages' },
       { name: 'Leads', icon: FiUsers, path: '/crm/leads' },
       { name: 'Tasks', icon: FiCheckCircle, path: '/crm/tasks' },
     ]
@@ -223,6 +225,7 @@ export const MENU_STRUCTURE = [
           { name: 'Stock Summary Report', icon: FiActivity, path: '/reports/stock-summary' },
           { name: 'Category Stock Register', icon: FiHexagon, path: '/reports/stock-register-category' },
           { name: 'Stock Value Report', icon: FiDollarSign, path: '/reports/stock-value' },
+          { name: 'TDS Report', icon: FiPercent, path: '/reports/tds' },
         ]
       }
     ]

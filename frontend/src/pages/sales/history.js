@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import api from '@/lib/api';
 import { FiSearch, FiPrinter, FiEye, FiRefreshCw, FiArrowLeft, FiFilter, FiDownload, FiX, FiActivity, FiList, FiEdit2, FiSend, FiClock, FiCheckCircle, FiXCircle, FiCheck, FiLock } from 'react-icons/fi';
@@ -11,10 +11,13 @@ import Link from 'next/link';
 import { formatDate, formatTime } from '@/utils/dateUtils';
 import SaleEditModal from '@/components/SaleEditModal';
 import { getSocket } from '@/utils/socket';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function SalesHistory() {
     const [sales, setSales] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [user, setUser] = useState(null);
+    const [processing, setProcessing] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [dateRange, setDateRange] = useState({
         from: new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0],
@@ -52,10 +55,21 @@ export default function SalesHistory() {
     const [selectedAdminId, setSelectedAdminId] = useState('');
     const pollingRef = useRef({});
     const router = useRouter();
+    const { theme } = useTheme();
 
     useEffect(() => {
         fetchSales();
         fetchCompanyDetails();
+
+        // Load user from localStorage
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            try {
+                setUser(JSON.parse(storedUser));
+            } catch (e) {
+                console.error("Failed to parse user from localStorage");
+            }
+        }
     }, [dateRange]);
 
     // ── Socket listener for real-time approval/rejection ─────────────
@@ -76,7 +90,7 @@ export default function SalesHistory() {
     const fetchSales = async () => {
         setLoading(true);
         try {
-            const { data } = await api.get(`/sales?from=${dateRange.from}&to=${dateRange.to}`);
+            const { data } = await api.get(`/sales?startDate=${dateRange.from}&endDate=${dateRange.to}`);
             setSales(data);
 
             // Prefetch edit-request statuses for all loaded sales so status chips show on page load
@@ -86,7 +100,11 @@ export default function SalesHistory() {
                     try {
                         const { data: sr } = await api.get(`/sales/${sale.id}/edit-request/status`);
                         if (sr.status && sr.status !== 'NONE') {
-                            statusMap[sale.id] = { status: sr.status, requestId: sr.id };
+                            statusMap[sale.id] = {
+                                status: sr.status,
+                                requestId: sr.id,
+                                adminName: sr.admin?.name
+                            };
                             // Resume polling for any still-pending requests
                             if (sr.status === 'PENDING') startPolling(sale.id);
                         }
@@ -217,6 +235,14 @@ export default function SalesHistory() {
         }, 5000);
     }, []);
 
+    const handleRepostToFinance = async (sale) => {
+        const result = await api.post(`/accounting/repost/SALE/${sale.id}`);
+        if (result.status === 200) {
+            toast.success("Transaction successfully posted to finance.");
+            fetchSales();
+        }
+    };
+
     const openEditForm = (saleId, requestId) => {
         router.push(`/pos?edit=${saleId}&requestId=${requestId}`);
     };
@@ -226,6 +252,16 @@ export default function SalesHistory() {
         s.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (s.customer?.name?.toLowerCase() || '').includes(searchTerm.toLowerCase())
     );
+
+    const totals = useMemo(() => {
+        return filteredSales.reduce((acc, sale) => ({
+            items: acc.items + (sale.totalItems || sale.items?.length || 0),
+            grossWeight: acc.grossWeight + (parseFloat(sale.grossWeight) || 0),
+            taxable: acc.taxable + (parseFloat(sale.totalAmount - (sale.taxAmount || 0)) || 0),
+            gst: acc.gst + (parseFloat(sale.taxAmount) || 0),
+            net: acc.net + (parseFloat(sale.totalAmount) || 0)
+        }), { items: 0, grossWeight: 0, taxable: 0, gst: 0, net: 0 });
+    }, [filteredSales]);
 
     return (
         <div className="flex h-screen flex-col bg-slate-50">
@@ -328,9 +364,9 @@ export default function SalesHistory() {
                                             </td>
                                             <td className="p-3 text-center text-sm font-bold text-slate-600 bg-slate-50/50">{sale.totalItems || sale.items?.length}</td>
                                             <td className="p-3 text-center text-sm font-bold text-slate-600">{parseFloat(sale.grossWeight || 0).toFixed(3)}g</td>
-                                            <td className="p-3 text-right text-sm font-bold text-slate-600">₹{parseFloat(sale.totalAmount - (sale.taxAmount || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                                            <td className="p-3 text-right text-sm font-bold text-orange-600">₹{parseFloat(sale.taxAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                                            <td className="p-3 text-right text-sm font-black text-primary">₹{parseFloat(sale.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                            <td className="p-3 text-right text-sm font-bold text-slate-600">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(sale.totalAmount - (sale.taxAmount || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                            <td className="p-3 text-right text-sm font-bold text-orange-600">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(sale.taxAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                            <td className="p-3 text-right text-sm font-black text-primary">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(sale.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                                             <td className="p-3 text-center">
                                                 <div className="flex flex-col items-center gap-1">
                                                     {(() => {
@@ -368,9 +404,14 @@ export default function SalesHistory() {
                                                             EXPIRED: <FiLock size={9} />
                                                         }[es] || null;
                                                         return (
-                                                            <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wide flex items-center gap-1 ${chip}`}>
-                                                                {icon} {es}
-                                                            </span>
+                                                            <div className="flex flex-col items-center gap-0.5">
+                                                                <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wide flex items-center gap-1 ${chip}`}>
+                                                                    {icon} {es}
+                                                                </span>
+                                                                {editRequestStatuses[sale.id].adminName && (
+                                                                    <span className="text-[8px] font-bold text-slate-400">By {editRequestStatuses[sale.id].adminName}</span>
+                                                                )}
+                                                            </div>
                                                         );
                                                     })()}
                                                 </div>
@@ -448,12 +489,43 @@ export default function SalesHistory() {
                                                     >
                                                         <FiPrinter /> Print
                                                     </button>
+                                                    {user?.role === 'admin' && (
+                                                        <button
+                                                            onClick={async () => {
+                                                                setProcessing(true);
+                                                                try {
+                                                                    await handleRepostToFinance(sale);
+                                                                } catch (err) {
+                                                                    toast.error(err.response?.data?.error || "Finance posting failed");
+                                                                } finally {
+                                                                    setProcessing(false);
+                                                                }
+                                                            }}
+                                                            disabled={processing}
+                                                            className="px-3 py-1.5 text-white text-xs font-bold rounded-lg shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+                                                            style={{ backgroundColor: theme.primaryColor }}
+                                                            title="Post to Finance"
+                                                        >
+                                                            <FiActivity /> Post
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
                                     ))
                                 )}
                             </tbody>
+                            <tfoot className="bg-slate-900 sticky bottom-0 z-10 text-white font-black border-t-2 border-slate-700 shadow-[0_-2px_10px_rgba(0,0,0,0.1)]">
+                                <tr>
+                                    <td colSpan="4" className="p-4 text-[10px] uppercase tracking-[0.2em] text-slate-400">Total Summary</td>
+                                    <td className="p-3 text-center text-sm">{totals.items}</td>
+                                    <td className="p-3 text-center text-sm font-mono">{totals.grossWeight.toFixed(3)}g</td>
+                                    <td className="p-3 text-right text-sm font-mono">{theme.companyProfile?.currencySymbol || '₹'}{totals.taxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                    <td className="p-3 text-right text-sm font-mono text-orange-400">{theme.companyProfile?.currencySymbol || '₹'}{totals.gst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                    <td className="p-3 text-right text-base font-mono text-white">{theme.companyProfile?.currencySymbol || '₹'}{totals.net.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                    <td colSpan="2"></td>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </div>
@@ -587,10 +659,10 @@ export default function SalesHistory() {
                                                                 </div>
                                                             </td>
                                                             <td className="p-4 text-right font-black text-red-600">
-                                                                {side === 'DEBIT' ? `₹ ${parseFloat(entry.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
+                                                                {side === 'DEBIT' ? `${theme.companyProfile?.currencySymbol || '₹'} ${parseFloat(entry.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
                                                             </td>
                                                             <td className="p-4 text-right font-black text-green-600">
-                                                                {side === 'CREDIT' ? `₹ ${parseFloat(entry.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
+                                                                {side === 'CREDIT' ? `${theme.companyProfile?.currencySymbol || '₹'} ${parseFloat(entry.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
                                                             </td>
                                                         </tr>
                                                     );
@@ -600,10 +672,10 @@ export default function SalesHistory() {
                                                 <tr>
                                                     <td className="p-4 text-[10px] uppercase tracking-widest text-slate-500">Totals</td>
                                                     <td className="p-4 text-right text-slate-900 border-none">
-                                                        ₹ {auditEntries.filter(e => e.debitLedgerId).reduce((s, e) => s + parseFloat(e.amount), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                        {theme.companyProfile?.currencySymbol || '₹'} {auditEntries.filter(e => e.debitLedgerId).reduce((s, e) => s + parseFloat(e.amount), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                     </td>
                                                     <td className="p-4 text-right text-slate-900 border-none">
-                                                        ₹ {auditEntries.filter(e => e.creditLedgerId).reduce((s, e) => s + parseFloat(e.amount), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                        {theme.companyProfile?.currencySymbol || '₹'} {auditEntries.filter(e => e.creditLedgerId).reduce((s, e) => s + parseFloat(e.amount), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                     </td>
                                                 </tr>
                                             </tfoot>
@@ -732,11 +804,11 @@ export default function SalesHistory() {
                         {/* Header */}
                         <div className="px-8 py-5 border-b flex justify-between items-center bg-slate-50/80 sticky top-0 z-10">
                             <div className="flex items-center gap-4">
-                                <div className="p-3 bg-primary rounded-xl text-white shadow-lg shadow-blue-200">
+                                <div className="p-3 rounded-xl text-white shadow-lg" style={{ backgroundColor: theme.primaryColor }}>
                                     <FiList size={22} />
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-black text-primary uppercase tracking-[2px] mb-0.5">Commercial Invoice Details</p>
+                                    <p className="text-[10px] font-black uppercase tracking-[2px] mb-0.5" style={{ color: theme.primaryColor }}>Commercial Invoice Details</p>
                                     <h3 className="text-xl font-black text-slate-900 flex items-center gap-2">
                                         #{selectedSale.invoiceNumber}
                                         <span className={`text-[10px] px-2 py-0.5 rounded-full ${selectedSale.status === 'Paid' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'}`}>
@@ -764,6 +836,16 @@ export default function SalesHistory() {
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Customer Profile</p>
                                 <p className="text-sm font-black text-slate-800">{selectedSale.customerName || selectedSale.customer?.name || 'Walk-in'}</p>
                                 <p className="text-[10px] font-bold text-slate-400 mt-0.5">{selectedSale.customer?.phone || 'No Phone Registered'}</p>
+                                {selectedSale.customer && (selectedSale.customer.address || selectedSale.customer.city) && (
+                                    <p className="text-[9px] font-medium text-slate-400 mt-1 max-w-[200px] leading-tight capitalize">
+                                        {[
+                                            selectedSale.customer.address,
+                                            selectedSale.customer.city,
+                                            selectedSale.customer.state,
+                                            selectedSale.customer.pincode
+                                        ].filter(Boolean).join(', ')}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Billing Date</p>
@@ -815,21 +897,21 @@ export default function SalesHistory() {
                                             <td className="p-4 text-center font-bold text-slate-600">{parseFloat(item.grossWeight || 0).toFixed(3)}g</td>
                                             <td className="p-4 text-center font-bold text-slate-400">{parseFloat(item.stoneWeight || 0).toFixed(3)}g</td>
                                             <td className="p-4 text-center font-black text-slate-900 border-x border-slate-50">{parseFloat(item.netWeight || 0).toFixed(3)}g</td>
-                                            <td className="p-4 text-center font-bold text-primary">{parseFloat(item.pureWeight || 0).toFixed(3)}g</td>
-                                            <td className="p-4 text-center font-bold text-slate-600">₹{parseFloat(item.metalRate || 0).toLocaleString()}</td>
+                                            <td className="p-4 text-center font-bold" style={{ color: theme.primaryColor }}>{parseFloat(item.pureWeight || 0).toFixed(3)}g</td>
+                                            <td className="p-4 text-center font-bold text-slate-600">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(item.metalRate || 0).toLocaleString()}</td>
                                             <td className="p-4 text-center">
                                                 <span className="text-[8px] font-black px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded uppercase">
                                                     {(item.makingChargeType || 'per_gram').replace('_', ' ')}
                                                 </span>
                                             </td>
                                             <td className="p-4 text-center font-bold text-slate-600">
-                                                {item.makingChargeType === 'percentage' ? `${item.makingCharge}%` : `₹${item.makingCharge}`}
+                                                {item.makingChargeType === 'percentage' ? `${item.makingCharge}%` : `${theme.companyProfile?.currencySymbol || '₹'}${item.makingCharge}`}
                                             </td>
-                                            <td className="p-4 text-right font-bold text-slate-600">₹{parseFloat(item.stoneCharges || 0).toLocaleString()}</td>
-                                            <td className="p-4 text-right font-bold text-slate-600">₹{parseFloat(item.total - item.taxAmount).toLocaleString()}</td>
+                                            <td className="p-4 text-right font-bold text-slate-600">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(item.stoneCharges || 0).toLocaleString()}</td>
+                                            <td className="p-4 text-right font-bold text-slate-600">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(item.total - item.taxAmount).toLocaleString()}</td>
                                             <td className="p-4 text-center text-[10px] font-black text-slate-400">{parseFloat(item.taxRate || 3)}%</td>
-                                            <td className="p-4 text-right font-black text-primary bg-primary-light/10">
-                                                ₹{parseFloat(item.total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                            <td className="p-4 text-right font-black" style={{ color: theme.primaryColor, backgroundColor: `${theme.primaryColor}10` }}>
+                                                {theme.companyProfile?.currencySymbol || '₹'}{parseFloat(item.total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                             </td>
                                         </tr>
                                     ))}
@@ -838,32 +920,46 @@ export default function SalesHistory() {
                         </div>
 
                         {/* Footer Summary Bar */}
-                        <div className="bg-slate-900 p-6 grid grid-cols-4 lg:grid-cols-6 gap-6 items-center border-t border-slate-800">
+                        <div className="bg-slate-900 p-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-6 items-center border-t border-slate-800">
                             <div className="border-r border-slate-800 pr-6">
-                                <p className="text-[8px] font-black text-primary-light uppercase tracking-widest mb-1">Gross Weight</p>
+                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Gross Weight</p>
                                 <p className="text-lg font-black text-white">{parseFloat(selectedSale.grossWeight || 0).toFixed(3)}g</p>
                             </div>
                             <div className="border-r border-slate-800 pr-6">
-                                <p className="text-[8px] font-black text-primary-light uppercase tracking-widest mb-1">Stone Weight</p>
+                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Stone Weight</p>
                                 <p className="text-lg font-black text-white">{parseFloat(selectedSale.stoneWeight || 0).toFixed(3)}g</p>
                             </div>
                             <div className="border-r border-slate-800 pr-6">
-                                <p className="text-[8px] font-black text-primary-light uppercase tracking-widest mb-1">Net Weight</p>
-                                <p className="text-lg font-black text-primary-light">{parseFloat(selectedSale.netWeight || 0).toFixed(3)}g</p>
+                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Net Weight</p>
+                                <p className="text-lg font-black" style={{ color: `${theme.primaryColor}CC` }}>{parseFloat(selectedSale.netWeight || 0).toFixed(3)}g</p>
                             </div>
-                            <div className="border-r border-slate-800 pr-6 hidden lg:block">
+                            <div className="border-r border-slate-800 pr-6">
+                                <p className="text-[8px] font-black text-emerald-400 uppercase tracking-widest mb-1">Pure Weight</p>
+                                <p className="text-lg font-black text-white">
+                                    {(() => {
+                                        const pure = (selectedSale.items || []).reduce((acc, item) => acc + parseFloat(item.pureWeight || 0), 0);
+                                        return pure.toFixed(3);
+                                    })()}g
+                                </p>
+                            </div>
+                            <div className="border-r border-slate-800 pr-6">
                                 <p className="text-[8px] font-black text-indigo-300 uppercase tracking-widest mb-1">Total Items</p>
                                 <p className="text-lg font-black text-white">{selectedSale.items?.length || 0}</p>
                             </div>
-                            <div className="border-r border-slate-800 pr-6 hidden lg:block">
+                            <div className="border-r border-slate-800 pr-6">
                                 <p className="text-[8px] font-black text-rose-300 uppercase tracking-widest mb-1">Tax Split (GST)</p>
-                                <p className="text-xs font-black text-white whitespace-nowrap">
-                                    CGST: ₹{parseFloat(selectedSale.cgstAmount || 0).toFixed(2)} | SGST: ₹{parseFloat(selectedSale.sgstAmount || 0).toFixed(2)}
+                                <p className="text-[10px] font-black text-white whitespace-nowrap">
+                                    {(() => {
+                                        const tax = parseFloat(selectedSale.taxAmount || 0);
+                                        const cgst = parseFloat(selectedSale.cgstAmount || 0) || (tax / 2);
+                                        const sgst = parseFloat(selectedSale.sgstAmount || 0) || (tax / 2);
+                                        return `CGST: ${theme.companyProfile?.currencySymbol || '₹'}${cgst.toFixed(2)} | SGST: ${theme.companyProfile?.currencySymbol || '₹'}${sgst.toFixed(2)}`;
+                                    })()}
                                 </p>
                             </div>
                             <div className="text-right">
                                 <p className="text-[8px] font-black text-emerald-400 uppercase tracking-widest mb-1">Payable Amount</p>
-                                <p className="text-2xl font-black text-white tabular-nums">₹{parseFloat(selectedSale.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                                <p className="text-2xl font-black text-white tabular-nums">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(selectedSale.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
                             </div>
                         </div>
                     </div>

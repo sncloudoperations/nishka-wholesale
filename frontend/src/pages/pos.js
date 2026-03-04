@@ -80,6 +80,14 @@ export default function NewPOS() {
         gstRate: '', // From Product
         metalRate: '', // Calculated/Fetched
         barcodeNo: '', // Added for non-barcode stock tracking
+
+        // Advanced Pricing (Snapshots)
+        makingChargePercent: '',
+        makingChargePerGram: '',
+        makingChargeFixed: '',
+        mrpRate: '',
+        isMrpTaxInclusive: true,
+        useTouchCalculation: true,
     });
 
     // Grid Items
@@ -302,12 +310,14 @@ export default function NewPOS() {
                 if (!savedHeader) {
                     const defaultBranchId = storedUser?.branchId || branchRes.data[0]?.id || '';
                     const defaultTypeId = filteredTypes[0]?.id || '';
+                    const defaultBranch = branchRes.data.find(b => b.id.toString() === defaultBranchId.toString());
 
                     setHeaderData(prev => ({
                         ...prev,
                         branchId: defaultBranchId,
                         transactionTypeId: defaultTypeId,
-                        conv: parseFloat(companyData?.defaultConv) || 99.5
+                        conv: parseFloat(companyData?.defaultConv) || 99.5,
+                        billDate: defaultBranch?.billDate ? new Date(defaultBranch.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
                     }));
                 } else {
                     // Even if restored, if branchId is missing or incorrect for non-global users, fix it
@@ -406,7 +416,8 @@ export default function NewPOS() {
         // Use the existing calculator utility
         const calc = calculateLineItem({
             ...currentItem,
-            boardRate: sanitizedBoardRate
+            boardRate: sanitizedBoardRate,
+            useTouchCalculation: currentItem.useTouchCalculation
         }, headerData.globalGstRate, isInterState, headerData.conv);
 
         return {
@@ -459,7 +470,8 @@ export default function NewPOS() {
             const calc = calculateLineItem({
                 ...item,
                 productTouch: item.productTouch,
-                boardRate: sanitizedBoardRate
+                boardRate: sanitizedBoardRate,
+                useTouchCalculation: item.useTouchCalculation
             }, headerData.globalGstRate, isInterState, headerData.conv);
 
             return {
@@ -667,6 +679,38 @@ export default function NewPOS() {
         return null;
     }, [liveItem, aggregatedStock]);
 
+    const productOptions = useMemo(() => {
+        const seenNames = new Set();
+        const opts = [];
+
+        // 1. Add items from Stock
+        aggregatedStock.forEach(s => {
+            if (!seenNames.has(s.productName)) {
+                opts.push({
+                    value: s.productName,
+                    label: `${s.productName} | Bal: ${s.quantity} ${s.quantity > 1 ? 'Pcs' : 'Pc'} | ${s.grossWeight.toFixed(3)}g`,
+                    type: 'stock',
+                    data: s
+                });
+                seenNames.add(s.productName);
+            }
+        });
+
+        // 2. Add remaining items from Products
+        products.forEach(p => {
+            if (!seenNames.has(p.name)) {
+                opts.push({
+                    value: p.name,
+                    label: `${p.name} (No Stock)`,
+                    type: 'product',
+                    data: p
+                });
+                seenNames.add(p.name);
+            }
+        });
+
+        return opts;
+    }, [aggregatedStock, products]);
 
     const handleAddItem = () => {
         // Validation
@@ -728,7 +772,7 @@ export default function NewPOS() {
                 return toast.error("Gold Rate (99.5) is required for calculation");
             }
 
-            const finalStatus = overrideStatus || (headerData.isEstimate ? 'ESTIMATE' : 'DRAFT');
+            const finalStatus = overrideStatus || (headerData.isEstimate ? 'ESTIMATE' : 'ESTIMATE');
 
             const payload = {
                 ...headerData,
@@ -1089,8 +1133,8 @@ export default function NewPOS() {
                             {/* Decorative Background Icon */}
                             <FaChartLine className="absolute -right-2 -bottom-2 text-yellow-200/20 rotate-12" size={100} />
 
-                            <label className="text-[10px] font-bold text-yellow-700 uppercase tracking-widest flex items-center gap-1.5 mb-1.5 relative z-10">
-                                <FaChartLine className="text-yellow-600" /> Gold & GST Rate
+                            <label className="text-[10px] font-bold text-yellow-700 uppercase tracking-widest flex items-center mb-1.5 relative z-10">
+                                <span className="flex items-center gap-1.5"><FaChartLine className="text-yellow-600" /> Gold & GST Rate</span>
                             </label>
 
                             <div className="flex gap-2 items-center relative z-10">
@@ -1307,7 +1351,24 @@ export default function NewPOS() {
                             <FaCheckCircle size={11} /> APPROVE
                         </button>
                     )}
-                    <button onClick={() => handleSave()} className="bg-primary text-white px-4 h-7 rounded hover:bg-primary-dark font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"><FaSave size={11} /> SAVE</button>
+                    <button
+                        onClick={() => {
+                            setConfirmModal({
+                                isOpen: true,
+                                title: 'Save Draft Sale?',
+                                message: 'This will save the current transaction as a draft. You can finalize it later from the Cash Counter.',
+                                variant: 'success',
+                                confirmLabel: 'Yes, Save',
+                                onConfirm: () => {
+                                    handleSave();
+                                    setConfirmModal(prev => ({ ...prev, isOpen: false }));
+                                }
+                            });
+                        }}
+                        className="bg-primary text-white px-4 h-7 rounded hover:bg-primary-dark font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"
+                    >
+                        <FaSave size={11} /> SAVE
+                    </button>
                     <button onClick={() => setPrintData({ items, headerData, totals, company })} className="bg-gray-800 text-white px-4 h-7 rounded hover:bg-gray-700 font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"><FaPrint size={11} /> PRINT</button>
                 </div>
             </div>
@@ -1342,21 +1403,7 @@ export default function NewPOS() {
                                     <div className="flex items-center gap-1 h-[28px]">
                                         <SearchableSelect
                                             variant="grid"
-                                            options={[
-                                                ...aggregatedStock.map(s => ({
-                                                    value: s.productName,
-                                                    label: `${s.productName} | Bal: ${s.quantity} ${s.quantity > 1 ? 'Pcs' : 'Pc'} | ${s.grossWeight.toFixed(3)}g`,
-                                                    type: 'stock',
-                                                    data: s
-                                                })),
-                                                // Fallback for products with 0 stock if needed, or filter them out
-                                                ...products.filter(p => !aggregatedStock.find(s => s.productName === p.name)).map(p => ({
-                                                    value: p.name,
-                                                    label: `${p.name} (No Stock)`,
-                                                    type: 'product',
-                                                    data: p
-                                                }))
-                                            ]}
+                                            options={productOptions}
                                             value={currentItem.productName}
                                             onChange={(val, opt) => {
                                                 if (opt.type === 'stock') {
@@ -1377,8 +1424,16 @@ export default function NewPOS() {
                                                         productTouch: s.baseTouch || s.touch,
                                                         salesTouch: s.touch,
                                                         stoneCharge: s.hasBarcode ? s.stoneCharge : '',
-                                                        makingCharge: s.makingCharge,
-                                                        quantity: 1
+                                                        makingCharge: s.makingCharge || s.productModels?.[0]?.makingChargePerGram || s.makingChargePerGram || '',
+                                                        quantity: 1,
+
+                                                        // Advanced Pricing
+                                                        makingChargePercent: s.productModels?.[0]?.makingChargePercent || s.product?.productModels?.[0]?.makingChargePercent || s.makingChargePercent || '',
+                                                        makingChargePerGram: s.productModels?.[0]?.makingChargePerGram || s.product?.productModels?.[0]?.makingChargePerGram || s.makingChargePerGram || s.makingCharge || '',
+                                                        makingChargeFixed: s.productModels?.[0]?.makingChargeFixed || s.product?.productModels?.[0]?.makingChargeFixed || s.makingChargeFixed || '',
+                                                        mrpRate: s.productModels?.[0]?.mrpRate || s.product?.productModels?.[0]?.mrpRate || s.mrpRate || '',
+                                                        isMrpTaxInclusive: s.productModels?.[0]?.isMrpTaxInclusive ?? s.product?.productModels?.[0]?.isMrpTaxInclusive ?? s.isMrpTaxInclusive ?? true,
+                                                        useTouchCalculation: s.productModels?.[0]?.useTouchCalculation ?? s.product?.productModels?.[0]?.useTouchCalculation ?? s.useTouchCalculation ?? true,
                                                     }));
                                                 } else {
                                                     const prod = opt.data;
@@ -1395,7 +1450,16 @@ export default function NewPOS() {
                                                         grossWeight: '',
                                                         netWeight: '',
                                                         stoneWeight: '',
-                                                        quantity: 1
+                                                        makingCharge: prod?.productModels?.[0]?.makingChargePerGram || '',
+                                                        quantity: 1,
+
+                                                        // Advanced Pricing
+                                                        makingChargePercent: prod?.productModels?.[0]?.makingChargePercent || '',
+                                                        makingChargePerGram: prod?.productModels?.[0]?.makingChargePerGram || '',
+                                                        makingChargeFixed: prod?.productModels?.[0]?.makingChargeFixed || '',
+                                                        mrpRate: prod?.productModels?.[0]?.mrpRate || '',
+                                                        isMrpTaxInclusive: prod?.productModels?.[0]?.isMrpTaxInclusive ?? true,
+                                                        useTouchCalculation: prod?.productModels?.[0]?.useTouchCalculation ?? true,
                                                     }));
                                                 }
                                             }}
@@ -1432,7 +1496,27 @@ export default function NewPOS() {
                             <td className="p-0"><input name="quantity" value={currentItem.quantity} onChange={handleCurrentItemChange} type="number" className="w-full h-full text-center bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 text-xs font-semibold" /></td>
                             <td className="p-0"><input name="grossWeight" value={currentItem.grossWeight} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs font-bold" placeholder="0.000" /></td>
                             <td className="p-0"><input name="productTouch" value={currentItem.productTouch} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs" placeholder="Base" /></td>
-                            <td className="p-0"><input name="salesTouch" value={currentItem.salesTouch} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs" placeholder="SKU" /></td>
+                            <td className="p-0">
+                                <div className="flex flex-col items-center justify-center h-full">
+                                    <input
+                                        name="salesTouch"
+                                        value={currentItem.salesTouch}
+                                        onChange={handleCurrentItemChange}
+                                        disabled={!currentItem.useTouchCalculation}
+                                        className={`w-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs transition-all ${!currentItem.useTouchCalculation ? 'bg-gray-100/50 cursor-not-allowed opacity-30 h-4' : 'font-bold text-primary h-full'}`}
+                                        placeholder={currentItem.useTouchCalculation ? "SKU" : "N/A"}
+                                    />
+                                    {!currentItem.id && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setCurrentItem(prev => ({ ...prev, useTouchCalculation: !prev.useTouchCalculation }))}
+                                            className={`text-[7px] font-black uppercase px-1 rounded transition-all ${currentItem.useTouchCalculation ? 'text-primary bg-primary/10' : 'text-gray-400 bg-gray-100'}`}
+                                        >
+                                            {currentItem.useTouchCalculation ? 'Touch' : 'Manual'}
+                                        </button>
+                                    )}
+                                </div>
+                            </td>
                             <td className="p-0 px-2 text-right font-bold text-gray-700 align-middle text-xs">{liveItem.netWeight ? Number(liveItem.netWeight).toFixed(3) : ''}</td>
                             <td
                                 className={`p-0 px-2 text-right font-bold align-middle text-xs transition-all ${stockShortage && stockShortage.type === 'WT' ? 'bg-red-50 text-red-300 cursor-not-allowed' : 'text-yellow-700 cursor-pointer hover:bg-yellow-100'}`}
@@ -1458,9 +1542,36 @@ export default function NewPOS() {
                                         <span className="font-bold text-gray-400 uppercase text-[9px]">St.Amt:</span>
                                         <input name="stoneCharge" value={currentItem.stoneCharge} onChange={handleCurrentItemChange} className="w-16 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0" />
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-bold text-gray-400 uppercase text-[9px]">MC:</span>
-                                        <input name="makingCharge" value={currentItem.makingCharge} onChange={handleCurrentItemChange} className="w-16 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0" />
+                                    <div className={`flex items-center gap-2 px-2 py-0.5 rounded transition-all ${!currentItem.useTouchCalculation ? 'bg-primary-light ring-1 ring-primary/30' : ''}`}>
+                                        <span className={`font-bold uppercase text-[9px] ${!currentItem.useTouchCalculation ? 'text-primary' : 'text-gray-400'}`}>MC /g:</span>
+                                        <input
+                                            name="makingCharge"
+                                            value={currentItem.makingCharge}
+                                            onChange={handleCurrentItemChange}
+                                            disabled={currentItem.useTouchCalculation}
+                                            className={`w-14 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono transition-all ${!currentItem.useTouchCalculation ? 'border-primary ring-1 ring-primary/20 font-black text-primary' : ''}`}
+                                            placeholder="0"
+                                        />
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="font-bold text-gray-400 uppercase text-[9px]">MC %:</span>
+                                        <input name="makingChargePercent" value={currentItem.makingChargePercent} onChange={handleCurrentItemChange} disabled={currentItem.useTouchCalculation} className="w-12 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0%" />
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="font-bold text-gray-400 uppercase text-[9px]">Piece:</span>
+                                        <input name="makingChargeFixed" value={currentItem.makingChargeFixed} onChange={handleCurrentItemChange} disabled={currentItem.useTouchCalculation} className="w-16 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="Fixed" />
+                                    </div>
+                                    <div className="flex items-center gap-1.5 border-l pl-2">
+                                        <span className="font-bold text-gray-400 uppercase text-[9px]">MRP:</span>
+                                        <input name="mrpRate" value={currentItem.mrpRate} onChange={handleCurrentItemChange} disabled={currentItem.useTouchCalculation} className="w-20 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0.00" />
+                                        <button
+                                            type="button"
+                                            disabled={currentItem.useTouchCalculation}
+                                            onClick={() => setCurrentItem(prev => ({ ...prev, isMrpTaxInclusive: !prev.isMrpTaxInclusive }))}
+                                            className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase transition-all ${currentItem.isMrpTaxInclusive ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-600'} ${currentItem.useTouchCalculation ? 'opacity-30' : ''}`}
+                                        >
+                                            {currentItem.isMrpTaxInclusive ? 'Incl' : 'Excl'}
+                                        </button>
                                     </div>
                                     <div className="flex items-center gap-2 border-l border-gray-200 pl-4">
                                         <span className="text-[9px] text-gray-400 uppercase font-bold">GSTLS:</span>
@@ -1561,7 +1672,14 @@ export default function NewPOS() {
                                     <td className="px-2 text-center text-xs">{item.quantity}</td>
                                     <td className="px-2 text-right font-mono text-xs">{Number(item.grossWeight).toFixed(3)}</td>
                                     <td className="px-2 text-right font-mono text-gray-600 text-[11px]">{item.baseTouch || item.productTouch}</td>
-                                    <td className="px-2 text-right font-mono text-primary font-bold text-[11px]">{item.salesTouch}</td>
+                                    <td className="px-2 text-right font-mono text-primary font-bold text-[11px]">
+                                        <div className="flex flex-col items-end">
+                                            <span>{item.useTouchCalculation ? item.salesTouch : '-'}</span>
+                                            <span className={`text-[7px] font-black uppercase px-1 rounded ${item.useTouchCalculation ? 'text-primary/60 bg-primary/5' : 'text-gray-400 bg-gray-50'}`}>
+                                                {item.useTouchCalculation ? 'TCH' : 'MAN'}
+                                            </span>
+                                        </div>
+                                    </td>
                                     <td className="px-2 text-right font-mono font-bold text-gray-700 text-xs">{Number(item.netWeight).toFixed(3)}</td>
                                     <td className="px-2 text-right font-mono text-gray-600 text-[11px]">
                                         {parseSafe(item.finalAmount).toFixed(0)}
@@ -1627,19 +1745,31 @@ export default function NewPOS() {
                                                     {/* Making Charge Column Group */}
                                                     <div className="space-y-1.5">
                                                         <div className="bg-orange-50 px-2 py-1 rounded border border-orange-100 leading-tight">
-                                                            <div className="text-[8px] text-orange-600 uppercase font-bold">5. Touch Diff ({item.salesTouch}-{item.productTouch})</div>
-                                                            <div className="text-gray-900 font-bold text-[10px]">{Math.abs(Number(item.mcPr || 0)).toFixed(2)}%</div>
+                                                            <div className="text-[8px] text-orange-600 uppercase font-bold">5. {item.useTouchCalculation ? 'Touch Diff' : 'Pricing Mode'}</div>
+                                                            <div className="text-gray-900 font-bold text-[10px]">
+                                                                {item.useTouchCalculation ?
+                                                                    `${(Number(item.mcPr || 0)).toFixed(2)}%` :
+                                                                    (parseFloat(item.mrpRate) > 0 ? 'MRP' : (parseFloat(item.makingChargeFixed) > 0 ? 'FIXED' : (parseFloat(item.makingChargePercent) > 0 ? 'PERCENT' : 'MANUAL')))
+                                                                }
+                                                            </div>
                                                         </div>
                                                         <div className="bg-purple-50 px-2 py-1 rounded border border-purple-100 leading-tight">
-                                                            <div className="text-[8px] text-purple-600 uppercase font-bold">6. Making Pure</div>
-                                                            <div className="text-gray-900 font-bold text-[10px]">{Number(item.mcPure || 0).toFixed(4)}</div>
+                                                            <div className="text-[8px] text-purple-600 uppercase font-bold">6. {item.useTouchCalculation ? 'Making Pure' : 'Charge Details'}</div>
+                                                            <div className="text-gray-900 font-bold text-[10px]">
+                                                                {item.useTouchCalculation ?
+                                                                    Number(item.mcPure || 0).toFixed(4) :
+                                                                    (parseFloat(item.mrpRate) > 0 ? `₹${item.mrpRate} ${item.isMrpTaxInclusive ? '(Incl)' : '(Excl)'}` :
+                                                                        (parseFloat(item.makingChargeFixed) > 0 ? `₹${item.makingChargeFixed}` :
+                                                                            (parseFloat(item.makingChargePercent) > 0 ? `${item.makingChargePercent}%` : `₹${item.makingCharge}/g`)))
+                                                                }
+                                                            </div>
                                                         </div>
                                                     </div>
 
                                                     {/* Summary Column Group */}
                                                     <div className="space-y-1.5">
                                                         <div className="bg-teal-50 px-2 py-1 rounded border border-teal-100 leading-tight">
-                                                            <div className="text-[8px] text-teal-600 uppercase font-bold">7. Making Charge (995Rate * M.Pure)</div>
+                                                            <div className="text-[8px] text-teal-600 uppercase font-bold">7. Making Charge {parseFloat(item.mrpRate) > 0 ? '(Residual)' : (item.useTouchCalculation ? '(Touch Diff)' : '')}</div>
                                                             <div className="text-gray-900 font-bold text-[10px]">₹{Number(item.mcPerGramValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                                                         </div>
                                                         <div className="bg-primary-dark px-2 py-1 rounded border border-primary-dark leading-tight shadow-sm">

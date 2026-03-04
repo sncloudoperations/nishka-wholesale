@@ -125,7 +125,7 @@ export default function Purchase() {
   const [selectedTransactionType, setSelectedTransactionType] = useState(null);
 
   const [supplier, setSupplier] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(theme.companyProfile?.billDate ? new Date(theme.companyProfile.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
   const [paymentMethod, setPaymentMethod] = useState('Cash');
 
   // New Header Fields
@@ -188,8 +188,11 @@ export default function Purchase() {
   const [auditLoading, setAuditLoading] = useState(false);
 
   // Filter State
-  const [histStartDate, setHistStartDate] = useState('');
-  const [histEndDate, setHistEndDate] = useState('');
+  const [histStartDate, setHistStartDate] = useState(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0];
+  });
+  const [histEndDate, setHistEndDate] = useState(new Date().toISOString().split('T')[0]);
   const [histSearch, setHistSearch] = useState('');
 
   // Branch Logic
@@ -329,6 +332,17 @@ export default function Purchase() {
         setSelectedTransactionType(defaultType);
         setTransactionType(defaultType.name);
       }
+
+      // Set default date from branch if available
+      const currentBranchId = selectedBranch || branchId;
+      if (currentBranchId && branchRes.data) {
+        const b = branchRes.data.find(b => b.id.toString() === currentBranchId.toString());
+        if (b && b.billDate) {
+          const bDate = new Date(b.billDate).toISOString().split('T')[0];
+          setDate(bDate);
+          setInvoiceDate(bDate);
+        }
+      }
     } catch (err) {
       console.error(err);
     }
@@ -362,6 +376,12 @@ export default function Purchase() {
     const matchEnd = histEndDate ? pDate <= new Date(new Date(histEndDate).setHours(23, 59, 59)) : true;
 
     return matchSearch && matchStart && matchEnd;
+  }).sort((a, b) => {
+    // Sort by Purchase Date descending, then ID descending
+    const dateA = new Date(a.purchaseDate);
+    const dateB = new Date(b.purchaseDate);
+    if (dateB - dateA !== 0) return dateB - dateA;
+    return b.id - a.id;
   });
 
   const historyTotals = filteredPurchases.reduce((acc, p) => {
@@ -404,6 +424,7 @@ export default function Purchase() {
       touch: entry.purity,
       boardRate: entry.boardRate || boardRate,
       gstPercent: entry.taxPercent,
+      tdsPercent: entry.tdsPercent,
       stoneAmount: entry.stoneValue, // Manual stone amount
       otherCharges: entry.otherCharges // Line-level other charges
     });
@@ -419,9 +440,10 @@ export default function Purchase() {
       totalAmount: parseFloat(results.grandTotal),
       rate995: results.rate995,
       metalAmount: results.metalAmount,
-      taxableAmount: results.taxableAmount
+      taxableAmount: results.taxableAmount,
+      tdsAmount: results.tdsAmount
     }));
-  }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch, entry.otherCharges]);
+  }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch, entry.otherCharges, entry.tdsPercent]);
 
 
   // Fix: Auto-select branch for staff/managers based on their assigned branch
@@ -434,6 +456,20 @@ export default function Purchase() {
       }
     }
   }, [user, branches]);
+
+  // Auto-populate TDS from selected supplier
+  useEffect(() => {
+    if (supplier && suppliers.length > 0) {
+      const selectedSup = suppliers.find(s => s.id === parseInt(supplier));
+      if (selectedSup && selectedSup.tds) {
+        const panAvailable = !!selectedSup.panNumber;
+        const rate = panAvailable ? parseFloat(selectedSup.tds.rateWithPan) : parseFloat(selectedSup.tds.rateWithoutPan);
+        setEntry(prev => ({ ...prev, tdsPercent: rate }));
+      } else {
+        setEntry(prev => ({ ...prev, tdsPercent: 0 }));
+      }
+    }
+  }, [supplier, suppliers]);
 
   const handleEntryChange = (field, value) => {
     setEntry(prev => ({ ...prev, [field]: value }));
@@ -579,6 +615,8 @@ export default function Purchase() {
           makingCharges: parseFloat(r.makingTotal) || 0,
           taxPercent: parseFloat(r.taxPercent) || 0,
           taxAmount: parseFloat(r.taxAmount) || 0,
+          tdsPercent: parseFloat(r.tdsPercent) || 0,
+          tdsAmount: parseFloat(r.tdsAmount) || 0,
           otherCharges: 0,
           totalAmount: parseFloat(r.totalAmount) || 0,
           stones: r.stones
@@ -671,24 +709,6 @@ export default function Purchase() {
     }
   };
 
-  const handleRepostToFinance = async (p) => {
-    const result = await showConfirm(
-      'Post to Finance?',
-      `This will manually (re)post Purchase Voucher #${p.voucherNumber || p.id} to the finance module.`,
-      'Yes, Post it!',
-      'info'
-    );
-    if (!result.isConfirmed) return;
-
-    try {
-      await api.post(`/accounting/repost/PURCHASE/${p.id}`);
-      showSuccess("Posted!", "Transaction successfully posted to finance.");
-      fetchHistory();
-    } catch (err) {
-      toast.error(err.response?.data?.error || "Finance posting failed");
-    }
-  };
-
   const handleDelete = async (id) => {
     const result = await showDeleteConfirm('Cancel Purchase?', 'Are you sure you want to cancel this purchase? This action cannot be undone.');
     if (result.isConfirmed) {
@@ -761,10 +781,14 @@ export default function Purchase() {
           <div className="bg-white p-2 rounded-xl border-slate-200 border shadow-sm mb-3 flex items-center justify-between">
             <div className="flex gap-2">
               <button
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:opacity-90 shadow-md transition-all font-semibold text-[11px] uppercase tracking-widest"
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg shadow-md transition-all font-semibold text-[11px] uppercase tracking-widest
+                  ${rows.length > 0
+                    ? 'bg-primary text-white hover:opacity-90 active:scale-95'
+                    : 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none'}`}
                 onClick={handleSubmit}
+                disabled={rows.length === 0}
               >
-                <FiPlus size={14} /> Create Purchase
+                <FiSave size={14} /> Complete Save
               </button>
               <button
                 className="flex items-center gap-2 px-3 py-2 bg-white text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold text-[11px] uppercase tracking-widest"
@@ -1200,6 +1224,10 @@ export default function Purchase() {
                     <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">GST Total</span>
                     <span className="text-[11px] font-semibold text-slate-700">₹ {(rows.reduce((sum, r) => sum + (parseFloat(r.taxAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.gstAmount || c.gst) || 0), 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[11px] font-semibold text-orange-500 uppercase tracking-wider">TDS Total (-)</span>
+                    <span className="text-[11px] font-semibold text-orange-600">₹ {rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  </div>
                   <div className="flex justify-between items-center pt-2 border-t border-slate-50">
                     <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Round Off</span>
                     <div className="flex items-center gap-2">
@@ -1217,14 +1245,17 @@ export default function Purchase() {
 
                 <div className="flex flex-col gap-2">
                   <div className="bg-primary px-4 py-3 rounded-xl flex justify-between items-center shadow-lg shadow-primary/10 transition-all hover:scale-[1.01]">
-                    <span className="text-white/60 font-black uppercase text-xs tracking-[0.2em]">Grand Total</span>
-                    <span className="text-white font-black text-3xl tracking-tight">
-                      ₹ {(() => {
-                        const baseTotal = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0);
-                        const rOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(baseTotal) - baseTotal);
-                        return (baseTotal + rOff).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                      })()}
-                    </span>
+                    <div className="flex flex-col">
+                      <span className="text-white/60 font-black uppercase text-[10px] tracking-[0.2em]">Net Payable</span>
+                      <span className="text-white font-black text-3xl tracking-tight">
+                        ₹ {(() => {
+                          const baseTotal = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0);
+                          const tdsTotal = rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0);
+                          const rOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(baseTotal - tdsTotal) - (baseTotal - tdsTotal));
+                          return (baseTotal - tdsTotal + rOff).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        })()}
+                      </span>
+                    </div>
                   </div>
 
                   <button
@@ -1374,15 +1405,6 @@ export default function Purchase() {
                           >
                             <FiPrinter size={16} />
                           </button>
-                          {p.status !== 'CANCELLED' && user?.role === 'admin' && (
-                            <button
-                              onClick={() => handleRepostToFinance(p)}
-                              className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
-                              title="Post to Finance"
-                            >
-                              <FiUploadCloud size={16} />
-                            </button>
-                          )}
                           {p.status !== 'CANCELLED' && (
                             <button
                               onClick={() => handleDelete(p.id)}

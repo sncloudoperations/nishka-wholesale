@@ -47,9 +47,7 @@ export default function MaterialIssue() {
         if (storedUser) {
             const userData = JSON.parse(storedUser);
             setUser(userData);
-            if (userData.role === 'admin') {
-                fetchBranches();
-            }
+            fetchBranches(); // Fetch for everyone to get bill dates
         }
         fetchInitialData();
     }, []);
@@ -59,8 +57,18 @@ export default function MaterialIssue() {
             if (user?.role !== 'admin' || formData.branchId) {
                 fetchBulkStock(formData.branchId);
             }
+            // Set default date from branch if not editing
+            if (!editingId) {
+                const bId = formData.branchId || user?.branchId;
+                if (bId) {
+                    const branch = branches.find(b => b.id === parseInt(bId));
+                    if (branch?.billDate) {
+                        setFormData(prev => ({ ...prev, date: new Date(branch.billDate).toISOString().split('T')[0] }));
+                    }
+                }
+            }
         }
-    }, [showModal, formData.branchId, user]);
+    }, [showModal, formData.branchId, user, branches]);
 
     const fetchBulkStock = async (branchId) => {
         if (user?.role === 'admin' && !branchId) {

@@ -22,8 +22,9 @@ exports.createTransfer = async (req, res) => {
     const result = await prisma.$transaction(async (tx) => {
       // 1. Create Transfer Record
       // Fetch Bill Date
-      const company = await tx.companyProfile.findFirst();
-      const billDate = company?.billDate || new Date();
+      // Fetch Source Branch Settings for Bill Date
+      const branch = await tx.branch.findUnique({ where: { id: parseInt(fromBranchId) } });
+      const billDate = branch?.billDate || new Date();
 
       const now = new Date();
       const effectiveDate = new Date(billDate);

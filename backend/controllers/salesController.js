@@ -17,9 +17,9 @@ exports.createSale = async (req, res) => {
 
   try {
     const result = await prisma.$transaction(async (tx) => {
-      // Fetch System Settings
-      const company = await tx.companyProfile.findFirst();
-      const effectiveDate = saleDate ? new Date(saleDate) : (company?.billDate || new Date());
+      // Fetch Branch Settings for Bill Date
+      const branch = await tx.branch.findUnique({ where: { id: branchId } });
+      const effectiveDate = saleDate ? new Date(saleDate) : (branch?.billDate || new Date());
 
       // 2. Resolve Customer
       let customer = null;
@@ -151,7 +151,9 @@ exports.getAllSales = async (req, res) => {
   }
 
   try {
-    const where = {};
+    const where = {
+      status: 'COMPLETED' // Show only completed sales as requested
+    };
     if (branchId && branchId !== 'undefined' && branchId !== 'null') {
       where.branchId = parseInt(branchId);
     }
@@ -170,7 +172,10 @@ exports.getAllSales = async (req, res) => {
         items: { include: { product: true } },
         salesman: { select: { name: true } }
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: [
+        { saleDate: 'desc' },
+        { createdAt: 'desc' }
+      ]
     });
 
     // Fetch and map Voucher Numbers if those sales are posted

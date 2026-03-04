@@ -20,8 +20,6 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-    // Simple network-first strategy for generic requests
-    // For API calls, always go network
-    // For static assets, we could cache, but next.js handles much of this.
-    // This SW is primarily to meet PWA installability criteria.
+    // Basic network-only fetch handler to avoid "no-op" warning
+    event.respondWith(fetch(event.request));
 });

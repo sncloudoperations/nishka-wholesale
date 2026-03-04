@@ -100,7 +100,15 @@ const StockService = {
                     makingCharge: parseFloat(p.makingCharge || 0) || 0,
                     baseTouch: parseFloat(p.baseTouch || 0) || 0,
                     gstRate: parseFloat(p.taxRate || p.taxPercent || 0) || 0,
-                    hasBarcode: p.hasBarcode || false
+                    hasBarcode: p.hasBarcode || false,
+
+                    // Advanced Pricing from Model
+                    makingChargePercent: parseFloat(model?.makingChargePercent || 0) || 0,
+                    makingChargePerGram: parseFloat(model?.makingChargePerGram || 0) || 0,
+                    makingChargeFixed: parseFloat(model?.makingChargeFixed || 0) || 0,
+                    mrpRate: parseFloat(model?.mrpRate || 0) || 0,
+                    isMrpTaxInclusive: model?.isMrpTaxInclusive ?? true,
+                    useTouchCalculation: model?.useTouchCalculation ?? true
                 };
             }
 
@@ -139,7 +147,15 @@ const StockService = {
                     makingCharge: parseFloat(p.makingCharge || 0) || 0,
                     baseTouch: parseFloat(p.baseTouch || 0) || 0,
                     gstRate: parseFloat(p.taxRate || p.taxPercent || 0) || 0,
-                    hasBarcode: false
+                    hasBarcode: false,
+
+                    // Advanced Pricing from Model
+                    makingChargePercent: parseFloat(model?.makingChargePercent || 0) || 0,
+                    makingChargePerGram: parseFloat(model?.makingChargePerGram || 0) || 0,
+                    makingChargeFixed: parseFloat(model?.makingChargeFixed || 0) || 0,
+                    mrpRate: parseFloat(model?.mrpRate || 0) || 0,
+                    isMrpTaxInclusive: model?.isMrpTaxInclusive ?? true,
+                    useTouchCalculation: model?.useTouchCalculation ?? true
                 };
             }
 

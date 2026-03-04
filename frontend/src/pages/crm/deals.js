@@ -4,27 +4,32 @@ import { toast } from 'react-toastify';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { FiPlus, FiMoreHorizontal, FiDollarSign, FiCalendar, FiUser, FiArrowRight } from 'react-icons/fi';
 
-const STAGES = {
-    'PROSPECTING': { label: 'Prospecting', color: 'bg-blue-50/50 border-blue-200 text-blue-700', bar: 'bg-blue-500' },
-    'NEGOTIATION': { label: 'Negotiation', color: 'bg-amber-50/50 border-amber-200 text-amber-700', bar: 'bg-amber-500' },
-    'WON': { label: 'Won', color: 'bg-primary-light/10 border-primary/20 text-primary', bar: 'bg-primary' },
-    'LOST': { label: 'Lost', color: 'bg-red-50/50 border-red-200 text-red-700', bar: 'bg-red-500' }
-};
-
 export default function Deals() {
     const [deals, setDeals] = useState([]);
+    const [stages, setStages] = useState([]);
     const [loading, setLoading] = useState(true);
     const [leads, setLeads] = useState([]);
     const [users, setUsers] = useState([]);
     const [showModal, setShowModal] = useState(false);
-    const [form, setForm] = useState({ title: '', value: '', stage: 'PROSPECTING', leadId: '', assignedTo: '', probability: 50 });
+    const [form, setForm] = useState({ title: '', value: '', stage: '', leadId: '', assignedTo: '', probability: 50 });
     const [editingId, setEditingId] = useState(null);
 
     useEffect(() => {
         fetchDeals();
         fetchLeads();
         fetchUsers();
+        fetchStages();
     }, []);
+
+    const fetchStages = async () => {
+        try {
+            const res = await api.get('/crm/stages');
+            setStages(res.data);
+            if (res.data.length > 0) {
+                setForm(prev => ({ ...prev, stage: prev.stage || res.data[0].name }));
+            }
+        } catch (err) { console.error(err); }
+    }
 
     const fetchDeals = async () => {
         try {
@@ -56,7 +61,7 @@ export default function Deals() {
             // API Call
             try {
                 await api.put(`/crm/deals/${draggableId}`, { stage: destination.droppableId });
-                toast.success(`Moved to ${STAGES[destination.droppableId].label}`, { icon: '🚀' });
+                toast.success(`Moved to ${destination.droppableId}`, { icon: '🚀' });
             } catch (err) {
                 toast.error("Failed to move deal");
                 fetchDeals(); // Revert on fail
@@ -107,7 +112,7 @@ export default function Deals() {
                 <button
                     onClick={() => {
                         setEditingId(null);
-                        setForm({ title: '', value: '', stage: 'PROSPECTING', leadId: '', assignedTo: '', probability: 50 });
+                        setForm({ title: '', value: '', stage: stages[0]?.name || '', leadId: '', assignedTo: '', probability: 50 });
                         setShowModal(true);
                     }}
                     className="flex items-center gap-2 bg-slate-900 text-white px-6 py-3 rounded-2xl font-bold hover:bg-slate-800 transition shadow-xl shadow-slate-900/10 active:scale-95"
@@ -120,12 +125,19 @@ export default function Deals() {
             <DragDropContext onDragEnd={onDragEnd}>
                 <div className="flex-1 overflow-x-auto overflow-y-hidden pb-4 scrollbar-hide">
                     <div className="flex gap-6 h-full min-w-max px-1">
-                        {Object.entries(STAGES).map(([stageKey, config]) => {
-                            const stageDeals = deals.filter(d => d.stage === stageKey);
+                        {stages.map((stage) => {
+                            const stageDeals = deals.filter(d => d.stage === stage.name);
                             const stageValue = stageDeals.reduce((sum, d) => sum + Number(d.value), 0);
 
+                            const colorBase = stage.color.replace('bg-', '').split('-')[0];
+                            const config = {
+                                label: stage.name,
+                                color: `bg-${colorBase}-50/50 border-${colorBase}-200 text-${colorBase}-700`,
+                                bar: stage.color
+                            };
+
                             return (
-                                <div key={stageKey} className="w-80 flex flex-col h-full rounded-3xl bg-slate-100/50 border border-slate-200/60 flex-shrink-0 backdrop-blur-sm">
+                                <div key={stage.id} className="w-80 flex flex-col h-full rounded-3xl bg-slate-100/50 border border-slate-200/60 flex-shrink-0 backdrop-blur-sm">
                                     {/* Header */}
                                     <div className="p-4 rounded-t-3xl bg-white/40 border-b border-slate-200/50 backdrop-blur-md sticky top-0 z-10">
                                         <div className={`h-1 w-8 rounded-full mb-3 ${config.bar}`}></div>
@@ -141,7 +153,7 @@ export default function Deals() {
                                     </div>
 
                                     {/* Droppable Area */}
-                                    <Droppable droppableId={stageKey}>
+                                    <Droppable droppableId={stage.name}>
                                         {(provided, snapshot) => (
                                             <div
                                                 {...provided.droppableProps}
@@ -232,8 +244,8 @@ export default function Deals() {
                                 <div>
                                     <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5 ml-1">Stage</label>
                                     <select className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-medium" value={form.stage} onChange={e => setForm({ ...form, stage: e.target.value })}>
-                                        {Object.entries(STAGES).map(([key, config]) => (
-                                            <option key={key} value={key}>{config.label}</option>
+                                        {stages.map((s) => (
+                                            <option key={s.id} value={s.name}>{s.name}</option>
                                         ))}
                                     </select>
                                 </div>

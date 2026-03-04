@@ -3,13 +3,28 @@ import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 
-// ... imports
+import { FiPlus, FiBriefcase, FiMail, FiPhone, FiEdit2, FiTrash2 } from 'react-icons/fi';
 
 export default function Leads() {
     const [leads, setLeads] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
-    const [form, setForm] = useState({ name: '', company: '', email: '', phone: '', source: '', status: 'NEW', notes: '' });
+    const [form, setForm] = useState({
+        name: '', company: '', email: '', phone: '', source: '', status: 'NEW', notes: '',
+        visitedDate: new Date().toISOString().split('T')[0],
+        marriageDate: '',
+        weightInGrams: '',
+        religion: '',
+        gender: '',
+        customerType: '',
+        dateNotFixed: false,
+        sourceOfAddress: '',
+        areaName: '',
+        locationName: '',
+        response: '',
+        address: '',
+        assignedTo: ''
+    });
     const [editingId, setEditingId] = useState(null);
     const [users, setUsers] = useState([]);
 
@@ -45,7 +60,12 @@ export default function Leads() {
             }
             setShowModal(false);
             setEditingId(null);
-            setForm({ name: '', company: '', email: '', phone: '', source: '', status: 'NEW', notes: '' });
+            setForm({
+                name: '', company: '', email: '', phone: '', source: '', status: 'NEW', notes: '',
+                visitedDate: new Date().toISOString().split('T')[0], marriageDate: '', weightInGrams: '',
+                religion: '', gender: '', customerType: '', dateNotFixed: false,
+                sourceOfAddress: '', areaName: '', locationName: '', response: '', address: '', assignedTo: ''
+            });
             fetchLeads();
         } catch (err) {
             toast.error(err.response?.data?.error || "Failed");
@@ -53,7 +73,12 @@ export default function Leads() {
     };
 
     const handleEdit = (lead) => {
-        setForm(lead);
+        setForm({
+            ...lead,
+            visitedDate: lead.visitedDate ? new Date(lead.visitedDate).toISOString().split('T')[0] : '',
+            marriageDate: lead.marriageDate ? new Date(lead.marriageDate).toISOString().split('T')[0] : '',
+            assignedTo: lead.assignedTo || ''
+        });
         setEditingId(lead.id);
         setShowModal(true);
     };
@@ -89,7 +114,12 @@ export default function Leads() {
                 <button
                     onClick={() => {
                         setEditingId(null);
-                        setForm({ name: '', company: '', email: '', phone: '', source: '', status: 'NEW', notes: '' });
+                        setForm({
+                            name: '', company: '', email: '', phone: '', source: '', status: 'NEW', notes: '',
+                            visitedDate: new Date().toISOString().split('T')[0], marriageDate: '', weightInGrams: '',
+                            religion: '', gender: '', customerType: '', dateNotFixed: false,
+                            sourceOfAddress: '', areaName: '', locationName: '', response: '', address: '', assignedTo: ''
+                        });
                         setShowModal(true);
                     }}
                     className="flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-xl font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20"
@@ -102,9 +132,9 @@ export default function Leads() {
                 <table className="w-full text-sm text-left">
                     <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200 uppercase tracking-wider text-xs">
                         <tr>
-                            <th className="px-6 py-5">Name / Company</th>
-                            <th className="px-6 py-5">Contact</th>
-                            <th className="px-6 py-5">Status</th>
+                            <th className="px-6 py-5">Visited / Name</th>
+                            <th className="px-6 py-5">Contact / Area</th>
+                            <th className="px-6 py-5">Status / Type</th>
                             <th className="px-6 py-5">Owner</th>
                             <th className="px-6 py-5 text-right">Actions</th>
                         </tr>
@@ -113,24 +143,20 @@ export default function Leads() {
                         {leads.map(lead => (
                             <tr key={lead.id} className="hover:bg-slate-50/80 transition-colors group">
                                 <td className="px-6 py-4">
+                                    <div className="text-[10px] font-bold text-primary mb-1">{lead.visitedDate ? new Date(lead.visitedDate).toLocaleDateString() : 'N/A'}</div>
                                     <p className="font-bold text-slate-800 text-base">{lead.name}</p>
-                                    {lead.company && (
-                                        <div className="flex items-center gap-1.5 text-slate-500 mt-1 text-xs font-semibold">
-                                            <FiBriefcase /> {lead.company}
-                                        </div>
-                                    )}
                                 </td>
                                 <td className="px-6 py-4">
                                     <div className="flex flex-col gap-1">
-                                        {lead.email && <div className="flex items-center gap-2 text-slate-600"><FiMail className="text-slate-400" /> {lead.email}</div>}
-                                        {lead.phone && <div className="flex items-center gap-2 text-slate-600"><FiPhone className="text-slate-400" /> {lead.phone}</div>}
+                                        {lead.phone && <div className="flex items-center gap-2 text-slate-600 font-bold"><FiPhone className="text-slate-400" /> {lead.phone}</div>}
+                                        {lead.areaName && <div className="flex items-center gap-1.5 text-slate-500 text-xs font-semibold"><FiBriefcase /> {lead.areaName}</div>}
                                     </div>
                                 </td>
                                 <td className="px-6 py-4">
                                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${statusColors[lead.status] || 'bg-slate-100 text-slate-600'}`}>
                                         {lead.status}
                                     </span>
-                                    {lead.source && <div className="text-[10px] text-slate-400 mt-1 font-mono uppercase">via {lead.source}</div>}
+                                    {lead.customerType && <div className="text-[10px] text-slate-400 mt-1 font-mono uppercase">{lead.customerType}</div>}
                                 </td>
                                 <td className="px-6 py-4">
                                     {lead.assignedUser ? (
@@ -165,68 +191,112 @@ export default function Leads() {
                             <h2 className="text-xl font-black text-slate-800">{editingId ? 'Edit Lead' : 'New Lead'}</h2>
                             <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 font-bold">Close</button>
                         </div>
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Name</label>
-                                    <input required className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Full Names" />
+                        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto max-h-[80vh]">
+                            <div className="grid grid-cols-2 gap-6">
+                                {/* Left Column */}
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Visited Date</label>
+                                        <input type="date" required className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.visitedDate} onChange={e => setForm({ ...form, visitedDate: e.target.value })} />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Customer Name</label>
+                                        <input required className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Full Name" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Mobile Number</label>
+                                        <input required className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+91..." />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Address Details</label>
+                                        <textarea className="input w-full bg-slate-50 border-transparent focus:bg-white h-24" value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder="Complete Address"></textarea>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Religion</label>
+                                        <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.religion} onChange={e => setForm({ ...form, religion: e.target.value })}>
+                                            <option value="">Select Religion</option>
+                                            <option value="HINDU">Hindu</option>
+                                            <option value="MUSLIM">Muslim</option>
+                                            <option value="CHRISTIAN">Christian</option>
+                                            <option value="OTHER">Other</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Gender</label>
+                                        <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.gender} onChange={e => setForm({ ...form, gender: e.target.value })}>
+                                            <option value="">Select Gender</option>
+                                            <option value="MALE">Male</option>
+                                            <option value="FEMALE">Female</option>
+                                            <option value="OTHER">Other</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Employee Name (Owner)</label>
+                                        <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.assignedTo || ''} onChange={e => setForm({ ...form, assignedTo: e.target.value })}>
+                                            <option value="">Unassigned</option>
+                                            {users.map(u => (
+                                                <option key={u.id} value={u.id}>{u.name || u.username}</option>
+                                            ))}
+                                        </select>
+                                    </div>
                                 </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Company</label>
-                                    <input className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.company} onChange={e => setForm({ ...form, company: e.target.value })} placeholder="Org Name" />
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Email</label>
-                                    <input type="email" className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="alex@example.com" />
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Phone</label>
-                                    <input className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+91..." />
+
+                                {/* Right Column */}
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Marriage Date</label>
+                                        <input type="date" className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.marriageDate} onChange={e => setForm({ ...form, marriageDate: e.target.value })} />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Weight in Grams</label>
+                                        <input type="number" step="0.001" className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.weightInGrams} onChange={e => setForm({ ...form, weightInGrams: e.target.value })} placeholder="0.000" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Customer Type</label>
+                                        <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.customerType} onChange={e => setForm({ ...form, customerType: e.target.value })}>
+                                            <option value="">Select Type</option>
+                                            <option value="NEW">New</option>
+                                            <option value="LOYAL">Loyal</option>
+                                            <option value="VIP">VIP</option>
+                                        </select>
+                                    </div>
+                                    <div className="flex items-center gap-2 pt-2">
+                                        <input type="checkbox" id="dateNotFixed" className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" checked={form.dateNotFixed} onChange={e => setForm({ ...form, dateNotFixed: e.target.checked })} />
+                                        <label htmlFor="dateNotFixed" className="text-xs font-bold text-slate-600 uppercase">Date Not Fixed</label>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Source Of Address</label>
+                                        <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.sourceOfAddress} onChange={e => setForm({ ...form, sourceOfAddress: e.target.value })}>
+                                            <option value="">Select Source</option>
+                                            <option value="DIRECT">Direct</option>
+                                            <option value="NEWS_PAPER">News Paper</option>
+                                            <option value="TV">TV Ad</option>
+                                            <option value="SOCIAL_MEDIA">Social Media</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Area Name</label>
+                                        <input className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.areaName} onChange={e => setForm({ ...form, areaName: e.target.value })} placeholder="Area" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Location Name</label>
+                                        <input className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.locationName} onChange={e => setForm({ ...form, locationName: e.target.value })} placeholder="Location" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Response</label>
+                                        <input className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.response} onChange={e => setForm({ ...form, response: e.target.value })} placeholder="Customer Response" />
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Source</label>
-                                    <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.source} onChange={e => setForm({ ...form, source: e.target.value })}>
-                                        <option value="">Select Source</option>
-                                        <option value="Website">Website</option>
-                                        <option value="Referral">Referral</option>
-                                        <option value="Cold Call">Cold Call</option>
-                                        <option value="Ads">Ads</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Status</label>
-                                    <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>
-                                        <option value="NEW">New</option>
-                                        <option value="CONTACTED">Contacted</option>
-                                        <option value="QUALIFIED">Qualified</option>
-                                        <option value="LOST">Lost</option>
-                                    </select>
-                                </div>
+                            <div className="mt-8 flex gap-3">
+                                <button type="submit" className="flex-1 bg-slate-900 text-white py-4 rounded-2xl font-black text-lg hover:bg-slate-800 transition shadow-xl shadow-slate-900/20 active:scale-[0.98]">
+                                    {editingId ? 'Update Lead' : 'Create Lead'}
+                                </button>
+                                <button type="button" onClick={() => setShowModal(false)} className="px-8 bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition">
+                                    Exit
+                                </button>
                             </div>
-
-                            <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Assigned To</label>
-                                <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.assignedTo || ''} onChange={e => setForm({ ...form, assignedTo: e.target.value })}>
-                                    <option value="">Unassigned</option>
-                                    {users.map(u => (
-                                        <option key={u.id} value={u.id}>{u.name || u.username}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Notes</label>
-                                <textarea className="input w-full bg-slate-50 border-transparent focus:bg-white h-20" value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })}></textarea>
-                            </div>
-
-                            <button type="submit" className="w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-primary-dark transition">
-                                {editingId ? 'Update Lead' : 'Create Lead'}
-                            </button>
                         </form>
                     </div>
                 </div>

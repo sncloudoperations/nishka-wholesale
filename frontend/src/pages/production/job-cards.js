@@ -29,9 +29,7 @@ export default function JobCards() {
         if (storedUser) {
             const userData = JSON.parse(storedUser);
             setUser(userData);
-            if (userData.role === 'admin') {
-                fetchBranches();
-            }
+            fetchBranches();
         }
         fetchJobCards();
         fetchModels();
@@ -77,6 +75,18 @@ export default function JobCards() {
             setFormData(prev => ({ ...prev, jobCardNumber: '' }));
         }
     };
+
+    useEffect(() => {
+        if (showModal) {
+            const bId = formData.branchId || user?.branchId;
+            if (bId) {
+                const branch = branches.find(b => b.id === parseInt(bId));
+                if (branch?.billDate) {
+                    setFormData(prev => ({ ...prev, date: new Date(branch.billDate).toISOString().split('T')[0] }));
+                }
+            }
+        }
+    }, [showModal, formData.branchId, user, branches]);
 
 
 

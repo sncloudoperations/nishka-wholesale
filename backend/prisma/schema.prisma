@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "../generated/client_v2"
 }
 
 datasource db {
@@ -77,6 +78,8 @@ model Branch {
   cashLimit              Decimal               @default(0) @db.Decimal(15, 2)
   refundLimit            Decimal               @default(0) @db.Decimal(15, 2)
   state                  String?
+  country                String?               @default("India")
+  currencySymbol         String?               @default("₹")
   defaultBankId          Int?
   defaultBank            Bank?                 @relation(fields: [defaultBankId], references: [id])
   createdAt              DateTime              @default(now())
@@ -118,6 +121,7 @@ model Branch {
   barcodeReversals       BarcodeReversal[]
   biometricMachines      BiometricMachine[]
   ledgerBalances         BranchLedgerBalance[]
+  billDate               DateTime              @default(now())
   
   jobCards               JobCard[]               @relation("BranchJobCards")
   productionIssues       ProductionIssue[]        @relation("BranchProductionIssues")
@@ -183,7 +187,6 @@ model CompanyProfile {
   invoiceSettings         Json?
   bankId                  Int?
   bank                    Bank?          @relation(fields: [bankId], references: [id])
-  billDate                DateTime       @default(now())
   defaultLabelTemplateId  Int?
   defaultLabelTemplate    LabelTemplate? @relation(fields: [defaultLabelTemplateId], references: [id])
   dailyRate               Decimal        @default(0) @db.Decimal(10, 2)
@@ -252,6 +255,9 @@ model Supplier {
   purchases       Purchase[]
   purchaseReturns PurchaseReturn[]
   stockApprovals  StockApproval[]
+  tdsId           Int?
+  tds             TDS?             @relation(fields: [tdsId], references: [id])
+  panNumber       String?
 }
 
 model Category {
@@ -378,6 +384,7 @@ model Purchase {
   subTotal           Decimal          @default(0) @db.Decimal(10, 2)
   taxAmount          Decimal          @default(0) @db.Decimal(10, 2)
   totalAmount        Decimal          @db.Decimal(10, 2)
+  tdsAmount          Decimal          @default(0) @db.Decimal(10, 2)
   status             String           @default("completed")
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
@@ -505,9 +512,10 @@ model Sale {
   editRequests    SaleEditRequest[]
 
   // New POS Fields
-  globalGstRate   Decimal    @default(0) @db.Decimal(5, 2)
-  gstRule         String?
-  boardRate       Decimal    @default(0) @db.Decimal(10, 2)
+  globalGstRate       Decimal    @default(0) @db.Decimal(5, 2)
+  gstRule             String?
+  boardRate           Decimal    @default(0) @db.Decimal(10, 2)
+  useTouchCalculation Boolean    @default(true)
 
   @@index([branchId])
   @@index([saleDate])
@@ -539,10 +547,17 @@ model SaleItem {
   metalRate        Decimal? @db.Decimal(10, 2)
   
   // New POS Fields
-  productTouch     Decimal? @default(0) @db.Decimal(5, 2)
-  salesTouch       Decimal? @default(0) @db.Decimal(5, 2)
-  mcPerGramValue   Decimal? @default(0) @db.Decimal(10, 2)
-  boardRate        Decimal? @default(0) @db.Decimal(10, 2)
+  productTouch        Decimal? @default(0) @db.Decimal(5, 2)
+  salesTouch          Decimal? @default(0) @db.Decimal(5, 2)
+  mcPerGramValue      Decimal? @default(0) @db.Decimal(10, 2)
+  boardRate           Decimal? @default(0) @db.Decimal(10, 2)
+  
+  // Snapshots for advanced calculations
+  makingChargePercent Decimal? @default(0) @db.Decimal(5, 2)
+  makingChargeFixed   Decimal? @default(0) @db.Decimal(10, 2)
+  mrpRate             Decimal? @default(0) @db.Decimal(10, 2)
+  isMrpTaxInclusive   Boolean  @default(true)
+  useTouchCalculation Boolean  @default(true)
 
   product Product @relation(fields: [productId], references: [id])
   sale    Sale    @relation(fields: [saleId], references: [id])
@@ -852,17 +867,42 @@ model Lead {
   assignedTo   Int?
   assignedUser User?     @relation(fields: [assignedTo], references: [id])
   notes        String?
+  visitedDate  DateTime?
+  marriageDate DateTime?
+  weightInGrams Decimal? @db.Decimal(10, 3)
+  religion     String?
+  gender       String?
+  customerType String?
+  dateNotFixed Boolean   @default(false)
+  sourceOfAddress String?
+  areaName     String?
+  locationName String?
+  response     String?
+  address      String?   @db.Text
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   deals        Deal[]
   tasks        CRMTask[]
 }
 
+model CRMStage {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  color     String   @default("bg-blue-500")
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  deals     Deal[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Deal {
   id           Int       @id @default(autoincrement())
   title        String
   value        Decimal   @db.Decimal(15, 2)
-  stage        String    @default("PROSPECTING") // PROSPECTING, NEGOTIATION, WON, LOST
+  stage        String    @default("PROSPECTING") // Fallback / Migration snapshot
+  stageId      Int?
+  crmStage     CRMStage? @relation(fields: [stageId], references: [id])
   closeDate    DateTime?
   probability  Int       @default(0) // 0-100
   leadId       Int?
@@ -958,6 +998,7 @@ model Ledger {
   otherCharges   OtherCharge[]
   noteItems      NoteItem[]
   branchBalances BranchLedgerBalance[]
+  tdsRules       TDS[]
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
 }
@@ -1252,6 +1293,7 @@ model ProductModel {
   mrpRate             Decimal?     @default(0) @db.Decimal(10, 2)
   isMrpTaxInclusive   Boolean      @default(true)
   isActive            Boolean      @default(true)
+  useTouchCalculation Boolean      @default(true)
   categoryId          Int
   category            Category     @relation(fields: [categoryId], references: [id])
   branchId            Int?
@@ -1535,8 +1577,11 @@ model TDS {
   rateWithPan        Decimal    @default(0) @db.Decimal(5, 2)
   rateWithoutPan     Decimal    @default(0) @db.Decimal(5, 2)
   isActive           Boolean    @default(true)
+  ledgerId           Int?
+  ledger             Ledger?    @relation(fields: [ledgerId], references: [id])
   vouchers           Voucher[]
   noteItems          NoteItem[]
+  suppliers          Supplier[]
   createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
 }

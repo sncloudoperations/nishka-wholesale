@@ -39,9 +39,7 @@ export default function Melting() {
         if (storedUser) {
             const userData = JSON.parse(storedUser);
             setUser(userData);
-            if (userData.role === 'admin') {
-                fetchBranches();
-            }
+            fetchBranches();
         }
         // If not admin, fetch stock for current branch immediately
         const u = storedUser ? JSON.parse(storedUser) : null;
@@ -86,7 +84,17 @@ export default function Melting() {
         if (formData.branchId) {
             fetchData(formData.branchId);
         }
-    }, [formData.branchId]);
+        // Set default date from branch if modal is opening for new entry
+        if (showModal && !editingId) {
+            const bId = formData.branchId || user?.branchId;
+            if (bId) {
+                const branch = branches.find(b => b.id === parseInt(bId));
+                if (branch?.billDate) {
+                    setFormData(prev => ({ ...prev, date: new Date(branch.billDate).toISOString().split('T')[0] }));
+                }
+            }
+        }
+    }, [formData.branchId, showModal, user, branches]);
 
     const addItem = () => {
         setFormData({

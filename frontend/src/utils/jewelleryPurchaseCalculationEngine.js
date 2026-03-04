@@ -24,6 +24,7 @@ const JewelleryPurchaseCalculationEngine = {
         touch = 0,
         boardRate = 0,
         gstPercent = 3,
+        tdsPercent = 0,
         stoneAmount = 0,
         otherCharges = 0
     }) {
@@ -81,9 +82,14 @@ const JewelleryPurchaseCalculationEngine = {
         // GSTAmount = TaxableAmount * (GSTPercent / 100)
         const gstAmount = this.round(parseFloat(taxableAmount) * (gP / 100), 2);
 
-        // 11. Grand Total
-        // GrandTotal = TaxableAmount + GSTAmount
+        // 11. TDS Calculation
+        // tdsAmount = TaxableAmount * (tdsPercent / 100)
+        const tP = parseFloat(tdsPercent) || 0;
+        const tdsAmount = this.round(parseFloat(taxableAmount) * (tP / 100), 2);
+
+        // 12. Grand Total & Payable
         const grandTotal = this.round(parseFloat(taxableAmount) + parseFloat(gstAmount), 2);
+        const payableAmount = this.round(parseFloat(grandTotal) - parseFloat(tdsAmount), 2);
 
         return {
             netWeight: this.round(nWt, 3),
@@ -99,7 +105,10 @@ const JewelleryPurchaseCalculationEngine = {
             otherCharges: this.round(oC, 2),
             taxableAmount: taxableAmount,
             gstAmount: gstAmount,
-            grandTotal: grandTotal
+            tdsPercent: this.round(tP, 2),
+            tdsAmount: tdsAmount,
+            grandTotal: grandTotal,
+            payableAmount: payableAmount
         };
     },
 
@@ -112,12 +121,16 @@ const JewelleryPurchaseCalculationEngine = {
             finalRate: '0.00',
             metalAmount: '0.00',
             touchDifference: '0.000',
+            makingPerGram: '0.00',
             makingAmount: '0.00',
             stoneAmount: '0.00',
             otherCharges: '0.00',
             taxableAmount: '0.00',
             gstAmount: '0.00',
-            grandTotal: '0.00'
+            tdsPercent: '0.00',
+            tdsAmount: '0.00',
+            grandTotal: '0.00',
+            payableAmount: '0.00'
         };
     },
 

@@ -175,9 +175,17 @@ async function processSalePosting(tx, sale, userId, payments = null) {
 
       // USE PRE-CALCULATED TOTALS to ensure accounting balances exactly
       const total = parseFloat(item.total || 0);
-      const making = parseFloat(item.makingCharge || item.makingCharges || 0);
-      const stone = parseFloat(item.stoneCharges || item.stoneValue || 0);
+      let making = parseFloat(item.makingCharge || item.makingCharges || 0);
+      let stone = parseFloat(item.stoneCharges || item.stoneValue || 0);
       const tax = parseFloat(item.taxAmount || 0);
+
+      // CRITICAL: For MRP items, making charge can be negative if (Rate * Wt) > MRP.
+      // We must cap Making and Stone at [0, Total] and let Metal be the remainder.
+      // This ensures (Metal + Making + Stone) ALWAYS equals Total (before tax).
+
+      // Ensure Stone and Making are not negative and don't exceed total
+      stone = Math.max(0, Math.min(stone, total));
+      making = Math.max(0, Math.min(making, total - stone));
 
       // Metal is the remainder to ensure (Metal + Making + Stone) === Total
       const metal = parseFloat((total - making - stone).toFixed(2));
@@ -284,7 +292,7 @@ async function processSalePosting(tx, sale, userId, payments = null) {
         let paymentTotal = 0;
         for (const p of payments) {
           const amt = parseFloat(p.amount || 0);
-          if (amt <= 0) continue;
+          if (amt <= 0 && p.mode !== 'CONVERT_TO_ADVANCE') continue;
           paymentTotal += amt;
 
           let role = 'CASH';
@@ -302,7 +310,16 @@ async function processSalePosting(tx, sale, userId, payments = null) {
             FinancePostingEngine.resolvePartyLedger(tx, defaultLedger, defaultGroup)
           );
 
-          entries.push({ ledgerId: assetLedger.id, side: 'DEBIT', amount: amt, description: `Payment via ${p.mode}` });
+          if (p.mode === 'CONVERT_TO_ADVANCE') {
+            // Negative payment means we are taking change and converting to advance
+            // This acts as a Credit to Advance Liability, balancing the excess Cash Debit
+            const advanceLedger = await FinancePostingEngine.resolveLedger(tx, 'CUSTOMER_ADVANCE', 'ADVANCE_LIABILITY').catch(() =>
+              FinancePostingEngine.resolvePartyLedger(tx, 'Customer Advances', 'Current Liabilities')
+            );
+            entries.push({ ledgerId: advanceLedger.id, side: 'CREDIT', amount: Math.abs(amt), description: `Balance converted to Advance (#${invoiceNumber})` });
+          } else {
+            entries.push({ ledgerId: assetLedger.id, side: 'DEBIT', amount: amt, description: `Payment via ${p.mode}` });
+          }
         }
 
         // If payments don't cover the full amount, the rest goes to customer? 
@@ -348,7 +365,7 @@ async function processSalePosting(tx, sale, userId, payments = null) {
       if (payments && Array.isArray(payments) && payments.length > 0) {
         for (const p of payments) {
           const amt = parseFloat(p.amount || 0);
-          if (amt <= 0 || (p.mode || '').toUpperCase() === 'CREDIT') continue;
+          if ((amt <= 0 && p.mode !== 'CONVERT_TO_ADVANCE') || (p.mode || '').toUpperCase() === 'CREDIT') continue;
 
           let role = 'CASH';
           let defaultLedger = 'Cash';

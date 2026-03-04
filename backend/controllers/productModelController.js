@@ -55,11 +55,87 @@ exports.getAllProductModels = async (req, res) => {
             include,
             orderBy: { createdAt: 'desc' }
         });
-        res.json(models);
+
+        // Aggregate stock data for each model using batched queries
+        // 1. Gather all product IDs from all models to batch fetch barcodes
+        const allProductIds = models.flatMap(model => model.products.map(p => p.id));
+
+        // 2. Batch fetch all relevant barcodes
+        const allBarcodes = await prisma.barcodeMaster.findMany({
+            where: {
+                productId: { in: allProductIds },
+                status: { in: ['Approved', 'STOCK'] }
+            },
+            select: {
+                productId: true,
+                barcodeNo: true,
+                grossWeight: true,
+                netWeight: true,
+                branchId: true,
+                createdAt: true
+            }
+        });
+
+        // 3. Batch fetch all unique branches mentioned in barcodes
+        const uniqueBranchIds = [...new Set(allBarcodes.map(bc => bc.branchId).filter(Boolean))];
+        const branches = await prisma.branch.findMany({
+            where: { id: { in: uniqueBranchIds } },
+            select: { id: true, name: true }
+        });
+
+        const branchMap = Object.fromEntries(branches.map(b => [b.id, b.name]));
+
+        // 4. Map barcodes to their products for quick lookup
+        const barcodeMap = {};
+        allBarcodes.forEach(bc => {
+            if (!barcodeMap[bc.productId]) barcodeMap[bc.productId] = [];
+            barcodeMap[bc.productId].push(bc);
+        });
+
+        // 5. Aggregate stock data for each model in-memory
+        const today = new Date();
+        const modelsWithStock = models.map(model => {
+            const productIds = model.products.map(p => p.id);
+            const modelBarcodes = productIds.flatMap(pid => barcodeMap[pid] || []);
+
+            const branchStockMap = {};
+            modelBarcodes.forEach(bc => {
+                if (!branchStockMap[bc.branchId]) {
+                    branchStockMap[bc.branchId] = {
+                        branchId: bc.branchId,
+                        branchName: branchMap[bc.branchId] || 'Unknown',
+                        quantity: 0,
+                        items: []
+                    };
+                }
+
+                // Calculate Aged Days
+                const createdDate = new Date(bc.createdAt);
+                const diffTime = Math.abs(today - createdDate);
+                const agedDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+                branchStockMap[bc.branchId].quantity += 1;
+                branchStockMap[bc.branchId].items.push({
+                    barcodeNo: bc.barcodeNo,
+                    grossWeight: bc.grossWeight,
+                    netWeight: bc.netWeight,
+                    agedDays
+                });
+            });
+
+            return {
+                ...model,
+                totalQuantity: modelBarcodes.length,
+                branchStock: Object.values(branchStockMap)
+            };
+        });
+
+        res.json(modelsWithStock);
     } catch (error) {
+        console.error('Error fetching models with stock:', error);
         res.status(500).json({ error: error.message });
     }
-};
+}
 
 // Create Product Model
 exports.createProductModel = async (req, res) => {
@@ -71,6 +147,7 @@ exports.createProductModel = async (req, res) => {
             name, touchPercent, touchCode, categoryId, subCategoryId, branchId, brandId, designCode,
             minTagWeight, maxTagWeight, size,
             makingChargePercent, makingChargePerGram, makingChargeFixed, mrpRate, isMrpTaxInclusive,
+            useTouchCalculation,
             allowedBranchIds // Extract allowedBranchIds
         } = req.body;
 
@@ -110,6 +187,7 @@ exports.createProductModel = async (req, res) => {
                 makingChargeFixed: makingChargeFixed ? parseFloat(makingChargeFixed) : 0,
                 mrpRate: mrpRate ? parseFloat(mrpRate) : 0,
                 isMrpTaxInclusive: isMrpTaxInclusive !== undefined ? (isMrpTaxInclusive === 'true' || isMrpTaxInclusive === true) : true,
+                useTouchCalculation: useTouchCalculation !== undefined ? (useTouchCalculation === 'true' || useTouchCalculation === true) : true,
                 products: req.body.productIds ? {
                     connect: JSON.parse(req.body.productIds).map(id => ({ id: parseInt(id) }))
                 } : undefined,
@@ -138,6 +216,7 @@ exports.updateProductModel = async (req, res) => {
         name, touchPercent, touchCode, categoryId, subCategoryId, branchId, brandId, isActive, designCode,
         minTagWeight, maxTagWeight, size,
         makingChargePercent, makingChargePerGram, makingChargeFixed, mrpRate, isMrpTaxInclusive,
+        useTouchCalculation,
         allowedBranchIds // Extract allowedBranchIds
     } = req.body;
 
@@ -188,6 +267,7 @@ exports.updateProductModel = async (req, res) => {
                 makingChargeFixed: makingChargeFixed ? parseFloat(makingChargeFixed) : undefined,
                 mrpRate: mrpRate ? parseFloat(mrpRate) : undefined,
                 isMrpTaxInclusive: isMrpTaxInclusive !== undefined ? (isMrpTaxInclusive === 'true' || isMrpTaxInclusive === true) : undefined,
+                useTouchCalculation: useTouchCalculation !== undefined ? (useTouchCalculation === 'true' || useTouchCalculation === true) : undefined,
                 products: req.body.productIds ? {
                     set: JSON.parse(req.body.productIds).map(id => ({ id: parseInt(id) }))
                 } : undefined,

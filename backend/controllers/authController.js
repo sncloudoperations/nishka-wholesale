@@ -2,13 +2,30 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
+// In-Memory Cache for performance optimization
+let isSystemSetup = false;
+let terminalLockCache = {
+  value: null,
+  expiry: 0
+};
+
 const prisma = require('../utils/prismaClient');
 
 // Check if the system is already set up (has at least one user)
 exports.checkSetup = async (req, res) => {
   try {
+    // If we already know the system is set up, return immediately from cache
+    if (isSystemSetup) {
+      return res.json({ isSetup: true });
+    }
+
     const userCount = await prisma.user.count();
-    res.json({ isSetup: userCount > 0 });
+    const isSetup = userCount > 0;
+
+    // Once setup is true, it never goes back to false in normal operation
+    if (isSetup) isSystemSetup = true;
+
+    res.json({ isSetup });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -79,11 +96,25 @@ exports.login = async (req, res) => {
 
     // Terminal Access Control (Skip for Admin to prevent lockout)
     if (user.role !== 'admin') {
-      const terminalLockSetting = await prisma.systemSetting.findUnique({
-        where: { key: 'TERMINAL_LOCK' }
-      });
+      let isTerminalLockActive = false;
+      const now = Date.now();
 
-      const isTerminalLockActive = terminalLockSetting && terminalLockSetting.value === 'true';
+      // Check cache for terminal lock setting (5 minute TTL)
+      if (terminalLockCache.expiry > now) {
+        isTerminalLockActive = terminalLockCache.value === 'true';
+      } else {
+        const terminalLockSetting = await prisma.systemSetting.findUnique({
+          where: { key: 'TERMINAL_LOCK' }
+        });
+        isTerminalLockActive = terminalLockSetting && terminalLockSetting.value === 'true';
+
+        // Update cache
+        terminalLockCache = {
+          value: terminalLockSetting ? terminalLockSetting.value : 'false',
+          expiry: now + (5 * 60 * 1000)
+        };
+      }
+
       const { terminalCode } = req.body;
 
       if (isTerminalLockActive && !terminalCode) {

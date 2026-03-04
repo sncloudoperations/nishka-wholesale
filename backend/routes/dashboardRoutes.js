@@ -8,6 +8,7 @@ router.use(authMiddleware);
 // Define route for fetching all dashboard stats
 router.get('/stats', dashboardController.getDashboardStats);
 router.get('/sales', dashboardController.getSalesDashboardStats);
+router.get('/branches-performance', dashboardController.getBranchPerformanceStats);
 router.get('/debug-dates', dashboardController.debugDates);
 
 module.exports = router;

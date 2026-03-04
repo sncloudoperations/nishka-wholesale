@@ -3,6 +3,7 @@ const router = express.Router();
 const tdsController = require('../controllers/tdsController');
 const authMiddleware = require('../middleware/authMiddleware');
 
+router.get('/report', authMiddleware, tdsController.getTDSReport);
 router.get('/', authMiddleware, tdsController.getTDS);
 router.get('/:id', authMiddleware, tdsController.getTDSById);
 router.post('/', authMiddleware, tdsController.createTDS);

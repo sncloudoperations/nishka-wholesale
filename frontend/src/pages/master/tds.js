@@ -8,6 +8,7 @@ export default function TDSMaster() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [ledgers, setLedgers] = useState([]);
     const [formData, setFormData] = useState({
         sectionCode: '',
         description: '',
@@ -15,13 +16,24 @@ export default function TDSMaster() {
         thresholdAggregate: '',
         rateWithPan: '',
         rateWithoutPan: '',
-        isActive: true
+        isActive: true,
+        ledgerId: ''
     });
     const [editingId, setEditingId] = useState(null);
 
     useEffect(() => {
         fetchTDS();
+        fetchLedgers();
     }, []);
+
+    const fetchLedgers = async () => {
+        try {
+            const { data } = await api.get('/accounting/ledgers');
+            setLedgers(data);
+        } catch (err) {
+            console.error('Failed to load ledgers', err);
+        }
+    };
 
     const fetchTDS = async () => {
         try {
@@ -69,7 +81,8 @@ export default function TDSMaster() {
             thresholdAggregate: rule.thresholdAggregate ? rule.thresholdAggregate.toString() : '',
             rateWithPan: rule.rateWithPan.toString(),
             rateWithoutPan: rule.rateWithoutPan.toString(),
-            isActive: rule.isActive
+            isActive: rule.isActive,
+            ledgerId: rule.ledgerId || ''
         });
         setEditingId(rule.id);
         setIsModalOpen(true);
@@ -94,7 +107,8 @@ export default function TDSMaster() {
             thresholdAggregate: '',
             rateWithPan: '',
             rateWithoutPan: '',
-            isActive: true
+            isActive: true,
+            ledgerId: ''
         });
         setEditingId(null);
     };
@@ -293,6 +307,21 @@ export default function TDSMaster() {
                                         <FiPercent className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
                                     </div>
                                 </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Posting Ledger (e.g. TDS Payable)</label>
+                                <select
+                                    className="input w-full bg-slate-50 border-slate-100 focus:bg-white focus:ring-2 focus:ring-primary-light/30 transition-all py-2.5 text-sm"
+                                    value={formData.ledgerId}
+                                    onChange={e => setFormData({ ...formData, ledgerId: e.target.value })}
+                                >
+                                    <option value="">Select Ledger (Default: TDS Payable)</option>
+                                    {ledgers.map(l => (
+                                        <option key={l.id} value={l.id}>{l.name} ({l.group?.name})</option>
+                                    ))}
+                                </select>
+                                <p className="text-[10px] text-slate-400 mt-1 italic">TDS amounts will be credited to this ledger during purchase entry.</p>
                             </div>
 
                             <div className="flex items-center gap-2 pt-2">

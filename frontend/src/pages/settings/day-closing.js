@@ -4,33 +4,54 @@ import { toast } from 'react-toastify';
 import { FiCalendar, FiCheckCircle, FiAlertCircle } from 'react-icons/fi';
 import ProfessionalModal from '@/components/ProfessionalModal';
 import { useTheme } from '@/context/ThemeContext';
+import SearchableSelect from '@/components/SearchableSelect';
 
 export default function DayClosing() {
     const { refreshTheme } = useTheme();
     const [loading, setLoading] = useState(false);
-    const [currentDate, setCurrentDate] = useState(null);
-
-    const [companyName, setCompanyName] = useState('');
+    const [branches, setBranches] = useState([]);
+    const [selectedBranchId, setSelectedBranchId] = useState(null);
+    const [selectedBranch, setSelectedBranch] = useState(null);
+    const [user, setUser] = useState(null);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
     useEffect(() => {
-        fetchCompanyProfile();
+        const storedUser = JSON.parse(localStorage.getItem('user'));
+        setUser(storedUser);
+        fetchBranches();
     }, []);
 
-    const fetchCompanyProfile = async () => {
+    const fetchBranches = async () => {
         try {
-            const res = await api.get('/company');
-            if (res.data) {
-                setCurrentDate(res.data.billDate);
-                setCompanyName(res.data.companyName);
+            const res = await api.get('/branches');
+            setBranches(res.data);
+
+            const storedUser = JSON.parse(localStorage.getItem('user'));
+            if (storedUser?.branchId) {
+                const myBranch = res.data.find(b => b.id === storedUser.branchId);
+                if (myBranch) {
+                    setSelectedBranchId(myBranch.id);
+                    setSelectedBranch(myBranch);
+                }
+            } else if (res.data.length > 0) {
+                setSelectedBranchId(res.data[0].id);
+                setSelectedBranch(res.data[0]);
             }
         } catch (error) {
             console.error(error);
-            toast.error('Failed to load company profile');
+            toast.error('Failed to load branches');
         }
     };
 
+    const handleBranchChange = (val) => {
+        const bId = parseInt(val);
+        setSelectedBranchId(bId);
+        const branch = branches.find(b => b.id === bId);
+        setSelectedBranch(branch);
+    };
+
     const handleDayClosingClick = () => {
+        if (!selectedBranchId) return toast.error("Please select a branch");
         setIsConfirmOpen(true);
     };
 
@@ -38,12 +59,16 @@ export default function DayClosing() {
         setIsConfirmOpen(false);
         setLoading(true);
         try {
-            const res = await api.post('/company/day-closing');
+            const res = await api.post(`/branches/${selectedBranchId}/day-closing`);
             toast.success(res.data.message);
 
             // Update local state
             if (res.data.newDate) {
-                setCurrentDate(res.data.newDate);
+                const updatedBranches = branches.map(b =>
+                    b.id === selectedBranchId ? { ...b, billDate: res.data.newDate } : b
+                );
+                setBranches(updatedBranches);
+                setSelectedBranch({ ...selectedBranch, billDate: res.data.newDate });
                 refreshTheme(); // Sync global theme state
             }
         } catch (error) {
@@ -68,11 +93,24 @@ export default function DayClosing() {
 
     return (
         <div className="max-w-4xl mx-auto space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                    <FiCalendar /> Day Closing
-                </h1>
-                <p className="text-slate-500 text-sm">Manage daily business closure and date advancement.</p>
+            <div className="flex justify-between items-center">
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <FiCalendar /> Day Closing
+                    </h1>
+                    <p className="text-slate-500 text-sm">Manage daily business closure and date advancement per branch.</p>
+                </div>
+                {user?.role === 'admin' && (
+                    <div className="w-64">
+                        <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Select Branch</label>
+                        <SearchableSelect
+                            options={branches.map(b => ({ label: b.name, value: b.id }))}
+                            value={selectedBranchId}
+                            onChange={handleBranchChange}
+                            placeholder="Select Branch"
+                        />
+                    </div>
+                )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -87,10 +125,10 @@ export default function DayClosing() {
                             <FiCalendar className="text-3xl text-primary" />
                         </div>
                         <h2 className="text-3xl font-bold text-slate-800 mb-2">
-                            {formatDate(currentDate)}
+                            {selectedBranch ? formatDate(selectedBranch.billDate) : 'Select a branch'}
                         </h2>
                         <p className="text-sm text-slate-500">
-                            {companyName}
+                            {selectedBranch?.name || '---'}
                         </p>
                     </div>
                 </div>
@@ -107,17 +145,17 @@ export default function DayClosing() {
                                 <FiAlertCircle /> Before Closing
                             </h4>
                             <ul className="text-sm text-blue-700 space-y-2 list-disc pl-4">
-                                <li>Ensure all Pending Sales are completed or cancelled.</li>
-                                <li>Ensure all Purchase entries are finalized.</li>
-                                <li>Review pending Stock Transfers for the day.</li>
+                                <li>Ensure all Pending Sales for this branch are completed.</li>
+                                <li>Ensure all Purchase entries for this branch are finalized.</li>
+                                <li>Review pending Stock Transfers for this branch.</li>
                             </ul>
                         </div>
 
                         <button
                             onClick={handleDayClosingClick}
-                            disabled={loading}
+                            disabled={loading || !selectedBranchId}
                             className={`w-full py-3 px-4 rounded-lg text-white font-bold shadow-md transition-all flex items-center justify-center gap-2
-                                ${loading ? 'bg-slate-400 cursor-not-allowed' : 'bg-primary hover:bg-primary-dark hover:shadow-lg active:scale-95'}
+                                ${loading || !selectedBranchId ? 'bg-slate-400 cursor-not-allowed' : 'bg-primary hover:bg-primary-dark hover:shadow-lg active:scale-95'}
                             `}
                         >
                             {loading ? (
@@ -137,11 +175,12 @@ export default function DayClosing() {
                 onClose={() => setIsConfirmOpen(false)}
                 onConfirm={confirmDayClosing}
                 title="Confirm Day Closing"
-                message="Are you sure you want to close the day? This action will advance the business date to the next day. Please ensure all physical cash and stock verification is complete."
+                message={`Are you sure you want to close the day for ${selectedBranch?.name}? This action will advance the business date to the next day.`}
                 confirmText="Yes, Close Day"
                 type="danger"
                 details={[
-                    { label: 'Current Date', value: formatDate(currentDate) },
+                    { label: 'Branch', value: selectedBranch?.name },
+                    { label: 'Current Date', value: formatDate(selectedBranch?.billDate) },
                     { label: 'Action', value: 'Advance to Next Day' }
                 ]}
             />

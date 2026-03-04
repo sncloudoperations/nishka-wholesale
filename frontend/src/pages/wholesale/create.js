@@ -8,10 +8,11 @@ import { FaSave, FaArrowLeft } from 'react-icons/fa';
 
 export default function CreateWholesaleInvoice() {
     const router = useRouter();
+    const { theme } = useTheme();
     const [loading, setLoading] = useState(false);
 
     // Header State
-    const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
+    const [invoiceDate, setInvoiceDate] = useState(theme.companyProfile?.billDate ? new Date(theme.companyProfile.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
     const [partyId, setPartyId] = useState(null);
     const [salesmanId, setSalesmanId] = useState(null);
     const [priceLevelId, setPriceLevelId] = useState(null);
@@ -66,6 +67,10 @@ export default function CreateWholesaleInvoice() {
             setUser(storedUser);
             if (storedUser?.branchId) {
                 setBranchId(storedUser.branchId);
+                const branch = branchRes.data.find(b => b.id === storedUser.branchId);
+                if (branch?.billDate) {
+                    setInvoiceDate(new Date(branch.billDate).toISOString().split('T')[0]);
+                }
             }
         } catch (error) {
             console.error("Failed to fetch masters", error);

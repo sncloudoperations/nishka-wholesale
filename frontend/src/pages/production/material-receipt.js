@@ -46,9 +46,7 @@ export default function MaterialReceipt() {
         if (storedUser) {
             const userData = JSON.parse(storedUser);
             setUser(userData);
-            if (userData.role === 'admin') {
-                fetchBranches();
-            }
+            fetchBranches(); // Fetch for everyone to get bill dates
         }
         fetchInitialData();
     }, []);
@@ -104,7 +102,17 @@ export default function MaterialReceipt() {
 
     useEffect(() => {
         fetchPendingIssues();
-    }, [formData.workerId, formData.jobCardId]);
+        // Set default date from branch if modal is opening for new entry
+        if (showModal && !editingId) {
+            const bId = formData.branchId || user?.branchId;
+            if (bId) {
+                const branch = branches.find(b => b.id === parseInt(bId));
+                if (branch?.billDate) {
+                    setFormData(prev => ({ ...prev, date: new Date(branch.billDate).toISOString().split('T')[0] }));
+                }
+            }
+        }
+    }, [formData.workerId, formData.jobCardId, showModal, formData.branchId, user, branches]);
 
     useEffect(() => {
         fetchInitialData();

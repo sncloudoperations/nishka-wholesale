@@ -97,8 +97,9 @@ exports.createB2BInvoice = async (req, res) => {
 
     const result = await prisma.$transaction(async (tx) => {
       // Fetch System Date (Bill Date)
-      const company = await tx.companyProfile.findFirst();
-      const billDate = company?.billDate || new Date();
+      // Fetch Branch Settings for Bill Date
+      const branch = await tx.branch.findUnique({ where: { id: parseInt(branchId) } });
+      const billDate = branch?.billDate || new Date();
 
       const now = new Date();
       const effectiveDate = new Date(billDate);

@@ -111,7 +111,9 @@ exports.createAdvance = async (req, res) => {
             });
         }
 
-        const startDate = advanceDate ? new Date(advanceDate) : new Date();
+        // Fetch Branch Settings for Bill Date
+        const branch = await prisma.branch.findUnique({ where: { id: parseInt(branchId) } });
+        const startDate = advanceDate ? new Date(advanceDate) : (branch?.billDate || new Date());
         const dueDate = new Date(startDate);
         dueDate.setDate(dueDate.getDate() + (plan ? plan.days : 0));
 

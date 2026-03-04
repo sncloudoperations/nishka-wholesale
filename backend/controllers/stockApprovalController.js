@@ -14,8 +14,9 @@ exports.issueStockApproval = async (req, res) => {
 
     try {
         const result = await prisma.$transaction(async (tx) => {
-            const company = await tx.companyProfile.findFirst();
-            const effectiveDate = company?.billDate || new Date();
+            // Fetch Branch Settings for Bill Date
+            const branch = await tx.branch.findUnique({ where: { id: branchId } });
+            const effectiveDate = branch?.billDate || new Date();
 
             let totalWeight = 0;
             let totalPureWeight = 0;

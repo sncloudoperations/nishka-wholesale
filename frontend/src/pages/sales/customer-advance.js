@@ -335,7 +335,7 @@ export default function CustomerAdvance() {
                                     </div>
                                     <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
                                         <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">Advance Amount</p>
-                                        <p className="text-2xl font-black text-emerald-700">₹{formData.advanceAmount || '0.00'}</p>
+                                        <p className="text-2xl font-black text-emerald-700">{theme.companyProfile?.currencySymbol || '₹'}{formData.advanceAmount || '0.00'}</p>
                                     </div>
                                 </div>
 
@@ -408,9 +408,9 @@ export default function CustomerAdvance() {
                                                 {adv.bookingWeight}g
                                             </td>
                                             <td className="px-8 py-6 text-right">
-                                                <div className="font-black text-slate-800">₹{parseFloat(adv.advanceAmount).toLocaleString()}</div>
+                                                <div className="font-black text-slate-800">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(adv.advanceAmount).toLocaleString()}</div>
                                                 <div className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">
-                                                    {adv.purity} @{parseInt(adv.goldRate)}/g
+                                                    {adv.purity} @{theme.companyProfile?.currencySymbol || '₹'}{parseInt(adv.goldRate)}/g
                                                 </div>
                                             </td>
                                             <td className="px-8 py-6 text-center">

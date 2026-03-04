@@ -10,6 +10,8 @@ import { useReactToPrint } from 'react-to-print';
 import EstimatePrint from '@/components/EstimatePrint';
 import { showDeleteConfirm, showConfirm, showError, showSuccess } from '@/utils/sweetAlert';
 import Swal from 'sweetalert2';
+import SalesInvoicePrint from '@/components/SalesInvoicePrint';
+import DynamicInvoice from '@/components/DynamicInvoice';
 
 export default function CashCounter() {
     const router = useRouter();
@@ -31,11 +33,35 @@ export default function CashCounter() {
     const [payments, setPayments] = useState([{ mode: 'CASH', amount: '', reference: '', bankId: '', bankName: '' }]);
     const [banks, setBanks] = useState([]);
     const [notes, setNotes] = useState('');
+    const [companyProfile, setCompanyProfile] = useState(null);
+    const [invoiceSettings, setInvoiceSettings] = useState(null);
+    const [printSaleData, setPrintSaleData] = useState(null);
+    const [shouldPrint, setShouldPrint] = useState(false);
 
     const printRef = useRef();
+    const invoicePrintRef = useRef();
+
     const handlePrint = useReactToPrint({
         content: () => printRef.current,
     });
+
+    const handleInvoicePrint = useReactToPrint({
+        content: () => invoicePrintRef.current,
+        onAfterPrint: () => {
+            setPrintSaleData(null);
+            setShouldPrint(false);
+        }
+    });
+
+    useEffect(() => {
+        if (shouldPrint && printSaleData) {
+            // A small delay to ensure the component is rendered and ref is assigned
+            const timer = setTimeout(() => {
+                handleInvoicePrint();
+            }, 500);
+            return () => clearTimeout(timer);
+        }
+    }, [shouldPrint, printSaleData]);
 
     // Fetch Drafts
     const fetchDrafts = async (branchIdOverride) => {
@@ -80,6 +106,10 @@ export default function CashCounter() {
 
         api.get('/branches').then(res => setBranches(res.data)).catch(console.error);
         api.get('/banks').then(res => setBanks(res.data)).catch(console.error);
+
+        // Fetch company and invoice settings
+        api.get('/company-profile').then(res => setCompanyProfile(res.data)).catch(console.error);
+        api.get('/invoice-settings/active').then(res => setInvoiceSettings(res.data)).catch(console.error);
     }, []);
 
     useEffect(() => {
@@ -113,6 +143,15 @@ export default function CashCounter() {
             newPayments[index].bankName = bank ? bank.name : '';
         }
 
+        // Validation for CONVERT_TO_ADVANCE (only negative accepted)
+        if (field === 'amount' && newPayments[index].mode === 'CONVERT_TO_ADVANCE') {
+            const val = parseFloat(value);
+            if (val > 0) {
+                toast.warning("Advance conversion must be a negative amount (the change to return)");
+                newPayments[index].amount = -Math.abs(val);
+            }
+        }
+
         setPayments(newPayments);
     };
 
@@ -122,11 +161,11 @@ export default function CashCounter() {
     const amountToPay = originalTotal - totalDiscount;
     const balanceRemaining = Math.max(0, amountToPay - totalReceived);
 
-    const handleFinalize = async () => {
-        if (!processFinalize()) return;
+    const handleFinalize = async (autoPrint = false) => {
+        await processFinalize(autoPrint);
     };
 
-    const processFinalize = async () => {
+    const processFinalize = async (autoPrint = false) => {
         if (!selectedDraft) return;
         if (totalReceived <= 0) return toast.warning("Enter valid payment amounts");
 
@@ -168,7 +207,14 @@ export default function CashCounter() {
                 };
 
                 res = await api.post('/new-pos/sales/finalize', payload);
-                toast.success(`Bill Finalized! Invoice: ${res.data.sale?.invoiceNumber}`);
+                const finalSaleData = res.data.sale || res.data;
+                toast.success(`Bill Finalized! Invoice: ${finalSaleData?.invoiceNumber}`);
+
+                // Trigger Automatic Print
+                if (autoPrint && finalSaleData) {
+                    setPrintSaleData(finalSaleData);
+                    setShouldPrint(true);
+                }
             }
 
             // Close Modal & Refresh
@@ -582,9 +628,18 @@ export default function CashCounter() {
                                             <div className="space-y-1.5">
                                                 <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block ml-1">Payment Mode</label>
                                                 <SearchableSelect
-                                                    options={['CASH', 'CARD', 'UPI', 'BANK_TRANSFER', 'CREDIT'].map(m => ({ value: m, label: m }))}
+                                                    options={['CASH', 'CARD', 'UPI', 'BANK_TRANSFER', 'CREDIT', 'CONVERT_TO_ADVANCE'].map(m => ({ value: m, label: m.replace(/_/g, ' ') }))}
                                                     value={p.mode}
-                                                    onChange={(val) => updatePayment(index, 'mode', val)}
+                                                    onChange={(val) => {
+                                                        const update = { mode: val };
+                                                        if (val === 'CONVERT_TO_ADVANCE' && (!p.amount || parseFloat(p.amount) > 0)) {
+                                                            const currentReceived = payments.reduce((sum, pay, i) => i === index ? sum : sum + parseFloat(pay.amount || 0), 0);
+                                                            const change = amountToPay - currentReceived;
+                                                            if (change < 0) update.amount = change;
+                                                        }
+                                                        updatePayment(index, 'mode', val);
+                                                        if (update.amount) updatePayment(index, 'amount', update.amount);
+                                                    }}
                                                     className="w-full text-xs font-black h-11"
                                                 />
                                             </div>
@@ -605,8 +660,8 @@ export default function CashCounter() {
                                                 <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block ml-1">Select Bank Account</label>
                                                 <SearchableSelect
                                                     options={banks.map(b => ({ value: b.id, label: b.name }))}
-                                                    value={p.bankId ? { value: p.bankId, label: p.bankName } : null}
-                                                    onChange={(val) => updatePayment(index, 'bankId', val?.value)}
+                                                    value={p.bankId}
+                                                    onChange={(val) => updatePayment(index, 'bankId', val)}
                                                     placeholder="Choose Destination Bank..."
                                                     className="text-xs h-11"
                                                 />
@@ -645,25 +700,7 @@ export default function CashCounter() {
                         </div>
 
                         {/* Modal Footer */}
-                        <div className="p-8 pt-4 bg-white border-t flex flex-wrap gap-4 items-center">
-                            <div className="flex gap-2 mr-auto">
-                                <button
-                                    onClick={handleDeleteDraft}
-                                    disabled={processing}
-                                    className="p-4 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-2xl transition-all active:scale-90 shadow-sm border border-red-50"
-                                    title="Delete Draft"
-                                >
-                                    <FaTrash size={16} />
-                                </button>
-                                <button
-                                    onClick={handlePrint}
-                                    className="p-4 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-2xl transition-all active:scale-90 shadow-sm border border-gray-50"
-                                    title="Print Estimate"
-                                    style={{ color: theme.primaryColor }}
-                                >
-                                    <FaPrint size={16} />
-                                </button>
-                            </div>
+                        <div className="p-8 pt-4 bg-white border-t flex flex-wrap gap-4 items-center justify-end">
 
                             <button
                                 onClick={() => setSelectedDraft(null)}
@@ -673,7 +710,19 @@ export default function CashCounter() {
                             </button>
 
                             <button
-                                onClick={handleFinalize}
+                                onClick={() => handleFinalize(true)}
+                                disabled={processing || balanceRemaining > 0}
+                                className="px-10 py-4 border-2 border-primary text-primary font-black rounded-2xl shadow-xl transition flex justify-center items-center gap-3 text-[10px] uppercase tracking-[0.2em] shadow-primary/5 disabled:opacity-50 disabled:grayscale hover:bg-primary hover:text-white transition-all"
+                                style={{ borderColor: theme.primaryColor, color: theme.primaryColor }}
+                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = theme.primaryColor; e.currentTarget.style.color = '#fff'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = theme.primaryColor; }}
+                            >
+                                {processing ? <FaSync className="animate-spin" /> : <FaPrint size={14} />}
+                                Finalize & View Print
+                            </button>
+
+                            <button
+                                onClick={() => handleFinalize(false)}
                                 disabled={processing || balanceRemaining > 0}
                                 className="px-10 py-4 text-white font-black rounded-2xl shadow-xl transition flex justify-center items-center gap-3 text-[10px] uppercase tracking-[0.2em] shadow-primary/20 disabled:opacity-50 disabled:grayscale hover:scale-[1.02] active:scale-95 transition-all"
                                 style={{ backgroundColor: theme.primaryColor }}
@@ -784,9 +833,26 @@ export default function CashCounter() {
                     ref={printRef}
                     data={{
                         sale: selectedDraft,
-                        company: JSON.parse(localStorage.getItem('companyProfile') || '{}')
+                        company: companyProfile || JSON.parse(localStorage.getItem('companyProfile') || '{}')
                     }}
                 />
+
+                {/* Sale Invoice Print (Automated) */}
+                {printSaleData && (
+                    invoiceSettings?.useDynamicLayout ? (
+                        <DynamicInvoice
+                            ref={invoicePrintRef}
+                            printData={printSaleData}
+                            companyProfile={companyProfile}
+                            invoiceSettings={invoiceSettings}
+                        />
+                    ) : (
+                        <SalesInvoicePrint
+                            ref={invoicePrintRef}
+                            data={{ sale: printSaleData, company: companyProfile, settings: invoiceSettings }}
+                        />
+                    )
+                )}
             </div>
         </div >
     );

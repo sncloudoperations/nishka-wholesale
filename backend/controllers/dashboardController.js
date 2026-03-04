@@ -3,14 +3,16 @@ const prisma = require('../utils/prismaClient');
 exports.getDashboardStats = async (req, res) => {
     let branchId = req.query.branchId;
 
-    // Enforce branch filter for non-admin users
-    if (req.user.role !== 'admin') {
-        if (!req.user.branchId) {
-            return res.status(403).json({ error: 'User is not assigned to any branch' });
-        }
-        if (branchId && parseInt(branchId) !== req.user.branchId) {
-            console.warn(`Unauthorized dashboard access attempt for branch ${branchId} by user ${req.user.username}`);
-        }
+    // Get user's branch for type check
+    const userWithBranch = await prisma.user.findFirst({
+        where: { id: req.user.id },
+        include: { branch: true }
+    });
+
+    const isHeadOffice = userWithBranch?.branch?.type === 'HEAD_OFFICE';
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isAdmin && !isHeadOffice) {
         branchId = req.user.branchId;
     }
 
@@ -18,9 +20,9 @@ exports.getDashboardStats = async (req, res) => {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        const parsedBranchId = branchId && !isNaN(parseInt(branchId)) ? parseInt(branchId) : undefined;
+        const parsedBranchId = branchId && !isNaN(parseInt(branchId)) && branchId !== 'all' ? parseInt(branchId) : undefined;
         const where = parsedBranchId ? { branchId: parsedBranchId } : {};
-        const isStaff = req.user.role !== 'admin';
+        const isStaff = !isAdmin && !isHeadOffice;
 
         // 1. Sales Metrics
         let totalSales = 0;
@@ -114,19 +116,11 @@ exports.getDashboardStats = async (req, res) => {
         } catch (e) { console.error("Expenses error:", e); }
 
         try {
-            const purchases = await prisma.purchase.findMany({
+            const purchasesAgg = await prisma.purchase.aggregate({
                 where,
-                select: {
-                    items: {
-                        select: { quantity: true, unitCost: true }
-                    }
-                }
+                _sum: { totalAmount: true }
             });
-            totalPurchases = purchases.reduce((acc, p) => {
-                if (!p.items) return acc;
-                const pTotal = p.items.reduce((sum, item) => sum + (Number(item.quantity) * Number(item.unitCost)), 0);
-                return acc + pTotal;
-            }, 0);
+            totalPurchases = Number(purchasesAgg._sum.totalAmount) || 0;
         } catch (e) { console.error("Purchases error:", e); }
 
         const netProfit = totalSales - totalExpenses - totalPurchases;
@@ -158,18 +152,21 @@ exports.getDashboardStats = async (req, res) => {
                 take: 5
             });
 
-            fastMovingProducts = await Promise.all(fastMovingRaw.map(async item => {
-                const product = await prisma.product.findUnique({
-                    where: { id: item.productId },
-                    select: { name: true, categoryName: true, price: true }
-                });
+            const productIds = fastMovingRaw.map(r => r.productId);
+            const products = await prisma.product.findMany({
+                where: { id: { in: productIds } },
+                select: { id: true, name: true, categoryName: true, price: true }
+            });
+
+            fastMovingProducts = fastMovingRaw.map(item => {
+                const product = products.find(p => p.id === item.productId);
                 return {
                     name: product ? product.name : 'Unknown',
                     category: product ? product.categoryName : 'Uncategorized',
                     sold: item._sum.quantity || 0,
                     price: product ? Number(product.price) : 0
                 };
-            }));
+            });
         } catch (e) { console.error("Fast moving products error:", e); }
 
         // 7. Today's Celebrations
@@ -237,12 +234,41 @@ exports.getDashboardStats = async (req, res) => {
             });
         } catch (e) { console.error("Celebration fetch error:", e); }
 
+        // 7. Category-wise Sales (for Graphical UI)
+        let categorySales = [];
+        try {
+            const categoryDataRaw = await prisma.saleItem.groupBy({
+                by: ['productId'],
+                where: { sale: where },
+                _sum: { total: true, quantity: true }
+            });
+
+            const productIdsForCats = [...new Set(categoryDataRaw.map(item => item.productId))];
+            const productCats = await prisma.product.findMany({
+                where: { id: { in: productIdsForCats } },
+                select: { id: true, categoryName: true }
+            });
+            const productCatMap = new Map(productCats.map(p => [p.id, p.categoryName || 'Uncategorized']));
+
+            const catMap = {};
+            for (const item of categoryDataRaw) {
+                const catName = productCatMap.get(item.productId) || 'Uncategorized';
+                if (!catMap[catName]) catMap[catName] = { name: catName, value: 0, count: 0 };
+                catMap[catName].value += Number(item._sum.total) || 0;
+                catMap[catName].count += item._sum.quantity || 0;
+            }
+            categorySales = Object.values(catMap).sort((a, b) => b.value - a.value);
+        } catch (e) {
+            console.error("Category sales error:", e);
+        }
+
         res.json({
             sales: { total: totalSales, today: todaySales, count: totalOrders, todayCount: todaySalesCount },
             inventory: { totalProducts, inStock: inStockProducts, stockBalance },
             customers: { total: totalCustomers, active: activeCustomers },
             finance: { receipts: totalReceipts, expenses: totalExpenses, purchases: totalPurchases, netProfit },
-            recentSales, fastMovingProducts, todaysBirthdays, workAnniversaries, weddingAnniversaries
+            recentSales, fastMovingProducts, todaysBirthdays, workAnniversaries, weddingAnniversaries,
+            categorySales
         });
     } catch (error) {
         console.error('Critical Error in getDashboardStats:', error);
@@ -255,12 +281,21 @@ exports.getSalesDashboardStats = async (req, res) => {
     let branchId = req.query.branchId;
     const { startDate, endDate } = req.query;
 
-    if (req.user.role !== 'admin') {
+    // Get user's branch for type check
+    const userWithBranch = await prisma.user.findFirst({
+        where: { id: req.user.id },
+        include: { branch: true }
+    });
+
+    const isHeadOffice = userWithBranch?.branch?.type === 'HEAD_OFFICE';
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isAdmin && !isHeadOffice) {
         branchId = req.user.branchId;
     }
 
     try {
-        const parsedBranchId = branchId && !isNaN(parseInt(branchId)) ? parseInt(branchId) : undefined;
+        const parsedBranchId = branchId && !isNaN(parseInt(branchId)) && branchId !== 'all' ? parseInt(branchId) : undefined;
         const where = { status: { not: 'cancelled' } };
         if (parsedBranchId) where.branchId = parsedBranchId;
 
@@ -277,26 +312,40 @@ exports.getSalesDashboardStats = async (req, res) => {
             _count: { id: true }, _avg: { totalAmount: true }
         });
 
-        const salesTrendRaw = await prisma.sale.groupBy({
-            by: ['saleDate'], where, _sum: { totalAmount: true, netWeight: true }, orderBy: { saleDate: 'asc' }
+        const salesTrendRaw = await prisma.sale.findMany({
+            where,
+            select: { saleDate: true, totalAmount: true, netWeight: true },
+            orderBy: { saleDate: 'asc' }
         });
 
-        const salesTrend = salesTrendRaw.map(s => ({
-            date: s.saleDate.toISOString().split('T')[0],
-            amount: Number(s._sum.totalAmount) || 0,
-            weight: Number(s._sum.netWeight) || 0
-        }));
+        // Aggregate by Day in JS to handle DateTime grouping accurately
+        const trendMap = new Map();
+        salesTrendRaw.forEach(s => {
+            const dateStr = s.saleDate.toISOString().split('T')[0];
+            if (!trendMap.has(dateStr)) {
+                trendMap.set(dateStr, { date: dateStr, amount: 0, weight: 0 });
+            }
+            const dayData = trendMap.get(dateStr);
+            dayData.amount += Number(s.totalAmount) || 0;
+            dayData.weight += Number(s.netWeight) || 0;
+        });
+
+        const salesTrend = Array.from(trendMap.values());
 
         const categoryDataRaw = await prisma.saleItem.groupBy({
             by: ['productId'], where: { sale: where }, _sum: { total: true, netWeight: true, quantity: true }
         });
 
+        const productIdsForCats = [...new Set(categoryDataRaw.map(item => item.productId))];
+        const productCats = await prisma.product.findMany({
+            where: { id: { in: productIdsForCats } },
+            select: { id: true, categoryName: true }
+        });
+        const productCatMap = new Map(productCats.map(p => [p.id, p.categoryName || 'Uncategorized']));
+
         const catMap = {};
         for (const item of categoryDataRaw) {
-            const product = await prisma.product.findUnique({
-                where: { id: item.productId }, select: { categoryName: true }
-            });
-            const catName = product?.categoryName || 'Uncategorized';
+            const catName = productCatMap.get(item.productId) || 'Uncategorized';
             if (!catMap[catName]) catMap[catName] = { name: catName, amount: 0, weight: 0, count: 0 };
             catMap[catName].amount += Number(item._sum.total) || 0;
             catMap[catName].weight += Number(item._sum.netWeight) || 0;
@@ -305,34 +354,124 @@ exports.getSalesDashboardStats = async (req, res) => {
         const categoryBreakdown = Object.values(catMap).sort((a, b) => b.amount - a.amount);
 
         const salesmanPerformanceRaw = await prisma.sale.groupBy({
-            by: ['salesmanId'], where, _sum: { totalAmount: true, netWeight: true }, _count: { id: true }
+            by: ['salesmanId'],
+            where,
+            _sum: { totalAmount: true, netWeight: true, grossWeight: true, taxableAmount: true },
+            _count: { id: true }
         });
 
-        const salesmanPerformance = await Promise.all(salesmanPerformanceRaw.map(async s => {
-            let name = 'System';
-            if (s.salesmanId) {
-                const user = await prisma.user.findUnique({ where: { id: s.salesmanId }, select: { name: true } });
-                name = user?.name || 'Unknown';
+        const salesmanIds = [...new Set(salesmanPerformanceRaw.map(s => s.salesmanId).filter(Boolean))];
+        const salesmen = await prisma.user.findMany({
+            where: { id: { in: salesmanIds } },
+            select: {
+                id: true,
+                name: true,
+                profileImage: true,
+                username: true,
+                branch: { select: { id: true, name: true } },
+                employeeProfile: {
+                    select: {
+                        employeeCode: true,
+                        designation: { select: { name: true } },
+                        department: { select: { name: true } },
+                        joiningDate: true,
+                        dob: true,
+                        weddingDate: true
+                    }
+                }
             }
+        });
+        const salesmanMap = new Map(salesmen.map(u => [u.id, u]));
+
+        // Get category-wise breakdown per salesman
+        const salesmanCategoryRaw = await prisma.saleItem.groupBy({
+            by: ['productId', 'saleId'],
+            where: { sale: where },
+            _sum: { total: true, netWeight: true, quantity: true }
+        });
+
+        // We need to link these back to salesman via sales
+        const saleIds = [...new Set(salesmanCategoryRaw.map(si => si.saleId))];
+        const salesToSalesmen = await prisma.sale.findMany({
+            where: { id: { in: saleIds } },
+            select: { id: true, salesmanId: true }
+        });
+        const saleIdToSalesmanId = new Map(salesToSalesmen.map(s => [s.id, s.salesmanId]));
+
+        const salesmanCategoryMap = {}; // { salesmanId: { catName: weight } }
+
+        for (const item of salesmanCategoryRaw) {
+            const sid = saleIdToSalesmanId.get(item.saleId);
+            if (!sid) continue;
+            const catName = productCatMap.get(item.productId) || 'Uncategorized';
+
+            if (!salesmanCategoryMap[sid]) salesmanCategoryMap[sid] = {};
+            salesmanCategoryMap[sid][catName] = (salesmanCategoryMap[sid][catName] || 0) + (Number(item._sum.netWeight) || 0);
+        }
+
+        const salesmanPerformance = salesmanPerformanceRaw.map(s => {
+            const user = s.salesmanId ? salesmanMap.get(s.salesmanId) : null;
+            const categories = s.salesmanId ? Object.entries(salesmanCategoryMap[s.salesmanId] || {}).map(([name, weight]) => ({ name, weight })).sort((a, b) => b.weight - a.weight) : [];
+
             return {
-                name, revenue: Number(s._sum.totalAmount) || 0, weight: Number(s._sum.netWeight) || 0, invoices: s._count.id
+                id: user?.id,
+                name: user?.name || (s.salesmanId ? 'Unknown' : 'System'),
+                username: user?.username,
+                profileImage: user?.profileImage,
+                branch: user?.branch?.name,
+                designation: user?.employeeProfile?.designation?.name,
+                department: user?.employeeProfile?.department?.name,
+                employeeCode: user?.employeeProfile?.employeeCode,
+                joiningDate: user?.employeeProfile?.joiningDate,
+                dob: user?.employeeProfile?.dob,
+                weddingDate: user?.employeeProfile?.weddingDate,
+                revenue: Number(s._sum.totalAmount) || 0,
+                taxableAmount: Number(s._sum.taxableAmount) || 0,
+                weight: Number(s._sum.netWeight) || 0,
+                grossWeight: Number(s._sum.grossWeight) || 0,
+                invoices: s._count.id,
+                categories: categories.slice(0, 3) // Top 3 categories
             };
-        }));
+        });
 
         const topItemsRaw = await prisma.saleItem.groupBy({
             by: ['productId'], where: { sale: where }, _sum: { quantity: true, total: true },
             orderBy: { _sum: { total: 'desc' } }, take: 10
         });
 
-        const topItems = await Promise.all(topItemsRaw.map(async item => {
-            const product = await prisma.product.findUnique({
-                where: { id: item.productId }, select: { name: true, categoryName: true }
-            });
+        const topProductIds = topItemsRaw.map(item => item.productId);
+        const topProducts = await prisma.product.findMany({
+            where: { id: { in: topProductIds } },
+            select: {
+                id: true,
+                name: true,
+                categoryName: true,
+                imageUrl: true,
+                productModels: {
+                    select: {
+                        id: true,
+                        name: true,
+                        imageUrl: true,
+                        designCode: true
+                    },
+                    where: { isActive: true }
+                }
+            }
+        });
+        const topProductMap = new Map(topProducts.map(p => [p.id, p]));
+
+        const topItems = topItemsRaw.map(item => {
+            const product = topProductMap.get(item.productId);
             return {
-                name: product?.name || 'Unknown', category: product?.categoryName || 'General',
-                sold: item._sum.quantity, revenue: Number(item._sum.total)
+                id: product?.id,
+                name: product?.name || 'Unknown',
+                category: product?.categoryName || 'General',
+                imageUrl: product?.imageUrl,
+                sold: item._sum.quantity,
+                revenue: Number(item._sum.total),
+                models: product?.productModels || []
             };
-        }));
+        });
 
         res.json({
             metrics: {
@@ -350,6 +489,47 @@ exports.getSalesDashboardStats = async (req, res) => {
         });
     } catch (error) {
         console.error('Sales Dashboard Stats Error:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.getBranchPerformanceStats = async (req, res) => {
+    const { startDate, endDate } = req.query;
+    try {
+        const where = { status: { not: 'cancelled' } };
+        if (startDate && endDate) {
+            where.saleDate = { gte: new Date(startDate), lte: new Date(endDate) };
+        }
+
+        const branchPerformanceRaw = await prisma.sale.groupBy({
+            by: ['branchId'],
+            where,
+            _sum: { totalAmount: true, netWeight: true, grossWeight: true },
+            _count: { id: true }
+        });
+
+        const branchIds = branchPerformanceRaw.map(b => b.branchId).filter(Boolean);
+        const branches = await prisma.branch.findMany({
+            where: { id: { in: branchIds } },
+            select: { id: true, name: true, address: true }
+        });
+        const branchMap = new Map(branches.map(b => [b.id, b]));
+
+        const branchPerformance = branchPerformanceRaw.map(b => {
+            const branch = b.branchId ? branchMap.get(b.branchId) : null;
+            return {
+                id: b.branchId,
+                name: branch?.name || 'Unknown Branch',
+                location: branch?.address || 'N/A',
+                revenue: Number(b._sum.totalAmount) || 0,
+                weight: Number(b._sum.netWeight) || 0,
+                grossWeight: Number(b._sum.grossWeight) || 0,
+                invoices: b._count.id
+            };
+        }).sort((a, b) => b.revenue - a.revenue);
+
+        res.json(branchPerformance);
+    } catch (error) {
         res.status(500).json({ error: error.message });
     }
 };
