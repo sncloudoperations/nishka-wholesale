@@ -305,8 +305,8 @@ export default function SkuEnquiry() {
                             <label className="label">Supplier</label>
                             <SearchableSelect
                                 options={suppliers.map(s => ({ value: s.id, label: s.name }))}
-                                value={filters.supplierId ? { value: filters.supplierId, label: suppliers.find(s => s.id === filters.supplierId)?.name } : null}
-                                onChange={opt => setFilters({ ...filters, supplierId: opt ? opt.value : '' })}
+                                value={filters.supplierId}
+                                onChange={val => setFilters({ ...filters, supplierId: val || '' })}
                                 placeholder="All Suppliers"
                             />
                         </div>
@@ -317,8 +317,8 @@ export default function SkuEnquiry() {
                             <label className="label">Category</label>
                             <SearchableSelect
                                 options={categories.map(c => ({ value: c.id, label: c.name }))}
-                                value={filters.categoryId ? { value: filters.categoryId, label: categories.find(c => c.id === filters.categoryId)?.name } : null}
-                                onChange={opt => setFilters({ ...filters, categoryId: opt ? opt.value : '' })}
+                                value={filters.categoryId}
+                                onChange={val => setFilters({ ...filters, categoryId: val || '' })}
                                 placeholder="All Categories"
                             />
                         </div>
@@ -326,8 +326,8 @@ export default function SkuEnquiry() {
                             <label className="label">Product</label>
                             <SearchableSelect
                                 options={products.map(p => ({ value: p.id, label: p.name }))}
-                                value={filters.productId ? { value: filters.productId, label: products.find(p => p.id === filters.productId)?.name } : null}
-                                onChange={opt => setFilters({ ...filters, productId: opt ? opt.value : '' })}
+                                value={filters.productId}
+                                onChange={val => setFilters({ ...filters, productId: val || '' })}
                                 placeholder="All Products"
                             />
                         </div>
@@ -335,8 +335,8 @@ export default function SkuEnquiry() {
                             <label className="label">Design (Model)</label>
                             <SearchableSelect
                                 options={designs.map(d => ({ value: d.id, label: d.name }))}
-                                value={filters.designId ? { value: filters.designId, label: designs.find(d => d.id === filters.designId)?.name } : null}
-                                onChange={opt => setFilters({ ...filters, designId: opt ? opt.value : '' })}
+                                value={filters.designId}
+                                onChange={val => setFilters({ ...filters, designId: val || '' })}
                                 placeholder="All Designs"
                             />
                             {filters.designId && (
@@ -454,7 +454,8 @@ export default function SkuEnquiry() {
                                             <td className="px-4 py-3">
                                                 <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${item.status === 'Approved' || item.status === 'STOCK' ? 'bg-green-100 text-green-700' :
                                                     item.status === 'Draft' ? 'bg-amber-100 text-amber-700' :
-                                                        'bg-slate-100 text-slate-600'
+                                                        item.status === 'Reversed' ? 'bg-red-100 text-red-700 border border-red-200' :
+                                                            'bg-slate-100 text-slate-600'
                                                     }`}>
                                                     {item.status}
                                                 </span>
@@ -497,26 +498,27 @@ export default function SkuEnquiry() {
                             <div className="flex flex-col">
                                 <span className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1">Enquiry Summary</span>
                                 <div className="flex items-center gap-3">
-                                    <span className="text-[11px] font-bold text-slate-300 uppercase tracking-widest">Active Filter Results</span>
+                                    <span className="text-[11px] font-bold text-slate-300 uppercase tracking-widest">Active Stock Results</span>
+                                    <span className="text-[10px] text-slate-500 font-medium italic">(Excludes Reversed & Sold)</span>
                                 </div>
                             </div>
                             <div className="flex gap-12">
                                 <div className="flex flex-col items-end">
                                     <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1">Total Items</span>
-                                    <span className="text-xl font-black text-white">{barcodes.length} <span className="text-[10px] opacity-40 font-bold">PCS</span></span>
+                                    <span className="text-xl font-black text-white">{barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').length} <span className="text-[10px] opacity-40 font-bold">PCS</span></span>
                                 </div>
                                 <div className="flex flex-col items-end">
                                     <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1 text-blue-400">Total Gross</span>
-                                    <span className="text-xl font-black text-blue-100">{barcodes.reduce((sum, b) => sum + (parseFloat(b.grossWeight) || 0), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
+                                    <span className="text-xl font-black text-blue-100">{barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').reduce((sum, b) => sum + (parseFloat(b.grossWeight) || 0), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
                                 </div>
                                 <div className="flex flex-col items-end">
                                     <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1 text-amber-400">Total Stone</span>
-                                    <span className="text-xl font-black text-amber-100">{barcodes.reduce((sum, b) => sum + (parseFloat(b.stoneWeight) || 0), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
+                                    <span className="text-xl font-black text-amber-100">{barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').reduce((sum, b) => sum + (parseFloat(b.stoneWeight) || 0), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
                                 </div>
                                 <div className="flex flex-col items-end">
                                     <span className="text-[9px] font-black uppercase tracking-widest mb-1 text-rose-400">Total Net Wt</span>
                                     <span className="text-2xl font-black text-rose-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.3)]">
-                                        {barcodes.reduce((sum, b) => sum + (parseFloat(b.netWeight) || 0), 0).toFixed(3)}
+                                        {barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').reduce((sum, b) => sum + (parseFloat(b.netWeight) || 0), 0).toFixed(3)}
                                         <span className="text-[10px] ml-1 opacity-50 font-bold">GRAMS</span>
                                     </span>
                                 </div>

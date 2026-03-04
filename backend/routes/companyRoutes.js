@@ -6,7 +6,7 @@ const upload = require('../middleware/uploadMiddleware');
 const authMiddleware = require('../middleware/authMiddleware');
 
 router.get('/', companyController.getCompanyProfile);
-router.post('/', authMiddleware, upload.fields([{ name: 'logo', maxCount: 1 }, { name: 'dashboardImage', maxCount: 1 }]), companyController.updateCompanyProfile);
+router.get('/invoice-settings', companyController.getInvoiceSettings);
 router.post('/', authMiddleware, upload.fields([{ name: 'logo', maxCount: 1 }, { name: 'dashboardImage', maxCount: 1 }]), companyController.updateCompanyProfile);
 
 module.exports = router;

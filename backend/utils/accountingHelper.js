@@ -282,6 +282,22 @@ async function processSalePosting(tx, sale, userId, payments = null) {
       });
     }
 
+    // 5.1 Discount Allowed (Debit)
+    if (Math.abs(parseFloat(sale.discountAmount || 0)) > 0.001) {
+      try {
+        const dl = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'DISCOUNT_ALLOWED');
+        entries.push({
+          ledgerId: dl.id,
+          side: 'DEBIT',
+          amount: Math.abs(parseFloat(sale.discountAmount)),
+          description: `Discount Allowed (#${invoiceNumber})`
+        });
+      } catch (err) {
+        console.warn("[Finance] Discount Allowed ledger not mapped, skipping separate entry. Posting may fail if unbalanced.");
+        // If not mapped, we might need a fallback or it will fail at postVoucher due to balance
+      }
+    }
+
     // 6. Debit (Asset or Customer Ledger) - Balances the entire invoice
     const isCreditSale = (paymentMethod || '').toUpperCase() === 'CREDIT';
     const totalToDebit = parseFloat(parseFloat(totalAmount).toFixed(2));

@@ -12216,6 +12216,8 @@ export namespace Prisma {
     orderItems: number
     allowedBranches: number
     jobCards: number
+    barcodeMasters: number
+    barcodeReversals: number
   }
 
   export type ProductModelCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -12223,6 +12225,8 @@ export namespace Prisma {
     orderItems?: boolean | ProductModelCountOutputTypeCountOrderItemsArgs
     allowedBranches?: boolean | ProductModelCountOutputTypeCountAllowedBranchesArgs
     jobCards?: boolean | ProductModelCountOutputTypeCountJobCardsArgs
+    barcodeMasters?: boolean | ProductModelCountOutputTypeCountBarcodeMastersArgs
+    barcodeReversals?: boolean | ProductModelCountOutputTypeCountBarcodeReversalsArgs
   }
 
   // Custom InputTypes
@@ -12267,6 +12271,22 @@ export namespace Prisma {
    */
   export type ProductModelCountOutputTypeCountJobCardsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: JobCardWhereInput
+  }
+
+
+  /**
+   * ProductModelCountOutputType without action
+   */
+  export type ProductModelCountOutputTypeCountBarcodeMastersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BarcodeMasterWhereInput
+  }
+
+
+  /**
+   * ProductModelCountOutputType without action
+   */
+  export type ProductModelCountOutputTypeCountBarcodeReversalsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BarcodeReversalWhereInput
   }
 
 
@@ -81500,6 +81520,8 @@ export namespace Prisma {
     orderItems?: boolean | ProductModel$orderItemsArgs<ExtArgs>
     allowedBranches?: boolean | ProductModel$allowedBranchesArgs<ExtArgs>
     jobCards?: boolean | ProductModel$jobCardsArgs<ExtArgs>
+    barcodeMasters?: boolean | ProductModel$barcodeMastersArgs<ExtArgs>
+    barcodeReversals?: boolean | ProductModel$barcodeReversalsArgs<ExtArgs>
     _count?: boolean | ProductModelCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["productModel"]>
 
@@ -81537,6 +81559,8 @@ export namespace Prisma {
     orderItems?: boolean | ProductModel$orderItemsArgs<ExtArgs>
     allowedBranches?: boolean | ProductModel$allowedBranchesArgs<ExtArgs>
     jobCards?: boolean | ProductModel$jobCardsArgs<ExtArgs>
+    barcodeMasters?: boolean | ProductModel$barcodeMastersArgs<ExtArgs>
+    barcodeReversals?: boolean | ProductModel$barcodeReversalsArgs<ExtArgs>
     _count?: boolean | ProductModelCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -81552,6 +81576,8 @@ export namespace Prisma {
       orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
       allowedBranches: Prisma.$BranchPayload<ExtArgs>[]
       jobCards: Prisma.$JobCardPayload<ExtArgs>[]
+      barcodeMasters: Prisma.$BarcodeMasterPayload<ExtArgs>[]
+      barcodeReversals: Prisma.$BarcodeReversalPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -81956,6 +81982,10 @@ export namespace Prisma {
     allowedBranches<T extends ProductModel$allowedBranchesArgs<ExtArgs> = {}>(args?: Subset<T, ProductModel$allowedBranchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     jobCards<T extends ProductModel$jobCardsArgs<ExtArgs> = {}>(args?: Subset<T, ProductModel$jobCardsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobCardPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    barcodeMasters<T extends ProductModel$barcodeMastersArgs<ExtArgs> = {}>(args?: Subset<T, ProductModel$barcodeMastersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BarcodeMasterPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    barcodeReversals<T extends ProductModel$barcodeReversalsArgs<ExtArgs> = {}>(args?: Subset<T, ProductModel$barcodeReversalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BarcodeReversalPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -82447,6 +82477,48 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: JobCardScalarFieldEnum | JobCardScalarFieldEnum[]
+  }
+
+
+  /**
+   * ProductModel.barcodeMasters
+   */
+  export type ProductModel$barcodeMastersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeMaster
+     */
+    select?: BarcodeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeMasterInclude<ExtArgs> | null
+    where?: BarcodeMasterWhereInput
+    orderBy?: BarcodeMasterOrderByWithRelationInput | BarcodeMasterOrderByWithRelationInput[]
+    cursor?: BarcodeMasterWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BarcodeMasterScalarFieldEnum | BarcodeMasterScalarFieldEnum[]
+  }
+
+
+  /**
+   * ProductModel.barcodeReversals
+   */
+  export type ProductModel$barcodeReversalsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeReversal
+     */
+    select?: BarcodeReversalSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeReversalInclude<ExtArgs> | null
+    where?: BarcodeReversalWhereInput
+    orderBy?: BarcodeReversalOrderByWithRelationInput | BarcodeReversalOrderByWithRelationInput[]
+    cursor?: BarcodeReversalWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BarcodeReversalScalarFieldEnum | BarcodeReversalScalarFieldEnum[]
   }
 
 
@@ -89263,6 +89335,7 @@ export namespace Prisma {
     purchaseItem?: boolean | BarcodeMaster$purchaseItemArgs<ExtArgs>
     purchaseReturn?: boolean | BarcodeMaster$purchaseReturnArgs<ExtArgs>
     product?: boolean | BarcodeMaster$productArgs<ExtArgs>
+    design?: boolean | BarcodeMaster$designArgs<ExtArgs>
     stockLedger?: boolean | BarcodeMaster$stockLedgerArgs<ExtArgs>
     createdBy?: boolean | BarcodeMaster$createdByArgs<ExtArgs>
     returnItem?: boolean | BarcodeMaster$returnItemArgs<ExtArgs>
@@ -89311,6 +89384,7 @@ export namespace Prisma {
     purchaseItem?: boolean | BarcodeMaster$purchaseItemArgs<ExtArgs>
     purchaseReturn?: boolean | BarcodeMaster$purchaseReturnArgs<ExtArgs>
     product?: boolean | BarcodeMaster$productArgs<ExtArgs>
+    design?: boolean | BarcodeMaster$designArgs<ExtArgs>
     stockLedger?: boolean | BarcodeMaster$stockLedgerArgs<ExtArgs>
     createdBy?: boolean | BarcodeMaster$createdByArgs<ExtArgs>
     returnItem?: boolean | BarcodeMaster$returnItemArgs<ExtArgs>
@@ -89330,6 +89404,7 @@ export namespace Prisma {
       purchaseItem: Prisma.$PurchaseItemPayload<ExtArgs> | null
       purchaseReturn: Prisma.$PurchaseReturnPayload<ExtArgs> | null
       product: Prisma.$ProductPayload<ExtArgs> | null
+      design: Prisma.$ProductModelPayload<ExtArgs> | null
       stockLedger: Prisma.$StockLedgerPayload<ExtArgs>[]
       createdBy: Prisma.$UserPayload<ExtArgs> | null
       returnItem: Prisma.$PurchaseReturnItemPayload<ExtArgs> | null
@@ -89741,6 +89816,8 @@ export namespace Prisma {
     purchaseReturn<T extends BarcodeMaster$purchaseReturnArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeMaster$purchaseReturnArgs<ExtArgs>>): Prisma__PurchaseReturnClient<$Result.GetResult<Prisma.$PurchaseReturnPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
     product<T extends BarcodeMaster$productArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeMaster$productArgs<ExtArgs>>): Prisma__ProductClient<$Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
+    design<T extends BarcodeMaster$designArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeMaster$designArgs<ExtArgs>>): Prisma__ProductModelClient<$Result.GetResult<Prisma.$ProductModelPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
     stockLedger<T extends BarcodeMaster$stockLedgerArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeMaster$stockLedgerArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockLedgerPayload<ExtArgs>, T, 'findMany'> | Null>;
 
@@ -90191,6 +90268,22 @@ export namespace Prisma {
 
 
   /**
+   * BarcodeMaster.design
+   */
+  export type BarcodeMaster$designArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductModel
+     */
+    select?: ProductModelSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ProductModelInclude<ExtArgs> | null
+    where?: ProductModelWhereInput
+  }
+
+
+  /**
    * BarcodeMaster.stockLedger
    */
   export type BarcodeMaster$stockLedgerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -90372,6 +90465,7 @@ export namespace Prisma {
     quantity: number | null
     reversalById: number | null
     branchId: number | null
+    designId: number | null
   }
 
   export type BarcodeReversalSumAggregateOutputType = {
@@ -90385,6 +90479,7 @@ export namespace Prisma {
     quantity: number | null
     reversalById: number | null
     branchId: number | null
+    designId: number | null
   }
 
   export type BarcodeReversalMinAggregateOutputType = {
@@ -90405,6 +90500,8 @@ export namespace Prisma {
     reversalType: string | null
     branchId: number | null
     purchaseInvoice: string | null
+    designId: number | null
+    designCode: string | null
   }
 
   export type BarcodeReversalMaxAggregateOutputType = {
@@ -90425,6 +90522,8 @@ export namespace Prisma {
     reversalType: string | null
     branchId: number | null
     purchaseInvoice: string | null
+    designId: number | null
+    designCode: string | null
   }
 
   export type BarcodeReversalCountAggregateOutputType = {
@@ -90445,6 +90544,8 @@ export namespace Prisma {
     reversalType: number
     branchId: number
     purchaseInvoice: number
+    designId: number
+    designCode: number
     _all: number
   }
 
@@ -90460,6 +90561,7 @@ export namespace Prisma {
     quantity?: true
     reversalById?: true
     branchId?: true
+    designId?: true
   }
 
   export type BarcodeReversalSumAggregateInputType = {
@@ -90473,6 +90575,7 @@ export namespace Prisma {
     quantity?: true
     reversalById?: true
     branchId?: true
+    designId?: true
   }
 
   export type BarcodeReversalMinAggregateInputType = {
@@ -90493,6 +90596,8 @@ export namespace Prisma {
     reversalType?: true
     branchId?: true
     purchaseInvoice?: true
+    designId?: true
+    designCode?: true
   }
 
   export type BarcodeReversalMaxAggregateInputType = {
@@ -90513,6 +90618,8 @@ export namespace Prisma {
     reversalType?: true
     branchId?: true
     purchaseInvoice?: true
+    designId?: true
+    designCode?: true
   }
 
   export type BarcodeReversalCountAggregateInputType = {
@@ -90533,6 +90640,8 @@ export namespace Prisma {
     reversalType?: true
     branchId?: true
     purchaseInvoice?: true
+    designId?: true
+    designCode?: true
     _all?: true
   }
 
@@ -90640,6 +90749,8 @@ export namespace Prisma {
     reversalType: string
     branchId: number | null
     purchaseInvoice: string | null
+    designId: number | null
+    designCode: string | null
     _count: BarcodeReversalCountAggregateOutputType | null
     _avg: BarcodeReversalAvgAggregateOutputType | null
     _sum: BarcodeReversalSumAggregateOutputType | null
@@ -90679,8 +90790,11 @@ export namespace Prisma {
     reversalType?: boolean
     branchId?: boolean
     purchaseInvoice?: boolean
+    designId?: boolean
+    designCode?: boolean
     reversalBy?: boolean | UserDefaultArgs<ExtArgs>
     branch?: boolean | BarcodeReversal$branchArgs<ExtArgs>
+    design?: boolean | BarcodeReversal$designArgs<ExtArgs>
   }, ExtArgs["result"]["barcodeReversal"]>
 
   export type BarcodeReversalSelectScalar = {
@@ -90701,11 +90815,14 @@ export namespace Prisma {
     reversalType?: boolean
     branchId?: boolean
     purchaseInvoice?: boolean
+    designId?: boolean
+    designCode?: boolean
   }
 
   export type BarcodeReversalInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     reversalBy?: boolean | UserDefaultArgs<ExtArgs>
     branch?: boolean | BarcodeReversal$branchArgs<ExtArgs>
+    design?: boolean | BarcodeReversal$designArgs<ExtArgs>
   }
 
 
@@ -90714,6 +90831,7 @@ export namespace Prisma {
     objects: {
       reversalBy: Prisma.$UserPayload<ExtArgs>
       branch: Prisma.$BranchPayload<ExtArgs> | null
+      design: Prisma.$ProductModelPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -90733,6 +90851,8 @@ export namespace Prisma {
       reversalType: string
       branchId: number | null
       purchaseInvoice: string | null
+      designId: number | null
+      designCode: string | null
     }, ExtArgs["result"]["barcodeReversal"]>
     composites: {}
   }
@@ -91102,6 +91222,8 @@ export namespace Prisma {
 
     branch<T extends BarcodeReversal$branchArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeReversal$branchArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
+    design<T extends BarcodeReversal$designArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeReversal$designArgs<ExtArgs>>): Prisma__ProductModelClient<$Result.GetResult<Prisma.$ProductModelPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -91147,6 +91269,8 @@ export namespace Prisma {
     readonly reversalType: FieldRef<"BarcodeReversal", 'String'>
     readonly branchId: FieldRef<"BarcodeReversal", 'Int'>
     readonly purchaseInvoice: FieldRef<"BarcodeReversal", 'String'>
+    readonly designId: FieldRef<"BarcodeReversal", 'Int'>
+    readonly designCode: FieldRef<"BarcodeReversal", 'String'>
   }
     
 
@@ -91471,6 +91595,22 @@ export namespace Prisma {
      */
     include?: BranchInclude<ExtArgs> | null
     where?: BranchWhereInput
+  }
+
+
+  /**
+   * BarcodeReversal.design
+   */
+  export type BarcodeReversal$designArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProductModel
+     */
+    select?: ProductModelSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ProductModelInclude<ExtArgs> | null
+    where?: ProductModelWhereInput
   }
 
 
@@ -142850,7 +142990,9 @@ export namespace Prisma {
     reversalById: 'reversalById',
     reversalType: 'reversalType',
     branchId: 'branchId',
-    purchaseInvoice: 'purchaseInvoice'
+    purchaseInvoice: 'purchaseInvoice',
+    designId: 'designId',
+    designCode: 'designCode'
   };
 
   export type BarcodeReversalScalarFieldEnum = (typeof BarcodeReversalScalarFieldEnum)[keyof typeof BarcodeReversalScalarFieldEnum]
@@ -150305,6 +150447,8 @@ export namespace Prisma {
     orderItems?: OrderItemListRelationFilter
     allowedBranches?: BranchListRelationFilter
     jobCards?: JobCardListRelationFilter
+    barcodeMasters?: BarcodeMasterListRelationFilter
+    barcodeReversals?: BarcodeReversalListRelationFilter
   }
 
   export type ProductModelOrderByWithRelationInput = {
@@ -150338,6 +150482,8 @@ export namespace Prisma {
     orderItems?: OrderItemOrderByRelationAggregateInput
     allowedBranches?: BranchOrderByRelationAggregateInput
     jobCards?: JobCardOrderByRelationAggregateInput
+    barcodeMasters?: BarcodeMasterOrderByRelationAggregateInput
+    barcodeReversals?: BarcodeReversalOrderByRelationAggregateInput
   }
 
   export type ProductModelWhereUniqueInput = Prisma.AtLeast<{
@@ -150374,6 +150520,8 @@ export namespace Prisma {
     orderItems?: OrderItemListRelationFilter
     allowedBranches?: BranchListRelationFilter
     jobCards?: JobCardListRelationFilter
+    barcodeMasters?: BarcodeMasterListRelationFilter
+    barcodeReversals?: BarcodeReversalListRelationFilter
   }, "id" | "designCode">
 
   export type ProductModelOrderByWithAggregationInput = {
@@ -150965,6 +151113,7 @@ export namespace Prisma {
     purchaseItem?: XOR<PurchaseItemNullableRelationFilter, PurchaseItemWhereInput> | null
     purchaseReturn?: XOR<PurchaseReturnNullableRelationFilter, PurchaseReturnWhereInput> | null
     product?: XOR<ProductNullableRelationFilter, ProductWhereInput> | null
+    design?: XOR<ProductModelNullableRelationFilter, ProductModelWhereInput> | null
     stockLedger?: StockLedgerListRelationFilter
     createdBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     returnItem?: XOR<PurchaseReturnItemNullableRelationFilter, PurchaseReturnItemWhereInput> | null
@@ -151009,6 +151158,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemOrderByWithRelationInput
     purchaseReturn?: PurchaseReturnOrderByWithRelationInput
     product?: ProductOrderByWithRelationInput
+    design?: ProductModelOrderByWithRelationInput
     stockLedger?: StockLedgerOrderByRelationAggregateInput
     createdBy?: UserOrderByWithRelationInput
     returnItem?: PurchaseReturnItemOrderByWithRelationInput
@@ -151057,6 +151207,7 @@ export namespace Prisma {
     purchaseItem?: XOR<PurchaseItemNullableRelationFilter, PurchaseItemWhereInput> | null
     purchaseReturn?: XOR<PurchaseReturnNullableRelationFilter, PurchaseReturnWhereInput> | null
     product?: XOR<ProductNullableRelationFilter, ProductWhereInput> | null
+    design?: XOR<ProductModelNullableRelationFilter, ProductModelWhereInput> | null
     stockLedger?: StockLedgerListRelationFilter
     createdBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     returnItem?: XOR<PurchaseReturnItemNullableRelationFilter, PurchaseReturnItemWhereInput> | null
@@ -151160,8 +151311,11 @@ export namespace Prisma {
     reversalType?: StringFilter<"BarcodeReversal"> | string
     branchId?: IntNullableFilter<"BarcodeReversal"> | number | null
     purchaseInvoice?: StringNullableFilter<"BarcodeReversal"> | string | null
+    designId?: IntNullableFilter<"BarcodeReversal"> | number | null
+    designCode?: StringNullableFilter<"BarcodeReversal"> | string | null
     reversalBy?: XOR<UserRelationFilter, UserWhereInput>
     branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+    design?: XOR<ProductModelNullableRelationFilter, ProductModelWhereInput> | null
   }
 
   export type BarcodeReversalOrderByWithRelationInput = {
@@ -151182,8 +151336,11 @@ export namespace Prisma {
     reversalType?: SortOrder
     branchId?: SortOrderInput | SortOrder
     purchaseInvoice?: SortOrderInput | SortOrder
+    designId?: SortOrderInput | SortOrder
+    designCode?: SortOrderInput | SortOrder
     reversalBy?: UserOrderByWithRelationInput
     branch?: BranchOrderByWithRelationInput
+    design?: ProductModelOrderByWithRelationInput
   }
 
   export type BarcodeReversalWhereUniqueInput = Prisma.AtLeast<{
@@ -151207,8 +151364,11 @@ export namespace Prisma {
     reversalType?: StringFilter<"BarcodeReversal"> | string
     branchId?: IntNullableFilter<"BarcodeReversal"> | number | null
     purchaseInvoice?: StringNullableFilter<"BarcodeReversal"> | string | null
+    designId?: IntNullableFilter<"BarcodeReversal"> | number | null
+    designCode?: StringNullableFilter<"BarcodeReversal"> | string | null
     reversalBy?: XOR<UserRelationFilter, UserWhereInput>
     branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+    design?: XOR<ProductModelNullableRelationFilter, ProductModelWhereInput> | null
   }, "id">
 
   export type BarcodeReversalOrderByWithAggregationInput = {
@@ -151229,6 +151389,8 @@ export namespace Prisma {
     reversalType?: SortOrder
     branchId?: SortOrderInput | SortOrder
     purchaseInvoice?: SortOrderInput | SortOrder
+    designId?: SortOrderInput | SortOrder
+    designCode?: SortOrderInput | SortOrder
     _count?: BarcodeReversalCountOrderByAggregateInput
     _avg?: BarcodeReversalAvgOrderByAggregateInput
     _max?: BarcodeReversalMaxOrderByAggregateInput
@@ -151257,6 +151419,8 @@ export namespace Prisma {
     reversalType?: StringWithAggregatesFilter<"BarcodeReversal"> | string
     branchId?: IntNullableWithAggregatesFilter<"BarcodeReversal"> | number | null
     purchaseInvoice?: StringNullableWithAggregatesFilter<"BarcodeReversal"> | string | null
+    designId?: IntNullableWithAggregatesFilter<"BarcodeReversal"> | number | null
+    designCode?: StringNullableWithAggregatesFilter<"BarcodeReversal"> | string | null
   }
 
   export type BarcodeHistoryWhereInput = {
@@ -163571,6 +163735,8 @@ export namespace Prisma {
     orderItems?: OrderItemCreateNestedManyWithoutModelInput
     allowedBranches?: BranchCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelUncheckedCreateInput = {
@@ -163600,6 +163766,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutModelInput
     allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelUpdateInput = {
@@ -163628,6 +163796,8 @@ export namespace Prisma {
     orderItems?: OrderItemUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateInput = {
@@ -163657,6 +163827,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelCreateManyInput = {
@@ -164244,7 +164416,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -164267,6 +164438,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
@@ -164315,7 +164487,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -164338,6 +164509,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
@@ -164418,7 +164590,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateManyMutationInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -164486,8 +164657,10 @@ export namespace Prisma {
     reversalDate?: Date | string
     reversalType?: string
     purchaseInvoice?: string | null
+    designCode?: string | null
     reversalBy: UserCreateNestedOneWithoutBarcodeReversalsInput
     branch?: BranchCreateNestedOneWithoutBarcodeReversalsInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeReversalsInput
   }
 
   export type BarcodeReversalUncheckedCreateInput = {
@@ -164508,6 +164681,8 @@ export namespace Prisma {
     reversalType?: string
     branchId?: number | null
     purchaseInvoice?: string | null
+    designId?: number | null
+    designCode?: string | null
   }
 
   export type BarcodeReversalUpdateInput = {
@@ -164525,8 +164700,10 @@ export namespace Prisma {
     reversalDate?: DateTimeFieldUpdateOperationsInput | Date | string
     reversalType?: StringFieldUpdateOperationsInput | string
     purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
     reversalBy?: UserUpdateOneRequiredWithoutBarcodeReversalsNestedInput
     branch?: BranchUpdateOneWithoutBarcodeReversalsNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeReversalsNestedInput
   }
 
   export type BarcodeReversalUncheckedUpdateInput = {
@@ -164547,6 +164724,8 @@ export namespace Prisma {
     reversalType?: StringFieldUpdateOperationsInput | string
     branchId?: NullableIntFieldUpdateOperationsInput | number | null
     purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designId?: NullableIntFieldUpdateOperationsInput | number | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type BarcodeReversalCreateManyInput = {
@@ -164567,6 +164746,8 @@ export namespace Prisma {
     reversalType?: string
     branchId?: number | null
     purchaseInvoice?: string | null
+    designId?: number | null
+    designCode?: string | null
   }
 
   export type BarcodeReversalUpdateManyMutationInput = {
@@ -164584,6 +164765,7 @@ export namespace Prisma {
     reversalDate?: DateTimeFieldUpdateOperationsInput | Date | string
     reversalType?: StringFieldUpdateOperationsInput | string
     purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type BarcodeReversalUncheckedUpdateManyInput = {
@@ -164604,6 +164786,8 @@ export namespace Prisma {
     reversalType?: StringFieldUpdateOperationsInput | string
     branchId?: NullableIntFieldUpdateOperationsInput | number | null
     purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designId?: NullableIntFieldUpdateOperationsInput | number | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type BarcodeHistoryCreateInput = {
@@ -176456,6 +176640,11 @@ export namespace Prisma {
     isNot?: ProductWhereInput | null
   }
 
+  export type ProductModelNullableRelationFilter = {
+    is?: ProductModelWhereInput | null
+    isNot?: ProductModelWhereInput | null
+  }
+
   export type StockLedgerListRelationFilter = {
     every?: StockLedgerWhereInput
     some?: StockLedgerWhereInput
@@ -176642,6 +176831,8 @@ export namespace Prisma {
     reversalType?: SortOrder
     branchId?: SortOrder
     purchaseInvoice?: SortOrder
+    designId?: SortOrder
+    designCode?: SortOrder
   }
 
   export type BarcodeReversalAvgOrderByAggregateInput = {
@@ -176655,6 +176846,7 @@ export namespace Prisma {
     quantity?: SortOrder
     reversalById?: SortOrder
     branchId?: SortOrder
+    designId?: SortOrder
   }
 
   export type BarcodeReversalMaxOrderByAggregateInput = {
@@ -176675,6 +176867,8 @@ export namespace Prisma {
     reversalType?: SortOrder
     branchId?: SortOrder
     purchaseInvoice?: SortOrder
+    designId?: SortOrder
+    designCode?: SortOrder
   }
 
   export type BarcodeReversalMinOrderByAggregateInput = {
@@ -176695,6 +176889,8 @@ export namespace Prisma {
     reversalType?: SortOrder
     branchId?: SortOrder
     purchaseInvoice?: SortOrder
+    designId?: SortOrder
+    designCode?: SortOrder
   }
 
   export type BarcodeReversalSumOrderByAggregateInput = {
@@ -176708,6 +176904,7 @@ export namespace Prisma {
     quantity?: SortOrder
     reversalById?: SortOrder
     branchId?: SortOrder
+    designId?: SortOrder
   }
 
   export type BarcodeMasterRelationFilter = {
@@ -188642,6 +188839,20 @@ export namespace Prisma {
     connect?: JobCardWhereUniqueInput | JobCardWhereUniqueInput[]
   }
 
+  export type BarcodeMasterCreateNestedManyWithoutDesignInput = {
+    create?: XOR<BarcodeMasterCreateWithoutDesignInput, BarcodeMasterUncheckedCreateWithoutDesignInput> | BarcodeMasterCreateWithoutDesignInput[] | BarcodeMasterUncheckedCreateWithoutDesignInput[]
+    connectOrCreate?: BarcodeMasterCreateOrConnectWithoutDesignInput | BarcodeMasterCreateOrConnectWithoutDesignInput[]
+    createMany?: BarcodeMasterCreateManyDesignInputEnvelope
+    connect?: BarcodeMasterWhereUniqueInput | BarcodeMasterWhereUniqueInput[]
+  }
+
+  export type BarcodeReversalCreateNestedManyWithoutDesignInput = {
+    create?: XOR<BarcodeReversalCreateWithoutDesignInput, BarcodeReversalUncheckedCreateWithoutDesignInput> | BarcodeReversalCreateWithoutDesignInput[] | BarcodeReversalUncheckedCreateWithoutDesignInput[]
+    connectOrCreate?: BarcodeReversalCreateOrConnectWithoutDesignInput | BarcodeReversalCreateOrConnectWithoutDesignInput[]
+    createMany?: BarcodeReversalCreateManyDesignInputEnvelope
+    connect?: BarcodeReversalWhereUniqueInput | BarcodeReversalWhereUniqueInput[]
+  }
+
   export type ProductUncheckedCreateNestedManyWithoutProductModelsInput = {
     create?: XOR<ProductCreateWithoutProductModelsInput, ProductUncheckedCreateWithoutProductModelsInput> | ProductCreateWithoutProductModelsInput[] | ProductUncheckedCreateWithoutProductModelsInput[]
     connectOrCreate?: ProductCreateOrConnectWithoutProductModelsInput | ProductCreateOrConnectWithoutProductModelsInput[]
@@ -188666,6 +188877,20 @@ export namespace Prisma {
     connectOrCreate?: JobCardCreateOrConnectWithoutModelInput | JobCardCreateOrConnectWithoutModelInput[]
     createMany?: JobCardCreateManyModelInputEnvelope
     connect?: JobCardWhereUniqueInput | JobCardWhereUniqueInput[]
+  }
+
+  export type BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput = {
+    create?: XOR<BarcodeMasterCreateWithoutDesignInput, BarcodeMasterUncheckedCreateWithoutDesignInput> | BarcodeMasterCreateWithoutDesignInput[] | BarcodeMasterUncheckedCreateWithoutDesignInput[]
+    connectOrCreate?: BarcodeMasterCreateOrConnectWithoutDesignInput | BarcodeMasterCreateOrConnectWithoutDesignInput[]
+    createMany?: BarcodeMasterCreateManyDesignInputEnvelope
+    connect?: BarcodeMasterWhereUniqueInput | BarcodeMasterWhereUniqueInput[]
+  }
+
+  export type BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput = {
+    create?: XOR<BarcodeReversalCreateWithoutDesignInput, BarcodeReversalUncheckedCreateWithoutDesignInput> | BarcodeReversalCreateWithoutDesignInput[] | BarcodeReversalUncheckedCreateWithoutDesignInput[]
+    connectOrCreate?: BarcodeReversalCreateOrConnectWithoutDesignInput | BarcodeReversalCreateOrConnectWithoutDesignInput[]
+    createMany?: BarcodeReversalCreateManyDesignInputEnvelope
+    connect?: BarcodeReversalWhereUniqueInput | BarcodeReversalWhereUniqueInput[]
   }
 
   export type CategoryUpdateOneRequiredWithoutModelsNestedInput = {
@@ -188760,6 +188985,34 @@ export namespace Prisma {
     deleteMany?: JobCardScalarWhereInput | JobCardScalarWhereInput[]
   }
 
+  export type BarcodeMasterUpdateManyWithoutDesignNestedInput = {
+    create?: XOR<BarcodeMasterCreateWithoutDesignInput, BarcodeMasterUncheckedCreateWithoutDesignInput> | BarcodeMasterCreateWithoutDesignInput[] | BarcodeMasterUncheckedCreateWithoutDesignInput[]
+    connectOrCreate?: BarcodeMasterCreateOrConnectWithoutDesignInput | BarcodeMasterCreateOrConnectWithoutDesignInput[]
+    upsert?: BarcodeMasterUpsertWithWhereUniqueWithoutDesignInput | BarcodeMasterUpsertWithWhereUniqueWithoutDesignInput[]
+    createMany?: BarcodeMasterCreateManyDesignInputEnvelope
+    set?: BarcodeMasterWhereUniqueInput | BarcodeMasterWhereUniqueInput[]
+    disconnect?: BarcodeMasterWhereUniqueInput | BarcodeMasterWhereUniqueInput[]
+    delete?: BarcodeMasterWhereUniqueInput | BarcodeMasterWhereUniqueInput[]
+    connect?: BarcodeMasterWhereUniqueInput | BarcodeMasterWhereUniqueInput[]
+    update?: BarcodeMasterUpdateWithWhereUniqueWithoutDesignInput | BarcodeMasterUpdateWithWhereUniqueWithoutDesignInput[]
+    updateMany?: BarcodeMasterUpdateManyWithWhereWithoutDesignInput | BarcodeMasterUpdateManyWithWhereWithoutDesignInput[]
+    deleteMany?: BarcodeMasterScalarWhereInput | BarcodeMasterScalarWhereInput[]
+  }
+
+  export type BarcodeReversalUpdateManyWithoutDesignNestedInput = {
+    create?: XOR<BarcodeReversalCreateWithoutDesignInput, BarcodeReversalUncheckedCreateWithoutDesignInput> | BarcodeReversalCreateWithoutDesignInput[] | BarcodeReversalUncheckedCreateWithoutDesignInput[]
+    connectOrCreate?: BarcodeReversalCreateOrConnectWithoutDesignInput | BarcodeReversalCreateOrConnectWithoutDesignInput[]
+    upsert?: BarcodeReversalUpsertWithWhereUniqueWithoutDesignInput | BarcodeReversalUpsertWithWhereUniqueWithoutDesignInput[]
+    createMany?: BarcodeReversalCreateManyDesignInputEnvelope
+    set?: BarcodeReversalWhereUniqueInput | BarcodeReversalWhereUniqueInput[]
+    disconnect?: BarcodeReversalWhereUniqueInput | BarcodeReversalWhereUniqueInput[]
+    delete?: BarcodeReversalWhereUniqueInput | BarcodeReversalWhereUniqueInput[]
+    connect?: BarcodeReversalWhereUniqueInput | BarcodeReversalWhereUniqueInput[]
+    update?: BarcodeReversalUpdateWithWhereUniqueWithoutDesignInput | BarcodeReversalUpdateWithWhereUniqueWithoutDesignInput[]
+    updateMany?: BarcodeReversalUpdateManyWithWhereWithoutDesignInput | BarcodeReversalUpdateManyWithWhereWithoutDesignInput[]
+    deleteMany?: BarcodeReversalScalarWhereInput | BarcodeReversalScalarWhereInput[]
+  }
+
   export type ProductUncheckedUpdateManyWithoutProductModelsNestedInput = {
     create?: XOR<ProductCreateWithoutProductModelsInput, ProductUncheckedCreateWithoutProductModelsInput> | ProductCreateWithoutProductModelsInput[] | ProductUncheckedCreateWithoutProductModelsInput[]
     connectOrCreate?: ProductCreateOrConnectWithoutProductModelsInput | ProductCreateOrConnectWithoutProductModelsInput[]
@@ -188812,6 +189065,34 @@ export namespace Prisma {
     update?: JobCardUpdateWithWhereUniqueWithoutModelInput | JobCardUpdateWithWhereUniqueWithoutModelInput[]
     updateMany?: JobCardUpdateManyWithWhereWithoutModelInput | JobCardUpdateManyWithWhereWithoutModelInput[]
     deleteMany?: JobCardScalarWhereInput | JobCardScalarWhereInput[]
+  }
+
+  export type BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput = {
+    create?: XOR<BarcodeMasterCreateWithoutDesignInput, BarcodeMasterUncheckedCreateWithoutDesignInput> | BarcodeMasterCreateWithoutDesignInput[] | BarcodeMasterUncheckedCreateWithoutDesignInput[]
+    connectOrCreate?: BarcodeMasterCreateOrConnectWithoutDesignInput | BarcodeMasterCreateOrConnectWithoutDesignInput[]
+    upsert?: BarcodeMasterUpsertWithWhereUniqueWithoutDesignInput | BarcodeMasterUpsertWithWhereUniqueWithoutDesignInput[]
+    createMany?: BarcodeMasterCreateManyDesignInputEnvelope
+    set?: BarcodeMasterWhereUniqueInput | BarcodeMasterWhereUniqueInput[]
+    disconnect?: BarcodeMasterWhereUniqueInput | BarcodeMasterWhereUniqueInput[]
+    delete?: BarcodeMasterWhereUniqueInput | BarcodeMasterWhereUniqueInput[]
+    connect?: BarcodeMasterWhereUniqueInput | BarcodeMasterWhereUniqueInput[]
+    update?: BarcodeMasterUpdateWithWhereUniqueWithoutDesignInput | BarcodeMasterUpdateWithWhereUniqueWithoutDesignInput[]
+    updateMany?: BarcodeMasterUpdateManyWithWhereWithoutDesignInput | BarcodeMasterUpdateManyWithWhereWithoutDesignInput[]
+    deleteMany?: BarcodeMasterScalarWhereInput | BarcodeMasterScalarWhereInput[]
+  }
+
+  export type BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput = {
+    create?: XOR<BarcodeReversalCreateWithoutDesignInput, BarcodeReversalUncheckedCreateWithoutDesignInput> | BarcodeReversalCreateWithoutDesignInput[] | BarcodeReversalUncheckedCreateWithoutDesignInput[]
+    connectOrCreate?: BarcodeReversalCreateOrConnectWithoutDesignInput | BarcodeReversalCreateOrConnectWithoutDesignInput[]
+    upsert?: BarcodeReversalUpsertWithWhereUniqueWithoutDesignInput | BarcodeReversalUpsertWithWhereUniqueWithoutDesignInput[]
+    createMany?: BarcodeReversalCreateManyDesignInputEnvelope
+    set?: BarcodeReversalWhereUniqueInput | BarcodeReversalWhereUniqueInput[]
+    disconnect?: BarcodeReversalWhereUniqueInput | BarcodeReversalWhereUniqueInput[]
+    delete?: BarcodeReversalWhereUniqueInput | BarcodeReversalWhereUniqueInput[]
+    connect?: BarcodeReversalWhereUniqueInput | BarcodeReversalWhereUniqueInput[]
+    update?: BarcodeReversalUpdateWithWhereUniqueWithoutDesignInput | BarcodeReversalUpdateWithWhereUniqueWithoutDesignInput[]
+    updateMany?: BarcodeReversalUpdateManyWithWhereWithoutDesignInput | BarcodeReversalUpdateManyWithWhereWithoutDesignInput[]
+    deleteMany?: BarcodeReversalScalarWhereInput | BarcodeReversalScalarWhereInput[]
   }
 
   export type PurchaseCreateNestedManyWithoutPurchaseTypeInput = {
@@ -189250,6 +189531,12 @@ export namespace Prisma {
     connect?: ProductWhereUniqueInput
   }
 
+  export type ProductModelCreateNestedOneWithoutBarcodeMastersInput = {
+    create?: XOR<ProductModelCreateWithoutBarcodeMastersInput, ProductModelUncheckedCreateWithoutBarcodeMastersInput>
+    connectOrCreate?: ProductModelCreateOrConnectWithoutBarcodeMastersInput
+    connect?: ProductModelWhereUniqueInput
+  }
+
   export type StockLedgerCreateNestedManyWithoutBarcodeInput = {
     create?: XOR<StockLedgerCreateWithoutBarcodeInput, StockLedgerUncheckedCreateWithoutBarcodeInput> | StockLedgerCreateWithoutBarcodeInput[] | StockLedgerUncheckedCreateWithoutBarcodeInput[]
     connectOrCreate?: StockLedgerCreateOrConnectWithoutBarcodeInput | StockLedgerCreateOrConnectWithoutBarcodeInput[]
@@ -189366,6 +189653,16 @@ export namespace Prisma {
     delete?: ProductWhereInput | boolean
     connect?: ProductWhereUniqueInput
     update?: XOR<XOR<ProductUpdateToOneWithWhereWithoutBarcodesInput, ProductUpdateWithoutBarcodesInput>, ProductUncheckedUpdateWithoutBarcodesInput>
+  }
+
+  export type ProductModelUpdateOneWithoutBarcodeMastersNestedInput = {
+    create?: XOR<ProductModelCreateWithoutBarcodeMastersInput, ProductModelUncheckedCreateWithoutBarcodeMastersInput>
+    connectOrCreate?: ProductModelCreateOrConnectWithoutBarcodeMastersInput
+    upsert?: ProductModelUpsertWithoutBarcodeMastersInput
+    disconnect?: ProductModelWhereInput | boolean
+    delete?: ProductModelWhereInput | boolean
+    connect?: ProductModelWhereUniqueInput
+    update?: XOR<XOR<ProductModelUpdateToOneWithWhereWithoutBarcodeMastersInput, ProductModelUpdateWithoutBarcodeMastersInput>, ProductModelUncheckedUpdateWithoutBarcodeMastersInput>
   }
 
   export type StockLedgerUpdateManyWithoutBarcodeNestedInput = {
@@ -189524,6 +189821,12 @@ export namespace Prisma {
     connect?: BranchWhereUniqueInput
   }
 
+  export type ProductModelCreateNestedOneWithoutBarcodeReversalsInput = {
+    create?: XOR<ProductModelCreateWithoutBarcodeReversalsInput, ProductModelUncheckedCreateWithoutBarcodeReversalsInput>
+    connectOrCreate?: ProductModelCreateOrConnectWithoutBarcodeReversalsInput
+    connect?: ProductModelWhereUniqueInput
+  }
+
   export type UserUpdateOneRequiredWithoutBarcodeReversalsNestedInput = {
     create?: XOR<UserCreateWithoutBarcodeReversalsInput, UserUncheckedCreateWithoutBarcodeReversalsInput>
     connectOrCreate?: UserCreateOrConnectWithoutBarcodeReversalsInput
@@ -189540,6 +189843,16 @@ export namespace Prisma {
     delete?: BranchWhereInput | boolean
     connect?: BranchWhereUniqueInput
     update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutBarcodeReversalsInput, BranchUpdateWithoutBarcodeReversalsInput>, BranchUncheckedUpdateWithoutBarcodeReversalsInput>
+  }
+
+  export type ProductModelUpdateOneWithoutBarcodeReversalsNestedInput = {
+    create?: XOR<ProductModelCreateWithoutBarcodeReversalsInput, ProductModelUncheckedCreateWithoutBarcodeReversalsInput>
+    connectOrCreate?: ProductModelCreateOrConnectWithoutBarcodeReversalsInput
+    upsert?: ProductModelUpsertWithoutBarcodeReversalsInput
+    disconnect?: ProductModelWhereInput | boolean
+    delete?: ProductModelWhereInput | boolean
+    connect?: ProductModelWhereUniqueInput
+    update?: XOR<XOR<ProductModelUpdateToOneWithWhereWithoutBarcodeReversalsInput, ProductModelUpdateWithoutBarcodeReversalsInput>, ProductModelUncheckedUpdateWithoutBarcodeReversalsInput>
   }
 
   export type BarcodeMasterCreateNestedOneWithoutHistoryInput = {
@@ -193460,7 +193773,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutCreatedByInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -193483,6 +193795,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     branch?: BranchCreateNestedOneWithoutBarcodesInput
@@ -193539,7 +193852,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutLockedByInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -193562,6 +193874,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
@@ -193941,7 +194254,9 @@ export namespace Prisma {
     reversalDate?: Date | string
     reversalType?: string
     purchaseInvoice?: string | null
+    designCode?: string | null
     branch?: BranchCreateNestedOneWithoutBarcodeReversalsInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeReversalsInput
   }
 
   export type BarcodeReversalUncheckedCreateWithoutReversalByInput = {
@@ -193961,6 +194276,8 @@ export namespace Prisma {
     reversalType?: string
     branchId?: number | null
     purchaseInvoice?: string | null
+    designId?: number | null
+    designCode?: string | null
   }
 
   export type BarcodeReversalCreateOrConnectWithoutReversalByInput = {
@@ -195365,6 +195682,8 @@ export namespace Prisma {
     reversalType?: StringFilter<"BarcodeReversal"> | string
     branchId?: IntNullableFilter<"BarcodeReversal"> | number | null
     purchaseInvoice?: StringNullableFilter<"BarcodeReversal"> | string | null
+    designId?: IntNullableFilter<"BarcodeReversal"> | number | null
+    designCode?: StringNullableFilter<"BarcodeReversal"> | string | null
   }
 
   export type BiometricLogUpsertWithWhereUniqueWithoutUserInput = {
@@ -195679,7 +195998,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutBranchInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -195702,6 +196020,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
@@ -196511,6 +196830,8 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutProductModelsInput
     orderItems?: OrderItemCreateNestedManyWithoutModelInput
     jobCards?: JobCardCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelUncheckedCreateWithoutAllowedBranchesInput = {
@@ -196539,6 +196860,8 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutProductModelsInput
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutModelInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelCreateOrConnectWithoutAllowedBranchesInput = {
@@ -196571,6 +196894,8 @@ export namespace Prisma {
     orderItems?: OrderItemCreateNestedManyWithoutModelInput
     allowedBranches?: BranchCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelUncheckedCreateWithoutBranchInput = {
@@ -196599,6 +196924,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutModelInput
     allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelCreateOrConnectWithoutBranchInput = {
@@ -197134,7 +197461,9 @@ export namespace Prisma {
     reversalDate?: Date | string
     reversalType?: string
     purchaseInvoice?: string | null
+    designCode?: string | null
     reversalBy: UserCreateNestedOneWithoutBarcodeReversalsInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeReversalsInput
   }
 
   export type BarcodeReversalUncheckedCreateWithoutBranchInput = {
@@ -197154,6 +197483,8 @@ export namespace Prisma {
     reversalById: number
     reversalType?: string
     purchaseInvoice?: string | null
+    designId?: number | null
+    designCode?: string | null
   }
 
   export type BarcodeReversalCreateOrConnectWithoutBranchInput = {
@@ -199175,6 +199506,8 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutProductModelsInput
     allowedBranches?: BranchCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelUncheckedCreateWithoutOrderItemsInput = {
@@ -199203,6 +199536,8 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutProductModelsInput
     allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelCreateOrConnectWithoutOrderItemsInput = {
@@ -199284,6 +199619,8 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutProductModelsNestedInput
     allowedBranches?: BranchUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateWithoutOrderItemsInput = {
@@ -199312,6 +199649,8 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutProductModelsNestedInput
     allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput
   }
 
   export type BankCreateWithoutCompanyProfilesInput = {
@@ -200923,6 +201262,8 @@ export namespace Prisma {
     orderItems?: OrderItemCreateNestedManyWithoutModelInput
     allowedBranches?: BranchCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelUncheckedCreateWithoutCategoryInput = {
@@ -200951,6 +201292,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutModelInput
     allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelCreateOrConnectWithoutCategoryInput = {
@@ -201427,6 +201770,8 @@ export namespace Prisma {
     orderItems?: OrderItemCreateNestedManyWithoutModelInput
     allowedBranches?: BranchCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelUncheckedCreateWithoutSubCategoryInput = {
@@ -201455,6 +201800,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutModelInput
     allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelCreateOrConnectWithoutSubCategoryInput = {
@@ -201883,7 +202230,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutProductInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -201905,6 +202251,7 @@ export namespace Prisma {
     purchase?: PurchaseCreateNestedOneWithoutBarcodesInput
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
@@ -201985,6 +202332,8 @@ export namespace Prisma {
     orderItems?: OrderItemCreateNestedManyWithoutModelInput
     allowedBranches?: BranchCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelUncheckedCreateWithoutProductsInput = {
@@ -202013,6 +202362,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutModelInput
     allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelCreateOrConnectWithoutProductsInput = {
@@ -202856,6 +203207,8 @@ export namespace Prisma {
     orderItems?: OrderItemCreateNestedManyWithoutModelInput
     allowedBranches?: BranchCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelUncheckedCreateWithoutBrandInput = {
@@ -202884,6 +203237,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutModelInput
     allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedModelsInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelCreateOrConnectWithoutBrandInput = {
@@ -203697,7 +204052,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutPurchaseInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -203719,6 +204073,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
@@ -204399,7 +204754,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutPurchaseItemInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -204421,6 +204775,7 @@ export namespace Prisma {
     purchase?: PurchaseCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
@@ -205324,7 +205679,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutSaleInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -205347,6 +205701,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
@@ -220332,6 +220687,136 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type BarcodeMasterCreateWithoutDesignInput = {
+    barcodeNo: string
+    designCode?: string | null
+    huid?: string | null
+    purity?: string | null
+    grossWeight: Decimal | DecimalJsLike | number | string
+    stoneWeight?: Decimal | DecimalJsLike | number | string
+    netWeight: Decimal | DecimalJsLike | number | string
+    purchaseCost?: Decimal | DecimalJsLike | number | string | null
+    touch?: Decimal | DecimalJsLike | number | string | null
+    touchCode?: string | null
+    stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    tagWeight?: Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    quantity?: number
+    isLocked?: boolean
+    lockedAt?: Date | string | null
+    purchase?: PurchaseCreateNestedOneWithoutBarcodesInput
+    purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
+    purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
+    product?: ProductCreateNestedOneWithoutBarcodesInput
+    stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
+    returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
+    branch?: BranchCreateNestedOneWithoutBarcodesInput
+    sale?: SaleCreateNestedOneWithoutBarcodesInput
+    stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
+    history?: BarcodeHistoryCreateNestedManyWithoutBarcodeInput
+    lockedBy?: UserCreateNestedOneWithoutLockedBarcodesInput
+  }
+
+  export type BarcodeMasterUncheckedCreateWithoutDesignInput = {
+    id?: number
+    barcodeNo: string
+    purchaseId?: number | null
+    purchaseItemId?: number | null
+    purchaseReturnId?: number | null
+    productId?: number | null
+    designCode?: string | null
+    huid?: string | null
+    purity?: string | null
+    grossWeight: Decimal | DecimalJsLike | number | string
+    stoneWeight?: Decimal | DecimalJsLike | number | string
+    netWeight: Decimal | DecimalJsLike | number | string
+    purchaseCost?: Decimal | DecimalJsLike | number | string | null
+    touch?: Decimal | DecimalJsLike | number | string | null
+    touchCode?: string | null
+    stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    tagWeight?: Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: boolean
+    status?: string
+    createdById?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchId?: number | null
+    saleId?: number | null
+    quantity?: number
+    isLocked?: boolean
+    lockedById?: number | null
+    lockedAt?: Date | string | null
+    stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
+    stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
+    history?: BarcodeHistoryUncheckedCreateNestedManyWithoutBarcodeInput
+  }
+
+  export type BarcodeMasterCreateOrConnectWithoutDesignInput = {
+    where: BarcodeMasterWhereUniqueInput
+    create: XOR<BarcodeMasterCreateWithoutDesignInput, BarcodeMasterUncheckedCreateWithoutDesignInput>
+  }
+
+  export type BarcodeMasterCreateManyDesignInputEnvelope = {
+    data: BarcodeMasterCreateManyDesignInput | BarcodeMasterCreateManyDesignInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BarcodeReversalCreateWithoutDesignInput = {
+    barcodeNo: string
+    purchaseId?: number | null
+    purchaseItemId?: number | null
+    productId?: number | null
+    productName?: string | null
+    categoryName?: string | null
+    supplierName?: string | null
+    grossWeight: Decimal | DecimalJsLike | number | string
+    stoneWeight?: Decimal | DecimalJsLike | number | string
+    netWeight: Decimal | DecimalJsLike | number | string
+    quantity?: number
+    reversalDate?: Date | string
+    reversalType?: string
+    purchaseInvoice?: string | null
+    designCode?: string | null
+    reversalBy: UserCreateNestedOneWithoutBarcodeReversalsInput
+    branch?: BranchCreateNestedOneWithoutBarcodeReversalsInput
+  }
+
+  export type BarcodeReversalUncheckedCreateWithoutDesignInput = {
+    id?: number
+    barcodeNo: string
+    purchaseId?: number | null
+    purchaseItemId?: number | null
+    productId?: number | null
+    productName?: string | null
+    categoryName?: string | null
+    supplierName?: string | null
+    grossWeight: Decimal | DecimalJsLike | number | string
+    stoneWeight?: Decimal | DecimalJsLike | number | string
+    netWeight: Decimal | DecimalJsLike | number | string
+    quantity?: number
+    reversalDate?: Date | string
+    reversalById: number
+    reversalType?: string
+    branchId?: number | null
+    purchaseInvoice?: string | null
+    designCode?: string | null
+  }
+
+  export type BarcodeReversalCreateOrConnectWithoutDesignInput = {
+    where: BarcodeReversalWhereUniqueInput
+    create: XOR<BarcodeReversalCreateWithoutDesignInput, BarcodeReversalUncheckedCreateWithoutDesignInput>
+  }
+
+  export type BarcodeReversalCreateManyDesignInputEnvelope = {
+    data: BarcodeReversalCreateManyDesignInput | BarcodeReversalCreateManyDesignInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CategoryUpsertWithoutModelsInput = {
     update: XOR<CategoryUpdateWithoutModelsInput, CategoryUncheckedUpdateWithoutModelsInput>
     create: XOR<CategoryCreateWithoutModelsInput, CategoryUncheckedCreateWithoutModelsInput>
@@ -220608,6 +221093,38 @@ export namespace Prisma {
   export type JobCardUpdateManyWithWhereWithoutModelInput = {
     where: JobCardScalarWhereInput
     data: XOR<JobCardUpdateManyMutationInput, JobCardUncheckedUpdateManyWithoutModelInput>
+  }
+
+  export type BarcodeMasterUpsertWithWhereUniqueWithoutDesignInput = {
+    where: BarcodeMasterWhereUniqueInput
+    update: XOR<BarcodeMasterUpdateWithoutDesignInput, BarcodeMasterUncheckedUpdateWithoutDesignInput>
+    create: XOR<BarcodeMasterCreateWithoutDesignInput, BarcodeMasterUncheckedCreateWithoutDesignInput>
+  }
+
+  export type BarcodeMasterUpdateWithWhereUniqueWithoutDesignInput = {
+    where: BarcodeMasterWhereUniqueInput
+    data: XOR<BarcodeMasterUpdateWithoutDesignInput, BarcodeMasterUncheckedUpdateWithoutDesignInput>
+  }
+
+  export type BarcodeMasterUpdateManyWithWhereWithoutDesignInput = {
+    where: BarcodeMasterScalarWhereInput
+    data: XOR<BarcodeMasterUpdateManyMutationInput, BarcodeMasterUncheckedUpdateManyWithoutDesignInput>
+  }
+
+  export type BarcodeReversalUpsertWithWhereUniqueWithoutDesignInput = {
+    where: BarcodeReversalWhereUniqueInput
+    update: XOR<BarcodeReversalUpdateWithoutDesignInput, BarcodeReversalUncheckedUpdateWithoutDesignInput>
+    create: XOR<BarcodeReversalCreateWithoutDesignInput, BarcodeReversalUncheckedCreateWithoutDesignInput>
+  }
+
+  export type BarcodeReversalUpdateWithWhereUniqueWithoutDesignInput = {
+    where: BarcodeReversalWhereUniqueInput
+    data: XOR<BarcodeReversalUpdateWithoutDesignInput, BarcodeReversalUncheckedUpdateWithoutDesignInput>
+  }
+
+  export type BarcodeReversalUpdateManyWithWhereWithoutDesignInput = {
+    where: BarcodeReversalScalarWhereInput
+    data: XOR<BarcodeReversalUpdateManyMutationInput, BarcodeReversalUncheckedUpdateManyWithoutDesignInput>
   }
 
   export type PurchaseCreateWithoutPurchaseTypeInput = {
@@ -222627,6 +223144,70 @@ export namespace Prisma {
     create: XOR<ProductCreateWithoutBarcodesInput, ProductUncheckedCreateWithoutBarcodesInput>
   }
 
+  export type ProductModelCreateWithoutBarcodeMastersInput = {
+    name: string
+    touchPercent: Decimal | DecimalJsLike | number | string
+    touchCode?: string | null
+    minTagWeight?: Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: Decimal | DecimalJsLike | number | string | null
+    imageUrl?: string | null
+    size?: string | null
+    designCode?: string | null
+    makingChargePercent?: Decimal | DecimalJsLike | number | string | null
+    makingChargePerGram?: Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: Decimal | DecimalJsLike | number | string | null
+    mrpRate?: Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: boolean
+    isActive?: boolean
+    useTouchCalculation?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category: CategoryCreateNestedOneWithoutModelsInput
+    branch?: BranchCreateNestedOneWithoutModelsInput
+    brand?: BrandCreateNestedOneWithoutModelsInput
+    subCategory?: SubCategoryCreateNestedOneWithoutModelsInput
+    products?: ProductCreateNestedManyWithoutProductModelsInput
+    orderItems?: OrderItemCreateNestedManyWithoutModelInput
+    allowedBranches?: BranchCreateNestedManyWithoutAllowedModelsInput
+    jobCards?: JobCardCreateNestedManyWithoutModelInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutDesignInput
+  }
+
+  export type ProductModelUncheckedCreateWithoutBarcodeMastersInput = {
+    id?: number
+    name: string
+    touchPercent: Decimal | DecimalJsLike | number | string
+    touchCode?: string | null
+    minTagWeight?: Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: Decimal | DecimalJsLike | number | string | null
+    imageUrl?: string | null
+    size?: string | null
+    designCode?: string | null
+    makingChargePercent?: Decimal | DecimalJsLike | number | string | null
+    makingChargePerGram?: Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: Decimal | DecimalJsLike | number | string | null
+    mrpRate?: Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: boolean
+    isActive?: boolean
+    useTouchCalculation?: boolean
+    categoryId: number
+    branchId?: number | null
+    brandId?: number | null
+    subCategoryId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    products?: ProductUncheckedCreateNestedManyWithoutProductModelsInput
+    orderItems?: OrderItemUncheckedCreateNestedManyWithoutModelInput
+    allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedModelsInput
+    jobCards?: JobCardUncheckedCreateNestedManyWithoutModelInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput
+  }
+
+  export type ProductModelCreateOrConnectWithoutBarcodeMastersInput = {
+    where: ProductModelWhereUniqueInput
+    create: XOR<ProductModelCreateWithoutBarcodeMastersInput, ProductModelUncheckedCreateWithoutBarcodeMastersInput>
+  }
+
   export type StockLedgerCreateWithoutBarcodeInput = {
     barcodeNo?: string | null
     inwardWt?: Decimal | DecimalJsLike | number | string
@@ -223526,6 +224107,76 @@ export namespace Prisma {
     meltingItems?: MeltingVoucherItemUncheckedUpdateManyWithoutProductNestedInput
   }
 
+  export type ProductModelUpsertWithoutBarcodeMastersInput = {
+    update: XOR<ProductModelUpdateWithoutBarcodeMastersInput, ProductModelUncheckedUpdateWithoutBarcodeMastersInput>
+    create: XOR<ProductModelCreateWithoutBarcodeMastersInput, ProductModelUncheckedCreateWithoutBarcodeMastersInput>
+    where?: ProductModelWhereInput
+  }
+
+  export type ProductModelUpdateToOneWithWhereWithoutBarcodeMastersInput = {
+    where?: ProductModelWhereInput
+    data: XOR<ProductModelUpdateWithoutBarcodeMastersInput, ProductModelUncheckedUpdateWithoutBarcodeMastersInput>
+  }
+
+  export type ProductModelUpdateWithoutBarcodeMastersInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    touchPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    size?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargePerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneRequiredWithoutModelsNestedInput
+    branch?: BranchUpdateOneWithoutModelsNestedInput
+    brand?: BrandUpdateOneWithoutModelsNestedInput
+    subCategory?: SubCategoryUpdateOneWithoutModelsNestedInput
+    products?: ProductUpdateManyWithoutProductModelsNestedInput
+    orderItems?: OrderItemUpdateManyWithoutModelNestedInput
+    allowedBranches?: BranchUpdateManyWithoutAllowedModelsNestedInput
+    jobCards?: JobCardUpdateManyWithoutModelNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutDesignNestedInput
+  }
+
+  export type ProductModelUncheckedUpdateWithoutBarcodeMastersInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    touchPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    size?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargePerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    categoryId?: IntFieldUpdateOperationsInput | number
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    brandId?: NullableIntFieldUpdateOperationsInput | number | null
+    subCategoryId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    products?: ProductUncheckedUpdateManyWithoutProductModelsNestedInput
+    orderItems?: OrderItemUncheckedUpdateManyWithoutModelNestedInput
+    allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedModelsNestedInput
+    jobCards?: JobCardUncheckedUpdateManyWithoutModelNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput
+  }
+
   export type StockLedgerUpsertWithWhereUniqueWithoutBarcodeInput = {
     where: StockLedgerWhereUniqueInput
     update: XOR<StockLedgerUpdateWithoutBarcodeInput, StockLedgerUncheckedUpdateWithoutBarcodeInput>
@@ -224381,6 +225032,70 @@ export namespace Prisma {
     create: XOR<BranchCreateWithoutBarcodeReversalsInput, BranchUncheckedCreateWithoutBarcodeReversalsInput>
   }
 
+  export type ProductModelCreateWithoutBarcodeReversalsInput = {
+    name: string
+    touchPercent: Decimal | DecimalJsLike | number | string
+    touchCode?: string | null
+    minTagWeight?: Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: Decimal | DecimalJsLike | number | string | null
+    imageUrl?: string | null
+    size?: string | null
+    designCode?: string | null
+    makingChargePercent?: Decimal | DecimalJsLike | number | string | null
+    makingChargePerGram?: Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: Decimal | DecimalJsLike | number | string | null
+    mrpRate?: Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: boolean
+    isActive?: boolean
+    useTouchCalculation?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    category: CategoryCreateNestedOneWithoutModelsInput
+    branch?: BranchCreateNestedOneWithoutModelsInput
+    brand?: BrandCreateNestedOneWithoutModelsInput
+    subCategory?: SubCategoryCreateNestedOneWithoutModelsInput
+    products?: ProductCreateNestedManyWithoutProductModelsInput
+    orderItems?: OrderItemCreateNestedManyWithoutModelInput
+    allowedBranches?: BranchCreateNestedManyWithoutAllowedModelsInput
+    jobCards?: JobCardCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterCreateNestedManyWithoutDesignInput
+  }
+
+  export type ProductModelUncheckedCreateWithoutBarcodeReversalsInput = {
+    id?: number
+    name: string
+    touchPercent: Decimal | DecimalJsLike | number | string
+    touchCode?: string | null
+    minTagWeight?: Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: Decimal | DecimalJsLike | number | string | null
+    imageUrl?: string | null
+    size?: string | null
+    designCode?: string | null
+    makingChargePercent?: Decimal | DecimalJsLike | number | string | null
+    makingChargePerGram?: Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: Decimal | DecimalJsLike | number | string | null
+    mrpRate?: Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: boolean
+    isActive?: boolean
+    useTouchCalculation?: boolean
+    categoryId: number
+    branchId?: number | null
+    brandId?: number | null
+    subCategoryId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    products?: ProductUncheckedCreateNestedManyWithoutProductModelsInput
+    orderItems?: OrderItemUncheckedCreateNestedManyWithoutModelInput
+    allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedModelsInput
+    jobCards?: JobCardUncheckedCreateNestedManyWithoutModelInput
+    barcodeMasters?: BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput
+  }
+
+  export type ProductModelCreateOrConnectWithoutBarcodeReversalsInput = {
+    where: ProductModelWhereUniqueInput
+    create: XOR<ProductModelCreateWithoutBarcodeReversalsInput, ProductModelUncheckedCreateWithoutBarcodeReversalsInput>
+  }
+
   export type UserUpsertWithoutBarcodeReversalsInput = {
     update: XOR<UserUpdateWithoutBarcodeReversalsInput, UserUncheckedUpdateWithoutBarcodeReversalsInput>
     create: XOR<UserCreateWithoutBarcodeReversalsInput, UserUncheckedCreateWithoutBarcodeReversalsInput>
@@ -224631,9 +225346,78 @@ export namespace Prisma {
     polishingVouchers?: PolishingVoucherUncheckedUpdateManyWithoutBranchNestedInput
   }
 
+  export type ProductModelUpsertWithoutBarcodeReversalsInput = {
+    update: XOR<ProductModelUpdateWithoutBarcodeReversalsInput, ProductModelUncheckedUpdateWithoutBarcodeReversalsInput>
+    create: XOR<ProductModelCreateWithoutBarcodeReversalsInput, ProductModelUncheckedCreateWithoutBarcodeReversalsInput>
+    where?: ProductModelWhereInput
+  }
+
+  export type ProductModelUpdateToOneWithWhereWithoutBarcodeReversalsInput = {
+    where?: ProductModelWhereInput
+    data: XOR<ProductModelUpdateWithoutBarcodeReversalsInput, ProductModelUncheckedUpdateWithoutBarcodeReversalsInput>
+  }
+
+  export type ProductModelUpdateWithoutBarcodeReversalsInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    touchPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    size?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargePerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    category?: CategoryUpdateOneRequiredWithoutModelsNestedInput
+    branch?: BranchUpdateOneWithoutModelsNestedInput
+    brand?: BrandUpdateOneWithoutModelsNestedInput
+    subCategory?: SubCategoryUpdateOneWithoutModelsNestedInput
+    products?: ProductUpdateManyWithoutProductModelsNestedInput
+    orderItems?: OrderItemUpdateManyWithoutModelNestedInput
+    allowedBranches?: BranchUpdateManyWithoutAllowedModelsNestedInput
+    jobCards?: JobCardUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUpdateManyWithoutDesignNestedInput
+  }
+
+  export type ProductModelUncheckedUpdateWithoutBarcodeReversalsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    touchPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    size?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargePerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    categoryId?: IntFieldUpdateOperationsInput | number
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    brandId?: NullableIntFieldUpdateOperationsInput | number | null
+    subCategoryId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    products?: ProductUncheckedUpdateManyWithoutProductModelsNestedInput
+    orderItems?: OrderItemUncheckedUpdateManyWithoutModelNestedInput
+    allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedModelsNestedInput
+    jobCards?: JobCardUncheckedUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput
+  }
+
   export type BarcodeMasterCreateWithoutHistoryInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -224656,6 +225440,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
@@ -224832,7 +225617,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutHistoryInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -224855,6 +225639,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
@@ -225021,7 +225806,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutStockLedgerInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -225044,6 +225828,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     branch?: BranchCreateNestedOneWithoutBarcodesInput
@@ -225106,7 +225891,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutStockLedgerInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -225129,6 +225913,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     branch?: BranchUpdateOneWithoutBarcodesNestedInput
@@ -226350,7 +227135,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutPurchaseReturnInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -226372,6 +227156,7 @@ export namespace Prisma {
     purchase?: PurchaseCreateNestedOneWithoutBarcodesInput
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
@@ -226923,7 +227708,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutReturnItemInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -226946,6 +227730,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     branch?: BranchCreateNestedOneWithoutBarcodesInput
@@ -227180,7 +227965,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutReturnItemInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -227203,6 +227987,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     branch?: BranchUpdateOneWithoutBarcodesNestedInput
@@ -228109,7 +228894,6 @@ export namespace Prisma {
 
   export type BarcodeMasterCreateWithoutStonesInput = {
     barcodeNo: string
-    designId?: number | null
     designCode?: string | null
     huid?: string | null
     purity?: string | null
@@ -228132,6 +228916,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
     purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
     product?: ProductCreateNestedOneWithoutBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
@@ -228234,7 +229019,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutStonesInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -228257,6 +229041,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
@@ -233252,6 +234037,8 @@ export namespace Prisma {
     products?: ProductCreateNestedManyWithoutProductModelsInput
     orderItems?: OrderItemCreateNestedManyWithoutModelInput
     allowedBranches?: BranchCreateNestedManyWithoutAllowedModelsInput
+    barcodeMasters?: BarcodeMasterCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelUncheckedCreateWithoutJobCardsInput = {
@@ -233280,6 +234067,8 @@ export namespace Prisma {
     products?: ProductUncheckedCreateNestedManyWithoutProductModelsInput
     orderItems?: OrderItemUncheckedCreateNestedManyWithoutModelInput
     allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedModelsInput
+    barcodeMasters?: BarcodeMasterUncheckedCreateNestedManyWithoutDesignInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutDesignInput
   }
 
   export type ProductModelCreateOrConnectWithoutJobCardsInput = {
@@ -233630,6 +234419,8 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutProductModelsNestedInput
     orderItems?: OrderItemUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUpdateManyWithoutAllowedModelsNestedInput
+    barcodeMasters?: BarcodeMasterUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateWithoutJobCardsInput = {
@@ -233658,6 +234449,8 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutProductModelsNestedInput
     orderItems?: OrderItemUncheckedUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedModelsNestedInput
+    barcodeMasters?: BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput
   }
 
   export type BranchUpsertWithoutJobCardsInput = {
@@ -238577,6 +239370,8 @@ export namespace Prisma {
     reversalType?: string
     branchId?: number | null
     purchaseInvoice?: string | null
+    designId?: number | null
+    designCode?: string | null
   }
 
   export type BiometricLogCreateManyUserInput = {
@@ -239641,7 +240436,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutCreatedByInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -239664,6 +240458,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     branch?: BranchUpdateOneWithoutBarcodesNestedInput
@@ -239741,7 +240536,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutLockedByInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -239764,6 +240558,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
@@ -240200,7 +240995,9 @@ export namespace Prisma {
     reversalDate?: DateTimeFieldUpdateOperationsInput | Date | string
     reversalType?: StringFieldUpdateOperationsInput | string
     purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: BranchUpdateOneWithoutBarcodeReversalsNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeReversalsNestedInput
   }
 
   export type BarcodeReversalUncheckedUpdateWithoutReversalByInput = {
@@ -240220,6 +241017,8 @@ export namespace Prisma {
     reversalType?: StringFieldUpdateOperationsInput | string
     branchId?: NullableIntFieldUpdateOperationsInput | number | null
     purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designId?: NullableIntFieldUpdateOperationsInput | number | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type BarcodeReversalUncheckedUpdateManyWithoutReversalByInput = {
@@ -240239,6 +241038,8 @@ export namespace Prisma {
     reversalType?: StringFieldUpdateOperationsInput | string
     branchId?: NullableIntFieldUpdateOperationsInput | number | null
     purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designId?: NullableIntFieldUpdateOperationsInput | number | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type BiometricLogUpdateWithoutUserInput = {
@@ -240951,6 +241752,8 @@ export namespace Prisma {
     reversalById: number
     reversalType?: string
     purchaseInvoice?: string | null
+    designId?: number | null
+    designCode?: string | null
   }
 
   export type BiometricMachineCreateManyBranchInput = {
@@ -241119,7 +241922,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutBranchInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -241142,6 +241944,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
@@ -242024,6 +242827,8 @@ export namespace Prisma {
     products?: ProductUpdateManyWithoutProductModelsNestedInput
     orderItems?: OrderItemUpdateManyWithoutModelNestedInput
     jobCards?: JobCardUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateWithoutAllowedBranchesInput = {
@@ -242052,6 +242857,8 @@ export namespace Prisma {
     products?: ProductUncheckedUpdateManyWithoutProductModelsNestedInput
     orderItems?: OrderItemUncheckedUpdateManyWithoutModelNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateManyWithoutAllowedBranchesInput = {
@@ -242104,6 +242911,8 @@ export namespace Prisma {
     orderItems?: OrderItemUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateWithoutBranchInput = {
@@ -242132,6 +242941,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateManyWithoutBranchInput = {
@@ -242709,7 +243520,9 @@ export namespace Prisma {
     reversalDate?: DateTimeFieldUpdateOperationsInput | Date | string
     reversalType?: StringFieldUpdateOperationsInput | string
     purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
     reversalBy?: UserUpdateOneRequiredWithoutBarcodeReversalsNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeReversalsNestedInput
   }
 
   export type BarcodeReversalUncheckedUpdateWithoutBranchInput = {
@@ -242729,6 +243542,8 @@ export namespace Prisma {
     reversalById?: IntFieldUpdateOperationsInput | number
     reversalType?: StringFieldUpdateOperationsInput | string
     purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designId?: NullableIntFieldUpdateOperationsInput | number | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type BarcodeReversalUncheckedUpdateManyWithoutBranchInput = {
@@ -242748,6 +243563,8 @@ export namespace Prisma {
     reversalById?: IntFieldUpdateOperationsInput | number
     reversalType?: StringFieldUpdateOperationsInput | string
     purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designId?: NullableIntFieldUpdateOperationsInput | number | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type BiometricMachineUpdateWithoutBranchInput = {
@@ -244454,6 +245271,8 @@ export namespace Prisma {
     orderItems?: OrderItemUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateWithoutCategoryInput = {
@@ -244482,6 +245301,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateManyWithoutCategoryInput = {
@@ -244771,6 +245592,8 @@ export namespace Prisma {
     orderItems?: OrderItemUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateWithoutSubCategoryInput = {
@@ -244799,6 +245622,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateManyWithoutSubCategoryInput = {
@@ -245413,7 +246238,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutProductInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -245435,6 +246259,7 @@ export namespace Prisma {
     purchase?: PurchaseUpdateOneWithoutBarcodesNestedInput
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
@@ -245536,6 +246361,8 @@ export namespace Prisma {
     orderItems?: OrderItemUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateWithoutProductsInput = {
@@ -245564,6 +246391,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateManyWithoutProductsInput = {
@@ -246039,6 +246868,8 @@ export namespace Prisma {
     orderItems?: OrderItemUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateWithoutBrandInput = {
@@ -246067,6 +246898,8 @@ export namespace Prisma {
     orderItems?: OrderItemUncheckedUpdateManyWithoutModelNestedInput
     allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedModelsNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutModelNestedInput
+    barcodeMasters?: BarcodeMasterUncheckedUpdateManyWithoutDesignNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutDesignNestedInput
   }
 
   export type ProductModelUncheckedUpdateManyWithoutBrandInput = {
@@ -246257,7 +247090,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutPurchaseInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -246279,6 +247111,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
@@ -246464,7 +247297,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutPurchaseItemInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -246486,6 +247318,7 @@ export namespace Prisma {
     purchase?: PurchaseUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
@@ -246832,7 +247665,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutSaleInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -246855,6 +247687,7 @@ export namespace Prisma {
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
@@ -249220,6 +250053,58 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type BarcodeMasterCreateManyDesignInput = {
+    id?: number
+    barcodeNo: string
+    purchaseId?: number | null
+    purchaseItemId?: number | null
+    purchaseReturnId?: number | null
+    productId?: number | null
+    designCode?: string | null
+    huid?: string | null
+    purity?: string | null
+    grossWeight: Decimal | DecimalJsLike | number | string
+    stoneWeight?: Decimal | DecimalJsLike | number | string
+    netWeight: Decimal | DecimalJsLike | number | string
+    purchaseCost?: Decimal | DecimalJsLike | number | string | null
+    touch?: Decimal | DecimalJsLike | number | string | null
+    touchCode?: string | null
+    stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    tagWeight?: Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: boolean
+    status?: string
+    createdById?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchId?: number | null
+    saleId?: number | null
+    quantity?: number
+    isLocked?: boolean
+    lockedById?: number | null
+    lockedAt?: Date | string | null
+  }
+
+  export type BarcodeReversalCreateManyDesignInput = {
+    id?: number
+    barcodeNo: string
+    purchaseId?: number | null
+    purchaseItemId?: number | null
+    productId?: number | null
+    productName?: string | null
+    categoryName?: string | null
+    supplierName?: string | null
+    grossWeight: Decimal | DecimalJsLike | number | string
+    stoneWeight?: Decimal | DecimalJsLike | number | string
+    netWeight: Decimal | DecimalJsLike | number | string
+    quantity?: number
+    reversalDate?: Date | string
+    reversalById: number
+    reversalType?: string
+    branchId?: number | null
+    purchaseInvoice?: string | null
+    designCode?: string | null
+  }
+
   export type ProductUpdateWithoutProductModelsInput = {
     name?: StringFieldUpdateOperationsInput | string
     categoryName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -249578,6 +250463,168 @@ export namespace Prisma {
     branchId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BarcodeMasterUpdateWithoutDesignInput = {
+    barcodeNo?: StringFieldUpdateOperationsInput | string
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    huid?: NullableStringFieldUpdateOperationsInput | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    stoneWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    netWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    purchaseCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    quantity?: IntFieldUpdateOperationsInput | number
+    isLocked?: BoolFieldUpdateOperationsInput | boolean
+    lockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    purchase?: PurchaseUpdateOneWithoutBarcodesNestedInput
+    purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
+    purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
+    product?: ProductUpdateOneWithoutBarcodesNestedInput
+    stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
+    returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
+    branch?: BranchUpdateOneWithoutBarcodesNestedInput
+    sale?: SaleUpdateOneWithoutBarcodesNestedInput
+    stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
+    history?: BarcodeHistoryUpdateManyWithoutBarcodeNestedInput
+    lockedBy?: UserUpdateOneWithoutLockedBarcodesNestedInput
+  }
+
+  export type BarcodeMasterUncheckedUpdateWithoutDesignInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeNo?: StringFieldUpdateOperationsInput | string
+    purchaseId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseItemId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseReturnId?: NullableIntFieldUpdateOperationsInput | number | null
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    huid?: NullableStringFieldUpdateOperationsInput | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    stoneWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    netWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    purchaseCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    saleId?: NullableIntFieldUpdateOperationsInput | number | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    isLocked?: BoolFieldUpdateOperationsInput | boolean
+    lockedById?: NullableIntFieldUpdateOperationsInput | number | null
+    lockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
+    stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
+    history?: BarcodeHistoryUncheckedUpdateManyWithoutBarcodeNestedInput
+  }
+
+  export type BarcodeMasterUncheckedUpdateManyWithoutDesignInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeNo?: StringFieldUpdateOperationsInput | string
+    purchaseId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseItemId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseReturnId?: NullableIntFieldUpdateOperationsInput | number | null
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    huid?: NullableStringFieldUpdateOperationsInput | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    stoneWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    netWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    purchaseCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    saleId?: NullableIntFieldUpdateOperationsInput | number | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    isLocked?: BoolFieldUpdateOperationsInput | boolean
+    lockedById?: NullableIntFieldUpdateOperationsInput | number | null
+    lockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type BarcodeReversalUpdateWithoutDesignInput = {
+    barcodeNo?: StringFieldUpdateOperationsInput | string
+    purchaseId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseItemId?: NullableIntFieldUpdateOperationsInput | number | null
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    productName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
+    supplierName?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    stoneWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    netWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    quantity?: IntFieldUpdateOperationsInput | number
+    reversalDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    reversalType?: StringFieldUpdateOperationsInput | string
+    purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    reversalBy?: UserUpdateOneRequiredWithoutBarcodeReversalsNestedInput
+    branch?: BranchUpdateOneWithoutBarcodeReversalsNestedInput
+  }
+
+  export type BarcodeReversalUncheckedUpdateWithoutDesignInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeNo?: StringFieldUpdateOperationsInput | string
+    purchaseId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseItemId?: NullableIntFieldUpdateOperationsInput | number | null
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    productName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
+    supplierName?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    stoneWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    netWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    quantity?: IntFieldUpdateOperationsInput | number
+    reversalDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    reversalById?: IntFieldUpdateOperationsInput | number
+    reversalType?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type BarcodeReversalUncheckedUpdateManyWithoutDesignInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeNo?: StringFieldUpdateOperationsInput | string
+    purchaseId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseItemId?: NullableIntFieldUpdateOperationsInput | number | null
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    productName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
+    supplierName?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    stoneWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    netWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    quantity?: IntFieldUpdateOperationsInput | number
+    reversalDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    reversalById?: IntFieldUpdateOperationsInput | number
+    reversalType?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseInvoice?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PurchaseCreateManyPurchaseTypeInput = {
@@ -250938,7 +251985,6 @@ export namespace Prisma {
 
   export type BarcodeMasterUpdateWithoutPurchaseReturnInput = {
     barcodeNo?: StringFieldUpdateOperationsInput | string
-    designId?: NullableIntFieldUpdateOperationsInput | number | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     huid?: NullableStringFieldUpdateOperationsInput | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
@@ -250960,6 +252006,7 @@ export namespace Prisma {
     purchase?: PurchaseUpdateOneWithoutBarcodesNestedInput
     purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
     product?: ProductUpdateOneWithoutBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput

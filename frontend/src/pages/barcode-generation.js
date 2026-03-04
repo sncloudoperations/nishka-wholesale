@@ -9,6 +9,7 @@ import BatchPrintModal from '@/components/label-designer/BatchPrintModal';
 import useWeighingScale from '@/hooks/useWeighingScale';
 import StoneSplitupModal from '@/components/StoneSplitupModal';
 import ModelCard from '@/components/ModelCard';
+import ScaleConnectionModal from '@/components/ScaleConnectionModal';
 
 export default function BarcodeGeneration() {
     const { theme } = useTheme();
@@ -20,6 +21,7 @@ export default function BarcodeGeneration() {
     const [purchaseLines, setPurchaseLines] = useState([]);
     const [selectedLine, setSelectedLine] = useState(null);
     const [isBatchPrintOpen, setIsBatchPrintOpen] = useState(false);
+    const [showScaleModal, setShowScaleModal] = useState(false);
     const [scaleSettings, setScaleSettings] = useState(null);
 
     // Barcode Generation State
@@ -557,6 +559,7 @@ export default function BarcodeGeneration() {
                 lineId: selectedLine?.id,
                 barcodes: generatedBarcodes.map(b => ({
                     barcodeNo: b.barcodeNo,
+                    productId: b.productId,
                     grossWeight: b.grossWeight,
                     stoneWeight: b.stoneWeight,
                     netWeight: b.netWeight,
@@ -648,7 +651,7 @@ export default function BarcodeGeneration() {
                                 <SearchableSelect
                                     options={purchases.map(p => ({
                                         value: p.id,
-                                        label: `${p.voucherNumber ? '[' + p.voucherNumber + '] ' : ''}${p.invoiceNumber || 'N/A'} - ${p.supplier?.name || 'Walk-in'}`
+                                        label: `${p.voucherNumber ? '[' + p.voucherNumber + '] ' : ''}${p.invoiceNumber && p.invoiceNumber !== p.voucherNumber ? p.invoiceNumber + ' - ' : ''}${p.supplier?.name || 'Walk-in'}`
                                     }))}
                                     value={selectedPurchaseId}
                                     onChange={handlePurchaseSelect}
@@ -806,12 +809,12 @@ export default function BarcodeGeneration() {
                                         )}
                                         {scaleSettings && scale.isSupported && (
                                             <button
-                                                onClick={() => scale.isConnected ? scale.disconnect() : scale.connect()}
+                                                onClick={() => setShowScaleModal(true)}
                                                 className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold transition-all ${scale.isConnected
                                                     ? 'bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100'
                                                     : 'bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20'
                                                     }`}
-                                                title={scale.isConnected ? 'Disconnect Scale' : 'Connect Weighing Scale'}
+                                                title={scale.isConnected ? 'Manage Scale Connection' : 'Connect Weighing Scale'}
                                             >
                                                 <FiActivity size={10} />
                                                 <div className={`w-1.5 h-1.5 rounded-full ${scale.isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
@@ -1215,6 +1218,13 @@ export default function BarcodeGeneration() {
                 isOpen={isBatchPrintOpen}
                 onClose={() => setIsBatchPrintOpen(false)}
                 batchData={generatedBarcodes}
+            />
+
+            <ScaleConnectionModal
+                isOpen={showScaleModal}
+                onClose={() => setShowScaleModal(false)}
+                scale={scale}
+                settings={scaleSettings}
             />
         </div>
     );

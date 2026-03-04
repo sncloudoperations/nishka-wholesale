@@ -308,7 +308,7 @@ exports.getSalesDashboardStats = async (req, res) => {
         }
 
         const overall = await prisma.sale.aggregate({
-            where, _sum: { totalAmount: true, grossWeight: true, netWeight: true, stoneWeight: true },
+            where, _sum: { totalAmount: true, subTotal: true, grossWeight: true, netWeight: true, stoneWeight: true },
             _count: { id: true }, _avg: { totalAmount: true }
         });
 
@@ -343,13 +343,22 @@ exports.getSalesDashboardStats = async (req, res) => {
         });
         const productCatMap = new Map(productCats.map(p => [p.id, p.categoryName || 'Uncategorized']));
 
+        // Get bill counts per product to calculate per category
+        const productBillCountsRaw = await prisma.saleItem.groupBy({
+            by: ['productId'],
+            where: { sale: where },
+            _count: { saleId: true } // This gives number of times product appeared in bills
+        });
+        const productBillMap = new Map(productBillCountsRaw.map(p => [p.productId, p._count.saleId]));
+
         const catMap = {};
         for (const item of categoryDataRaw) {
             const catName = productCatMap.get(item.productId) || 'Uncategorized';
-            if (!catMap[catName]) catMap[catName] = { name: catName, amount: 0, weight: 0, count: 0 };
+            if (!catMap[catName]) catMap[catName] = { name: catName, amount: 0, weight: 0, count: 0, billCount: 0 };
             catMap[catName].amount += Number(item._sum.total) || 0;
             catMap[catName].weight += Number(item._sum.netWeight) || 0;
             catMap[catName].count += item._sum.quantity || 0;
+            catMap[catName].billCount += productBillMap.get(item.productId) || 0;
         }
         const categoryBreakdown = Object.values(catMap).sort((a, b) => b.amount - a.amount);
 
@@ -473,17 +482,92 @@ exports.getSalesDashboardStats = async (req, res) => {
             };
         });
 
+        // 8. Country-wise & Category-wise Analytics
+        const salesWithBranch = await prisma.sale.findMany({
+            where,
+            include: {
+                branch: { select: { country: true, currencySymbol: true } },
+                items: {
+                    include: {
+                        product: { select: { categoryName: true } }
+                    }
+                }
+            }
+        });
+
+        const countryMap = {};
+        salesWithBranch.forEach(sale => {
+            const country = sale.branch?.country || 'Unknown';
+            const currencySymbol = sale.branch?.currencySymbol || '₹';
+            if (!countryMap[country]) countryMap[country] = { name: country, currencySymbol, amount: 0, weight: 0, categories: {} };
+
+            countryMap[country].amount += Number(sale.totalAmount) || 0;
+            countryMap[country].weight += Number(sale.netWeight) || 0;
+
+            sale.items.forEach(item => {
+                const catName = item.product?.categoryName || 'Uncategorized';
+                if (!countryMap[country].categories[catName]) countryMap[country].categories[catName] = { name: catName, amount: 0, weight: 0 };
+                countryMap[country].categories[catName].amount += Number(item.total) || 0;
+                countryMap[country].categories[catName].weight += Number(item.netWeight) || 0;
+            });
+        });
+
+        const countryWiseSales = Object.values(countryMap).map(c => ({
+            ...c,
+            categories: Object.values(c.categories).sort((a, b) => b.amount - a.amount)
+        })).sort((a, b) => b.amount - a.amount);
+
+        // 9. Stone Type Distribution
+        const stoneAnalysisRaw = await prisma.saleItemStone.groupBy({
+            by: ['stoneId'],
+            where: { saleItem: { sale: where } },
+            _sum: { weight: true, amount: true }
+        });
+
+        const stoneIds = [...new Set(stoneAnalysisRaw.map(s => s.stoneId))];
+        const stoneMasters = await prisma.stoneMaster.findMany({
+            where: { id: { in: stoneIds } },
+            include: { type: true }
+        });
+        const stoneMasterMap = new Map(stoneMasters.map(s => [s.id, s]));
+
+        const stoneTypeDistributionMap = {};
+        stoneAnalysisRaw.forEach(item => {
+            const stone = stoneMasterMap.get(item.stoneId);
+            const typeName = stone?.type?.name || 'Other';
+            if (!stoneTypeDistributionMap[typeName]) {
+                stoneTypeDistributionMap[typeName] = { name: typeName, weight: 0, amount: 0 };
+            }
+            stoneTypeDistributionMap[typeName].weight += Number(item._sum.weight) || 0;
+            stoneTypeDistributionMap[typeName].amount += Number(item._sum.amount) || 0;
+        });
+        const stoneDistribution = Object.values(stoneTypeDistributionMap).sort((a, b) => b.amount - a.amount);
+
+        // 10. Making Charge Performance
+        const mcsAgg = await prisma.saleItem.aggregate({
+            where: { sale: where },
+            _sum: { makingCharge: true }
+        });
+
+        const totalMakingCharges = Number(mcsAgg._sum.makingCharge) || 0;
+        const totalTaxable = Number(overall._sum.subTotal) || 0;
+        const avgMakingChargePercent = totalTaxable > 0 ? (totalMakingCharges / totalTaxable) * 100 : 0;
+
         res.json({
             metrics: {
                 totalRevenue: Number(overall._sum.totalAmount) || 0,
+                taxableAmount: Number(overall._sum.subTotal) || 0,
                 grossWeight: Number(overall._sum.grossWeight) || 0,
                 netWeight: Number(overall._sum.netWeight) || 0,
                 stoneWeight: Number(overall._sum.stoneWeight) || 0,
                 invoiceCount: overall._count.id,
-                averageInvoice: Number(overall._avg.totalAmount) || 0
+                averageInvoice: Number(overall._avg.totalAmount) || 0,
+                avgMakingChargePercent: Number(avgMakingChargePercent.toFixed(2))
             },
             trends: salesTrend,
             categories: categoryBreakdown,
+            stoneDistribution,
+            countryWise: countryWiseSales,
             salesmen: salesmanPerformance.sort((a, b) => b.revenue - a.revenue),
             topItems
         });

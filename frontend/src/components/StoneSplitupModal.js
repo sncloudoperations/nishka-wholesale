@@ -106,6 +106,17 @@ export default function StoneSplitupModal({
             }
         }
 
+        // Aggregate Weight Validation (Total carats in splitup vs total carats in purchase line)
+        if (purchaseStones.length > 0) {
+            const purchaseTotalWt = purchaseStones.reduce((sum, ps) => sum + (parseFloat(ps.weight) || 0), 0);
+            const splitupTotalWt = validStones.reduce((sum, s) => sum + (parseFloat(s.weight) || 0), 0);
+
+            if (splitupTotalWt > purchaseTotalWt + 0.0001) {
+                alert(`Total stone weight (${splitupTotalWt.toFixed(3)} ct) exceeds the purchase line limit (${purchaseTotalWt.toFixed(3)} ct).`);
+                return;
+            }
+        }
+
         // Total weight logic: Convert Carats to Grams (1 ct = 0.2 g)
         const totalWeightGrams = validStones.reduce((sum, s) => {
             const wt = parseFloat(s.weight) || 0;
@@ -153,6 +164,43 @@ export default function StoneSplitupModal({
                     </button>
                 </div>
 
+                {/* Purchase Reference Section */}
+                {!isReadOnly && purchaseStones.length > 0 && (
+                    <div className="px-8 py-4 bg-slate-50 border-b border-slate-100">
+                        <div className="flex items-center gap-2 mb-3">
+                            <FiActivity size={14} className="text-primary" />
+                            <h3 className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Purchase Stone Reference</h3>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                            {purchaseStones.map((ps, idx) => {
+                                const stoneMaster = stoneMasterList.find(s => s.id == ps.stoneId);
+                                const sessionUsed = sessionUsedStones.find(su => su.stoneId == ps.stoneId) || { pieces: 0, weight: 0 };
+                                const availablePieces = (ps.balancePieces || 0) - sessionUsed.pieces;
+                                const availableWeight = (ps.balanceWeight || 0) - sessionUsed.weight;
+
+                                return (
+                                    <div key={idx} className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-1">
+                                        <div className="flex justify-between items-start">
+                                            <span className="text-xs font-bold text-slate-700">{stoneMaster?.name || 'Unknown'}</span>
+                                            <span className="text-[10px] px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded-md font-medium">#{ps.stoneId}</span>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2 mt-1">
+                                            <div className="flex flex-col">
+                                                <span className="text-[9px] text-slate-400 font-bold uppercase">Qty Available</span>
+                                                <span className="text-xs font-bold text-slate-900 tabular-nums">{availablePieces} PCS</span>
+                                            </div>
+                                            <div className="flex flex-col text-right">
+                                                <span className="text-[9px] text-slate-400 font-bold uppercase">Weight Available</span>
+                                                <span className="text-xs font-bold text-slate-900 tabular-nums">{availableWeight.toFixed(3)} ct</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+
                 {/* Main Content Area */}
                 <div className="flex-1 overflow-auto p-8 bg-slate-50/20">
                     <div className="bg-white rounded-2xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
@@ -170,131 +218,137 @@ export default function StoneSplitupModal({
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-50">
-                                {stones.map((stone, index) => (
-                                    <tr key={index} className="hover:bg-slate-50/50 transition-colors">
-                                        <td className="px-6 py-4">
-                                            {isReadOnly ? (
-                                                <div className="flex flex-col">
-                                                    <span className="text-sm font-semibold text-slate-900">
-                                                        {stoneMasterList.find(s => s.id == stone.stoneId)?.name || 'Unknown Stone'}
-                                                    </span>
-                                                    <span className="text-[10px] text-slate-400 font-medium">Ref: {stone.stoneId || '-'}</span>
-                                                </div>
-                                            ) : (
-                                                <div className="flex flex-col gap-1.5">
-                                                    <SearchableSelect
-                                                        options={stoneMasterList.map(s => ({ value: s.id, label: s.name }))}
-                                                        value={stone.stoneId}
-                                                        onChange={(val) => updateStoneRow(index, 'stoneId', val)}
-                                                        placeholder="Choose Stone"
-                                                        className="h-10 border-slate-200 bg-white text-sm"
-                                                        fixed={true}
-                                                    />
-                                                    {stone.stoneId && purchaseStones.find(ps => ps.stoneId == stone.stoneId) && (
-                                                        <div className="flex items-center gap-2 pl-1">
-                                                            <div className="flex items-center gap-1">
-                                                                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">AVL:</span>
-                                                                <span className={`text-[10px] font-black tabular-nums transition-colors ${(() => {
-                                                                    const pStone = purchaseStones.find(ps => ps.stoneId == stone.stoneId);
-                                                                    const sessionUsed = sessionUsedStones.find(su => su.stoneId == stone.stoneId) || { pieces: 0, weight: 0 };
-                                                                    const remPieces = (pStone.balancePieces || 0) - sessionUsed.pieces - (parseInt(stone.pieces) || 0);
-                                                                    return remPieces < 0 ? 'text-rose-500' : 'text-emerald-500';
-                                                                })()}`}>
-                                                                    {(() => {
-                                                                        const pStone = purchaseStones.find(ps => ps.stoneId == stone.stoneId);
-                                                                        const sessionUsed = sessionUsedStones.find(su => su.stoneId == stone.stoneId) || { pieces: 0, weight: 0 };
-                                                                        return (pStone.balancePieces || 0) - sessionUsed.pieces;
-                                                                    })()} PCS
+                                {stones.map((stone, index) => {
+                                    const pStone = stone.stoneId ? purchaseStones.find(ps => ps.stoneId == stone.stoneId) : null;
+                                    const sessionUsed = pStone ? (sessionUsedStones.find(su => su.stoneId == stone.stoneId) || { pieces: 0, weight: 0 }) : { pieces: 0, weight: 0 };
+                                    const availablePieces = pStone ? (pStone.balancePieces || 0) - sessionUsed.pieces : Infinity;
+                                    const availableWeight = pStone ? (pStone.balanceWeight || 0) - sessionUsed.weight : Infinity;
+
+                                    const isQtyHeavy = parseInt(stone.pieces) > availablePieces;
+                                    const isWeightHeavy = parseFloat(stone.weight) > availableWeight + 0.0001;
+
+                                    return (
+                                        <tr key={index} className={`hover:bg-slate-50/50 transition-colors ${isQtyHeavy || isWeightHeavy ? 'bg-rose-50/20' : ''}`}>
+                                            <td className="px-6 py-4">
+                                                {isReadOnly ? (
+                                                    <div className="flex flex-col">
+                                                        <span className="text-sm font-semibold text-slate-900">
+                                                            {stoneMasterList.find(s => s.id == stone.stoneId)?.name || 'Unknown Stone'}
+                                                        </span>
+                                                        <span className="text-[10px] text-slate-400 font-medium">Ref: {stone.stoneId || '-'}</span>
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex flex-col gap-1.5">
+                                                        <SearchableSelect
+                                                            options={stoneMasterList.map(s => ({ value: s.id, label: s.name }))}
+                                                            value={stone.stoneId}
+                                                            onChange={(val) => updateStoneRow(index, 'stoneId', val)}
+                                                            placeholder="Choose Stone"
+                                                            className={`h-10 border-slate-200 bg-white text-sm ${!stone.stoneId ? 'ring-1 ring-amber-400/30' : ''}`}
+                                                            fixed={true}
+                                                        />
+                                                        {stone.stoneId && pStone ? (
+                                                            <div className="flex items-center gap-2 pl-1">
+                                                                <div className="flex items-center gap-1">
+                                                                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">AVL:</span>
+                                                                    <span className={`text-[10px] font-black tabular-nums ${isQtyHeavy ? 'text-rose-500 animate-pulse' : 'text-emerald-500'}`}>
+                                                                        {availablePieces} PCS
+                                                                    </span>
+                                                                </div>
+                                                                <div className="w-px h-2 bg-slate-200" />
+                                                                <span className={`text-[10px] font-black tabular-nums ${isWeightHeavy ? 'text-rose-500 animate-pulse' : 'text-emerald-500'}`}>
+                                                                    {availableWeight.toFixed(3)} {stone.unit}
                                                                 </span>
                                                             </div>
-                                                            <div className="w-px h-2 bg-slate-200" />
-                                                            <span className={`text-[10px] font-black tabular-nums transition-colors ${(() => {
-                                                                const pStone = purchaseStones.find(ps => ps.stoneId == stone.stoneId);
-                                                                const sessionUsed = sessionUsedStones.find(su => su.stoneId == stone.stoneId) || { pieces: 0, weight: 0 };
-                                                                const remWeight = (pStone.balanceWeight || 0) - sessionUsed.weight - (parseFloat(stone.weight) || 0);
-                                                                return remWeight < -0.0001 ? 'text-rose-500' : 'text-emerald-500';
-                                                            })()}`}>
-                                                                {(() => {
-                                                                    const pStone = purchaseStones.find(ps => ps.stoneId == stone.stoneId);
-                                                                    const sessionUsed = sessionUsedStones.find(su => su.stoneId == stone.stoneId) || { pieces: 0, weight: 0 };
-                                                                    return ((pStone.balanceWeight || 0) - sessionUsed.weight).toFixed(3);
-                                                                })()} {stone.unit}
-                                                            </span>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-10 flex items-center px-4 bg-slate-50/50 text-slate-500 text-xs font-semibold rounded-xl border border-slate-100">
-                                                {stone.caratRange || '-'}
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex justify-center">
-                                                <div className="inline-flex p-1 bg-slate-100/80 rounded-xl gap-1 border border-slate-200/50">
-                                                    {['ct', 'g'].map((u) => (
-                                                        <button
-                                                            key={u}
-                                                            disabled={isReadOnly}
-                                                            onClick={() => updateStoneRow(index, 'unit', u)}
-                                                            className={`min-w-[32px] py-1 px-2 rounded-lg text-[10px] font-bold uppercase transition-all ${stone.unit === u
-                                                                ? 'bg-white text-primary shadow-sm'
-                                                                : 'text-slate-400 hover:text-slate-600'
-                                                                }`}
-                                                        >
-                                                            {u}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <input
-                                                type="number"
-                                                readOnly={isReadOnly}
-                                                value={stone.pieces}
-                                                onChange={(e) => updateStoneRow(index, 'pieces', e.target.value)}
-                                                className={`w-full h-10 px-3 border border-slate-200 rounded-xl text-right text-sm font-bold text-slate-900 transition-all outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${isReadOnly ? 'bg-slate-50 border-transparent text-slate-500' : 'bg-white'}`}
-                                            />
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <input
-                                                type="number"
-                                                readOnly={isReadOnly}
-                                                value={stone.weight}
-                                                onChange={(e) => updateStoneRow(index, 'weight', e.target.value)}
-                                                className={`w-full h-10 px-3 border border-slate-200 rounded-xl text-right text-sm font-bold text-slate-900 transition-all outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${isReadOnly ? 'bg-slate-50 border-transparent text-slate-500' : 'bg-white'}`}
-                                            />
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <input
-                                                type="number"
-                                                readOnly={isReadOnly}
-                                                value={stone.rate}
-                                                onChange={(e) => updateStoneRow(index, 'rate', e.target.value)}
-                                                className={`w-full h-10 px-3 border border-slate-200 rounded-xl text-right text-sm font-bold text-slate-900 transition-all outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${isReadOnly ? 'bg-slate-50 border-transparent text-slate-500' : 'bg-white'}`}
-                                            />
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex flex-col items-end">
-                                                <span className="text-sm font-bold text-primary tabular-nums">
-                                                    ₹{parseFloat(stone.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                </span>
-                                            </div>
-                                        </td>
-                                        {!isReadOnly && (
-                                            <td className="px-4 text-center">
-                                                <button
-                                                    onClick={() => removeStoneRow(index)}
-                                                    className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
-                                                >
-                                                    <FiTrash2 size={16} />
-                                                </button>
+                                                        ) : (
+                                                            stone.stoneId && (
+                                                                <span className="text-[9px] text-amber-500 font-bold px-1 italic">
+                                                                    Warning: Stone not in purchase line
+                                                                </span>
+                                                            )
+                                                        )}
+                                                    </div>
+                                                )}
                                             </td>
-                                        )}
-                                    </tr>
-                                ))}
+                                            <td className="px-6 py-4">
+                                                <div className="h-10 flex items-center px-4 bg-slate-50/50 text-slate-500 text-xs font-semibold rounded-xl border border-slate-100">
+                                                    {stone.caratRange || '-'}
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex justify-center">
+                                                    <div className="inline-flex p-1 bg-slate-100/80 rounded-xl gap-1 border border-slate-200/50">
+                                                        {['ct', 'g'].map((u) => (
+                                                            <button
+                                                                key={u}
+                                                                disabled={isReadOnly}
+                                                                onClick={() => updateStoneRow(index, 'unit', u)}
+                                                                className={`min-w-[32px] py-1 px-2 rounded-lg text-[10px] font-bold uppercase transition-all ${stone.unit === u
+                                                                    ? 'bg-white text-primary shadow-sm'
+                                                                    : 'text-slate-400 hover:text-slate-600'
+                                                                    }`}
+                                                            >
+                                                                {u}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <input
+                                                    type="number"
+                                                    readOnly={isReadOnly}
+                                                    value={stone.pieces}
+                                                    onChange={(e) => updateStoneRow(index, 'pieces', e.target.value)}
+                                                    className={`w-full h-10 px-3 border rounded-xl text-right text-sm font-bold transition-all outline-none focus:ring-2 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none 
+                                                        ${isQtyHeavy
+                                                            ? 'border-rose-400 text-rose-600 bg-rose-50 focus:ring-rose-200'
+                                                            : isReadOnly ? 'bg-slate-50 border-transparent text-slate-500' : 'bg-white border-slate-200 text-slate-900 focus:ring-primary/10 focus:border-primary'
+                                                        }`}
+                                                />
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <input
+                                                    type="number"
+                                                    readOnly={isReadOnly}
+                                                    value={stone.weight}
+                                                    onChange={(e) => updateStoneRow(index, 'weight', e.target.value)}
+                                                    className={`w-full h-10 px-3 border rounded-xl text-right text-sm font-bold transition-all outline-none focus:ring-2 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none 
+                                                        ${isWeightHeavy
+                                                            ? 'border-rose-400 text-rose-600 bg-rose-50 focus:ring-rose-200'
+                                                            : isReadOnly ? 'bg-slate-50 border-transparent text-slate-500' : 'bg-white border-slate-200 text-slate-900 focus:ring-primary/10 focus:border-primary'
+                                                        }`}
+                                                />
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <input
+                                                    type="number"
+                                                    readOnly={isReadOnly}
+                                                    value={stone.rate}
+                                                    onChange={(e) => updateStoneRow(index, 'rate', e.target.value)}
+                                                    className={`w-full h-10 px-3 border border-slate-200 rounded-xl text-right text-sm font-bold text-slate-900 transition-all outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${isReadOnly ? 'bg-slate-50 border-transparent text-slate-500' : 'bg-white'}`}
+                                                />
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex flex-col items-end">
+                                                    <span className="text-sm font-bold text-primary tabular-nums">
+                                                        ₹{parseFloat(stone.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            {!isReadOnly && (
+                                                <td className="px-4 text-center">
+                                                    <button
+                                                        onClick={() => removeStoneRow(index)}
+                                                        className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
+                                                    >
+                                                        <FiTrash2 size={16} />
+                                                    </button>
+                                                </td>
+                                            )}
+                                        </tr>
+                                    );
+                                })}
                                 {stones.length === 0 && (
                                     <tr>
                                         <td colSpan={isReadOnly ? 7 : 8} className="py-20 text-center">
@@ -317,13 +371,35 @@ export default function StoneSplitupModal({
                     </div>
 
                     {!isReadOnly && (
-                        <button
-                            onClick={addStoneRow}
-                            className="mt-6 flex items-center gap-2 group px-6 py-3.5 bg-slate-50 border border-slate-200 border-dashed rounded-2xl text-slate-500 hover:text-primary hover:border-primary transition-all text-xs font-bold uppercase tracking-wider w-full justify-center"
-                        >
-                            <FiPlus className="group-hover:scale-110 transition-transform" />
-                            Add Another Stone Row
-                        </button>
+                        <div className="flex flex-col gap-4 mt-6">
+                            <button
+                                onClick={addStoneRow}
+                                className="flex items-center gap-2 group px-6 py-3.5 bg-slate-50 border border-slate-200 border-dashed rounded-2xl text-slate-500 hover:text-primary hover:border-primary transition-all text-xs font-bold uppercase tracking-wider w-full justify-center"
+                            >
+                                <FiPlus className="group-hover:scale-110 transition-transform" />
+                                Add Another Stone Row
+                            </button>
+
+                            {/* Total Purchase Stone Weight Check */}
+                            {purchaseStones.length > 0 && (
+                                <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10 flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 bg-primary/10 rounded-lg text-primary">
+                                            <FiCheck size={14} />
+                                        </div>
+                                        <span className="text-[11px] font-bold text-slate-600 uppercase tracking-tight">Total Purchase Stone Weight:</span>
+                                    </div>
+                                    <div className="flex items-center gap-4">
+                                        <span className={`text-[11px] font-black tabular-nums transition-colors ${(() => {
+                                            const purchaseTotalWt = purchaseStones.reduce((sum, ps) => sum + (parseFloat(ps.weight) || 0), 0);
+                                            return totalWeight > purchaseTotalWt + 0.0001 ? 'text-rose-600' : 'text-slate-900';
+                                        })()}`}>
+                                            Current: {totalWeight.toFixed(3)} ct / Max: {purchaseStones.reduce((sum, ps) => sum + (parseFloat(ps.weight) || 0), 0).toFixed(3)} ct
+                                        </span>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     )}
                 </div>
 
@@ -339,7 +415,10 @@ export default function StoneSplitupModal({
                         <div className="w-px h-10 bg-slate-100" />
                         <div>
                             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-none mb-1.5">Total Weight</p>
-                            <p className="text-xl font-bold text-slate-900 tabular-nums">
+                            <p className={`text-xl font-bold tabular-nums transition-colors ${(() => {
+                                const purchaseTotalWt = purchaseStones.reduce((sum, ps) => sum + (parseFloat(ps.weight) || 0), 0);
+                                return purchaseStones.length > 0 && totalWeight > purchaseTotalWt + 0.0001 ? 'text-rose-600' : 'text-slate-900';
+                            })()}`}>
                                 {totalWeight.toFixed(3)} <span className="text-[10px] text-slate-400 font-medium uppercase ml-1">{stones[0]?.unit || 'ct'}</span>
                             </p>
                         </div>

@@ -76,6 +76,23 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
                           <div style={{ fontSize: '9px', color: '#666' }}>{item.product.description}</div>
                         )}
                         {item.product?.isTaxInclusive && <span style={{ fontSize: '8px', color: '#666', display: 'block' }}>(Inc. Tax)</span>}
+                        {/* Stone Splitup Details */}
+                        {item.stones && item.stones.length > 0 && activeTab === 'sales' && (
+                          <div style={{ marginTop: '4px', borderLeft: '2px solid #ddd', paddingLeft: '8px', fontSize: '8px' }}>
+                            {item.stones.map((s, idx) => (
+                              <div key={idx} style={{ display: 'flex', gap: '8px', marginBottom: '2px', color: '#555' }}>
+                                <span style={{ fontWeight: 'bold' }}>{s.stone?.name || s.description || 'Stone'}</span>
+                                <span>{s.pieces || 0} Pcs | {s.weight || 0} {s.unit || 'ct'}</span>
+                                <span style={{ marginLeft: 'auto' }}>
+                                  ₹{parseFloat(s.rate || 0).toLocaleString()} / {s.unit || 'ct'}
+                                </span>
+                                <span style={{ fontWeight: 'bold', minWidth: '60px', textAlign: 'right' }}>
+                                  ₹{parseFloat(s.amount || 0).toLocaleString()}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </td>
 
                       {/* Purity */}

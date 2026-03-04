@@ -1184,7 +1184,9 @@ exports.Prisma.BarcodeReversalScalarFieldEnum = {
   reversalById: 'reversalById',
   reversalType: 'reversalType',
   branchId: 'branchId',
-  purchaseInvoice: 'purchaseInvoice'
+  purchaseInvoice: 'purchaseInvoice',
+  designId: 'designId',
+  designCode: 'designCode'
 };
 
 exports.Prisma.BarcodeHistoryScalarFieldEnum = {

@@ -284,7 +284,12 @@ exports.getSaleById = async (req, res) => {
             include: {
                 customer: true,
                 salesman: { select: { id: true, name: true } },
-                items: { include: { product: { select: { id: true, name: true, purity: true } } } },
+                items: {
+                    include: {
+                        product: true,
+                        stones: { include: { stone: true } }
+                    }
+                },
                 branch: { select: { id: true, name: true, users: { select: { id: true, name: true, role: true } } } }
             }
         });
@@ -348,7 +353,16 @@ exports.updateSale = async (req, res) => {
         // Return the updated sale
         const updated = await prisma.sale.findUnique({
             where: { id: parseInt(id) },
-            include: { customer: true, salesman: { select: { id: true, name: true } }, items: { include: { product: true } } }
+            include: {
+                customer: true,
+                salesman: { select: { id: true, name: true } },
+                items: {
+                    include: {
+                        product: true,
+                        stones: { include: { stone: true } }
+                    }
+                }
+            }
         });
 
         res.json({ message: 'Invoice updated successfully', sale: updated });

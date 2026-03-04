@@ -99,6 +99,7 @@ export default function SalesEstimate() {
                 if (savedItems) setItems(JSON.parse(savedItems));
 
                 const defaultType = filteredTypes.find(t => /sale/i.test(t.name)) || filteredTypes[0];
+                const prevHeader = savedHeader ? JSON.parse(savedHeader) : null;
                 const defaultBranchId = prevHeader?.branchId || storedUser?.branchId || '';
                 const defaultBranch = branchRes.data.find(b => b.id.toString() === defaultBranchId.toString());
 
@@ -225,35 +226,7 @@ export default function SalesEstimate() {
 
     // --- Action Handlers ---
     const handleEditEstimate = (est) => {
-        // Load estimate into form
-        setHeaderData({
-            id: est.id,
-            customerId: est.customerId?.toString() || '',
-            customerName: est.customer?.name || '',
-            salesmanId: est.salesmanId?.toString() || '',
-            branchId: est.branchId?.toString() || '',
-            transactionTypeId: est.transactionTypeId?.toString() || '',
-            billDate: new Date(est.saleDate || est.createdAt).toISOString().split('T')[0],
-            globalGstRate: parseFloat(est.globalGstRate || 3.00),
-            boardRate: est.boardRate || company?.dailyRate || '',
-        });
-
-        // Map items
-        const mappedItems = est.items.map(item => ({
-            ...item,
-            productId: item.productId,
-            productName: item.product?.name || item.name,
-            barcode: item.barcodeNo,
-            grossWeight: item.grossWeight,
-            netWeight: item.netWeight,
-            salesTouch: item.touch,
-            grandTotal: item.total
-        }));
-        setItems(mappedItems);
-
-        setIsDashboard(false); // Switch to entry form
-        setViewingEstimate(null); // Close modal if open
-        toast.info(`Editing Estimate: ${est.invoiceNumber}`);
+        router.push(`/pos?edit=${est.id}`);
     };
 
     const handleDeleteEstimate = async (id) => {

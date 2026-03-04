@@ -38,6 +38,11 @@ export default function SalesDashboard() {
         '#ec4899'  // Pink
     ];
 
+    // Derive active currency based on selected branch
+    const activeCurrency = selectedBranch === 'all'
+        ? (theme.companyProfile?.currencySymbol || '₹')
+        : (branches.find(b => b.id.toString() === selectedBranch)?.currencySymbol || theme.companyProfile?.currencySymbol || '₹');
+
     // Filters
     const [dateRange, setDateRange] = useState({
         startDate: new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0],
@@ -142,7 +147,7 @@ export default function SalesDashboard() {
                         <div className="grid grid-cols-3 gap-4 mt-8 pb-8 border-b border-slate-50">
                             <div className="text-center">
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Revenue</p>
-                                <p className="text-sm font-black text-slate-900">{theme.companyProfile?.currencySymbol || '₹'}{(salesman.revenue / 1000).toFixed(1)}K</p>
+                                <p className="text-sm font-black text-slate-900">{activeCurrency}{(salesman.revenue / 1000).toFixed(1)}K</p>
                             </div>
                             <div className="text-center border-x border-slate-50">
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Weight</p>
@@ -189,7 +194,7 @@ export default function SalesDashboard() {
 
                         {/* Footer Action */}
                         <div className="mt-10">
-                            <div className="p-4 bg-slate-900 rounded-2xl text-center shadow-xl shadow-indigo-200 cursor-default hover:scale-[1.02] transition-all">
+                            <div className="p-4 bg-slate-900 rounded-2xl text-center shadow-xl shadow-indigo-100 cursor-default hover:scale-[1.02] transition-all">
                                 <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">Performance Tier</p>
                                 <p className="text-white font-black uppercase text-xs mt-1">Elite Sales Force Tier-I</p>
                             </div>
@@ -201,48 +206,50 @@ export default function SalesDashboard() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50/50 p-6 space-y-6">
+        <div className="min-h-screen bg-slate-50/50 p-3 md:p-6 space-y-4 md:space-y-6">
             <Head>
                 <title>Sales Analytics | Jewellery ERP</title>
             </Head>
 
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
-                        <div className="p-2 bg-slate-900 text-white rounded-xl shadow-lg ring-4 ring-slate-100">
-                            <FiTrendingUp size={24} />
-                        </div>
-                        Sales Dashboard
-                    </h1>
-                    <p className="text-slate-500 text-sm font-medium mt-1">Professional analytics for Amount & Weight</p>
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div className="w-full flex justify-between items-center">
+                    <div>
+                        <h1 className="text-xl md:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+                            <div className="p-1.5 md:p-2 bg-slate-900 text-white rounded-xl shadow-lg ring-4 ring-slate-100">
+                                <FiTrendingUp size={20} className="md:w-6 md:h-6" />
+                            </div>
+                            <span className="truncate">Sales Dashboard</span>
+                        </h1>
+                        <p className="text-slate-500 text-[10px] md:text-sm font-medium mt-1 uppercase tracking-wider">Amount & Weight Analytics</p>
+                    </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 bg-white p-2 rounded-2xl shadow-sm border border-slate-100">
-                    <div className="flex items-center gap-2 px-3 border-r border-slate-100">
-                        <FiCalendar className="text-slate-400" />
+                <div className="flex flex-wrap items-center gap-2 md:gap-3 bg-white p-2 rounded-2xl shadow-sm border border-slate-100 w-full lg:w-auto">
+                    <div className="flex items-center gap-1 md:gap-2 px-2 md:px-3 border-r border-slate-100 flex-1 md:flex-none">
+                        <FiCalendar className="text-slate-400 text-xs md:text-base" />
                         <input
                             type="date"
-                            className="text-xs font-bold text-slate-600 focus:outline-none bg-transparent"
+                            className="text-[10px] md:text-xs font-bold text-slate-600 focus:outline-none bg-transparent"
                             value={dateRange.startDate}
                             onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })}
                         />
                         <span className="text-slate-300">-</span>
                         <input
                             type="date"
-                            className="text-xs font-bold text-slate-600 focus:outline-none bg-transparent"
+                            className="text-[10px] md:text-xs font-bold text-slate-600 focus:outline-none bg-transparent"
                             value={dateRange.endDate}
                             onChange={(e) => setDateRange({ ...dateRange, endDate: e.target.value })}
                         />
                     </div>
 
                     {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
-                        <div className="flex items-center gap-2 px-3">
-                            <FiFilter className="text-slate-400" />
-                            <div className="w-[180px]">
+                        <div className="flex items-center gap-2 px-3 flex-1 md:flex-none min-w-[140px]">
+                            <FiFilter className="text-slate-400 text-xs md:text-base" />
+                            <div className="w-full md:w-[180px]">
                                 <SearchableSelect
                                     options={[
-                                        { value: 'all', label: 'Global (All Branches)' },
+                                        { value: 'all', label: 'Global' },
                                         ...branches.map(b => ({ value: b.id.toString(), label: b.name }))
                                     ]}
                                     value={selectedBranch}
@@ -257,67 +264,78 @@ export default function SalesDashboard() {
             </div>
 
             {/* Top KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div className="bg-slate-900 rounded-3xl p-6 relative overflow-hidden group shadow-2xl transition-all hover:-translate-y-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 md:gap-6">
+                <div className="bg-slate-900 rounded-3xl p-4 md:p-6 relative overflow-hidden group shadow-2xl transition-all hover:-translate-y-1">
                     <div className="relative z-10">
                         <div className="flex justify-between items-start mb-4">
-                            <div className="p-2 bg-white/10 rounded-lg backdrop-blur-md text-indigo-300">
+                            <div className="p-2 bg-white/10 rounded-lg backdrop-blur-md text-white/70">
                                 <FiDollarSign size={20} />
                             </div>
-                            <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest bg-white/5 px-2 py-1 rounded-full">Total Revenue</span>
+                            <span className="text-[10px] font-black text-white/50 uppercase tracking-widest bg-white/5 px-2 py-1 rounded-full">Total Revenue</span>
                         </div>
-                        <h3 className="text-3xl font-black text-white tabular-nums">{theme.companyProfile?.currencySymbol || '₹'}{metrics.totalRevenue?.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</h3>
+                        <h3 className="text-2xl md:text-3xl font-black text-white tabular-nums">{activeCurrency}{metrics.totalRevenue?.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</h3>
                         <div className="mt-4 flex items-center gap-2 text-[10px] font-bold text-white/50">
                             <FiArrowUpRight className="text-emerald-400" />
-                            <span>Avg. Invoice: {theme.companyProfile?.currencySymbol || '₹'}{metrics.averageInvoice?.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
+                            <span className="truncate">Avg Invoice: {activeCurrency}{metrics.averageInvoice?.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
                         </div>
                     </div>
-                    <div className="absolute top-[-20px] right-[-20px] w-32 h-32 bg-indigo-500/20 rounded-full blur-3xl group-hover:bg-indigo-500/30 transition-all"></div>
+                    <div className="absolute top-[-20px] right-[-20px] w-32 h-32 bg-primary/20 rounded-full blur-3xl group-hover:bg-primary/30 transition-all"></div>
                 </div>
 
-                <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 group">
+                <div className="bg-white rounded-3xl p-4 md:p-6 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 group">
                     <div className="flex justify-between items-start mb-4">
                         <div className="p-2 bg-amber-50 rounded-lg text-amber-500 group-hover:bg-amber-500 group-hover:text-white transition-all">
                             <FiBox size={20} />
                         </div>
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Gross Weight</span>
                     </div>
-                    <h3 className="text-3xl font-black text-slate-900 tabular-nums">{metrics.grossWeight?.toFixed(3)}<span className="text-xs ml-1 text-slate-400">g</span></h3>
+                    <h3 className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">{metrics.grossWeight?.toFixed(3)}<span className="text-xs ml-1 text-slate-400">g</span></h3>
                     <div className="mt-4 flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase">
                         <FiLayers /> {metrics.invoiceCount} Total Invoices
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 group">
+                <div className="bg-white rounded-3xl p-4 md:p-6 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 group">
                     <div className="flex justify-between items-start mb-4">
                         <div className="p-2 bg-emerald-50 rounded-lg text-emerald-500 group-hover:bg-emerald-500 group-hover:text-white transition-all">
                             <FiActivity size={20} />
                         </div>
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Net Weight</span>
                     </div>
-                    <h3 className="text-3xl font-black text-slate-900 tabular-nums">{metrics.netWeight?.toFixed(3)}<span className="text-xs ml-1 text-slate-400">g</span></h3>
+                    <h3 className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">{metrics.netWeight?.toFixed(3)}<span className="text-xs ml-1 text-slate-400">g</span></h3>
                     <p className="mt-4 text-[10px] font-bold text-slate-400 uppercase">Pure Inventory Handled</p>
                 </div>
 
-                <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 group">
+                <div className="bg-white rounded-3xl p-4 md:p-6 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 group">
                     <div className="flex justify-between items-start mb-4">
                         <div className="p-2 bg-rose-50 rounded-lg text-rose-500 group-hover:bg-rose-500 group-hover:text-white transition-all">
                             <FiLayers size={20} />
                         </div>
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Stone Weight</span>
                     </div>
-                    <h3 className="text-3xl font-black text-slate-900 tabular-nums">{metrics.stoneWeight?.toFixed(3)}<span className="text-xs ml-1 text-slate-400">g</span></h3>
+                    <h3 className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">{metrics.stoneWeight?.toFixed(3)}<span className="text-xs ml-1 text-slate-400">g</span></h3>
                     <p className="mt-4 text-[10px] font-bold text-slate-400 uppercase">Total Gemstone Weight</p>
+                </div>
+
+                <div className="bg-white rounded-3xl p-4 md:p-6 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 group">
+                    <div className="flex justify-between items-start mb-4">
+                        <div className="p-2 bg-indigo-50 rounded-lg text-indigo-500 group-hover:bg-indigo-500 group-hover:text-white transition-all">
+                            <FiTrendingUp size={20} />
+                        </div>
+                        <span className="text-[10px] font-black text-indigo-500 uppercase tracking-[0.1em] font-black">Avg Making %</span>
+                    </div>
+                    <h3 className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">{metrics.avgMakingChargePercent}<span className="text-xs ml-1 text-slate-400">%</span></h3>
+                    <p className="mt-4 text-[10px] font-bold text-slate-400 uppercase">Collection Efficiency</p>
                 </div>
             </div>
 
 
             {/* Row 3: Leaderboards */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-4 md:mb-6">
                 {/* Branch Performance Rankings */}
-                <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm flex flex-col">
+                <div className="bg-white rounded-[2rem] p-6 md:p-8 border border-slate-100 shadow-sm flex flex-col">
                     <h3 className="text-lg font-black text-slate-800 tracking-tight uppercase mb-6 flex items-center gap-2">
-                        <div className="p-1.5 bg-emerald-500 text-white rounded-lg shadow-sm">
+                        <div className="p-1.5 bg-primary text-white rounded-lg shadow-sm">
                             <FiMapPin size={18} />
                         </div>
                         Branch Rankings
@@ -352,14 +370,14 @@ export default function SalesDashboard() {
                                             </div>
                                         </div>
                                         <div className="text-right">
-                                            <p className="text-sm font-black text-slate-900 tabular-nums">{theme.companyProfile?.currencySymbol || '₹'}{(b.revenue / 1000).toFixed(1)}K</p>
+                                            <p className="text-sm font-black text-slate-900 tabular-nums">{activeCurrency}{(b.revenue / 1000).toFixed(1)}K</p>
                                             <p className="text-[10px] font-black text-slate-400 uppercase tabular-nums">Revenue</p>
                                         </div>
                                     </div>
 
                                     <div className="ml-16 mt-3 w-auto h-1 bg-slate-100 rounded-full overflow-hidden">
                                         <div
-                                            className="h-full bg-emerald-500 rounded-full transition-all duration-1000"
+                                            className="h-full bg-primary rounded-full transition-all duration-1000"
                                             style={{ width: `${(b.revenue / (data.branchPerformance[0]?.revenue || 1)) * 100}%` }}
                                         ></div>
                                     </div>
@@ -370,9 +388,9 @@ export default function SalesDashboard() {
                 </div>
 
                 {/* Salesman Leaderboard (Elite Force) */}
-                <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm flex flex-col">
+                <div className="bg-white rounded-[2rem] p-6 md:p-8 border border-slate-100 shadow-sm flex flex-col">
                     <h3 className="text-lg font-black text-slate-800 tracking-tight uppercase mb-6 flex items-center gap-2">
-                        <div className="p-1.5 bg-indigo-500 text-white rounded-lg shadow-sm">
+                        <div className="p-1.5 bg-primary text-white rounded-lg shadow-sm">
                             <FiUsers size={18} />
                         </div>
                         Elite Force
@@ -382,14 +400,14 @@ export default function SalesDashboard() {
                             <div key={idx} className="group relative cursor-pointer" onClick={() => setSelectedSalesman(s)}>
                                 <div className="flex items-center gap-4">
                                     <div className="relative">
-                                        <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center group-hover:border-slate-900 transition-all shadow-sm">
+                                        <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center group-hover:border-primary transition-all shadow-sm">
                                             {s.profileImage ? (
                                                 <img src={getServerUrl(s.profileImage)} alt={s.name} className="w-full h-full object-cover" />
                                             ) : (
                                                 <span className="text-slate-400 font-black text-sm">{s.name[0]}</span>
                                             )}
                                         </div>
-                                        <div className="absolute -top-2 -left-2 w-6 h-6 rounded-lg bg-slate-900 text-white flex items-center justify-center text-[10px] font-black shadow-lg">
+                                        <div className="absolute -top-2 -left-2 w-6 h-6 rounded-lg bg-primary text-white flex items-center justify-center text-[10px] font-black shadow-lg">
                                             {idx + 1}
                                         </div>
                                     </div>
@@ -408,8 +426,8 @@ export default function SalesDashboard() {
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-sm font-black text-slate-900 tabular-nums">{theme.companyProfile?.currencySymbol || '₹'}{(s.revenue / 1000).toFixed(1)}K</p>
-                                        <p className="text-[9px] font-black text-slate-400 uppercase tabular-nums">Taxable: {theme.companyProfile?.currencySymbol || '₹'}{(s.taxableAmount / 1000).toFixed(1)}K</p>
+                                        <p className="text-sm font-black text-slate-900 tabular-nums">{activeCurrency}{(s.revenue / 1000).toFixed(1)}K</p>
+                                        <p className="text-[9px] font-black text-slate-400 uppercase tabular-nums">Taxable: {activeCurrency}{(s.taxableAmount / 1000).toFixed(1)}K</p>
                                     </div>
                                 </div>
 
@@ -427,7 +445,7 @@ export default function SalesDashboard() {
 
                                 <div className="ml-16 mt-3 w-auto h-1 bg-slate-100 rounded-full overflow-hidden">
                                     <div
-                                        className="h-full bg-indigo-500 rounded-full transition-all duration-1000"
+                                        className="h-full bg-primary rounded-full transition-all duration-1000"
                                         style={{ width: `${(s.revenue / (data.salesmen[0]?.revenue || 1)) * 100}%` }}
                                     ></div>
                                 </div>
@@ -436,6 +454,112 @@ export default function SalesDashboard() {
                     </div>
                 </div>
             </div>
+
+            {/* Market Distribution Row */}
+            {data?.countryWise && data.countryWise.length > 0 && (
+                <div className="bg-slate-900 rounded-[1.5rem] md:rounded-[2.5rem] p-6 md:p-10 border border-slate-800 shadow-2xl relative overflow-hidden group mb-6">
+                    <div className="relative z-10">
+                        <div className="flex justify-between items-center mb-10">
+                            <div>
+                                <h3 className="text-2xl font-black text-white tracking-tight uppercase flex items-center gap-3">
+                                    <div className="p-2 bg-white/10 rounded-xl backdrop-blur-md text-primary">
+                                        <FiMapPin size={24} />
+                                    </div>
+                                    Market Distribution
+                                </h3>
+                                <p className="text-white/40 text-[10px] font-black uppercase tracking-[0.2em] mt-2 ml-12">Global Sales & Category Performance</p>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {data.countryWise.map((c, idx) => (
+                                <div key={idx} className="bg-white/5 backdrop-blur-sm rounded-3xl p-6 border border-white/10 hover:bg-white/10 transition-all">
+                                    <div className="flex justify-between items-start mb-6">
+                                        <div>
+                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Origin</p>
+                                            <h4 className="text-xl font-black text-white uppercase">{c.name}</h4>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-sm font-black text-white">{c.currencySymbol || '₹'}{(c.amount / 1000).toFixed(1)}K</p>
+                                            <p className="text-[9px] font-black text-white/30 uppercase">Revenue</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <span className="text-[9px] font-black text-white/20 uppercase tracking-widest">Top Categories</span>
+                                            <div className="h-px flex-1 bg-white/5"></div>
+                                        </div>
+                                        {c.categories.slice(0, 3).map((cat, cIdx) => (
+                                            <div key={cIdx} className="group/cat">
+                                                <div className="flex justify-between items-center text-[11px] mb-1.5">
+                                                    <span className="font-bold text-white/70 group-hover/cat:text-white transition-colors uppercase">{cat.name}</span>
+                                                    <span className="font-black text-white tabular-nums">{cat.weight.toFixed(2)}g</span>
+                                                </div>
+                                                <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+                                                    <div
+                                                        className="h-full bg-primary rounded-full transition-all duration-1000"
+                                                        style={{ width: `${(cat.amount / c.amount) * 100}%` }}
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="mt-8 pt-6 border-t border-white/5 flex justify-between items-center">
+                                        <div className="flex flex-col">
+                                            <span className="text-[8px] font-black text-white/30 uppercase tracking-widest">Net Weight</span>
+                                            <span className="text-sm font-black text-white">{c.weight.toFixed(2)}g</span>
+                                        </div>
+                                        <div className="h-8 w-px bg-white/5"></div>
+                                        <div className="flex flex-col items-end">
+                                            <span className="text-[8px] font-black text-white/30 uppercase tracking-widest">Market Share</span>
+                                            <span className="text-sm font-black text-primary">
+                                                {((c.amount / data.metrics.totalRevenue) * 100).toFixed(1)}%
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    {/* Background decorations */}
+                    <div className="absolute top-[-50px] right-[-50px] w-96 h-96 bg-primary/10 rounded-full blur-[120px]"></div>
+                    <div className="absolute bottom-[-100px] left-[-100px] w-96 h-96 bg-primary/10 rounded-full blur-[120px]"></div>
+                </div>
+            )}
+
+            {/* Stone Type Distribution Row */}
+            {data?.stoneDistribution && data.stoneDistribution.length > 0 && (
+                <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-sm relative overflow-hidden group mb-6 transition-all hover:shadow-xl">
+                    <div className="relative z-10">
+                        <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase flex items-center gap-3 mb-8">
+                            <div className="p-1.5 bg-rose-500 text-white rounded-lg shadow-sm">
+                                <FiActivity size={18} />
+                            </div>
+                            Stone Type Performance
+                        </h3>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {data.stoneDistribution.map((stone, idx) => (
+                                <div key={idx} className="bg-slate-50/50 rounded-3xl p-6 border border-slate-100 hover:bg-white hover:border-primary/20 transition-all group/stone">
+                                    <div className="flex justify-between items-start mb-4">
+                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{stone.name}</p>
+                                        <div className="p-1.5 bg-emerald-50 text-emerald-500 rounded-lg opacity-0 group-hover/stone:opacity-100 transition-all">
+                                            <FiTrendingUp size={14} />
+                                        </div>
+                                    </div>
+                                    <h4 className="text-xl font-black text-slate-900 tabular-nums">{activeCurrency}{stone.amount.toLocaleString('en-IN')}</h4>
+                                    <div className="mt-4 flex justify-between items-center pt-4 border-t border-slate-100">
+                                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Volume</span>
+                                        <span className="text-sm font-black text-slate-700 tabular-nums">{stone.weight.toFixed(3)}g</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                 {/* Category Breakdown */}
@@ -462,12 +586,18 @@ export default function SalesDashboard() {
                         </div>
                         <div className="space-y-4">
                             {data?.categories?.slice(0, 5).map((cat, idx) => (
-                                <div key={idx} className="flex justify-between items-center text-[11px]">
+                                <div className="flex justify-between items-center text-[11px]">
                                     <div className="flex items-center gap-2">
                                         <div className="w-2.5 h-2.5 rounded-full shadow-sm" style={{ backgroundColor: COLORS[idx % COLORS.length] }}></div>
-                                        <span className="font-extrabold text-slate-500 uppercase tracking-tight">{cat.name}</span>
+                                        <div className="flex flex-col">
+                                            <span className="font-extrabold text-slate-500 uppercase tracking-tight">{cat.name}</span>
+                                            <span className="text-[9px] font-bold text-slate-400 uppercase">{cat.billCount} Bills</span>
+                                        </div>
                                     </div>
-                                    <span className="font-black text-slate-800 tabular-nums">{cat.weight.toFixed(2)}g</span>
+                                    <div className="text-right">
+                                        <span className="font-black text-slate-800 tabular-nums block">{cat.weight.toFixed(2)}g</span>
+                                        <span className="text-[10px] font-bold text-primary tabular-nums">{activeCurrency}{(cat.amount / 1000).toFixed(1)}K</span>
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -503,7 +633,7 @@ export default function SalesDashboard() {
                                     </div>
                                     <div className="flex flex-col items-end gap-1">
                                         <div className="text-right">
-                                            <p className="text-xs font-black text-slate-900 tabular-nums">{theme.companyProfile?.currencySymbol || '₹'}{item.revenue.toLocaleString('en-IN')}</p>
+                                            <p className="text-xs font-black text-slate-900 tabular-nums">{activeCurrency}{item.revenue.toLocaleString('en-IN')}</p>
                                             <p className="text-[10px] font-black text-emerald-500 uppercase mt-0.5 tracking-wider">{item.sold} Sold</p>
                                         </div>
                                         {expandedItems[idx] ? <FiChevronUp className="text-slate-400" /> : <FiChevronDown className="text-slate-400" />}
@@ -555,7 +685,7 @@ export default function SalesDashboard() {
                     </div>
                     <div className="flex gap-4">
                         <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-indigo-500"></div>
+                            <div className="w-2 h-2 rounded-full bg-primary"></div>
                             <span className="text-[9px] font-black text-slate-500 uppercase">Revenue</span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -569,8 +699,8 @@ export default function SalesDashboard() {
                         <ComposedChart data={data?.trends}>
                             <defs>
                                 <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.1} />
-                                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                                    <stop offset="5%" stopColor={theme.primaryColor} stopOpacity={0.1} />
+                                    <stop offset="95%" stopColor={theme.primaryColor} stopOpacity={0} />
                                 </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -591,7 +721,7 @@ export default function SalesDashboard() {
                                 contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 25px rgba(0,0,0,0.05)', fontSize: '11px', fontWeight: 700 }}
                                 cursor={{ stroke: '#e2e8f0', strokeWidth: 2 }}
                             />
-                            <Area yAxisId="left" type="monotone" dataKey="amount" fill="url(#colorAmount)" stroke="#6366f1" strokeWidth={3} />
+                            <Area yAxisId="left" type="monotone" dataKey="amount" fill="url(#colorAmount)" stroke={theme.primaryColor} strokeWidth={3} />
                             <Bar yAxisId="right" dataKey="weight" fill="#10b981" radius={[4, 4, 0, 0]} barSize={20} opacity={0.6} />
                         </ComposedChart>
                     </ResponsiveContainer>

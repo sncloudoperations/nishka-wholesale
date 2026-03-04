@@ -88,6 +88,7 @@ export default function NewPOS() {
         mrpRate: '',
         isMrpTaxInclusive: true,
         useTouchCalculation: true,
+        modelMakingSpec: '',
     });
 
     // Grid Items
@@ -385,6 +386,44 @@ export default function NewPOS() {
         if (!isRestored) return;
         localStorage.setItem('pos_other_charges_draft', JSON.stringify(otherCharges));
     }, [otherCharges, isRestored]);
+
+    // Handle session abandonment (unloading tab)
+    useEffect(() => {
+        const handleUnload = () => {
+            // Use browser-level synchronous-ish cleanup for locks
+            // navigator.sendBeacon is the best way for this
+            if (items.length > 0) {
+                const barcodes = items.filter(i => i.barcode).map(i => i.barcode);
+                if (barcodes.length > 0) {
+                    const token = localStorage.getItem('token');
+                    const url = `${getServerUrl()}/api/barcodes/unlock-batch`; // We'll create a batch unlock endpoint
+                    const data = JSON.stringify({ barcodes });
+
+                    // sendBeacon doesn't support headers easily, so we might need a workaround or just rely on session cookie if applicable
+                    // But since we use Bearer token, we might need a specific endpoint or just ignore it for now as a "best effort"
+                    // Alternatively, rely on the 20-min timeout in the backend.
+
+                    // For now, let's try a standard fetch with 'keepalive' which is supported in modern browsers for this purpose
+                    fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: data,
+                        keepalive: true
+                    }).catch(() => { });
+                }
+            }
+        };
+
+        window.addEventListener('beforeunload', handleUnload);
+        return () => {
+            window.removeEventListener('beforeunload', handleUnload);
+            // Also cleanup on component unmount
+            handleUnload();
+        };
+    }, [items]);
 
     // --- Calculations ---
 
@@ -748,13 +787,72 @@ export default function NewPOS() {
             stoneCharge: '',
             metalRate: '',
             barcodeNo: '',
+            modelMakingSpec: '',
         });
 
         // Focus back to start
         if (barcodeInputRef.current) barcodeInputRef.current.focus();
     };
 
-    const handleRemoveItem = (index) => {
+    const handleGridItemChange = (index, e) => {
+        const { name, value, type, checked } = e.target;
+        const val = type === 'checkbox' ? checked : value;
+
+        setItems(prevItems => {
+            const newItems = [...prevItems];
+            const updatedItem = { ...newItems[index], [name]: val };
+
+            // Trigger Recalculation for this specific row
+            const branchState = branches.find(b => b.id === parseInt(headerData.branchId))?.state;
+            const customerState = customers.find(c => c.id === parseInt(headerData.customerId))?.state;
+            const isInterState = (branchState && customerState && branchState.trim().toLowerCase() !== customerState.trim().toLowerCase());
+
+            const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
+
+            const calc = calculateLineItem({
+                ...updatedItem,
+                boardRate: sanitizedBoardRate
+            }, headerData.globalGstRate, isInterState, headerData.conv);
+
+            newItems[index] = {
+                ...updatedItem,
+                netWeight: calc.netWeight,
+                pureWeight: calc.pureWeight,
+                metalRate: calc.metalRate,
+                finalAmount: calc.finalAmount,
+                gstAmount: calc.gstAmount,
+                grandTotal: calc.grandTotal,
+                mcPerGramValue: calc.mcPerGramValue,
+
+                // Tax Breakdown
+                isInterState: calc.isInterState,
+                cgstAmount: calc.cgstAmount,
+                sgstAmount: calc.sgstAmount,
+                igstAmount: calc.igstAmount,
+
+                // Detail Fields
+                gstLs: calc.gstLs,
+                rate995: calc.rate995,
+                metalValue: calc.metalValue,
+                mcPr: calc.mcPr,
+                mcPure: calc.mcPure,
+                stoneCharge: calc.stoneCharge
+            };
+
+            return newItems;
+        });
+    };
+
+    const handleRemoveItem = async (index) => {
+        const item = items[index];
+        if (item?.barcode) {
+            try {
+                // Try to unlock in backend
+                await api.post('/barcodes/unlock', { barcode: item.barcode });
+            } catch (err) {
+                console.error("Failed to unlock barcode:", item.barcode, err);
+            }
+        }
         setItems(prev => prev.filter((_, i) => i !== index));
     };
 
@@ -840,7 +938,18 @@ export default function NewPOS() {
         }
     };
 
-    const performReset = () => {
+    const performReset = async () => {
+        // Unlock all items in cart before clearing
+        for (const item of items) {
+            if (item.barcode) {
+                try {
+                    await api.post('/barcodes/unlock', { barcode: item.barcode });
+                } catch (err) {
+                    console.error("Reset unlock failed for:", item.barcode);
+                }
+            }
+        }
+
         setItems([]);
         setOtherCharges([]);
         setHeaderData({
@@ -949,6 +1058,15 @@ export default function NewPOS() {
                     stoneCharge: data.stoneCharge,
                     gstRate: data.gstRate,
 
+                    // Advanced Pricing Details
+                    makingChargePercent: data.makingChargePercent,
+                    makingChargePerGram: data.makingChargePerGram,
+                    makingChargeFixed: data.makingChargeFixed,
+                    mrpRate: data.mrpRate,
+                    isMrpTaxInclusive: data.isMrpTaxInclusive,
+                    useTouchCalculation: data.useTouchCalculation,
+                    modelMakingSpec: data.modelMakingSpec,
+
                     // Calculated
                     metalRate: calc.metalRate,
                     finalAmount: calc.finalAmount,
@@ -1039,7 +1157,7 @@ export default function NewPOS() {
     };
 
     return (
-        <div className="flex flex-col h-[calc(100vh-175px)] bg-white font-sans text-xs overflow-hidden rounded-lg shadow-sm border border-gray-200">
+        <div className="flex flex-col h-[calc(100vh-140px)] md:h-[calc(100vh-175px)] bg-white font-sans text-xs overflow-hidden rounded-lg shadow-sm border border-gray-200">
             <Head>
                 <title>POS Sale | Jewellery ERP</title>
             </Head>
@@ -1071,11 +1189,11 @@ export default function NewPOS() {
                 </div>
 
                 {/* Form Grid */}
-                <div className={`px-3 py-3 bg-gray-50/50 border-b border-gray-200 transition-all duration-300 overflow-hidden ${headerCollapsed ? 'max-h-0 py-0 opacity-0' : 'max-h-[500px] opacity-100'}`}>
-                    <div className="grid grid-cols-12 gap-4">
+                <div className={`px-3 py-3 bg-gray-50/50 border-b border-gray-200 transition-all duration-300 overflow-hidden ${headerCollapsed ? 'max-h-0 py-0 opacity-0' : 'max-h-[1000px] lg:max-h-[500px] opacity-100'}`}>
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
                         {/* Transaction Metadata Group */}
-                        <div className="col-span-12 lg:col-span-7 grid grid-cols-12 gap-3 bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
-                            <div className="col-span-3">
+                        <div className="col-span-12 lg:col-span-7 grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
+                            <div className="col-span-12 sm:col-span-3">
                                 <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                                     <FaLayerGroup className="text-primary/70" /> Voucher Type
                                 </label>
@@ -1084,13 +1202,13 @@ export default function NewPOS() {
                                         options={transactionTypes.filter(t => !/pur|chase/i.test(t.name)).map(t => ({ value: t.id, label: t.name }))}
                                         value={headerData.transactionTypeId}
                                         onChange={(val) => setHeaderData({ ...headerData, transactionTypeId: val })}
-                                        placeholder="Select Type"
+                                        placeholder="Type"
                                         className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
                                         fixed={true}
                                     />
                                 </div>
                             </div>
-                            <div className="col-span-4">
+                            <div className="col-span-12 sm:col-span-4">
                                 <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                                     <FaMapMarkerAlt className="text-primary/70" /> Branch
                                 </label>
@@ -1099,14 +1217,14 @@ export default function NewPOS() {
                                         options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
                                         value={headerData.branchId?.toString()}
                                         onChange={(val) => setHeaderData({ ...headerData, branchId: val })}
-                                        placeholder="Select Branch"
+                                        placeholder="Branch"
                                         className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
                                         disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
                                         fixed={true}
                                     />
                                 </div>
                             </div>
-                            <div className="col-span-3">
+                            <div className="col-span-6 sm:col-span-3">
                                 <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                                     <FaCalendarAlt className="text-primary/70" /> Date
                                 </label>
@@ -1115,14 +1233,14 @@ export default function NewPOS() {
                                     name="billDate"
                                     value={headerData.billDate}
                                     onChange={handleHeaderChange}
-                                    className="w-full bg-white border border-gray-300 rounded px-2 h-8 text-xs focus:ring-1 focus:ring-primary outline-none transition-shadow"
+                                    className="w-full bg-white border border-gray-300 rounded px-2 h-8 text-[11px] focus:ring-1 focus:ring-primary outline-none transition-shadow"
                                 />
                             </div>
-                            <div className="col-span-2">
+                            <div className="col-span-6 sm:col-span-2">
                                 <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
                                     <FaBarcode className="text-primary/70" /> No.
                                 </label>
-                                <div className="bg-primary-light border border-primary/20 rounded px-2 h-8 flex items-center text-xs font-bold text-primary font-mono">
+                                <div className="bg-primary-light border border-primary/20 rounded px-2 h-8 flex items-center text-[11px] font-bold text-primary font-mono justify-center sm:justify-start">
                                     {headerData.billSeries ? `${headerData.billSeries}/271` : '271'}
                                 </div>
                             </div>
@@ -1137,9 +1255,9 @@ export default function NewPOS() {
                                 <span className="flex items-center gap-1.5"><FaChartLine className="text-yellow-600" /> Gold & GST Rate</span>
                             </label>
 
-                            <div className="flex gap-2 items-center relative z-10">
+                            <div className="flex flex-wrap sm:flex-nowrap gap-2 items-center relative z-10">
                                 {/* 1. GOLD RATE INPUT */}
-                                <div className="flex-[2] flex border border-yellow-200 rounded overflow-hidden h-8 bg-white shadow-inner focus-within:ring-1 focus-within:ring-yellow-500 transition-all">
+                                <div className="flex-[2] min-w-[120px] flex border border-yellow-200 rounded overflow-hidden h-8 bg-white shadow-inner focus-within:ring-1 focus-within:ring-yellow-500 transition-all">
                                     <div className="px-2.5 flex items-center bg-yellow-100/40 border-r border-yellow-200 text-yellow-600 font-bold text-[10px] font-mono">
                                         GOLD
                                     </div>
@@ -1153,7 +1271,7 @@ export default function NewPOS() {
                                 </div>
 
                                 {/* 2. CONVERSION % (99.5) */}
-                                <div className="flex-1 flex border border-blue-200 rounded overflow-hidden h-8 bg-white shadow-inner focus-within:ring-1 focus-within:ring-blue-500 transition-all">
+                                <div className="flex-1 min-w-[70px] flex border border-blue-200 rounded overflow-hidden h-8 bg-white shadow-inner focus-within:ring-1 focus-within:ring-blue-500 transition-all">
                                     <div className="px-1.5 flex items-center bg-primary-light border-r border-primary/20 text-primary font-bold text-[9px] uppercase tracking-tighter">
                                         99.5
                                     </div>
@@ -1168,7 +1286,7 @@ export default function NewPOS() {
                                 </div>
 
                                 {/* 3. GLOBAL GST % */}
-                                <div className="flex-1 flex border border-indigo-200 rounded overflow-hidden h-8 bg-white shadow-inner focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
+                                <div className="flex-1 min-w-[70px] flex border border-indigo-200 rounded overflow-hidden h-8 bg-white shadow-inner focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
                                     <div className="px-1.5 flex items-center bg-primary-light border-r border-primary/20 text-primary font-bold text-[9px] uppercase tracking-tighter">
                                         GST%
                                     </div>
@@ -1185,8 +1303,8 @@ export default function NewPOS() {
                         </div>
 
                         {/* People & Account Group (Themed Tonal) */}
-                        <div className="col-span-12 grid grid-cols-12 gap-4 bg-indigo-50/30 p-3 rounded-lg border border-indigo-100/50 shadow-sm items-center">
-                            <div className="col-span-2">
+                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 bg-indigo-50/30 p-3 rounded-lg border border-indigo-100/50 shadow-sm items-center">
+                            <div className="col-span-12 md:col-span-2">
                                 <label className="text-[10px] font-bold text-indigo-700/70 uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
                                     <FaUserTie className="text-primary/70" /> Salesman
                                 </label>
@@ -1196,7 +1314,7 @@ export default function NewPOS() {
                                             options={salesmen.map(s => ({ value: s.id, label: s.name }))}
                                             value={headerData.salesmanId}
                                             onChange={(val) => setHeaderData(prev => ({ ...prev, salesmanId: val }))}
-                                            placeholder="Select"
+                                            placeholder="Staff"
                                             className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
                                             fixed={true}
                                         />
@@ -1225,7 +1343,7 @@ export default function NewPOS() {
                                     })()}
                                 </div>
                             </div>
-                            <div className="col-span-3">
+                            <div className="col-span-12 md:col-span-3">
                                 <label className="text-[10px] font-bold text-indigo-700/70 uppercase tracking-wider flex items-center justify-between mb-1.5">
                                     <span className="flex items-center gap-1.5"><FaUserCircle className="text-primary/70" /> Party Account</span>
                                     <button onClick={() => setIsCustomerModalOpen(true)} className="text-primary hover:opacity-80 text-[9px] font-bold tracking-tight bg-white px-1.5 py-0.5 rounded border border-primary/20 shadow-xs transition-all">+ NEW</button>
@@ -1238,7 +1356,7 @@ export default function NewPOS() {
                                             const cust = customers.find(c => c.id === val);
                                             setHeaderData({ ...headerData, customerId: val, customerName: cust?.name || '' });
                                         }}
-                                        placeholder="Search Party (F4)..."
+                                        placeholder="Party (F4)..."
                                         className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
                                         fixed={true}
                                     />
@@ -1246,23 +1364,23 @@ export default function NewPOS() {
                             </div>
 
                             {/* Customer Identity Card (The "Blank Space" Utilizer) */}
-                            <div className="col-span-7">
+                            <div className="col-span-12 md:col-span-7">
                                 {headerData.customerId ? (() => {
                                     const cust = customers.find(c => c.id === parseInt(headerData.customerId));
                                     return (
-                                        <div className="bg-white border border-indigo-200/60 rounded-lg p-2 flex items-center gap-4 h-[58px] shadow-sm animate-in fade-in slide-in-from-right-2 duration-300">
+                                        <div className="bg-white border border-indigo-200/60 rounded-lg p-2 flex items-center gap-3 md:gap-4 h-auto md:h-[58px] shadow-sm animate-in fade-in slide-in-from-right-2 duration-300">
                                             {/* Avatar/Initial */}
-                                            <div className="flex-none w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg shadow-md border-2 border-white ring-2 ring-primary-light">
+                                            <div className="flex-none w-8 h-8 md:w-10 md:h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm md:text-lg shadow-md border-2 border-white ring-2 ring-primary-light">
                                                 {cust?.name?.[0]?.toUpperCase() || 'C'}
                                             </div>
 
                                             {/* Details Grid */}
-                                            <div className="flex-1 grid grid-cols-3 gap-x-4 gap-y-1">
-                                                <div className="col-span-2">
+                                            <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-1">
+                                                <div className="col-span-1 sm:col-span-2">
                                                     <div className="text-[11px] font-black text-primary-dark truncate leading-tight flex items-center gap-1">
                                                         {cust?.name} <span className="text-[8px] bg-primary-light text-primary px-1.5 py-0.5 rounded-full font-bold uppercase tracking-tighter">{cust?.partyType || 'B2C'}</span>
                                                     </div>
-                                                    <div className="flex items-center gap-3 mt-0.5">
+                                                    <div className="flex flex-wrap items-center gap-2 md:gap-3 mt-0.5">
                                                         <span className="flex items-center gap-1 text-[10px] text-gray-400 font-medium">
                                                             <FaPhone className="text-[9px] text-indigo-400" /> {cust?.phone || '--'}
                                                         </span>
@@ -1271,11 +1389,11 @@ export default function NewPOS() {
                                                         </span>
                                                     </div>
                                                 </div>
-                                                <div className="col-span-1 border-l border-gray-100 pl-4 flex flex-col justify-center">
+                                                <div className="col-span-1 border-t sm:border-t-0 sm:border-l border-gray-100 pt-1 sm:pt-0 sm:pl-4 flex sm:flex-col justify-between sm:justify-center">
                                                     <span className="text-[9px] text-gray-400 font-bold uppercase tracking-widest flex items-center gap-1">
                                                         <FaWallet size={9} /> Balance
                                                     </span>
-                                                    <span className="text-sm font-black text-red-600 flex items-center gap-0.5">
+                                                    <span className="text-xs sm:text-sm font-black text-red-600 flex items-center gap-0.5">
                                                         ₹0.00 <span className="text-[9px] font-bold opacity-80 mt-0.5">Dr</span>
                                                     </span>
                                                 </div>
@@ -1283,7 +1401,7 @@ export default function NewPOS() {
 
                                             {/* Secondary Tags/GST */}
                                             {cust?.gstin && (
-                                                <div className="flex-none border-l border-gray-100 pl-3">
+                                                <div className="hidden sm:block flex-none border-l border-gray-100 pl-3">
                                                     <div className="text-[8px] text-gray-400 font-bold uppercase mb-0.5">GSTIN</div>
                                                     <div className="text-[10px] font-mono font-bold text-primary bg-primary-light px-1.5 py-0.5 rounded border border-primary/20">{cust.gstin}</div>
                                                 </div>
@@ -1294,7 +1412,7 @@ export default function NewPOS() {
                                     <div className="bg-indigo-100/40 border border-dashed border-indigo-200 rounded-lg p-2 h-[58px] flex items-center justify-center">
                                         <div className="flex items-center gap-2 text-indigo-400">
                                             <FaUserCircle className="opacity-40" size={20} />
-                                            <span className="text-[10px] font-bold uppercase tracking-widest opacity-60">Select a party to view profile</span>
+                                            <span className="text-[10px] font-bold uppercase tracking-widest opacity-60">Party Profile Summary</span>
                                         </div>
                                     </div>
                                 )}
@@ -1306,17 +1424,17 @@ export default function NewPOS() {
 
             {/* --- ACTION BAR --- */}
             {/* --- ACTION BAR --- */}
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-white border-b border-gray-200 shadow-sm z-10">
-                <div className="relative flex-1 max-w-md">
+            <div className="flex flex-col sm:flex-row items-center gap-2 px-3 py-2 bg-white border-b border-gray-200 shadow-sm z-10">
+                <div className="relative w-full sm:flex-1 sm:max-w-md">
                     <input
                         ref={barcodeInputRef}
                         onKeyDown={handleBarcodeKeyDown}
-                        className="w-full border border-gray-300 rounded pl-8 pr-2 h-7 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-                        placeholder={isReturnMode ? "Enter Invoice Number (F2)..." : "Scan Barcode (F2)..."}
+                        className="w-full border border-gray-300 rounded pl-8 pr-2 h-8 sm:h-7 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                        placeholder={isReturnMode ? "Invoice No (F2)..." : "Scan SKU (F2)..."}
                     />
                     <FaBarcode className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={12} />
                 </div>
-                <div className="flex items-center gap-2 ml-auto">
+                <div className="flex items-center gap-2 w-full sm:w-auto justify-end sm:ml-auto">
                     <button
                         onClick={() => setShowOtherChargesModal(true)}
                         className="bg-indigo-50 text-indigo-600 px-4 h-7 rounded hover:bg-indigo-100 font-bold flex items-center gap-2 text-xs transition-colors border border-indigo-200"
@@ -1369,17 +1487,17 @@ export default function NewPOS() {
                     >
                         <FaSave size={11} /> SAVE
                     </button>
-                    <button onClick={() => setPrintData({ items, headerData, totals, company })} className="bg-gray-800 text-white px-4 h-7 rounded hover:bg-gray-700 font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"><FaPrint size={11} /> PRINT</button>
+                    <button onClick={() => setPrintData({ items, headerData, totals, company })} className="bg-gray-800 text-white px-3 sm:px-4 h-8 sm:h-7 rounded hover:bg-gray-700 font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"><FaPrint size={11} /> <span className="hidden sm:inline">PRINT</span></button>
                 </div>
             </div>
 
             {/* --- DATA GRID --- */}
             <div className="flex-1 overflow-auto bg-white relative">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full text-left border-collapse min-w-[800px] sm:min-w-full">
                     <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 sticky top-0 z-10 shadow-sm leading-none">
                         <tr className="h-8">
-                            <th className="px-2 border-r border-gray-200 w-8 text-center bg-gray-100"></th>
-                            <th className="px-2 border-r border-gray-200 w-10 text-center font-semibold text-[11px]">#</th>
+                            <th className="px-1 sm:px-2 border-r border-gray-200 w-8 text-center bg-gray-100"></th>
+                            <th className="px-1 sm:px-2 border-r border-gray-200 w-8 sm:w-10 text-center font-semibold text-[10px] sm:text-[11px]">#</th>
                             <th className="px-2 border-r border-gray-200 font-semibold text-[11px]">Item Name</th>
                             <th className="px-2 border-r border-gray-200 w-24 font-semibold text-[11px]">Barcode</th>
                             <th className="px-2 border-r border-gray-200 w-12 text-center font-semibold text-[11px]">Qty</th>
@@ -1434,6 +1552,11 @@ export default function NewPOS() {
                                                         mrpRate: s.productModels?.[0]?.mrpRate || s.product?.productModels?.[0]?.mrpRate || s.mrpRate || '',
                                                         isMrpTaxInclusive: s.productModels?.[0]?.isMrpTaxInclusive ?? s.product?.productModels?.[0]?.isMrpTaxInclusive ?? s.isMrpTaxInclusive ?? true,
                                                         useTouchCalculation: s.productModels?.[0]?.useTouchCalculation ?? s.product?.productModels?.[0]?.useTouchCalculation ?? s.useTouchCalculation ?? true,
+                                                        modelMakingSpec: (s.productModels?.[0]?.mrpRate || s.product?.productModels?.[0]?.mrpRate) ? `₹${s.productModels?.[0]?.mrpRate || s.product?.productModels?.[0]?.mrpRate} MRP` :
+                                                            ((s.productModels?.[0]?.makingChargeFixed || s.product?.productModels?.[0]?.makingChargeFixed) ? `₹${s.productModels?.[0]?.makingChargeFixed || s.product?.productModels?.[0]?.makingChargeFixed} Fixed` :
+                                                                ((s.productModels?.[0]?.makingChargePercent || s.product?.productModels?.[0]?.makingChargePercent) ? `${s.productModels?.[0]?.makingChargePercent || s.product?.productModels?.[0]?.makingChargePercent}% Percent` :
+                                                                    ((s.productModels?.[0]?.makingChargePerGram || s.product?.productModels?.[0]?.makingChargePerGram) ? `₹${s.productModels?.[0]?.makingChargePerGram || s.product?.productModels?.[0]?.makingChargePerGram}/g` :
+                                                                        (s.productModels?.[0]?.useTouchCalculation || s.product?.productModels?.[0]?.useTouchCalculation ? 'Touch Based' : '')))),
                                                     }));
                                                 } else {
                                                     const prod = opt.data;
@@ -1460,6 +1583,11 @@ export default function NewPOS() {
                                                         mrpRate: prod?.productModels?.[0]?.mrpRate || '',
                                                         isMrpTaxInclusive: prod?.productModels?.[0]?.isMrpTaxInclusive ?? true,
                                                         useTouchCalculation: prod?.productModels?.[0]?.useTouchCalculation ?? true,
+                                                        modelMakingSpec: prod?.productModels?.[0]?.mrpRate ? `₹${prod.productModels[0].mrpRate} MRP` :
+                                                            (prod?.productModels?.[0]?.makingChargeFixed ? `₹${prod.productModels[0].makingChargeFixed} Fixed` :
+                                                                (prod?.productModels?.[0]?.makingChargePercent ? `${prod.productModels[0].makingChargePercent}% Percent` :
+                                                                    (prod?.productModels?.[0]?.makingChargePerGram ? `₹${prod.productModels[0].makingChargePerGram}/g` :
+                                                                        (prod?.productModels?.[0]?.useTouchCalculation ? 'Touch Based' : '')))),
                                                     }));
                                                 }
                                             }}
@@ -1630,10 +1758,21 @@ export default function NewPOS() {
                         {items.map((item, index) => (
                             <React.Fragment key={index}>
                                 <tr className="hover:bg-blue-50 group border-b border-gray-100 min-h-[32px] transition-colors">
-                                    <td className="px-2 text-center cursor-pointer text-gray-400 hover:text-primary" onClick={() => toggleRow(index)}>
-                                        {expandedRows.has(index) ? <FaChevronUp size={10} /> : <FaChevronDown size={10} />}
+                                    <td className="px-1 text-center group/btn relative">
+                                        <div className="flex items-center justify-center gap-1">
+                                            <button
+                                                onClick={() => handleRemoveItem(index)}
+                                                className="text-red-400 hover:text-red-600 transition-colors p-1"
+                                                title="Remove Item"
+                                            >
+                                                <FaTrash size={10} />
+                                            </button>
+                                            <div className="cursor-pointer text-gray-400 hover:text-primary" onClick={() => toggleRow(index)}>
+                                                {expandedRows.has(index) ? <FaChevronUp size={10} /> : <FaChevronDown size={10} />}
+                                            </div>
+                                        </div>
                                     </td>
-                                    <td className="px-2 text-center text-gray-400 text-xs">{index + 1}</td>
+                                    <td className="px-1 text-center text-gray-400 text-[10px]">{index + 1}</td>
                                     <td className="px-2 font-medium text-gray-800 text-xs py-1">
                                         <div className="flex flex-col gap-0.5">
                                             <div className="flex items-center gap-2">
@@ -1669,27 +1808,31 @@ export default function NewPOS() {
                                         </div>
                                     </td>
                                     <td className="px-2 text-gray-500 font-mono text-[11px]">{item.barcode}</td>
-                                    <td className="px-2 text-center text-xs">{item.quantity}</td>
+                                    <td className="px-2 text-center text-xs font-bold">{item.quantity}</td>
                                     <td className="px-2 text-right font-mono text-xs">{Number(item.grossWeight).toFixed(3)}</td>
-                                    <td className="px-2 text-right font-mono text-gray-600 text-[11px]">{item.baseTouch || item.productTouch}</td>
-                                    <td className="px-2 text-right font-mono text-primary font-bold text-[11px]">
-                                        <div className="flex flex-col items-end">
-                                            <span>{item.useTouchCalculation ? item.salesTouch : '-'}</span>
-                                            <span className={`text-[7px] font-black uppercase px-1 rounded ${item.useTouchCalculation ? 'text-primary/60 bg-primary/5' : 'text-gray-400 bg-gray-50'}`}>
-                                                {item.useTouchCalculation ? 'TCH' : 'MAN'}
-                                            </span>
+                                    <td className="px-2 text-right font-mono text-[11px]">
+                                        <div className="flex flex-col items-end leading-tight">
+                                            <span className="text-gray-400 text-[9px]">{item.baseTouch || item.productTouch}</span>
+                                            <div className="flex items-center gap-1">
+                                                <span className="font-bold text-primary">{item.salesTouch || '-'}</span>
+                                                <span className={`text-[7px] font-black uppercase px-0.5 rounded ${item.useTouchCalculation ? 'bg-primary/5 text-primary/60' : 'bg-gray-100 text-gray-400'}`}>
+                                                    {item.useTouchCalculation ? 'TCH' : 'MAN'}
+                                                </span>
+                                            </div>
                                         </div>
                                     </td>
                                     <td className="px-2 text-right font-mono font-bold text-gray-700 text-xs">{Number(item.netWeight).toFixed(3)}</td>
-                                    <td className="px-2 text-right font-mono text-gray-600 text-[11px]">
+                                    <td className="px-2 text-right font-mono text-orange-600 font-bold text-[11px]">
+                                        {Number(item.metalRate || 0).toFixed(0)}
+                                    </td>
+                                    <td className="px-2 text-right font-mono text-gray-800 text-[11px] font-semibold">
                                         {parseSafe(item.finalAmount).toFixed(0)}
                                     </td>
                                     <td className="px-2 text-right font-mono text-gray-500 text-[10px]">
                                         {parseSafe(item.gstAmount).toFixed(0)}
                                     </td>
-                                    <td className="px-2 text-right font-bold relative group text-xs text-gray-800">
-                                        <span>{(parseSafe(item.finalAmount) + parseSafe(item.gstAmount)).toFixed(0)}</span>
-                                        <button onClick={() => handleRemoveItem(index)} className="absolute right-0 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center justify-center text-red-500 bg-white shadow-md border border-gray-100 w-5 h-5 rounded-full"><FaTrash size={10} /></button>
+                                    <td className="px-2 text-right font-black text-xs text-gray-950 bg-slate-50 border-l border-white/50">
+                                        <span>{Number(parseSafe(item.finalAmount) + parseSafe(item.gstAmount)).toFixed(0)}</span>
                                     </td>
                                 </tr>
                                 {/* Expanded Details */}
@@ -1705,11 +1848,23 @@ export default function NewPOS() {
                                                     </div>
                                                     <div className="flex gap-1.5 border-l border-gray-200 pl-3">
                                                         <span className="text-gray-400 uppercase font-bold">St.Wt:</span>
-                                                        <span className="text-gray-900 font-bold">{Number(item.stoneWeight).toFixed(3)}</span>
+                                                        <input
+                                                            name="stoneWeight"
+                                                            value={item.stoneWeight}
+                                                            onChange={(e) => handleGridItemChange(index, e)}
+                                                            className="w-12 h-4 border border-gray-300 rounded text-right px-1 focus:ring-1 focus:ring-primary outline-none"
+                                                            disabled={user?.role !== 'admin'}
+                                                        />
                                                     </div>
                                                     <div className="flex gap-1.5 border-l border-gray-200 pl-3">
                                                         <span className="text-gray-400 uppercase font-bold">St.Amt:</span>
-                                                        <span className="text-gray-900 font-bold">₹{Number(item.stoneCharge).toFixed(0)}</span>
+                                                        <input
+                                                            name="stoneCharge"
+                                                            value={item.stoneCharge}
+                                                            onChange={(e) => handleGridItemChange(index, e)}
+                                                            className="w-14 h-4 border border-gray-300 rounded text-right px-1 focus:ring-1 focus:ring-primary outline-none"
+                                                            disabled={user?.role !== 'admin'}
+                                                        />
                                                     </div>
                                                     <div className="flex gap-1.5 border-l border-gray-200 pl-3 text-gray-400">
                                                         <span className="uppercase font-bold">MC:</span>
@@ -1717,75 +1872,147 @@ export default function NewPOS() {
                                                     </div>
                                                 </div>
 
-                                                {/* Calculation Breakdown Grid */}
-                                                <div className="grid grid-cols-4 gap-2">
-                                                    {/* Metal Valuation Column Group */}
-                                                    <div className="space-y-1.5">
-                                                        <div className="bg-yellow-50 px-2 py-1 rounded border border-yellow-100 leading-tight">
-                                                            <div className="text-[8px] text-yellow-600 uppercase font-bold">1. GST Less Rate</div>
-                                                            <div className="text-gray-900 font-bold text-[10px]">{Number(item.gstLs || 0).toFixed(2)}</div>
-                                                        </div>
-                                                        <div className="bg-primary-light px-2 py-1 rounded border border-primary/20 leading-tight">
-                                                            <div className="text-[8px] text-primary uppercase font-bold">2. 995 Rate (Conv: {item.conv}%)</div>
-                                                            <div className="text-gray-900 font-bold text-[10px]">{Number(item.rate995 || 0).toFixed(2)}</div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="space-y-1.5">
-                                                        <div className="bg-green-50 px-2 py-1 rounded border border-green-100 leading-tight">
-                                                            <div className="text-[8px] text-green-600 uppercase font-bold">3. Metal Rate (Tch: {item.productTouch})</div>
-                                                            <div className="text-gray-900 font-bold text-[10px]">{Number(item.metalRate || 0).toFixed(2)}</div>
-                                                        </div>
-                                                        <div className="bg-primary-light/40 px-2 py-1 rounded border border-primary/10 leading-tight">
-                                                            <div className="text-[8px] text-primary uppercase font-bold">4. Metal Value</div>
-                                                            <div className="text-gray-900 font-bold text-[10px]">₹{Number(item.metalValue || (item.metalRate * item.netWeight)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Making Charge Column Group */}
-                                                    <div className="space-y-1.5">
-                                                        <div className="bg-orange-50 px-2 py-1 rounded border border-orange-100 leading-tight">
-                                                            <div className="text-[8px] text-orange-600 uppercase font-bold">5. {item.useTouchCalculation ? 'Touch Diff' : 'Pricing Mode'}</div>
-                                                            <div className="text-gray-900 font-bold text-[10px]">
-                                                                {item.useTouchCalculation ?
-                                                                    `${(Number(item.mcPr || 0)).toFixed(2)}%` :
-                                                                    (parseFloat(item.mrpRate) > 0 ? 'MRP' : (parseFloat(item.makingChargeFixed) > 0 ? 'FIXED' : (parseFloat(item.makingChargePercent) > 0 ? 'PERCENT' : 'MANUAL')))
-                                                                }
+                                                {/* Calculation Breakdown Grid - Rearranged to 3-column Layout */}
+                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                                    {/* Column 1: Metal Valuation Breakdown */}
+                                                    <div className="space-y-2 bg-white/30 p-2 rounded border border-gray-100 shadow-sm">
+                                                        <div className="text-[9px] text-gray-400 font-black uppercase tracking-widest mb-1 border-b border-gray-100 pb-1">1. Metal Valuation Flow</div>
+                                                        <div className="grid grid-cols-2 gap-2">
+                                                            <div className="bg-yellow-50 px-2 py-1.5 rounded border border-yellow-200/50">
+                                                                <div className="text-[8px] text-yellow-700 uppercase font-black mb-0.5">GST Less Rate</div>
+                                                                <div className="text-gray-900 font-bold text-[10px]">{Number(item.gstLs || 0).toFixed(2)}</div>
+                                                            </div>
+                                                            <div className="bg-primary-light/30 px-2 py-1.5 rounded border border-primary/20">
+                                                                <div className="text-[8px] text-primary uppercase font-black mb-0.5">995 Rate (Conv: {item.conv}%)</div>
+                                                                <div className="text-gray-900 font-bold text-[10px]">{Number(item.rate995 || 0).toFixed(2)}</div>
+                                                            </div>
+                                                            <div className="bg-green-50 px-2 py-1.5 rounded border border-green-200/50">
+                                                                <div className="text-[8px] text-green-700 uppercase font-black mb-0.5">Metal Rate (Tch: {item.productTouch})</div>
+                                                                <div className="text-gray-900 font-bold text-[10px]">{Number(item.metalRate || 0).toFixed(2)}</div>
+                                                            </div>
+                                                            <div className="bg-primary/10 px-2 py-1.5 rounded border border-primary/10">
+                                                                <div className="text-[8px] text-primary uppercase font-black mb-0.5">Metal Total Value</div>
+                                                                <div className="text-gray-950 font-black text-[10px]">₹{Number(item.metalValue || (item.metalRate * item.netWeight)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
                                                             </div>
                                                         </div>
-                                                        <div className="bg-purple-50 px-2 py-1 rounded border border-purple-100 leading-tight">
-                                                            <div className="text-[8px] text-purple-600 uppercase font-bold">6. {item.useTouchCalculation ? 'Making Pure' : 'Charge Details'}</div>
-                                                            <div className="text-gray-900 font-bold text-[10px]">
-                                                                {item.useTouchCalculation ?
-                                                                    Number(item.mcPure || 0).toFixed(4) :
-                                                                    (parseFloat(item.mrpRate) > 0 ? `₹${item.mrpRate} ${item.isMrpTaxInclusive ? '(Incl)' : '(Excl)'}` :
-                                                                        (parseFloat(item.makingChargeFixed) > 0 ? `₹${item.makingChargeFixed}` :
-                                                                            (parseFloat(item.makingChargePercent) > 0 ? `${item.makingChargePercent}%` : `₹${item.makingCharge}/g`)))
-                                                                }
+                                                        {item.useTouchCalculation && (
+                                                            <div className="bg-purple-50 px-2.5 py-1.5 rounded border border-purple-100 flex items-center justify-between text-[9px]">
+                                                                <div className="flex flex-col">
+                                                                    <span className="text-[7px] text-purple-600 font-black uppercase">MC Pure</span>
+                                                                    <span className="font-bold text-gray-800">{Number(item.mcPure || 0).toFixed(4)}</span>
+                                                                </div>
+                                                                <div className="h-4 w-px bg-purple-200" />
+                                                                <div className="flex flex-col text-right">
+                                                                    <span className="text-[7px] text-purple-600 font-black uppercase">Touch Diff %</span>
+                                                                    <span className="font-bold text-gray-800">{Number(item.mcPr || 0).toFixed(2)}%</span>
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Column 2: Making Charge Configuration */}
+                                                    <div className="space-y-2 bg-orange-50/20 p-2 rounded border border-orange-100 shadow-sm flex flex-col">
+                                                        <div className="flex items-center justify-between border-b border-orange-100 pb-1 mb-1">
+                                                            <div className="text-[9px] text-orange-600 font-black uppercase tracking-widest">2. Making Details</div>
+                                                            <div className="text-[7px] px-1.5 rounded-full bg-orange-100 text-orange-700 font-bold border border-orange-200 uppercase">
+                                                                {item.useTouchCalculation ? 'Touch based' : (parseFloat(item.mrpRate) > 0 ? 'MRP Mode' : 'Standard')}
+                                                            </div>
+                                                        </div>
+                                                        <div className="grid grid-cols-2 gap-x-3 md:gap-x-4 gap-y-2 md:gap-y-3 flex-1 px-1">
+                                                            <div className="flex flex-col gap-1">
+                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tighter">Making %</span>
+                                                                <input
+                                                                    name="makingChargePercent"
+                                                                    value={item.makingChargePercent}
+                                                                    onChange={(e) => handleGridItemChange(index, e)}
+                                                                    className="w-full h-7 border border-gray-200 rounded px-2 focus:ring-1 focus:ring-primary outline-none text-[11px] bg-white font-mono font-bold text-right shadow-sm disabled:bg-gray-50 disabled:text-gray-400"
+                                                                    disabled={user?.role !== 'admin' || item.useTouchCalculation}
+                                                                    placeholder="0%"
+                                                                />
+                                                            </div>
+                                                            <div className="flex flex-col gap-1">
+                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tighter">MC Per Gram</span>
+                                                                <input
+                                                                    name="makingCharge"
+                                                                    value={item.makingCharge}
+                                                                    onChange={(e) => handleGridItemChange(index, e)}
+                                                                    className="w-full h-7 border border-gray-200 rounded px-2 focus:ring-1 focus:ring-primary outline-none text-[11px] bg-white font-mono font-bold text-right shadow-sm disabled:bg-gray-50 disabled:text-gray-400"
+                                                                    disabled={user?.role !== 'admin' || item.useTouchCalculation}
+                                                                    placeholder="0"
+                                                                />
+                                                            </div>
+                                                            <div className="flex flex-col gap-1">
+                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tighter">Fixed Piece</span>
+                                                                <input
+                                                                    name="makingChargeFixed"
+                                                                    value={item.makingChargeFixed}
+                                                                    onChange={(e) => handleGridItemChange(index, e)}
+                                                                    className="w-full h-7 border border-gray-200 rounded px-2 focus:ring-1 focus:ring-primary outline-none text-[11px] bg-white font-mono font-bold text-right shadow-sm disabled:bg-gray-50 disabled:text-gray-400"
+                                                                    disabled={user?.role !== 'admin' || item.useTouchCalculation}
+                                                                    placeholder="Fixed"
+                                                                />
+                                                            </div>
+                                                            <div className="flex flex-col gap-1">
+                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tighter">MRP Rate</span>
+                                                                <div className="flex items-center gap-1">
+                                                                    <input
+                                                                        name="mrpRate"
+                                                                        value={item.mrpRate}
+                                                                        onChange={(e) => handleGridItemChange(index, e)}
+                                                                        className="flex-1 h-7 border border-gray-200 rounded px-2 min-w-0 md:min-w-[60px] focus:ring-1 focus:ring-primary outline-none text-[11px] bg-white font-mono font-bold text-right shadow-sm disabled:bg-gray-50 disabled:text-gray-400"
+                                                                        disabled={user?.role !== 'admin' || item.useTouchCalculation}
+                                                                        placeholder="0.00"
+                                                                    />
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => handleGridItemChange(index, { target: { name: 'isMrpTaxInclusive', value: !item.isMrpTaxInclusive, type: 'checkbox', checked: !item.isMrpTaxInclusive } })}
+                                                                        className={`h-7 px-1 rounded border font-black text-[7px] uppercase transition-all shadow-sm ${item.isMrpTaxInclusive ? 'bg-slate-800 text-white border-slate-900' : 'bg-white text-slate-400 border-gray-200'}`}
+                                                                        disabled={user?.role !== 'admin' || item.useTouchCalculation}
+                                                                    >
+                                                                        {item.isMrpTaxInclusive ? 'Incl' : 'Excl'}
+                                                                    </button>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
 
-                                                    {/* Summary Column Group */}
-                                                    <div className="space-y-1.5">
-                                                        <div className="bg-teal-50 px-2 py-1 rounded border border-teal-100 leading-tight">
-                                                            <div className="text-[8px] text-teal-600 uppercase font-bold">7. Making Charge {parseFloat(item.mrpRate) > 0 ? '(Residual)' : (item.useTouchCalculation ? '(Touch Diff)' : '')}</div>
-                                                            <div className="text-gray-900 font-bold text-[10px]">₹{Number(item.mcPerGramValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                                    {/* Column 3: Final Integration & Summary */}
+                                                    <div className="space-y-2 flex flex-col">
+                                                        <div className="bg-blue-50/50 px-3 py-2 rounded border border-blue-100 shadow-sm flex-1">
+                                                            <div className="text-[8px] text-blue-600 font-black uppercase mb-1 border-b border-blue-100 pb-1">3. Valuation Summary</div>
+                                                            <div className="space-y-2">
+                                                                <div className="flex justify-between items-center bg-teal-50/80 px-2 py-1.5 rounded border border-teal-100">
+                                                                    <span className="text-[8px] text-teal-700 uppercase font-black">Final Making Charge</span>
+                                                                    <span className="text-gray-900 font-black text-[11px]">₹{Number(item.mcPerGramValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                </div>
+                                                                <div className="flex justify-between items-center bg-white px-2 py-1.5 rounded border border-blue-100/30">
+                                                                    <span className="text-[8px] text-gray-400 uppercase font-black">Line Item Taxable</span>
+                                                                    <span className="text-gray-900 font-bold text-[11px]">₹{Number(item.finalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                </div>
+                                                            </div>
                                                         </div>
-                                                        <div className="bg-primary-dark px-2 py-1 rounded border border-primary-dark leading-tight shadow-sm">
-                                                            <div className="text-[7px] text-white/50 uppercase font-bold">Taxable Amount</div>
-                                                            <div className="text-white font-bold text-[10px]">₹{Number(item.finalAmount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                                        <div className="bg-primary px-3 py-2 rounded-lg border border-primary shadow-lg text-white">
+                                                            <div className="flex flex-col gap-1.5">
+                                                                <div className="flex justify-between items-center">
+                                                                    <div className="text-[7px] text-white/60 uppercase font-bold">GST ({item.gstRate}%)</div>
+                                                                    <div className="text-[9px] font-bold">₹{Number(item.gstAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                                                                </div>
+                                                                <div className="border-t border-white/20 pt-1 flex items-center justify-between">
+                                                                    <span className="text-[8px] text-white/70 uppercase font-black tracking-widest">Net Total (Incl. GST)</span>
+                                                                    <span className="text-[14px] font-black tracking-tight">₹{(Number(item.finalAmount || 0) + Number(item.gstAmount || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
 
-                                                {/* Stone Splitup Table */}
-                                                {item.stones?.length > 0 && (
-                                                    <div className="mt-2 border rounded overflow-hidden">
-                                                        <table className="w-full text-[9px] font-mono">
-                                                            <thead className="bg-slate-200/50 text-slate-500 font-bold uppercase tracking-tighter">
+                                                {/* Stones Table Section */}
+                                                {item.stones && item.stones.length > 0 && (
+                                                    <div className="mt-2 border border-gray-200 rounded overflow-hidden">
+                                                        <table className="w-full text-left border-collapse">
+                                                            <thead className="bg-slate-200/50 text-slate-500 font-bold uppercase tracking-tighter text-[8px]">
                                                                 <tr>
-                                                                    <th className="px-2 py-1 text-left">Stone</th>
+                                                                    <th className="px-2 py-1">Stone</th>
                                                                     <th className="px-2 py-1 text-right">Pcs</th>
                                                                     <th className="px-2 py-1 text-right">Weight</th>
                                                                     <th className="px-2 py-1 text-center">Unit</th>
@@ -1794,7 +2021,7 @@ export default function NewPOS() {
                                                                     <th className="px-2 py-1 text-left">Description</th>
                                                                 </tr>
                                                             </thead>
-                                                            <tbody className="divide-y divide-slate-100 bg-white">
+                                                            <tbody className="divide-y divide-slate-100 bg-white text-[9px]">
                                                                 {item.stones.map((st, sIndex) => (
                                                                     <tr key={sIndex}>
                                                                         <td className="px-2 py-1 font-bold text-slate-700">{st.stone?.name || 'Stone'}</td>
@@ -1812,8 +2039,8 @@ export default function NewPOS() {
                                                 )}
 
                                                 {/* Tax Footer */}
-                                                <div className="flex justify-between items-center text-[10px] font-mono border-t border-gray-200 pt-1">
-                                                    <div className="flex gap-4 items-center">
+                                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[10px] font-mono border-t border-gray-200 pt-1">
+                                                    <div className="flex flex-wrap gap-x-4 gap-y-1 items-center">
                                                         <div className="text-gray-500">
                                                             <span className="uppercase font-bold mr-1">GST ({item.gstRate}%):</span>
                                                             <span className="text-primary font-bold tracking-tight">₹{Number(item.gstAmount || 0).toFixed(2)}</span>
@@ -1829,7 +2056,7 @@ export default function NewPOS() {
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <div className="text-[9px] text-gray-400 uppercase italic">
+                                                    <div className="text-[8px] sm:text-[9px] text-gray-400 uppercase italic">
                                                         Formula: Metal + Making + Stone ({Number(item.stoneCharge || 0).toFixed(2)})
                                                     </div>
                                                 </div>
@@ -1856,7 +2083,7 @@ export default function NewPOS() {
                                 <td className="px-2 text-indigo-400 font-mono text-[10px]">{charge.hsn || '--'}</td>
                                 <td className="px-2 text-center text-xs font-bold text-gray-700">{charge.quantity}</td>
                                 <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
-                                <td className="px-2 text-right font-mono text-gray-700 text-[11px]">{Number(charge.rate).toFixed(0)}</td>
+                                <td className="px-2 text-right font-mono text-indigo-600 font-bold text-[11px]">{Number(charge.rate).toFixed(0)}</td>
                                 <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
                                 <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
                                 <td className="px-2 text-right font-mono text-gray-700 font-bold text-[11px]">
@@ -1877,61 +2104,58 @@ export default function NewPOS() {
                             </tr>
                         ))}
 
-                    </tbody>
-                </table>
-            </div>
+                    </tbody >
+                </table >
+            </div >
 
             {/* --- FOOTER SECTION --- */}
             <div className="flex-none border-t border-gray-300">
-                <div className="flex items-center justify-between px-4 py-3 border-b overflow-x-auto" style={{ backgroundColor: theme.primaryColor, color: 'white', borderColor: `${theme.primaryColor}20` }}>
-                    <div className="flex gap-2 items-center">
+                <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-4 py-3 border-b overflow-hidden" style={{ backgroundColor: theme.primaryColor, color: 'white', borderColor: `${theme.primaryColor}20` }}>
+                    <div className="flex flex-wrap gap-2 items-center mb-3 lg:mb-0">
                         {/* Weights */}
                         <div className="flex border border-white/20 rounded overflow-hidden h-8">
-
-                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">Gross</div>
-                            <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[50px] font-mono">{totals.grossWeight.toFixed(3)}</div>
+                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Gross</div>
+                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.grossWeight.toFixed(3)}</div>
                         </div>
                         <div className="flex border border-white/20 rounded overflow-hidden h-8">
-                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">Net</div>
-                            <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[50px] font-mono">{totals.netWeight.toFixed(3)}</div>
+                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Net</div>
+                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.netWeight.toFixed(3)}</div>
                         </div>
                         <div className="flex border border-white/20 rounded overflow-hidden h-8">
-                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">Stone</div>
-                            <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[50px] font-mono">{totals.stoneWeight.toFixed(3)}</div>
+                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Stone</div>
+                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.stoneWeight.toFixed(3)}</div>
                         </div>
                         <div className="flex border border-white/20 rounded overflow-hidden h-8 border-yellow-400/30">
-                            <div className="bg-yellow-400/20 px-2 flex items-center border-r border-yellow-400/20 text-[10px] font-bold text-yellow-100 uppercase">Pure Wt</div>
-                            <div className="bg-yellow-400/10 px-2 flex items-center text-[12px] font-black text-white min-w-[50px] font-mono">{totals.pureWeight.toFixed(3)}</div>
+                            <div className="bg-yellow-400/20 px-2 flex items-center border-r border-yellow-400/20 text-[9px] sm:text-[10px] font-bold text-yellow-100 uppercase">Pure</div>
+                            <div className="bg-yellow-400/10 px-2 flex items-center text-[11px] sm:text-[12px] font-black text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.pureWeight.toFixed(3)}</div>
                         </div>
 
-
-
                         {/* Taxable & GST */}
-                        <div className="flex border border-white/20 rounded overflow-hidden h-8 ml-2">
-                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">Taxable</div>
-                            <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[90px] justify-end font-mono">₹{totals.salesTaxable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
+                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Taxable</div>
+                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[80px] sm:min-w-[90px] justify-end font-mono">₹{totals.salesTaxable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                         </div>
 
                         {totals.returnTaxable > 0 && (
                             <div className="flex border border-red-300 rounded overflow-hidden h-8">
-                                <div className="bg-red-500/30 px-2 flex items-center border-r border-red-300/30 text-[10px] font-bold text-white uppercase">Return</div>
-                                <div className="bg-white/10 px-2 flex items-center text-[12px] font-bold text-white min-w-[80px] justify-end font-mono">-₹{totals.returnTaxable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                <div className="bg-red-500/30 px-2 flex items-center border-r border-red-300/30 text-[9px] sm:text-[10px] font-bold text-white uppercase">Return</div>
+                                <div className="bg-white/10 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[70px] sm:min-w-[80px] justify-end font-mono">-₹{totals.returnTaxable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                             </div>
                         )}
 
-                        <div className="flex border border-white/20 rounded overflow-hidden h-8 ml-2">
-                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[10px] font-bold text-white/80 uppercase">
+                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
+                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">
                                 {totals.totalIgst > 0 ? 'IGST' : 'GST'}
                             </div>
-                            <div className="bg-white/5 px-2 flex items-center text-[12px] font-bold text-white min-w-[70px] justify-end font-mono">
+                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[60px] sm:min-w-[70px] justify-end font-mono">
                                 ₹{totals.totalTax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </div>
                         </div>
 
                         {/* Net Payable - High Contrast */}
-                        <div className="flex border border-white/40 rounded overflow-hidden h-8 ml-2 shadow-lg ring-1 ring-white/20">
-                            <div className="bg-white/20 px-2 flex items-center border-r border-white/20 text-[10px] font-bold uppercase text-white">
-                                Net Payable
+                        <div className="flex border border-white/40 rounded overflow-hidden h-8 shadow-lg ring-1 ring-white/20">
+                            <div className="bg-white/20 px-2 flex items-center border-r border-white/20 text-[9px] sm:text-[10px] font-bold uppercase text-white">
+                                Net
                             </div>
                             <div className="bg-white px-3 flex items-center text-[11px] font-bold font-mono" style={{ color: theme.primaryColor }}>
                                 ₹{totals.grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1939,9 +2163,9 @@ export default function NewPOS() {
                         </div>
                     </div>
 
-                    <div className="text-right flex items-center gap-5 ml-4">
-                        <div className="text-[11px] text-white/60 font-bold uppercase tracking-widest whitespace-nowrap">Balance Due</div>
-                        <div className="text-2xl font-bold font-mono leading-none tracking-tight text-white drop-shadow-sm">
+                    <div className="text-right flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-5 border-t border-white/10 pt-2 lg:pt-0 lg:border-t-0">
+                        <div className="text-[10px] sm:text-[11px] text-white/60 font-bold uppercase tracking-widest whitespace-nowrap">Net Balance Due</div>
+                        <div className="text-xl sm:text-2xl font-bold font-mono leading-none tracking-tight text-white drop-shadow-sm">
                             ₹{totals.grandTotal?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </div>
                     </div>
@@ -1993,71 +2217,73 @@ export default function NewPOS() {
                 )}
             </div>
             {/* Image Preview Modal with Lens Zoom */}
-            {viewingImage && (
-                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setViewingImage(null)}>
-                    <div className="bg-white rounded-xl shadow-2xl p-4 relative max-w-xl w-full overflow-hidden" onClick={e => e.stopPropagation()}>
-                        <button
-                            onClick={() => setViewingImage(null)}
-                            className="absolute top-3 right-3 p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors z-[210] shadow-sm"
-                        >
-                            <FaTimes size={14} className="text-gray-600" />
-                        </button>
-
-                        <div className="flex flex-col gap-4">
-                            <div className="flex items-center gap-2 border-b pb-2">
-                                <FaSearchPlus className="text-primary" />
-                                <h3 className="font-bold text-gray-800 text-sm italic uppercase tracking-wider">Lens Zoom Inspector</h3>
-                            </div>
-
-                            {/* ZOOM CONTAINER */}
-                            <div
-                                className="relative w-full aspect-square bg-gray-50 rounded-lg border overflow-hidden cursor-crosshair group"
-                                onMouseEnter={() => setShowLens(true)}
-                                onMouseLeave={() => setShowLens(false)}
-                                onMouseMove={(e) => {
-                                    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
-                                    const x = ((e.clientX - left) / width) * 100;
-                                    const y = ((e.clientY - top) / height) * 100;
-                                    setZoomPos({ x, y });
-                                }}
+            {
+                viewingImage && (
+                    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setViewingImage(null)}>
+                        <div className="bg-white rounded-xl shadow-2xl p-4 relative max-w-xl w-full overflow-hidden" onClick={e => e.stopPropagation()}>
+                            <button
+                                onClick={() => setViewingImage(null)}
+                                className="absolute top-3 right-3 p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors z-[210] shadow-sm"
                             >
-                                <img
-                                    src={getServerUrl(viewingImage)}
-                                    alt="Product"
-                                    className="w-full h-full object-contain"
-                                />
+                                <FaTimes size={14} className="text-gray-600" />
+                            </button>
 
-                                {/* LENS EFFECT */}
-                                {showLens && (
-                                    <div
-                                        className="absolute pointer-events-none border-2 border-white/80 rounded-full shadow-2xl"
-                                        style={{
-                                            width: '180px',
-                                            height: '180px',
-                                            top: `${zoomPos.y}%`,
-                                            left: `${zoomPos.x}%`,
-                                            transform: 'translate(-50%, -50%)',
-                                            backgroundImage: `url(${getServerUrl(viewingImage)})`,
-                                            backgroundSize: '400%',
-                                            backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
-                                            boxShadow: '0 0 40px rgba(0,0,0,0.5)',
-                                            zIndex: 20
-                                        }}
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center gap-2 border-b pb-2">
+                                    <FaSearchPlus className="text-primary" />
+                                    <h3 className="font-bold text-gray-800 text-sm italic uppercase tracking-wider">Lens Zoom Inspector</h3>
+                                </div>
+
+                                {/* ZOOM CONTAINER */}
+                                <div
+                                    className="relative w-full aspect-square bg-gray-50 rounded-lg border overflow-hidden cursor-crosshair group"
+                                    onMouseEnter={() => setShowLens(true)}
+                                    onMouseLeave={() => setShowLens(false)}
+                                    onMouseMove={(e) => {
+                                        const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+                                        const x = ((e.clientX - left) / width) * 100;
+                                        const y = ((e.clientY - top) / height) * 100;
+                                        setZoomPos({ x, y });
+                                    }}
+                                >
+                                    <img
+                                        src={getServerUrl(viewingImage)}
+                                        alt="Product"
+                                        className="w-full h-full object-contain"
                                     />
-                                )}
-                            </div>
 
-                            <div className="flex justify-between items-center px-2">
-                                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Hover to magnify details</p>
-                                <div className="flex items-center gap-1.5 text-primary">
-                                    <FaSearchPlus size={10} />
-                                    <span className="text-[10px] font-black">4X ZOOM</span>
+                                    {/* LENS EFFECT */}
+                                    {showLens && (
+                                        <div
+                                            className="absolute pointer-events-none border-2 border-white/80 rounded-full shadow-2xl"
+                                            style={{
+                                                width: '180px',
+                                                height: '180px',
+                                                top: `${zoomPos.y}%`,
+                                                left: `${zoomPos.x}%`,
+                                                transform: 'translate(-50%, -50%)',
+                                                backgroundImage: `url(${getServerUrl(viewingImage)})`,
+                                                backgroundSize: '400%',
+                                                backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
+                                                boxShadow: '0 0 40px rgba(0,0,0,0.5)',
+                                                zIndex: 20
+                                            }}
+                                        />
+                                    )}
+                                </div>
+
+                                <div className="flex justify-between items-center px-2">
+                                    <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Hover to magnify details</p>
+                                    <div className="flex items-center gap-1.5 text-primary">
+                                        <FaSearchPlus size={10} />
+                                        <span className="text-[10px] font-black">4X ZOOM</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            )}
+                )
+            }
             {/* Confirmation Modal */}
             <ConfirmationModal
                 isOpen={confirmModal.isOpen}
@@ -2069,17 +2295,19 @@ export default function NewPOS() {
                 confirmLabel={confirmModal.confirmLabel}
                 cancelLabel="Cancel"
             />
-            {showOtherChargesModal && (
-                <OtherChargesModal
-                    isOpen={showOtherChargesModal}
-                    onClose={() => setShowOtherChargesModal(false)}
-                    onSave={(charges) => {
-                        setOtherCharges(charges);
-                        setShowOtherChargesModal(false);
-                    }}
-                    initialCharges={otherCharges}
-                />
-            )}
-        </div>
+            {
+                showOtherChargesModal && (
+                    <OtherChargesModal
+                        isOpen={showOtherChargesModal}
+                        onClose={() => setShowOtherChargesModal(false)}
+                        onSave={(charges) => {
+                            setOtherCharges(charges);
+                            setShowOtherChargesModal(false);
+                        }}
+                        initialCharges={otherCharges}
+                    />
+                )
+            }
+        </div >
     );
 }

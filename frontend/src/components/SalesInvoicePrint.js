@@ -73,8 +73,35 @@ const SalesInvoicePrint = React.forwardRef(({ data, pageSize = 'A4' }, ref) => {
             g.makingChargeTotal += parseFloat(item.makingChargeTotal || 0);
             g.stoneCharges += parseFloat(item.stoneCharges || 0);
             g.total += parseFloat(item.total || 0);
+
+            // Aggregate Stones (from SaleItemStone)
+            if (item.stones && item.stones.length > 0) {
+                if (!g.stonesMap) g.stonesMap = new Map();
+                item.stones.forEach(s => {
+                    const sKey = s.stoneId || s.id || 'Stone';
+                    if (!g.stonesMap.has(sKey)) {
+                        g.stonesMap.set(sKey, {
+                            name: s.stone?.name || s.description || 'Stone',
+                            pieces: 0,
+                            weight: 0,
+                            rate: parseFloat(s.rate || 0),
+                            amount: 0,
+                            unit: s.unit || 'ct'
+                        });
+                    }
+                    const sg = g.stonesMap.get(sKey);
+                    sg.pieces += (parseInt(s.pieces) || 0);
+                    sg.weight += parseFloat(s.weight || 0);
+                    sg.amount += parseFloat(s.amount || 0);
+                });
+            }
         });
-        return Array.from(map.values());
+
+        // Convert stonesMap to array for each group
+        return Array.from(map.values()).map(g => ({
+            ...g,
+            stones: g.stonesMap ? Array.from(g.stonesMap.values()) : []
+        }));
     }, [sale?.items]);
 
     // Calculate Tax Summary
@@ -238,7 +265,21 @@ const SalesInvoicePrint = React.forwardRef(({ data, pageSize = 'A4' }, ref) => {
                         {groupedItems.map((group, idx) => (
                             <tr key={group.key}>
                                 <td className="text-center">{idx + 1}</td>
-                                <td className="font-bold uppercase text-[10px]">{group.productName}</td>
+                                <td className="font-bold uppercase text-[10px]">
+                                    {group.productName}
+                                    {group.stones && group.stones.length > 0 && (
+                                        <div className="mt-1 border-l border-slate-300 pl-2 font-normal normal-case text-[8px] text-slate-600">
+                                            {group.stones.map((s, sIdx) => (
+                                                <div key={sIdx} className="flex gap-2 mb-0.5">
+                                                    <span className="font-bold">{s.name}</span>
+                                                    <span>{s.pieces} Pcs | {s.weight.toFixed(3)} {s.unit}</span>
+                                                    <span className="ml-auto">₹{s.rate.toLocaleString()} / {s.unit}</span>
+                                                    <span className="font-bold text-black min-w-[50px] text-right">₹{s.amount.toLocaleString()}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </td>
                                 <td className="text-center font-bold">{group.purity}</td>
                                 <td className="text-center font-bold">{group.qty % 1 === 0 ? group.qty : group.qty.toFixed(2)}</td>
                                 <td className="text-right">{group.grossWeight.toFixed(3)}</td>

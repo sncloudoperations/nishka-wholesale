@@ -130,7 +130,25 @@ const EstimatePrint = React.forwardRef(({ data, estimate, company: companyProp }
                             const touch = parseFloat(item.salesTouch || item.productTouch || item.purity || 0);
                             return (
                                 <tr key={idx} className="border-b border-gray-200">
-                                    <td className="py-1">{item.product?.name || item.name}</td>
+                                    <td className="py-1">
+                                        <div>{item.product?.name || item.name}</div>
+                                        {item.stones && item.stones.length > 0 && (
+                                            <div className="pl-2 mt-1 space-y-0.5" style={{ fontSize: '9px', color: '#4b5563' }}>
+                                                {item.stones.map((s, si) => (
+                                                    <div key={si} className="flex gap-2 font-medium">
+                                                        <span>{s.stone?.name || s.description || 'Stone'}:</span>
+                                                        <span>{s.pieces} Pcs</span>
+                                                        <span>|</span>
+                                                        <span>{formatSafe(s.weight, 3)} {s.unit || 'ct'}</span>
+                                                        <span>|</span>
+                                                        <span>@ {formatSafe(s.rate)}</span>
+                                                        <span>=</span>
+                                                        <span className="font-bold">₹{formatSafe(s.amount)}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </td>
                                     <td className="text-center py-1">{item.quantity}</td>
                                     <td className="text-right py-1">{formatSafe(item.grossWeight || 0, 3)}</td>
                                     <td className="text-right py-1">{formatSafe(item.stoneWeight || 0, 3)}</td>

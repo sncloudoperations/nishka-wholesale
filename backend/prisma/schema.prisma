@@ -1308,6 +1308,8 @@ model ProductModel {
   orderItems          OrderItem[]
   allowedBranches     Branch[]     @relation("ModelAllowedBranches")
   jobCards            JobCard[]
+  barcodeMasters      BarcodeMaster[]
+  barcodeReversals    BarcodeReversal[]
 }
 
 
@@ -1415,6 +1417,7 @@ model BarcodeMaster {
   product        Product?            @relation(fields: [productId], references: [id])
   designId       Int?
   designCode     String?
+  design         ProductModel?       @relation(fields: [designId], references: [id])
   huid           String?
   purity         String?
   grossWeight    Decimal             @db.Decimal(10, 3)
@@ -1474,6 +1477,9 @@ model BarcodeReversal {
   branchId         Int?
   branch           Branch?  @relation(fields: [branchId], references: [id])
   purchaseInvoice  String?
+  designId         Int?
+  designCode       String?
+  design           ProductModel? @relation(fields: [designId], references: [id])
   
   @@index([branchId])
   @@index([reversalDate])

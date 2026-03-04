@@ -169,7 +169,12 @@ exports.getAllSales = async (req, res) => {
       where,
       include: {
         customer: true,
-        items: { include: { product: true } },
+        items: {
+          include: {
+            product: true,
+            stones: { include: { stone: true } }
+          }
+        },
         salesman: { select: { name: true } }
       },
       orderBy: [

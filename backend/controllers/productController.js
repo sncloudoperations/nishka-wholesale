@@ -166,13 +166,32 @@ exports.updateProduct = async (req, res) => {
 // Delete Product
 exports.deleteProduct = async (req, res) => {
   const { id } = req.params;
+  const productId = parseInt(id);
+
   try {
-    await prisma.product.delete({ where: { id: parseInt(id) } });
+    // Check for specific dependencies before attempting delete to provide better error messages
+    const [stockCount, saleCount, barcodeCount] = await Promise.all([
+      prisma.productStock.count({ where: { productId, quantity: { gt: 0 } } }),
+      prisma.saleItem.count({ where: { productId } }),
+      prisma.barcodeMaster.count({ where: { productId } })
+    ]);
+
+    if (stockCount > 0) {
+      return res.status(400).json({ error: 'Cannot delete product: There is existing stock for this item across branches.' });
+    }
+    if (barcodeCount > 0) {
+      return res.status(400).json({ error: 'Cannot delete product: Active barcodes are already generated for this item.' });
+    }
+    if (saleCount > 0) {
+      return res.status(400).json({ error: 'Cannot delete product: This item has been used in sales transactions.' });
+    }
+
+    await prisma.product.delete({ where: { id: productId } });
     res.json({ message: 'Product deleted' });
   } catch (error) {
     if (error.code === 'P2003') {
       return res.status(400).json({
-        message: 'Cannot delete product because it has associated records (stock, sales, or barcodes).'
+        error: 'Cannot delete product because it has associated records in the system (stock, sales, or barcodes).'
       });
     }
     res.status(500).json({ error: error.message });

@@ -5,7 +5,7 @@ import { MENU_STRUCTURE } from '@/lib/menuStructure';
 import { useTabs } from '@/context/TabContext';
 import { FiChevronDown, FiGrid, FiSearch, FiSettings } from 'react-icons/fi';
 
-export default function TopNavigation() {
+export default function TopNavigation({ isMobile = false, onClose = () => { } }) {
   const router = useRouter();
   const { addTab } = useTabs();
   const [user, setUser] = useState(null);
@@ -36,6 +36,7 @@ export default function TopNavigation() {
   }, [router.pathname]);
 
   const handleMouseEnter = (groupTitle) => {
+    if (isMobile) return;
     if (closeTimeoutRef.current) {
       clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
@@ -48,6 +49,7 @@ export default function TopNavigation() {
   };
 
   const handleMouseLeave = () => {
+    if (isMobile) return;
     closeTimeoutRef.current = setTimeout(() => {
       setActiveDropdown(null);
       setMenuSearch(''); // Clear menu search when closing
@@ -59,6 +61,7 @@ export default function TopNavigation() {
     addTab({ name: item.name, path: item.path });
     setActiveDropdown(null);
     setSearchTerm(''); // Clear search on selection
+    if (isMobile) onClose();
   };
 
   useEffect(() => {
@@ -139,6 +142,110 @@ export default function TopNavigation() {
       [groupName]: !prev[groupName]
     }));
   };
+
+  const toggleDropdown = (groupTitle) => {
+    if (!isMobile) return;
+    setActiveDropdown(prev => prev === groupTitle ? null : groupTitle);
+  };
+
+  if (isMobile) {
+    return (
+      <div className="flex flex-col gap-2">
+        {/* Search Bar for Mobile */}
+        <div className="relative mb-4" ref={searchRef}>
+          <div className="relative">
+            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Quick search modules..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-800 placeholder-slate-400"
+            />
+          </div>
+          {searchTerm && searchResults.length > 0 && (
+            <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-xl py-2 z-[60] max-h-[300px] overflow-y-auto">
+              {searchResults.map((item, idx) => (
+                <div
+                  key={idx}
+                  onClick={() => handleItemClick(item)}
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  <item.icon className="text-slate-400" />
+                  <div className="flex flex-col">
+                    <span className="font-medium">{item.name}</span>
+                    <span className="text-[10px] text-slate-400 uppercase tracking-wider">{item.group}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Vertical Menu Groups */}
+        {filteredGroups.map((group, idx) => {
+          const isDropdownActive = activeDropdown === group.title;
+          return (
+            <div key={idx} className="border border-gray-100 rounded-xl overflow-hidden mb-1">
+              <button
+                onClick={() => toggleDropdown(group.title)}
+                className={`w-full flex items-center justify-between px-4 py-3 transition-colors ${isDropdownActive ? 'bg-primary text-white' : 'bg-white text-slate-700 hover:bg-gray-50'}`}
+              >
+                <div className="flex items-center gap-3">
+                  {group.icon && <group.icon className={isDropdownActive ? 'text-white' : 'text-primary'} size={18} />}
+                  <span className="text-sm font-bold uppercase tracking-wide">{group.title}</span>
+                </div>
+                <FiChevronDown className={`transition-transform duration-300 ${isDropdownActive ? 'rotate-180' : ''}`} />
+              </button>
+
+              {isDropdownActive && (
+                <div className="bg-gray-50/50 py-1">
+                  {/* Main items */}
+                  {group.items?.map((item) => (
+                    <div
+                      key={item.path}
+                      onClick={() => handleItemClick(item)}
+                      className={`flex items-center gap-3 px-6 py-3 text-sm cursor-pointer transition-colors ${router.pathname === item.path ? 'bg-primary-light text-primary-dark font-bold' : 'text-slate-600 hover:bg-white'}`}
+                    >
+                      <item.icon className={router.pathname === item.path ? 'text-primary' : 'text-slate-400'} />
+                      <span>{item.name}</span>
+                    </div>
+                  ))}
+
+                  {/* Sub-groups */}
+                  {group.subGroups?.map((sg, sgIdx) => (
+                    <div key={sgIdx} className="border-t border-gray-100/50">
+                      <div
+                        onClick={() => toggleGroup(sg.name)}
+                        className="flex items-center justify-between px-6 py-2.5 cursor-pointer bg-white/50"
+                      >
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{sg.name}</span>
+                        <FiChevronDown className={`text-slate-300 transition-transform ${expandedGroups[sg.name] ? 'rotate-180' : ''}`} />
+                      </div>
+                      {expandedGroups[sg.name] && (
+                        <div className="bg-white/80">
+                          {sg.items.map((item) => (
+                            <div
+                              key={item.path}
+                              onClick={() => handleItemClick(item)}
+                              className={`flex items-center gap-3 px-8 py-3 text-sm cursor-pointer transition-colors ${router.pathname === item.path ? 'bg-primary-light text-primary-dark font-bold' : 'text-slate-500 hover:bg-gray-50'}`}
+                            >
+                              <item.icon className={router.pathname === item.path ? 'text-primary' : 'text-slate-300'} />
+                              <span>{item.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <nav className="bg-gradient-to-r from-primary-dark to-primary px-4 h-12 flex items-center justify-between gap-1 shadow-md relative z-30">

@@ -53,10 +53,14 @@ exports.createPurchase = async (req, res) => {
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      console.log('TX START: Resolving company and effective date');
+      // 1. Resolve Company and effective date
+      const company = await tx.companyProfile.findFirst();
+      console.log('TX START: Resolving company and effective date', company?.companyName);
+
       // Fetch Branch Settings for Bill Date
       const branch = await tx.branch.findUnique({ where: { id: branchId } });
       const effectiveDate = req.body.purchaseDate ? new Date(req.body.purchaseDate) : (branch?.billDate || new Date());
+
 
       // 2. Resolve Supplier
       console.log('TX: Resolving Supplier Ledgers');
@@ -105,8 +109,10 @@ exports.createPurchase = async (req, res) => {
       }, {});
 
       const processedItems = items.map(item => {
-        const catInfo = productCategoryMap[item.productId] || { id: null, name: 'Uncategorized' };
+        const productId = parseInt(item.productId);
+        const catInfo = productCategoryMap[productId] || { id: null, name: 'Uncategorized' };
         const categoryId = catInfo.id;
+
 
         if (!categoryTotals[categoryId]) {
           categoryTotals[categoryId] = {
@@ -141,8 +147,9 @@ exports.createPurchase = async (req, res) => {
         categoryTotals[categoryId].stone += row.stoneAmount;
 
         return {
-          productId: item.productId,
+          productId: parseInt(item.productId),
           quantity: parseInt(item.quantity) || 1,
+
           grossWeight: item.grossWeight,
           stoneWeight: item.stoneWeight,
           netWeight: item.netWeight,
@@ -220,18 +227,20 @@ exports.createPurchase = async (req, res) => {
       // 5. Update Inventory & Unit Cost
       console.log('TX: Updating Inventory Levels');
       for (const item of processedItems) {
+        const productId = parseInt(item.productId);
         await tx.productStock.upsert({
-          where: { branchId_productId: { branchId, productId: item.productId } },
+          where: { branchId_productId: { branchId, productId } },
           update: { quantity: { increment: item.quantity } },
-          create: { branchId, productId: item.productId, quantity: item.quantity }
+          create: { branchId, productId, quantity: item.quantity }
         });
 
         await tx.product.update({
-          where: { id: item.productId },
+          where: { id: productId },
           data: { costPrice: item.unitCost }
         });
       }
       console.log('TX: Inventory Sync Success');
+
 
       // 6. FINANCIAL POSTING
       const entries = [];
@@ -310,8 +319,8 @@ exports.createPurchase = async (req, res) => {
           }
 
           if (amount > 0) {
-            let ledgerId = charge.ledgerId;
-            if (!ledgerId) {
+            let ledgerId = charge.ledgerId ? parseInt(charge.ledgerId) : null;
+            if (!ledgerId && charge.name) {
               try {
                 const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', charge.name.toUpperCase());
                 ledgerId = l.id;
@@ -327,6 +336,7 @@ exports.createPurchase = async (req, res) => {
               entries.push({ ledgerId: fallbackLedger.id, side: 'DEBIT', amount, description: `Charge: ${charge.name} (Fallback)` });
             }
           }
+
         }
       }
 
@@ -341,12 +351,19 @@ exports.createPurchase = async (req, res) => {
           } else {
             const halfRate = (rate / 2).toFixed(2).replace(/\.00$/, '');
             const halfTax = parseFloat((g.tax / 2).toFixed(2));
-            const lC = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_CGST_INPUT');
-            const lS = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_SGST_INPUT');
+
+            // Try specific split taxes, fall back to generic TAX_INPUT if missing
+            const lC = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_CGST_INPUT').catch(() =>
+              FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT')
+            );
+            const lS = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_SGST_INPUT').catch(() =>
+              FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT')
+            );
 
             entries.push({ ledgerId: lC.id, side: 'DEBIT', amount: halfTax, description: `CGST ${halfRate}% Input` });
             entries.push({ ledgerId: lS.id, side: 'DEBIT', amount: parseFloat((g.tax - halfTax).toFixed(2)), description: `SGST ${halfRate}% Input` });
           }
+
         }
       }
 
@@ -401,10 +418,12 @@ exports.createPurchase = async (req, res) => {
       // D. Handle Payment (If not credit)
       if (purchase.paidAmount > 0) {
         console.log('TX: Posting Payment Voucher for Cash/Bank Purchase');
-        const payRole = paymentMethod.toLowerCase().includes('bank') ? 'BANK' : 'CASH';
+        const payMethod = (paymentMethod || 'Cash').toLowerCase();
+        const payRole = payMethod.includes('bank') ? 'BANK' : 'CASH';
         const assetLedger = await FinancePostingEngine.resolveLedger(tx, 'PAYMENT', payRole).catch(() =>
           FinancePostingEngine.resolvePartyLedger(tx, payRole === 'CASH' ? 'Cash' : 'Bank Account', payRole === 'CASH' ? 'Cash-in-Hand' : 'Bank Accounts')
         );
+
 
         await VoucherPostingService.postVoucher(tx, {
           type: 'PAYMENT', date: effectiveDate, reference: ref, branchId, userId: user.id

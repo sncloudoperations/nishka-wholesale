@@ -1,5 +1,6 @@
 import { useRouter } from 'next/router';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Fragment } from 'react';
+import { Dialog, Transition } from '@headlessui/react';
 import { useTabs } from '@/context/TabContext';
 import Head from 'next/head';
 import TopNavigation from './TopNavigation';
@@ -31,6 +32,7 @@ export default function Layout({ children }) {
   const [currentCelebrationIdx, setCurrentCelebrationIdx] = useState(0);
   const [targetChatUser, setTargetChatUser] = useState(null);
   const [showNotes, setShowNotes] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleOpenChat = (e) => {
@@ -225,9 +227,15 @@ export default function Layout({ children }) {
       {showNavigation && (
         <div className={`flex flex-col bg-white/90 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-50 ${router.pathname === '/chat' ? 'hidden md:flex' : 'flex'}`}>
           {/* 1. Global Header */}
-          <header className="h-14 flex items-center justify-between px-6 border-b border-gray-100">
-            {/* Left - Logo */}
+          <header className="h-14 flex items-center justify-between px-4 md:px-6 border-b border-gray-100">
+            {/* Left - Logo & Hamburger */}
             <div className="flex items-center gap-3">
+              <button
+                onClick={() => setIsMobileMenuOpen(true)}
+                className="lg:hidden p-2 -ml-2 text-slate-600 hover:bg-gray-100 rounded-lg"
+              >
+                <FiMenu size={20} />
+              </button>
               {theme.companyProfile?.logoUrl ? (
                 <img
                   src={`${getServerUrl()}${theme.companyProfile.logoUrl}`}
@@ -239,7 +247,7 @@ export default function Layout({ children }) {
                   {(theme.companyProfile?.companyName || 'P').charAt(0).toUpperCase()}
                 </div>
               )}
-              <h1 className="text-xl font-bold text-slate-800 tracking-tight">
+              <h1 className="text-lg md:text-xl font-bold text-slate-800 tracking-tight truncate max-w-[120px] md:max-w-none">
                 {theme.companyProfile?.companyName || 'Inventory'}
               </h1>
             </div >
@@ -298,7 +306,7 @@ export default function Layout({ children }) {
                   </div>
                 </button>
 
-                <div className="flex items-center gap-2 ml-4">
+                <div className="flex items-center gap-1 md:gap-2 ml-2 md:ml-4">
                   <button
                     onClick={() => setIsChatOpen(true)}
                     className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors relative"
@@ -325,31 +333,81 @@ export default function Layout({ children }) {
 
                 <button
                   onClick={handleLogout}
-                  className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-all ml-2"
+                  className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-all ml-1 md:ml-2"
                   title="Logout"
                 >
                   <FiLogOut className="text-xl" />
                 </button>
-              </div >
-            </div >
-          </header >
+              </div>
+            </div>
+          </header>
 
           <NotesContainer isVisible={showNotes} onClose={() => setShowNotes(false)} />
 
-          {/* 2. Top Navigation Bar */}
-          < TopNavigation />
+          {/* 2. Top Navigation Bar (Hidden on Mobile) */}
+          <div className="hidden lg:block">
+            <TopNavigation />
+          </div>
 
-          {/* 3. Open Tabs Bar */}
-          < TabBar />
-        </div >
+          {/* 3. Open Tabs Bar (Scrollable on Mobile) */}
+          <div className="overflow-x-auto no-scrollbar">
+            <TabBar />
+          </div>
+        </div>
       )}
 
       {/* 4. Main Content Area */}
-      <main className={`flex-1 overflow-y-auto overflow-x-hidden ${!showNavigation ? 'p-0' : router.pathname === '/chat' ? 'p-0 md:p-6 pb-20' : router.pathname === '/pos' ? 'p-6 pb-28' : 'p-6 pb-20'} relative`}>
+      <main className={`flex-1 overflow-y-auto overflow-x-hidden ${!showNavigation ? 'p-0' : router.pathname === '/chat' ? 'p-0 md:p-6 pb-20' : router.pathname === '/pos' ? 'p-4 md:p-6 pb-28' : 'p-4 md:p-6 pb-20'} relative`}>
         <div className="max-w-[1920px] mx-auto">
           {children}
         </div>
       </main>
+
+      {/* 5. Mobile Side Drawer Navigation */}
+      <Transition.Root show={isMobileMenuOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-[100] lg:hidden" onClose={setIsMobileMenuOpen}>
+          <Transition.Child
+            as={Fragment}
+            enter="transition-opacity ease-linear duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="transition-opacity ease-linear duration-300"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" />
+          </Transition.Child>
+
+          <div className="fixed inset-0 flex">
+            <Transition.Child
+              as={Fragment}
+              enter="transition ease-in-out duration-300 transform"
+              enterFrom="-translate-x-full"
+              enterTo="translate-x-0"
+              leave="transition ease-in-out duration-300 transform"
+              leaveFrom="translate-x-0"
+              leaveTo="-translate-x-full"
+            >
+              <Dialog.Panel className="relative flex w-full max-w-xs flex-1 flex-col bg-white">
+                <div className="flex h-14 items-center justify-between px-6 border-b border-gray-100">
+                  <span className="text-xl font-bold text-primary-dark">Menu</span>
+                  <button
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="p-2 text-gray-500 hover:text-gray-700"
+                  >
+                    <FiX size={24} />
+                  </button>
+                </div>
+                <div className="flex-1 overflow-y-auto pb-8">
+                  <div className="p-4">
+                    <TopNavigation isMobile={true} onClose={() => setIsMobileMenuOpen(false)} />
+                  </div>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </Dialog>
+      </Transition.Root>
 
       {/* 5. Right Sidebar Chat */}
       <ChatSidebar
@@ -439,15 +497,15 @@ export default function Layout({ children }) {
 
             <div className="h-8 w-px bg-slate-300 hidden md:block"></div>
 
-            <div className="flex flex-wrap items-center gap-4 flex-1 overflow-x-auto no-scrollbar mask-gradient justify-center md:justify-start">
+            <div className="flex flex-wrap items-center gap-3 md:gap-4 flex-1 overflow-x-auto no-scrollbar mask-gradient justify-center md:justify-start">
               {metalRates.map((rate, idx) => (
                 <div key={idx} className="flex items-center gap-0 bg-white shadow-sm rounded-md overflow-hidden group hover:scale-105 transition-transform duration-200 border border-slate-200">
-                  <div className="bg-slate-200 text-[10px] font-bold text-slate-600 px-3 py-1 uppercase tracking-wide border-r border-slate-200">
+                  <div className="bg-slate-200 text-[9px] md:text-[10px] font-bold text-slate-600 px-2 md:px-3 py-1 uppercase tracking-wide border-r border-slate-200">
                     {rate.metalType || rate.metal} {rate.purity}
                   </div>
-                  <div className="px-3 py-1 font-bold text-slate-800 text-sm flex items-center">
+                  <div className="px-2 md:px-3 py-1 font-bold text-slate-800 text-xs md:text-sm flex items-center">
                     ₹{Number(rate.rate).toLocaleString()}
-                    <span className="text-[9px] text-slate-400 font-medium ml-1">/g</span>
+                    <span className="text-[8px] md:text-[9px] text-slate-400 font-medium ml-1">/g</span>
                   </div>
                 </div>
               ))}

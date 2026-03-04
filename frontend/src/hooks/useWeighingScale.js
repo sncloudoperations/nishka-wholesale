@@ -113,63 +113,6 @@ export default function useWeighingScale(settings = {}) {
         }
     }, [parseWeight, checkStability, lineEnding]);
 
-    // Connect to scale
-    const connect = useCallback(async () => {
-        if (!isSupported) {
-            setError('Web Serial API is not supported in this browser. Use Chrome or Edge.');
-            return false;
-        }
-
-        try {
-            setError(null);
-
-            // Request port access from user
-            let port;
-            try {
-                port = await navigator.serial.requestPort();
-            } catch (err) {
-                if (err.name === 'NotFoundError') {
-                    // User cancelled the selection
-                    console.log('User cancelled serial port selection');
-                    return false;
-                }
-                throw err;
-            }
-
-            // Open with configured settings
-            await port.open({
-                baudRate: baudRate,
-                dataBits: dataBits,
-                stopBits: stopBits,
-                parity: parity,
-                flowControl: flowControl,
-            });
-
-            portRef.current = port;
-            readingRef.current = true;
-
-            // Start reading
-            const reader = port.readable.getReader();
-            readerRef.current = reader;
-            setIsConnected(true);
-
-            // Start the read loop (non-blocking)
-            readLoop(reader).catch(console.error);
-
-            return true;
-        } catch (err) {
-            if (err.name === 'SecurityError') {
-                setError('Serial port access denied by browser.');
-            } else if (err.name === 'NetworkError') {
-                setError('Port is already in use by another application.');
-            } else {
-                setError(`Connection failed: ${err.message}`);
-            }
-            console.error('Scale connect error:', err);
-            return false;
-        }
-    }, [isSupported, baudRate, dataBits, stopBits, parity, flowControl, readLoop]);
-
     // Disconnect from scale
     const disconnect = useCallback(async () => {
         readingRef.current = false;
@@ -200,6 +143,77 @@ export default function useWeighingScale(settings = {}) {
         lastWeightRef.current = 0;
         bufferRef.current = '';
     }, []);
+
+    // Connect to scale
+    const connect = useCallback(async () => {
+        if (!isSupported) {
+            setError('Web Serial API is not supported in this browser. Use Chrome or Edge.');
+            return false;
+        }
+
+        try {
+            setError(null);
+
+            // If already connected, disconnect first
+            if (isConnected || portRef.current) {
+                await disconnect();
+            }
+
+            // Request port access from user
+            let port;
+            try {
+                port = await navigator.serial.requestPort();
+            } catch (err) {
+                if (err.name === 'NotFoundError') {
+                    // User cancelled the selection
+                    console.log('User cancelled serial port selection');
+                    return false;
+                }
+                throw err;
+            }
+
+            // Check if port is already open (though requestPort should give us a fresh handle)
+            // but just in case of lingering state
+            if (port.readable || port.writable) {
+                console.warn('Selected port is already open. Attempting to close first...');
+                try { await port.close(); } catch (e) { }
+            }
+
+            // Open with configured settings
+            await port.open({
+                baudRate: baudRate,
+                dataBits: dataBits,
+                stopBits: stopBits,
+                parity: parity,
+                flowControl: flowControl,
+            });
+
+            portRef.current = port;
+            readingRef.current = true;
+
+            // Start reading
+            const reader = port.readable.getReader();
+            readerRef.current = reader;
+            setIsConnected(true);
+
+            // Start the read loop (non-blocking)
+            readLoop(reader).catch(console.error);
+
+            return true;
+        } catch (err) {
+            if (err.name === 'SecurityError') {
+                setError('Serial port access denied by browser.');
+            } else if (err.name === 'NetworkError') {
+                setError('Scale connection busy. Please ensure no other programs (like weighing scale drivers or terminals) are using this COM port.');
+            } else if (err.name === 'InvalidStateError') {
+                setError('Port is already open. Please refresh and try again.');
+            } else {
+                setError(`Connection failed: ${err.message}`);
+            }
+            console.error('Scale connect error:', err);
+            return false;
+        }
+    }, [isSupported, isConnected, baudRate, dataBits, stopBits, parity, flowControl, readLoop, disconnect]);
 
     // Cleanup on unmount
     useEffect(() => {

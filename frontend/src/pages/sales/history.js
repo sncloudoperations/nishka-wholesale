@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import api from '@/lib/api';
-import { FiSearch, FiPrinter, FiEye, FiRefreshCw, FiArrowLeft, FiFilter, FiDownload, FiX, FiActivity, FiList, FiEdit2, FiSend, FiClock, FiCheckCircle, FiXCircle, FiCheck, FiLock } from 'react-icons/fi';
+import { FiSearch, FiPrinter, FiEye, FiRefreshCw, FiArrowLeft, FiFilter, FiDownload, FiX, FiActivity, FiList, FiEdit2, FiSend, FiClock, FiCheckCircle, FiXCircle, FiCheck, FiLock, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
 import DynamicInvoice from '@/components/DynamicInvoice';
@@ -32,6 +32,16 @@ export default function SalesHistory() {
     const [printType, setPrintType] = useState('tax'); // 'tax', 'estimate', 'dynamic'
     const [pageSize, setPageSize] = useState('A4'); // 'A4', 'A5'
     const [showDetailModal, setShowDetailModal] = useState(false);
+    const [expandedItems, setExpandedItems] = useState(new Set());
+
+    const toggleStones = (itemId) => {
+        setExpandedItems(prev => {
+            const next = new Set(prev);
+            if (next.has(itemId)) next.delete(itemId);
+            else next.add(itemId);
+            return next;
+        });
+    };
 
     const componentRef = useRef();
     const handlePrint = useReactToPrint({ contentRef: componentRef });
@@ -889,9 +899,59 @@ export default function SalesHistory() {
                                             <td className="p-4">
                                                 <div className="flex flex-col">
                                                     <span className="font-bold text-slate-800">{item.product?.name || "Inventory Item"}</span>
-                                                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-tight">
-                                                        {item.purity || item.product?.purity || '-'} | {item.product?.hsnCode || 'No HSN'}
-                                                    </span>
+                                                    <div className="flex items-center gap-2 mt-1">
+                                                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-tight">
+                                                            {item.purity || item.product?.purity || '-'} | {item.product?.hsnCode || 'No HSN'}
+                                                        </span>
+                                                        {item.product?.barcode && (
+                                                            <div className="flex items-center gap-1.5 px-1.5 py-0.5 rounded-md border border-slate-200/50 whitespace-nowrap flex-shrink-0" style={{ backgroundColor: `${theme.primaryColor}10`, color: theme.primaryColor }}>
+                                                                <span className="text-[7px] font-black uppercase opacity-70">SKU / Barcode</span>
+                                                                <span className="text-[8px] font-black tracking-tighter">{item.product.barcode}</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Stone Splitup Section */}
+                                                    {item.stones && item.stones.length > 0 && (
+                                                        <div className="mt-3">
+                                                            <button
+                                                                onClick={() => toggleStones(item.id)}
+                                                                className="flex items-center gap-2 group transition-all duration-200"
+                                                            >
+                                                                <div className="p-1 rounded group-hover:opacity-80 transition-opacity" style={{ backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }}>
+                                                                    {expandedItems.has(item.id) ? <FiChevronUp size={10} /> : <FiChevronDown size={10} />}
+                                                                </div>
+                                                                <span className="text-[8px] font-black uppercase tracking-widest transition-colors" style={{ color: expandedItems.has(item.id) ? theme.primaryColor : '#94a3b8' }}>
+                                                                    {expandedItems.has(item.id) ? 'Hide Stone Splitup' : `Stone Splitup (${item.stones.length})`}
+                                                                </span>
+                                                            </button>
+
+                                                            {expandedItems.has(item.id) && (
+                                                                <div className="mt-2 bg-slate-50/50 rounded-lg border border-slate-100 p-2 max-w-sm animate-in fade-in duration-200">
+                                                                    <table className="w-full text-[9px]">
+                                                                        <thead>
+                                                                            <tr className="text-slate-400 font-bold">
+                                                                                <th className="text-left pb-1">Name</th>
+                                                                                <th className="text-center pb-1">Pcs/Wt</th>
+                                                                                <th className="text-right pb-1">Rate</th>
+                                                                                <th className="text-right pb-1">Total</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody className="divide-y divide-slate-100/50">
+                                                                            {item.stones.map(s => (
+                                                                                <tr key={s.id}>
+                                                                                    <td className="py-1 font-bold text-slate-600">{s.stone?.name || s.description || 'Stone'}</td>
+                                                                                    <td className="py-1 text-center text-slate-500">{s.pieces} pcs / {parseFloat(s.weight || 0).toFixed(3)}g</td>
+                                                                                    <td className="py-1 text-right text-slate-500">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(s.rate || 0).toLocaleString()}</td>
+                                                                                    <td className="py-1 text-right font-black text-slate-700">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(s.amount || 0).toLocaleString()}</td>
+                                                                                </tr>
+                                                                            ))}
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </td>
                                             <td className="p-4 text-center font-bold text-slate-600">{parseFloat(item.grossWeight || 0).toFixed(3)}g</td>

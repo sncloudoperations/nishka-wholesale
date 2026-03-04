@@ -243,7 +243,12 @@ exports.createSale = async (req, res) => {
                     },
                     include: {
                         customer: true,
-                        items: { include: { product: true } }
+                        items: {
+                            include: {
+                                product: true,
+                                stones: { include: { stone: true } }
+                            }
+                        }
                     }
                 });
             } else {
@@ -271,7 +276,12 @@ exports.createSale = async (req, res) => {
                     },
                     include: {
                         customer: true,
-                        items: { include: { product: true } }
+                        items: {
+                            include: {
+                                product: true,
+                                stones: { include: { stone: true } }
+                            }
+                        }
                     }
                 });
             }
@@ -414,7 +424,7 @@ async function processStockAndLedger(tx, sale, items, transType, userId, payment
 
 exports.finalizeSale = async (req, res) => {
     try {
-        const { saleId, paymentMethod, paidAmount, paymentDetails, payments } = req.body;
+        const { saleId, paymentMethod, paidAmount, paymentDetails, payments, discountAmount, items } = req.body;
 
         const result = await prisma.$transaction(async (tx) => {
             const sale = await tx.sale.findUnique({
@@ -422,9 +432,7 @@ exports.finalizeSale = async (req, res) => {
                 include: { items: true, transactionType: true }
             });
 
-            if (!sale) throw new Error("Sale not found");
-            if (sale.status === 'COMPLETED') throw new Error("Sale already completed");
-
+            const finalDiscount = parseFloat(discountAmount || 0);
 
             // Calculate total paid from multi-payment or single
             let totalPaid = parseFloat(paidAmount || 0);
@@ -443,6 +451,27 @@ exports.finalizeSale = async (req, res) => {
 
             const finalInvoiceNumber = await sequenceUtils.getNextVoucherNumber(tx, sale.branchId, seqType, new Date());
 
+            // Update Items with pro-rata discount if provided
+            let calculatedSubTotal = 0;
+            if (items && Array.isArray(items)) {
+                for (const item of items) {
+                    const originalItemTotal = parseFloat(item.total || 0);
+                    calculatedSubTotal += originalItemTotal;
+                    await tx.saleItem.update({
+                        where: { id: item.id },
+                        data: {
+                            discountAmount: parseFloat(item.discountAmount || 0),
+                            // Keep total as original (Gross) to show in invoice item rows
+                            // The discount is subtracted at header level
+                        }
+                    });
+                }
+            } else {
+                calculatedSubTotal = parseFloat(sale.subTotal || 0);
+            }
+
+            const newTotalAmount = Number(calculatedSubTotal) + Number(sale.taxAmount || 0) - finalDiscount;
+
             const updatedSale = await tx.sale.update({
                 where: { id: sale.id },
                 data: {
@@ -450,7 +479,10 @@ exports.finalizeSale = async (req, res) => {
                     invoiceNumber: finalInvoiceNumber,
                     paymentMethod: payments && Array.isArray(payments) ? payments[0].mode : paymentMethod, // Keep first mode as primary for legacy ref
                     paidAmount: totalPaid,
-                    balanceAmount: Number(sale.totalAmount) - totalPaid,
+                    subTotal: calculatedSubTotal,
+                    discountAmount: finalDiscount,
+                    totalAmount: newTotalAmount,
+                    balanceAmount: newTotalAmount - totalPaid,
                 }
             });
 
@@ -585,7 +617,8 @@ exports.finalizeSale = async (req, res) => {
                                     productModels: true,
                                     category: true
                                 }
-                            }
+                            },
+                            stones: { include: { stone: true } }
                         }
                     },
                     customer: true,
@@ -693,17 +726,69 @@ exports.getSkuDetails = async (req, res) => {
         // 1.5 Previously we blocked non-barcode products here, but we now allow them 
         // if a valid unique barcode record exists in barcodeMaster.
 
-        // 2. Validate Status
+        // 2. Validate & Lock
+        const LOCK_TIMEOUT_MINUTES = 20;
+
         if (barcode.status === 'Sold') {
             return res.status(400).json({ error: "Item already Sold" });
         }
-        if (barcode.status === 'Locked' || barcode.isLocked) {
-            return res.status(400).json({ error: "Item is Locked in another transaction" });
+        if (barcode.status === 'Reversed') {
+            return res.status(400).json({ error: "Item has been Reversed and cannot be sold" });
         }
+
+        const userId = req.user?.id || 1;
+        const now = new Date();
+
+        if (barcode.isLocked && barcode.lockedById && barcode.lockedById !== userId) {
+            const lockTime = new Date(barcode.lockedAt);
+            const diffMinutes = (now - lockTime) / 1000 / 60;
+
+            if (diffMinutes < LOCK_TIMEOUT_MINUTES) {
+                // Fetch locker's name for a better error message
+                const locker = await prisma.user.findUnique({
+                    where: { id: barcode.lockedById },
+                    select: { name: true, username: true }
+                });
+                return res.status(409).json({
+                    error: `Item is currently being billed by ${locker?.name || locker?.username || 'another user'}`
+                });
+            }
+        }
+
+        // Apply/Refresh the lock
+        await prisma.barcodeMaster.update({
+            where: { id: barcode.id },
+            data: {
+                isLocked: true,
+                status: 'Locked',
+                lockedById: userId,
+                lockedAt: now
+            }
+        });
+
+        // Record History (Optional but helpful)
+        await recordBarcodeHistory(prisma, barcode.id, 'Locked', 'Locked via POS scan', userId);
 
         // 3. Construct Response
         // Mapping as per requirement
-        const baseTouch = parseFloat(barcode.product?.productModels?.[0]?.touchPercent || barcode.product?.baseTouch || 0);
+        const model = barcode.product?.productModels?.find(m => m.id === barcode.designId) || barcode.product?.productModels?.[0];
+        const baseTouch = parseFloat(model?.touchPercent || barcode.product?.baseTouch || 0);
+
+        // Calculate a formatted modelMakingSpec for frontend display consistency
+        let modelMakingSpec = "";
+        if (model) {
+            if (model.mrpRate && parseFloat(model.mrpRate) > 0) {
+                modelMakingSpec = `₹${model.mrpRate} MRP`;
+            } else if (model.useTouchCalculation !== false) {
+                modelMakingSpec = `${(parseFloat(model.touchPercent || 0) - parseFloat(barcode.product?.baseTouch || 0)).toFixed(2)}% Touch`;
+            } else if (model.makingChargeFixed && parseFloat(model.makingChargeFixed) > 0) {
+                modelMakingSpec = `₹${model.makingChargeFixed} Fixed`;
+            } else if (model.makingChargePercent && parseFloat(model.makingChargePercent) > 0) {
+                modelMakingSpec = `${model.makingChargePercent}% Percent`;
+            } else {
+                modelMakingSpec = `₹${model.makingChargePerGram || 0}/g`;
+            }
+        }
 
         const data = {
             barcodeId: barcode.id,
@@ -711,9 +796,10 @@ exports.getSkuDetails = async (req, res) => {
             productId: barcode.productId,
             productName: `${barcode.product?.name} (${barcode.purity || barcode.product?.purity || '100'})`,
             productImageUrl: barcode.product?.imageUrl,
-            modelImageUrl: barcode.product?.productModels?.[0]?.imageUrl,
+            modelImageUrl: model?.imageUrl || barcode.product?.imageUrl,
             categoryName: barcode.product?.category?.name || barcode.product?.categoryName,
-            modelName: barcode.product?.productModels?.[0]?.name,
+            modelName: model?.name,
+            designId: barcode.designId,
             product: barcode.product,
 
             grossWeight: parseFloat(barcode.grossWeight || 0),
@@ -727,10 +813,19 @@ exports.getSkuDetails = async (req, res) => {
             stoneCharge: parseFloat(barcode.stoneCharge || 0),
             makingCharge: parseFloat(barcode.product?.makingCharge || 0), // Fallback if needed
             gstRate: parseFloat(barcode.product?.taxRate || 0), // GST % from Product Master
-            stones: barcode.stones || []
+            stones: barcode.stones || [],
+
+            // Advanced Pricing Details from Model
+            makingChargePercent: parseFloat(model?.makingChargePercent || 0),
+            makingChargePerGram: parseFloat(model?.makingChargePerGram || 0),
+            makingChargeFixed: parseFloat(model?.makingChargeFixed || 0),
+            mrpRate: parseFloat(model?.mrpRate || 0),
+            isMrpTaxInclusive: model?.isMrpTaxInclusive !== false,
+            useTouchCalculation: model?.useTouchCalculation !== false,
+            modelMakingSpec: modelMakingSpec
         };
 
-        console.log("POS SKU Response Data:", { barcode: data.barcodeNo, category: data.categoryName, model: data.modelName });
+        console.log("POS SKU Response Data:", { barcode: data.barcodeNo, category: data.categoryName, model: data.modelName, spec: data.modelMakingSpec });
         res.json(data);
 
     } catch (error) {
@@ -949,8 +1044,9 @@ exports.getSaleById = async (req, res) => {
                             include: {
                                 productModels: true,
                                 category: true
-                            }
-                        }
+                            },
+                        },
+                        stones: { include: { stone: true } }
                     }
                 },
                 customer: true,

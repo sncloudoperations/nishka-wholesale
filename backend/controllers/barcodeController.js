@@ -190,7 +190,7 @@ exports.createBarcodeDrafts = async (req, res) => {
                         barcodeNo: b.barcodeNo,
                         purchaseId: parseInt(purchaseId),
                         purchaseItemId: line.id,
-                        productId: line.productId,
+                        productId: b.productId ? parseInt(b.productId) : line.productId,
                         branchId: purchase.branchId, // Scoped to Branch
                         designId: designId,
                         designCode: b.designCode, // Store design code if present
@@ -257,19 +257,10 @@ exports.addToStock = async (req, res) => {
                 });
 
                 // 2. Reduce Purchase Line Balance
-                // We need to find the specific PurchaseItem. 
-                // Note: A purchase might have multiple lines of the same product, 
-                // but typically one line maps to one set of barcodes in this flow.
-                const purchaseLine = await tx.purchaseItem.findFirst({
-                    where: {
-                        purchaseId: barcode.purchaseId,
-                        productId: barcode.productId
-                    }
-                });
-
-                if (purchaseLine) {
+                // Fix: Use the specific purchaseItemId from the barcode record
+                if (barcode.purchaseItemId) {
                     await tx.purchaseItem.update({
-                        where: { id: purchaseLine.id },
+                        where: { id: barcode.purchaseItemId },
                         data: {
                             barcodedQty: { increment: barcode.quantity || 1 },
                             barcodedGrossWeight: { increment: barcode.grossWeight },
@@ -277,6 +268,26 @@ exports.addToStock = async (req, res) => {
                             barcodedWeight: { increment: barcode.netWeight }
                         }
                     });
+                } else {
+                    // Fallback to legacy productId search if purchaseItemId is missing
+                    const purchaseLine = await tx.purchaseItem.findFirst({
+                        where: {
+                            purchaseId: barcode.purchaseId,
+                            productId: barcode.productId
+                        }
+                    });
+
+                    if (purchaseLine) {
+                        await tx.purchaseItem.update({
+                            where: { id: purchaseLine.id },
+                            data: {
+                                barcodedQty: { increment: barcode.quantity || 1 },
+                                barcodedGrossWeight: { increment: barcode.grossWeight },
+                                barcodedStoneWeight: { increment: barcode.stoneWeight },
+                                barcodedWeight: { increment: barcode.netWeight }
+                            }
+                        });
+                    }
                 }
 
                 // 3. Create Stock Ledger Entry
@@ -494,6 +505,7 @@ exports.searchBarcodes = async (req, res) => {
                 purchase: {
                     include: { supplier: true }
                 },
+                design: true,
                 createdBy: {
                     select: { name: true, username: true }
                 },
@@ -870,6 +882,46 @@ exports.unlockBarcode = async (req, res) => {
     }
 };
 
+// Batch Unlock Barcodes (e.g., closing session)
+exports.unlockBatch = async (req, res) => {
+    const { barcodes } = req.body; // Array of barcode strings
+    const userId = req.user.id;
+
+    if (!barcodes || !Array.isArray(barcodes) || barcodes.length === 0) {
+        return res.json({ message: 'No barcodes to unlock' });
+    }
+
+    try {
+        await prisma.barcodeMaster.updateMany({
+            where: {
+                barcodeNo: { in: barcodes },
+                lockedById: userId
+            },
+            data: {
+                isLocked: false,
+                status: 'Approved',
+                lockedById: null,
+                lockedAt: null
+            }
+        });
+
+        // Record history for all (Best effort, maybe noisy but accurate)
+        const records = await prisma.barcodeMaster.findMany({
+            where: { barcodeNo: { in: barcodes } },
+            select: { id: true }
+        });
+
+        for (const rec of records) {
+            await recordBarcodeHistory(prisma, rec.id, 'Unlocked', 'Batch unlocked (session exit)', userId);
+        }
+
+        res.json({ message: `${barcodes.length} barcodes unlocked` });
+    } catch (error) {
+        console.error('Error in batch unlock:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
 // SKU Reversal (Reverse generated barcode back to purchase line)
 exports.reverseBarcode = async (req, res) => {
     const { barcodeNo, type = 'NORMAL' } = req.body;
@@ -894,6 +946,14 @@ exports.reverseBarcode = async (req, res) => {
                 throw new Error('Cannot reverse a sold barcode');
             }
 
+            if (barcode.status === 'Reversed') {
+                throw new Error('Barcode is already reversed');
+            }
+
+            if (barcode.isLocked || barcode.status === 'Locked') {
+                throw new Error('Barcode is currently locked in a transaction. Unlock it first.');
+            }
+
             // 2. Create Reversal Record
             await tx.barcodeReversal.create({
                 data: {
@@ -904,6 +964,8 @@ exports.reverseBarcode = async (req, res) => {
                     productName: barcode.product?.name,
                     categoryName: barcode.product?.category?.name,
                     supplierName: barcode.purchase?.supplier?.name,
+                    designId: barcode.designId,
+                    designCode: barcode.designCode,
                     grossWeight: barcode.grossWeight,
                     stoneWeight: barcode.stoneWeight,
                     netWeight: barcode.netWeight,
@@ -916,7 +978,9 @@ exports.reverseBarcode = async (req, res) => {
             });
 
             // 3. Update Purchase Item Balance (Restore)
-            if (barcode.purchaseItemId) {
+            // Fix: Only restore balance if the barcode was finalized (not Draft)
+            // Draft barcodes haven't incremented the line balance yet.
+            if (barcode.purchaseItemId && barcode.status !== 'Draft') {
                 await tx.purchaseItem.update({
                     where: { id: barcode.purchaseItemId },
                     data: {
@@ -929,14 +993,24 @@ exports.reverseBarcode = async (req, res) => {
             }
 
             // 4. Delete related records that don't cascade automatically
+            // StockLedger must be removed so it doesn't show in current stock
             await tx.stockLedger.deleteMany({
                 where: { barcodeId: barcode.id }
             });
 
-            // 5. Delete Barcode Master (Cascades to Stones and History)
-            await tx.barcodeMaster.delete({
-                where: { id: barcode.id }
+            // 5. Update Barcode Master Status instead of deleting
+            // This preserves historical data for SKU Enquiry
+            await tx.barcodeMaster.update({
+                where: { id: barcode.id },
+                data: {
+                    status: 'Reversed',
+                    isLocked: false,
+                    saleId: null
+                }
             });
+
+            // 6. Record History
+            await recordBarcodeHistory(tx, barcode.id, 'Reversed', `SKU Reversed - Type: ${type}`, userId);
 
             return { message: 'Barcode reversed successfully', barcodeNo };
         });
@@ -975,7 +1049,8 @@ exports.getReversalHistory = async (req, res) => {
         const history = await prisma.barcodeReversal.findMany({
             where,
             include: {
-                reversalBy: { select: { name: true, username: true } }
+                reversalBy: { select: { name: true, username: true } },
+                design: true
             },
             orderBy: { reversalDate: 'desc' }
         });

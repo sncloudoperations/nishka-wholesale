@@ -108,8 +108,8 @@ export default function CashCounter() {
         api.get('/banks').then(res => setBanks(res.data)).catch(console.error);
 
         // Fetch company and invoice settings
-        api.get('/company-profile').then(res => setCompanyProfile(res.data)).catch(console.error);
-        api.get('/invoice-settings/active').then(res => setInvoiceSettings(res.data)).catch(console.error);
+        api.get('/company').then(res => setCompanyProfile(res.data)).catch(console.error);
+        api.get('/company/invoice-settings').then(res => setInvoiceSettings(res.data)).catch(console.error);
     }, []);
 
     useEffect(() => {

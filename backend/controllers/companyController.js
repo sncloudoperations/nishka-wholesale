@@ -162,4 +162,17 @@ exports.updateCompanyProfile = async (req, res) => {
   }
 };
 
+// Get Company Invoice Settings
+exports.getInvoiceSettings = async (req, res) => {
+  try {
+    const company = await prisma.companyProfile.findFirst({
+      select: { invoiceSettings: true }
+    });
+    res.json(company?.invoiceSettings || {});
+  } catch (error) {
+    console.error('Invoice settings fetch error:', error);
+    res.status(500).json({ error: error.message });
+  }
+};
+
 // exports.performDayClosing has been moved to branchController.js as branch-specific day closing.

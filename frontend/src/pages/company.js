@@ -241,56 +241,7 @@ export default function CompanyProfile() {
                     </div>
                   </div>
 
-                  <div className="md:col-span-2 mt-2 pt-6 border-t border-slate-100">
-                    <h3 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                      <FiBriefcase /> POS Settings (Bulllion Wholesale)
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Daily Gold Rate (99.5) Inclusive</label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          className="input w-full"
-                          value={formData.dailyRate || ''}
-                          onChange={e => setFormData({ ...formData, dailyRate: e.target.value })}
-                          placeholder="e.g. 7500"
-                        />
-                        <p className="text-[10px] text-slate-400 mt-1 italic">Used as default board rate in POS bills.</p>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Default Conversion %</label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          className="input w-full"
-                          value={formData.defaultConv || ''}
-                          onChange={e => setFormData({ ...formData, defaultConv: e.target.value })}
-                          placeholder="99.5"
-                        />
-                        <p className="text-[10px] text-slate-400 mt-1 italic">Standard purity conversion (e.g. 99.5).</p>
-                      </div>
-                    </div>
-                  </div>
 
-                  <div className="md:col-span-2 mt-2 pt-6 border-t border-slate-100">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Default Label Template</label>
-                        <select
-                          className="input w-full"
-                          value={formData.defaultLabelTemplateId || ''}
-                          onChange={e => setFormData({ ...formData, defaultLabelTemplateId: e.target.value })}
-                        >
-                          <option value="">Select Template...</option>
-                          {labelTemplates.map(t => (
-                            <option key={t.id} value={t.id}>{t.name} ({t.widthMm}x{t.heightMm}mm)</option>
-                          ))}
-                        </select>
-                        <p className="text-[10px] text-slate-400 mt-1.5 italic">This template will be used for one-click printing across the system.</p>
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
                 <div className="mt-8 flex justify-end">

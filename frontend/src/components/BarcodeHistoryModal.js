@@ -66,7 +66,8 @@ export default function BarcodeHistoryModal({ isOpen, onClose, barcodeId, barcod
                                                 event.action === 'Stock Out' ? 'bg-amber-500' :
                                                     event.action === 'Locked' ? 'bg-amber-400' :
                                                         event.action === 'Unlocked' ? 'bg-slate-400' :
-                                                            'bg-slate-400'}`}
+                                                            event.action === 'Reversed' ? 'bg-red-500' :
+                                                                'bg-slate-400'}`}
                                     >
                                     </div>
 

@@ -136,5 +136,10 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
         cgstAmount: isInterState ? 0 : gstAmount.div(2).toDecimalPlaces(2).toNumber(),
         sgstAmount: isInterState ? 0 : gstAmount.div(2).toDecimalPlaces(2).toNumber(),
         igstAmount: isInterState ? gstAmount.toDecimalPlaces(2).toNumber() : 0,
+        makingPriceSpec: item.modelMakingSpec || (item.mrpRate && parseFloat(item.mrpRate) > 0 ? `₹${item.mrpRate} MRP` :
+            (item.useTouchCalculation !== false ? `${Number(item.salesTouch - item.productTouch).toFixed(2)}% Touch` :
+                (parseFloat(item.makingChargeFixed) > 0 ? `₹${item.makingChargeFixed} Fixed` :
+                    (parseFloat(item.makingChargePercent) > 0 ? `${item.makingChargePercent}% Percent` :
+                        `₹${item.makingChargePerGram || item.makingCharge || 0}/g`))))
     };
 };

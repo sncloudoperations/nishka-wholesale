@@ -3,9 +3,15 @@ import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiSearch, FiRefreshCcw, FiArrowLeft, FiFilter, FiSave, FiTrash2, FiClock } from 'react-icons/fi';
+import {
+    FiSearch, FiRefreshCcw, FiArrowLeft, FiFilter, FiSave, FiTrash2, FiClock,
+    FiFileText, FiUser, FiGrid, FiPackage, FiLayers, FiActivity, FiDollarSign,
+    FiAward, FiBarChart2, FiShield, FiTag, FiBox, FiTarget, FiZap, FiInfo
+} from 'react-icons/fi';
+import { GiBigDiamondRing, GiWeight, GiStoneStack, GiGems } from 'react-icons/gi';
 import { formatDate } from '@/utils/dateUtils';
 import { useTheme } from '@/context/ThemeContext';
+import { showConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
 export default function SkuReverse() {
     const { theme } = useTheme();
@@ -48,6 +54,12 @@ export default function SkuReverse() {
             if (data.status === 'Sold') {
                 toast.error('This barcode is already sold and cannot be reversed.');
                 setScannedItem(null);
+            } else if (data.status === 'Reversed') {
+                toast.error('This barcode is already reversed.');
+                setScannedItem(null);
+            } else if (data.isLocked || data.status === 'Locked') {
+                toast.error('This barcode is currently locked in another transaction. Unlock it first.');
+                setScannedItem(null);
             } else {
                 setScannedItem(data);
             }
@@ -62,7 +74,13 @@ export default function SkuReverse() {
     const handleReverse = async (type = 'NORMAL') => {
         if (!scannedItem) return;
 
-        if (!confirm(`Are you sure you want to reverse barcode ${scannedItem.barcodeNo}?`)) return;
+        const result = await showConfirm(
+            'Confirm Reversal',
+            `Are you sure you want to reverse barcode ${scannedItem.barcodeNo}?`,
+            'Yes, Reverse it!',
+            'warning'
+        );
+        if (!result.isConfirmed) return;
 
         setReversing(true);
         try {
@@ -149,18 +167,18 @@ export default function SkuReverse() {
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-                                    <DetailField label="Purchase No" value={scannedItem.purchase?.invoiceNumber || '-'} icon="📜" />
-                                    <DetailField label="Supplier Name" value={scannedItem.purchase?.supplier?.name || '-'} icon="👤" />
-                                    <DetailField label="Category" value={scannedItem.product?.category?.name || '-'} icon="🏷️" />
-                                    <DetailField label="Product Name" value={scannedItem.product?.name || '-'} icon="💍" />
-                                    <DetailField label="Quantity" value={scannedItem.quantity} icon="📦" />
-                                    <DetailField label="Gross Weight" value={Number(scannedItem.grossWeight).toFixed(3)} unit="G" icon="⚖️" />
-                                    <DetailField label="Stone Weight" value={Number(scannedItem.stoneWeight).toFixed(3)} unit="G" icon="💎" />
-                                    <DetailField label="Net Weight" value={Number(scannedItem.netWeight).toFixed(3)} unit="G" icon="✨" />
-                                    <DetailField label="Purchase Rate" value={scannedItem.purchaseCost || '-'} icon="💰" />
-                                    <DetailField label="Purity" value={scannedItem.purity || '-'} icon="🏅" />
-                                    <DetailField label="Touch" value={scannedItem.touch ? `${scannedItem.touch}%` : '-'} icon="🧪" />
-                                    <DetailField label="HUID" value={scannedItem.huid || '-'} icon="🆔" />
+                                    <DetailField label="Purchase No" value={scannedItem.purchase?.invoiceNumber || '-'} icon={<FiFileText />} />
+                                    <DetailField label="Supplier Name" value={scannedItem.purchase?.supplier?.name || '-'} icon={<FiUser />} />
+                                    <DetailField label="Category" value={scannedItem.product?.category?.name || '-'} icon={<FiLayers />} />
+                                    <DetailField label="Product Name" value={scannedItem.product?.name || '-'} icon={<GiBigDiamondRing />} />
+                                    <DetailField label="Quantity" value={scannedItem.quantity} icon={<FiPackage />} />
+                                    <DetailField label="Gross Weight" value={Number(scannedItem.grossWeight).toFixed(3)} unit="G" icon={<GiWeight />} />
+                                    <DetailField label="Stone Weight" value={Number(scannedItem.stoneWeight).toFixed(3)} unit="G" icon={<GiStoneStack />} />
+                                    <DetailField label="Net Weight" value={Number(scannedItem.netWeight).toFixed(3)} unit="G" icon={<FiTarget />} />
+                                    <DetailField label="Purchase Rate" value={scannedItem.purchaseCost || '-'} icon={<FiDollarSign />} />
+                                    <DetailField label="Purity" value={scannedItem.purity || '-'} icon={<FiAward />} />
+                                    <DetailField label="Touch" value={scannedItem.touch ? `${scannedItem.touch}%` : '-'} icon={<FiZap />} />
+                                    <DetailField label="HUID" value={scannedItem.huid || '-'} icon={<FiShield />} />
                                 </div>
                             )}
                         </div>
@@ -290,14 +308,18 @@ export default function SkuReverse() {
 }
 
 function DetailField({ label, value, unit, icon }) {
+    const { theme } = useTheme();
     return (
-        <div className="flex flex-col">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                <span>{icon}</span> {label}
+        <div className="flex flex-col group transition-all">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                <span className="p-1 px-1.5 rounded-md bg-slate-50 text-slate-500 group-hover:bg-primary-light group-hover:text-primary transition-colors">
+                    {icon}
+                </span>
+                {label}
             </span>
             <div className="flex items-baseline gap-1">
-                <span className="text-lg font-bold text-slate-800">{value}</span>
-                {unit && <span className="text-[10px] font-black text-slate-400">{unit}</span>}
+                <span className="text-sm font-semibold text-slate-900">{value}</span>
+                {unit && <span className="text-xs font-bold text-slate-400">{unit}</span>}
             </div>
         </div>
     );
@@ -306,10 +328,10 @@ function DetailField({ label, value, unit, icon }) {
 function SummaryItem({ label, value, unit }) {
     return (
         <div className="flex flex-col">
-            <span className="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em] mb-1">{label}</span>
+            <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider mb-1">{label}</span>
             <div className="flex items-baseline gap-1">
-                <span className="text-xl font-black">{value}</span>
-                <span className="text-[10px] font-bold opacity-30">{unit}</span>
+                <span className="text-lg font-bold text-slate-900">{value}</span>
+                <span className="text-xs font-medium text-slate-400">{unit}</span>
             </div>
         </div>
     );

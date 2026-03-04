@@ -121,7 +121,7 @@ export default function Products() {
       fetchProducts();
       toast.success('Product removed successfully');
     } catch (err) {
-      toast.error('Failed to delete product');
+      toast.error(err.response?.data?.error || err.response?.data?.message || 'Failed to delete product');
     } finally {
       setShowDeleteConfirm(false);
       setProductToDelete(null);

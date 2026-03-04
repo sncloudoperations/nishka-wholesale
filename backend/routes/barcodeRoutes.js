@@ -21,6 +21,7 @@ router.post('/unlock-line/:id', barcodeController.unlockPurchaseLine);
 
 router.post('/lock', barcodeController.lockBarcode);
 router.post('/unlock', barcodeController.unlockBarcode);
+router.post('/unlock-batch', barcodeController.unlockBatch);
 // Reversal Routes
 router.post('/reverse', barcodeController.reverseBarcode);
 router.get('/reversal/history', barcodeController.getReversalHistory);
