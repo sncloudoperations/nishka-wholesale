@@ -30,7 +30,7 @@ export default function ModelCard({ model, onClear }) {
                     onMouseLeave={() => setZoom(false)}
                     onMouseMove={handleMouseMove}
                 >
-                    <div className="w-24 h-24 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center text-slate-300 shadow-inner">
+                    <div className="w-24 h-24 rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center text-slate-300 shadow-inner">
                         {model.imageUrl ? (
                             <img
                                 ref={imgRef}

@@ -573,6 +573,50 @@ export type StoneSettingVoucher = $Result.DefaultSelection<Prisma.$StoneSettingV
  * 
  */
 export type PolishingVoucher = $Result.DefaultSelection<Prisma.$PolishingVoucherPayload>
+/**
+ * Model SchemeMaster
+ * 
+ */
+export type SchemeMaster = $Result.DefaultSelection<Prisma.$SchemeMasterPayload>
+/**
+ * Model SchemeRegistration
+ * 
+ */
+export type SchemeRegistration = $Result.DefaultSelection<Prisma.$SchemeRegistrationPayload>
+/**
+ * Model SchemeEMI
+ * 
+ */
+export type SchemeEMI = $Result.DefaultSelection<Prisma.$SchemeEMIPayload>
+
+/**
+ * Enums
+ */
+export namespace $Enums {
+  export const SchemeEMIType: {
+  FIXED: 'FIXED',
+  FLEXIBLE: 'FLEXIBLE',
+  MULTIPLIER: 'MULTIPLIER'
+};
+
+export type SchemeEMIType = (typeof SchemeEMIType)[keyof typeof SchemeEMIType]
+
+
+export const SchemeBonusType: {
+  PERCENTAGE: 'PERCENTAGE'
+};
+
+export type SchemeBonusType = (typeof SchemeBonusType)[keyof typeof SchemeBonusType]
+
+}
+
+export type SchemeEMIType = $Enums.SchemeEMIType
+
+export const SchemeEMIType: typeof $Enums.SchemeEMIType
+
+export type SchemeBonusType = $Enums.SchemeBonusType
+
+export const SchemeBonusType: typeof $Enums.SchemeBonusType
 
 /**
  * ##  Prisma Client ʲˢ
@@ -1815,6 +1859,36 @@ export class PrismaClient<
     * ```
     */
   get polishingVoucher(): Prisma.PolishingVoucherDelegate<ExtArgs>;
+
+  /**
+   * `prisma.schemeMaster`: Exposes CRUD operations for the **SchemeMaster** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SchemeMasters
+    * const schemeMasters = await prisma.schemeMaster.findMany()
+    * ```
+    */
+  get schemeMaster(): Prisma.SchemeMasterDelegate<ExtArgs>;
+
+  /**
+   * `prisma.schemeRegistration`: Exposes CRUD operations for the **SchemeRegistration** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SchemeRegistrations
+    * const schemeRegistrations = await prisma.schemeRegistration.findMany()
+    * ```
+    */
+  get schemeRegistration(): Prisma.SchemeRegistrationDelegate<ExtArgs>;
+
+  /**
+   * `prisma.schemeEMI`: Exposes CRUD operations for the **SchemeEMI** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SchemeEMIS
+    * const schemeEMIS = await prisma.schemeEMI.findMany()
+    * ```
+    */
+  get schemeEMI(): Prisma.SchemeEMIDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -2396,7 +2470,10 @@ export namespace Prisma {
     MeltingVoucher: 'MeltingVoucher',
     MeltingVoucherItem: 'MeltingVoucherItem',
     StoneSettingVoucher: 'StoneSettingVoucher',
-    PolishingVoucher: 'PolishingVoucher'
+    PolishingVoucher: 'PolishingVoucher',
+    SchemeMaster: 'SchemeMaster',
+    SchemeRegistration: 'SchemeRegistration',
+    SchemeEMI: 'SchemeEMI'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2413,7 +2490,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     meta: {
-      modelProps: 'user' | 'branch' | 'order' | 'orderItem' | 'companyProfile' | 'state' | 'processType' | 'customer' | 'supplier' | 'category' | 'subCategory' | 'product' | 'brand' | 'productStock' | 'purchase' | 'purchaseItem' | 'sale' | 'saleItem' | 'saleEditRequest' | 'expense' | 'payment' | 'quotation' | 'quotationItem' | 'stockTransfer' | 'stockTransferItem' | 'barcodeSetting' | 'posterTemplate' | 'employeeProfile' | 'biometricMachine' | 'biometricLog' | 'designation' | 'department' | 'attendance' | 'leaveRequest' | 'leaveType' | 'payroll' | 'lead' | 'cRMStage' | 'deal' | 'cRMTask' | 'missPunchRequest' | 'salaryAdvance' | 'accountGroup' | 'ledger' | 'branchLedgerBalance' | 'transactionPosting' | 'voucher' | 'journalEntry' | 'financialYear' | 'gSTSettings' | 'deliveryChallan' | 'deliveryChallanItem' | 'bank' | 'whatsAppSetting' | 'whatsAppLog' | 'terminal' | 'systemSetting' | 'chatMessage' | 'notification' | 'metalPrice' | 'productModel' | 'purchaseType' | 'transactionType' | 'oldGoldPurchase' | 'oldGoldItem' | 'stockApproval' | 'stockApprovalItem' | 'barcodeMaster' | 'barcodeReversal' | 'barcodeHistory' | 'stockLedger' | 'labelTemplate' | 'labelElement' | 'weighingScaleSetting' | 'tDS' | 'purchaseReturn' | 'purchaseReturnItem' | 'stoneType' | 'stoneCut' | 'stoneColor' | 'stoneClarity' | 'stoneMaster' | 'purchaseItemStone' | 'barcodeStone' | 'saleItemStone' | 'otherCharge' | 'noteItem' | 'sqlQueryLog' | 'integrationConfig' | 'syncHistory' | 'stickyNote' | 'voucherSequence' | 'wholesalePriceLevel' | 'wholesaleRateMaster' | 'wholesaleInvoice' | 'wholesaleInvoiceItem' | 'posLegacySaleItem' | 'posLegacySale' | 'posLegacyPayment' | 'stockVerification' | 'stockVerificationItem' | 'advancePlanMaster' | 'customerAdvance' | 'jobCard' | 'productionIssue' | 'productionIssueItem' | 'productionReceipt' | 'productionReceiptItem' | 'meltingVoucher' | 'meltingVoucherItem' | 'stoneSettingVoucher' | 'polishingVoucher'
+      modelProps: 'user' | 'branch' | 'order' | 'orderItem' | 'companyProfile' | 'state' | 'processType' | 'customer' | 'supplier' | 'category' | 'subCategory' | 'product' | 'brand' | 'productStock' | 'purchase' | 'purchaseItem' | 'sale' | 'saleItem' | 'saleEditRequest' | 'expense' | 'payment' | 'quotation' | 'quotationItem' | 'stockTransfer' | 'stockTransferItem' | 'barcodeSetting' | 'posterTemplate' | 'employeeProfile' | 'biometricMachine' | 'biometricLog' | 'designation' | 'department' | 'attendance' | 'leaveRequest' | 'leaveType' | 'payroll' | 'lead' | 'cRMStage' | 'deal' | 'cRMTask' | 'missPunchRequest' | 'salaryAdvance' | 'accountGroup' | 'ledger' | 'branchLedgerBalance' | 'transactionPosting' | 'voucher' | 'journalEntry' | 'financialYear' | 'gSTSettings' | 'deliveryChallan' | 'deliveryChallanItem' | 'bank' | 'whatsAppSetting' | 'whatsAppLog' | 'terminal' | 'systemSetting' | 'chatMessage' | 'notification' | 'metalPrice' | 'productModel' | 'purchaseType' | 'transactionType' | 'oldGoldPurchase' | 'oldGoldItem' | 'stockApproval' | 'stockApprovalItem' | 'barcodeMaster' | 'barcodeReversal' | 'barcodeHistory' | 'stockLedger' | 'labelTemplate' | 'labelElement' | 'weighingScaleSetting' | 'tDS' | 'purchaseReturn' | 'purchaseReturnItem' | 'stoneType' | 'stoneCut' | 'stoneColor' | 'stoneClarity' | 'stoneMaster' | 'purchaseItemStone' | 'barcodeStone' | 'saleItemStone' | 'otherCharge' | 'noteItem' | 'sqlQueryLog' | 'integrationConfig' | 'syncHistory' | 'stickyNote' | 'voucherSequence' | 'wholesalePriceLevel' | 'wholesaleRateMaster' | 'wholesaleInvoice' | 'wholesaleInvoiceItem' | 'posLegacySaleItem' | 'posLegacySale' | 'posLegacyPayment' | 'stockVerification' | 'stockVerificationItem' | 'advancePlanMaster' | 'customerAdvance' | 'jobCard' | 'productionIssue' | 'productionIssueItem' | 'productionReceipt' | 'productionReceiptItem' | 'meltingVoucher' | 'meltingVoucherItem' | 'stoneSettingVoucher' | 'polishingVoucher' | 'schemeMaster' | 'schemeRegistration' | 'schemeEMI'
       txIsolationLevel: Prisma.TransactionIsolationLevel
     },
     model: {
@@ -9809,6 +9886,204 @@ export namespace Prisma {
           }
         }
       }
+      SchemeMaster: {
+        payload: Prisma.$SchemeMasterPayload<ExtArgs>
+        fields: Prisma.SchemeMasterFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SchemeMasterFindUniqueArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeMasterPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SchemeMasterFindUniqueOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeMasterPayload>
+          }
+          findFirst: {
+            args: Prisma.SchemeMasterFindFirstArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeMasterPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SchemeMasterFindFirstOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeMasterPayload>
+          }
+          findMany: {
+            args: Prisma.SchemeMasterFindManyArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeMasterPayload>[]
+          }
+          create: {
+            args: Prisma.SchemeMasterCreateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeMasterPayload>
+          }
+          createMany: {
+            args: Prisma.SchemeMasterCreateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          delete: {
+            args: Prisma.SchemeMasterDeleteArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeMasterPayload>
+          }
+          update: {
+            args: Prisma.SchemeMasterUpdateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeMasterPayload>
+          }
+          deleteMany: {
+            args: Prisma.SchemeMasterDeleteManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SchemeMasterUpdateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          upsert: {
+            args: Prisma.SchemeMasterUpsertArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeMasterPayload>
+          }
+          aggregate: {
+            args: Prisma.SchemeMasterAggregateArgs<ExtArgs>,
+            result: $Utils.Optional<AggregateSchemeMaster>
+          }
+          groupBy: {
+            args: Prisma.SchemeMasterGroupByArgs<ExtArgs>,
+            result: $Utils.Optional<SchemeMasterGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SchemeMasterCountArgs<ExtArgs>,
+            result: $Utils.Optional<SchemeMasterCountAggregateOutputType> | number
+          }
+        }
+      }
+      SchemeRegistration: {
+        payload: Prisma.$SchemeRegistrationPayload<ExtArgs>
+        fields: Prisma.SchemeRegistrationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SchemeRegistrationFindUniqueArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeRegistrationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SchemeRegistrationFindUniqueOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeRegistrationPayload>
+          }
+          findFirst: {
+            args: Prisma.SchemeRegistrationFindFirstArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeRegistrationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SchemeRegistrationFindFirstOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeRegistrationPayload>
+          }
+          findMany: {
+            args: Prisma.SchemeRegistrationFindManyArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeRegistrationPayload>[]
+          }
+          create: {
+            args: Prisma.SchemeRegistrationCreateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeRegistrationPayload>
+          }
+          createMany: {
+            args: Prisma.SchemeRegistrationCreateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          delete: {
+            args: Prisma.SchemeRegistrationDeleteArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeRegistrationPayload>
+          }
+          update: {
+            args: Prisma.SchemeRegistrationUpdateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeRegistrationPayload>
+          }
+          deleteMany: {
+            args: Prisma.SchemeRegistrationDeleteManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SchemeRegistrationUpdateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          upsert: {
+            args: Prisma.SchemeRegistrationUpsertArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeRegistrationPayload>
+          }
+          aggregate: {
+            args: Prisma.SchemeRegistrationAggregateArgs<ExtArgs>,
+            result: $Utils.Optional<AggregateSchemeRegistration>
+          }
+          groupBy: {
+            args: Prisma.SchemeRegistrationGroupByArgs<ExtArgs>,
+            result: $Utils.Optional<SchemeRegistrationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SchemeRegistrationCountArgs<ExtArgs>,
+            result: $Utils.Optional<SchemeRegistrationCountAggregateOutputType> | number
+          }
+        }
+      }
+      SchemeEMI: {
+        payload: Prisma.$SchemeEMIPayload<ExtArgs>
+        fields: Prisma.SchemeEMIFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SchemeEMIFindUniqueArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeEMIPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SchemeEMIFindUniqueOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeEMIPayload>
+          }
+          findFirst: {
+            args: Prisma.SchemeEMIFindFirstArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeEMIPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SchemeEMIFindFirstOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeEMIPayload>
+          }
+          findMany: {
+            args: Prisma.SchemeEMIFindManyArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeEMIPayload>[]
+          }
+          create: {
+            args: Prisma.SchemeEMICreateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeEMIPayload>
+          }
+          createMany: {
+            args: Prisma.SchemeEMICreateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          delete: {
+            args: Prisma.SchemeEMIDeleteArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeEMIPayload>
+          }
+          update: {
+            args: Prisma.SchemeEMIUpdateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeEMIPayload>
+          }
+          deleteMany: {
+            args: Prisma.SchemeEMIDeleteManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SchemeEMIUpdateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          upsert: {
+            args: Prisma.SchemeEMIUpsertArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$SchemeEMIPayload>
+          }
+          aggregate: {
+            args: Prisma.SchemeEMIAggregateArgs<ExtArgs>,
+            result: $Utils.Optional<AggregateSchemeEMI>
+          }
+          groupBy: {
+            args: Prisma.SchemeEMIGroupByArgs<ExtArgs>,
+            result: $Utils.Optional<SchemeEMIGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SchemeEMICountArgs<ExtArgs>,
+            result: $Utils.Optional<SchemeEMICountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -10004,6 +10279,7 @@ export namespace Prisma {
     workerMelting: number
     workerSetting: number
     workerPolishing: number
+    schemeSales: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -10043,6 +10319,7 @@ export namespace Prisma {
     workerMelting?: boolean | UserCountOutputTypeCountWorkerMeltingArgs
     workerSetting?: boolean | UserCountOutputTypeCountWorkerSettingArgs
     workerPolishing?: boolean | UserCountOutputTypeCountWorkerPolishingArgs
+    schemeSales?: boolean | UserCountOutputTypeCountSchemeSalesArgs
   }
 
   // Custom InputTypes
@@ -10346,6 +10623,14 @@ export namespace Prisma {
   }
 
 
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountSchemeSalesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SchemeRegistrationWhereInput
+  }
+
+
 
   /**
    * Count Type BranchCountOutputType
@@ -10382,6 +10667,8 @@ export namespace Prisma {
     barcodeReversals: number
     biometricMachines: number
     ledgerBalances: number
+    schemes: number
+    schemeRegistrations: number
     jobCards: number
     productionIssues: number
     productionReceipts: number
@@ -10421,6 +10708,8 @@ export namespace Prisma {
     barcodeReversals?: boolean | BranchCountOutputTypeCountBarcodeReversalsArgs
     biometricMachines?: boolean | BranchCountOutputTypeCountBiometricMachinesArgs
     ledgerBalances?: boolean | BranchCountOutputTypeCountLedgerBalancesArgs
+    schemes?: boolean | BranchCountOutputTypeCountSchemesArgs
+    schemeRegistrations?: boolean | BranchCountOutputTypeCountSchemeRegistrationsArgs
     jobCards?: boolean | BranchCountOutputTypeCountJobCardsArgs
     productionIssues?: boolean | BranchCountOutputTypeCountProductionIssuesArgs
     productionReceipts?: boolean | BranchCountOutputTypeCountProductionReceiptsArgs
@@ -10685,6 +10974,22 @@ export namespace Prisma {
   /**
    * BranchCountOutputType without action
    */
+  export type BranchCountOutputTypeCountSchemesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SchemeMasterWhereInput
+  }
+
+
+  /**
+   * BranchCountOutputType without action
+   */
+  export type BranchCountOutputTypeCountSchemeRegistrationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SchemeRegistrationWhereInput
+  }
+
+
+  /**
+   * BranchCountOutputType without action
+   */
   export type BranchCountOutputTypeCountJobCardsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: JobCardWhereInput
   }
@@ -10812,6 +11117,7 @@ export namespace Prisma {
     stockApprovals: number
     wholesaleInvoices: number
     customerAdvances: number
+    schemeRegistrations: number
   }
 
   export type CustomerCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -10823,6 +11129,7 @@ export namespace Prisma {
     stockApprovals?: boolean | CustomerCountOutputTypeCountStockApprovalsArgs
     wholesaleInvoices?: boolean | CustomerCountOutputTypeCountWholesaleInvoicesArgs
     customerAdvances?: boolean | CustomerCountOutputTypeCountCustomerAdvancesArgs
+    schemeRegistrations?: boolean | CustomerCountOutputTypeCountSchemeRegistrationsArgs
   }
 
   // Custom InputTypes
@@ -10899,6 +11206,14 @@ export namespace Prisma {
    */
   export type CustomerCountOutputTypeCountCustomerAdvancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CustomerAdvanceWhereInput
+  }
+
+
+  /**
+   * CustomerCountOutputType without action
+   */
+  export type CustomerCountOutputTypeCountSchemeRegistrationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SchemeRegistrationWhereInput
   }
 
 
@@ -11485,6 +11800,40 @@ export namespace Prisma {
    */
   export type SaleItemCountOutputTypeCountStonesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SaleItemStoneWhereInput
+  }
+
+
+
+  /**
+   * Count Type PaymentCountOutputType
+   */
+
+  export type PaymentCountOutputType = {
+    schemeEmis: number
+  }
+
+  export type PaymentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    schemeEmis?: boolean | PaymentCountOutputTypeCountSchemeEmisArgs
+  }
+
+  // Custom InputTypes
+
+  /**
+   * PaymentCountOutputType without action
+   */
+  export type PaymentCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PaymentCountOutputType
+     */
+    select?: PaymentCountOutputTypeSelect<ExtArgs> | null
+  }
+
+
+  /**
+   * PaymentCountOutputType without action
+   */
+  export type PaymentCountOutputTypeCountSchemeEmisArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SchemeEMIWhereInput
   }
 
 
@@ -13332,6 +13681,74 @@ export namespace Prisma {
 
 
   /**
+   * Count Type SchemeMasterCountOutputType
+   */
+
+  export type SchemeMasterCountOutputType = {
+    registrations: number
+  }
+
+  export type SchemeMasterCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    registrations?: boolean | SchemeMasterCountOutputTypeCountRegistrationsArgs
+  }
+
+  // Custom InputTypes
+
+  /**
+   * SchemeMasterCountOutputType without action
+   */
+  export type SchemeMasterCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMasterCountOutputType
+     */
+    select?: SchemeMasterCountOutputTypeSelect<ExtArgs> | null
+  }
+
+
+  /**
+   * SchemeMasterCountOutputType without action
+   */
+  export type SchemeMasterCountOutputTypeCountRegistrationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SchemeRegistrationWhereInput
+  }
+
+
+
+  /**
+   * Count Type SchemeRegistrationCountOutputType
+   */
+
+  export type SchemeRegistrationCountOutputType = {
+    emis: number
+  }
+
+  export type SchemeRegistrationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    emis?: boolean | SchemeRegistrationCountOutputTypeCountEmisArgs
+  }
+
+  // Custom InputTypes
+
+  /**
+   * SchemeRegistrationCountOutputType without action
+   */
+  export type SchemeRegistrationCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistrationCountOutputType
+     */
+    select?: SchemeRegistrationCountOutputTypeSelect<ExtArgs> | null
+  }
+
+
+  /**
+   * SchemeRegistrationCountOutputType without action
+   */
+  export type SchemeRegistrationCountOutputTypeCountEmisArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SchemeEMIWhereInput
+  }
+
+
+
+  /**
    * Models
    */
 
@@ -13667,6 +14084,7 @@ export namespace Prisma {
     workerMelting?: boolean | User$workerMeltingArgs<ExtArgs>
     workerSetting?: boolean | User$workerSettingArgs<ExtArgs>
     workerPolishing?: boolean | User$workerPolishingArgs<ExtArgs>
+    schemeSales?: boolean | User$schemeSalesArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -13728,6 +14146,7 @@ export namespace Prisma {
     workerMelting?: boolean | User$workerMeltingArgs<ExtArgs>
     workerSetting?: boolean | User$workerSettingArgs<ExtArgs>
     workerPolishing?: boolean | User$workerPolishingArgs<ExtArgs>
+    schemeSales?: boolean | User$schemeSalesArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -13773,6 +14192,7 @@ export namespace Prisma {
       workerMelting: Prisma.$MeltingVoucherPayload<ExtArgs>[]
       workerSetting: Prisma.$StoneSettingVoucherPayload<ExtArgs>[]
       workerPolishing: Prisma.$PolishingVoucherPayload<ExtArgs>[]
+      schemeSales: Prisma.$SchemeRegistrationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -14231,6 +14651,8 @@ export namespace Prisma {
     workerSetting<T extends User$workerSettingArgs<ExtArgs> = {}>(args?: Subset<T, User$workerSettingArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StoneSettingVoucherPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     workerPolishing<T extends User$workerPolishingArgs<ExtArgs> = {}>(args?: Subset<T, User$workerPolishingArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PolishingVoucherPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    schemeSales<T extends User$schemeSalesArgs<ExtArgs> = {}>(args?: Subset<T, User$schemeSalesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -15376,6 +15798,27 @@ export namespace Prisma {
 
 
   /**
+   * User.schemeSales
+   */
+  export type User$schemeSalesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    where?: SchemeRegistrationWhereInput
+    orderBy?: SchemeRegistrationOrderByWithRelationInput | SchemeRegistrationOrderByWithRelationInput[]
+    cursor?: SchemeRegistrationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SchemeRegistrationScalarFieldEnum | SchemeRegistrationScalarFieldEnum[]
+  }
+
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15755,6 +16198,8 @@ export namespace Prisma {
     barcodeReversals?: boolean | Branch$barcodeReversalsArgs<ExtArgs>
     biometricMachines?: boolean | Branch$biometricMachinesArgs<ExtArgs>
     ledgerBalances?: boolean | Branch$ledgerBalancesArgs<ExtArgs>
+    schemes?: boolean | Branch$schemesArgs<ExtArgs>
+    schemeRegistrations?: boolean | Branch$schemeRegistrationsArgs<ExtArgs>
     jobCards?: boolean | Branch$jobCardsArgs<ExtArgs>
     productionIssues?: boolean | Branch$productionIssuesArgs<ExtArgs>
     productionReceipts?: boolean | Branch$productionReceiptsArgs<ExtArgs>
@@ -15822,6 +16267,8 @@ export namespace Prisma {
     barcodeReversals?: boolean | Branch$barcodeReversalsArgs<ExtArgs>
     biometricMachines?: boolean | Branch$biometricMachinesArgs<ExtArgs>
     ledgerBalances?: boolean | Branch$ledgerBalancesArgs<ExtArgs>
+    schemes?: boolean | Branch$schemesArgs<ExtArgs>
+    schemeRegistrations?: boolean | Branch$schemeRegistrationsArgs<ExtArgs>
     jobCards?: boolean | Branch$jobCardsArgs<ExtArgs>
     productionIssues?: boolean | Branch$productionIssuesArgs<ExtArgs>
     productionReceipts?: boolean | Branch$productionReceiptsArgs<ExtArgs>
@@ -15869,6 +16316,8 @@ export namespace Prisma {
       barcodeReversals: Prisma.$BarcodeReversalPayload<ExtArgs>[]
       biometricMachines: Prisma.$BiometricMachinePayload<ExtArgs>[]
       ledgerBalances: Prisma.$BranchLedgerBalancePayload<ExtArgs>[]
+      schemes: Prisma.$SchemeMasterPayload<ExtArgs>[]
+      schemeRegistrations: Prisma.$SchemeRegistrationPayload<ExtArgs>[]
       jobCards: Prisma.$JobCardPayload<ExtArgs>[]
       productionIssues: Prisma.$ProductionIssuePayload<ExtArgs>[]
       productionReceipts: Prisma.$ProductionReceiptPayload<ExtArgs>[]
@@ -16329,6 +16778,10 @@ export namespace Prisma {
     biometricMachines<T extends Branch$biometricMachinesArgs<ExtArgs> = {}>(args?: Subset<T, Branch$biometricMachinesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BiometricMachinePayload<ExtArgs>, T, 'findMany'> | Null>;
 
     ledgerBalances<T extends Branch$ledgerBalancesArgs<ExtArgs> = {}>(args?: Subset<T, Branch$ledgerBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchLedgerBalancePayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    schemes<T extends Branch$schemesArgs<ExtArgs> = {}>(args?: Subset<T, Branch$schemesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    schemeRegistrations<T extends Branch$schemeRegistrationsArgs<ExtArgs> = {}>(args?: Subset<T, Branch$schemeRegistrationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     jobCards<T extends Branch$jobCardsArgs<ExtArgs> = {}>(args?: Subset<T, Branch$jobCardsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobCardPayload<ExtArgs>, T, 'findMany'> | Null>;
 
@@ -17392,6 +17845,48 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: BranchLedgerBalanceScalarFieldEnum | BranchLedgerBalanceScalarFieldEnum[]
+  }
+
+
+  /**
+   * Branch.schemes
+   */
+  export type Branch$schemesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+    where?: SchemeMasterWhereInput
+    orderBy?: SchemeMasterOrderByWithRelationInput | SchemeMasterOrderByWithRelationInput[]
+    cursor?: SchemeMasterWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SchemeMasterScalarFieldEnum | SchemeMasterScalarFieldEnum[]
+  }
+
+
+  /**
+   * Branch.schemeRegistrations
+   */
+  export type Branch$schemeRegistrationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    where?: SchemeRegistrationWhereInput
+    orderBy?: SchemeRegistrationOrderByWithRelationInput | SchemeRegistrationOrderByWithRelationInput[]
+    cursor?: SchemeRegistrationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SchemeRegistrationScalarFieldEnum | SchemeRegistrationScalarFieldEnum[]
   }
 
 
@@ -23011,6 +23506,7 @@ export namespace Prisma {
     wholesaleInvoices?: boolean | Customer$wholesaleInvoicesArgs<ExtArgs>
     priceLevel?: boolean | Customer$priceLevelArgs<ExtArgs>
     customerAdvances?: boolean | Customer$customerAdvancesArgs<ExtArgs>
+    schemeRegistrations?: boolean | Customer$schemeRegistrationsArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["customer"]>
 
@@ -23043,6 +23539,7 @@ export namespace Prisma {
     wholesaleInvoices?: boolean | Customer$wholesaleInvoicesArgs<ExtArgs>
     priceLevel?: boolean | Customer$priceLevelArgs<ExtArgs>
     customerAdvances?: boolean | Customer$customerAdvancesArgs<ExtArgs>
+    schemeRegistrations?: boolean | Customer$schemeRegistrationsArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -23060,6 +23557,7 @@ export namespace Prisma {
       wholesaleInvoices: Prisma.$WholesaleInvoicePayload<ExtArgs>[]
       priceLevel: Prisma.$WholesalePriceLevelPayload<ExtArgs> | null
       customerAdvances: Prisma.$CustomerAdvancePayload<ExtArgs>[]
+      schemeRegistrations: Prisma.$SchemeRegistrationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -23461,6 +23959,8 @@ export namespace Prisma {
     priceLevel<T extends Customer$priceLevelArgs<ExtArgs> = {}>(args?: Subset<T, Customer$priceLevelArgs<ExtArgs>>): Prisma__WholesalePriceLevelClient<$Result.GetResult<Prisma.$WholesalePriceLevelPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
     customerAdvances<T extends Customer$customerAdvancesArgs<ExtArgs> = {}>(args?: Subset<T, Customer$customerAdvancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerAdvancePayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    schemeRegistrations<T extends Customer$schemeRegistrationsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$schemeRegistrationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -24013,6 +24513,27 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CustomerAdvanceScalarFieldEnum | CustomerAdvanceScalarFieldEnum[]
+  }
+
+
+  /**
+   * Customer.schemeRegistrations
+   */
+  export type Customer$schemeRegistrationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    where?: SchemeRegistrationWhereInput
+    orderBy?: SchemeRegistrationOrderByWithRelationInput | SchemeRegistrationOrderByWithRelationInput[]
+    cursor?: SchemeRegistrationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SchemeRegistrationScalarFieldEnum | SchemeRegistrationScalarFieldEnum[]
   }
 
 
@@ -39081,6 +39602,8 @@ export namespace Prisma {
     supplier?: boolean | Payment$supplierArgs<ExtArgs>
     quotation?: boolean | Payment$quotationArgs<ExtArgs>
     customerAdvance?: boolean | Payment$customerAdvanceArgs<ExtArgs>
+    schemeEmis?: boolean | Payment$schemeEmisArgs<ExtArgs>
+    _count?: boolean | PaymentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["payment"]>
 
   export type PaymentSelectScalar = {
@@ -39108,6 +39631,8 @@ export namespace Prisma {
     supplier?: boolean | Payment$supplierArgs<ExtArgs>
     quotation?: boolean | Payment$quotationArgs<ExtArgs>
     customerAdvance?: boolean | Payment$customerAdvanceArgs<ExtArgs>
+    schemeEmis?: boolean | Payment$schemeEmisArgs<ExtArgs>
+    _count?: boolean | PaymentCountOutputTypeDefaultArgs<ExtArgs>
   }
 
 
@@ -39120,6 +39645,7 @@ export namespace Prisma {
       supplier: Prisma.$SupplierPayload<ExtArgs> | null
       quotation: Prisma.$QuotationPayload<ExtArgs> | null
       customerAdvance: Prisma.$CustomerAdvancePayload<ExtArgs> | null
+      schemeEmis: Prisma.$SchemeEMIPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -39513,6 +40039,8 @@ export namespace Prisma {
     quotation<T extends Payment$quotationArgs<ExtArgs> = {}>(args?: Subset<T, Payment$quotationArgs<ExtArgs>>): Prisma__QuotationClient<$Result.GetResult<Prisma.$QuotationPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
     customerAdvance<T extends Payment$customerAdvanceArgs<ExtArgs> = {}>(args?: Subset<T, Payment$customerAdvanceArgs<ExtArgs>>): Prisma__CustomerAdvanceClient<$Result.GetResult<Prisma.$CustomerAdvancePayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
+    schemeEmis<T extends Payment$schemeEmisArgs<ExtArgs> = {}>(args?: Subset<T, Payment$schemeEmisArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -39945,6 +40473,27 @@ export namespace Prisma {
      */
     include?: CustomerAdvanceInclude<ExtArgs> | null
     where?: CustomerAdvanceWhereInput
+  }
+
+
+  /**
+   * Payment.schemeEmis
+   */
+  export type Payment$schemeEmisArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    where?: SchemeEMIWhereInput
+    orderBy?: SchemeEMIOrderByWithRelationInput | SchemeEMIOrderByWithRelationInput[]
+    cursor?: SchemeEMIWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SchemeEMIScalarFieldEnum | SchemeEMIScalarFieldEnum[]
   }
 
 
@@ -141696,6 +142245,3292 @@ export namespace Prisma {
 
 
   /**
+   * Model SchemeMaster
+   */
+
+  export type AggregateSchemeMaster = {
+    _count: SchemeMasterCountAggregateOutputType | null
+    _avg: SchemeMasterAvgAggregateOutputType | null
+    _sum: SchemeMasterSumAggregateOutputType | null
+    _min: SchemeMasterMinAggregateOutputType | null
+    _max: SchemeMasterMaxAggregateOutputType | null
+  }
+
+  export type SchemeMasterAvgAggregateOutputType = {
+    id: number | null
+    durationMonths: number | null
+    emiAmount: Decimal | null
+    bonusValue: Decimal | null
+    branchId: number | null
+  }
+
+  export type SchemeMasterSumAggregateOutputType = {
+    id: number | null
+    durationMonths: number | null
+    emiAmount: Decimal | null
+    bonusValue: Decimal | null
+    branchId: number | null
+  }
+
+  export type SchemeMasterMinAggregateOutputType = {
+    id: number | null
+    name: string | null
+    description: string | null
+    durationMonths: number | null
+    emiType: $Enums.SchemeEMIType | null
+    emiAmount: Decimal | null
+    bonusType: $Enums.SchemeBonusType | null
+    bonusValue: Decimal | null
+    isActive: boolean | null
+    allowGoldWeight: boolean | null
+    branchId: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SchemeMasterMaxAggregateOutputType = {
+    id: number | null
+    name: string | null
+    description: string | null
+    durationMonths: number | null
+    emiType: $Enums.SchemeEMIType | null
+    emiAmount: Decimal | null
+    bonusType: $Enums.SchemeBonusType | null
+    bonusValue: Decimal | null
+    isActive: boolean | null
+    allowGoldWeight: boolean | null
+    branchId: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SchemeMasterCountAggregateOutputType = {
+    id: number
+    name: number
+    description: number
+    durationMonths: number
+    emiType: number
+    emiAmount: number
+    bonusType: number
+    bonusValue: number
+    isActive: number
+    allowGoldWeight: number
+    branchId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SchemeMasterAvgAggregateInputType = {
+    id?: true
+    durationMonths?: true
+    emiAmount?: true
+    bonusValue?: true
+    branchId?: true
+  }
+
+  export type SchemeMasterSumAggregateInputType = {
+    id?: true
+    durationMonths?: true
+    emiAmount?: true
+    bonusValue?: true
+    branchId?: true
+  }
+
+  export type SchemeMasterMinAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    durationMonths?: true
+    emiType?: true
+    emiAmount?: true
+    bonusType?: true
+    bonusValue?: true
+    isActive?: true
+    allowGoldWeight?: true
+    branchId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SchemeMasterMaxAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    durationMonths?: true
+    emiType?: true
+    emiAmount?: true
+    bonusType?: true
+    bonusValue?: true
+    isActive?: true
+    allowGoldWeight?: true
+    branchId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SchemeMasterCountAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    durationMonths?: true
+    emiType?: true
+    emiAmount?: true
+    bonusType?: true
+    bonusValue?: true
+    isActive?: true
+    allowGoldWeight?: true
+    branchId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SchemeMasterAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SchemeMaster to aggregate.
+     */
+    where?: SchemeMasterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeMasters to fetch.
+     */
+    orderBy?: SchemeMasterOrderByWithRelationInput | SchemeMasterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SchemeMasterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeMasters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeMasters.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SchemeMasters
+    **/
+    _count?: true | SchemeMasterCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SchemeMasterAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SchemeMasterSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SchemeMasterMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SchemeMasterMaxAggregateInputType
+  }
+
+  export type GetSchemeMasterAggregateType<T extends SchemeMasterAggregateArgs> = {
+        [P in keyof T & keyof AggregateSchemeMaster]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSchemeMaster[P]>
+      : GetScalarType<T[P], AggregateSchemeMaster[P]>
+  }
+
+
+
+
+  export type SchemeMasterGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SchemeMasterWhereInput
+    orderBy?: SchemeMasterOrderByWithAggregationInput | SchemeMasterOrderByWithAggregationInput[]
+    by: SchemeMasterScalarFieldEnum[] | SchemeMasterScalarFieldEnum
+    having?: SchemeMasterScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SchemeMasterCountAggregateInputType | true
+    _avg?: SchemeMasterAvgAggregateInputType
+    _sum?: SchemeMasterSumAggregateInputType
+    _min?: SchemeMasterMinAggregateInputType
+    _max?: SchemeMasterMaxAggregateInputType
+  }
+
+  export type SchemeMasterGroupByOutputType = {
+    id: number
+    name: string
+    description: string | null
+    durationMonths: number
+    emiType: $Enums.SchemeEMIType
+    emiAmount: Decimal
+    bonusType: $Enums.SchemeBonusType
+    bonusValue: Decimal
+    isActive: boolean
+    allowGoldWeight: boolean
+    branchId: number | null
+    createdAt: Date
+    updatedAt: Date
+    _count: SchemeMasterCountAggregateOutputType | null
+    _avg: SchemeMasterAvgAggregateOutputType | null
+    _sum: SchemeMasterSumAggregateOutputType | null
+    _min: SchemeMasterMinAggregateOutputType | null
+    _max: SchemeMasterMaxAggregateOutputType | null
+  }
+
+  type GetSchemeMasterGroupByPayload<T extends SchemeMasterGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SchemeMasterGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SchemeMasterGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SchemeMasterGroupByOutputType[P]>
+            : GetScalarType<T[P], SchemeMasterGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SchemeMasterSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    durationMonths?: boolean
+    emiType?: boolean
+    emiAmount?: boolean
+    bonusType?: boolean
+    bonusValue?: boolean
+    isActive?: boolean
+    allowGoldWeight?: boolean
+    branchId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    branch?: boolean | SchemeMaster$branchArgs<ExtArgs>
+    registrations?: boolean | SchemeMaster$registrationsArgs<ExtArgs>
+    _count?: boolean | SchemeMasterCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["schemeMaster"]>
+
+  export type SchemeMasterSelectScalar = {
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    durationMonths?: boolean
+    emiType?: boolean
+    emiAmount?: boolean
+    bonusType?: boolean
+    bonusValue?: boolean
+    isActive?: boolean
+    allowGoldWeight?: boolean
+    branchId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SchemeMasterInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    branch?: boolean | SchemeMaster$branchArgs<ExtArgs>
+    registrations?: boolean | SchemeMaster$registrationsArgs<ExtArgs>
+    _count?: boolean | SchemeMasterCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+
+  export type $SchemeMasterPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SchemeMaster"
+    objects: {
+      branch: Prisma.$BranchPayload<ExtArgs> | null
+      registrations: Prisma.$SchemeRegistrationPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      name: string
+      description: string | null
+      durationMonths: number
+      emiType: $Enums.SchemeEMIType
+      emiAmount: Prisma.Decimal
+      bonusType: $Enums.SchemeBonusType
+      bonusValue: Prisma.Decimal
+      isActive: boolean
+      allowGoldWeight: boolean
+      branchId: number | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["schemeMaster"]>
+    composites: {}
+  }
+
+
+  type SchemeMasterGetPayload<S extends boolean | null | undefined | SchemeMasterDefaultArgs> = $Result.GetResult<Prisma.$SchemeMasterPayload, S>
+
+  type SchemeMasterCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<SchemeMasterFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: SchemeMasterCountAggregateInputType | true
+    }
+
+  export interface SchemeMasterDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SchemeMaster'], meta: { name: 'SchemeMaster' } }
+    /**
+     * Find zero or one SchemeMaster that matches the filter.
+     * @param {SchemeMasterFindUniqueArgs} args - Arguments to find a SchemeMaster
+     * @example
+     * // Get one SchemeMaster
+     * const schemeMaster = await prisma.schemeMaster.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUnique<T extends SchemeMasterFindUniqueArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeMasterFindUniqueArgs<ExtArgs>>
+    ): Prisma__SchemeMasterClient<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'findUnique'> | null, null, ExtArgs>
+
+    /**
+     * Find one SchemeMaster that matches the filter or throw an error  with `error.code='P2025'` 
+     *     if no matches were found.
+     * @param {SchemeMasterFindUniqueOrThrowArgs} args - Arguments to find a SchemeMaster
+     * @example
+     * // Get one SchemeMaster
+     * const schemeMaster = await prisma.schemeMaster.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUniqueOrThrow<T extends SchemeMasterFindUniqueOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeMasterFindUniqueOrThrowArgs<ExtArgs>>
+    ): Prisma__SchemeMasterClient<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'findUniqueOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find the first SchemeMaster that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeMasterFindFirstArgs} args - Arguments to find a SchemeMaster
+     * @example
+     * // Get one SchemeMaster
+     * const schemeMaster = await prisma.schemeMaster.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirst<T extends SchemeMasterFindFirstArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeMasterFindFirstArgs<ExtArgs>>
+    ): Prisma__SchemeMasterClient<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'findFirst'> | null, null, ExtArgs>
+
+    /**
+     * Find the first SchemeMaster that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeMasterFindFirstOrThrowArgs} args - Arguments to find a SchemeMaster
+     * @example
+     * // Get one SchemeMaster
+     * const schemeMaster = await prisma.schemeMaster.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirstOrThrow<T extends SchemeMasterFindFirstOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeMasterFindFirstOrThrowArgs<ExtArgs>>
+    ): Prisma__SchemeMasterClient<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'findFirstOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find zero or more SchemeMasters that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeMasterFindManyArgs=} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SchemeMasters
+     * const schemeMasters = await prisma.schemeMaster.findMany()
+     * 
+     * // Get first 10 SchemeMasters
+     * const schemeMasters = await prisma.schemeMaster.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const schemeMasterWithIdOnly = await prisma.schemeMaster.findMany({ select: { id: true } })
+     * 
+    **/
+    findMany<T extends SchemeMasterFindManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeMasterFindManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'findMany'>>
+
+    /**
+     * Create a SchemeMaster.
+     * @param {SchemeMasterCreateArgs} args - Arguments to create a SchemeMaster.
+     * @example
+     * // Create one SchemeMaster
+     * const SchemeMaster = await prisma.schemeMaster.create({
+     *   data: {
+     *     // ... data to create a SchemeMaster
+     *   }
+     * })
+     * 
+    **/
+    create<T extends SchemeMasterCreateArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeMasterCreateArgs<ExtArgs>>
+    ): Prisma__SchemeMasterClient<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'create'>, never, ExtArgs>
+
+    /**
+     * Create many SchemeMasters.
+     *     @param {SchemeMasterCreateManyArgs} args - Arguments to create many SchemeMasters.
+     *     @example
+     *     // Create many SchemeMasters
+     *     const schemeMaster = await prisma.schemeMaster.createMany({
+     *       data: {
+     *         // ... provide data here
+     *       }
+     *     })
+     *     
+    **/
+    createMany<T extends SchemeMasterCreateManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeMasterCreateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a SchemeMaster.
+     * @param {SchemeMasterDeleteArgs} args - Arguments to delete one SchemeMaster.
+     * @example
+     * // Delete one SchemeMaster
+     * const SchemeMaster = await prisma.schemeMaster.delete({
+     *   where: {
+     *     // ... filter to delete one SchemeMaster
+     *   }
+     * })
+     * 
+    **/
+    delete<T extends SchemeMasterDeleteArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeMasterDeleteArgs<ExtArgs>>
+    ): Prisma__SchemeMasterClient<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'delete'>, never, ExtArgs>
+
+    /**
+     * Update one SchemeMaster.
+     * @param {SchemeMasterUpdateArgs} args - Arguments to update one SchemeMaster.
+     * @example
+     * // Update one SchemeMaster
+     * const schemeMaster = await prisma.schemeMaster.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    update<T extends SchemeMasterUpdateArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeMasterUpdateArgs<ExtArgs>>
+    ): Prisma__SchemeMasterClient<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'update'>, never, ExtArgs>
+
+    /**
+     * Delete zero or more SchemeMasters.
+     * @param {SchemeMasterDeleteManyArgs} args - Arguments to filter SchemeMasters to delete.
+     * @example
+     * // Delete a few SchemeMasters
+     * const { count } = await prisma.schemeMaster.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+    **/
+    deleteMany<T extends SchemeMasterDeleteManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeMasterDeleteManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SchemeMasters.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeMasterUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SchemeMasters
+     * const schemeMaster = await prisma.schemeMaster.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    updateMany<T extends SchemeMasterUpdateManyArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeMasterUpdateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one SchemeMaster.
+     * @param {SchemeMasterUpsertArgs} args - Arguments to update or create a SchemeMaster.
+     * @example
+     * // Update or create a SchemeMaster
+     * const schemeMaster = await prisma.schemeMaster.upsert({
+     *   create: {
+     *     // ... data to create a SchemeMaster
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SchemeMaster we want to update
+     *   }
+     * })
+    **/
+    upsert<T extends SchemeMasterUpsertArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeMasterUpsertArgs<ExtArgs>>
+    ): Prisma__SchemeMasterClient<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'upsert'>, never, ExtArgs>
+
+    /**
+     * Count the number of SchemeMasters.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeMasterCountArgs} args - Arguments to filter SchemeMasters to count.
+     * @example
+     * // Count the number of SchemeMasters
+     * const count = await prisma.schemeMaster.count({
+     *   where: {
+     *     // ... the filter for the SchemeMasters we want to count
+     *   }
+     * })
+    **/
+    count<T extends SchemeMasterCountArgs>(
+      args?: Subset<T, SchemeMasterCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SchemeMasterCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SchemeMaster.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeMasterAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SchemeMasterAggregateArgs>(args: Subset<T, SchemeMasterAggregateArgs>): Prisma.PrismaPromise<GetSchemeMasterAggregateType<T>>
+
+    /**
+     * Group by SchemeMaster.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeMasterGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SchemeMasterGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SchemeMasterGroupByArgs['orderBy'] }
+        : { orderBy?: SchemeMasterGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SchemeMasterGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSchemeMasterGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SchemeMaster model
+   */
+  readonly fields: SchemeMasterFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SchemeMaster.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SchemeMasterClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: 'PrismaPromise';
+
+    branch<T extends SchemeMaster$branchArgs<ExtArgs> = {}>(args?: Subset<T, SchemeMaster$branchArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
+    registrations<T extends SchemeMaster$registrationsArgs<ExtArgs> = {}>(args?: Subset<T, SchemeMaster$registrationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>;
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>;
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>;
+  }
+
+
+
+  /**
+   * Fields of the SchemeMaster model
+   */ 
+  interface SchemeMasterFieldRefs {
+    readonly id: FieldRef<"SchemeMaster", 'Int'>
+    readonly name: FieldRef<"SchemeMaster", 'String'>
+    readonly description: FieldRef<"SchemeMaster", 'String'>
+    readonly durationMonths: FieldRef<"SchemeMaster", 'Int'>
+    readonly emiType: FieldRef<"SchemeMaster", 'SchemeEMIType'>
+    readonly emiAmount: FieldRef<"SchemeMaster", 'Decimal'>
+    readonly bonusType: FieldRef<"SchemeMaster", 'SchemeBonusType'>
+    readonly bonusValue: FieldRef<"SchemeMaster", 'Decimal'>
+    readonly isActive: FieldRef<"SchemeMaster", 'Boolean'>
+    readonly allowGoldWeight: FieldRef<"SchemeMaster", 'Boolean'>
+    readonly branchId: FieldRef<"SchemeMaster", 'Int'>
+    readonly createdAt: FieldRef<"SchemeMaster", 'DateTime'>
+    readonly updatedAt: FieldRef<"SchemeMaster", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+
+  /**
+   * SchemeMaster findUnique
+   */
+  export type SchemeMasterFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeMaster to fetch.
+     */
+    where: SchemeMasterWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeMaster findUniqueOrThrow
+   */
+  export type SchemeMasterFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeMaster to fetch.
+     */
+    where: SchemeMasterWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeMaster findFirst
+   */
+  export type SchemeMasterFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeMaster to fetch.
+     */
+    where?: SchemeMasterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeMasters to fetch.
+     */
+    orderBy?: SchemeMasterOrderByWithRelationInput | SchemeMasterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SchemeMasters.
+     */
+    cursor?: SchemeMasterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeMasters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeMasters.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SchemeMasters.
+     */
+    distinct?: SchemeMasterScalarFieldEnum | SchemeMasterScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeMaster findFirstOrThrow
+   */
+  export type SchemeMasterFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeMaster to fetch.
+     */
+    where?: SchemeMasterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeMasters to fetch.
+     */
+    orderBy?: SchemeMasterOrderByWithRelationInput | SchemeMasterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SchemeMasters.
+     */
+    cursor?: SchemeMasterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeMasters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeMasters.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SchemeMasters.
+     */
+    distinct?: SchemeMasterScalarFieldEnum | SchemeMasterScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeMaster findMany
+   */
+  export type SchemeMasterFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeMasters to fetch.
+     */
+    where?: SchemeMasterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeMasters to fetch.
+     */
+    orderBy?: SchemeMasterOrderByWithRelationInput | SchemeMasterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SchemeMasters.
+     */
+    cursor?: SchemeMasterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeMasters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeMasters.
+     */
+    skip?: number
+    distinct?: SchemeMasterScalarFieldEnum | SchemeMasterScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeMaster create
+   */
+  export type SchemeMasterCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SchemeMaster.
+     */
+    data: XOR<SchemeMasterCreateInput, SchemeMasterUncheckedCreateInput>
+  }
+
+
+  /**
+   * SchemeMaster createMany
+   */
+  export type SchemeMasterCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SchemeMasters.
+     */
+    data: SchemeMasterCreateManyInput | SchemeMasterCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+
+  /**
+   * SchemeMaster update
+   */
+  export type SchemeMasterUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SchemeMaster.
+     */
+    data: XOR<SchemeMasterUpdateInput, SchemeMasterUncheckedUpdateInput>
+    /**
+     * Choose, which SchemeMaster to update.
+     */
+    where: SchemeMasterWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeMaster updateMany
+   */
+  export type SchemeMasterUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SchemeMasters.
+     */
+    data: XOR<SchemeMasterUpdateManyMutationInput, SchemeMasterUncheckedUpdateManyInput>
+    /**
+     * Filter which SchemeMasters to update
+     */
+    where?: SchemeMasterWhereInput
+  }
+
+
+  /**
+   * SchemeMaster upsert
+   */
+  export type SchemeMasterUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SchemeMaster to update in case it exists.
+     */
+    where: SchemeMasterWhereUniqueInput
+    /**
+     * In case the SchemeMaster found by the `where` argument doesn't exist, create a new SchemeMaster with this data.
+     */
+    create: XOR<SchemeMasterCreateInput, SchemeMasterUncheckedCreateInput>
+    /**
+     * In case the SchemeMaster was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SchemeMasterUpdateInput, SchemeMasterUncheckedUpdateInput>
+  }
+
+
+  /**
+   * SchemeMaster delete
+   */
+  export type SchemeMasterDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+    /**
+     * Filter which SchemeMaster to delete.
+     */
+    where: SchemeMasterWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeMaster deleteMany
+   */
+  export type SchemeMasterDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SchemeMasters to delete
+     */
+    where?: SchemeMasterWhereInput
+  }
+
+
+  /**
+   * SchemeMaster.branch
+   */
+  export type SchemeMaster$branchArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Branch
+     */
+    select?: BranchSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BranchInclude<ExtArgs> | null
+    where?: BranchWhereInput
+  }
+
+
+  /**
+   * SchemeMaster.registrations
+   */
+  export type SchemeMaster$registrationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    where?: SchemeRegistrationWhereInput
+    orderBy?: SchemeRegistrationOrderByWithRelationInput | SchemeRegistrationOrderByWithRelationInput[]
+    cursor?: SchemeRegistrationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SchemeRegistrationScalarFieldEnum | SchemeRegistrationScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeMaster without action
+   */
+  export type SchemeMasterDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeMaster
+     */
+    select?: SchemeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeMasterInclude<ExtArgs> | null
+  }
+
+
+
+  /**
+   * Model SchemeRegistration
+   */
+
+  export type AggregateSchemeRegistration = {
+    _count: SchemeRegistrationCountAggregateOutputType | null
+    _avg: SchemeRegistrationAvgAggregateOutputType | null
+    _sum: SchemeRegistrationSumAggregateOutputType | null
+    _min: SchemeRegistrationMinAggregateOutputType | null
+    _max: SchemeRegistrationMaxAggregateOutputType | null
+  }
+
+  export type SchemeRegistrationAvgAggregateOutputType = {
+    id: number | null
+    customerId: number | null
+    schemeId: number | null
+    totalPaidAmount: Decimal | null
+    totalGoldWeight: Decimal | null
+    branchId: number | null
+    salesmanId: number | null
+  }
+
+  export type SchemeRegistrationSumAggregateOutputType = {
+    id: number | null
+    customerId: number | null
+    schemeId: number | null
+    totalPaidAmount: Decimal | null
+    totalGoldWeight: Decimal | null
+    branchId: number | null
+    salesmanId: number | null
+  }
+
+  export type SchemeRegistrationMinAggregateOutputType = {
+    id: number | null
+    accountNumber: string | null
+    customerId: number | null
+    schemeId: number | null
+    startDate: Date | null
+    status: string | null
+    totalPaidAmount: Decimal | null
+    totalGoldWeight: Decimal | null
+    remarks: string | null
+    branchId: number | null
+    salesmanId: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SchemeRegistrationMaxAggregateOutputType = {
+    id: number | null
+    accountNumber: string | null
+    customerId: number | null
+    schemeId: number | null
+    startDate: Date | null
+    status: string | null
+    totalPaidAmount: Decimal | null
+    totalGoldWeight: Decimal | null
+    remarks: string | null
+    branchId: number | null
+    salesmanId: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SchemeRegistrationCountAggregateOutputType = {
+    id: number
+    accountNumber: number
+    customerId: number
+    schemeId: number
+    startDate: number
+    status: number
+    totalPaidAmount: number
+    totalGoldWeight: number
+    remarks: number
+    branchId: number
+    salesmanId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SchemeRegistrationAvgAggregateInputType = {
+    id?: true
+    customerId?: true
+    schemeId?: true
+    totalPaidAmount?: true
+    totalGoldWeight?: true
+    branchId?: true
+    salesmanId?: true
+  }
+
+  export type SchemeRegistrationSumAggregateInputType = {
+    id?: true
+    customerId?: true
+    schemeId?: true
+    totalPaidAmount?: true
+    totalGoldWeight?: true
+    branchId?: true
+    salesmanId?: true
+  }
+
+  export type SchemeRegistrationMinAggregateInputType = {
+    id?: true
+    accountNumber?: true
+    customerId?: true
+    schemeId?: true
+    startDate?: true
+    status?: true
+    totalPaidAmount?: true
+    totalGoldWeight?: true
+    remarks?: true
+    branchId?: true
+    salesmanId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SchemeRegistrationMaxAggregateInputType = {
+    id?: true
+    accountNumber?: true
+    customerId?: true
+    schemeId?: true
+    startDate?: true
+    status?: true
+    totalPaidAmount?: true
+    totalGoldWeight?: true
+    remarks?: true
+    branchId?: true
+    salesmanId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SchemeRegistrationCountAggregateInputType = {
+    id?: true
+    accountNumber?: true
+    customerId?: true
+    schemeId?: true
+    startDate?: true
+    status?: true
+    totalPaidAmount?: true
+    totalGoldWeight?: true
+    remarks?: true
+    branchId?: true
+    salesmanId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SchemeRegistrationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SchemeRegistration to aggregate.
+     */
+    where?: SchemeRegistrationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeRegistrations to fetch.
+     */
+    orderBy?: SchemeRegistrationOrderByWithRelationInput | SchemeRegistrationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SchemeRegistrationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeRegistrations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeRegistrations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SchemeRegistrations
+    **/
+    _count?: true | SchemeRegistrationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SchemeRegistrationAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SchemeRegistrationSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SchemeRegistrationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SchemeRegistrationMaxAggregateInputType
+  }
+
+  export type GetSchemeRegistrationAggregateType<T extends SchemeRegistrationAggregateArgs> = {
+        [P in keyof T & keyof AggregateSchemeRegistration]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSchemeRegistration[P]>
+      : GetScalarType<T[P], AggregateSchemeRegistration[P]>
+  }
+
+
+
+
+  export type SchemeRegistrationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SchemeRegistrationWhereInput
+    orderBy?: SchemeRegistrationOrderByWithAggregationInput | SchemeRegistrationOrderByWithAggregationInput[]
+    by: SchemeRegistrationScalarFieldEnum[] | SchemeRegistrationScalarFieldEnum
+    having?: SchemeRegistrationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SchemeRegistrationCountAggregateInputType | true
+    _avg?: SchemeRegistrationAvgAggregateInputType
+    _sum?: SchemeRegistrationSumAggregateInputType
+    _min?: SchemeRegistrationMinAggregateInputType
+    _max?: SchemeRegistrationMaxAggregateInputType
+  }
+
+  export type SchemeRegistrationGroupByOutputType = {
+    id: number
+    accountNumber: string
+    customerId: number
+    schemeId: number
+    startDate: Date
+    status: string
+    totalPaidAmount: Decimal
+    totalGoldWeight: Decimal
+    remarks: string | null
+    branchId: number
+    salesmanId: number | null
+    createdAt: Date
+    updatedAt: Date
+    _count: SchemeRegistrationCountAggregateOutputType | null
+    _avg: SchemeRegistrationAvgAggregateOutputType | null
+    _sum: SchemeRegistrationSumAggregateOutputType | null
+    _min: SchemeRegistrationMinAggregateOutputType | null
+    _max: SchemeRegistrationMaxAggregateOutputType | null
+  }
+
+  type GetSchemeRegistrationGroupByPayload<T extends SchemeRegistrationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SchemeRegistrationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SchemeRegistrationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SchemeRegistrationGroupByOutputType[P]>
+            : GetScalarType<T[P], SchemeRegistrationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SchemeRegistrationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountNumber?: boolean
+    customerId?: boolean
+    schemeId?: boolean
+    startDate?: boolean
+    status?: boolean
+    totalPaidAmount?: boolean
+    totalGoldWeight?: boolean
+    remarks?: boolean
+    branchId?: boolean
+    salesmanId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    scheme?: boolean | SchemeMasterDefaultArgs<ExtArgs>
+    branch?: boolean | BranchDefaultArgs<ExtArgs>
+    salesman?: boolean | SchemeRegistration$salesmanArgs<ExtArgs>
+    emis?: boolean | SchemeRegistration$emisArgs<ExtArgs>
+    _count?: boolean | SchemeRegistrationCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["schemeRegistration"]>
+
+  export type SchemeRegistrationSelectScalar = {
+    id?: boolean
+    accountNumber?: boolean
+    customerId?: boolean
+    schemeId?: boolean
+    startDate?: boolean
+    status?: boolean
+    totalPaidAmount?: boolean
+    totalGoldWeight?: boolean
+    remarks?: boolean
+    branchId?: boolean
+    salesmanId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SchemeRegistrationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    scheme?: boolean | SchemeMasterDefaultArgs<ExtArgs>
+    branch?: boolean | BranchDefaultArgs<ExtArgs>
+    salesman?: boolean | SchemeRegistration$salesmanArgs<ExtArgs>
+    emis?: boolean | SchemeRegistration$emisArgs<ExtArgs>
+    _count?: boolean | SchemeRegistrationCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+
+  export type $SchemeRegistrationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SchemeRegistration"
+    objects: {
+      customer: Prisma.$CustomerPayload<ExtArgs>
+      scheme: Prisma.$SchemeMasterPayload<ExtArgs>
+      branch: Prisma.$BranchPayload<ExtArgs>
+      salesman: Prisma.$UserPayload<ExtArgs> | null
+      emis: Prisma.$SchemeEMIPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      accountNumber: string
+      customerId: number
+      schemeId: number
+      startDate: Date
+      status: string
+      totalPaidAmount: Prisma.Decimal
+      totalGoldWeight: Prisma.Decimal
+      remarks: string | null
+      branchId: number
+      salesmanId: number | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["schemeRegistration"]>
+    composites: {}
+  }
+
+
+  type SchemeRegistrationGetPayload<S extends boolean | null | undefined | SchemeRegistrationDefaultArgs> = $Result.GetResult<Prisma.$SchemeRegistrationPayload, S>
+
+  type SchemeRegistrationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<SchemeRegistrationFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: SchemeRegistrationCountAggregateInputType | true
+    }
+
+  export interface SchemeRegistrationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SchemeRegistration'], meta: { name: 'SchemeRegistration' } }
+    /**
+     * Find zero or one SchemeRegistration that matches the filter.
+     * @param {SchemeRegistrationFindUniqueArgs} args - Arguments to find a SchemeRegistration
+     * @example
+     * // Get one SchemeRegistration
+     * const schemeRegistration = await prisma.schemeRegistration.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUnique<T extends SchemeRegistrationFindUniqueArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeRegistrationFindUniqueArgs<ExtArgs>>
+    ): Prisma__SchemeRegistrationClient<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findUnique'> | null, null, ExtArgs>
+
+    /**
+     * Find one SchemeRegistration that matches the filter or throw an error  with `error.code='P2025'` 
+     *     if no matches were found.
+     * @param {SchemeRegistrationFindUniqueOrThrowArgs} args - Arguments to find a SchemeRegistration
+     * @example
+     * // Get one SchemeRegistration
+     * const schemeRegistration = await prisma.schemeRegistration.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUniqueOrThrow<T extends SchemeRegistrationFindUniqueOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeRegistrationFindUniqueOrThrowArgs<ExtArgs>>
+    ): Prisma__SchemeRegistrationClient<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findUniqueOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find the first SchemeRegistration that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeRegistrationFindFirstArgs} args - Arguments to find a SchemeRegistration
+     * @example
+     * // Get one SchemeRegistration
+     * const schemeRegistration = await prisma.schemeRegistration.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirst<T extends SchemeRegistrationFindFirstArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeRegistrationFindFirstArgs<ExtArgs>>
+    ): Prisma__SchemeRegistrationClient<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findFirst'> | null, null, ExtArgs>
+
+    /**
+     * Find the first SchemeRegistration that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeRegistrationFindFirstOrThrowArgs} args - Arguments to find a SchemeRegistration
+     * @example
+     * // Get one SchemeRegistration
+     * const schemeRegistration = await prisma.schemeRegistration.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirstOrThrow<T extends SchemeRegistrationFindFirstOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeRegistrationFindFirstOrThrowArgs<ExtArgs>>
+    ): Prisma__SchemeRegistrationClient<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findFirstOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find zero or more SchemeRegistrations that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeRegistrationFindManyArgs=} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SchemeRegistrations
+     * const schemeRegistrations = await prisma.schemeRegistration.findMany()
+     * 
+     * // Get first 10 SchemeRegistrations
+     * const schemeRegistrations = await prisma.schemeRegistration.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const schemeRegistrationWithIdOnly = await prisma.schemeRegistration.findMany({ select: { id: true } })
+     * 
+    **/
+    findMany<T extends SchemeRegistrationFindManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeRegistrationFindManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findMany'>>
+
+    /**
+     * Create a SchemeRegistration.
+     * @param {SchemeRegistrationCreateArgs} args - Arguments to create a SchemeRegistration.
+     * @example
+     * // Create one SchemeRegistration
+     * const SchemeRegistration = await prisma.schemeRegistration.create({
+     *   data: {
+     *     // ... data to create a SchemeRegistration
+     *   }
+     * })
+     * 
+    **/
+    create<T extends SchemeRegistrationCreateArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeRegistrationCreateArgs<ExtArgs>>
+    ): Prisma__SchemeRegistrationClient<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'create'>, never, ExtArgs>
+
+    /**
+     * Create many SchemeRegistrations.
+     *     @param {SchemeRegistrationCreateManyArgs} args - Arguments to create many SchemeRegistrations.
+     *     @example
+     *     // Create many SchemeRegistrations
+     *     const schemeRegistration = await prisma.schemeRegistration.createMany({
+     *       data: {
+     *         // ... provide data here
+     *       }
+     *     })
+     *     
+    **/
+    createMany<T extends SchemeRegistrationCreateManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeRegistrationCreateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a SchemeRegistration.
+     * @param {SchemeRegistrationDeleteArgs} args - Arguments to delete one SchemeRegistration.
+     * @example
+     * // Delete one SchemeRegistration
+     * const SchemeRegistration = await prisma.schemeRegistration.delete({
+     *   where: {
+     *     // ... filter to delete one SchemeRegistration
+     *   }
+     * })
+     * 
+    **/
+    delete<T extends SchemeRegistrationDeleteArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeRegistrationDeleteArgs<ExtArgs>>
+    ): Prisma__SchemeRegistrationClient<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'delete'>, never, ExtArgs>
+
+    /**
+     * Update one SchemeRegistration.
+     * @param {SchemeRegistrationUpdateArgs} args - Arguments to update one SchemeRegistration.
+     * @example
+     * // Update one SchemeRegistration
+     * const schemeRegistration = await prisma.schemeRegistration.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    update<T extends SchemeRegistrationUpdateArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeRegistrationUpdateArgs<ExtArgs>>
+    ): Prisma__SchemeRegistrationClient<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'update'>, never, ExtArgs>
+
+    /**
+     * Delete zero or more SchemeRegistrations.
+     * @param {SchemeRegistrationDeleteManyArgs} args - Arguments to filter SchemeRegistrations to delete.
+     * @example
+     * // Delete a few SchemeRegistrations
+     * const { count } = await prisma.schemeRegistration.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+    **/
+    deleteMany<T extends SchemeRegistrationDeleteManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeRegistrationDeleteManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SchemeRegistrations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeRegistrationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SchemeRegistrations
+     * const schemeRegistration = await prisma.schemeRegistration.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    updateMany<T extends SchemeRegistrationUpdateManyArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeRegistrationUpdateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one SchemeRegistration.
+     * @param {SchemeRegistrationUpsertArgs} args - Arguments to update or create a SchemeRegistration.
+     * @example
+     * // Update or create a SchemeRegistration
+     * const schemeRegistration = await prisma.schemeRegistration.upsert({
+     *   create: {
+     *     // ... data to create a SchemeRegistration
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SchemeRegistration we want to update
+     *   }
+     * })
+    **/
+    upsert<T extends SchemeRegistrationUpsertArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeRegistrationUpsertArgs<ExtArgs>>
+    ): Prisma__SchemeRegistrationClient<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'upsert'>, never, ExtArgs>
+
+    /**
+     * Count the number of SchemeRegistrations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeRegistrationCountArgs} args - Arguments to filter SchemeRegistrations to count.
+     * @example
+     * // Count the number of SchemeRegistrations
+     * const count = await prisma.schemeRegistration.count({
+     *   where: {
+     *     // ... the filter for the SchemeRegistrations we want to count
+     *   }
+     * })
+    **/
+    count<T extends SchemeRegistrationCountArgs>(
+      args?: Subset<T, SchemeRegistrationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SchemeRegistrationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SchemeRegistration.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeRegistrationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SchemeRegistrationAggregateArgs>(args: Subset<T, SchemeRegistrationAggregateArgs>): Prisma.PrismaPromise<GetSchemeRegistrationAggregateType<T>>
+
+    /**
+     * Group by SchemeRegistration.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeRegistrationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SchemeRegistrationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SchemeRegistrationGroupByArgs['orderBy'] }
+        : { orderBy?: SchemeRegistrationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SchemeRegistrationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSchemeRegistrationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SchemeRegistration model
+   */
+  readonly fields: SchemeRegistrationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SchemeRegistration.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SchemeRegistrationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: 'PrismaPromise';
+
+    customer<T extends CustomerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerDefaultArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    scheme<T extends SchemeMasterDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SchemeMasterDefaultArgs<ExtArgs>>): Prisma__SchemeMasterClient<$Result.GetResult<Prisma.$SchemeMasterPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    branch<T extends BranchDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BranchDefaultArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    salesman<T extends SchemeRegistration$salesmanArgs<ExtArgs> = {}>(args?: Subset<T, SchemeRegistration$salesmanArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
+    emis<T extends SchemeRegistration$emisArgs<ExtArgs> = {}>(args?: Subset<T, SchemeRegistration$emisArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>;
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>;
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>;
+  }
+
+
+
+  /**
+   * Fields of the SchemeRegistration model
+   */ 
+  interface SchemeRegistrationFieldRefs {
+    readonly id: FieldRef<"SchemeRegistration", 'Int'>
+    readonly accountNumber: FieldRef<"SchemeRegistration", 'String'>
+    readonly customerId: FieldRef<"SchemeRegistration", 'Int'>
+    readonly schemeId: FieldRef<"SchemeRegistration", 'Int'>
+    readonly startDate: FieldRef<"SchemeRegistration", 'DateTime'>
+    readonly status: FieldRef<"SchemeRegistration", 'String'>
+    readonly totalPaidAmount: FieldRef<"SchemeRegistration", 'Decimal'>
+    readonly totalGoldWeight: FieldRef<"SchemeRegistration", 'Decimal'>
+    readonly remarks: FieldRef<"SchemeRegistration", 'String'>
+    readonly branchId: FieldRef<"SchemeRegistration", 'Int'>
+    readonly salesmanId: FieldRef<"SchemeRegistration", 'Int'>
+    readonly createdAt: FieldRef<"SchemeRegistration", 'DateTime'>
+    readonly updatedAt: FieldRef<"SchemeRegistration", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+
+  /**
+   * SchemeRegistration findUnique
+   */
+  export type SchemeRegistrationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeRegistration to fetch.
+     */
+    where: SchemeRegistrationWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeRegistration findUniqueOrThrow
+   */
+  export type SchemeRegistrationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeRegistration to fetch.
+     */
+    where: SchemeRegistrationWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeRegistration findFirst
+   */
+  export type SchemeRegistrationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeRegistration to fetch.
+     */
+    where?: SchemeRegistrationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeRegistrations to fetch.
+     */
+    orderBy?: SchemeRegistrationOrderByWithRelationInput | SchemeRegistrationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SchemeRegistrations.
+     */
+    cursor?: SchemeRegistrationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeRegistrations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeRegistrations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SchemeRegistrations.
+     */
+    distinct?: SchemeRegistrationScalarFieldEnum | SchemeRegistrationScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeRegistration findFirstOrThrow
+   */
+  export type SchemeRegistrationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeRegistration to fetch.
+     */
+    where?: SchemeRegistrationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeRegistrations to fetch.
+     */
+    orderBy?: SchemeRegistrationOrderByWithRelationInput | SchemeRegistrationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SchemeRegistrations.
+     */
+    cursor?: SchemeRegistrationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeRegistrations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeRegistrations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SchemeRegistrations.
+     */
+    distinct?: SchemeRegistrationScalarFieldEnum | SchemeRegistrationScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeRegistration findMany
+   */
+  export type SchemeRegistrationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeRegistrations to fetch.
+     */
+    where?: SchemeRegistrationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeRegistrations to fetch.
+     */
+    orderBy?: SchemeRegistrationOrderByWithRelationInput | SchemeRegistrationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SchemeRegistrations.
+     */
+    cursor?: SchemeRegistrationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeRegistrations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeRegistrations.
+     */
+    skip?: number
+    distinct?: SchemeRegistrationScalarFieldEnum | SchemeRegistrationScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeRegistration create
+   */
+  export type SchemeRegistrationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SchemeRegistration.
+     */
+    data: XOR<SchemeRegistrationCreateInput, SchemeRegistrationUncheckedCreateInput>
+  }
+
+
+  /**
+   * SchemeRegistration createMany
+   */
+  export type SchemeRegistrationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SchemeRegistrations.
+     */
+    data: SchemeRegistrationCreateManyInput | SchemeRegistrationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+
+  /**
+   * SchemeRegistration update
+   */
+  export type SchemeRegistrationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SchemeRegistration.
+     */
+    data: XOR<SchemeRegistrationUpdateInput, SchemeRegistrationUncheckedUpdateInput>
+    /**
+     * Choose, which SchemeRegistration to update.
+     */
+    where: SchemeRegistrationWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeRegistration updateMany
+   */
+  export type SchemeRegistrationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SchemeRegistrations.
+     */
+    data: XOR<SchemeRegistrationUpdateManyMutationInput, SchemeRegistrationUncheckedUpdateManyInput>
+    /**
+     * Filter which SchemeRegistrations to update
+     */
+    where?: SchemeRegistrationWhereInput
+  }
+
+
+  /**
+   * SchemeRegistration upsert
+   */
+  export type SchemeRegistrationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SchemeRegistration to update in case it exists.
+     */
+    where: SchemeRegistrationWhereUniqueInput
+    /**
+     * In case the SchemeRegistration found by the `where` argument doesn't exist, create a new SchemeRegistration with this data.
+     */
+    create: XOR<SchemeRegistrationCreateInput, SchemeRegistrationUncheckedCreateInput>
+    /**
+     * In case the SchemeRegistration was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SchemeRegistrationUpdateInput, SchemeRegistrationUncheckedUpdateInput>
+  }
+
+
+  /**
+   * SchemeRegistration delete
+   */
+  export type SchemeRegistrationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    /**
+     * Filter which SchemeRegistration to delete.
+     */
+    where: SchemeRegistrationWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeRegistration deleteMany
+   */
+  export type SchemeRegistrationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SchemeRegistrations to delete
+     */
+    where?: SchemeRegistrationWhereInput
+  }
+
+
+  /**
+   * SchemeRegistration.salesman
+   */
+  export type SchemeRegistration$salesmanArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+
+  /**
+   * SchemeRegistration.emis
+   */
+  export type SchemeRegistration$emisArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    where?: SchemeEMIWhereInput
+    orderBy?: SchemeEMIOrderByWithRelationInput | SchemeEMIOrderByWithRelationInput[]
+    cursor?: SchemeEMIWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SchemeEMIScalarFieldEnum | SchemeEMIScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeRegistration without action
+   */
+  export type SchemeRegistrationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+  }
+
+
+
+  /**
+   * Model SchemeEMI
+   */
+
+  export type AggregateSchemeEMI = {
+    _count: SchemeEMICountAggregateOutputType | null
+    _avg: SchemeEMIAvgAggregateOutputType | null
+    _sum: SchemeEMISumAggregateOutputType | null
+    _min: SchemeEMIMinAggregateOutputType | null
+    _max: SchemeEMIMaxAggregateOutputType | null
+  }
+
+  export type SchemeEMIAvgAggregateOutputType = {
+    id: number | null
+    registrationId: number | null
+    emiNumber: number | null
+    amount: Decimal | null
+    goldWeight: Decimal | null
+    goldRate: Decimal | null
+    paymentId: number | null
+  }
+
+  export type SchemeEMISumAggregateOutputType = {
+    id: number | null
+    registrationId: number | null
+    emiNumber: number | null
+    amount: Decimal | null
+    goldWeight: Decimal | null
+    goldRate: Decimal | null
+    paymentId: number | null
+  }
+
+  export type SchemeEMIMinAggregateOutputType = {
+    id: number | null
+    registrationId: number | null
+    emiNumber: number | null
+    amount: Decimal | null
+    goldWeight: Decimal | null
+    goldRate: Decimal | null
+    paymentDate: Date | null
+    paymentId: number | null
+    remarks: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SchemeEMIMaxAggregateOutputType = {
+    id: number | null
+    registrationId: number | null
+    emiNumber: number | null
+    amount: Decimal | null
+    goldWeight: Decimal | null
+    goldRate: Decimal | null
+    paymentDate: Date | null
+    paymentId: number | null
+    remarks: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SchemeEMICountAggregateOutputType = {
+    id: number
+    registrationId: number
+    emiNumber: number
+    amount: number
+    goldWeight: number
+    goldRate: number
+    paymentDate: number
+    paymentId: number
+    remarks: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SchemeEMIAvgAggregateInputType = {
+    id?: true
+    registrationId?: true
+    emiNumber?: true
+    amount?: true
+    goldWeight?: true
+    goldRate?: true
+    paymentId?: true
+  }
+
+  export type SchemeEMISumAggregateInputType = {
+    id?: true
+    registrationId?: true
+    emiNumber?: true
+    amount?: true
+    goldWeight?: true
+    goldRate?: true
+    paymentId?: true
+  }
+
+  export type SchemeEMIMinAggregateInputType = {
+    id?: true
+    registrationId?: true
+    emiNumber?: true
+    amount?: true
+    goldWeight?: true
+    goldRate?: true
+    paymentDate?: true
+    paymentId?: true
+    remarks?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SchemeEMIMaxAggregateInputType = {
+    id?: true
+    registrationId?: true
+    emiNumber?: true
+    amount?: true
+    goldWeight?: true
+    goldRate?: true
+    paymentDate?: true
+    paymentId?: true
+    remarks?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SchemeEMICountAggregateInputType = {
+    id?: true
+    registrationId?: true
+    emiNumber?: true
+    amount?: true
+    goldWeight?: true
+    goldRate?: true
+    paymentDate?: true
+    paymentId?: true
+    remarks?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SchemeEMIAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SchemeEMI to aggregate.
+     */
+    where?: SchemeEMIWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeEMIS to fetch.
+     */
+    orderBy?: SchemeEMIOrderByWithRelationInput | SchemeEMIOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SchemeEMIWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeEMIS from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeEMIS.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SchemeEMIS
+    **/
+    _count?: true | SchemeEMICountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SchemeEMIAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SchemeEMISumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SchemeEMIMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SchemeEMIMaxAggregateInputType
+  }
+
+  export type GetSchemeEMIAggregateType<T extends SchemeEMIAggregateArgs> = {
+        [P in keyof T & keyof AggregateSchemeEMI]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSchemeEMI[P]>
+      : GetScalarType<T[P], AggregateSchemeEMI[P]>
+  }
+
+
+
+
+  export type SchemeEMIGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SchemeEMIWhereInput
+    orderBy?: SchemeEMIOrderByWithAggregationInput | SchemeEMIOrderByWithAggregationInput[]
+    by: SchemeEMIScalarFieldEnum[] | SchemeEMIScalarFieldEnum
+    having?: SchemeEMIScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SchemeEMICountAggregateInputType | true
+    _avg?: SchemeEMIAvgAggregateInputType
+    _sum?: SchemeEMISumAggregateInputType
+    _min?: SchemeEMIMinAggregateInputType
+    _max?: SchemeEMIMaxAggregateInputType
+  }
+
+  export type SchemeEMIGroupByOutputType = {
+    id: number
+    registrationId: number
+    emiNumber: number
+    amount: Decimal
+    goldWeight: Decimal | null
+    goldRate: Decimal | null
+    paymentDate: Date
+    paymentId: number | null
+    remarks: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: SchemeEMICountAggregateOutputType | null
+    _avg: SchemeEMIAvgAggregateOutputType | null
+    _sum: SchemeEMISumAggregateOutputType | null
+    _min: SchemeEMIMinAggregateOutputType | null
+    _max: SchemeEMIMaxAggregateOutputType | null
+  }
+
+  type GetSchemeEMIGroupByPayload<T extends SchemeEMIGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SchemeEMIGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SchemeEMIGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SchemeEMIGroupByOutputType[P]>
+            : GetScalarType<T[P], SchemeEMIGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SchemeEMISelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    registrationId?: boolean
+    emiNumber?: boolean
+    amount?: boolean
+    goldWeight?: boolean
+    goldRate?: boolean
+    paymentDate?: boolean
+    paymentId?: boolean
+    remarks?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    registration?: boolean | SchemeRegistrationDefaultArgs<ExtArgs>
+    payment?: boolean | SchemeEMI$paymentArgs<ExtArgs>
+  }, ExtArgs["result"]["schemeEMI"]>
+
+  export type SchemeEMISelectScalar = {
+    id?: boolean
+    registrationId?: boolean
+    emiNumber?: boolean
+    amount?: boolean
+    goldWeight?: boolean
+    goldRate?: boolean
+    paymentDate?: boolean
+    paymentId?: boolean
+    remarks?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SchemeEMIInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    registration?: boolean | SchemeRegistrationDefaultArgs<ExtArgs>
+    payment?: boolean | SchemeEMI$paymentArgs<ExtArgs>
+  }
+
+
+  export type $SchemeEMIPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SchemeEMI"
+    objects: {
+      registration: Prisma.$SchemeRegistrationPayload<ExtArgs>
+      payment: Prisma.$PaymentPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      registrationId: number
+      emiNumber: number
+      amount: Prisma.Decimal
+      goldWeight: Prisma.Decimal | null
+      goldRate: Prisma.Decimal | null
+      paymentDate: Date
+      paymentId: number | null
+      remarks: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["schemeEMI"]>
+    composites: {}
+  }
+
+
+  type SchemeEMIGetPayload<S extends boolean | null | undefined | SchemeEMIDefaultArgs> = $Result.GetResult<Prisma.$SchemeEMIPayload, S>
+
+  type SchemeEMICountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<SchemeEMIFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: SchemeEMICountAggregateInputType | true
+    }
+
+  export interface SchemeEMIDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SchemeEMI'], meta: { name: 'SchemeEMI' } }
+    /**
+     * Find zero or one SchemeEMI that matches the filter.
+     * @param {SchemeEMIFindUniqueArgs} args - Arguments to find a SchemeEMI
+     * @example
+     * // Get one SchemeEMI
+     * const schemeEMI = await prisma.schemeEMI.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUnique<T extends SchemeEMIFindUniqueArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeEMIFindUniqueArgs<ExtArgs>>
+    ): Prisma__SchemeEMIClient<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'findUnique'> | null, null, ExtArgs>
+
+    /**
+     * Find one SchemeEMI that matches the filter or throw an error  with `error.code='P2025'` 
+     *     if no matches were found.
+     * @param {SchemeEMIFindUniqueOrThrowArgs} args - Arguments to find a SchemeEMI
+     * @example
+     * // Get one SchemeEMI
+     * const schemeEMI = await prisma.schemeEMI.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUniqueOrThrow<T extends SchemeEMIFindUniqueOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeEMIFindUniqueOrThrowArgs<ExtArgs>>
+    ): Prisma__SchemeEMIClient<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'findUniqueOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find the first SchemeEMI that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeEMIFindFirstArgs} args - Arguments to find a SchemeEMI
+     * @example
+     * // Get one SchemeEMI
+     * const schemeEMI = await prisma.schemeEMI.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirst<T extends SchemeEMIFindFirstArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeEMIFindFirstArgs<ExtArgs>>
+    ): Prisma__SchemeEMIClient<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'findFirst'> | null, null, ExtArgs>
+
+    /**
+     * Find the first SchemeEMI that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeEMIFindFirstOrThrowArgs} args - Arguments to find a SchemeEMI
+     * @example
+     * // Get one SchemeEMI
+     * const schemeEMI = await prisma.schemeEMI.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirstOrThrow<T extends SchemeEMIFindFirstOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeEMIFindFirstOrThrowArgs<ExtArgs>>
+    ): Prisma__SchemeEMIClient<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'findFirstOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find zero or more SchemeEMIS that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeEMIFindManyArgs=} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SchemeEMIS
+     * const schemeEMIS = await prisma.schemeEMI.findMany()
+     * 
+     * // Get first 10 SchemeEMIS
+     * const schemeEMIS = await prisma.schemeEMI.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const schemeEMIWithIdOnly = await prisma.schemeEMI.findMany({ select: { id: true } })
+     * 
+    **/
+    findMany<T extends SchemeEMIFindManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeEMIFindManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'findMany'>>
+
+    /**
+     * Create a SchemeEMI.
+     * @param {SchemeEMICreateArgs} args - Arguments to create a SchemeEMI.
+     * @example
+     * // Create one SchemeEMI
+     * const SchemeEMI = await prisma.schemeEMI.create({
+     *   data: {
+     *     // ... data to create a SchemeEMI
+     *   }
+     * })
+     * 
+    **/
+    create<T extends SchemeEMICreateArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeEMICreateArgs<ExtArgs>>
+    ): Prisma__SchemeEMIClient<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'create'>, never, ExtArgs>
+
+    /**
+     * Create many SchemeEMIS.
+     *     @param {SchemeEMICreateManyArgs} args - Arguments to create many SchemeEMIS.
+     *     @example
+     *     // Create many SchemeEMIS
+     *     const schemeEMI = await prisma.schemeEMI.createMany({
+     *       data: {
+     *         // ... provide data here
+     *       }
+     *     })
+     *     
+    **/
+    createMany<T extends SchemeEMICreateManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeEMICreateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a SchemeEMI.
+     * @param {SchemeEMIDeleteArgs} args - Arguments to delete one SchemeEMI.
+     * @example
+     * // Delete one SchemeEMI
+     * const SchemeEMI = await prisma.schemeEMI.delete({
+     *   where: {
+     *     // ... filter to delete one SchemeEMI
+     *   }
+     * })
+     * 
+    **/
+    delete<T extends SchemeEMIDeleteArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeEMIDeleteArgs<ExtArgs>>
+    ): Prisma__SchemeEMIClient<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'delete'>, never, ExtArgs>
+
+    /**
+     * Update one SchemeEMI.
+     * @param {SchemeEMIUpdateArgs} args - Arguments to update one SchemeEMI.
+     * @example
+     * // Update one SchemeEMI
+     * const schemeEMI = await prisma.schemeEMI.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    update<T extends SchemeEMIUpdateArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeEMIUpdateArgs<ExtArgs>>
+    ): Prisma__SchemeEMIClient<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'update'>, never, ExtArgs>
+
+    /**
+     * Delete zero or more SchemeEMIS.
+     * @param {SchemeEMIDeleteManyArgs} args - Arguments to filter SchemeEMIS to delete.
+     * @example
+     * // Delete a few SchemeEMIS
+     * const { count } = await prisma.schemeEMI.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+    **/
+    deleteMany<T extends SchemeEMIDeleteManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, SchemeEMIDeleteManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SchemeEMIS.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeEMIUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SchemeEMIS
+     * const schemeEMI = await prisma.schemeEMI.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    updateMany<T extends SchemeEMIUpdateManyArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeEMIUpdateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one SchemeEMI.
+     * @param {SchemeEMIUpsertArgs} args - Arguments to update or create a SchemeEMI.
+     * @example
+     * // Update or create a SchemeEMI
+     * const schemeEMI = await prisma.schemeEMI.upsert({
+     *   create: {
+     *     // ... data to create a SchemeEMI
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SchemeEMI we want to update
+     *   }
+     * })
+    **/
+    upsert<T extends SchemeEMIUpsertArgs<ExtArgs>>(
+      args: SelectSubset<T, SchemeEMIUpsertArgs<ExtArgs>>
+    ): Prisma__SchemeEMIClient<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'upsert'>, never, ExtArgs>
+
+    /**
+     * Count the number of SchemeEMIS.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeEMICountArgs} args - Arguments to filter SchemeEMIS to count.
+     * @example
+     * // Count the number of SchemeEMIS
+     * const count = await prisma.schemeEMI.count({
+     *   where: {
+     *     // ... the filter for the SchemeEMIS we want to count
+     *   }
+     * })
+    **/
+    count<T extends SchemeEMICountArgs>(
+      args?: Subset<T, SchemeEMICountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SchemeEMICountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SchemeEMI.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeEMIAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SchemeEMIAggregateArgs>(args: Subset<T, SchemeEMIAggregateArgs>): Prisma.PrismaPromise<GetSchemeEMIAggregateType<T>>
+
+    /**
+     * Group by SchemeEMI.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SchemeEMIGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SchemeEMIGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SchemeEMIGroupByArgs['orderBy'] }
+        : { orderBy?: SchemeEMIGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SchemeEMIGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSchemeEMIGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SchemeEMI model
+   */
+  readonly fields: SchemeEMIFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SchemeEMI.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SchemeEMIClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: 'PrismaPromise';
+
+    registration<T extends SchemeRegistrationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SchemeRegistrationDefaultArgs<ExtArgs>>): Prisma__SchemeRegistrationClient<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    payment<T extends SchemeEMI$paymentArgs<ExtArgs> = {}>(args?: Subset<T, SchemeEMI$paymentArgs<ExtArgs>>): Prisma__PaymentClient<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>;
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>;
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>;
+  }
+
+
+
+  /**
+   * Fields of the SchemeEMI model
+   */ 
+  interface SchemeEMIFieldRefs {
+    readonly id: FieldRef<"SchemeEMI", 'Int'>
+    readonly registrationId: FieldRef<"SchemeEMI", 'Int'>
+    readonly emiNumber: FieldRef<"SchemeEMI", 'Int'>
+    readonly amount: FieldRef<"SchemeEMI", 'Decimal'>
+    readonly goldWeight: FieldRef<"SchemeEMI", 'Decimal'>
+    readonly goldRate: FieldRef<"SchemeEMI", 'Decimal'>
+    readonly paymentDate: FieldRef<"SchemeEMI", 'DateTime'>
+    readonly paymentId: FieldRef<"SchemeEMI", 'Int'>
+    readonly remarks: FieldRef<"SchemeEMI", 'String'>
+    readonly createdAt: FieldRef<"SchemeEMI", 'DateTime'>
+    readonly updatedAt: FieldRef<"SchemeEMI", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+
+  /**
+   * SchemeEMI findUnique
+   */
+  export type SchemeEMIFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeEMI to fetch.
+     */
+    where: SchemeEMIWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeEMI findUniqueOrThrow
+   */
+  export type SchemeEMIFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeEMI to fetch.
+     */
+    where: SchemeEMIWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeEMI findFirst
+   */
+  export type SchemeEMIFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeEMI to fetch.
+     */
+    where?: SchemeEMIWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeEMIS to fetch.
+     */
+    orderBy?: SchemeEMIOrderByWithRelationInput | SchemeEMIOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SchemeEMIS.
+     */
+    cursor?: SchemeEMIWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeEMIS from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeEMIS.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SchemeEMIS.
+     */
+    distinct?: SchemeEMIScalarFieldEnum | SchemeEMIScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeEMI findFirstOrThrow
+   */
+  export type SchemeEMIFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeEMI to fetch.
+     */
+    where?: SchemeEMIWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeEMIS to fetch.
+     */
+    orderBy?: SchemeEMIOrderByWithRelationInput | SchemeEMIOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SchemeEMIS.
+     */
+    cursor?: SchemeEMIWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeEMIS from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeEMIS.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SchemeEMIS.
+     */
+    distinct?: SchemeEMIScalarFieldEnum | SchemeEMIScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeEMI findMany
+   */
+  export type SchemeEMIFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    /**
+     * Filter, which SchemeEMIS to fetch.
+     */
+    where?: SchemeEMIWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SchemeEMIS to fetch.
+     */
+    orderBy?: SchemeEMIOrderByWithRelationInput | SchemeEMIOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SchemeEMIS.
+     */
+    cursor?: SchemeEMIWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SchemeEMIS from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SchemeEMIS.
+     */
+    skip?: number
+    distinct?: SchemeEMIScalarFieldEnum | SchemeEMIScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeEMI create
+   */
+  export type SchemeEMICreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SchemeEMI.
+     */
+    data: XOR<SchemeEMICreateInput, SchemeEMIUncheckedCreateInput>
+  }
+
+
+  /**
+   * SchemeEMI createMany
+   */
+  export type SchemeEMICreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SchemeEMIS.
+     */
+    data: SchemeEMICreateManyInput | SchemeEMICreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+
+  /**
+   * SchemeEMI update
+   */
+  export type SchemeEMIUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SchemeEMI.
+     */
+    data: XOR<SchemeEMIUpdateInput, SchemeEMIUncheckedUpdateInput>
+    /**
+     * Choose, which SchemeEMI to update.
+     */
+    where: SchemeEMIWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeEMI updateMany
+   */
+  export type SchemeEMIUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SchemeEMIS.
+     */
+    data: XOR<SchemeEMIUpdateManyMutationInput, SchemeEMIUncheckedUpdateManyInput>
+    /**
+     * Filter which SchemeEMIS to update
+     */
+    where?: SchemeEMIWhereInput
+  }
+
+
+  /**
+   * SchemeEMI upsert
+   */
+  export type SchemeEMIUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SchemeEMI to update in case it exists.
+     */
+    where: SchemeEMIWhereUniqueInput
+    /**
+     * In case the SchemeEMI found by the `where` argument doesn't exist, create a new SchemeEMI with this data.
+     */
+    create: XOR<SchemeEMICreateInput, SchemeEMIUncheckedCreateInput>
+    /**
+     * In case the SchemeEMI was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SchemeEMIUpdateInput, SchemeEMIUncheckedUpdateInput>
+  }
+
+
+  /**
+   * SchemeEMI delete
+   */
+  export type SchemeEMIDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+    /**
+     * Filter which SchemeEMI to delete.
+     */
+    where: SchemeEMIWhereUniqueInput
+  }
+
+
+  /**
+   * SchemeEMI deleteMany
+   */
+  export type SchemeEMIDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SchemeEMIS to delete
+     */
+    where?: SchemeEMIWhereInput
+  }
+
+
+  /**
+   * SchemeEMI.payment
+   */
+  export type SchemeEMI$paymentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payment
+     */
+    select?: PaymentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: PaymentInclude<ExtArgs> | null
+    where?: PaymentWhereInput
+  }
+
+
+  /**
+   * SchemeEMI without action
+   */
+  export type SchemeEMIDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeEMI
+     */
+    select?: SchemeEMISelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeEMIInclude<ExtArgs> | null
+  }
+
+
+
+  /**
    * Enums
    */
 
@@ -144029,6 +147864,61 @@ export namespace Prisma {
   export type PolishingVoucherScalarFieldEnum = (typeof PolishingVoucherScalarFieldEnum)[keyof typeof PolishingVoucherScalarFieldEnum]
 
 
+  export const SchemeMasterScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    description: 'description',
+    durationMonths: 'durationMonths',
+    emiType: 'emiType',
+    emiAmount: 'emiAmount',
+    bonusType: 'bonusType',
+    bonusValue: 'bonusValue',
+    isActive: 'isActive',
+    allowGoldWeight: 'allowGoldWeight',
+    branchId: 'branchId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SchemeMasterScalarFieldEnum = (typeof SchemeMasterScalarFieldEnum)[keyof typeof SchemeMasterScalarFieldEnum]
+
+
+  export const SchemeRegistrationScalarFieldEnum: {
+    id: 'id',
+    accountNumber: 'accountNumber',
+    customerId: 'customerId',
+    schemeId: 'schemeId',
+    startDate: 'startDate',
+    status: 'status',
+    totalPaidAmount: 'totalPaidAmount',
+    totalGoldWeight: 'totalGoldWeight',
+    remarks: 'remarks',
+    branchId: 'branchId',
+    salesmanId: 'salesmanId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SchemeRegistrationScalarFieldEnum = (typeof SchemeRegistrationScalarFieldEnum)[keyof typeof SchemeRegistrationScalarFieldEnum]
+
+
+  export const SchemeEMIScalarFieldEnum: {
+    id: 'id',
+    registrationId: 'registrationId',
+    emiNumber: 'emiNumber',
+    amount: 'amount',
+    goldWeight: 'goldWeight',
+    goldRate: 'goldRate',
+    paymentDate: 'paymentDate',
+    paymentId: 'paymentId',
+    remarks: 'remarks',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SchemeEMIScalarFieldEnum = (typeof SchemeEMIScalarFieldEnum)[keyof typeof SchemeEMIScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -144164,6 +148054,34 @@ export namespace Prisma {
    */
   export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
+
+
+  /**
+   * Reference to a field of type 'SchemeEMIType'
+   */
+  export type EnumSchemeEMITypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SchemeEMIType'>
+    
+
+
+  /**
+   * Reference to a field of type 'SchemeEMIType[]'
+   */
+  export type ListEnumSchemeEMITypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SchemeEMIType[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'SchemeBonusType'
+   */
+  export type EnumSchemeBonusTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SchemeBonusType'>
+    
+
+
+  /**
+   * Reference to a field of type 'SchemeBonusType[]'
+   */
+  export type ListEnumSchemeBonusTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SchemeBonusType[]'>
+    
   /**
    * Deep Input Types
    */
@@ -144227,6 +148145,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherListRelationFilter
     workerSetting?: StoneSettingVoucherListRelationFilter
     workerPolishing?: PolishingVoucherListRelationFilter
+    schemeSales?: SchemeRegistrationListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -144284,6 +148203,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherOrderByRelationAggregateInput
     workerSetting?: StoneSettingVoucherOrderByRelationAggregateInput
     workerPolishing?: PolishingVoucherOrderByRelationAggregateInput
+    schemeSales?: SchemeRegistrationOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -144344,6 +148264,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherListRelationFilter
     workerSetting?: StoneSettingVoucherListRelationFilter
     workerPolishing?: PolishingVoucherListRelationFilter
+    schemeSales?: SchemeRegistrationListRelationFilter
   }, "id" | "username">
 
   export type UserOrderByWithAggregationInput = {
@@ -144450,6 +148371,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalListRelationFilter
     biometricMachines?: BiometricMachineListRelationFilter
     ledgerBalances?: BranchLedgerBalanceListRelationFilter
+    schemes?: SchemeMasterListRelationFilter
+    schemeRegistrations?: SchemeRegistrationListRelationFilter
     jobCards?: JobCardListRelationFilter
     productionIssues?: ProductionIssueListRelationFilter
     productionReceipts?: ProductionReceiptListRelationFilter
@@ -144513,6 +148436,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalOrderByRelationAggregateInput
     biometricMachines?: BiometricMachineOrderByRelationAggregateInput
     ledgerBalances?: BranchLedgerBalanceOrderByRelationAggregateInput
+    schemes?: SchemeMasterOrderByRelationAggregateInput
+    schemeRegistrations?: SchemeRegistrationOrderByRelationAggregateInput
     jobCards?: JobCardOrderByRelationAggregateInput
     productionIssues?: ProductionIssueOrderByRelationAggregateInput
     productionReceipts?: ProductionReceiptOrderByRelationAggregateInput
@@ -144579,6 +148504,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalListRelationFilter
     biometricMachines?: BiometricMachineListRelationFilter
     ledgerBalances?: BranchLedgerBalanceListRelationFilter
+    schemes?: SchemeMasterListRelationFilter
+    schemeRegistrations?: SchemeRegistrationListRelationFilter
     jobCards?: JobCardListRelationFilter
     productionIssues?: ProductionIssueListRelationFilter
     productionReceipts?: ProductionReceiptListRelationFilter
@@ -145104,6 +149031,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceListRelationFilter
     priceLevel?: XOR<WholesalePriceLevelNullableRelationFilter, WholesalePriceLevelWhereInput> | null
     customerAdvances?: CustomerAdvanceListRelationFilter
+    schemeRegistrations?: SchemeRegistrationListRelationFilter
   }
 
   export type CustomerOrderByWithRelationInput = {
@@ -145132,6 +149060,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceOrderByRelationAggregateInput
     priceLevel?: WholesalePriceLevelOrderByWithRelationInput
     customerAdvances?: CustomerAdvanceOrderByRelationAggregateInput
+    schemeRegistrations?: SchemeRegistrationOrderByRelationAggregateInput
   }
 
   export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -145163,6 +149092,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceListRelationFilter
     priceLevel?: XOR<WholesalePriceLevelNullableRelationFilter, WholesalePriceLevelWhereInput> | null
     customerAdvances?: CustomerAdvanceListRelationFilter
+    schemeRegistrations?: SchemeRegistrationListRelationFilter
   }, "id" | "phone">
 
   export type CustomerOrderByWithAggregationInput = {
@@ -146810,6 +150740,7 @@ export namespace Prisma {
     supplier?: XOR<SupplierNullableRelationFilter, SupplierWhereInput> | null
     quotation?: XOR<QuotationNullableRelationFilter, QuotationWhereInput> | null
     customerAdvance?: XOR<CustomerAdvanceNullableRelationFilter, CustomerAdvanceWhereInput> | null
+    schemeEmis?: SchemeEMIListRelationFilter
   }
 
   export type PaymentOrderByWithRelationInput = {
@@ -146834,6 +150765,7 @@ export namespace Prisma {
     supplier?: SupplierOrderByWithRelationInput
     quotation?: QuotationOrderByWithRelationInput
     customerAdvance?: CustomerAdvanceOrderByWithRelationInput
+    schemeEmis?: SchemeEMIOrderByRelationAggregateInput
   }
 
   export type PaymentWhereUniqueInput = Prisma.AtLeast<{
@@ -146861,6 +150793,7 @@ export namespace Prisma {
     supplier?: XOR<SupplierNullableRelationFilter, SupplierWhereInput> | null
     quotation?: XOR<QuotationNullableRelationFilter, QuotationWhereInput> | null
     customerAdvance?: XOR<CustomerAdvanceNullableRelationFilter, CustomerAdvanceWhereInput> | null
+    schemeEmis?: SchemeEMIListRelationFilter
   }, "id">
 
   export type PaymentOrderByWithAggregationInput = {
@@ -156864,6 +160797,305 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"PolishingVoucher"> | Date | string
   }
 
+  export type SchemeMasterWhereInput = {
+    AND?: SchemeMasterWhereInput | SchemeMasterWhereInput[]
+    OR?: SchemeMasterWhereInput[]
+    NOT?: SchemeMasterWhereInput | SchemeMasterWhereInput[]
+    id?: IntFilter<"SchemeMaster"> | number
+    name?: StringFilter<"SchemeMaster"> | string
+    description?: StringNullableFilter<"SchemeMaster"> | string | null
+    durationMonths?: IntFilter<"SchemeMaster"> | number
+    emiType?: EnumSchemeEMITypeFilter<"SchemeMaster"> | $Enums.SchemeEMIType
+    emiAmount?: DecimalFilter<"SchemeMaster"> | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFilter<"SchemeMaster"> | $Enums.SchemeBonusType
+    bonusValue?: DecimalFilter<"SchemeMaster"> | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFilter<"SchemeMaster"> | boolean
+    allowGoldWeight?: BoolFilter<"SchemeMaster"> | boolean
+    branchId?: IntNullableFilter<"SchemeMaster"> | number | null
+    createdAt?: DateTimeFilter<"SchemeMaster"> | Date | string
+    updatedAt?: DateTimeFilter<"SchemeMaster"> | Date | string
+    branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+    registrations?: SchemeRegistrationListRelationFilter
+  }
+
+  export type SchemeMasterOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrderInput | SortOrder
+    durationMonths?: SortOrder
+    emiType?: SortOrder
+    emiAmount?: SortOrder
+    bonusType?: SortOrder
+    bonusValue?: SortOrder
+    isActive?: SortOrder
+    allowGoldWeight?: SortOrder
+    branchId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    branch?: BranchOrderByWithRelationInput
+    registrations?: SchemeRegistrationOrderByRelationAggregateInput
+  }
+
+  export type SchemeMasterWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    name?: string
+    AND?: SchemeMasterWhereInput | SchemeMasterWhereInput[]
+    OR?: SchemeMasterWhereInput[]
+    NOT?: SchemeMasterWhereInput | SchemeMasterWhereInput[]
+    description?: StringNullableFilter<"SchemeMaster"> | string | null
+    durationMonths?: IntFilter<"SchemeMaster"> | number
+    emiType?: EnumSchemeEMITypeFilter<"SchemeMaster"> | $Enums.SchemeEMIType
+    emiAmount?: DecimalFilter<"SchemeMaster"> | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFilter<"SchemeMaster"> | $Enums.SchemeBonusType
+    bonusValue?: DecimalFilter<"SchemeMaster"> | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFilter<"SchemeMaster"> | boolean
+    allowGoldWeight?: BoolFilter<"SchemeMaster"> | boolean
+    branchId?: IntNullableFilter<"SchemeMaster"> | number | null
+    createdAt?: DateTimeFilter<"SchemeMaster"> | Date | string
+    updatedAt?: DateTimeFilter<"SchemeMaster"> | Date | string
+    branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+    registrations?: SchemeRegistrationListRelationFilter
+  }, "id" | "name">
+
+  export type SchemeMasterOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrderInput | SortOrder
+    durationMonths?: SortOrder
+    emiType?: SortOrder
+    emiAmount?: SortOrder
+    bonusType?: SortOrder
+    bonusValue?: SortOrder
+    isActive?: SortOrder
+    allowGoldWeight?: SortOrder
+    branchId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SchemeMasterCountOrderByAggregateInput
+    _avg?: SchemeMasterAvgOrderByAggregateInput
+    _max?: SchemeMasterMaxOrderByAggregateInput
+    _min?: SchemeMasterMinOrderByAggregateInput
+    _sum?: SchemeMasterSumOrderByAggregateInput
+  }
+
+  export type SchemeMasterScalarWhereWithAggregatesInput = {
+    AND?: SchemeMasterScalarWhereWithAggregatesInput | SchemeMasterScalarWhereWithAggregatesInput[]
+    OR?: SchemeMasterScalarWhereWithAggregatesInput[]
+    NOT?: SchemeMasterScalarWhereWithAggregatesInput | SchemeMasterScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"SchemeMaster"> | number
+    name?: StringWithAggregatesFilter<"SchemeMaster"> | string
+    description?: StringNullableWithAggregatesFilter<"SchemeMaster"> | string | null
+    durationMonths?: IntWithAggregatesFilter<"SchemeMaster"> | number
+    emiType?: EnumSchemeEMITypeWithAggregatesFilter<"SchemeMaster"> | $Enums.SchemeEMIType
+    emiAmount?: DecimalWithAggregatesFilter<"SchemeMaster"> | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeWithAggregatesFilter<"SchemeMaster"> | $Enums.SchemeBonusType
+    bonusValue?: DecimalWithAggregatesFilter<"SchemeMaster"> | Decimal | DecimalJsLike | number | string
+    isActive?: BoolWithAggregatesFilter<"SchemeMaster"> | boolean
+    allowGoldWeight?: BoolWithAggregatesFilter<"SchemeMaster"> | boolean
+    branchId?: IntNullableWithAggregatesFilter<"SchemeMaster"> | number | null
+    createdAt?: DateTimeWithAggregatesFilter<"SchemeMaster"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SchemeMaster"> | Date | string
+  }
+
+  export type SchemeRegistrationWhereInput = {
+    AND?: SchemeRegistrationWhereInput | SchemeRegistrationWhereInput[]
+    OR?: SchemeRegistrationWhereInput[]
+    NOT?: SchemeRegistrationWhereInput | SchemeRegistrationWhereInput[]
+    id?: IntFilter<"SchemeRegistration"> | number
+    accountNumber?: StringFilter<"SchemeRegistration"> | string
+    customerId?: IntFilter<"SchemeRegistration"> | number
+    schemeId?: IntFilter<"SchemeRegistration"> | number
+    startDate?: DateTimeFilter<"SchemeRegistration"> | Date | string
+    status?: StringFilter<"SchemeRegistration"> | string
+    totalPaidAmount?: DecimalFilter<"SchemeRegistration"> | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFilter<"SchemeRegistration"> | Decimal | DecimalJsLike | number | string
+    remarks?: StringNullableFilter<"SchemeRegistration"> | string | null
+    branchId?: IntFilter<"SchemeRegistration"> | number
+    salesmanId?: IntNullableFilter<"SchemeRegistration"> | number | null
+    createdAt?: DateTimeFilter<"SchemeRegistration"> | Date | string
+    updatedAt?: DateTimeFilter<"SchemeRegistration"> | Date | string
+    customer?: XOR<CustomerRelationFilter, CustomerWhereInput>
+    scheme?: XOR<SchemeMasterRelationFilter, SchemeMasterWhereInput>
+    branch?: XOR<BranchRelationFilter, BranchWhereInput>
+    salesman?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+    emis?: SchemeEMIListRelationFilter
+  }
+
+  export type SchemeRegistrationOrderByWithRelationInput = {
+    id?: SortOrder
+    accountNumber?: SortOrder
+    customerId?: SortOrder
+    schemeId?: SortOrder
+    startDate?: SortOrder
+    status?: SortOrder
+    totalPaidAmount?: SortOrder
+    totalGoldWeight?: SortOrder
+    remarks?: SortOrderInput | SortOrder
+    branchId?: SortOrder
+    salesmanId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    customer?: CustomerOrderByWithRelationInput
+    scheme?: SchemeMasterOrderByWithRelationInput
+    branch?: BranchOrderByWithRelationInput
+    salesman?: UserOrderByWithRelationInput
+    emis?: SchemeEMIOrderByRelationAggregateInput
+  }
+
+  export type SchemeRegistrationWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    accountNumber?: string
+    AND?: SchemeRegistrationWhereInput | SchemeRegistrationWhereInput[]
+    OR?: SchemeRegistrationWhereInput[]
+    NOT?: SchemeRegistrationWhereInput | SchemeRegistrationWhereInput[]
+    customerId?: IntFilter<"SchemeRegistration"> | number
+    schemeId?: IntFilter<"SchemeRegistration"> | number
+    startDate?: DateTimeFilter<"SchemeRegistration"> | Date | string
+    status?: StringFilter<"SchemeRegistration"> | string
+    totalPaidAmount?: DecimalFilter<"SchemeRegistration"> | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFilter<"SchemeRegistration"> | Decimal | DecimalJsLike | number | string
+    remarks?: StringNullableFilter<"SchemeRegistration"> | string | null
+    branchId?: IntFilter<"SchemeRegistration"> | number
+    salesmanId?: IntNullableFilter<"SchemeRegistration"> | number | null
+    createdAt?: DateTimeFilter<"SchemeRegistration"> | Date | string
+    updatedAt?: DateTimeFilter<"SchemeRegistration"> | Date | string
+    customer?: XOR<CustomerRelationFilter, CustomerWhereInput>
+    scheme?: XOR<SchemeMasterRelationFilter, SchemeMasterWhereInput>
+    branch?: XOR<BranchRelationFilter, BranchWhereInput>
+    salesman?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+    emis?: SchemeEMIListRelationFilter
+  }, "id" | "accountNumber">
+
+  export type SchemeRegistrationOrderByWithAggregationInput = {
+    id?: SortOrder
+    accountNumber?: SortOrder
+    customerId?: SortOrder
+    schemeId?: SortOrder
+    startDate?: SortOrder
+    status?: SortOrder
+    totalPaidAmount?: SortOrder
+    totalGoldWeight?: SortOrder
+    remarks?: SortOrderInput | SortOrder
+    branchId?: SortOrder
+    salesmanId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SchemeRegistrationCountOrderByAggregateInput
+    _avg?: SchemeRegistrationAvgOrderByAggregateInput
+    _max?: SchemeRegistrationMaxOrderByAggregateInput
+    _min?: SchemeRegistrationMinOrderByAggregateInput
+    _sum?: SchemeRegistrationSumOrderByAggregateInput
+  }
+
+  export type SchemeRegistrationScalarWhereWithAggregatesInput = {
+    AND?: SchemeRegistrationScalarWhereWithAggregatesInput | SchemeRegistrationScalarWhereWithAggregatesInput[]
+    OR?: SchemeRegistrationScalarWhereWithAggregatesInput[]
+    NOT?: SchemeRegistrationScalarWhereWithAggregatesInput | SchemeRegistrationScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"SchemeRegistration"> | number
+    accountNumber?: StringWithAggregatesFilter<"SchemeRegistration"> | string
+    customerId?: IntWithAggregatesFilter<"SchemeRegistration"> | number
+    schemeId?: IntWithAggregatesFilter<"SchemeRegistration"> | number
+    startDate?: DateTimeWithAggregatesFilter<"SchemeRegistration"> | Date | string
+    status?: StringWithAggregatesFilter<"SchemeRegistration"> | string
+    totalPaidAmount?: DecimalWithAggregatesFilter<"SchemeRegistration"> | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalWithAggregatesFilter<"SchemeRegistration"> | Decimal | DecimalJsLike | number | string
+    remarks?: StringNullableWithAggregatesFilter<"SchemeRegistration"> | string | null
+    branchId?: IntWithAggregatesFilter<"SchemeRegistration"> | number
+    salesmanId?: IntNullableWithAggregatesFilter<"SchemeRegistration"> | number | null
+    createdAt?: DateTimeWithAggregatesFilter<"SchemeRegistration"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SchemeRegistration"> | Date | string
+  }
+
+  export type SchemeEMIWhereInput = {
+    AND?: SchemeEMIWhereInput | SchemeEMIWhereInput[]
+    OR?: SchemeEMIWhereInput[]
+    NOT?: SchemeEMIWhereInput | SchemeEMIWhereInput[]
+    id?: IntFilter<"SchemeEMI"> | number
+    registrationId?: IntFilter<"SchemeEMI"> | number
+    emiNumber?: IntFilter<"SchemeEMI"> | number
+    amount?: DecimalFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string
+    goldWeight?: DecimalNullableFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string | null
+    goldRate?: DecimalNullableFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFilter<"SchemeEMI"> | Date | string
+    paymentId?: IntNullableFilter<"SchemeEMI"> | number | null
+    remarks?: StringNullableFilter<"SchemeEMI"> | string | null
+    createdAt?: DateTimeFilter<"SchemeEMI"> | Date | string
+    updatedAt?: DateTimeFilter<"SchemeEMI"> | Date | string
+    registration?: XOR<SchemeRegistrationRelationFilter, SchemeRegistrationWhereInput>
+    payment?: XOR<PaymentNullableRelationFilter, PaymentWhereInput> | null
+  }
+
+  export type SchemeEMIOrderByWithRelationInput = {
+    id?: SortOrder
+    registrationId?: SortOrder
+    emiNumber?: SortOrder
+    amount?: SortOrder
+    goldWeight?: SortOrderInput | SortOrder
+    goldRate?: SortOrderInput | SortOrder
+    paymentDate?: SortOrder
+    paymentId?: SortOrderInput | SortOrder
+    remarks?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    registration?: SchemeRegistrationOrderByWithRelationInput
+    payment?: PaymentOrderByWithRelationInput
+  }
+
+  export type SchemeEMIWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: SchemeEMIWhereInput | SchemeEMIWhereInput[]
+    OR?: SchemeEMIWhereInput[]
+    NOT?: SchemeEMIWhereInput | SchemeEMIWhereInput[]
+    registrationId?: IntFilter<"SchemeEMI"> | number
+    emiNumber?: IntFilter<"SchemeEMI"> | number
+    amount?: DecimalFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string
+    goldWeight?: DecimalNullableFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string | null
+    goldRate?: DecimalNullableFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFilter<"SchemeEMI"> | Date | string
+    paymentId?: IntNullableFilter<"SchemeEMI"> | number | null
+    remarks?: StringNullableFilter<"SchemeEMI"> | string | null
+    createdAt?: DateTimeFilter<"SchemeEMI"> | Date | string
+    updatedAt?: DateTimeFilter<"SchemeEMI"> | Date | string
+    registration?: XOR<SchemeRegistrationRelationFilter, SchemeRegistrationWhereInput>
+    payment?: XOR<PaymentNullableRelationFilter, PaymentWhereInput> | null
+  }, "id">
+
+  export type SchemeEMIOrderByWithAggregationInput = {
+    id?: SortOrder
+    registrationId?: SortOrder
+    emiNumber?: SortOrder
+    amount?: SortOrder
+    goldWeight?: SortOrderInput | SortOrder
+    goldRate?: SortOrderInput | SortOrder
+    paymentDate?: SortOrder
+    paymentId?: SortOrderInput | SortOrder
+    remarks?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SchemeEMICountOrderByAggregateInput
+    _avg?: SchemeEMIAvgOrderByAggregateInput
+    _max?: SchemeEMIMaxOrderByAggregateInput
+    _min?: SchemeEMIMinOrderByAggregateInput
+    _sum?: SchemeEMISumOrderByAggregateInput
+  }
+
+  export type SchemeEMIScalarWhereWithAggregatesInput = {
+    AND?: SchemeEMIScalarWhereWithAggregatesInput | SchemeEMIScalarWhereWithAggregatesInput[]
+    OR?: SchemeEMIScalarWhereWithAggregatesInput[]
+    NOT?: SchemeEMIScalarWhereWithAggregatesInput | SchemeEMIScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"SchemeEMI"> | number
+    registrationId?: IntWithAggregatesFilter<"SchemeEMI"> | number
+    emiNumber?: IntWithAggregatesFilter<"SchemeEMI"> | number
+    amount?: DecimalWithAggregatesFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string
+    goldWeight?: DecimalNullableWithAggregatesFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string | null
+    goldRate?: DecimalNullableWithAggregatesFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeWithAggregatesFilter<"SchemeEMI"> | Date | string
+    paymentId?: IntNullableWithAggregatesFilter<"SchemeEMI"> | number | null
+    remarks?: StringNullableWithAggregatesFilter<"SchemeEMI"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SchemeEMI"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SchemeEMI"> | Date | string
+  }
+
   export type UserCreateInput = {
     username: string
     password: string
@@ -156917,6 +161149,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -156973,6 +161206,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUpdateInput = {
@@ -157028,6 +161262,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -157084,6 +161319,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -157193,6 +161429,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -157254,6 +161492,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -157314,6 +161554,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -157375,6 +161617,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -157935,6 +162179,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateInput = {
@@ -157961,6 +162206,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUpdateInput = {
@@ -157986,6 +162232,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
     customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateInput = {
@@ -158012,6 +162259,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerCreateManyInput = {
@@ -159875,6 +164123,7 @@ export namespace Prisma {
     supplier?: SupplierCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeEmis?: SchemeEMICreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentUncheckedCreateInput = {
@@ -159893,6 +164142,7 @@ export namespace Prisma {
     branchId: number
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentUpdateInput = {
@@ -159910,6 +164160,7 @@ export namespace Prisma {
     supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeEmis?: SchemeEMIUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateInput = {
@@ -159928,6 +164179,7 @@ export namespace Prisma {
     branchId?: IntFieldUpdateOperationsInput | number
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentCreateManyInput = {
@@ -171045,6 +175297,320 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SchemeMasterCreateInput = {
+    name: string
+    description?: string | null
+    durationMonths: number
+    emiType?: $Enums.SchemeEMIType
+    emiAmount: Decimal | DecimalJsLike | number | string
+    bonusType?: $Enums.SchemeBonusType
+    bonusValue?: Decimal | DecimalJsLike | number | string
+    isActive?: boolean
+    allowGoldWeight?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutSchemesInput
+    registrations?: SchemeRegistrationCreateNestedManyWithoutSchemeInput
+  }
+
+  export type SchemeMasterUncheckedCreateInput = {
+    id?: number
+    name: string
+    description?: string | null
+    durationMonths: number
+    emiType?: $Enums.SchemeEMIType
+    emiAmount: Decimal | DecimalJsLike | number | string
+    bonusType?: $Enums.SchemeBonusType
+    bonusValue?: Decimal | DecimalJsLike | number | string
+    isActive?: boolean
+    allowGoldWeight?: boolean
+    branchId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    registrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutSchemeInput
+  }
+
+  export type SchemeMasterUpdateInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    durationMonths?: IntFieldUpdateOperationsInput | number
+    emiType?: EnumSchemeEMITypeFieldUpdateOperationsInput | $Enums.SchemeEMIType
+    emiAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFieldUpdateOperationsInput | $Enums.SchemeBonusType
+    bonusValue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    allowGoldWeight?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutSchemesNestedInput
+    registrations?: SchemeRegistrationUpdateManyWithoutSchemeNestedInput
+  }
+
+  export type SchemeMasterUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    durationMonths?: IntFieldUpdateOperationsInput | number
+    emiType?: EnumSchemeEMITypeFieldUpdateOperationsInput | $Enums.SchemeEMIType
+    emiAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFieldUpdateOperationsInput | $Enums.SchemeBonusType
+    bonusValue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    allowGoldWeight?: BoolFieldUpdateOperationsInput | boolean
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    registrations?: SchemeRegistrationUncheckedUpdateManyWithoutSchemeNestedInput
+  }
+
+  export type SchemeMasterCreateManyInput = {
+    id?: number
+    name: string
+    description?: string | null
+    durationMonths: number
+    emiType?: $Enums.SchemeEMIType
+    emiAmount: Decimal | DecimalJsLike | number | string
+    bonusType?: $Enums.SchemeBonusType
+    bonusValue?: Decimal | DecimalJsLike | number | string
+    isActive?: boolean
+    allowGoldWeight?: boolean
+    branchId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeMasterUpdateManyMutationInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    durationMonths?: IntFieldUpdateOperationsInput | number
+    emiType?: EnumSchemeEMITypeFieldUpdateOperationsInput | $Enums.SchemeEMIType
+    emiAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFieldUpdateOperationsInput | $Enums.SchemeBonusType
+    bonusValue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    allowGoldWeight?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SchemeMasterUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    durationMonths?: IntFieldUpdateOperationsInput | number
+    emiType?: EnumSchemeEMITypeFieldUpdateOperationsInput | $Enums.SchemeEMIType
+    emiAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFieldUpdateOperationsInput | $Enums.SchemeBonusType
+    bonusValue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    allowGoldWeight?: BoolFieldUpdateOperationsInput | boolean
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SchemeRegistrationCreateInput = {
+    accountNumber: string
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
+    scheme: SchemeMasterCreateNestedOneWithoutRegistrationsInput
+    branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
+    salesman?: UserCreateNestedOneWithoutSchemeSalesInput
+    emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationUncheckedCreateInput = {
+    id?: number
+    accountNumber: string
+    customerId: number
+    schemeId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    branchId: number
+    salesmanId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationUpdateInput = {
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    scheme?: SchemeMasterUpdateOneRequiredWithoutRegistrationsNestedInput
+    branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
+    emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: IntFieldUpdateOperationsInput | number
+    schemeId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+  }
+
+  export type SchemeRegistrationCreateManyInput = {
+    id?: number
+    accountNumber: string
+    customerId: number
+    schemeId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    branchId: number
+    salesmanId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeRegistrationUpdateManyMutationInput = {
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SchemeRegistrationUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: IntFieldUpdateOperationsInput | number
+    schemeId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SchemeEMICreateInput = {
+    emiNumber: number
+    amount: Decimal | DecimalJsLike | number | string
+    goldWeight?: Decimal | DecimalJsLike | number | string | null
+    goldRate?: Decimal | DecimalJsLike | number | string | null
+    paymentDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    registration: SchemeRegistrationCreateNestedOneWithoutEmisInput
+    payment?: PaymentCreateNestedOneWithoutSchemeEmisInput
+  }
+
+  export type SchemeEMIUncheckedCreateInput = {
+    id?: number
+    registrationId: number
+    emiNumber: number
+    amount: Decimal | DecimalJsLike | number | string
+    goldWeight?: Decimal | DecimalJsLike | number | string | null
+    goldRate?: Decimal | DecimalJsLike | number | string | null
+    paymentDate?: Date | string
+    paymentId?: number | null
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeEMIUpdateInput = {
+    emiNumber?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    goldWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    goldRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    registration?: SchemeRegistrationUpdateOneRequiredWithoutEmisNestedInput
+    payment?: PaymentUpdateOneWithoutSchemeEmisNestedInput
+  }
+
+  export type SchemeEMIUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    registrationId?: IntFieldUpdateOperationsInput | number
+    emiNumber?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    goldWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    goldRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentId?: NullableIntFieldUpdateOperationsInput | number | null
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SchemeEMICreateManyInput = {
+    id?: number
+    registrationId: number
+    emiNumber: number
+    amount: Decimal | DecimalJsLike | number | string
+    goldWeight?: Decimal | DecimalJsLike | number | string | null
+    goldRate?: Decimal | DecimalJsLike | number | string | null
+    paymentDate?: Date | string
+    paymentId?: number | null
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeEMIUpdateManyMutationInput = {
+    emiNumber?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    goldWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    goldRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SchemeEMIUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    registrationId?: IntFieldUpdateOperationsInput | number
+    emiNumber?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    goldWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    goldRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentId?: NullableIntFieldUpdateOperationsInput | number | null
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -171347,6 +175913,12 @@ export namespace Prisma {
     none?: PolishingVoucherWhereInput
   }
 
+  export type SchemeRegistrationListRelationFilter = {
+    every?: SchemeRegistrationWhereInput
+    some?: SchemeRegistrationWhereInput
+    none?: SchemeRegistrationWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -171469,6 +176041,10 @@ export namespace Prisma {
   }
 
   export type PolishingVoucherOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SchemeRegistrationOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -171814,6 +176390,12 @@ export namespace Prisma {
     none?: BranchLedgerBalanceWhereInput
   }
 
+  export type SchemeMasterListRelationFilter = {
+    every?: SchemeMasterWhereInput
+    some?: SchemeMasterWhereInput
+    none?: SchemeMasterWhereInput
+  }
+
   export type JobCardListRelationFilter = {
     every?: JobCardWhereInput
     some?: JobCardWhereInput
@@ -171889,6 +176471,10 @@ export namespace Prisma {
   }
 
   export type BranchLedgerBalanceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SchemeMasterOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -173688,6 +178274,16 @@ export namespace Prisma {
   export type CustomerAdvanceNullableRelationFilter = {
     is?: CustomerAdvanceWhereInput | null
     isNot?: CustomerAdvanceWhereInput | null
+  }
+
+  export type SchemeEMIListRelationFilter = {
+    every?: SchemeEMIWhereInput
+    some?: SchemeEMIWhereInput
+    none?: SchemeEMIWhereInput
+  }
+
+  export type SchemeEMIOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type PaymentCountOrderByAggregateInput = {
@@ -180889,6 +185485,249 @@ export namespace Prisma {
     branchId?: SortOrder
   }
 
+  export type EnumSchemeEMITypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.SchemeEMIType | EnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SchemeEMIType[] | ListEnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SchemeEMIType[] | ListEnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSchemeEMITypeFilter<$PrismaModel> | $Enums.SchemeEMIType
+  }
+
+  export type EnumSchemeBonusTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.SchemeBonusType | EnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SchemeBonusType[] | ListEnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SchemeBonusType[] | ListEnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSchemeBonusTypeFilter<$PrismaModel> | $Enums.SchemeBonusType
+  }
+
+  export type SchemeMasterCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    durationMonths?: SortOrder
+    emiType?: SortOrder
+    emiAmount?: SortOrder
+    bonusType?: SortOrder
+    bonusValue?: SortOrder
+    isActive?: SortOrder
+    allowGoldWeight?: SortOrder
+    branchId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SchemeMasterAvgOrderByAggregateInput = {
+    id?: SortOrder
+    durationMonths?: SortOrder
+    emiAmount?: SortOrder
+    bonusValue?: SortOrder
+    branchId?: SortOrder
+  }
+
+  export type SchemeMasterMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    durationMonths?: SortOrder
+    emiType?: SortOrder
+    emiAmount?: SortOrder
+    bonusType?: SortOrder
+    bonusValue?: SortOrder
+    isActive?: SortOrder
+    allowGoldWeight?: SortOrder
+    branchId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SchemeMasterMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    durationMonths?: SortOrder
+    emiType?: SortOrder
+    emiAmount?: SortOrder
+    bonusType?: SortOrder
+    bonusValue?: SortOrder
+    isActive?: SortOrder
+    allowGoldWeight?: SortOrder
+    branchId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SchemeMasterSumOrderByAggregateInput = {
+    id?: SortOrder
+    durationMonths?: SortOrder
+    emiAmount?: SortOrder
+    bonusValue?: SortOrder
+    branchId?: SortOrder
+  }
+
+  export type EnumSchemeEMITypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SchemeEMIType | EnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SchemeEMIType[] | ListEnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SchemeEMIType[] | ListEnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSchemeEMITypeWithAggregatesFilter<$PrismaModel> | $Enums.SchemeEMIType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSchemeEMITypeFilter<$PrismaModel>
+    _max?: NestedEnumSchemeEMITypeFilter<$PrismaModel>
+  }
+
+  export type EnumSchemeBonusTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SchemeBonusType | EnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SchemeBonusType[] | ListEnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SchemeBonusType[] | ListEnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSchemeBonusTypeWithAggregatesFilter<$PrismaModel> | $Enums.SchemeBonusType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSchemeBonusTypeFilter<$PrismaModel>
+    _max?: NestedEnumSchemeBonusTypeFilter<$PrismaModel>
+  }
+
+  export type SchemeMasterRelationFilter = {
+    is?: SchemeMasterWhereInput
+    isNot?: SchemeMasterWhereInput
+  }
+
+  export type SchemeRegistrationCountOrderByAggregateInput = {
+    id?: SortOrder
+    accountNumber?: SortOrder
+    customerId?: SortOrder
+    schemeId?: SortOrder
+    startDate?: SortOrder
+    status?: SortOrder
+    totalPaidAmount?: SortOrder
+    totalGoldWeight?: SortOrder
+    remarks?: SortOrder
+    branchId?: SortOrder
+    salesmanId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SchemeRegistrationAvgOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    schemeId?: SortOrder
+    totalPaidAmount?: SortOrder
+    totalGoldWeight?: SortOrder
+    branchId?: SortOrder
+    salesmanId?: SortOrder
+  }
+
+  export type SchemeRegistrationMaxOrderByAggregateInput = {
+    id?: SortOrder
+    accountNumber?: SortOrder
+    customerId?: SortOrder
+    schemeId?: SortOrder
+    startDate?: SortOrder
+    status?: SortOrder
+    totalPaidAmount?: SortOrder
+    totalGoldWeight?: SortOrder
+    remarks?: SortOrder
+    branchId?: SortOrder
+    salesmanId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SchemeRegistrationMinOrderByAggregateInput = {
+    id?: SortOrder
+    accountNumber?: SortOrder
+    customerId?: SortOrder
+    schemeId?: SortOrder
+    startDate?: SortOrder
+    status?: SortOrder
+    totalPaidAmount?: SortOrder
+    totalGoldWeight?: SortOrder
+    remarks?: SortOrder
+    branchId?: SortOrder
+    salesmanId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SchemeRegistrationSumOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    schemeId?: SortOrder
+    totalPaidAmount?: SortOrder
+    totalGoldWeight?: SortOrder
+    branchId?: SortOrder
+    salesmanId?: SortOrder
+  }
+
+  export type SchemeRegistrationRelationFilter = {
+    is?: SchemeRegistrationWhereInput
+    isNot?: SchemeRegistrationWhereInput
+  }
+
+  export type PaymentNullableRelationFilter = {
+    is?: PaymentWhereInput | null
+    isNot?: PaymentWhereInput | null
+  }
+
+  export type SchemeEMICountOrderByAggregateInput = {
+    id?: SortOrder
+    registrationId?: SortOrder
+    emiNumber?: SortOrder
+    amount?: SortOrder
+    goldWeight?: SortOrder
+    goldRate?: SortOrder
+    paymentDate?: SortOrder
+    paymentId?: SortOrder
+    remarks?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SchemeEMIAvgOrderByAggregateInput = {
+    id?: SortOrder
+    registrationId?: SortOrder
+    emiNumber?: SortOrder
+    amount?: SortOrder
+    goldWeight?: SortOrder
+    goldRate?: SortOrder
+    paymentId?: SortOrder
+  }
+
+  export type SchemeEMIMaxOrderByAggregateInput = {
+    id?: SortOrder
+    registrationId?: SortOrder
+    emiNumber?: SortOrder
+    amount?: SortOrder
+    goldWeight?: SortOrder
+    goldRate?: SortOrder
+    paymentDate?: SortOrder
+    paymentId?: SortOrder
+    remarks?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SchemeEMIMinOrderByAggregateInput = {
+    id?: SortOrder
+    registrationId?: SortOrder
+    emiNumber?: SortOrder
+    amount?: SortOrder
+    goldWeight?: SortOrder
+    goldRate?: SortOrder
+    paymentDate?: SortOrder
+    paymentId?: SortOrder
+    remarks?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SchemeEMISumOrderByAggregateInput = {
+    id?: SortOrder
+    registrationId?: SortOrder
+    emiNumber?: SortOrder
+    amount?: SortOrder
+    goldWeight?: SortOrder
+    goldRate?: SortOrder
+    paymentId?: SortOrder
+  }
+
   export type BranchCreateNestedOneWithoutUsersInput = {
     create?: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutUsersInput
@@ -181152,6 +185991,13 @@ export namespace Prisma {
     connect?: PolishingVoucherWhereUniqueInput | PolishingVoucherWhereUniqueInput[]
   }
 
+  export type SchemeRegistrationCreateNestedManyWithoutSalesmanInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutSalesmanInput, SchemeRegistrationUncheckedCreateWithoutSalesmanInput> | SchemeRegistrationCreateWithoutSalesmanInput[] | SchemeRegistrationUncheckedCreateWithoutSalesmanInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutSalesmanInput | SchemeRegistrationCreateOrConnectWithoutSalesmanInput[]
+    createMany?: SchemeRegistrationCreateManySalesmanInputEnvelope
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+  }
+
   export type StockTransferUncheckedCreateNestedManyWithoutReceivedByInput = {
     create?: XOR<StockTransferCreateWithoutReceivedByInput, StockTransferUncheckedCreateWithoutReceivedByInput> | StockTransferCreateWithoutReceivedByInput[] | StockTransferUncheckedCreateWithoutReceivedByInput[]
     connectOrCreate?: StockTransferCreateOrConnectWithoutReceivedByInput | StockTransferCreateOrConnectWithoutReceivedByInput[]
@@ -181407,6 +186253,13 @@ export namespace Prisma {
     connectOrCreate?: PolishingVoucherCreateOrConnectWithoutWorkerInput | PolishingVoucherCreateOrConnectWithoutWorkerInput[]
     createMany?: PolishingVoucherCreateManyWorkerInputEnvelope
     connect?: PolishingVoucherWhereUniqueInput | PolishingVoucherWhereUniqueInput[]
+  }
+
+  export type SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutSalesmanInput, SchemeRegistrationUncheckedCreateWithoutSalesmanInput> | SchemeRegistrationCreateWithoutSalesmanInput[] | SchemeRegistrationUncheckedCreateWithoutSalesmanInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutSalesmanInput | SchemeRegistrationCreateOrConnectWithoutSalesmanInput[]
+    createMany?: SchemeRegistrationCreateManySalesmanInputEnvelope
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -181968,6 +186821,20 @@ export namespace Prisma {
     deleteMany?: PolishingVoucherScalarWhereInput | PolishingVoucherScalarWhereInput[]
   }
 
+  export type SchemeRegistrationUpdateManyWithoutSalesmanNestedInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutSalesmanInput, SchemeRegistrationUncheckedCreateWithoutSalesmanInput> | SchemeRegistrationCreateWithoutSalesmanInput[] | SchemeRegistrationUncheckedCreateWithoutSalesmanInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutSalesmanInput | SchemeRegistrationCreateOrConnectWithoutSalesmanInput[]
+    upsert?: SchemeRegistrationUpsertWithWhereUniqueWithoutSalesmanInput | SchemeRegistrationUpsertWithWhereUniqueWithoutSalesmanInput[]
+    createMany?: SchemeRegistrationCreateManySalesmanInputEnvelope
+    set?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    disconnect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    delete?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    update?: SchemeRegistrationUpdateWithWhereUniqueWithoutSalesmanInput | SchemeRegistrationUpdateWithWhereUniqueWithoutSalesmanInput[]
+    updateMany?: SchemeRegistrationUpdateManyWithWhereWithoutSalesmanInput | SchemeRegistrationUpdateManyWithWhereWithoutSalesmanInput[]
+    deleteMany?: SchemeRegistrationScalarWhereInput | SchemeRegistrationScalarWhereInput[]
+  }
+
   export type IntFieldUpdateOperationsInput = {
     set?: number
     increment?: number
@@ -182489,6 +187356,20 @@ export namespace Prisma {
     deleteMany?: PolishingVoucherScalarWhereInput | PolishingVoucherScalarWhereInput[]
   }
 
+  export type SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutSalesmanInput, SchemeRegistrationUncheckedCreateWithoutSalesmanInput> | SchemeRegistrationCreateWithoutSalesmanInput[] | SchemeRegistrationUncheckedCreateWithoutSalesmanInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutSalesmanInput | SchemeRegistrationCreateOrConnectWithoutSalesmanInput[]
+    upsert?: SchemeRegistrationUpsertWithWhereUniqueWithoutSalesmanInput | SchemeRegistrationUpsertWithWhereUniqueWithoutSalesmanInput[]
+    createMany?: SchemeRegistrationCreateManySalesmanInputEnvelope
+    set?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    disconnect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    delete?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    update?: SchemeRegistrationUpdateWithWhereUniqueWithoutSalesmanInput | SchemeRegistrationUpdateWithWhereUniqueWithoutSalesmanInput[]
+    updateMany?: SchemeRegistrationUpdateManyWithWhereWithoutSalesmanInput | SchemeRegistrationUpdateManyWithWhereWithoutSalesmanInput[]
+    deleteMany?: SchemeRegistrationScalarWhereInput | SchemeRegistrationScalarWhereInput[]
+  }
+
   export type BankCreateNestedOneWithoutBranchesInput = {
     create?: XOR<BankCreateWithoutBranchesInput, BankUncheckedCreateWithoutBranchesInput>
     connectOrCreate?: BankCreateOrConnectWithoutBranchesInput
@@ -182719,6 +187600,20 @@ export namespace Prisma {
     connectOrCreate?: BranchLedgerBalanceCreateOrConnectWithoutBranchInput | BranchLedgerBalanceCreateOrConnectWithoutBranchInput[]
     createMany?: BranchLedgerBalanceCreateManyBranchInputEnvelope
     connect?: BranchLedgerBalanceWhereUniqueInput | BranchLedgerBalanceWhereUniqueInput[]
+  }
+
+  export type SchemeMasterCreateNestedManyWithoutBranchInput = {
+    create?: XOR<SchemeMasterCreateWithoutBranchInput, SchemeMasterUncheckedCreateWithoutBranchInput> | SchemeMasterCreateWithoutBranchInput[] | SchemeMasterUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: SchemeMasterCreateOrConnectWithoutBranchInput | SchemeMasterCreateOrConnectWithoutBranchInput[]
+    createMany?: SchemeMasterCreateManyBranchInputEnvelope
+    connect?: SchemeMasterWhereUniqueInput | SchemeMasterWhereUniqueInput[]
+  }
+
+  export type SchemeRegistrationCreateNestedManyWithoutBranchInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutBranchInput, SchemeRegistrationUncheckedCreateWithoutBranchInput> | SchemeRegistrationCreateWithoutBranchInput[] | SchemeRegistrationUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutBranchInput | SchemeRegistrationCreateOrConnectWithoutBranchInput[]
+    createMany?: SchemeRegistrationCreateManyBranchInputEnvelope
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
   }
 
   export type JobCardCreateNestedManyWithoutBranchInput = {
@@ -182981,6 +187876,20 @@ export namespace Prisma {
     connectOrCreate?: BranchLedgerBalanceCreateOrConnectWithoutBranchInput | BranchLedgerBalanceCreateOrConnectWithoutBranchInput[]
     createMany?: BranchLedgerBalanceCreateManyBranchInputEnvelope
     connect?: BranchLedgerBalanceWhereUniqueInput | BranchLedgerBalanceWhereUniqueInput[]
+  }
+
+  export type SchemeMasterUncheckedCreateNestedManyWithoutBranchInput = {
+    create?: XOR<SchemeMasterCreateWithoutBranchInput, SchemeMasterUncheckedCreateWithoutBranchInput> | SchemeMasterCreateWithoutBranchInput[] | SchemeMasterUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: SchemeMasterCreateOrConnectWithoutBranchInput | SchemeMasterCreateOrConnectWithoutBranchInput[]
+    createMany?: SchemeMasterCreateManyBranchInputEnvelope
+    connect?: SchemeMasterWhereUniqueInput | SchemeMasterWhereUniqueInput[]
+  }
+
+  export type SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutBranchInput, SchemeRegistrationUncheckedCreateWithoutBranchInput> | SchemeRegistrationCreateWithoutBranchInput[] | SchemeRegistrationUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutBranchInput | SchemeRegistrationCreateOrConnectWithoutBranchInput[]
+    createMany?: SchemeRegistrationCreateManyBranchInputEnvelope
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
   }
 
   export type JobCardUncheckedCreateNestedManyWithoutBranchInput = {
@@ -183481,6 +188390,34 @@ export namespace Prisma {
     update?: BranchLedgerBalanceUpdateWithWhereUniqueWithoutBranchInput | BranchLedgerBalanceUpdateWithWhereUniqueWithoutBranchInput[]
     updateMany?: BranchLedgerBalanceUpdateManyWithWhereWithoutBranchInput | BranchLedgerBalanceUpdateManyWithWhereWithoutBranchInput[]
     deleteMany?: BranchLedgerBalanceScalarWhereInput | BranchLedgerBalanceScalarWhereInput[]
+  }
+
+  export type SchemeMasterUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<SchemeMasterCreateWithoutBranchInput, SchemeMasterUncheckedCreateWithoutBranchInput> | SchemeMasterCreateWithoutBranchInput[] | SchemeMasterUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: SchemeMasterCreateOrConnectWithoutBranchInput | SchemeMasterCreateOrConnectWithoutBranchInput[]
+    upsert?: SchemeMasterUpsertWithWhereUniqueWithoutBranchInput | SchemeMasterUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: SchemeMasterCreateManyBranchInputEnvelope
+    set?: SchemeMasterWhereUniqueInput | SchemeMasterWhereUniqueInput[]
+    disconnect?: SchemeMasterWhereUniqueInput | SchemeMasterWhereUniqueInput[]
+    delete?: SchemeMasterWhereUniqueInput | SchemeMasterWhereUniqueInput[]
+    connect?: SchemeMasterWhereUniqueInput | SchemeMasterWhereUniqueInput[]
+    update?: SchemeMasterUpdateWithWhereUniqueWithoutBranchInput | SchemeMasterUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: SchemeMasterUpdateManyWithWhereWithoutBranchInput | SchemeMasterUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: SchemeMasterScalarWhereInput | SchemeMasterScalarWhereInput[]
+  }
+
+  export type SchemeRegistrationUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutBranchInput, SchemeRegistrationUncheckedCreateWithoutBranchInput> | SchemeRegistrationCreateWithoutBranchInput[] | SchemeRegistrationUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutBranchInput | SchemeRegistrationCreateOrConnectWithoutBranchInput[]
+    upsert?: SchemeRegistrationUpsertWithWhereUniqueWithoutBranchInput | SchemeRegistrationUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: SchemeRegistrationCreateManyBranchInputEnvelope
+    set?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    disconnect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    delete?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    update?: SchemeRegistrationUpdateWithWhereUniqueWithoutBranchInput | SchemeRegistrationUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: SchemeRegistrationUpdateManyWithWhereWithoutBranchInput | SchemeRegistrationUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: SchemeRegistrationScalarWhereInput | SchemeRegistrationScalarWhereInput[]
   }
 
   export type JobCardUpdateManyWithoutBranchNestedInput = {
@@ -184005,6 +188942,34 @@ export namespace Prisma {
     deleteMany?: BranchLedgerBalanceScalarWhereInput | BranchLedgerBalanceScalarWhereInput[]
   }
 
+  export type SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<SchemeMasterCreateWithoutBranchInput, SchemeMasterUncheckedCreateWithoutBranchInput> | SchemeMasterCreateWithoutBranchInput[] | SchemeMasterUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: SchemeMasterCreateOrConnectWithoutBranchInput | SchemeMasterCreateOrConnectWithoutBranchInput[]
+    upsert?: SchemeMasterUpsertWithWhereUniqueWithoutBranchInput | SchemeMasterUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: SchemeMasterCreateManyBranchInputEnvelope
+    set?: SchemeMasterWhereUniqueInput | SchemeMasterWhereUniqueInput[]
+    disconnect?: SchemeMasterWhereUniqueInput | SchemeMasterWhereUniqueInput[]
+    delete?: SchemeMasterWhereUniqueInput | SchemeMasterWhereUniqueInput[]
+    connect?: SchemeMasterWhereUniqueInput | SchemeMasterWhereUniqueInput[]
+    update?: SchemeMasterUpdateWithWhereUniqueWithoutBranchInput | SchemeMasterUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: SchemeMasterUpdateManyWithWhereWithoutBranchInput | SchemeMasterUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: SchemeMasterScalarWhereInput | SchemeMasterScalarWhereInput[]
+  }
+
+  export type SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutBranchInput, SchemeRegistrationUncheckedCreateWithoutBranchInput> | SchemeRegistrationCreateWithoutBranchInput[] | SchemeRegistrationUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutBranchInput | SchemeRegistrationCreateOrConnectWithoutBranchInput[]
+    upsert?: SchemeRegistrationUpsertWithWhereUniqueWithoutBranchInput | SchemeRegistrationUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: SchemeRegistrationCreateManyBranchInputEnvelope
+    set?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    disconnect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    delete?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    update?: SchemeRegistrationUpdateWithWhereUniqueWithoutBranchInput | SchemeRegistrationUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: SchemeRegistrationUpdateManyWithWhereWithoutBranchInput | SchemeRegistrationUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: SchemeRegistrationScalarWhereInput | SchemeRegistrationScalarWhereInput[]
+  }
+
   export type JobCardUncheckedUpdateManyWithoutBranchNestedInput = {
     create?: XOR<JobCardCreateWithoutBranchInput, JobCardUncheckedCreateWithoutBranchInput> | JobCardCreateWithoutBranchInput[] | JobCardUncheckedCreateWithoutBranchInput[]
     connectOrCreate?: JobCardCreateOrConnectWithoutBranchInput | JobCardCreateOrConnectWithoutBranchInput[]
@@ -184339,6 +189304,13 @@ export namespace Prisma {
     connect?: CustomerAdvanceWhereUniqueInput | CustomerAdvanceWhereUniqueInput[]
   }
 
+  export type SchemeRegistrationCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutCustomerInput, SchemeRegistrationUncheckedCreateWithoutCustomerInput> | SchemeRegistrationCreateWithoutCustomerInput[] | SchemeRegistrationUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutCustomerInput | SchemeRegistrationCreateOrConnectWithoutCustomerInput[]
+    createMany?: SchemeRegistrationCreateManyCustomerInputEnvelope
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+  }
+
   export type PaymentUncheckedCreateNestedManyWithoutCustomerInput = {
     create?: XOR<PaymentCreateWithoutCustomerInput, PaymentUncheckedCreateWithoutCustomerInput> | PaymentCreateWithoutCustomerInput[] | PaymentUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: PaymentCreateOrConnectWithoutCustomerInput | PaymentCreateOrConnectWithoutCustomerInput[]
@@ -184393,6 +189365,13 @@ export namespace Prisma {
     connectOrCreate?: CustomerAdvanceCreateOrConnectWithoutCustomerInput | CustomerAdvanceCreateOrConnectWithoutCustomerInput[]
     createMany?: CustomerAdvanceCreateManyCustomerInputEnvelope
     connect?: CustomerAdvanceWhereUniqueInput | CustomerAdvanceWhereUniqueInput[]
+  }
+
+  export type SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutCustomerInput, SchemeRegistrationUncheckedCreateWithoutCustomerInput> | SchemeRegistrationCreateWithoutCustomerInput[] | SchemeRegistrationUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutCustomerInput | SchemeRegistrationCreateOrConnectWithoutCustomerInput[]
+    createMany?: SchemeRegistrationCreateManyCustomerInputEnvelope
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
   }
 
   export type BranchUpdateOneWithoutCustomersNestedInput = {
@@ -184527,6 +189506,20 @@ export namespace Prisma {
     deleteMany?: CustomerAdvanceScalarWhereInput | CustomerAdvanceScalarWhereInput[]
   }
 
+  export type SchemeRegistrationUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutCustomerInput, SchemeRegistrationUncheckedCreateWithoutCustomerInput> | SchemeRegistrationCreateWithoutCustomerInput[] | SchemeRegistrationUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutCustomerInput | SchemeRegistrationCreateOrConnectWithoutCustomerInput[]
+    upsert?: SchemeRegistrationUpsertWithWhereUniqueWithoutCustomerInput | SchemeRegistrationUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: SchemeRegistrationCreateManyCustomerInputEnvelope
+    set?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    disconnect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    delete?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    update?: SchemeRegistrationUpdateWithWhereUniqueWithoutCustomerInput | SchemeRegistrationUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: SchemeRegistrationUpdateManyWithWhereWithoutCustomerInput | SchemeRegistrationUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: SchemeRegistrationScalarWhereInput | SchemeRegistrationScalarWhereInput[]
+  }
+
   export type PaymentUncheckedUpdateManyWithoutCustomerNestedInput = {
     create?: XOR<PaymentCreateWithoutCustomerInput, PaymentUncheckedCreateWithoutCustomerInput> | PaymentCreateWithoutCustomerInput[] | PaymentUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: PaymentCreateOrConnectWithoutCustomerInput | PaymentCreateOrConnectWithoutCustomerInput[]
@@ -184637,6 +189630,20 @@ export namespace Prisma {
     update?: CustomerAdvanceUpdateWithWhereUniqueWithoutCustomerInput | CustomerAdvanceUpdateWithWhereUniqueWithoutCustomerInput[]
     updateMany?: CustomerAdvanceUpdateManyWithWhereWithoutCustomerInput | CustomerAdvanceUpdateManyWithWhereWithoutCustomerInput[]
     deleteMany?: CustomerAdvanceScalarWhereInput | CustomerAdvanceScalarWhereInput[]
+  }
+
+  export type SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutCustomerInput, SchemeRegistrationUncheckedCreateWithoutCustomerInput> | SchemeRegistrationCreateWithoutCustomerInput[] | SchemeRegistrationUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutCustomerInput | SchemeRegistrationCreateOrConnectWithoutCustomerInput[]
+    upsert?: SchemeRegistrationUpsertWithWhereUniqueWithoutCustomerInput | SchemeRegistrationUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: SchemeRegistrationCreateManyCustomerInputEnvelope
+    set?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    disconnect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    delete?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    update?: SchemeRegistrationUpdateWithWhereUniqueWithoutCustomerInput | SchemeRegistrationUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: SchemeRegistrationUpdateManyWithWhereWithoutCustomerInput | SchemeRegistrationUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: SchemeRegistrationScalarWhereInput | SchemeRegistrationScalarWhereInput[]
   }
 
   export type PaymentCreateNestedManyWithoutSupplierInput = {
@@ -186595,6 +191602,20 @@ export namespace Prisma {
     connect?: CustomerAdvanceWhereUniqueInput
   }
 
+  export type SchemeEMICreateNestedManyWithoutPaymentInput = {
+    create?: XOR<SchemeEMICreateWithoutPaymentInput, SchemeEMIUncheckedCreateWithoutPaymentInput> | SchemeEMICreateWithoutPaymentInput[] | SchemeEMIUncheckedCreateWithoutPaymentInput[]
+    connectOrCreate?: SchemeEMICreateOrConnectWithoutPaymentInput | SchemeEMICreateOrConnectWithoutPaymentInput[]
+    createMany?: SchemeEMICreateManyPaymentInputEnvelope
+    connect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+  }
+
+  export type SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput = {
+    create?: XOR<SchemeEMICreateWithoutPaymentInput, SchemeEMIUncheckedCreateWithoutPaymentInput> | SchemeEMICreateWithoutPaymentInput[] | SchemeEMIUncheckedCreateWithoutPaymentInput[]
+    connectOrCreate?: SchemeEMICreateOrConnectWithoutPaymentInput | SchemeEMICreateOrConnectWithoutPaymentInput[]
+    createMany?: SchemeEMICreateManyPaymentInputEnvelope
+    connect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+  }
+
   export type BranchUpdateOneRequiredWithoutPaymentsNestedInput = {
     create?: XOR<BranchCreateWithoutPaymentsInput, BranchUncheckedCreateWithoutPaymentsInput>
     connectOrCreate?: BranchCreateOrConnectWithoutPaymentsInput
@@ -186651,6 +191672,34 @@ export namespace Prisma {
     delete?: CustomerAdvanceWhereInput | boolean
     connect?: CustomerAdvanceWhereUniqueInput
     update?: XOR<XOR<CustomerAdvanceUpdateToOneWithWhereWithoutPaymentsInput, CustomerAdvanceUpdateWithoutPaymentsInput>, CustomerAdvanceUncheckedUpdateWithoutPaymentsInput>
+  }
+
+  export type SchemeEMIUpdateManyWithoutPaymentNestedInput = {
+    create?: XOR<SchemeEMICreateWithoutPaymentInput, SchemeEMIUncheckedCreateWithoutPaymentInput> | SchemeEMICreateWithoutPaymentInput[] | SchemeEMIUncheckedCreateWithoutPaymentInput[]
+    connectOrCreate?: SchemeEMICreateOrConnectWithoutPaymentInput | SchemeEMICreateOrConnectWithoutPaymentInput[]
+    upsert?: SchemeEMIUpsertWithWhereUniqueWithoutPaymentInput | SchemeEMIUpsertWithWhereUniqueWithoutPaymentInput[]
+    createMany?: SchemeEMICreateManyPaymentInputEnvelope
+    set?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    disconnect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    delete?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    connect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    update?: SchemeEMIUpdateWithWhereUniqueWithoutPaymentInput | SchemeEMIUpdateWithWhereUniqueWithoutPaymentInput[]
+    updateMany?: SchemeEMIUpdateManyWithWhereWithoutPaymentInput | SchemeEMIUpdateManyWithWhereWithoutPaymentInput[]
+    deleteMany?: SchemeEMIScalarWhereInput | SchemeEMIScalarWhereInput[]
+  }
+
+  export type SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput = {
+    create?: XOR<SchemeEMICreateWithoutPaymentInput, SchemeEMIUncheckedCreateWithoutPaymentInput> | SchemeEMICreateWithoutPaymentInput[] | SchemeEMIUncheckedCreateWithoutPaymentInput[]
+    connectOrCreate?: SchemeEMICreateOrConnectWithoutPaymentInput | SchemeEMICreateOrConnectWithoutPaymentInput[]
+    upsert?: SchemeEMIUpsertWithWhereUniqueWithoutPaymentInput | SchemeEMIUpsertWithWhereUniqueWithoutPaymentInput[]
+    createMany?: SchemeEMICreateManyPaymentInputEnvelope
+    set?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    disconnect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    delete?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    connect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    update?: SchemeEMIUpdateWithWhereUniqueWithoutPaymentInput | SchemeEMIUpdateWithWhereUniqueWithoutPaymentInput[]
+    updateMany?: SchemeEMIUpdateManyWithWhereWithoutPaymentInput | SchemeEMIUpdateManyWithWhereWithoutPaymentInput[]
+    deleteMany?: SchemeEMIScalarWhereInput | SchemeEMIScalarWhereInput[]
   }
 
   export type CustomerCreateNestedOneWithoutQuotationsInput = {
@@ -192413,6 +197462,202 @@ export namespace Prisma {
     update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutPolishingVouchersInput, BranchUpdateWithoutPolishingVouchersInput>, BranchUncheckedUpdateWithoutPolishingVouchersInput>
   }
 
+  export type BranchCreateNestedOneWithoutSchemesInput = {
+    create?: XOR<BranchCreateWithoutSchemesInput, BranchUncheckedCreateWithoutSchemesInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutSchemesInput
+    connect?: BranchWhereUniqueInput
+  }
+
+  export type SchemeRegistrationCreateNestedManyWithoutSchemeInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutSchemeInput, SchemeRegistrationUncheckedCreateWithoutSchemeInput> | SchemeRegistrationCreateWithoutSchemeInput[] | SchemeRegistrationUncheckedCreateWithoutSchemeInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutSchemeInput | SchemeRegistrationCreateOrConnectWithoutSchemeInput[]
+    createMany?: SchemeRegistrationCreateManySchemeInputEnvelope
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+  }
+
+  export type SchemeRegistrationUncheckedCreateNestedManyWithoutSchemeInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutSchemeInput, SchemeRegistrationUncheckedCreateWithoutSchemeInput> | SchemeRegistrationCreateWithoutSchemeInput[] | SchemeRegistrationUncheckedCreateWithoutSchemeInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutSchemeInput | SchemeRegistrationCreateOrConnectWithoutSchemeInput[]
+    createMany?: SchemeRegistrationCreateManySchemeInputEnvelope
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+  }
+
+  export type EnumSchemeEMITypeFieldUpdateOperationsInput = {
+    set?: $Enums.SchemeEMIType
+  }
+
+  export type EnumSchemeBonusTypeFieldUpdateOperationsInput = {
+    set?: $Enums.SchemeBonusType
+  }
+
+  export type BranchUpdateOneWithoutSchemesNestedInput = {
+    create?: XOR<BranchCreateWithoutSchemesInput, BranchUncheckedCreateWithoutSchemesInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutSchemesInput
+    upsert?: BranchUpsertWithoutSchemesInput
+    disconnect?: BranchWhereInput | boolean
+    delete?: BranchWhereInput | boolean
+    connect?: BranchWhereUniqueInput
+    update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutSchemesInput, BranchUpdateWithoutSchemesInput>, BranchUncheckedUpdateWithoutSchemesInput>
+  }
+
+  export type SchemeRegistrationUpdateManyWithoutSchemeNestedInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutSchemeInput, SchemeRegistrationUncheckedCreateWithoutSchemeInput> | SchemeRegistrationCreateWithoutSchemeInput[] | SchemeRegistrationUncheckedCreateWithoutSchemeInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutSchemeInput | SchemeRegistrationCreateOrConnectWithoutSchemeInput[]
+    upsert?: SchemeRegistrationUpsertWithWhereUniqueWithoutSchemeInput | SchemeRegistrationUpsertWithWhereUniqueWithoutSchemeInput[]
+    createMany?: SchemeRegistrationCreateManySchemeInputEnvelope
+    set?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    disconnect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    delete?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    update?: SchemeRegistrationUpdateWithWhereUniqueWithoutSchemeInput | SchemeRegistrationUpdateWithWhereUniqueWithoutSchemeInput[]
+    updateMany?: SchemeRegistrationUpdateManyWithWhereWithoutSchemeInput | SchemeRegistrationUpdateManyWithWhereWithoutSchemeInput[]
+    deleteMany?: SchemeRegistrationScalarWhereInput | SchemeRegistrationScalarWhereInput[]
+  }
+
+  export type SchemeRegistrationUncheckedUpdateManyWithoutSchemeNestedInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutSchemeInput, SchemeRegistrationUncheckedCreateWithoutSchemeInput> | SchemeRegistrationCreateWithoutSchemeInput[] | SchemeRegistrationUncheckedCreateWithoutSchemeInput[]
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutSchemeInput | SchemeRegistrationCreateOrConnectWithoutSchemeInput[]
+    upsert?: SchemeRegistrationUpsertWithWhereUniqueWithoutSchemeInput | SchemeRegistrationUpsertWithWhereUniqueWithoutSchemeInput[]
+    createMany?: SchemeRegistrationCreateManySchemeInputEnvelope
+    set?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    disconnect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    delete?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    connect?: SchemeRegistrationWhereUniqueInput | SchemeRegistrationWhereUniqueInput[]
+    update?: SchemeRegistrationUpdateWithWhereUniqueWithoutSchemeInput | SchemeRegistrationUpdateWithWhereUniqueWithoutSchemeInput[]
+    updateMany?: SchemeRegistrationUpdateManyWithWhereWithoutSchemeInput | SchemeRegistrationUpdateManyWithWhereWithoutSchemeInput[]
+    deleteMany?: SchemeRegistrationScalarWhereInput | SchemeRegistrationScalarWhereInput[]
+  }
+
+  export type CustomerCreateNestedOneWithoutSchemeRegistrationsInput = {
+    create?: XOR<CustomerCreateWithoutSchemeRegistrationsInput, CustomerUncheckedCreateWithoutSchemeRegistrationsInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutSchemeRegistrationsInput
+    connect?: CustomerWhereUniqueInput
+  }
+
+  export type SchemeMasterCreateNestedOneWithoutRegistrationsInput = {
+    create?: XOR<SchemeMasterCreateWithoutRegistrationsInput, SchemeMasterUncheckedCreateWithoutRegistrationsInput>
+    connectOrCreate?: SchemeMasterCreateOrConnectWithoutRegistrationsInput
+    connect?: SchemeMasterWhereUniqueInput
+  }
+
+  export type BranchCreateNestedOneWithoutSchemeRegistrationsInput = {
+    create?: XOR<BranchCreateWithoutSchemeRegistrationsInput, BranchUncheckedCreateWithoutSchemeRegistrationsInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutSchemeRegistrationsInput
+    connect?: BranchWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutSchemeSalesInput = {
+    create?: XOR<UserCreateWithoutSchemeSalesInput, UserUncheckedCreateWithoutSchemeSalesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSchemeSalesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type SchemeEMICreateNestedManyWithoutRegistrationInput = {
+    create?: XOR<SchemeEMICreateWithoutRegistrationInput, SchemeEMIUncheckedCreateWithoutRegistrationInput> | SchemeEMICreateWithoutRegistrationInput[] | SchemeEMIUncheckedCreateWithoutRegistrationInput[]
+    connectOrCreate?: SchemeEMICreateOrConnectWithoutRegistrationInput | SchemeEMICreateOrConnectWithoutRegistrationInput[]
+    createMany?: SchemeEMICreateManyRegistrationInputEnvelope
+    connect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+  }
+
+  export type SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput = {
+    create?: XOR<SchemeEMICreateWithoutRegistrationInput, SchemeEMIUncheckedCreateWithoutRegistrationInput> | SchemeEMICreateWithoutRegistrationInput[] | SchemeEMIUncheckedCreateWithoutRegistrationInput[]
+    connectOrCreate?: SchemeEMICreateOrConnectWithoutRegistrationInput | SchemeEMICreateOrConnectWithoutRegistrationInput[]
+    createMany?: SchemeEMICreateManyRegistrationInputEnvelope
+    connect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+  }
+
+  export type CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput = {
+    create?: XOR<CustomerCreateWithoutSchemeRegistrationsInput, CustomerUncheckedCreateWithoutSchemeRegistrationsInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutSchemeRegistrationsInput
+    upsert?: CustomerUpsertWithoutSchemeRegistrationsInput
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutSchemeRegistrationsInput, CustomerUpdateWithoutSchemeRegistrationsInput>, CustomerUncheckedUpdateWithoutSchemeRegistrationsInput>
+  }
+
+  export type SchemeMasterUpdateOneRequiredWithoutRegistrationsNestedInput = {
+    create?: XOR<SchemeMasterCreateWithoutRegistrationsInput, SchemeMasterUncheckedCreateWithoutRegistrationsInput>
+    connectOrCreate?: SchemeMasterCreateOrConnectWithoutRegistrationsInput
+    upsert?: SchemeMasterUpsertWithoutRegistrationsInput
+    connect?: SchemeMasterWhereUniqueInput
+    update?: XOR<XOR<SchemeMasterUpdateToOneWithWhereWithoutRegistrationsInput, SchemeMasterUpdateWithoutRegistrationsInput>, SchemeMasterUncheckedUpdateWithoutRegistrationsInput>
+  }
+
+  export type BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput = {
+    create?: XOR<BranchCreateWithoutSchemeRegistrationsInput, BranchUncheckedCreateWithoutSchemeRegistrationsInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutSchemeRegistrationsInput
+    upsert?: BranchUpsertWithoutSchemeRegistrationsInput
+    connect?: BranchWhereUniqueInput
+    update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutSchemeRegistrationsInput, BranchUpdateWithoutSchemeRegistrationsInput>, BranchUncheckedUpdateWithoutSchemeRegistrationsInput>
+  }
+
+  export type UserUpdateOneWithoutSchemeSalesNestedInput = {
+    create?: XOR<UserCreateWithoutSchemeSalesInput, UserUncheckedCreateWithoutSchemeSalesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSchemeSalesInput
+    upsert?: UserUpsertWithoutSchemeSalesInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSchemeSalesInput, UserUpdateWithoutSchemeSalesInput>, UserUncheckedUpdateWithoutSchemeSalesInput>
+  }
+
+  export type SchemeEMIUpdateManyWithoutRegistrationNestedInput = {
+    create?: XOR<SchemeEMICreateWithoutRegistrationInput, SchemeEMIUncheckedCreateWithoutRegistrationInput> | SchemeEMICreateWithoutRegistrationInput[] | SchemeEMIUncheckedCreateWithoutRegistrationInput[]
+    connectOrCreate?: SchemeEMICreateOrConnectWithoutRegistrationInput | SchemeEMICreateOrConnectWithoutRegistrationInput[]
+    upsert?: SchemeEMIUpsertWithWhereUniqueWithoutRegistrationInput | SchemeEMIUpsertWithWhereUniqueWithoutRegistrationInput[]
+    createMany?: SchemeEMICreateManyRegistrationInputEnvelope
+    set?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    disconnect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    delete?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    connect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    update?: SchemeEMIUpdateWithWhereUniqueWithoutRegistrationInput | SchemeEMIUpdateWithWhereUniqueWithoutRegistrationInput[]
+    updateMany?: SchemeEMIUpdateManyWithWhereWithoutRegistrationInput | SchemeEMIUpdateManyWithWhereWithoutRegistrationInput[]
+    deleteMany?: SchemeEMIScalarWhereInput | SchemeEMIScalarWhereInput[]
+  }
+
+  export type SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput = {
+    create?: XOR<SchemeEMICreateWithoutRegistrationInput, SchemeEMIUncheckedCreateWithoutRegistrationInput> | SchemeEMICreateWithoutRegistrationInput[] | SchemeEMIUncheckedCreateWithoutRegistrationInput[]
+    connectOrCreate?: SchemeEMICreateOrConnectWithoutRegistrationInput | SchemeEMICreateOrConnectWithoutRegistrationInput[]
+    upsert?: SchemeEMIUpsertWithWhereUniqueWithoutRegistrationInput | SchemeEMIUpsertWithWhereUniqueWithoutRegistrationInput[]
+    createMany?: SchemeEMICreateManyRegistrationInputEnvelope
+    set?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    disconnect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    delete?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    connect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
+    update?: SchemeEMIUpdateWithWhereUniqueWithoutRegistrationInput | SchemeEMIUpdateWithWhereUniqueWithoutRegistrationInput[]
+    updateMany?: SchemeEMIUpdateManyWithWhereWithoutRegistrationInput | SchemeEMIUpdateManyWithWhereWithoutRegistrationInput[]
+    deleteMany?: SchemeEMIScalarWhereInput | SchemeEMIScalarWhereInput[]
+  }
+
+  export type SchemeRegistrationCreateNestedOneWithoutEmisInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutEmisInput, SchemeRegistrationUncheckedCreateWithoutEmisInput>
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutEmisInput
+    connect?: SchemeRegistrationWhereUniqueInput
+  }
+
+  export type PaymentCreateNestedOneWithoutSchemeEmisInput = {
+    create?: XOR<PaymentCreateWithoutSchemeEmisInput, PaymentUncheckedCreateWithoutSchemeEmisInput>
+    connectOrCreate?: PaymentCreateOrConnectWithoutSchemeEmisInput
+    connect?: PaymentWhereUniqueInput
+  }
+
+  export type SchemeRegistrationUpdateOneRequiredWithoutEmisNestedInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutEmisInput, SchemeRegistrationUncheckedCreateWithoutEmisInput>
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutEmisInput
+    upsert?: SchemeRegistrationUpsertWithoutEmisInput
+    connect?: SchemeRegistrationWhereUniqueInput
+    update?: XOR<XOR<SchemeRegistrationUpdateToOneWithWhereWithoutEmisInput, SchemeRegistrationUpdateWithoutEmisInput>, SchemeRegistrationUncheckedUpdateWithoutEmisInput>
+  }
+
+  export type PaymentUpdateOneWithoutSchemeEmisNestedInput = {
+    create?: XOR<PaymentCreateWithoutSchemeEmisInput, PaymentUncheckedCreateWithoutSchemeEmisInput>
+    connectOrCreate?: PaymentCreateOrConnectWithoutSchemeEmisInput
+    upsert?: PaymentUpsertWithoutSchemeEmisInput
+    disconnect?: PaymentWhereInput | boolean
+    delete?: PaymentWhereInput | boolean
+    connect?: PaymentWhereUniqueInput
+    update?: XOR<XOR<PaymentUpdateToOneWithWhereWithoutSchemeEmisInput, PaymentUpdateWithoutSchemeEmisInput>, PaymentUncheckedUpdateWithoutSchemeEmisInput>
+  }
+
   export type NestedIntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -192757,6 +198002,40 @@ export namespace Prisma {
     _max?: NestedFloatNullableFilter<$PrismaModel>
   }
 
+  export type NestedEnumSchemeEMITypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.SchemeEMIType | EnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SchemeEMIType[] | ListEnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SchemeEMIType[] | ListEnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSchemeEMITypeFilter<$PrismaModel> | $Enums.SchemeEMIType
+  }
+
+  export type NestedEnumSchemeBonusTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.SchemeBonusType | EnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SchemeBonusType[] | ListEnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SchemeBonusType[] | ListEnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSchemeBonusTypeFilter<$PrismaModel> | $Enums.SchemeBonusType
+  }
+
+  export type NestedEnumSchemeEMITypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SchemeEMIType | EnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SchemeEMIType[] | ListEnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SchemeEMIType[] | ListEnumSchemeEMITypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSchemeEMITypeWithAggregatesFilter<$PrismaModel> | $Enums.SchemeEMIType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSchemeEMITypeFilter<$PrismaModel>
+    _max?: NestedEnumSchemeEMITypeFilter<$PrismaModel>
+  }
+
+  export type NestedEnumSchemeBonusTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.SchemeBonusType | EnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.SchemeBonusType[] | ListEnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.SchemeBonusType[] | ListEnumSchemeBonusTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumSchemeBonusTypeWithAggregatesFilter<$PrismaModel> | $Enums.SchemeBonusType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumSchemeBonusTypeFilter<$PrismaModel>
+    _max?: NestedEnumSchemeBonusTypeFilter<$PrismaModel>
+  }
+
   export type BranchCreateWithoutUsersInput = {
     name: string
     type?: string
@@ -192808,6 +198087,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -192868,6 +198149,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -194502,6 +199785,47 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type SchemeRegistrationCreateWithoutSalesmanInput = {
+    accountNumber: string
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
+    scheme: SchemeMasterCreateNestedOneWithoutRegistrationsInput
+    branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
+    emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationUncheckedCreateWithoutSalesmanInput = {
+    id?: number
+    accountNumber: string
+    customerId: number
+    schemeId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    branchId: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationCreateOrConnectWithoutSalesmanInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    create: XOR<SchemeRegistrationCreateWithoutSalesmanInput, SchemeRegistrationUncheckedCreateWithoutSalesmanInput>
+  }
+
+  export type SchemeRegistrationCreateManySalesmanInputEnvelope = {
+    data: SchemeRegistrationCreateManySalesmanInput | SchemeRegistrationCreateManySalesmanInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BranchUpsertWithoutUsersInput = {
     update: XOR<BranchUpdateWithoutUsersInput, BranchUncheckedUpdateWithoutUsersInput>
     create: XOR<BranchCreateWithoutUsersInput, BranchUncheckedCreateWithoutUsersInput>
@@ -194564,6 +199888,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -194624,6 +199950,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -195881,6 +201209,41 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"PolishingVoucher"> | Date | string
   }
 
+  export type SchemeRegistrationUpsertWithWhereUniqueWithoutSalesmanInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    update: XOR<SchemeRegistrationUpdateWithoutSalesmanInput, SchemeRegistrationUncheckedUpdateWithoutSalesmanInput>
+    create: XOR<SchemeRegistrationCreateWithoutSalesmanInput, SchemeRegistrationUncheckedCreateWithoutSalesmanInput>
+  }
+
+  export type SchemeRegistrationUpdateWithWhereUniqueWithoutSalesmanInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    data: XOR<SchemeRegistrationUpdateWithoutSalesmanInput, SchemeRegistrationUncheckedUpdateWithoutSalesmanInput>
+  }
+
+  export type SchemeRegistrationUpdateManyWithWhereWithoutSalesmanInput = {
+    where: SchemeRegistrationScalarWhereInput
+    data: XOR<SchemeRegistrationUpdateManyMutationInput, SchemeRegistrationUncheckedUpdateManyWithoutSalesmanInput>
+  }
+
+  export type SchemeRegistrationScalarWhereInput = {
+    AND?: SchemeRegistrationScalarWhereInput | SchemeRegistrationScalarWhereInput[]
+    OR?: SchemeRegistrationScalarWhereInput[]
+    NOT?: SchemeRegistrationScalarWhereInput | SchemeRegistrationScalarWhereInput[]
+    id?: IntFilter<"SchemeRegistration"> | number
+    accountNumber?: StringFilter<"SchemeRegistration"> | string
+    customerId?: IntFilter<"SchemeRegistration"> | number
+    schemeId?: IntFilter<"SchemeRegistration"> | number
+    startDate?: DateTimeFilter<"SchemeRegistration"> | Date | string
+    status?: StringFilter<"SchemeRegistration"> | string
+    totalPaidAmount?: DecimalFilter<"SchemeRegistration"> | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFilter<"SchemeRegistration"> | Decimal | DecimalJsLike | number | string
+    remarks?: StringNullableFilter<"SchemeRegistration"> | string | null
+    branchId?: IntFilter<"SchemeRegistration"> | number
+    salesmanId?: IntNullableFilter<"SchemeRegistration"> | number | null
+    createdAt?: DateTimeFilter<"SchemeRegistration"> | Date | string
+    updatedAt?: DateTimeFilter<"SchemeRegistration"> | Date | string
+  }
+
   export type BankCreateWithoutBranchesInput = {
     name: string
     accountNumber?: string | null
@@ -195959,6 +201322,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutBranchInput = {
@@ -195984,6 +201348,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutBranchInput = {
@@ -196120,6 +201485,7 @@ export namespace Prisma {
     supplier?: SupplierCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeEmis?: SchemeEMICreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentUncheckedCreateWithoutBranchInput = {
@@ -196137,6 +201503,7 @@ export namespace Prisma {
     supplierId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentCreateOrConnectWithoutBranchInput = {
@@ -196457,6 +201824,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutBranchInput = {
@@ -196512,6 +201880,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutBranchInput = {
@@ -197552,6 +202921,88 @@ export namespace Prisma {
 
   export type BranchLedgerBalanceCreateManyBranchInputEnvelope = {
     data: BranchLedgerBalanceCreateManyBranchInput | BranchLedgerBalanceCreateManyBranchInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SchemeMasterCreateWithoutBranchInput = {
+    name: string
+    description?: string | null
+    durationMonths: number
+    emiType?: $Enums.SchemeEMIType
+    emiAmount: Decimal | DecimalJsLike | number | string
+    bonusType?: $Enums.SchemeBonusType
+    bonusValue?: Decimal | DecimalJsLike | number | string
+    isActive?: boolean
+    allowGoldWeight?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    registrations?: SchemeRegistrationCreateNestedManyWithoutSchemeInput
+  }
+
+  export type SchemeMasterUncheckedCreateWithoutBranchInput = {
+    id?: number
+    name: string
+    description?: string | null
+    durationMonths: number
+    emiType?: $Enums.SchemeEMIType
+    emiAmount: Decimal | DecimalJsLike | number | string
+    bonusType?: $Enums.SchemeBonusType
+    bonusValue?: Decimal | DecimalJsLike | number | string
+    isActive?: boolean
+    allowGoldWeight?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    registrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutSchemeInput
+  }
+
+  export type SchemeMasterCreateOrConnectWithoutBranchInput = {
+    where: SchemeMasterWhereUniqueInput
+    create: XOR<SchemeMasterCreateWithoutBranchInput, SchemeMasterUncheckedCreateWithoutBranchInput>
+  }
+
+  export type SchemeMasterCreateManyBranchInputEnvelope = {
+    data: SchemeMasterCreateManyBranchInput | SchemeMasterCreateManyBranchInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SchemeRegistrationCreateWithoutBranchInput = {
+    accountNumber: string
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
+    scheme: SchemeMasterCreateNestedOneWithoutRegistrationsInput
+    salesman?: UserCreateNestedOneWithoutSchemeSalesInput
+    emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationUncheckedCreateWithoutBranchInput = {
+    id?: number
+    accountNumber: string
+    customerId: number
+    schemeId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    salesmanId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationCreateOrConnectWithoutBranchInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    create: XOR<SchemeRegistrationCreateWithoutBranchInput, SchemeRegistrationUncheckedCreateWithoutBranchInput>
+  }
+
+  export type SchemeRegistrationCreateManyBranchInputEnvelope = {
+    data: SchemeRegistrationCreateManyBranchInput | SchemeRegistrationCreateManyBranchInput[]
     skipDuplicates?: boolean
   }
 
@@ -198777,6 +204228,57 @@ export namespace Prisma {
     balanceType?: StringFilter<"BranchLedgerBalance"> | string
   }
 
+  export type SchemeMasterUpsertWithWhereUniqueWithoutBranchInput = {
+    where: SchemeMasterWhereUniqueInput
+    update: XOR<SchemeMasterUpdateWithoutBranchInput, SchemeMasterUncheckedUpdateWithoutBranchInput>
+    create: XOR<SchemeMasterCreateWithoutBranchInput, SchemeMasterUncheckedCreateWithoutBranchInput>
+  }
+
+  export type SchemeMasterUpdateWithWhereUniqueWithoutBranchInput = {
+    where: SchemeMasterWhereUniqueInput
+    data: XOR<SchemeMasterUpdateWithoutBranchInput, SchemeMasterUncheckedUpdateWithoutBranchInput>
+  }
+
+  export type SchemeMasterUpdateManyWithWhereWithoutBranchInput = {
+    where: SchemeMasterScalarWhereInput
+    data: XOR<SchemeMasterUpdateManyMutationInput, SchemeMasterUncheckedUpdateManyWithoutBranchInput>
+  }
+
+  export type SchemeMasterScalarWhereInput = {
+    AND?: SchemeMasterScalarWhereInput | SchemeMasterScalarWhereInput[]
+    OR?: SchemeMasterScalarWhereInput[]
+    NOT?: SchemeMasterScalarWhereInput | SchemeMasterScalarWhereInput[]
+    id?: IntFilter<"SchemeMaster"> | number
+    name?: StringFilter<"SchemeMaster"> | string
+    description?: StringNullableFilter<"SchemeMaster"> | string | null
+    durationMonths?: IntFilter<"SchemeMaster"> | number
+    emiType?: EnumSchemeEMITypeFilter<"SchemeMaster"> | $Enums.SchemeEMIType
+    emiAmount?: DecimalFilter<"SchemeMaster"> | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFilter<"SchemeMaster"> | $Enums.SchemeBonusType
+    bonusValue?: DecimalFilter<"SchemeMaster"> | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFilter<"SchemeMaster"> | boolean
+    allowGoldWeight?: BoolFilter<"SchemeMaster"> | boolean
+    branchId?: IntNullableFilter<"SchemeMaster"> | number | null
+    createdAt?: DateTimeFilter<"SchemeMaster"> | Date | string
+    updatedAt?: DateTimeFilter<"SchemeMaster"> | Date | string
+  }
+
+  export type SchemeRegistrationUpsertWithWhereUniqueWithoutBranchInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    update: XOR<SchemeRegistrationUpdateWithoutBranchInput, SchemeRegistrationUncheckedUpdateWithoutBranchInput>
+    create: XOR<SchemeRegistrationCreateWithoutBranchInput, SchemeRegistrationUncheckedCreateWithoutBranchInput>
+  }
+
+  export type SchemeRegistrationUpdateWithWhereUniqueWithoutBranchInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    data: XOR<SchemeRegistrationUpdateWithoutBranchInput, SchemeRegistrationUncheckedUpdateWithoutBranchInput>
+  }
+
+  export type SchemeRegistrationUpdateManyWithWhereWithoutBranchInput = {
+    where: SchemeRegistrationScalarWhereInput
+    data: XOR<SchemeRegistrationUpdateManyMutationInput, SchemeRegistrationUncheckedUpdateManyWithoutBranchInput>
+  }
+
   export type JobCardUpsertWithWhereUniqueWithoutBranchInput = {
     where: JobCardWhereUniqueInput
     update: XOR<JobCardUpdateWithoutBranchInput, JobCardUncheckedUpdateWithoutBranchInput>
@@ -198942,6 +204444,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -199002,6 +204506,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -199066,6 +204572,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -199126,6 +204634,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -199224,6 +204734,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -199284,6 +204796,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -199354,6 +204868,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -199414,6 +204930,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -199899,6 +205417,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -199959,6 +205479,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -199986,6 +205508,7 @@ export namespace Prisma {
     supplier?: SupplierCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeEmis?: SchemeEMICreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentUncheckedCreateWithoutCustomerInput = {
@@ -200003,6 +205526,7 @@ export namespace Prisma {
     branchId: number
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentCreateOrConnectWithoutCustomerInput = {
@@ -200460,6 +205984,47 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type SchemeRegistrationCreateWithoutCustomerInput = {
+    accountNumber: string
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    scheme: SchemeMasterCreateNestedOneWithoutRegistrationsInput
+    branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
+    salesman?: UserCreateNestedOneWithoutSchemeSalesInput
+    emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationUncheckedCreateWithoutCustomerInput = {
+    id?: number
+    accountNumber: string
+    schemeId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    branchId: number
+    salesmanId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationCreateOrConnectWithoutCustomerInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    create: XOR<SchemeRegistrationCreateWithoutCustomerInput, SchemeRegistrationUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type SchemeRegistrationCreateManyCustomerInputEnvelope = {
+    data: SchemeRegistrationCreateManyCustomerInput | SchemeRegistrationCreateManyCustomerInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BranchUpsertWithoutCustomersInput = {
     update: XOR<BranchUpdateWithoutCustomersInput, BranchUncheckedUpdateWithoutCustomersInput>
     create: XOR<BranchCreateWithoutCustomersInput, BranchUncheckedCreateWithoutCustomersInput>
@@ -200522,6 +206087,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -200582,6 +206149,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -200748,6 +206317,22 @@ export namespace Prisma {
     data: XOR<CustomerAdvanceUpdateManyMutationInput, CustomerAdvanceUncheckedUpdateManyWithoutCustomerInput>
   }
 
+  export type SchemeRegistrationUpsertWithWhereUniqueWithoutCustomerInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    update: XOR<SchemeRegistrationUpdateWithoutCustomerInput, SchemeRegistrationUncheckedUpdateWithoutCustomerInput>
+    create: XOR<SchemeRegistrationCreateWithoutCustomerInput, SchemeRegistrationUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type SchemeRegistrationUpdateWithWhereUniqueWithoutCustomerInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    data: XOR<SchemeRegistrationUpdateWithoutCustomerInput, SchemeRegistrationUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type SchemeRegistrationUpdateManyWithWhereWithoutCustomerInput = {
+    where: SchemeRegistrationScalarWhereInput
+    data: XOR<SchemeRegistrationUpdateManyMutationInput, SchemeRegistrationUncheckedUpdateManyWithoutCustomerInput>
+  }
+
   export type PaymentCreateWithoutSupplierInput = {
     type: string
     amount: Decimal | DecimalJsLike | number | string
@@ -200762,6 +206347,7 @@ export namespace Prisma {
     sale?: SaleCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeEmis?: SchemeEMICreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentUncheckedCreateWithoutSupplierInput = {
@@ -200779,6 +206365,7 @@ export namespace Prisma {
     branchId: number
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentCreateOrConnectWithoutSupplierInput = {
@@ -201382,6 +206969,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -201442,6 +207031,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -203334,6 +208925,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -203394,6 +208987,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -203581,6 +209176,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -203641,6 +209238,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -203818,6 +209417,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -203878,6 +209479,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -204244,6 +209847,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -204304,6 +209909,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -204522,6 +210129,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutLockedItemsInput = {
@@ -204577,6 +210185,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutLockedItemsInput = {
@@ -204929,6 +210538,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLockedItemsInput = {
@@ -204984,6 +210594,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type ProductUpsertWithoutPurchaseItemsInput = {
@@ -205285,6 +210896,7 @@ export namespace Prisma {
     supplier?: SupplierCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeEmis?: SchemeEMICreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentUncheckedCreateWithoutSaleInput = {
@@ -205302,6 +210914,7 @@ export namespace Prisma {
     branchId: number
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentCreateOrConnectWithoutSaleInput = {
@@ -205365,6 +210978,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -205425,6 +211040,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -205460,6 +211077,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutSalesInput = {
@@ -205485,6 +211103,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutSalesInput = {
@@ -205544,6 +211163,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutSalesInput = {
@@ -205599,6 +211219,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutSalesInput = {
@@ -205933,6 +211554,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -205993,6 +211616,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -206034,6 +211659,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
     customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutSalesInput = {
@@ -206059,6 +211685,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type UserUpsertWithoutSalesInput = {
@@ -206124,6 +211751,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSalesInput = {
@@ -206179,6 +211807,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type SaleItemUpsertWithWhereUniqueWithoutSaleInput = {
@@ -206933,6 +212562,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutEditRequestsRequestedInput = {
@@ -206988,6 +212618,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutEditRequestsRequestedInput = {
@@ -207047,6 +212678,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutEditRequestsApprovedInput = {
@@ -207102,6 +212734,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutEditRequestsApprovedInput = {
@@ -207294,6 +212927,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEditRequestsRequestedInput = {
@@ -207349,6 +212983,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUpsertWithoutEditRequestsApprovedInput = {
@@ -207414,6 +213049,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEditRequestsApprovedInput = {
@@ -207469,6 +213105,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BranchCreateWithoutExpensesInput = {
@@ -207522,6 +213159,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -207582,6 +213221,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -207657,6 +213298,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -207717,6 +213360,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -207776,6 +213421,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -207836,6 +213483,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -207871,6 +213520,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutPaymentsInput = {
@@ -207896,6 +213546,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutPaymentsInput = {
@@ -208155,6 +213806,41 @@ export namespace Prisma {
     create: XOR<CustomerAdvanceCreateWithoutPaymentsInput, CustomerAdvanceUncheckedCreateWithoutPaymentsInput>
   }
 
+  export type SchemeEMICreateWithoutPaymentInput = {
+    emiNumber: number
+    amount: Decimal | DecimalJsLike | number | string
+    goldWeight?: Decimal | DecimalJsLike | number | string | null
+    goldRate?: Decimal | DecimalJsLike | number | string | null
+    paymentDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    registration: SchemeRegistrationCreateNestedOneWithoutEmisInput
+  }
+
+  export type SchemeEMIUncheckedCreateWithoutPaymentInput = {
+    id?: number
+    registrationId: number
+    emiNumber: number
+    amount: Decimal | DecimalJsLike | number | string
+    goldWeight?: Decimal | DecimalJsLike | number | string | null
+    goldRate?: Decimal | DecimalJsLike | number | string | null
+    paymentDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeEMICreateOrConnectWithoutPaymentInput = {
+    where: SchemeEMIWhereUniqueInput
+    create: XOR<SchemeEMICreateWithoutPaymentInput, SchemeEMIUncheckedCreateWithoutPaymentInput>
+  }
+
+  export type SchemeEMICreateManyPaymentInputEnvelope = {
+    data: SchemeEMICreateManyPaymentInput | SchemeEMICreateManyPaymentInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BranchUpsertWithoutPaymentsInput = {
     update: XOR<BranchUpdateWithoutPaymentsInput, BranchUncheckedUpdateWithoutPaymentsInput>
     create: XOR<BranchCreateWithoutPaymentsInput, BranchUncheckedCreateWithoutPaymentsInput>
@@ -208217,6 +213903,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -208277,6 +213965,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -208318,6 +214008,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
     customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutPaymentsInput = {
@@ -208343,6 +214034,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type SaleUpsertWithoutPaymentsInput = {
@@ -208621,6 +214313,39 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SchemeEMIUpsertWithWhereUniqueWithoutPaymentInput = {
+    where: SchemeEMIWhereUniqueInput
+    update: XOR<SchemeEMIUpdateWithoutPaymentInput, SchemeEMIUncheckedUpdateWithoutPaymentInput>
+    create: XOR<SchemeEMICreateWithoutPaymentInput, SchemeEMIUncheckedCreateWithoutPaymentInput>
+  }
+
+  export type SchemeEMIUpdateWithWhereUniqueWithoutPaymentInput = {
+    where: SchemeEMIWhereUniqueInput
+    data: XOR<SchemeEMIUpdateWithoutPaymentInput, SchemeEMIUncheckedUpdateWithoutPaymentInput>
+  }
+
+  export type SchemeEMIUpdateManyWithWhereWithoutPaymentInput = {
+    where: SchemeEMIScalarWhereInput
+    data: XOR<SchemeEMIUpdateManyMutationInput, SchemeEMIUncheckedUpdateManyWithoutPaymentInput>
+  }
+
+  export type SchemeEMIScalarWhereInput = {
+    AND?: SchemeEMIScalarWhereInput | SchemeEMIScalarWhereInput[]
+    OR?: SchemeEMIScalarWhereInput[]
+    NOT?: SchemeEMIScalarWhereInput | SchemeEMIScalarWhereInput[]
+    id?: IntFilter<"SchemeEMI"> | number
+    registrationId?: IntFilter<"SchemeEMI"> | number
+    emiNumber?: IntFilter<"SchemeEMI"> | number
+    amount?: DecimalFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string
+    goldWeight?: DecimalNullableFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string | null
+    goldRate?: DecimalNullableFilter<"SchemeEMI"> | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFilter<"SchemeEMI"> | Date | string
+    paymentId?: IntNullableFilter<"SchemeEMI"> | number | null
+    remarks?: StringNullableFilter<"SchemeEMI"> | string | null
+    createdAt?: DateTimeFilter<"SchemeEMI"> | Date | string
+    updatedAt?: DateTimeFilter<"SchemeEMI"> | Date | string
+  }
+
   export type CustomerCreateWithoutQuotationsInput = {
     name: string
     phone?: string | null
@@ -208643,6 +214368,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutQuotationsInput = {
@@ -208668,6 +214394,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutQuotationsInput = {
@@ -208726,6 +214453,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -208786,6 +214515,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -208846,6 +214577,7 @@ export namespace Prisma {
     sale?: SaleCreateNestedOneWithoutPaymentsInput
     supplier?: SupplierCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeEmis?: SchemeEMICreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentUncheckedCreateWithoutQuotationInput = {
@@ -208863,6 +214595,7 @@ export namespace Prisma {
     supplierId?: number | null
     branchId: number
     customerAdvanceId?: number | null
+    schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentCreateOrConnectWithoutQuotationInput = {
@@ -208908,6 +214641,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
     customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutQuotationsInput = {
@@ -208933,6 +214667,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type BranchUpsertWithoutQuotationsInput = {
@@ -208997,6 +214732,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -209057,6 +214794,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -209473,6 +215212,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutReceivedTransfersInput = {
@@ -209528,6 +215268,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutReceivedTransfersInput = {
@@ -209586,6 +215327,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -209646,6 +215389,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -209710,6 +215455,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -209770,6 +215517,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -209875,6 +215624,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReceivedTransfersInput = {
@@ -209930,6 +215680,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BranchUpsertWithoutOutgoingTransfersInput = {
@@ -209994,6 +215745,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -210054,6 +215807,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -210124,6 +215879,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -210184,6 +215941,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -210555,6 +216314,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -210615,6 +216376,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -210690,6 +216453,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -210750,6 +216515,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -210810,6 +216577,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeProfileInput = {
@@ -210865,6 +216633,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeProfileInput = {
@@ -210971,6 +216740,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeProfileInput = {
@@ -211026,6 +216796,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type DesignationUpsertWithoutEmployeesInput = {
@@ -211127,6 +216898,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -211187,6 +216960,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -211291,6 +217066,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -211351,6 +217128,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -211457,6 +217236,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutBiometricLogsInput = {
@@ -211512,6 +217292,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutBiometricLogsInput = {
@@ -211618,6 +217399,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBiometricLogsInput = {
@@ -211673,6 +217455,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type EmployeeProfileCreateWithoutDesignationInput = {
@@ -211881,6 +217664,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutAttendanceInput = {
@@ -211936,6 +217720,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutAttendanceInput = {
@@ -212006,6 +217791,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAttendanceInput = {
@@ -212061,6 +217847,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserCreateWithoutLeaveRequestsInput = {
@@ -212115,6 +217902,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutLeaveRequestsInput = {
@@ -212170,6 +217958,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutLeaveRequestsInput = {
@@ -212229,6 +218018,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutApprovedLeavesInput = {
@@ -212284,6 +218074,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutApprovedLeavesInput = {
@@ -212380,6 +218171,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -212435,6 +218227,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUpsertWithoutApprovedLeavesInput = {
@@ -212500,6 +218293,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutApprovedLeavesInput = {
@@ -212555,6 +218349,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type LeaveTypeUpsertWithoutRequestsInput = {
@@ -212692,6 +218487,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutPayrollsInput = {
@@ -212747,6 +218543,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutPayrollsInput = {
@@ -212928,6 +218725,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPayrollsInput = {
@@ -212983,6 +218781,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type SalaryAdvanceUpsertWithWhereUniqueWithoutPayrollInput = {
@@ -213131,6 +218930,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutLeadsInput = {
@@ -213186,6 +218986,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutLeadsInput = {
@@ -213328,6 +219129,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLeadsInput = {
@@ -213383,6 +219185,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type DealUpsertWithWhereUniqueWithoutLeadInput = {
@@ -213604,6 +219407,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutDealsInput = {
@@ -213659,6 +219463,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutDealsInput = {
@@ -213858,6 +219663,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutDealsInput = {
@@ -213913,6 +219719,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type CRMTaskUpsertWithWhereUniqueWithoutDealInput = {
@@ -214073,6 +219880,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutCrmTasksInput = {
@@ -214128,6 +219936,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutCrmTasksInput = {
@@ -214300,6 +220109,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCrmTasksInput = {
@@ -214355,6 +220165,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserCreateWithoutMissPunchRequestsInput = {
@@ -214409,6 +220220,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutMissPunchRequestsInput = {
@@ -214464,6 +220276,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutMissPunchRequestsInput = {
@@ -214523,6 +220336,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutReviewedMissPunchesInput = {
@@ -214578,6 +220392,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutReviewedMissPunchesInput = {
@@ -214648,6 +220463,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMissPunchRequestsInput = {
@@ -214703,6 +220519,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUpsertWithoutReviewedMissPunchesInput = {
@@ -214768,6 +220585,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReviewedMissPunchesInput = {
@@ -214823,6 +220641,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserCreateWithoutSalaryAdvancesInput = {
@@ -214877,6 +220696,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutSalaryAdvancesInput = {
@@ -214932,6 +220752,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutSalaryAdvancesInput = {
@@ -214991,6 +220812,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutApprovedAdvancesInput = {
@@ -215046,6 +220868,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutApprovedAdvancesInput = {
@@ -215226,6 +221049,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSalaryAdvancesInput = {
@@ -215281,6 +221105,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUpsertWithoutApprovedAdvancesInput = {
@@ -215346,6 +221171,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutApprovedAdvancesInput = {
@@ -215401,6 +221227,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type PayrollUpsertWithoutSalaryAdvancesInput = {
@@ -216264,6 +222091,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -216324,6 +222153,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -216441,6 +222272,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -216501,6 +222334,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -216757,6 +222592,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutVouchersInput = {
@@ -216812,6 +222648,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutVouchersInput = {
@@ -217066,6 +222903,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -217126,6 +222965,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -217202,6 +223043,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutVouchersInput = {
@@ -217257,6 +223099,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type JournalEntryUpsertWithWhereUniqueWithoutVoucherInput = {
@@ -217427,6 +223270,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -217487,6 +223332,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -217876,6 +223723,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -217936,6 +223785,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -217992,6 +223843,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutChallansInput = {
@@ -218017,6 +223869,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutChallansInput = {
@@ -218075,6 +223928,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -218135,6 +223990,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -218206,6 +224063,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
     customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutChallansInput = {
@@ -218231,6 +224089,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type BranchUpsertWithoutChallansInput = {
@@ -218295,6 +224154,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -218355,6 +224216,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -218825,6 +224688,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -218885,6 +224750,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -219019,6 +224886,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -219079,6 +224948,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -219144,6 +225015,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutTerminalsInput = {
@@ -219199,6 +225071,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutTerminalsInput = {
@@ -219389,6 +225262,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -219449,6 +225324,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -219541,6 +225418,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -219596,6 +225474,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -219655,6 +225534,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutReceivedMessagesInput = {
@@ -219710,6 +225590,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutReceivedMessagesInput = {
@@ -219780,6 +225661,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -219835,6 +225717,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUpsertWithoutReceivedMessagesInput = {
@@ -219900,6 +225783,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReceivedMessagesInput = {
@@ -219955,6 +225839,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserCreateWithoutNotificationsInput = {
@@ -220009,6 +225894,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -220064,6 +225950,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -220134,6 +226021,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -220189,6 +226077,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type CategoryCreateWithoutModelsInput = {
@@ -220268,6 +226157,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -220328,6 +226219,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -220567,6 +226460,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -220627,6 +226522,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -220911,6 +226808,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -220971,6 +226870,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -221578,6 +227479,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutOldGoldPurchasesInput = {
@@ -221603,6 +227505,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutOldGoldPurchasesInput = {
@@ -221661,6 +227564,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -221721,6 +227626,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -221800,6 +227707,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
     customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutOldGoldPurchasesInput = {
@@ -221825,6 +227733,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type BranchUpsertWithoutOldGoldPurchasesInput = {
@@ -221889,6 +227798,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -221949,6 +227860,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -222085,6 +227998,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutStockApprovalsInput = {
@@ -222110,6 +228024,7 @@ export namespace Prisma {
     oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutStockApprovalsInput = {
@@ -222208,6 +228123,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -222268,6 +228185,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -222343,6 +228262,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
     customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutStockApprovalsInput = {
@@ -222368,6 +228288,7 @@ export namespace Prisma {
     oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type SupplierUpsertWithoutStockApprovalsInput = {
@@ -222478,6 +228399,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -222538,6 +228461,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -223289,6 +229214,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutCreatedBarcodesInput = {
@@ -223344,6 +229270,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutCreatedBarcodesInput = {
@@ -223442,6 +229369,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -223502,6 +229431,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -223743,6 +229674,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutLockedBarcodesInput = {
@@ -223798,6 +229730,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutLockedBarcodesInput = {
@@ -224270,6 +230203,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCreatedBarcodesInput = {
@@ -224325,6 +230259,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type PurchaseReturnItemUpsertWithoutBarcodeInput = {
@@ -224435,6 +230370,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -224495,6 +230432,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -224737,6 +230676,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLockedBarcodesInput = {
@@ -224792,6 +230732,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserCreateWithoutBarcodeReversalsInput = {
@@ -224846,6 +230787,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutBarcodeReversalsInput = {
@@ -224901,6 +230843,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutBarcodeReversalsInput = {
@@ -224959,6 +230902,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -225019,6 +230964,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -225159,6 +231106,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBarcodeReversalsInput = {
@@ -225214,6 +231162,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BranchUpsertWithoutBarcodeReversalsInput = {
@@ -225278,6 +231227,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -225338,6 +231289,8 @@ export namespace Prisma {
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -225542,6 +231495,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutBarcodeHistoryInput = {
@@ -225597,6 +231551,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutBarcodeHistoryInput = {
@@ -225747,6 +231702,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBarcodeHistoryInput = {
@@ -225802,6 +231758,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BarcodeMasterCreateWithoutStockLedgerInput = {
@@ -226290,6 +232247,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -226350,6 +232309,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -226425,6 +232386,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -226485,6 +232448,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -226963,6 +232928,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -227023,6 +232990,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -227382,6 +233351,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -227442,6 +233413,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -229939,6 +235912,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutSqlQueryLogsInput = {
@@ -229994,6 +235968,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutSqlQueryLogsInput = {
@@ -230064,6 +236039,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSqlQueryLogsInput = {
@@ -230119,6 +236095,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type SyncHistoryCreateWithoutConfigInput = {
@@ -230275,6 +236252,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutNotesInput = {
@@ -230330,6 +236308,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutNotesInput = {
@@ -230400,6 +236379,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotesInput = {
@@ -230455,6 +236435,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BranchCreateWithoutSequencesInput = {
@@ -230508,6 +236489,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -230568,6 +236551,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -230643,6 +236628,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -230703,6 +236690,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -230798,6 +236787,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutPriceLevelInput = {
@@ -230823,6 +236813,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutPriceLevelInput = {
@@ -230970,6 +236961,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalCreateNestedManyWithoutCustomerInput
     priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
     customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutWholesaleInvoicesInput = {
@@ -230995,6 +236987,7 @@ export namespace Prisma {
     oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutCustomerInput
     stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
     customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutWholesaleInvoicesInput = {
@@ -231054,6 +237047,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutWholesaleSalesInput = {
@@ -231109,6 +237103,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutWholesaleSalesInput = {
@@ -231284,6 +237279,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -231344,6 +237341,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -231390,6 +237389,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUpdateManyWithoutCustomerNestedInput
     priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
     customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutWholesaleInvoicesInput = {
@@ -231415,6 +237415,7 @@ export namespace Prisma {
     oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutCustomerNestedInput
     stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type UserUpsertWithoutWholesaleSalesInput = {
@@ -231480,6 +237481,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWholesaleSalesInput = {
@@ -231535,6 +237537,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type WholesalePriceLevelUpsertWithoutInvoicesInput = {
@@ -231679,6 +237682,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -231739,6 +237744,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -232154,6 +238161,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -232214,6 +238223,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -232279,6 +238290,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutVerifiedStockVerificationsInput = {
@@ -232334,6 +238346,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutVerifiedStockVerificationsInput = {
@@ -232446,6 +238459,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -232506,6 +238521,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -232577,6 +238594,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutVerifiedStockVerificationsInput = {
@@ -232632,6 +238650,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type StockVerificationItemUpsertWithWhereUniqueWithoutVerificationInput = {
@@ -233013,6 +239032,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -233073,6 +239094,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -233205,6 +239228,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -233265,6 +239290,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -233311,6 +239338,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutCustomerAdvancesInput = {
@@ -233336,6 +239364,7 @@ export namespace Prisma {
     oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutCustomerInput
     stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutCustomerAdvancesInput = {
@@ -233395,6 +239424,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutCustomerAdvancesInput = {
@@ -233450,6 +239480,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutCustomerAdvancesInput = {
@@ -233508,6 +239539,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -233568,6 +239601,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -233623,6 +239658,7 @@ export namespace Prisma {
     sale?: SaleCreateNestedOneWithoutPaymentsInput
     supplier?: SupplierCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
+    schemeEmis?: SchemeEMICreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentUncheckedCreateWithoutCustomerAdvanceInput = {
@@ -233640,6 +239676,7 @@ export namespace Prisma {
     supplierId?: number | null
     branchId: number
     quotationId?: number | null
+    schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
   export type PaymentCreateOrConnectWithoutCustomerAdvanceInput = {
@@ -233685,6 +239722,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutCustomerAdvancesInput = {
@@ -233710,6 +239748,7 @@ export namespace Prisma {
     oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutCustomerNestedInput
     stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type UserUpsertWithoutCustomerAdvancesInput = {
@@ -233775,6 +239814,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCustomerAdvancesInput = {
@@ -233830,6 +239870,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BranchUpsertWithoutCustomerAdvancesInput = {
@@ -233894,6 +239935,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -233954,6 +239997,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -234128,6 +240173,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
     meltingVouchers?: MeltingVoucherCreateNestedManyWithoutBranchInput
@@ -234188,6 +240235,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
     meltingVouchers?: MeltingVoucherUncheckedCreateNestedManyWithoutBranchInput
@@ -234516,6 +240565,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
     meltingVouchers?: MeltingVoucherUpdateManyWithoutBranchNestedInput
@@ -234576,6 +240627,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
     meltingVouchers?: MeltingVoucherUncheckedUpdateManyWithoutBranchNestedInput
@@ -234757,6 +240810,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutWorkerIssuesInput = {
@@ -234812,6 +240866,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutWorkerIssuesInput = {
@@ -234871,6 +240926,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
     meltingVouchers?: MeltingVoucherCreateNestedManyWithoutBranchInput
@@ -234931,6 +240988,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
     meltingVouchers?: MeltingVoucherUncheckedCreateNestedManyWithoutBranchInput
@@ -235142,6 +241201,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkerIssuesInput = {
@@ -235197,6 +241257,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BranchUpsertWithoutProductionIssuesInput = {
@@ -235262,6 +241323,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
     meltingVouchers?: MeltingVoucherUpdateManyWithoutBranchNestedInput
@@ -235322,6 +241385,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
     meltingVouchers?: MeltingVoucherUncheckedUpdateManyWithoutBranchNestedInput
@@ -235903,6 +241968,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutWorkerReceiptsInput = {
@@ -235958,6 +242024,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutWorkerReceiptsInput = {
@@ -236017,6 +242084,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     meltingVouchers?: MeltingVoucherCreateNestedManyWithoutBranchInput
@@ -236077,6 +242146,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     meltingVouchers?: MeltingVoucherUncheckedCreateNestedManyWithoutBranchInput
@@ -236269,6 +242340,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkerReceiptsInput = {
@@ -236324,6 +242396,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BranchUpsertWithoutProductionReceiptsInput = {
@@ -236389,6 +242462,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     meltingVouchers?: MeltingVoucherUpdateManyWithoutBranchNestedInput
@@ -236449,6 +242524,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     meltingVouchers?: MeltingVoucherUncheckedUpdateManyWithoutBranchNestedInput
@@ -236899,6 +242976,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutWorkerMeltingInput = {
@@ -236954,6 +243032,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutWorkerMeltingInput = {
@@ -237013,6 +243092,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -237073,6 +243154,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -237212,6 +243295,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkerMeltingInput = {
@@ -237267,6 +243351,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BranchUpsertWithoutMeltingVouchersInput = {
@@ -237332,6 +243417,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -237392,6 +243479,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -237801,6 +243890,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptCreateNestedManyWithoutWorkerInput
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutWorkerSettingInput = {
@@ -237856,6 +243946,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutWorkerInput
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutWorkerSettingInput = {
@@ -237915,6 +244006,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -237975,6 +244068,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -238098,6 +244193,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptUpdateManyWithoutWorkerNestedInput
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkerSettingInput = {
@@ -238153,6 +244249,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptUncheckedUpdateManyWithoutWorkerNestedInput
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BranchUpsertWithoutStoneSettingVouchersInput = {
@@ -238218,6 +244315,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -238278,6 +244377,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -238379,6 +244480,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptCreateNestedManyWithoutWorkerInput
     workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserUncheckedCreateWithoutWorkerPolishingInput = {
@@ -238434,6 +244536,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutWorkerInput
     workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
   }
 
   export type UserCreateOrConnectWithoutWorkerPolishingInput = {
@@ -238493,6 +244596,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
     jobCards?: JobCardCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
@@ -238553,6 +244658,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
     ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
     jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
     productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
     productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
@@ -238676,6 +244783,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptUpdateManyWithoutWorkerNestedInput
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkerPolishingInput = {
@@ -238731,6 +244839,7 @@ export namespace Prisma {
     workerReceipts?: ProductionReceiptUncheckedUpdateManyWithoutWorkerNestedInput
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type BranchUpsertWithoutPolishingVouchersInput = {
@@ -238796,6 +244905,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -238856,11 +244967,1243 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
     meltingVouchers?: MeltingVoucherUncheckedUpdateManyWithoutBranchNestedInput
     stoneSettingVouchers?: StoneSettingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchCreateWithoutSchemesInput = {
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: Date | string
+    defaultBank?: BankCreateNestedOneWithoutBranchesInput
+    currentFinancialYear?: FinancialYearCreateNestedOneWithoutBranchesInput
+    customers?: CustomerCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseCreateNestedManyWithoutBranchInput
+    payments?: PaymentCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnCreateNestedManyWithoutBranchInput
+    sales?: SaleCreateNestedManyWithoutBranchInput
+    users?: UserCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferCreateNestedManyWithoutToBranchInput
+    barcodeSetting?: BarcodeSettingCreateNestedOneWithoutBranchInput
+    challans?: DeliveryChallanCreateNestedManyWithoutBranchInput
+    quotations?: QuotationCreateNestedManyWithoutBranchInput
+    terminals?: TerminalCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelCreateNestedManyWithoutAllowedBranchesInput
+    models?: ProductModelCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingCreateNestedOneWithoutBranchInput
+    orders?: OrderCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderCreateNestedManyWithoutTargetBranchInput
+    vouchers?: VoucherCreateNestedManyWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutBranchInput
+    stockVerifications?: StockVerificationCreateNestedManyWithoutBranchInput
+    advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
+    biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
+    ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutSchemesInput = {
+    id?: number
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    defaultBankId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    currentFinancialYearId?: number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: Date | string
+    customers?: CustomerUncheckedCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutBranchInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockUncheckedCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseUncheckedCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutBranchInput
+    sales?: SaleUncheckedCreateNestedManyWithoutBranchInput
+    users?: UserUncheckedCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferUncheckedCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferUncheckedCreateNestedManyWithoutToBranchInput
+    barcodeSetting?: BarcodeSettingUncheckedCreateNestedOneWithoutBranchInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutBranchInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutBranchInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    models?: ProductModelUncheckedCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedCreateNestedOneWithoutBranchInput
+    orders?: OrderUncheckedCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceUncheckedCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderUncheckedCreateNestedManyWithoutTargetBranchInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutBranchInput
+    stockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutBranchInput
+    advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
+    biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutSchemesInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutSchemesInput, BranchUncheckedCreateWithoutSchemesInput>
+  }
+
+  export type SchemeRegistrationCreateWithoutSchemeInput = {
+    accountNumber: string
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
+    branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
+    salesman?: UserCreateNestedOneWithoutSchemeSalesInput
+    emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationUncheckedCreateWithoutSchemeInput = {
+    id?: number
+    accountNumber: string
+    customerId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    branchId: number
+    salesmanId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationCreateOrConnectWithoutSchemeInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    create: XOR<SchemeRegistrationCreateWithoutSchemeInput, SchemeRegistrationUncheckedCreateWithoutSchemeInput>
+  }
+
+  export type SchemeRegistrationCreateManySchemeInputEnvelope = {
+    data: SchemeRegistrationCreateManySchemeInput | SchemeRegistrationCreateManySchemeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BranchUpsertWithoutSchemesInput = {
+    update: XOR<BranchUpdateWithoutSchemesInput, BranchUncheckedUpdateWithoutSchemesInput>
+    create: XOR<BranchCreateWithoutSchemesInput, BranchUncheckedCreateWithoutSchemesInput>
+    where?: BranchWhereInput
+  }
+
+  export type BranchUpdateToOneWithWhereWithoutSchemesInput = {
+    where?: BranchWhereInput
+    data: XOR<BranchUpdateWithoutSchemesInput, BranchUncheckedUpdateWithoutSchemesInput>
+  }
+
+  export type BranchUpdateWithoutSchemesInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    defaultBank?: BankUpdateOneWithoutBranchesNestedInput
+    currentFinancialYear?: FinancialYearUpdateOneWithoutBranchesNestedInput
+    customers?: CustomerUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUpdateManyWithoutBranchNestedInput
+    payments?: PaymentUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUpdateManyWithoutBranchNestedInput
+    sales?: SaleUpdateManyWithoutBranchNestedInput
+    users?: UserUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUpdateManyWithoutToBranchNestedInput
+    barcodeSetting?: BarcodeSettingUpdateOneWithoutBranchNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUpdateManyWithoutAllowedBranchesNestedInput
+    models?: ProductModelUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUpdateOneWithoutBranchNestedInput
+    orders?: OrderUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUpdateManyWithoutTargetBranchNestedInput
+    vouchers?: VoucherUpdateManyWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutBranchNestedInput
+    stockVerifications?: StockVerificationUpdateManyWithoutBranchNestedInput
+    advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
+    ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutSchemesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBankId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    customers?: CustomerUncheckedUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUncheckedUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutBranchNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutBranchNestedInput
+    users?: UserUncheckedUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUncheckedUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUncheckedUpdateManyWithoutToBranchNestedInput
+    barcodeSetting?: BarcodeSettingUncheckedUpdateOneWithoutBranchNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    models?: ProductModelUncheckedUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedUpdateOneWithoutBranchNestedInput
+    orders?: OrderUncheckedUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUncheckedUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUncheckedUpdateManyWithoutTargetBranchNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutBranchNestedInput
+    stockVerifications?: StockVerificationUncheckedUpdateManyWithoutBranchNestedInput
+    advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type SchemeRegistrationUpsertWithWhereUniqueWithoutSchemeInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    update: XOR<SchemeRegistrationUpdateWithoutSchemeInput, SchemeRegistrationUncheckedUpdateWithoutSchemeInput>
+    create: XOR<SchemeRegistrationCreateWithoutSchemeInput, SchemeRegistrationUncheckedCreateWithoutSchemeInput>
+  }
+
+  export type SchemeRegistrationUpdateWithWhereUniqueWithoutSchemeInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    data: XOR<SchemeRegistrationUpdateWithoutSchemeInput, SchemeRegistrationUncheckedUpdateWithoutSchemeInput>
+  }
+
+  export type SchemeRegistrationUpdateManyWithWhereWithoutSchemeInput = {
+    where: SchemeRegistrationScalarWhereInput
+    data: XOR<SchemeRegistrationUpdateManyMutationInput, SchemeRegistrationUncheckedUpdateManyWithoutSchemeInput>
+  }
+
+  export type CustomerCreateWithoutSchemeRegistrationsInput = {
+    name: string
+    phone?: string | null
+    email?: string | null
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    pincode?: string | null
+    gstin?: string | null
+    partyType?: string
+    area?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutCustomersInput
+    payments?: PaymentCreateNestedManyWithoutCustomerInput
+    sales?: SaleCreateNestedManyWithoutCustomerInput
+    challans?: DeliveryChallanCreateNestedManyWithoutCustomerInput
+    quotations?: QuotationCreateNestedManyWithoutCustomerInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutCustomerInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutCustomerInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
+    priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutSchemeRegistrationsInput = {
+    id?: number
+    name: string
+    phone?: string | null
+    email?: string | null
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    pincode?: string | null
+    gstin?: string | null
+    partyType?: string
+    area?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchId?: number | null
+    priceLevelId?: number | null
+    payments?: PaymentUncheckedCreateNestedManyWithoutCustomerInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCustomerInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutCustomerInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutCustomerInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutCustomerInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutSchemeRegistrationsInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutSchemeRegistrationsInput, CustomerUncheckedCreateWithoutSchemeRegistrationsInput>
+  }
+
+  export type SchemeMasterCreateWithoutRegistrationsInput = {
+    name: string
+    description?: string | null
+    durationMonths: number
+    emiType?: $Enums.SchemeEMIType
+    emiAmount: Decimal | DecimalJsLike | number | string
+    bonusType?: $Enums.SchemeBonusType
+    bonusValue?: Decimal | DecimalJsLike | number | string
+    isActive?: boolean
+    allowGoldWeight?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutSchemesInput
+  }
+
+  export type SchemeMasterUncheckedCreateWithoutRegistrationsInput = {
+    id?: number
+    name: string
+    description?: string | null
+    durationMonths: number
+    emiType?: $Enums.SchemeEMIType
+    emiAmount: Decimal | DecimalJsLike | number | string
+    bonusType?: $Enums.SchemeBonusType
+    bonusValue?: Decimal | DecimalJsLike | number | string
+    isActive?: boolean
+    allowGoldWeight?: boolean
+    branchId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeMasterCreateOrConnectWithoutRegistrationsInput = {
+    where: SchemeMasterWhereUniqueInput
+    create: XOR<SchemeMasterCreateWithoutRegistrationsInput, SchemeMasterUncheckedCreateWithoutRegistrationsInput>
+  }
+
+  export type BranchCreateWithoutSchemeRegistrationsInput = {
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: Date | string
+    defaultBank?: BankCreateNestedOneWithoutBranchesInput
+    currentFinancialYear?: FinancialYearCreateNestedOneWithoutBranchesInput
+    customers?: CustomerCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseCreateNestedManyWithoutBranchInput
+    payments?: PaymentCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnCreateNestedManyWithoutBranchInput
+    sales?: SaleCreateNestedManyWithoutBranchInput
+    users?: UserCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferCreateNestedManyWithoutToBranchInput
+    barcodeSetting?: BarcodeSettingCreateNestedOneWithoutBranchInput
+    challans?: DeliveryChallanCreateNestedManyWithoutBranchInput
+    quotations?: QuotationCreateNestedManyWithoutBranchInput
+    terminals?: TerminalCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelCreateNestedManyWithoutAllowedBranchesInput
+    models?: ProductModelCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingCreateNestedOneWithoutBranchInput
+    orders?: OrderCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderCreateNestedManyWithoutTargetBranchInput
+    vouchers?: VoucherCreateNestedManyWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutBranchInput
+    stockVerifications?: StockVerificationCreateNestedManyWithoutBranchInput
+    advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
+    biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
+    ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutSchemeRegistrationsInput = {
+    id?: number
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    defaultBankId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    currentFinancialYearId?: number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: Date | string
+    customers?: CustomerUncheckedCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutBranchInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockUncheckedCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseUncheckedCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutBranchInput
+    sales?: SaleUncheckedCreateNestedManyWithoutBranchInput
+    users?: UserUncheckedCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferUncheckedCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferUncheckedCreateNestedManyWithoutToBranchInput
+    barcodeSetting?: BarcodeSettingUncheckedCreateNestedOneWithoutBranchInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutBranchInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutBranchInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    models?: ProductModelUncheckedCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedCreateNestedOneWithoutBranchInput
+    orders?: OrderUncheckedCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceUncheckedCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderUncheckedCreateNestedManyWithoutTargetBranchInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutBranchInput
+    stockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutBranchInput
+    advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
+    biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutSchemeRegistrationsInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutSchemeRegistrationsInput, BranchUncheckedCreateWithoutSchemeRegistrationsInput>
+  }
+
+  export type UserCreateWithoutSchemeSalesInput = {
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    sales?: SaleCreateNestedManyWithoutSalesmanInput
+    employeeProfile?: EmployeeProfileCreateNestedOneWithoutUserInput
+    attendance?: AttendanceCreateNestedManyWithoutUserInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutUserInput
+    approvedLeaves?: LeaveRequestCreateNestedManyWithoutApprovedByInput
+    payrolls?: PayrollCreateNestedManyWithoutUserInput
+    leads?: LeadCreateNestedManyWithoutAssignedUserInput
+    deals?: DealCreateNestedManyWithoutAssignedUserInput
+    terminals?: TerminalCreateNestedManyWithoutUsersInput
+    crmTasks?: CRMTaskCreateNestedManyWithoutAssignedUserInput
+    missPunchRequests?: MissPunchRequestCreateNestedManyWithoutUserInput
+    reviewedMissPunches?: MissPunchRequestCreateNestedManyWithoutReviewerInput
+    salaryAdvances?: SalaryAdvanceCreateNestedManyWithoutUserInput
+    approvedAdvances?: SalaryAdvanceCreateNestedManyWithoutApproverInput
+    vouchers?: VoucherCreateNestedManyWithoutCreatorInput
+    sentMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    receivedMessages?: ChatMessageCreateNestedManyWithoutReceiverInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    lockedItems?: PurchaseItemCreateNestedManyWithoutLockedByInput
+    createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterCreateNestedManyWithoutLockedByInput
+    barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
+    sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
+    notes?: StickyNoteCreateNestedManyWithoutUserInput
+    wholesaleSales?: WholesaleInvoiceCreateNestedManyWithoutSalesmanInput
+    verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutSalesmanInput
+    editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogCreateNestedManyWithoutUserInput
+    workerIssues?: ProductionIssueCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptCreateNestedManyWithoutWorkerInput
+    workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
+    workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
+    workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+  }
+
+  export type UserUncheckedCreateWithoutSchemeSalesInput = {
+    id?: number
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    branchId?: number | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
+    employeeProfile?: EmployeeProfileUncheckedCreateNestedOneWithoutUserInput
+    attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+    approvedLeaves?: LeaveRequestUncheckedCreateNestedManyWithoutApprovedByInput
+    payrolls?: PayrollUncheckedCreateNestedManyWithoutUserInput
+    leads?: LeadUncheckedCreateNestedManyWithoutAssignedUserInput
+    deals?: DealUncheckedCreateNestedManyWithoutAssignedUserInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutUsersInput
+    crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutAssignedUserInput
+    missPunchRequests?: MissPunchRequestUncheckedCreateNestedManyWithoutUserInput
+    reviewedMissPunches?: MissPunchRequestUncheckedCreateNestedManyWithoutReviewerInput
+    salaryAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutUserInput
+    approvedAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutApproverInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
+    sentMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    receivedMessages?: ChatMessageUncheckedCreateNestedManyWithoutReceiverInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    lockedItems?: PurchaseItemUncheckedCreateNestedManyWithoutLockedByInput
+    createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutLockedByInput
+    barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
+    sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
+    notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
+    wholesaleSales?: WholesaleInvoiceUncheckedCreateNestedManyWithoutSalesmanInput
+    verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutSalesmanInput
+    editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogUncheckedCreateNestedManyWithoutUserInput
+    workerIssues?: ProductionIssueUncheckedCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutWorkerInput
+    workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+  }
+
+  export type UserCreateOrConnectWithoutSchemeSalesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSchemeSalesInput, UserUncheckedCreateWithoutSchemeSalesInput>
+  }
+
+  export type SchemeEMICreateWithoutRegistrationInput = {
+    emiNumber: number
+    amount: Decimal | DecimalJsLike | number | string
+    goldWeight?: Decimal | DecimalJsLike | number | string | null
+    goldRate?: Decimal | DecimalJsLike | number | string | null
+    paymentDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    payment?: PaymentCreateNestedOneWithoutSchemeEmisInput
+  }
+
+  export type SchemeEMIUncheckedCreateWithoutRegistrationInput = {
+    id?: number
+    emiNumber: number
+    amount: Decimal | DecimalJsLike | number | string
+    goldWeight?: Decimal | DecimalJsLike | number | string | null
+    goldRate?: Decimal | DecimalJsLike | number | string | null
+    paymentDate?: Date | string
+    paymentId?: number | null
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeEMICreateOrConnectWithoutRegistrationInput = {
+    where: SchemeEMIWhereUniqueInput
+    create: XOR<SchemeEMICreateWithoutRegistrationInput, SchemeEMIUncheckedCreateWithoutRegistrationInput>
+  }
+
+  export type SchemeEMICreateManyRegistrationInputEnvelope = {
+    data: SchemeEMICreateManyRegistrationInput | SchemeEMICreateManyRegistrationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CustomerUpsertWithoutSchemeRegistrationsInput = {
+    update: XOR<CustomerUpdateWithoutSchemeRegistrationsInput, CustomerUncheckedUpdateWithoutSchemeRegistrationsInput>
+    create: XOR<CustomerCreateWithoutSchemeRegistrationsInput, CustomerUncheckedCreateWithoutSchemeRegistrationsInput>
+    where?: CustomerWhereInput
+  }
+
+  export type CustomerUpdateToOneWithWhereWithoutSchemeRegistrationsInput = {
+    where?: CustomerWhereInput
+    data: XOR<CustomerUpdateWithoutSchemeRegistrationsInput, CustomerUncheckedUpdateWithoutSchemeRegistrationsInput>
+  }
+
+  export type CustomerUpdateWithoutSchemeRegistrationsInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    pincode?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: StringFieldUpdateOperationsInput | string
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutCustomersNestedInput
+    payments?: PaymentUpdateManyWithoutCustomerNestedInput
+    sales?: SaleUpdateManyWithoutCustomerNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutCustomerNestedInput
+    quotations?: QuotationUpdateManyWithoutCustomerNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutCustomerNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutCustomerNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
+    priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutSchemeRegistrationsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    pincode?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: StringFieldUpdateOperationsInput | string
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    priceLevelId?: NullableIntFieldUpdateOperationsInput | number | null
+    payments?: PaymentUncheckedUpdateManyWithoutCustomerNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCustomerNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutCustomerNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutCustomerNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutCustomerNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type SchemeMasterUpsertWithoutRegistrationsInput = {
+    update: XOR<SchemeMasterUpdateWithoutRegistrationsInput, SchemeMasterUncheckedUpdateWithoutRegistrationsInput>
+    create: XOR<SchemeMasterCreateWithoutRegistrationsInput, SchemeMasterUncheckedCreateWithoutRegistrationsInput>
+    where?: SchemeMasterWhereInput
+  }
+
+  export type SchemeMasterUpdateToOneWithWhereWithoutRegistrationsInput = {
+    where?: SchemeMasterWhereInput
+    data: XOR<SchemeMasterUpdateWithoutRegistrationsInput, SchemeMasterUncheckedUpdateWithoutRegistrationsInput>
+  }
+
+  export type SchemeMasterUpdateWithoutRegistrationsInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    durationMonths?: IntFieldUpdateOperationsInput | number
+    emiType?: EnumSchemeEMITypeFieldUpdateOperationsInput | $Enums.SchemeEMIType
+    emiAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFieldUpdateOperationsInput | $Enums.SchemeBonusType
+    bonusValue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    allowGoldWeight?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutSchemesNestedInput
+  }
+
+  export type SchemeMasterUncheckedUpdateWithoutRegistrationsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    durationMonths?: IntFieldUpdateOperationsInput | number
+    emiType?: EnumSchemeEMITypeFieldUpdateOperationsInput | $Enums.SchemeEMIType
+    emiAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFieldUpdateOperationsInput | $Enums.SchemeBonusType
+    bonusValue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    allowGoldWeight?: BoolFieldUpdateOperationsInput | boolean
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BranchUpsertWithoutSchemeRegistrationsInput = {
+    update: XOR<BranchUpdateWithoutSchemeRegistrationsInput, BranchUncheckedUpdateWithoutSchemeRegistrationsInput>
+    create: XOR<BranchCreateWithoutSchemeRegistrationsInput, BranchUncheckedCreateWithoutSchemeRegistrationsInput>
+    where?: BranchWhereInput
+  }
+
+  export type BranchUpdateToOneWithWhereWithoutSchemeRegistrationsInput = {
+    where?: BranchWhereInput
+    data: XOR<BranchUpdateWithoutSchemeRegistrationsInput, BranchUncheckedUpdateWithoutSchemeRegistrationsInput>
+  }
+
+  export type BranchUpdateWithoutSchemeRegistrationsInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    defaultBank?: BankUpdateOneWithoutBranchesNestedInput
+    currentFinancialYear?: FinancialYearUpdateOneWithoutBranchesNestedInput
+    customers?: CustomerUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUpdateManyWithoutBranchNestedInput
+    payments?: PaymentUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUpdateManyWithoutBranchNestedInput
+    sales?: SaleUpdateManyWithoutBranchNestedInput
+    users?: UserUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUpdateManyWithoutToBranchNestedInput
+    barcodeSetting?: BarcodeSettingUpdateOneWithoutBranchNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUpdateManyWithoutAllowedBranchesNestedInput
+    models?: ProductModelUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUpdateOneWithoutBranchNestedInput
+    orders?: OrderUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUpdateManyWithoutTargetBranchNestedInput
+    vouchers?: VoucherUpdateManyWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutBranchNestedInput
+    stockVerifications?: StockVerificationUpdateManyWithoutBranchNestedInput
+    advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
+    ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutSchemeRegistrationsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBankId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    customers?: CustomerUncheckedUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUncheckedUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutBranchNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutBranchNestedInput
+    users?: UserUncheckedUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUncheckedUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUncheckedUpdateManyWithoutToBranchNestedInput
+    barcodeSetting?: BarcodeSettingUncheckedUpdateOneWithoutBranchNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    models?: ProductModelUncheckedUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedUpdateOneWithoutBranchNestedInput
+    orders?: OrderUncheckedUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUncheckedUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUncheckedUpdateManyWithoutTargetBranchNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutBranchNestedInput
+    stockVerifications?: StockVerificationUncheckedUpdateManyWithoutBranchNestedInput
+    advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type UserUpsertWithoutSchemeSalesInput = {
+    update: XOR<UserUpdateWithoutSchemeSalesInput, UserUncheckedUpdateWithoutSchemeSalesInput>
+    create: XOR<UserCreateWithoutSchemeSalesInput, UserUncheckedCreateWithoutSchemeSalesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutSchemeSalesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutSchemeSalesInput, UserUncheckedUpdateWithoutSchemeSalesInput>
+  }
+
+  export type UserUpdateWithoutSchemeSalesInput = {
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    sales?: SaleUpdateManyWithoutSalesmanNestedInput
+    employeeProfile?: EmployeeProfileUpdateOneWithoutUserNestedInput
+    attendance?: AttendanceUpdateManyWithoutUserNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutUserNestedInput
+    approvedLeaves?: LeaveRequestUpdateManyWithoutApprovedByNestedInput
+    payrolls?: PayrollUpdateManyWithoutUserNestedInput
+    leads?: LeadUpdateManyWithoutAssignedUserNestedInput
+    deals?: DealUpdateManyWithoutAssignedUserNestedInput
+    terminals?: TerminalUpdateManyWithoutUsersNestedInput
+    crmTasks?: CRMTaskUpdateManyWithoutAssignedUserNestedInput
+    missPunchRequests?: MissPunchRequestUpdateManyWithoutUserNestedInput
+    reviewedMissPunches?: MissPunchRequestUpdateManyWithoutReviewerNestedInput
+    salaryAdvances?: SalaryAdvanceUpdateManyWithoutUserNestedInput
+    approvedAdvances?: SalaryAdvanceUpdateManyWithoutApproverNestedInput
+    vouchers?: VoucherUpdateManyWithoutCreatorNestedInput
+    sentMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    receivedMessages?: ChatMessageUpdateManyWithoutReceiverNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    lockedItems?: PurchaseItemUpdateManyWithoutLockedByNestedInput
+    createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUpdateManyWithoutLockedByNestedInput
+    barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
+    sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUpdateManyWithoutUserNestedInput
+    wholesaleSales?: WholesaleInvoiceUpdateManyWithoutSalesmanNestedInput
+    verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutSalesmanNestedInput
+    editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUpdateManyWithoutUserNestedInput
+    workerIssues?: ProductionIssueUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUpdateManyWithoutWorkerNestedInput
+    workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
+    workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
+    workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutSchemeSalesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
+    employeeProfile?: EmployeeProfileUncheckedUpdateOneWithoutUserNestedInput
+    attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+    approvedLeaves?: LeaveRequestUncheckedUpdateManyWithoutApprovedByNestedInput
+    payrolls?: PayrollUncheckedUpdateManyWithoutUserNestedInput
+    leads?: LeadUncheckedUpdateManyWithoutAssignedUserNestedInput
+    deals?: DealUncheckedUpdateManyWithoutAssignedUserNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutUsersNestedInput
+    crmTasks?: CRMTaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+    missPunchRequests?: MissPunchRequestUncheckedUpdateManyWithoutUserNestedInput
+    reviewedMissPunches?: MissPunchRequestUncheckedUpdateManyWithoutReviewerNestedInput
+    salaryAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutUserNestedInput
+    approvedAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutApproverNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
+    sentMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    receivedMessages?: ChatMessageUncheckedUpdateManyWithoutReceiverNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    lockedItems?: PurchaseItemUncheckedUpdateManyWithoutLockedByNestedInput
+    createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutLockedByNestedInput
+    barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
+    sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
+    wholesaleSales?: WholesaleInvoiceUncheckedUpdateManyWithoutSalesmanNestedInput
+    verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutSalesmanNestedInput
+    editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUncheckedUpdateManyWithoutUserNestedInput
+    workerIssues?: ProductionIssueUncheckedUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUncheckedUpdateManyWithoutWorkerNestedInput
+    workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+  }
+
+  export type SchemeEMIUpsertWithWhereUniqueWithoutRegistrationInput = {
+    where: SchemeEMIWhereUniqueInput
+    update: XOR<SchemeEMIUpdateWithoutRegistrationInput, SchemeEMIUncheckedUpdateWithoutRegistrationInput>
+    create: XOR<SchemeEMICreateWithoutRegistrationInput, SchemeEMIUncheckedCreateWithoutRegistrationInput>
+  }
+
+  export type SchemeEMIUpdateWithWhereUniqueWithoutRegistrationInput = {
+    where: SchemeEMIWhereUniqueInput
+    data: XOR<SchemeEMIUpdateWithoutRegistrationInput, SchemeEMIUncheckedUpdateWithoutRegistrationInput>
+  }
+
+  export type SchemeEMIUpdateManyWithWhereWithoutRegistrationInput = {
+    where: SchemeEMIScalarWhereInput
+    data: XOR<SchemeEMIUpdateManyMutationInput, SchemeEMIUncheckedUpdateManyWithoutRegistrationInput>
+  }
+
+  export type SchemeRegistrationCreateWithoutEmisInput = {
+    accountNumber: string
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
+    scheme: SchemeMasterCreateNestedOneWithoutRegistrationsInput
+    branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
+    salesman?: UserCreateNestedOneWithoutSchemeSalesInput
+  }
+
+  export type SchemeRegistrationUncheckedCreateWithoutEmisInput = {
+    id?: number
+    accountNumber: string
+    customerId: number
+    schemeId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    branchId: number
+    salesmanId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeRegistrationCreateOrConnectWithoutEmisInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    create: XOR<SchemeRegistrationCreateWithoutEmisInput, SchemeRegistrationUncheckedCreateWithoutEmisInput>
+  }
+
+  export type PaymentCreateWithoutSchemeEmisInput = {
+    type: string
+    amount: Decimal | DecimalJsLike | number | string
+    mode?: string
+    reference?: string | null
+    description?: string | null
+    paymentDate?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch: BranchCreateNestedOneWithoutPaymentsInput
+    customer?: CustomerCreateNestedOneWithoutPaymentsInput
+    sale?: SaleCreateNestedOneWithoutPaymentsInput
+    supplier?: SupplierCreateNestedOneWithoutPaymentsInput
+    quotation?: QuotationCreateNestedOneWithoutPaymentsInput
+    customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+  }
+
+  export type PaymentUncheckedCreateWithoutSchemeEmisInput = {
+    id?: number
+    type: string
+    amount: Decimal | DecimalJsLike | number | string
+    mode?: string
+    reference?: string | null
+    description?: string | null
+    paymentDate?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customerId?: number | null
+    saleId?: number | null
+    supplierId?: number | null
+    branchId: number
+    quotationId?: number | null
+    customerAdvanceId?: number | null
+  }
+
+  export type PaymentCreateOrConnectWithoutSchemeEmisInput = {
+    where: PaymentWhereUniqueInput
+    create: XOR<PaymentCreateWithoutSchemeEmisInput, PaymentUncheckedCreateWithoutSchemeEmisInput>
+  }
+
+  export type SchemeRegistrationUpsertWithoutEmisInput = {
+    update: XOR<SchemeRegistrationUpdateWithoutEmisInput, SchemeRegistrationUncheckedUpdateWithoutEmisInput>
+    create: XOR<SchemeRegistrationCreateWithoutEmisInput, SchemeRegistrationUncheckedCreateWithoutEmisInput>
+    where?: SchemeRegistrationWhereInput
+  }
+
+  export type SchemeRegistrationUpdateToOneWithWhereWithoutEmisInput = {
+    where?: SchemeRegistrationWhereInput
+    data: XOR<SchemeRegistrationUpdateWithoutEmisInput, SchemeRegistrationUncheckedUpdateWithoutEmisInput>
+  }
+
+  export type SchemeRegistrationUpdateWithoutEmisInput = {
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    scheme?: SchemeMasterUpdateOneRequiredWithoutRegistrationsNestedInput
+    branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateWithoutEmisInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: IntFieldUpdateOperationsInput | number
+    schemeId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PaymentUpsertWithoutSchemeEmisInput = {
+    update: XOR<PaymentUpdateWithoutSchemeEmisInput, PaymentUncheckedUpdateWithoutSchemeEmisInput>
+    create: XOR<PaymentCreateWithoutSchemeEmisInput, PaymentUncheckedCreateWithoutSchemeEmisInput>
+    where?: PaymentWhereInput
+  }
+
+  export type PaymentUpdateToOneWithWhereWithoutSchemeEmisInput = {
+    where?: PaymentWhereInput
+    data: XOR<PaymentUpdateWithoutSchemeEmisInput, PaymentUncheckedUpdateWithoutSchemeEmisInput>
+  }
+
+  export type PaymentUpdateWithoutSchemeEmisInput = {
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    mode?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneRequiredWithoutPaymentsNestedInput
+    customer?: CustomerUpdateOneWithoutPaymentsNestedInput
+    sale?: SaleUpdateOneWithoutPaymentsNestedInput
+    supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
+    quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
+    customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+  }
+
+  export type PaymentUncheckedUpdateWithoutSchemeEmisInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    mode?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customerId?: NullableIntFieldUpdateOperationsInput | number | null
+    saleId?: NullableIntFieldUpdateOperationsInput | number | null
+    supplierId?: NullableIntFieldUpdateOperationsInput | number | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    quotationId?: NullableIntFieldUpdateOperationsInput | number | null
+    customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type StockTransferCreateManyReceivedByInput = {
@@ -239445,6 +246788,21 @@ export namespace Prisma {
     jobCardId?: number | null
     branchId: number
     remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeRegistrationCreateManySalesmanInput = {
+    id?: number
+    accountNumber: string
+    customerId: number
+    schemeId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    branchId: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -241269,6 +248627,52 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SchemeRegistrationUpdateWithoutSalesmanInput = {
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    scheme?: SchemeMasterUpdateOneRequiredWithoutRegistrationsNestedInput
+    branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateWithoutSalesmanInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: IntFieldUpdateOperationsInput | number
+    schemeId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateManyWithoutSalesmanInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: IntFieldUpdateOperationsInput | number
+    schemeId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type CustomerCreateManyBranchInput = {
     id?: number
     name: string
@@ -241775,6 +249179,36 @@ export namespace Prisma {
     balanceType?: string
   }
 
+  export type SchemeMasterCreateManyBranchInput = {
+    id?: number
+    name: string
+    description?: string | null
+    durationMonths: number
+    emiType?: $Enums.SchemeEMIType
+    emiAmount: Decimal | DecimalJsLike | number | string
+    bonusType?: $Enums.SchemeBonusType
+    bonusValue?: Decimal | DecimalJsLike | number | string
+    isActive?: boolean
+    allowGoldWeight?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeRegistrationCreateManyBranchInput = {
+    id?: number
+    accountNumber: string
+    customerId: number
+    schemeId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    salesmanId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type JobCardCreateManyBranchInput = {
     id?: number
     jobCardNumber: string
@@ -241876,6 +249310,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
     customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutBranchInput = {
@@ -241901,6 +249336,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateManyWithoutBranchInput = {
@@ -242066,6 +249502,7 @@ export namespace Prisma {
     supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeEmis?: SchemeEMIUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutBranchInput = {
@@ -242083,6 +249520,7 @@ export namespace Prisma {
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateManyWithoutBranchInput = {
@@ -242471,6 +249909,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBranchInput = {
@@ -242526,6 +249965,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutBranchInput = {
@@ -243624,6 +251064,98 @@ export namespace Prisma {
     balanceType?: StringFieldUpdateOperationsInput | string
   }
 
+  export type SchemeMasterUpdateWithoutBranchInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    durationMonths?: IntFieldUpdateOperationsInput | number
+    emiType?: EnumSchemeEMITypeFieldUpdateOperationsInput | $Enums.SchemeEMIType
+    emiAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFieldUpdateOperationsInput | $Enums.SchemeBonusType
+    bonusValue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    allowGoldWeight?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    registrations?: SchemeRegistrationUpdateManyWithoutSchemeNestedInput
+  }
+
+  export type SchemeMasterUncheckedUpdateWithoutBranchInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    durationMonths?: IntFieldUpdateOperationsInput | number
+    emiType?: EnumSchemeEMITypeFieldUpdateOperationsInput | $Enums.SchemeEMIType
+    emiAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFieldUpdateOperationsInput | $Enums.SchemeBonusType
+    bonusValue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    allowGoldWeight?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    registrations?: SchemeRegistrationUncheckedUpdateManyWithoutSchemeNestedInput
+  }
+
+  export type SchemeMasterUncheckedUpdateManyWithoutBranchInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    durationMonths?: IntFieldUpdateOperationsInput | number
+    emiType?: EnumSchemeEMITypeFieldUpdateOperationsInput | $Enums.SchemeEMIType
+    emiAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    bonusType?: EnumSchemeBonusTypeFieldUpdateOperationsInput | $Enums.SchemeBonusType
+    bonusValue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    allowGoldWeight?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SchemeRegistrationUpdateWithoutBranchInput = {
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    scheme?: SchemeMasterUpdateOneRequiredWithoutRegistrationsNestedInput
+    salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
+    emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateWithoutBranchInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: IntFieldUpdateOperationsInput | number
+    schemeId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateManyWithoutBranchInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: IntFieldUpdateOperationsInput | number
+    schemeId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type JobCardUpdateWithoutBranchInput = {
     jobCardNumber?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -244140,6 +251672,21 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type SchemeRegistrationCreateManyCustomerInput = {
+    id?: number
+    accountNumber: string
+    schemeId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    branchId: number
+    salesmanId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type PaymentUpdateWithoutCustomerInput = {
     type?: StringFieldUpdateOperationsInput | string
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -244154,6 +251701,7 @@ export namespace Prisma {
     supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeEmis?: SchemeEMIUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutCustomerInput = {
@@ -244171,6 +251719,7 @@ export namespace Prisma {
     branchId?: IntFieldUpdateOperationsInput | number
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateManyWithoutCustomerInput = {
@@ -244709,6 +252258,52 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SchemeRegistrationUpdateWithoutCustomerInput = {
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    scheme?: SchemeMasterUpdateOneRequiredWithoutRegistrationsNestedInput
+    branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
+    emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateWithoutCustomerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    schemeId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateManyWithoutCustomerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    schemeId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type PaymentCreateManySupplierInput = {
     id?: number
     type: string
@@ -244797,6 +252392,7 @@ export namespace Prisma {
     sale?: SaleUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeEmis?: SchemeEMIUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutSupplierInput = {
@@ -244814,6 +252410,7 @@ export namespace Prisma {
     branchId?: IntFieldUpdateOperationsInput | number
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateManyWithoutSupplierInput = {
@@ -245402,6 +252999,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -245462,6 +253061,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -247536,6 +255137,7 @@ export namespace Prisma {
     supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeEmis?: SchemeEMIUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutSaleInput = {
@@ -247553,6 +255155,7 @@ export namespace Prisma {
     branchId?: IntFieldUpdateOperationsInput | number
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateManyWithoutSaleInput = {
@@ -247846,6 +255449,57 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SchemeEMICreateManyPaymentInput = {
+    id?: number
+    registrationId: number
+    emiNumber: number
+    amount: Decimal | DecimalJsLike | number | string
+    goldWeight?: Decimal | DecimalJsLike | number | string | null
+    goldRate?: Decimal | DecimalJsLike | number | string | null
+    paymentDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeEMIUpdateWithoutPaymentInput = {
+    emiNumber?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    goldWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    goldRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    registration?: SchemeRegistrationUpdateOneRequiredWithoutEmisNestedInput
+  }
+
+  export type SchemeEMIUncheckedUpdateWithoutPaymentInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    registrationId?: IntFieldUpdateOperationsInput | number
+    emiNumber?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    goldWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    goldRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SchemeEMIUncheckedUpdateManyWithoutPaymentInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    registrationId?: IntFieldUpdateOperationsInput | number
+    emiNumber?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    goldWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    goldRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type QuotationItemCreateManyQuotationInput = {
     id?: number
     productId: number
@@ -247924,6 +255578,7 @@ export namespace Prisma {
     sale?: SaleUpdateOneWithoutPaymentsNestedInput
     supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeEmis?: SchemeEMIUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutQuotationInput = {
@@ -247941,6 +255596,7 @@ export namespace Prisma {
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateManyWithoutQuotationInput = {
@@ -249290,6 +256946,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -249350,6 +257008,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -249599,6 +257259,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -249659,6 +257321,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -249793,6 +257457,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateWithoutTerminalsInput = {
@@ -249848,6 +257513,7 @@ export namespace Prisma {
     workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutTerminalsInput = {
@@ -250323,6 +257989,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
@@ -250383,6 +258051,8 @@ export namespace Prisma {
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
     ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
     jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
     productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
     productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
@@ -252781,6 +260451,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutPriceLevelInput = {
@@ -252806,6 +260477,7 @@ export namespace Prisma {
     stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateManyWithoutPriceLevelInput = {
@@ -253236,6 +260908,7 @@ export namespace Prisma {
     sale?: SaleUpdateOneWithoutPaymentsNestedInput
     supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
+    schemeEmis?: SchemeEMIUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutCustomerAdvanceInput = {
@@ -253253,6 +260926,7 @@ export namespace Prisma {
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
   export type PaymentUncheckedUpdateManyWithoutCustomerAdvanceInput = {
@@ -253705,6 +261379,118 @@ export namespace Prisma {
     pureWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
   }
 
+  export type SchemeRegistrationCreateManySchemeInput = {
+    id?: number
+    accountNumber: string
+    customerId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    branchId: number
+    salesmanId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeRegistrationUpdateWithoutSchemeInput = {
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
+    emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateWithoutSchemeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateManyWithoutSchemeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SchemeEMICreateManyRegistrationInput = {
+    id?: number
+    emiNumber: number
+    amount: Decimal | DecimalJsLike | number | string
+    goldWeight?: Decimal | DecimalJsLike | number | string | null
+    goldRate?: Decimal | DecimalJsLike | number | string | null
+    paymentDate?: Date | string
+    paymentId?: number | null
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SchemeEMIUpdateWithoutRegistrationInput = {
+    emiNumber?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    goldWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    goldRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payment?: PaymentUpdateOneWithoutSchemeEmisNestedInput
+  }
+
+  export type SchemeEMIUncheckedUpdateWithoutRegistrationInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    emiNumber?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    goldWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    goldRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentId?: NullableIntFieldUpdateOperationsInput | number | null
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SchemeEMIUncheckedUpdateManyWithoutRegistrationInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    emiNumber?: IntFieldUpdateOperationsInput | number
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    goldWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    goldRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    paymentId?: NullableIntFieldUpdateOperationsInput | number | null
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
 
 
   /**
@@ -253766,6 +261552,10 @@ export namespace Prisma {
      * @deprecated Use SaleItemCountOutputTypeDefaultArgs instead
      */
     export type SaleItemCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SaleItemCountOutputTypeDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use PaymentCountOutputTypeDefaultArgs instead
+     */
+    export type PaymentCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = PaymentCountOutputTypeDefaultArgs<ExtArgs>
     /**
      * @deprecated Use QuotationCountOutputTypeDefaultArgs instead
      */
@@ -253938,6 +261728,14 @@ export namespace Prisma {
      * @deprecated Use MeltingVoucherCountOutputTypeDefaultArgs instead
      */
     export type MeltingVoucherCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = MeltingVoucherCountOutputTypeDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use SchemeMasterCountOutputTypeDefaultArgs instead
+     */
+    export type SchemeMasterCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SchemeMasterCountOutputTypeDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use SchemeRegistrationCountOutputTypeDefaultArgs instead
+     */
+    export type SchemeRegistrationCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SchemeRegistrationCountOutputTypeDefaultArgs<ExtArgs>
     /**
      * @deprecated Use UserDefaultArgs instead
      */
@@ -254386,6 +262184,18 @@ export namespace Prisma {
      * @deprecated Use PolishingVoucherDefaultArgs instead
      */
     export type PolishingVoucherArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = PolishingVoucherDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use SchemeMasterDefaultArgs instead
+     */
+    export type SchemeMasterArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SchemeMasterDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use SchemeRegistrationDefaultArgs instead
+     */
+    export type SchemeRegistrationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SchemeRegistrationDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use SchemeEMIDefaultArgs instead
+     */
+    export type SchemeEMIArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SchemeEMIDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

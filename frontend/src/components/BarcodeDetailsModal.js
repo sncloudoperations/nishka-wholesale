@@ -107,7 +107,7 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
                             {/* Image & Main Info Header */}
                             <div className="md:col-span-2 flex flex-col md:flex-row gap-6 p-4 bg-slate-50 rounded-xl border border-slate-100">
                                 <div
-                                    className="w-full md:w-32 h-32 bg-white rounded-lg border border-slate-200 overflow-hidden flex-shrink-0 relative group cursor-crosshair"
+                                    className="w-full md:w-32 h-32 bg-white rounded-2xl border border-slate-200 overflow-hidden flex-shrink-0 relative group cursor-crosshair"
                                     onMouseEnter={() => setZoom(true)}
                                     onMouseLeave={() => setZoom(false)}
                                     onMouseMove={handleMouseMove}

@@ -5,7 +5,7 @@ import {
   FiDatabase, FiTarget, FiShoppingCart, FiUsers as FiUserGroup, FiArchive, FiFileText,
   FiPieChart, FiClipboard, FiRefreshCw, FiList, FiActivity, FiCalendar, FiArrowDownLeft, FiArrowUpRight, FiKey, FiDroplet,
   FiLock, FiMessageSquare, FiMonitor, FiSearch, FiPercent, FiHexagon, FiTrendingUp, FiTrendingDown, FiServer,
-  FiZap, FiTool
+  FiZap, FiTool, FiGift, FiUserPlus
 } from 'react-icons/fi';
 import { TbBarcode, TbReportAnalytics, TbReceipt, TbHammer, TbChartInfographic } from 'react-icons/tb';
 
@@ -259,6 +259,26 @@ export const MENU_STRUCTURE = [
     ],
     items: [
       { name: 'Sales Dashboard', icon: FiPieChart, path: '/sales/dashboard' },
+    ]
+  },
+  {
+    title: 'SCHEMES',
+    icon: FiGift,
+    subGroups: [
+      {
+        name: 'Transactions',
+        items: [
+          { name: 'New Enrollment', icon: FiUserPlus, path: '/schemes/enrollment' },
+          { name: 'EMI Receipt', icon: TbReceipt, path: '/schemes/receipt' },
+          { name: 'Scheme Closing', icon: FiCheckCircle, path: '/schemes/closing' },
+        ]
+      },
+      {
+        name: 'Master',
+        items: [
+          { name: 'Scheme Master', icon: FiLayers, path: '/schemes/master' },
+        ]
+      }
     ]
   },
   {

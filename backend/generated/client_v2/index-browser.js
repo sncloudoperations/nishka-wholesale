@@ -2091,6 +2091,52 @@ exports.Prisma.PolishingVoucherScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.SchemeMasterScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  durationMonths: 'durationMonths',
+  emiType: 'emiType',
+  emiAmount: 'emiAmount',
+  bonusType: 'bonusType',
+  bonusValue: 'bonusValue',
+  isActive: 'isActive',
+  allowGoldWeight: 'allowGoldWeight',
+  branchId: 'branchId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SchemeRegistrationScalarFieldEnum = {
+  id: 'id',
+  accountNumber: 'accountNumber',
+  customerId: 'customerId',
+  schemeId: 'schemeId',
+  startDate: 'startDate',
+  status: 'status',
+  totalPaidAmount: 'totalPaidAmount',
+  totalGoldWeight: 'totalGoldWeight',
+  remarks: 'remarks',
+  branchId: 'branchId',
+  salesmanId: 'salesmanId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SchemeEMIScalarFieldEnum = {
+  id: 'id',
+  registrationId: 'registrationId',
+  emiNumber: 'emiNumber',
+  amount: 'amount',
+  goldWeight: 'goldWeight',
+  goldRate: 'goldRate',
+  paymentDate: 'paymentDate',
+  paymentId: 'paymentId',
+  remarks: 'remarks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2120,7 +2166,15 @@ exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
 };
+exports.SchemeEMIType = exports.$Enums.SchemeEMIType = {
+  FIXED: 'FIXED',
+  FLEXIBLE: 'FLEXIBLE',
+  MULTIPLIER: 'MULTIPLIER'
+};
 
+exports.SchemeBonusType = exports.$Enums.SchemeBonusType = {
+  PERCENTAGE: 'PERCENTAGE'
+};
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -2234,7 +2288,10 @@ exports.Prisma.ModelName = {
   MeltingVoucher: 'MeltingVoucher',
   MeltingVoucherItem: 'MeltingVoucherItem',
   StoneSettingVoucher: 'StoneSettingVoucher',
-  PolishingVoucher: 'PolishingVoucher'
+  PolishingVoucher: 'PolishingVoucher',
+  SchemeMaster: 'SchemeMaster',
+  SchemeRegistration: 'SchemeRegistration',
+  SchemeEMI: 'SchemeEMI'
 };
 
 /**

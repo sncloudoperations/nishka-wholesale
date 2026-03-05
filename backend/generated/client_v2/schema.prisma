@@ -64,6 +64,7 @@ model User {
   workerMelting         MeltingVoucher[]       @relation("WorkerMelting")
   workerSetting         StoneSettingVoucher[]  @relation("WorkerSetting")
   workerPolishing       PolishingVoucher[]     @relation("WorkerPolishing")
+  schemeSales           SchemeRegistration[]
 }
 
 
@@ -123,6 +124,9 @@ model Branch {
   ledgerBalances         BranchLedgerBalance[]
   billDate               DateTime              @default(now())
   
+  schemes                SchemeMaster[]
+  schemeRegistrations    SchemeRegistration[]
+
   jobCards               JobCard[]               @relation("BranchJobCards")
   productionIssues       ProductionIssue[]        @relation("BranchProductionIssues")
   productionReceipts     ProductionReceipt[]      @relation("BranchProductionReceipts")
@@ -236,6 +240,7 @@ model Customer {
   priceLevelId      Int?
   priceLevel        WholesalePriceLevel? @relation(fields: [priceLevelId], references: [id])
   customerAdvances  CustomerAdvance[]
+  schemeRegistrations SchemeRegistration[]
 
   @@index([branchId])
 }
@@ -617,6 +622,7 @@ model Payment {
   quotation   Quotation? @relation(fields: [quotationId], references: [id])
   customerAdvanceId Int?
   customerAdvance   CustomerAdvance? @relation(fields: [customerAdvanceId], references: [id])
+  schemeEmis        SchemeEMI[]
 
   @@index([saleId])
   @@index([customerId])
@@ -2589,3 +2595,77 @@ model PolishingVoucher {
   updatedAt       DateTime @updatedAt
 }
 
+// ==================== SCHEME MODULE ====================
+
+enum SchemeEMIType {
+  FIXED
+  FLEXIBLE
+  MULTIPLIER
+}
+
+enum SchemeBonusType {
+  PERCENTAGE
+}
+
+model SchemeMaster {
+  id              Int                  @id @default(autoincrement())
+  name            String               @unique
+  description     String?
+  durationMonths  Int
+  emiType         SchemeEMIType        @default(FIXED)
+  emiAmount       Decimal              @db.Decimal(15, 2)
+  bonusType       SchemeBonusType      @default(PERCENTAGE)
+  bonusValue      Decimal              @default(0) @db.Decimal(15, 2)
+  isActive        Boolean              @default(true)
+  allowGoldWeight Boolean              @default(false)
+  branchId        Int?
+  branch          Branch?              @relation(fields: [branchId], references: [id])
+  registrations   SchemeRegistration[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([branchId])
+}
+
+model SchemeRegistration {
+  id               Int            @id @default(autoincrement())
+  accountNumber    String         @unique // e.g., SCH-2026-0001
+  customerId       Int
+  customer         Customer       @relation(fields: [customerId], references: [id])
+  schemeId         Int
+  scheme           SchemeMaster   @relation(fields: [schemeId], references: [id])
+  startDate        DateTime       @default(now())
+  status           String         @default("ACTIVE") // ACTIVE, COMPLETED, CLOSED, CANCELLED
+  totalPaidAmount  Decimal        @default(0) @db.Decimal(15, 2)
+  totalGoldWeight  Decimal        @default(0) @db.Decimal(15, 3)
+  remarks          String?
+  branchId         Int
+  branch           Branch         @relation(fields: [branchId], references: [id])
+  salesmanId       Int?
+  salesman         User?          @relation(fields: [salesmanId], references: [id])
+  emis             SchemeEMI[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([customerId])
+  @@index([branchId])
+  @@index([schemeId])
+}
+
+model SchemeEMI {
+  id               Int                @id @default(autoincrement())
+  registrationId   Int
+  registration     SchemeRegistration @relation(fields: [registrationId], references: [id])
+  emiNumber        Int                // 1, 2, 3...
+  amount           Decimal            @db.Decimal(15, 2)
+  goldWeight       Decimal?           @db.Decimal(15, 3)
+  goldRate         Decimal?           @db.Decimal(15, 2)
+  paymentDate      DateTime           @default(now())
+  paymentId        Int?
+  payment          Payment?           @relation(fields: [paymentId], references: [id])
+  remarks          String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([registrationId])
+}

@@ -174,6 +174,8 @@ app.use('/api/advance-plans', require('./routes/advancePlanRoutes'));
 app.use('/api/customer-advances', require('./routes/customerAdvanceRoutes'));
 app.use('/api/production', require('./routes/productionRoutes'));
 app.use('/api/process-types', require('./routes/processTypeRoutes'));
+app.use('/api/schemes/master', require('./routes/schemeMasterRoutes'));
+app.use('/api/schemes/registrations', require('./routes/schemeRegistrationRoutes'));
 
 
 

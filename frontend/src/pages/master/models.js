@@ -801,7 +801,7 @@ export default function ModelMaster() {
                             {filteredModels.map(model => (
                                 <div key={model.id} className="card hover:shadow-lg transition-all group duration-300 flex flex-col">
                                     {/* Image Area */}
-                                    <div className="relative aspect-square bg-slate-100 border-b border-slate-100 overflow-hidden group/image">
+                                    <div className="relative aspect-square bg-slate-100 border-b border-slate-100 rounded-t-2xl overflow-hidden group/image">
                                         {model.imageUrl ? (
                                             <img
                                                 src={`${getServerUrl()}${model.imageUrl}`}
@@ -1695,8 +1695,8 @@ export default function ModelMaster() {
                                                                             <td className="px-3 py-2 text-right font-bold text-slate-500">{Number(item.netWeight || 0).toFixed(3)}g</td>
                                                                             <td className="px-3 py-2 text-right font-bold">
                                                                                 <span className={`px-1.5 py-0.5 rounded ${item.agedDays > 90 ? 'bg-red-50 text-red-600' :
-                                                                                        item.agedDays > 30 ? 'bg-orange-50 text-orange-600' :
-                                                                                            'bg-green-50 text-green-600'
+                                                                                    item.agedDays > 30 ? 'bg-orange-50 text-orange-600' :
+                                                                                        'bg-green-50 text-green-600'
                                                                                     }`}>
                                                                                     {item.agedDays} d
                                                                                 </span>
