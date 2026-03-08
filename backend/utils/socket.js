@@ -6,11 +6,13 @@ let io;
 const initSocket = (server) => {
     io = new Server(server, {
         cors: {
-            origin: process.env.FRONTEND_URL || "*",
-            methods: ["GET", "POST"]
+            origin: process.env.NODE_ENV === 'production' ? "*" : (process.env.FRONTEND_URL || "*"),
+            methods: ["GET", "POST"],
+            credentials: true
         },
         pingTimeout: 60000,
-        pingInterval: 25000
+        pingInterval: 25000,
+        transports: ['websocket', 'polling'] // Prefer websocket
     });
 
     io.on("connection", (socket) => {

@@ -9,16 +9,14 @@ const authRoutes = require('./routes/authRoutes');
 const fs = require('fs');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
-const compression = require('compression');
-const morgan = require('morgan');
+const logger = require('./utils/logger');
 
 // 1. Validate Environment on startup
 validateEnv();
 
 // Global Exception Handlers to prevent third-party library crashes from killing the server
 process.on('uncaughtException', (err) => {
-  console.error('🔥 CRITICAL: Uncaught Exception:', err.message);
-  console.error(err.stack);
+  logger.error('🔥 CRITICAL: Uncaught Exception:', err);
   // In production, we should exit so PM2 can restart the process
   if (process.env.NODE_ENV === 'production') {
     process.exit(1);
@@ -26,7 +24,7 @@ process.on('uncaughtException', (err) => {
 });
 
 process.on('unhandledRejection', (reason, promise) => {
-  console.error('🔥 CRITICAL: Unhandled Rejection at:', promise, 'reason:', reason);
+  logger.error('🔥 CRITICAL: Unhandled Rejection at promise:', promise, 'reason:', reason);
 });
 
 // 2. Ensure Uploads directory and subdirectories exist
@@ -36,7 +34,7 @@ subDirs.forEach(dir => {
   const fullPath = path.join(uploadsDir, dir);
   if (!fs.existsSync(fullPath)) {
     fs.mkdirSync(fullPath, { recursive: true });
-    console.log(`📁 Created missing directory: ${fullPath}`);
+    logger.info(`📁 Created missing directory: ${fullPath}`);
   }
 });
 
@@ -59,8 +57,13 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
 // 2. CORS Configuration - More specific in production
 const corsOptions = {
-  origin: process.env.FRONTEND_URL || '*',
-  optionsSuccessStatus: 200
+  origin: [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    process.env.FRONTEND_URL || '*'
+  ],
+  optionsSuccessStatus: 200,
+  credentials: true
 };
 app.use(cors(corsOptions));
 
@@ -89,21 +92,46 @@ app.get("/", (req, res) => {
 app.get("/api/health", async (req, res) => {
   try {
     const prisma = require('./utils/prismaClient');
-    await prisma.$queryRaw`SELECT 1`; // Simple DB ping
+    const start = Date.now();
+    await prisma.$queryRaw`SELECT 1`;
+    const dbLatency = Date.now() - start;
+
     res.json({
+      success: true,
       status: 'healthy',
       timestamp: new Date().toISOString(),
-      database: 'connected',
-      uptime: process.uptime()
+      database: {
+        status: 'connected',
+        latency: `${dbLatency}ms`
+      },
+      system: {
+        uptime: `${Math.floor(process.uptime())}s`,
+        memoryUsage: process.memoryUsage(),
+        platform: process.platform
+      }
     });
   } catch (error) {
+    logger.error('Health check failed:', error);
     res.status(503).json({
+      success: false,
       status: 'unhealthy',
       database: 'disconnected',
       error: error.message
     });
   }
 });
+
+// Optional: Request logging for Debug Mode
+if (process.env.DEBUG === 'true') {
+  app.use((req, res, next) => {
+    logger.debug(`[DEBUG] ${req.method} ${req.url}`, {
+      headers: req.headers,
+      query: req.query,
+      body: req.method !== 'GET' ? req.body : undefined
+    });
+    next();
+  });
+}
 
 app.get('/api/ping', (req, res) => res.json({ message: 'pong', time: new Date() }));
 
@@ -181,17 +209,18 @@ app.use('/api/schemes/registrations', require('./routes/schemeRegistrationRoutes
 
 // 5. Global Error Handler
 app.use((err, req, res, next) => {
-  console.error(`❌ [${new Date().toISOString()}] Error:`, err.stack);
+  logger.error(`❌ Standard Error Handler: ${req.method} ${req.url}`, err);
 
   const statusCode = err.statusCode || 500;
-  const message = process.env.NODE_ENV === 'production'
+  const message = process.env.NODE_ENV === 'production' && statusCode === 500
     ? 'Internal Server Error'
-    : err.message;
+    : err.message || 'Something went wrong';
 
   res.status(statusCode).json({
-    error: true,
+    success: false,
     message: message,
-    stack: process.env.NODE_ENV === 'production' ? null : err.stack
+    error: process.env.NODE_ENV === 'development' ? err.message : undefined,
+    stack: process.env.NODE_ENV === 'development' ? err.stack : undefined
   });
 });
 
@@ -199,9 +228,9 @@ app.use((err, req, res, next) => {
 async function startServer() {
   try {
     const prisma = require('./utils/prismaClient');
-    console.log("⏳ Validating Database connection...");
+    logger.info("⏳ Validating Database connection...");
     await prisma.$connect();
-    console.log("✅ Database connected successfully.");
+    logger.info("✅ Database connected successfully.");
 
     // Biometric Auto-Sync (Every 10 minutes)
     const biometricController = require('./controllers/biometricController');
@@ -237,12 +266,11 @@ async function startServer() {
     }, 10 * 60 * 1000); // Corrected to 10 minutes for production stability
 
     server.listen(PORT, '0.0.0.0', () => {
-      console.log(`🚀 Server running on port ${PORT}`);
-      console.log(`📡 Environment: ${process.env.NODE_ENV || 'development'}`);
+      logger.info(`🚀 Server running on port ${PORT}`);
+      logger.info(`📡 Environment: ${process.env.NODE_ENV || 'development'}`);
     });
   } catch (error) {
-    console.error("❌ Critical: Could not connect to the database. Server shutting down.");
-    console.error(error.message);
+    logger.error("❌ Critical: Could not connect to the database. Server shutting down.", error);
     process.exit(1);
   }
 }

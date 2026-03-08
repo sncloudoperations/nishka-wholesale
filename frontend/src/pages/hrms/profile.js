@@ -45,7 +45,7 @@ export default function MyProfile() {
         <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-500">
             {/* Header Profile Section */}
             <div className="relative overflow-hidden bg-white rounded-[2.5rem] shadow-xl border border-slate-100 group">
-                <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent" style={{ backgroundImage: `linear-gradient(to right, ${theme.primaryColor}15, ${theme.primaryColor}05, transparent)` }}></div>
+                <div className="absolute top-0 left-0 w-full h-32" style={{ backgroundImage: `linear-gradient(to right, ${theme.primaryColor}15, ${theme.primaryColor}05, transparent)` }}></div>
 
                 <div className="relative p-8 pt-16 flex flex-col md:flex-row items-center md:items-end gap-8">
                     {/* Avatar Section */}
@@ -256,7 +256,7 @@ export default function MyProfile() {
                         </h3>
                         <div className="space-y-6">
                             <div>
-                                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Allowed Modules</p>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Allowed Modules</p>
                                 <div className="flex flex-wrap gap-2">
                                     {(profile.allowedModules || []).slice(0, 6).map(mod => (
                                         <span key={mod} className="px-3 py-1 bg-white/10 hover:bg-white/20 transition-colors rounded-full text-[10px] font-bold border border-white/5 uppercase tracking-tight">
@@ -272,7 +272,7 @@ export default function MyProfile() {
                             </div>
 
                             <div>
-                                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Authorized Terminals</p>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Authorized Terminals</p>
                                 <div className="space-y-2">
                                     {(profile.terminals || []).map(t => (
                                         <div key={t.id} className="flex items-center justify-between text-xs font-bold text-slate-300 bg-white/5 p-2 rounded-xl">
@@ -287,7 +287,12 @@ export default function MyProfile() {
                     </div>
 
                     <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100">
-                        <h3 className="text-lg font-black text-slate-800 tracking-tight mb-6">Personal Life</h3>
+                        <h3 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-3 mb-8">
+                            <div className="w-10 h-10 rounded-xl bg-pink-50 flex items-center justify-center text-pink-500">
+                                <FiHeart size={20} />
+                            </div>
+                            Personal Life
+                        </h3>
                         <div className="space-y-6">
                             <InfoItem icon={<FiCalendar className="text-pink-500" />} label="Birth Date" value={formatDate(emp.dob)} />
                             <InfoItem icon={<FiAward className="text-red-500" />} label="Wedding Date" value={formatDate(emp.weddingDate)} />

@@ -25,26 +25,26 @@ export const validateEnv = () => {
 };
 
 export const getApiUrl = () => {
+    // 1. High priority: Explicitly set environment variable
     if (process.env.NEXT_PUBLIC_API_URL) {
         return process.env.NEXT_PUBLIC_API_URL;
     }
 
-    // In Browser: fallback to relative /api which works behind standard proxies
+    // 2. Browser context fallback logic
     if (typeof window !== 'undefined') {
-        const { hostname, protocol } = window.location;
+        const { hostname, protocol, port } = window.location;
 
-        // If we're on localhost or an IP, assume the backend is on port 5000
-        if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.match(/^\d+\.\d+\.\d+\.\d+$/)) {
-            if (process.env.NODE_ENV === 'production') {
-                console.warn('⚠️ Production build running on localhost without NEXT_PUBLIC_API_URL!');
-            }
-            return `${protocol}//${hostname}:5000/api`;
+        // If on localhost, assume the backend is on port 5000 (standard dev port)
+        if (hostname === 'localhost' || hostname === '127.0.0.1') {
+            return `http://${hostname}:5000/api`;
         }
 
-        // Otherwise, assume we're behind a standard proxy (e.g., Nginx) serving /api from the same host
+        // For production VPS: if we're on a domain but NO API url is provided,
+        // assume the backend is served via reverse proxy on the same host at /api
         return '/api';
     }
 
+    // 3. SSR context fallback
     return 'http://127.0.0.1:5000/api';
 };
 

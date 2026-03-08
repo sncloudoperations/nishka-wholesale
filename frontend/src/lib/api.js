@@ -8,11 +8,15 @@ const api = axios.create({
 
 export const getServerUrl = (path = '') => {
   const baseUrl = api.defaults.baseURL.replace('/api', '');
-  if (!path) return baseUrl;
+
+  // Handle relative baseURL like '/api' -> remove '/api' leaves empty string
+  const resolvedBase = baseUrl === '' ? (typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.host}` : '') : baseUrl;
+
+  if (!path) return resolvedBase;
   // Ensure path starts with /
   const cleanPath = path.startsWith('http') ? path : (path.startsWith('/') ? path : `/${path}`);
   if (path.startsWith('http')) return path; // Return as is if already full URL
-  return `${baseUrl}${cleanPath}`;
+  return `${resolvedBase}${cleanPath}`;
 };
 
 api.interceptors.request.use((config) => {

@@ -1,5 +1,6 @@
 const dotenv = require('dotenv');
 const path = require('path');
+const logger = require('./logger');
 
 // Load .env from backend root if not already loaded
 dotenv.config({ path: path.join(__dirname, '../.env') });
@@ -7,22 +8,23 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 const requiredEnvVars = [
     'DATABASE_URL',
     'JWT_SECRET',
-    'PORT'
+    'PORT',
+    'FRONTEND_URL'
 ];
 
 const validateEnv = () => {
     const missing = requiredEnvVars.filter(envVar => !process.env[envVar]);
 
     if (missing.length > 0) {
-        console.error('❌ Missing required environment variables:');
-        missing.forEach(m => console.error(`   - ${m}`));
-        console.error('\nPlease check your .env file. Refer to .env.example for required fields.');
+        logger.error('❌ Missing required environment variables:');
+        missing.forEach(m => logger.error(`   - ${m}`));
         process.exit(1);
     }
 
-    console.log('✅ Environment variables validated.');
-    console.log(`📡 Backend Port: ${process.env.PORT}`);
-    console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL || 'Not Set (CORS may fail)'}`);
+    logger.info('✅ Environment variables validated.');
+    logger.info(`📡 Backend Port: ${process.env.PORT}`);
+    logger.info(`🌐 Frontend URL: ${process.env.FRONTEND_URL}`);
+    logger.info(`🛠️  Node Environment: ${process.env.NODE_ENV || 'development'}`);
 };
 
 module.exports = { validateEnv };
