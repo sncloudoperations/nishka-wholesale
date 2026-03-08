@@ -43,6 +43,12 @@ exports.setup = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // Fetch all available modules to assign to the first admin
+    const modules = await prisma.module.findMany({
+      select: { key: true }
+    });
+    const moduleKeys = modules.map(m => m.key);
+
     // Transaction to create User and Company
     await prisma.$transaction([
       prisma.user.create({
@@ -51,7 +57,8 @@ exports.setup = async (req, res) => {
           name: name || 'Admin User',
           password: hashedPassword,
           role: 'admin',
-          branchId: null // Admin user doesn't need branch initially
+          branchId: null, // Admin user doesn't need branch initially
+          allowedModules: moduleKeys
         },
       }),
       prisma.companyProfile.create({

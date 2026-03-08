@@ -150,8 +150,83 @@ export default function ModelMaster() {
             const { data } = await api.get('/sub-categories');
             setSubCategories(data);
         } catch (error) {
-            console.error('Failed to fetch sub-categories');
+            toast.error('Failed to fetch sub-categories');
         }
+    };
+
+    // Sub-component for Image Carousel in Grid View
+    const ModelImageCarousel = ({ model, theme, setZoomImage }) => {
+        const images = [model.imageUrl, model.imageUrl2, model.imageUrl3].filter(Boolean);
+        const [currentIndex, setCurrentIndex] = useState(0);
+
+        if (images.length === 0) {
+            return (
+                <div className="w-full h-full flex items-center justify-center text-slate-300">
+                    <FiLayers size={48} />
+                </div>
+            );
+        }
+
+        return (
+            <div className="relative w-full h-full group/carousel">
+                {/* Images */}
+                <div className="w-full h-full overflow-hidden">
+                    <img
+                        src={`${getServerUrl()}${images[currentIndex]}`}
+                        alt={`${model.name} - ${currentIndex + 1}`}
+                        className="w-full h-full object-cover transition-all duration-500 group-hover/image:scale-110"
+                    />
+                </div>
+
+                {/* Zoom Button Overlay */}
+                <button
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        setZoomImage(`${getServerUrl()}${images[currentIndex]}`);
+                    }}
+                    className="absolute inset-0 bg-black/40 opacity-0 group-hover/image:opacity-100 flex items-center justify-center text-white transition-opacity z-10"
+                >
+                    <FiMaximize2 size={32} />
+                </button>
+
+                {/* Navigation Dots */}
+                {images.length > 1 && (
+                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
+                        {images.map((_, idx) => (
+                            <button
+                                key={idx}
+                                onClick={(e) => { e.stopPropagation(); setCurrentIndex(idx); }}
+                                className={`w-2 h-2 rounded-full transition-all duration-300 ${idx === currentIndex
+                                    ? 'w-4'
+                                    : 'bg-white/50 hover:bg-white'
+                                    }`}
+                                style={idx === currentIndex ? { backgroundColor: theme.primaryColor } : {}}
+                            />
+                        ))}
+                    </div>
+                )}
+
+                {/* Left/Right Overlays (Invisible but clickable areas for quick switching) */}
+                {images.length > 1 && (
+                    <>
+                        <div
+                            className="absolute left-0 top-0 bottom-0 w-1/4 z-10 cursor-pointer"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setCurrentIndex(prev => (prev === 0 ? images.length - 1 : prev - 1));
+                            }}
+                        />
+                        <div
+                            className="absolute right-0 top-0 bottom-0 w-1/4 z-10 cursor-pointer"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setCurrentIndex(prev => (prev === images.length - 1 ? 0 : prev + 1));
+                            }}
+                        />
+                    </>
+                )}
+            </div>
+        );
     };
 
     useEffect(() => {
@@ -926,26 +1001,11 @@ export default function ModelMaster() {
                                 <div key={model.id} className="card hover:shadow-lg transition-all group duration-300 flex flex-col">
                                     {/* Image Area */}
                                     <div className="relative aspect-square bg-slate-100 border-b border-slate-100 rounded-t-2xl overflow-hidden group/image">
-                                        {model.imageUrl ? (
-                                            <img
-                                                src={`${getServerUrl()}${model.imageUrl}`}
-                                                alt={model.name}
-                                                className="w-full h-full object-cover transition-transform duration-500 group-hover/image:scale-110"
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-slate-300">
-                                                <FiLayers size={48} />
-                                            </div>
-                                        )}
-                                        {/* Zoom Button Overlay */}
-                                        {model.imageUrl && (
-                                            <button
-                                                onClick={() => setZoomImage(`${getServerUrl()}${model.imageUrl}`)}
-                                                className="absolute inset-0 bg-black/40 opacity-0 group-hover/image:opacity-100 flex items-center justify-center text-white transition-opacity"
-                                            >
-                                                <FiMaximize2 size={32} />
-                                            </button>
-                                        )}
+                                        <ModelImageCarousel
+                                            model={model}
+                                            theme={theme}
+                                            setZoomImage={setZoomImage}
+                                        />
 
                                         {/* QR Code & Share Overlay */}
                                         <div className="absolute bottom-2 left-2 flex gap-2 items-end z-10 transition-all duration-300 translate-y-2 opacity-0 group-hover/image:translate-y-0 group-hover/image:opacity-100">

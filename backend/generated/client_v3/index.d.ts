@@ -598,6 +598,11 @@ export type SchemeCancellationRequest = $Result.DefaultSelection<Prisma.$SchemeC
  * 
  */
 export type CustomerFeedback = $Result.DefaultSelection<Prisma.$CustomerFeedbackPayload>
+/**
+ * Model Module
+ * 
+ */
+export type Module = $Result.DefaultSelection<Prisma.$ModulePayload>
 
 /**
  * Enums
@@ -1919,6 +1924,16 @@ export class PrismaClient<
     * ```
     */
   get customerFeedback(): Prisma.CustomerFeedbackDelegate<ExtArgs>;
+
+  /**
+   * `prisma.module`: Exposes CRUD operations for the **Module** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Modules
+    * const modules = await prisma.module.findMany()
+    * ```
+    */
+  get module(): Prisma.ModuleDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -2505,7 +2520,8 @@ export namespace Prisma {
     SchemeRegistration: 'SchemeRegistration',
     SchemeEMI: 'SchemeEMI',
     SchemeCancellationRequest: 'SchemeCancellationRequest',
-    CustomerFeedback: 'CustomerFeedback'
+    CustomerFeedback: 'CustomerFeedback',
+    Module: 'Module'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2522,7 +2538,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     meta: {
-      modelProps: 'user' | 'branch' | 'order' | 'orderItem' | 'companyProfile' | 'state' | 'processType' | 'customer' | 'supplier' | 'category' | 'subCategory' | 'product' | 'brand' | 'productStock' | 'purchase' | 'purchaseItem' | 'sale' | 'saleItem' | 'saleEditRequest' | 'expense' | 'payment' | 'quotation' | 'quotationItem' | 'stockTransfer' | 'stockTransferItem' | 'barcodeSetting' | 'posterTemplate' | 'employeeProfile' | 'biometricMachine' | 'biometricLog' | 'designation' | 'department' | 'attendance' | 'leaveRequest' | 'leaveType' | 'payroll' | 'lead' | 'cRMStage' | 'deal' | 'cRMTask' | 'missPunchRequest' | 'salaryAdvance' | 'accountGroup' | 'ledger' | 'branchLedgerBalance' | 'transactionPosting' | 'voucher' | 'journalEntry' | 'financialYear' | 'gSTSettings' | 'deliveryChallan' | 'deliveryChallanItem' | 'bank' | 'whatsAppSetting' | 'whatsAppLog' | 'terminal' | 'systemSetting' | 'chatMessage' | 'notification' | 'metalPrice' | 'productModel' | 'purchaseType' | 'transactionType' | 'oldGoldPurchase' | 'oldGoldItem' | 'stockApproval' | 'stockApprovalItem' | 'barcodeMaster' | 'barcodeReversal' | 'barcodeHistory' | 'stockLedger' | 'labelTemplate' | 'labelElement' | 'weighingScaleSetting' | 'tDS' | 'purchaseReturn' | 'purchaseReturnItem' | 'stoneType' | 'stoneCut' | 'stoneColor' | 'stoneClarity' | 'stoneMaster' | 'purchaseItemStone' | 'barcodeStone' | 'saleItemStone' | 'otherCharge' | 'noteItem' | 'sqlQueryLog' | 'integrationConfig' | 'syncHistory' | 'stickyNote' | 'voucherSequence' | 'wholesalePriceLevel' | 'wholesaleRateMaster' | 'wholesaleInvoice' | 'wholesaleInvoiceItem' | 'posLegacySaleItem' | 'posLegacySale' | 'posLegacyPayment' | 'stockVerification' | 'stockVerificationItem' | 'advancePlanMaster' | 'customerAdvance' | 'jobCard' | 'productionIssue' | 'productionIssueItem' | 'productionReceipt' | 'productionReceiptItem' | 'meltingVoucher' | 'meltingVoucherItem' | 'stoneSettingVoucher' | 'polishingVoucher' | 'schemeMaster' | 'schemeRegistration' | 'schemeEMI' | 'schemeCancellationRequest' | 'customerFeedback'
+      modelProps: 'user' | 'branch' | 'order' | 'orderItem' | 'companyProfile' | 'state' | 'processType' | 'customer' | 'supplier' | 'category' | 'subCategory' | 'product' | 'brand' | 'productStock' | 'purchase' | 'purchaseItem' | 'sale' | 'saleItem' | 'saleEditRequest' | 'expense' | 'payment' | 'quotation' | 'quotationItem' | 'stockTransfer' | 'stockTransferItem' | 'barcodeSetting' | 'posterTemplate' | 'employeeProfile' | 'biometricMachine' | 'biometricLog' | 'designation' | 'department' | 'attendance' | 'leaveRequest' | 'leaveType' | 'payroll' | 'lead' | 'cRMStage' | 'deal' | 'cRMTask' | 'missPunchRequest' | 'salaryAdvance' | 'accountGroup' | 'ledger' | 'branchLedgerBalance' | 'transactionPosting' | 'voucher' | 'journalEntry' | 'financialYear' | 'gSTSettings' | 'deliveryChallan' | 'deliveryChallanItem' | 'bank' | 'whatsAppSetting' | 'whatsAppLog' | 'terminal' | 'systemSetting' | 'chatMessage' | 'notification' | 'metalPrice' | 'productModel' | 'purchaseType' | 'transactionType' | 'oldGoldPurchase' | 'oldGoldItem' | 'stockApproval' | 'stockApprovalItem' | 'barcodeMaster' | 'barcodeReversal' | 'barcodeHistory' | 'stockLedger' | 'labelTemplate' | 'labelElement' | 'weighingScaleSetting' | 'tDS' | 'purchaseReturn' | 'purchaseReturnItem' | 'stoneType' | 'stoneCut' | 'stoneColor' | 'stoneClarity' | 'stoneMaster' | 'purchaseItemStone' | 'barcodeStone' | 'saleItemStone' | 'otherCharge' | 'noteItem' | 'sqlQueryLog' | 'integrationConfig' | 'syncHistory' | 'stickyNote' | 'voucherSequence' | 'wholesalePriceLevel' | 'wholesaleRateMaster' | 'wholesaleInvoice' | 'wholesaleInvoiceItem' | 'posLegacySaleItem' | 'posLegacySale' | 'posLegacyPayment' | 'stockVerification' | 'stockVerificationItem' | 'advancePlanMaster' | 'customerAdvance' | 'jobCard' | 'productionIssue' | 'productionIssueItem' | 'productionReceipt' | 'productionReceiptItem' | 'meltingVoucher' | 'meltingVoucherItem' | 'stoneSettingVoucher' | 'polishingVoucher' | 'schemeMaster' | 'schemeRegistration' | 'schemeEMI' | 'schemeCancellationRequest' | 'customerFeedback' | 'module'
       txIsolationLevel: Prisma.TransactionIsolationLevel
     },
     model: {
@@ -10245,6 +10261,72 @@ export namespace Prisma {
           count: {
             args: Prisma.CustomerFeedbackCountArgs<ExtArgs>,
             result: $Utils.Optional<CustomerFeedbackCountAggregateOutputType> | number
+          }
+        }
+      }
+      Module: {
+        payload: Prisma.$ModulePayload<ExtArgs>
+        fields: Prisma.ModuleFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ModuleFindUniqueArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModulePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ModuleFindUniqueOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModulePayload>
+          }
+          findFirst: {
+            args: Prisma.ModuleFindFirstArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModulePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ModuleFindFirstOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModulePayload>
+          }
+          findMany: {
+            args: Prisma.ModuleFindManyArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModulePayload>[]
+          }
+          create: {
+            args: Prisma.ModuleCreateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModulePayload>
+          }
+          createMany: {
+            args: Prisma.ModuleCreateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          delete: {
+            args: Prisma.ModuleDeleteArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModulePayload>
+          }
+          update: {
+            args: Prisma.ModuleUpdateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModulePayload>
+          }
+          deleteMany: {
+            args: Prisma.ModuleDeleteManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ModuleUpdateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          upsert: {
+            args: Prisma.ModuleUpsertArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModulePayload>
+          }
+          aggregate: {
+            args: Prisma.ModuleAggregateArgs<ExtArgs>,
+            result: $Utils.Optional<AggregateModule>
+          }
+          groupBy: {
+            args: Prisma.ModuleGroupByArgs<ExtArgs>,
+            result: $Utils.Optional<ModuleGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ModuleCountArgs<ExtArgs>,
+            result: $Utils.Optional<ModuleCountAggregateOutputType> | number
           }
         }
       }
@@ -82191,6 +82273,8 @@ export namespace Prisma {
     minTagWeight: Decimal | null
     maxTagWeight: Decimal | null
     imageUrl: string | null
+    imageUrl2: string | null
+    imageUrl3: string | null
     size: string | null
     designCode: string | null
     makingChargePercent: Decimal | null
@@ -82216,6 +82300,8 @@ export namespace Prisma {
     minTagWeight: Decimal | null
     maxTagWeight: Decimal | null
     imageUrl: string | null
+    imageUrl2: string | null
+    imageUrl3: string | null
     size: string | null
     designCode: string | null
     makingChargePercent: Decimal | null
@@ -82241,6 +82327,8 @@ export namespace Prisma {
     minTagWeight: number
     maxTagWeight: number
     imageUrl: number
+    imageUrl2: number
+    imageUrl3: number
     size: number
     designCode: number
     makingChargePercent: number
@@ -82298,6 +82386,8 @@ export namespace Prisma {
     minTagWeight?: true
     maxTagWeight?: true
     imageUrl?: true
+    imageUrl2?: true
+    imageUrl3?: true
     size?: true
     designCode?: true
     makingChargePercent?: true
@@ -82323,6 +82413,8 @@ export namespace Prisma {
     minTagWeight?: true
     maxTagWeight?: true
     imageUrl?: true
+    imageUrl2?: true
+    imageUrl3?: true
     size?: true
     designCode?: true
     makingChargePercent?: true
@@ -82348,6 +82440,8 @@ export namespace Prisma {
     minTagWeight?: true
     maxTagWeight?: true
     imageUrl?: true
+    imageUrl2?: true
+    imageUrl3?: true
     size?: true
     designCode?: true
     makingChargePercent?: true
@@ -82460,6 +82554,8 @@ export namespace Prisma {
     minTagWeight: Decimal | null
     maxTagWeight: Decimal | null
     imageUrl: string | null
+    imageUrl2: string | null
+    imageUrl3: string | null
     size: string | null
     designCode: string | null
     makingChargePercent: Decimal | null
@@ -82504,6 +82600,8 @@ export namespace Prisma {
     minTagWeight?: boolean
     maxTagWeight?: boolean
     imageUrl?: boolean
+    imageUrl2?: boolean
+    imageUrl3?: boolean
     size?: boolean
     designCode?: boolean
     makingChargePercent?: boolean
@@ -82540,6 +82638,8 @@ export namespace Prisma {
     minTagWeight?: boolean
     maxTagWeight?: boolean
     imageUrl?: boolean
+    imageUrl2?: boolean
+    imageUrl3?: boolean
     size?: boolean
     designCode?: boolean
     makingChargePercent?: boolean
@@ -82594,6 +82694,8 @@ export namespace Prisma {
       minTagWeight: Prisma.Decimal | null
       maxTagWeight: Prisma.Decimal | null
       imageUrl: string | null
+      imageUrl2: string | null
+      imageUrl3: string | null
       size: string | null
       designCode: string | null
       makingChargePercent: Prisma.Decimal | null
@@ -83029,6 +83131,8 @@ export namespace Prisma {
     readonly minTagWeight: FieldRef<"ProductModel", 'Decimal'>
     readonly maxTagWeight: FieldRef<"ProductModel", 'Decimal'>
     readonly imageUrl: FieldRef<"ProductModel", 'String'>
+    readonly imageUrl2: FieldRef<"ProductModel", 'String'>
+    readonly imageUrl3: FieldRef<"ProductModel", 'String'>
     readonly size: FieldRef<"ProductModel", 'String'>
     readonly designCode: FieldRef<"ProductModel", 'String'>
     readonly makingChargePercent: FieldRef<"ProductModel", 'Decimal'>
@@ -148375,6 +148479,921 @@ export namespace Prisma {
 
 
   /**
+   * Model Module
+   */
+
+  export type AggregateModule = {
+    _count: ModuleCountAggregateOutputType | null
+    _avg: ModuleAvgAggregateOutputType | null
+    _sum: ModuleSumAggregateOutputType | null
+    _min: ModuleMinAggregateOutputType | null
+    _max: ModuleMaxAggregateOutputType | null
+  }
+
+  export type ModuleAvgAggregateOutputType = {
+    id: number | null
+  }
+
+  export type ModuleSumAggregateOutputType = {
+    id: number | null
+  }
+
+  export type ModuleMinAggregateOutputType = {
+    id: number | null
+    key: string | null
+    name: string | null
+    group: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ModuleMaxAggregateOutputType = {
+    id: number | null
+    key: string | null
+    name: string | null
+    group: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ModuleCountAggregateOutputType = {
+    id: number
+    key: number
+    name: number
+    group: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ModuleAvgAggregateInputType = {
+    id?: true
+  }
+
+  export type ModuleSumAggregateInputType = {
+    id?: true
+  }
+
+  export type ModuleMinAggregateInputType = {
+    id?: true
+    key?: true
+    name?: true
+    group?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ModuleMaxAggregateInputType = {
+    id?: true
+    key?: true
+    name?: true
+    group?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ModuleCountAggregateInputType = {
+    id?: true
+    key?: true
+    name?: true
+    group?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ModuleAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Module to aggregate.
+     */
+    where?: ModuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Modules to fetch.
+     */
+    orderBy?: ModuleOrderByWithRelationInput | ModuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ModuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Modules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Modules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Modules
+    **/
+    _count?: true | ModuleCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ModuleAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ModuleSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ModuleMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ModuleMaxAggregateInputType
+  }
+
+  export type GetModuleAggregateType<T extends ModuleAggregateArgs> = {
+        [P in keyof T & keyof AggregateModule]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateModule[P]>
+      : GetScalarType<T[P], AggregateModule[P]>
+  }
+
+
+
+
+  export type ModuleGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ModuleWhereInput
+    orderBy?: ModuleOrderByWithAggregationInput | ModuleOrderByWithAggregationInput[]
+    by: ModuleScalarFieldEnum[] | ModuleScalarFieldEnum
+    having?: ModuleScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ModuleCountAggregateInputType | true
+    _avg?: ModuleAvgAggregateInputType
+    _sum?: ModuleSumAggregateInputType
+    _min?: ModuleMinAggregateInputType
+    _max?: ModuleMaxAggregateInputType
+  }
+
+  export type ModuleGroupByOutputType = {
+    id: number
+    key: string
+    name: string
+    group: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: ModuleCountAggregateOutputType | null
+    _avg: ModuleAvgAggregateOutputType | null
+    _sum: ModuleSumAggregateOutputType | null
+    _min: ModuleMinAggregateOutputType | null
+    _max: ModuleMaxAggregateOutputType | null
+  }
+
+  type GetModuleGroupByPayload<T extends ModuleGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ModuleGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ModuleGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ModuleGroupByOutputType[P]>
+            : GetScalarType<T[P], ModuleGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ModuleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    name?: boolean
+    group?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["module"]>
+
+  export type ModuleSelectScalar = {
+    id?: boolean
+    key?: boolean
+    name?: boolean
+    group?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+
+  export type $ModulePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Module"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      key: string
+      name: string
+      group: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["module"]>
+    composites: {}
+  }
+
+
+  type ModuleGetPayload<S extends boolean | null | undefined | ModuleDefaultArgs> = $Result.GetResult<Prisma.$ModulePayload, S>
+
+  type ModuleCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ModuleFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ModuleCountAggregateInputType | true
+    }
+
+  export interface ModuleDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Module'], meta: { name: 'Module' } }
+    /**
+     * Find zero or one Module that matches the filter.
+     * @param {ModuleFindUniqueArgs} args - Arguments to find a Module
+     * @example
+     * // Get one Module
+     * const module = await prisma.module.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUnique<T extends ModuleFindUniqueArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleFindUniqueArgs<ExtArgs>>
+    ): Prisma__ModuleClient<$Result.GetResult<Prisma.$ModulePayload<ExtArgs>, T, 'findUnique'> | null, null, ExtArgs>
+
+    /**
+     * Find one Module that matches the filter or throw an error  with `error.code='P2025'` 
+     *     if no matches were found.
+     * @param {ModuleFindUniqueOrThrowArgs} args - Arguments to find a Module
+     * @example
+     * // Get one Module
+     * const module = await prisma.module.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUniqueOrThrow<T extends ModuleFindUniqueOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleFindUniqueOrThrowArgs<ExtArgs>>
+    ): Prisma__ModuleClient<$Result.GetResult<Prisma.$ModulePayload<ExtArgs>, T, 'findUniqueOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find the first Module that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleFindFirstArgs} args - Arguments to find a Module
+     * @example
+     * // Get one Module
+     * const module = await prisma.module.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirst<T extends ModuleFindFirstArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleFindFirstArgs<ExtArgs>>
+    ): Prisma__ModuleClient<$Result.GetResult<Prisma.$ModulePayload<ExtArgs>, T, 'findFirst'> | null, null, ExtArgs>
+
+    /**
+     * Find the first Module that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleFindFirstOrThrowArgs} args - Arguments to find a Module
+     * @example
+     * // Get one Module
+     * const module = await prisma.module.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirstOrThrow<T extends ModuleFindFirstOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleFindFirstOrThrowArgs<ExtArgs>>
+    ): Prisma__ModuleClient<$Result.GetResult<Prisma.$ModulePayload<ExtArgs>, T, 'findFirstOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find zero or more Modules that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleFindManyArgs=} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Modules
+     * const modules = await prisma.module.findMany()
+     * 
+     * // Get first 10 Modules
+     * const modules = await prisma.module.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const moduleWithIdOnly = await prisma.module.findMany({ select: { id: true } })
+     * 
+    **/
+    findMany<T extends ModuleFindManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleFindManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ModulePayload<ExtArgs>, T, 'findMany'>>
+
+    /**
+     * Create a Module.
+     * @param {ModuleCreateArgs} args - Arguments to create a Module.
+     * @example
+     * // Create one Module
+     * const Module = await prisma.module.create({
+     *   data: {
+     *     // ... data to create a Module
+     *   }
+     * })
+     * 
+    **/
+    create<T extends ModuleCreateArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleCreateArgs<ExtArgs>>
+    ): Prisma__ModuleClient<$Result.GetResult<Prisma.$ModulePayload<ExtArgs>, T, 'create'>, never, ExtArgs>
+
+    /**
+     * Create many Modules.
+     *     @param {ModuleCreateManyArgs} args - Arguments to create many Modules.
+     *     @example
+     *     // Create many Modules
+     *     const module = await prisma.module.createMany({
+     *       data: {
+     *         // ... provide data here
+     *       }
+     *     })
+     *     
+    **/
+    createMany<T extends ModuleCreateManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleCreateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a Module.
+     * @param {ModuleDeleteArgs} args - Arguments to delete one Module.
+     * @example
+     * // Delete one Module
+     * const Module = await prisma.module.delete({
+     *   where: {
+     *     // ... filter to delete one Module
+     *   }
+     * })
+     * 
+    **/
+    delete<T extends ModuleDeleteArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleDeleteArgs<ExtArgs>>
+    ): Prisma__ModuleClient<$Result.GetResult<Prisma.$ModulePayload<ExtArgs>, T, 'delete'>, never, ExtArgs>
+
+    /**
+     * Update one Module.
+     * @param {ModuleUpdateArgs} args - Arguments to update one Module.
+     * @example
+     * // Update one Module
+     * const module = await prisma.module.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    update<T extends ModuleUpdateArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleUpdateArgs<ExtArgs>>
+    ): Prisma__ModuleClient<$Result.GetResult<Prisma.$ModulePayload<ExtArgs>, T, 'update'>, never, ExtArgs>
+
+    /**
+     * Delete zero or more Modules.
+     * @param {ModuleDeleteManyArgs} args - Arguments to filter Modules to delete.
+     * @example
+     * // Delete a few Modules
+     * const { count } = await prisma.module.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+    **/
+    deleteMany<T extends ModuleDeleteManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleDeleteManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Modules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Modules
+     * const module = await prisma.module.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    updateMany<T extends ModuleUpdateManyArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleUpdateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one Module.
+     * @param {ModuleUpsertArgs} args - Arguments to update or create a Module.
+     * @example
+     * // Update or create a Module
+     * const module = await prisma.module.upsert({
+     *   create: {
+     *     // ... data to create a Module
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Module we want to update
+     *   }
+     * })
+    **/
+    upsert<T extends ModuleUpsertArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleUpsertArgs<ExtArgs>>
+    ): Prisma__ModuleClient<$Result.GetResult<Prisma.$ModulePayload<ExtArgs>, T, 'upsert'>, never, ExtArgs>
+
+    /**
+     * Count the number of Modules.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleCountArgs} args - Arguments to filter Modules to count.
+     * @example
+     * // Count the number of Modules
+     * const count = await prisma.module.count({
+     *   where: {
+     *     // ... the filter for the Modules we want to count
+     *   }
+     * })
+    **/
+    count<T extends ModuleCountArgs>(
+      args?: Subset<T, ModuleCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ModuleCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Module.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ModuleAggregateArgs>(args: Subset<T, ModuleAggregateArgs>): Prisma.PrismaPromise<GetModuleAggregateType<T>>
+
+    /**
+     * Group by Module.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ModuleGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ModuleGroupByArgs['orderBy'] }
+        : { orderBy?: ModuleGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ModuleGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetModuleGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Module model
+   */
+  readonly fields: ModuleFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Module.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ModuleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: 'PrismaPromise';
+
+
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>;
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>;
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>;
+  }
+
+
+
+  /**
+   * Fields of the Module model
+   */ 
+  interface ModuleFieldRefs {
+    readonly id: FieldRef<"Module", 'Int'>
+    readonly key: FieldRef<"Module", 'String'>
+    readonly name: FieldRef<"Module", 'String'>
+    readonly group: FieldRef<"Module", 'String'>
+    readonly createdAt: FieldRef<"Module", 'DateTime'>
+    readonly updatedAt: FieldRef<"Module", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+
+  /**
+   * Module findUnique
+   */
+  export type ModuleFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Module
+     */
+    select?: ModuleSelect<ExtArgs> | null
+    /**
+     * Filter, which Module to fetch.
+     */
+    where: ModuleWhereUniqueInput
+  }
+
+
+  /**
+   * Module findUniqueOrThrow
+   */
+  export type ModuleFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Module
+     */
+    select?: ModuleSelect<ExtArgs> | null
+    /**
+     * Filter, which Module to fetch.
+     */
+    where: ModuleWhereUniqueInput
+  }
+
+
+  /**
+   * Module findFirst
+   */
+  export type ModuleFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Module
+     */
+    select?: ModuleSelect<ExtArgs> | null
+    /**
+     * Filter, which Module to fetch.
+     */
+    where?: ModuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Modules to fetch.
+     */
+    orderBy?: ModuleOrderByWithRelationInput | ModuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Modules.
+     */
+    cursor?: ModuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Modules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Modules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Modules.
+     */
+    distinct?: ModuleScalarFieldEnum | ModuleScalarFieldEnum[]
+  }
+
+
+  /**
+   * Module findFirstOrThrow
+   */
+  export type ModuleFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Module
+     */
+    select?: ModuleSelect<ExtArgs> | null
+    /**
+     * Filter, which Module to fetch.
+     */
+    where?: ModuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Modules to fetch.
+     */
+    orderBy?: ModuleOrderByWithRelationInput | ModuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Modules.
+     */
+    cursor?: ModuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Modules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Modules.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Modules.
+     */
+    distinct?: ModuleScalarFieldEnum | ModuleScalarFieldEnum[]
+  }
+
+
+  /**
+   * Module findMany
+   */
+  export type ModuleFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Module
+     */
+    select?: ModuleSelect<ExtArgs> | null
+    /**
+     * Filter, which Modules to fetch.
+     */
+    where?: ModuleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Modules to fetch.
+     */
+    orderBy?: ModuleOrderByWithRelationInput | ModuleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Modules.
+     */
+    cursor?: ModuleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Modules from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Modules.
+     */
+    skip?: number
+    distinct?: ModuleScalarFieldEnum | ModuleScalarFieldEnum[]
+  }
+
+
+  /**
+   * Module create
+   */
+  export type ModuleCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Module
+     */
+    select?: ModuleSelect<ExtArgs> | null
+    /**
+     * The data needed to create a Module.
+     */
+    data: XOR<ModuleCreateInput, ModuleUncheckedCreateInput>
+  }
+
+
+  /**
+   * Module createMany
+   */
+  export type ModuleCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Modules.
+     */
+    data: ModuleCreateManyInput | ModuleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+
+  /**
+   * Module update
+   */
+  export type ModuleUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Module
+     */
+    select?: ModuleSelect<ExtArgs> | null
+    /**
+     * The data needed to update a Module.
+     */
+    data: XOR<ModuleUpdateInput, ModuleUncheckedUpdateInput>
+    /**
+     * Choose, which Module to update.
+     */
+    where: ModuleWhereUniqueInput
+  }
+
+
+  /**
+   * Module updateMany
+   */
+  export type ModuleUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Modules.
+     */
+    data: XOR<ModuleUpdateManyMutationInput, ModuleUncheckedUpdateManyInput>
+    /**
+     * Filter which Modules to update
+     */
+    where?: ModuleWhereInput
+  }
+
+
+  /**
+   * Module upsert
+   */
+  export type ModuleUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Module
+     */
+    select?: ModuleSelect<ExtArgs> | null
+    /**
+     * The filter to search for the Module to update in case it exists.
+     */
+    where: ModuleWhereUniqueInput
+    /**
+     * In case the Module found by the `where` argument doesn't exist, create a new Module with this data.
+     */
+    create: XOR<ModuleCreateInput, ModuleUncheckedCreateInput>
+    /**
+     * In case the Module was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ModuleUpdateInput, ModuleUncheckedUpdateInput>
+  }
+
+
+  /**
+   * Module delete
+   */
+  export type ModuleDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Module
+     */
+    select?: ModuleSelect<ExtArgs> | null
+    /**
+     * Filter which Module to delete.
+     */
+    where: ModuleWhereUniqueInput
+  }
+
+
+  /**
+   * Module deleteMany
+   */
+  export type ModuleDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Modules to delete
+     */
+    where?: ModuleWhereInput
+  }
+
+
+  /**
+   * Module without action
+   */
+  export type ModuleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Module
+     */
+    select?: ModuleSelect<ExtArgs> | null
+  }
+
+
+
+  /**
    * Enums
    */
 
@@ -149510,6 +150529,8 @@ export namespace Prisma {
     minTagWeight: 'minTagWeight',
     maxTagWeight: 'maxTagWeight',
     imageUrl: 'imageUrl',
+    imageUrl2: 'imageUrl2',
+    imageUrl3: 'imageUrl3',
     size: 'size',
     designCode: 'designCode',
     makingChargePercent: 'makingChargePercent',
@@ -150818,6 +151839,18 @@ export namespace Prisma {
   };
 
   export type CustomerFeedbackScalarFieldEnum = (typeof CustomerFeedbackScalarFieldEnum)[keyof typeof CustomerFeedbackScalarFieldEnum]
+
+
+  export const ModuleScalarFieldEnum: {
+    id: 'id',
+    key: 'key',
+    name: 'name',
+    group: 'group',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ModuleScalarFieldEnum = (typeof ModuleScalarFieldEnum)[keyof typeof ModuleScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -157296,6 +158329,8 @@ export namespace Prisma {
     minTagWeight?: DecimalNullableFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: DecimalNullableFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
     imageUrl?: StringNullableFilter<"ProductModel"> | string | null
+    imageUrl2?: StringNullableFilter<"ProductModel"> | string | null
+    imageUrl3?: StringNullableFilter<"ProductModel"> | string | null
     size?: StringNullableFilter<"ProductModel"> | string | null
     designCode?: StringNullableFilter<"ProductModel"> | string | null
     makingChargePercent?: DecimalNullableFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
@@ -157331,6 +158366,8 @@ export namespace Prisma {
     minTagWeight?: SortOrderInput | SortOrder
     maxTagWeight?: SortOrderInput | SortOrder
     imageUrl?: SortOrderInput | SortOrder
+    imageUrl2?: SortOrderInput | SortOrder
+    imageUrl3?: SortOrderInput | SortOrder
     size?: SortOrderInput | SortOrder
     designCode?: SortOrderInput | SortOrder
     makingChargePercent?: SortOrderInput | SortOrder
@@ -157370,6 +158407,8 @@ export namespace Prisma {
     minTagWeight?: DecimalNullableFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: DecimalNullableFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
     imageUrl?: StringNullableFilter<"ProductModel"> | string | null
+    imageUrl2?: StringNullableFilter<"ProductModel"> | string | null
+    imageUrl3?: StringNullableFilter<"ProductModel"> | string | null
     size?: StringNullableFilter<"ProductModel"> | string | null
     makingChargePercent?: DecimalNullableFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
     makingChargePerGram?: DecimalNullableFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
@@ -157404,6 +158443,8 @@ export namespace Prisma {
     minTagWeight?: SortOrderInput | SortOrder
     maxTagWeight?: SortOrderInput | SortOrder
     imageUrl?: SortOrderInput | SortOrder
+    imageUrl2?: SortOrderInput | SortOrder
+    imageUrl3?: SortOrderInput | SortOrder
     size?: SortOrderInput | SortOrder
     designCode?: SortOrderInput | SortOrder
     makingChargePercent?: SortOrderInput | SortOrder
@@ -157437,6 +158478,8 @@ export namespace Prisma {
     minTagWeight?: DecimalNullableWithAggregatesFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: DecimalNullableWithAggregatesFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
     imageUrl?: StringNullableWithAggregatesFilter<"ProductModel"> | string | null
+    imageUrl2?: StringNullableWithAggregatesFilter<"ProductModel"> | string | null
+    imageUrl3?: StringNullableWithAggregatesFilter<"ProductModel"> | string | null
     size?: StringNullableWithAggregatesFilter<"ProductModel"> | string | null
     designCode?: StringNullableWithAggregatesFilter<"ProductModel"> | string | null
     makingChargePercent?: DecimalNullableWithAggregatesFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
@@ -164320,6 +165363,65 @@ export namespace Prisma {
     feedback?: StringNullableWithAggregatesFilter<"CustomerFeedback"> | string | null
     source?: StringWithAggregatesFilter<"CustomerFeedback"> | string
     collectedAt?: DateTimeWithAggregatesFilter<"CustomerFeedback"> | Date | string
+  }
+
+  export type ModuleWhereInput = {
+    AND?: ModuleWhereInput | ModuleWhereInput[]
+    OR?: ModuleWhereInput[]
+    NOT?: ModuleWhereInput | ModuleWhereInput[]
+    id?: IntFilter<"Module"> | number
+    key?: StringFilter<"Module"> | string
+    name?: StringFilter<"Module"> | string
+    group?: StringNullableFilter<"Module"> | string | null
+    createdAt?: DateTimeFilter<"Module"> | Date | string
+    updatedAt?: DateTimeFilter<"Module"> | Date | string
+  }
+
+  export type ModuleOrderByWithRelationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    group?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ModuleWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    key?: string
+    AND?: ModuleWhereInput | ModuleWhereInput[]
+    OR?: ModuleWhereInput[]
+    NOT?: ModuleWhereInput | ModuleWhereInput[]
+    name?: StringFilter<"Module"> | string
+    group?: StringNullableFilter<"Module"> | string | null
+    createdAt?: DateTimeFilter<"Module"> | Date | string
+    updatedAt?: DateTimeFilter<"Module"> | Date | string
+  }, "id" | "key">
+
+  export type ModuleOrderByWithAggregationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    group?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ModuleCountOrderByAggregateInput
+    _avg?: ModuleAvgOrderByAggregateInput
+    _max?: ModuleMaxOrderByAggregateInput
+    _min?: ModuleMinOrderByAggregateInput
+    _sum?: ModuleSumOrderByAggregateInput
+  }
+
+  export type ModuleScalarWhereWithAggregatesInput = {
+    AND?: ModuleScalarWhereWithAggregatesInput | ModuleScalarWhereWithAggregatesInput[]
+    OR?: ModuleScalarWhereWithAggregatesInput[]
+    NOT?: ModuleScalarWhereWithAggregatesInput | ModuleScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"Module"> | number
+    key?: StringWithAggregatesFilter<"Module"> | string
+    name?: StringWithAggregatesFilter<"Module"> | string
+    group?: StringNullableWithAggregatesFilter<"Module"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Module"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Module"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -171246,6 +172348,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -171277,6 +172381,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -171307,6 +172413,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -171338,6 +172446,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -171369,6 +172479,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -171393,6 +172505,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -171414,6 +172528,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -179209,6 +180325,66 @@ export namespace Prisma {
     collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ModuleCreateInput = {
+    key: string
+    name: string
+    group?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModuleUncheckedCreateInput = {
+    id?: number
+    key: string
+    name: string
+    group?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModuleUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    group?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModuleUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    group?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModuleCreateManyInput = {
+    id?: number
+    key: string
+    name: string
+    group?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModuleUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    group?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModuleUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    group?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -184412,6 +185588,8 @@ export namespace Prisma {
     minTagWeight?: SortOrder
     maxTagWeight?: SortOrder
     imageUrl?: SortOrder
+    imageUrl2?: SortOrder
+    imageUrl3?: SortOrder
     size?: SortOrder
     designCode?: SortOrder
     makingChargePercent?: SortOrder
@@ -184452,6 +185630,8 @@ export namespace Prisma {
     minTagWeight?: SortOrder
     maxTagWeight?: SortOrder
     imageUrl?: SortOrder
+    imageUrl2?: SortOrder
+    imageUrl3?: SortOrder
     size?: SortOrder
     designCode?: SortOrder
     makingChargePercent?: SortOrder
@@ -184477,6 +185657,8 @@ export namespace Prisma {
     minTagWeight?: SortOrder
     maxTagWeight?: SortOrder
     imageUrl?: SortOrder
+    imageUrl2?: SortOrder
+    imageUrl3?: SortOrder
     size?: SortOrder
     designCode?: SortOrder
     makingChargePercent?: SortOrder
@@ -189538,6 +190720,41 @@ export namespace Prisma {
     userId?: SortOrder
     salesmanId?: SortOrder
     rating?: SortOrder
+  }
+
+  export type ModuleCountOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    group?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ModuleAvgOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type ModuleMaxOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    group?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ModuleMinOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    group?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ModuleSumOrderByAggregateInput = {
+    id?: SortOrder
   }
 
   export type AttendanceCreateNestedManyWithoutUserInput = {
@@ -206534,6 +207751,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -206564,6 +207783,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -207708,6 +208929,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -207738,6 +208961,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -208348,6 +209573,8 @@ export namespace Prisma {
     minTagWeight?: DecimalNullableFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: DecimalNullableFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
     imageUrl?: StringNullableFilter<"ProductModel"> | string | null
+    imageUrl2?: StringNullableFilter<"ProductModel"> | string | null
+    imageUrl3?: StringNullableFilter<"ProductModel"> | string | null
     size?: StringNullableFilter<"ProductModel"> | string | null
     designCode?: StringNullableFilter<"ProductModel"> | string | null
     makingChargePercent?: DecimalNullableFilter<"ProductModel"> | Decimal | DecimalJsLike | number | string | null
@@ -209509,6 +210736,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -209539,6 +210768,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -209616,6 +210847,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -209646,6 +210879,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -211445,6 +212680,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -211475,6 +212712,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -211931,6 +213170,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -211961,6 +213202,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -212710,6 +213953,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -212740,6 +213985,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -213394,6 +214641,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -213424,6 +214673,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -234146,6 +235397,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -234176,6 +235429,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -235125,6 +236380,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -235155,6 +236412,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -235977,6 +237236,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -236007,6 +237268,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -236310,6 +237573,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -236340,6 +237605,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -245421,6 +246688,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -245451,6 +246720,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -245813,6 +247084,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -245843,6 +247116,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -256117,6 +257392,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -257291,6 +258568,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -257321,6 +258600,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -257351,6 +258632,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -258606,6 +259889,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -258636,6 +259921,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -258666,6 +259953,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -260040,6 +261329,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -260233,6 +261524,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -260263,6 +261556,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -260293,6 +261588,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -260535,6 +261832,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -260558,6 +261857,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -260588,6 +261889,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -260618,6 +261921,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -261541,6 +262846,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -261571,6 +262878,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -261601,6 +262910,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -261665,6 +262976,8 @@ export namespace Prisma {
     minTagWeight?: Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: Decimal | DecimalJsLike | number | string | null
     imageUrl?: string | null
+    imageUrl2?: string | null
+    imageUrl3?: string | null
     size?: string | null
     designCode?: string | null
     makingChargePercent?: Decimal | DecimalJsLike | number | string | null
@@ -261834,6 +263147,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -261864,6 +263179,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -261894,6 +263211,8 @@ export namespace Prisma {
     minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl2?: NullableStringFieldUpdateOperationsInput | string | null
+    imageUrl3?: NullableStringFieldUpdateOperationsInput | string | null
     size?: NullableStringFieldUpdateOperationsInput | string | null
     designCode?: NullableStringFieldUpdateOperationsInput | string | null
     makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -269771,6 +271090,10 @@ export namespace Prisma {
      * @deprecated Use CustomerFeedbackDefaultArgs instead
      */
     export type CustomerFeedbackArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = CustomerFeedbackDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ModuleDefaultArgs instead
+     */
+    export type ModuleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ModuleDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

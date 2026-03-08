@@ -2593,3 +2593,13 @@ model CustomerFeedback {
   @@index([customerId])
   @@index([saleId])
 }
+
+model Module {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique // e.g., 'MASTER:Branch Master' or 'DASHBOARD'
+  name      String
+  group     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+

@@ -1049,6 +1049,8 @@ exports.Prisma.ProductModelScalarFieldEnum = {
   minTagWeight: 'minTagWeight',
   maxTagWeight: 'maxTagWeight',
   imageUrl: 'imageUrl',
+  imageUrl2: 'imageUrl2',
+  imageUrl3: 'imageUrl3',
   size: 'size',
   designCode: 'designCode',
   makingChargePercent: 'makingChargePercent',
@@ -2188,6 +2190,15 @@ exports.Prisma.CustomerFeedbackScalarFieldEnum = {
   collectedAt: 'collectedAt'
 };
 
+exports.Prisma.ModuleScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  name: 'name',
+  group: 'group',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2344,7 +2355,8 @@ exports.Prisma.ModelName = {
   SchemeRegistration: 'SchemeRegistration',
   SchemeEMI: 'SchemeEMI',
   SchemeCancellationRequest: 'SchemeCancellationRequest',
-  CustomerFeedback: 'CustomerFeedback'
+  CustomerFeedback: 'CustomerFeedback',
+  Module: 'Module'
 };
 
 /**

@@ -272,11 +272,13 @@ exports.updateProductModel = async (req, res) => {
         let allowedBranchesUpdate = undefined;
         if (allowedBranchIds !== undefined) {
             let ids = allowedBranchIds;
-            if (typeof ids === 'string') {
+            if (typeof ids === 'string' && ids.trim() !== '') {
                 try { ids = JSON.parse(ids); } catch (e) { ids = []; }
+            } else if (typeof ids === 'string') {
+                ids = [];
             }
             if (Array.isArray(ids)) {
-                allowedBranchesUpdate = { set: ids.map(id => ({ id: parseInt(id) })) };
+                allowedBranchesUpdate = { set: ids.filter(id => id != null && id !== '').map(id => ({ id: parseInt(id) })) };
             }
         }
 
@@ -285,27 +287,32 @@ exports.updateProductModel = async (req, res) => {
             data: {
                 name,
                 designCode,
-                touchPercent: touchPercent ? parseFloat(touchPercent) : undefined,
+                touchPercent: (touchPercent != null && touchPercent !== '') ? parseFloat(touchPercent) : undefined,
                 touchCode,
                 imageUrl,
                 imageUrl2,
                 imageUrl3,
-                categoryId: categoryId ? parseInt(categoryId) : undefined,
-                subCategoryId: subCategoryId ? parseInt(subCategoryId) : undefined,
-                branchId: branchId ? parseInt(branchId) : null,
-                brandId: brandId ? parseInt(brandId) : null,
+                categoryId: (categoryId != null && categoryId !== '') ? parseInt(categoryId) : undefined,
+                subCategoryId: (subCategoryId != null && subCategoryId !== '') ? parseInt(subCategoryId) : (subCategoryId === '' ? null : undefined),
+                branchId: (branchId != null && branchId !== '') ? parseInt(branchId) : (branchId === '' ? null : undefined),
+                brandId: (brandId != null && brandId !== '') ? parseInt(brandId) : (brandId === '' ? null : undefined),
                 isActive: isActive !== undefined ? (isActive === 'true' || isActive === true) : undefined,
-                minTagWeight: minTagWeight ? parseFloat(minTagWeight) : undefined,
-                maxTagWeight: maxTagWeight ? parseFloat(maxTagWeight) : undefined,
+                minTagWeight: (minTagWeight != null && minTagWeight !== '') ? parseFloat(minTagWeight) : undefined,
+                maxTagWeight: (maxTagWeight != null && maxTagWeight !== '') ? parseFloat(maxTagWeight) : undefined,
                 size: size !== undefined ? size : undefined,
-                makingChargePercent: makingChargePercent ? parseFloat(makingChargePercent) : undefined,
-                makingChargePerGram: makingChargePerGram ? parseFloat(makingChargePerGram) : undefined,
-                makingChargeFixed: makingChargeFixed ? parseFloat(makingChargeFixed) : undefined,
-                mrpRate: mrpRate ? parseFloat(mrpRate) : undefined,
+                makingChargePercent: (makingChargePercent != null && makingChargePercent !== '') ? parseFloat(makingChargePercent) : undefined,
+                makingChargePerGram: (makingChargePerGram != null && makingChargePerGram !== '') ? parseFloat(makingChargePerGram) : undefined,
+                makingChargeFixed: (makingChargeFixed != null && makingChargeFixed !== '') ? parseFloat(makingChargeFixed) : undefined,
+                mrpRate: (mrpRate != null && mrpRate !== '') ? parseFloat(mrpRate) : undefined,
                 isMrpTaxInclusive: isMrpTaxInclusive !== undefined ? (isMrpTaxInclusive === 'true' || isMrpTaxInclusive === true) : undefined,
                 useTouchCalculation: useTouchCalculation !== undefined ? (useTouchCalculation === 'true' || useTouchCalculation === true) : undefined,
-                products: req.body.productIds ? {
-                    set: JSON.parse(req.body.productIds).map(id => ({ id: parseInt(id) }))
+                products: (req.body.productIds != null && req.body.productIds !== '') ? {
+                    set: (() => {
+                        try {
+                            const pIds = typeof req.body.productIds === 'string' ? JSON.parse(req.body.productIds) : req.body.productIds;
+                            return Array.isArray(pIds) ? pIds.filter(pid => pid != null && pid !== '').map(pid => ({ id: parseInt(pid) })) : [];
+                        } catch (e) { return []; }
+                    })()
                 } : undefined,
                 allowedBranches: allowedBranchesUpdate // Update allowed branches
             },
