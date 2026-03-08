@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api, { getServerUrl } from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
-import { FiUser, FiMail, FiPhone, FiMapPin, FiBriefcase, FiLayers, FiCalendar, FiDollarSign, FiCreditCard, FiHash, FiClock, FiFileText, FiAward, FiSettings } from 'react-icons/fi';
+import { FiUser, FiMail, FiPhone, FiMapPin, FiBriefcase, FiLayers, FiCalendar, FiDollarSign, FiCreditCard, FiHash, FiClock, FiFileText, FiAward, FiSettings, FiActivity, FiHeart, FiDownload, FiPaperclip } from 'react-icons/fi';
 import { formatDate } from '@/utils/dateUtils';
 import { toast } from 'react-toastify';
 
@@ -159,6 +159,91 @@ export default function MyProfile() {
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100">
+                        <h3 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-3 mb-8">
+                            <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-500">
+                                <FiHeart size={20} />
+                            </div>
+                            Family Details
+                        </h3>
+
+                        {(!emp.familyDetails || emp.familyDetails.length === 0) ? (
+                            <div className="text-center py-10 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+                                <p className="text-xs text-slate-400 font-medium tracking-tight">No family details provided</p>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {emp.familyDetails.map((member, idx) => (
+                                    <div key={idx} className="p-6 bg-slate-50 rounded-3xl border border-slate-100 relative group overflow-hidden">
+                                        <div className="absolute top-0 right-0 w-24 h-24 bg-red-500/5 rounded-full -mr-8 -mt-8 blur-2xl"></div>
+                                        <div className="flex items-center gap-4 relative">
+                                            <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-red-400">
+                                                <FiUser size={20} />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-black text-slate-800 tracking-tight">{member.name}</p>
+                                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{member.relation}</p>
+                                            </div>
+                                        </div>
+                                        <div className="mt-4 pt-4 border-t border-slate-200/50 grid grid-cols-2 gap-4">
+                                            <div>
+                                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Phone</p>
+                                                <p className="text-xs font-bold text-slate-700">{member.phone || 'N/A'}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">DOB</p>
+                                                <p className="text-xs font-bold text-slate-700">{formatDate(member.dob)}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100">
+                        <h3 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-3 mb-8">
+                            <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-500">
+                                <FiFileText size={20} />
+                            </div>
+                            Documents & Attachments
+                        </h3>
+
+                        {(!emp.documents || emp.documents.length === 0) ? (
+                            <div className="text-center py-10 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+                                <p className="text-xs text-slate-400 font-medium tracking-tight">No documents attached</p>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {emp.documents.map((doc, idx) => (
+                                    <div key={idx} className="p-5 bg-slate-50 rounded-3xl border border-slate-100 flex flex-col items-center text-center group hover:bg-white hover:shadow-xl transition-all duration-300">
+                                        <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-blue-400 mb-4 group-hover:scale-110 transition-transform">
+                                            <FiPaperclip size={20} />
+                                        </div>
+                                        <p className="text-xs font-black text-slate-800 tracking-tight mb-1 line-clamp-1">{doc.type}</p>
+                                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-4">#{doc.number || 'N/A'}</p>
+
+                                        {doc.fileUrl && (
+                                            <a
+                                                href={`${getServerUrl()}${doc.fileUrl}`}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="mt-auto w-full py-2 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-primary transition-colors"
+                                            >
+                                                <FiDownload size={12} /> Download
+                                            </a>
+                                        )}
+                                        {doc.expiry && (
+                                            <div className="mt-3 pt-3 border-t border-slate-200 w-full">
+                                                <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Expires: {formatDate(doc.expiry)}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 

@@ -15,6 +15,7 @@ import { FiShoppingCart } from 'react-icons/fi';
 import SearchableSelect from '@/components/SearchableSelect';
 import MultiSearchableSelect from '@/components/MultiSearchableSelect';
 import { showDeleteConfirm, showSuccess, showError } from '@/utils/sweetAlert';
+import { compressImage } from '@/utils/imageUtils';
 
 export default function ModelMaster() {
     const { theme } = useTheme();
@@ -403,9 +404,21 @@ export default function ModelMaster() {
             data.append('productIds', JSON.stringify(formData.productIds));
         }
         if (branchId) data.append('branchId', branchId);
-        if (formData.image) data.append('image', formData.image);
-        if (formData.image2) data.append('image2', formData.image2);
-        if (formData.image3) data.append('image3', formData.image3);
+
+        // Compress and append images
+        if (formData.image) {
+            const compressed = await compressImage(formData.image);
+            data.append('image', compressed);
+        }
+        if (formData.image2) {
+            const compressed = await compressImage(formData.image2);
+            data.append('image2', compressed);
+        }
+        if (formData.image3) {
+            const compressed = await compressImage(formData.image3);
+            data.append('image3', compressed);
+        }
+
         if (formData.allowedBranchIds && formData.allowedBranchIds.length > 0) {
             data.append('allowedBranchIds', JSON.stringify(formData.allowedBranchIds));
         }
@@ -434,7 +447,13 @@ export default function ModelMaster() {
             resetForm();
             fetchModels();
         } catch (error) {
-            toast.error(error.response?.data?.error || 'Operation failed');
+            console.error('Model Master Operation Error:', error);
+            if (!error.response) {
+                toast.error('Network Error: Could not connect to server. Please check your internet or SSL certificate.');
+                console.warn('Possible causes: AdBlocker, SSL Mismatch, or Cloudflare/Proxy timeout.');
+            } else {
+                toast.error(error.response?.data?.error || 'Operation failed');
+            }
         }
     };
 

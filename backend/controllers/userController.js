@@ -92,7 +92,7 @@ exports.createUser = async (req, res) => {
     username, password, name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
-    themeColor, weekOffDay, biometricId
+    themeColor, weekOffDay, biometricId, familyDetails, documents
   } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { username } });
@@ -175,7 +175,9 @@ exports.createUser = async (req, res) => {
             branchName,
             biometricId: biometricId || null,
             dob: dob ? new Date(dob) : null,
-            weddingDate: weddingDate ? new Date(weddingDate) : null
+            weddingDate: weddingDate ? new Date(weddingDate) : null,
+            familyDetails: familyDetails || [],
+            documents: documents || []
           }
         }
       }
@@ -269,7 +271,7 @@ exports.updateUser = async (req, res) => {
     name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
-    weekOffDay, biometricId
+    weekOffDay, biometricId, familyDetails, documents
     // themeColor is already extracted above
   } = req.body;
 
@@ -327,7 +329,9 @@ exports.updateUser = async (req, res) => {
             branchName,
             biometricId: biometricId || null,
             dob: dob ? new Date(dob) : null,
-            weddingDate: weddingDate ? new Date(weddingDate) : null
+            weddingDate: weddingDate ? new Date(weddingDate) : null,
+            familyDetails: familyDetails !== undefined ? familyDetails : undefined,
+            documents: documents !== undefined ? documents : undefined
           },
           update: {
             designationId,
@@ -343,7 +347,9 @@ exports.updateUser = async (req, res) => {
             branchName,
             biometricId: biometricId || null,
             dob: dob ? new Date(dob) : null,
-            weddingDate: weddingDate ? new Date(weddingDate) : null
+            weddingDate: weddingDate ? new Date(weddingDate) : null,
+            familyDetails: familyDetails !== undefined ? familyDetails : undefined,
+            documents: documents !== undefined ? documents : undefined
           }
         }
       }
@@ -400,5 +406,23 @@ exports.uploadProfileImage = async (req, res) => {
   } catch (err) {
     console.error('Upload Error:', err);
     res.status(500).json({ error: err.message, stack: err.stack });
+  }
+};
+
+// Upload Employee Document
+exports.uploadDocument = async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ message: 'No file provided' });
+  }
+
+  try {
+    const fileUrl = `/uploads/${req.file.filename}`;
+    res.json({
+      message: 'Document uploaded successfully',
+      fileUrl: fileUrl,
+      fileName: req.file.originalname
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };

@@ -235,13 +235,16 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
     );
   }
 
-  return (
-    <nav className="bg-gradient-to-r from-primary-dark to-primary px-4 h-12 flex items-center justify-between gap-1 shadow-md relative z-30">
-      <div className="flex items-center gap-1">
+  // Split groups for "More" menu on smaller screens
+  const VISIBLE_COUNT = 8; // Adjust based on common screen sizes
+  const primaryGroups = filteredGroups.slice(0, VISIBLE_COUNT);
+  const overflowGroups = filteredGroups.slice(VISIBLE_COUNT);
 
-        {/* Dynamic Menu Groups */}
-        <div className="flex items-center gap-1">
-          {filteredGroups.map((group, idx) => (
+  return (
+    <nav className="bg-gradient-to-r from-primary-dark to-primary px-2 xl:px-4 h-12 flex items-center justify-between gap-1 shadow-md relative z-30 overflow-visible">
+      <div className="flex items-center gap-0.5 xl:gap-1 flex-1 min-w-0">
+        <div className="flex items-center gap-0.5 xl:gap-1">
+          {primaryGroups.map((group, idx) => (
             <div
               key={idx}
               className="relative group h-full flex items-center"
@@ -250,21 +253,21 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
             >
               <button
                 onClick={() => setActiveDropdown(activeDropdown === group.title ? null : group.title)}
-                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold capitalize tracking-normal transition-all
+                className={`flex items-center gap-1 xl:gap-1.5 px-2 xl:px-4 py-1.5 rounded-full text-[11px] xl:text-sm font-semibold capitalize tracking-normal transition-all whitespace-nowrap
                         ${activeDropdown === group.title
                     ? 'bg-white text-primary-dark shadow-sm transform scale-105'
                     : 'text-white/90 hover:bg-white/20 hover:text-white'}
                     `}
               >
-                {group.icon && <group.icon className="text-lg" />}
-                <span>{group.title.toLowerCase()}</span>
+                {group.icon && <group.icon className="text-base xl:text-lg" />}
+                <span className="hidden sm:inline">{group.title.toLowerCase()}</span>
                 <FiChevronDown className={`transition-transform duration-200 ${activeDropdown === group.title ? 'rotate-180' : 'opacity-70'}`} />
               </button>
 
               {/* Dropdown Menu */}
               {activeDropdown === group.title && (
                 <div
-                  className="absolute top-full left-0 w-64 pt-2 z-50"
+                  className="absolute top-full left-0 w-64 pt-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
                   onMouseEnter={() => handleMouseEnter(group.title)}
                 >
                   <div className="bg-white border text-left border-gray-100 rounded-lg shadow-xl py-2 pb-12 max-h-[70vh] overflow-y-auto thin-scrollbar">
@@ -312,7 +315,6 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                                       ${isExpanded ? 'bg-primary-light/30' : 'hover:bg-slate-50'}`}
                           >
                             <div className="flex items-center gap-2">
-                              {/* Small accent dot or icon could go here if needed */}
                               <span className={`text-[11px] font-bold uppercase tracking-wider transition-colors duration-200
                                               ${isExpanded ? 'text-primary-dark' : 'text-slate-400'}`}>
                                 {sg.name}
@@ -349,20 +351,92 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
               )}
             </div>
           ))}
+
+          {/* More Menu for Overflow */}
+          {overflowGroups.length > 0 && (
+            <div
+              className="relative group h-full flex items-center"
+              onMouseEnter={() => handleMouseEnter('OVERFLOW_MORE')}
+              onMouseLeave={handleMouseLeave}
+            >
+              <button
+                onClick={() => setActiveDropdown(activeDropdown === 'OVERFLOW_MORE' ? null : 'OVERFLOW_MORE')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs xl:text-sm font-black uppercase tracking-widest transition-all
+                        ${activeDropdown === 'OVERFLOW_MORE'
+                    ? 'bg-white text-primary-dark shadow-sm'
+                    : 'text-white/80 hover:bg-white/20 hover:text-white'}
+                `}
+              >
+                <FiGrid className="text-lg" />
+                <span>More</span>
+              </button>
+
+              {activeDropdown === 'OVERFLOW_MORE' && (
+                <div className="absolute top-full right-0 w-64 pt-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="bg-white border border-gray-100 rounded-lg shadow-xl py-2 max-h-[70vh] overflow-y-auto thin-scrollbar">
+                    {overflowGroups.map((group, idx) => (
+                      <div key={idx} className="relative">
+                        <div
+                          className="px-4 py-2 hover:bg-slate-50 cursor-pointer flex items-center justify-between group/item"
+                          onClick={() => toggleGroup(`more_${group.title}`)}
+                        >
+                          <div className="flex items-center gap-3">
+                            {group.icon && <group.icon className="text-primary" />}
+                            <span className="text-sm font-bold text-slate-700 capitalize">{group.title.toLowerCase()}</span>
+                          </div>
+                          <FiChevronDown className={`text-slate-400 transition-transform ${expandedGroups[`more_${group.title}`] ? 'rotate-180 text-primary' : ''}`} />
+                        </div>
+
+                        {expandedGroups[`more_${group.title}`] && (
+                          <div className="bg-slate-50/50 py-1 border-y border-slate-100">
+                            {group.items?.map((item) => (
+                              <div
+                                key={item.path}
+                                onClick={() => handleItemClick(item)}
+                                className="flex items-center gap-3 px-8 py-2 text-sm text-slate-600 hover:bg-white hover:text-primary cursor-pointer"
+                              >
+                                <item.icon className="text-slate-300" />
+                                <span>{item.name}</span>
+                              </div>
+                            ))}
+                            {group.subGroups?.map((sg) => (
+                              <div key={sg.name}>
+                                <div className="px-8 py-1.5 text-[9px] font-black text-slate-300 uppercase tracking-widest">{sg.name}</div>
+                                {sg.items.map((item) => (
+                                  <div
+                                    key={item.path}
+                                    onClick={() => handleItemClick(item)}
+                                    className="flex items-center gap-3 px-10 py-2 text-sm text-slate-600 hover:bg-white hover:text-primary cursor-pointer"
+                                  >
+                                    <item.icon className="text-slate-300" />
+                                    <span>{item.name}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
 
-      {/* Search Bar */}
-      <div className="relative" ref={searchRef}>
-        <div className="relative">
-          <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-primary-dark" />
+      {/* Search Bar - Responsive width */}
+      <div className="relative ml-2" ref={searchRef}>
+        <div className="relative group">
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-dark z-10" />
           <input
             type="text"
             placeholder="Search..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-48 pl-8 pr-3 py-1.5 text-sm bg-white border border-transparent rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 text-slate-800 placeholder-slate-400 shadow-sm/20 transition-all"
+            className="w-12 sm:w-32 xl:w-48 pl-10 pr-3 py-1.5 text-sm bg-white border border-transparent rounded-full focus:outline-none focus:ring-2 focus:ring-white/50 text-slate-800 placeholder-transparent sm:placeholder-slate-400 shadow-sm transition-all duration-300 focus:w-48 sm:focus:w-56 xl:focus:w-64"
           />
         </div>
 

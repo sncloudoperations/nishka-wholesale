@@ -3,11 +3,12 @@ import { useRouter } from 'next/router';
 import api, { getServerUrl } from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
-import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2, FiUpload, FiChevronDown, FiChevronRight, FiCheckCircle, FiSearch, FiGrid, FiList, FiFilter, FiBriefcase, FiMapPin, FiCalendar, FiUsers } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2, FiUpload, FiChevronDown, FiChevronRight, FiCheckCircle, FiSearch, FiGrid, FiList, FiFilter, FiBriefcase, FiMapPin, FiCalendar, FiUsers, FiHeart, FiFileText, FiDownload, FiPaperclip } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 import { toast } from 'react-toastify';
 import { formatDate } from '@/utils/dateUtils';
 import SearchableSelect from '@/components/SearchableSelect';
+import { compressImage } from '@/utils/imageUtils';
 
 
 export default function Employees() {
@@ -22,6 +23,8 @@ export default function Employees() {
         terminalIds: [], dob: '', weddingDate: '',
         weekOffDay: 0,
         biometricId: '',
+        familyDetails: [],
+        documents: [],
         autoCode: true
     });
     const [editingId, setEditingId] = useState(null);
@@ -31,7 +34,7 @@ export default function Employees() {
     const [departments, setDepartments] = useState([]);
     const [banks, setBanks] = useState([]);
     const [terminals, setTerminals] = useState([]);
-    const wizardSteps = ['general', 'access', 'salary', 'bank'];
+    const wizardSteps = ['general', 'access', 'salary', 'bank', 'family', 'documents'];
     const [activeTab, setActiveTab] = useState('general');
     const currentStepIndex = wizardSteps.indexOf(activeTab);
     const [expandedGroups, setExpandedGroups] = useState(['HRMS', 'ACCOUNTING', 'SALES', 'INVENTORY']); // Default expanded
@@ -150,8 +153,12 @@ export default function Employees() {
             const { data } = await api.get('/users');
             setUsers(data);
         } catch (err) {
-            console.error(err);
-            toast.error('Failed to fetch users');
+            console.error('Fetch users error:', err);
+            if (!err.response) {
+                toast.error('Network Error: Could not connect to server. Check SSL/Internet.');
+            } else {
+                toast.error('Failed to fetch users');
+            }
         } finally {
             setLoading(false);
         }
@@ -159,8 +166,8 @@ export default function Employees() {
 
     const uploadUserImage = async (userId, file) => {
         if (!file) return;
-        const formData = new FormData();
-        formData.append('image', file);
+        const compressed = await compressImage(file);
+        formData.append('image', compressed);
         try {
             await api.post(`/users/${userId}/profile-image`, formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
@@ -183,6 +190,8 @@ export default function Employees() {
             terminalIds: [], dob: '', weddingDate: '',
             weekOffDay: 0,
             biometricId: '',
+            familyDetails: [],
+            documents: [],
             autoCode: true
         });
         setImageFile(null);
@@ -243,8 +252,12 @@ export default function Employees() {
             resetForm();
             fetchUsers();
         } catch (err) {
-            console.error(err);
-            toast.error(err.response?.data?.message || 'Failed to save employee');
+            console.error('Employee Save Error:', err);
+            if (!err.response) {
+                toast.error('Network Error: Request failed before reaching server. Check SSL/Connection.');
+            } else {
+                toast.error(err.response?.data?.message || 'Failed to save employee');
+            }
         }
     };
 
@@ -275,6 +288,8 @@ export default function Employees() {
             weddingDate: user.employeeProfile?.weddingDate ? user.employeeProfile.weddingDate.split('T')[0] : '',
             weekOffDay: user.weekOffDay ?? 0,
             biometricId: user.employeeProfile?.biometricId || '',
+            familyDetails: user.employeeProfile?.familyDetails || [],
+            documents: user.employeeProfile?.documents || [],
             autoCode: !user.employeeProfile?.employeeCode
         });
 
@@ -1036,6 +1051,239 @@ export default function Employees() {
                                             onChange={e => setFormData({ ...formData, branchName: e.target.value })}
                                         />
                                     </div>
+                                </div>
+                            </div>
+
+                            <div className={activeTab === 'family' ? 'block' : 'hidden'}>
+                                <div className="space-y-4">
+                                    <div className="flex justify-between items-center mb-4">
+                                        <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                                            <FiHeart className="text-red-500" /> Family Members
+                                        </h3>
+                                        <button
+                                            type="button"
+                                            onClick={() => setFormData({ ...formData, familyDetails: [...(formData.familyDetails || []), { name: '', relation: '', phone: '', dob: '' }] })}
+                                            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
+                                        >
+                                            + Add Member
+                                        </button>
+                                    </div>
+
+                                    {(formData.familyDetails || []).length === 0 ? (
+                                        <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center">
+                                            <FiUsers className="mx-auto text-slate-300 mb-2" size={32} />
+                                            <p className="text-xs text-slate-400 font-medium tracking-tight">No family members added yet</p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 thin-scrollbar">
+                                            {(formData.familyDetails || []).map((member, idx) => (
+                                                <div key={idx} className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm relative group animate-in slide-in-from-top-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setFormData({ ...formData, familyDetails: formData.familyDetails.filter((_, i) => i !== idx) })}
+                                                        className="absolute top-2 right-2 text-slate-300 hover:text-red-500 transition-colors"
+                                                    >
+                                                        <FiTrash2 size={14} />
+                                                    </button>
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                        <div>
+                                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Full Name</label>
+                                                            <input
+                                                                className="input w-full bg-slate-50 border-0 text-sm py-2"
+                                                                value={member.name}
+                                                                onChange={e => {
+                                                                    const newDetails = [...formData.familyDetails];
+                                                                    newDetails[idx].name = e.target.value;
+                                                                    setFormData({ ...formData, familyDetails: newDetails });
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Relation</label>
+                                                            <select
+                                                                className="input w-full bg-slate-50 border-0 text-sm py-2"
+                                                                value={member.relation}
+                                                                onChange={e => {
+                                                                    const newDetails = [...formData.familyDetails];
+                                                                    newDetails[idx].relation = e.target.value;
+                                                                    setFormData({ ...formData, familyDetails: newDetails });
+                                                                }}
+                                                            >
+                                                                <option value="">Select Relation</option>
+                                                                <option value="Father">Father</option>
+                                                                <option value="Mother">Mother</option>
+                                                                <option value="Spouse">Spouse</option>
+                                                                <option value="Son">Son</option>
+                                                                <option value="Daughter">Daughter</option>
+                                                                <option value="Brother">Brother</option>
+                                                                <option value="Sister">Sister</option>
+                                                            </select>
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Phone Number</label>
+                                                            <input
+                                                                className="input w-full bg-slate-50 border-0 text-sm py-2"
+                                                                value={member.phone}
+                                                                onChange={e => {
+                                                                    const newDetails = [...formData.familyDetails];
+                                                                    newDetails[idx].phone = e.target.value;
+                                                                    setFormData({ ...formData, familyDetails: newDetails });
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Date of Birth</label>
+                                                            <input
+                                                                type="date"
+                                                                className="input w-full bg-slate-50 border-0 text-sm py-2"
+                                                                value={member.dob}
+                                                                onChange={e => {
+                                                                    const newDetails = [...formData.familyDetails];
+                                                                    newDetails[idx].dob = e.target.value;
+                                                                    setFormData({ ...formData, familyDetails: newDetails });
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className={activeTab === 'documents' ? 'block' : 'hidden'}>
+                                <div className="space-y-4">
+                                    <div className="flex justify-between items-center mb-4">
+                                        <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                                            <FiFileText className="text-blue-500" /> Documents & Attachments
+                                        </h3>
+                                        <button
+                                            type="button"
+                                            onClick={() => setFormData({ ...formData, documents: [...(formData.documents || []), { type: '', number: '', expiry: '', fileUrl: '', fileName: '' }] })}
+                                            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
+                                        >
+                                            + Add Document
+                                        </button>
+                                    </div>
+
+                                    {(formData.documents || []).length === 0 ? (
+                                        <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center">
+                                            <FiPaperclip className="mx-auto text-slate-300 mb-2" size={32} />
+                                            <p className="text-xs text-slate-400 font-medium tracking-tight">No documents attached yet</p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 thin-scrollbar">
+                                            {(formData.documents || []).map((doc, idx) => (
+                                                <div key={idx} className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm relative group animate-in slide-in-from-top-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setFormData({ ...formData, documents: formData.documents.filter((_, i) => i !== idx) })}
+                                                        className="absolute top-2 right-2 text-slate-300 hover:text-red-500 transition-colors"
+                                                    >
+                                                        <FiTrash2 size={14} />
+                                                    </button>
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                        <div>
+                                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Document Type</label>
+                                                            <input
+                                                                placeholder="e.g. Passport, PAN, Aadhaar..."
+                                                                className="input w-full bg-slate-50 border-0 text-sm py-2"
+                                                                value={doc.type}
+                                                                onChange={e => {
+                                                                    const newDocs = [...formData.documents];
+                                                                    newDocs[idx].type = e.target.value;
+                                                                    setFormData({ ...formData, documents: newDocs });
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Doc Number</label>
+                                                            <input
+                                                                className="input w-full bg-slate-50 border-0 text-sm py-2"
+                                                                value={doc.number}
+                                                                onChange={e => {
+                                                                    const newDocs = [...formData.documents];
+                                                                    newDocs[idx].number = e.target.value;
+                                                                    setFormData({ ...formData, documents: newDocs });
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Expiry Date</label>
+                                                            <input
+                                                                type="date"
+                                                                className="input w-full bg-slate-50 border-0 text-sm py-2"
+                                                                value={doc.expiry}
+                                                                onChange={e => {
+                                                                    const newDocs = [...formData.documents];
+                                                                    newDocs[idx].expiry = e.target.value;
+                                                                    setFormData({ ...formData, documents: newDocs });
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Attachment</label>
+                                                            <div className="flex gap-2">
+                                                                {doc.fileUrl ? (
+                                                                    <div className="flex flex-1 items-center justify-between bg-slate-100 px-3 py-1.5 rounded-lg text-xs">
+                                                                        <span className="truncate font-medium">{doc.fileName || 'Document attached'}</span>
+                                                                        <div className="flex gap-1">
+                                                                            <a href={`${getServerUrl()}${doc.fileUrl}`} target="_blank" className="text-primary hover:text-primary-dark p-1 rounded-md hover:bg-white transition-all shadow-sm">
+                                                                                <FiDownload size={14} />
+                                                                            </a>
+                                                                            <button type="button" onClick={() => {
+                                                                                const newDocs = [...formData.documents];
+                                                                                newDocs[idx].fileUrl = '';
+                                                                                newDocs[idx].fileName = '';
+                                                                                setFormData({ ...formData, documents: newDocs });
+                                                                            }} className="text-red-400 hover:text-red-500 p-1 rounded-md hover:bg-white transition-all shadow-sm">
+                                                                                <FiTrash2 size={14} />
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                ) : (
+                                                                    <div className="flex-1">
+                                                                        <label className="flex items-center justify-center gap-2 w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-lg text-[10px] font-black uppercase tracking-widest cursor-pointer transition-all">
+                                                                            <FiUpload size={12} /> Upload File
+                                                                            <input
+                                                                                type="file"
+                                                                                className="hidden"
+                                                                                onChange={async (e) => {
+                                                                                    const file = e.target.files[0];
+                                                                                    if (!file) return;
+                                                                                    try {
+                                                                                        const compressed = await compressImage(file);
+                                                                                        const fData = new FormData();
+                                                                                        fData.append('document', compressed);
+                                                                                        const res = await api.post('/users/upload-document', fData, {
+                                                                                            headers: { 'Content-Type': 'multipart/form-data' }
+                                                                                        });
+                                                                                        const newDocs = [...formData.documents];
+                                                                                        newDocs[idx].fileUrl = res.data.fileUrl;
+                                                                                        newDocs[idx].fileName = res.data.fileName;
+                                                                                        setFormData({ ...formData, documents: newDocs });
+                                                                                        toast.success('Document uploaded');
+                                                                                    } catch (err) {
+                                                                                        console.error('Doc upload error:', err);
+                                                                                        if (!err.response) {
+                                                                                            toast.error('Network Error: Doc upload failed before reaching server.');
+                                                                                        } else {
+                                                                                            toast.error('Upload failed');
+                                                                                        }
+                                                                                    }
+                                                                                }}
+                                                                            />
+                                                                        </label>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
