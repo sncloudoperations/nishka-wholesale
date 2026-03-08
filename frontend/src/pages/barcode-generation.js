@@ -630,24 +630,24 @@ export default function BarcodeGeneration() {
                         )}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
-                        <div className="md:col-span-4 lg:col-span-3 space-y-2">
+                        <div className="md:col-span-5 lg:col-span-4 space-y-5">
                             {user?.role === 'admin' && (
                                 <div>
-                                    <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Branch</label>
-                                    <select
-                                        className="w-full h-9 border border-slate-200 rounded-lg text-xs font-bold shadow-sm outline-none focus:border-primary px-2"
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-2 pl-1">Branch</label>
+                                    <SearchableSelect
+                                        options={[
+                                            { value: '', label: 'All Branches' },
+                                            ...branches.map(b => ({ value: b.id, label: b.name }))
+                                        ]}
                                         value={selectedBranchId}
-                                        onChange={(e) => setSelectedBranchId(e.target.value)}
-                                    >
-                                        <option value="">All Branches</option>
-                                        {branches.map(b => (
-                                            <option key={b.id} value={b.id}>{b.name}</option>
-                                        ))}
-                                    </select>
+                                        onChange={(val) => setSelectedBranchId(val)}
+                                        placeholder="Select Branch"
+                                        className="border-slate-200 font-bold shadow-sm rounded-xl"
+                                    />
                                 </div>
                             )}
                             <div>
-                                <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Purchase Invoice</label>
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-2 pl-1">Purchase Invoice</label>
                                 <SearchableSelect
                                     options={purchases.map(p => ({
                                         value: p.id,
@@ -656,13 +656,13 @@ export default function BarcodeGeneration() {
                                     value={selectedPurchaseId}
                                     onChange={handlePurchaseSelect}
                                     placeholder="Search Purchase Number"
-                                    className="h-10 border-slate-200 font-bold shadow-sm"
+                                    className="border-slate-200 font-bold shadow-sm rounded-xl"
                                 />
                             </div>
                         </div>
 
                         {effectiveLine && (
-                            <div className="md:col-span-8 lg:col-span-9 flex flex-wrap gap-3">
+                            <div className="md:col-span-7 lg:col-span-8 flex flex-wrap gap-3">
                                 <div className="flex-1 min-w-[120px] p-2.5 bg-blue-50 border border-blue-100 rounded-xl">
                                     <span className="text-[9px] font-black text-blue-400 uppercase tracking-widest block mb-0.5">Gross balance</span>
                                     <div className="text-sm font-black text-blue-700">{effectiveLine.effectiveGrossBal.toFixed(3)} <span className="text-[9px] opacity-40">G</span></div>
@@ -683,7 +683,7 @@ export default function BarcodeGeneration() {
                         )}
 
                         {!effectiveLine && (
-                            <div className="md:col-span-8 lg:col-span-9 p-3 border border-dashed border-slate-200 rounded-xl flex items-center justify-center bg-slate-25/50">
+                            <div className="md:col-span-7 lg:col-span-8 p-3 border border-dashed border-slate-200 rounded-xl flex items-center justify-center bg-slate-25/50">
                                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest italic flex items-center gap-2">
                                     <FiHash size={14} className="opacity-50" /> Select a purchase line below to see real-time balances
                                 </span>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import { FiUsers, FiDollarSign, FiBriefcase, FiTrendingUp } from 'react-icons/fi';
-import { Bar, Doughnut } from 'react-chartjs-2';
+import { FiUsers, FiDollarSign, FiBriefcase, FiTrendingUp, FiStar, FiSmile, FiMessageSquare, FiClock } from 'react-icons/fi';
+import { Bar, Doughnut, Pie } from 'react-chartjs-2';
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -29,7 +29,14 @@ export default function CRMDashboard() {
         newLeads: 0,
         totalPipelineValue: 0,
         dealStages: {},
-        stages: []
+        stages: [],
+        feedbackStats: {
+            avgRating: 0,
+            totalCount: 0,
+            experienceDistribution: { HAPPY: 0, GOOD: 0, NEUTRAL: 0, UNHAPPY: 0 },
+            recent: [],
+            salesmanStats: []
+        }
     });
     const [loading, setLoading] = useState(true);
 
@@ -97,6 +104,33 @@ export default function CRMDashboard() {
         ],
     };
 
+    const sentimentData = {
+        labels: ['Happy', 'Good', 'Neutral', 'Unhappy'],
+        datasets: [
+            {
+                data: [
+                    stats.feedbackStats.experienceDistribution.HAPPY,
+                    stats.feedbackStats.experienceDistribution.GOOD,
+                    stats.feedbackStats.experienceDistribution.NEUTRAL,
+                    stats.feedbackStats.experienceDistribution.UNHAPPY,
+                ],
+                backgroundColor: [
+                    'rgba(16, 185, 129, 0.6)', // Green
+                    'rgba(59, 130, 246, 0.6)',  // Blue
+                    'rgba(245, 158, 11, 0.6)',  // Amber
+                    'rgba(239, 68, 68, 0.6)',   // Red
+                ],
+                borderColor: [
+                    '#10b981',
+                    '#3b82f6',
+                    '#f59e0b',
+                    '#ef4444',
+                ],
+                borderWidth: 1,
+            },
+        ],
+    };
+
     return (
         <div className="p-8 max-w-7xl mx-auto space-y-8">
             <header className="mb-8">
@@ -105,14 +139,14 @@ export default function CRMDashboard() {
             </header>
 
             {/* KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
                         <FiUsers />
                     </div>
                     <div>
-                        <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">Total Leads</p>
-                        <h3 className="text-2xl font-black text-slate-800">{stats.totalLeads}</h3>
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Leads</p>
+                        <h3 className="text-xl font-black text-slate-800">{stats.totalLeads}</h3>
                     </div>
                 </div>
 
@@ -121,8 +155,8 @@ export default function CRMDashboard() {
                         <FiTrendingUp />
                     </div>
                     <div>
-                        <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">New Leads</p>
-                        <h3 className="text-2xl font-black text-slate-800">{stats.newLeads}</h3>
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">New</p>
+                        <h3 className="text-xl font-black text-slate-800">{stats.newLeads}</h3>
                     </div>
                 </div>
 
@@ -131,8 +165,8 @@ export default function CRMDashboard() {
                         <FiDollarSign />
                     </div>
                     <div>
-                        <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">Pipeline Value</p>
-                        <h3 className="text-2xl font-black text-slate-800">{formatCurrency(stats.totalPipelineValue)}</h3>
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pipeline</p>
+                        <h3 className="text-xl font-black text-slate-800">{formatCurrency(stats.totalPipelineValue).split('.')[0]}</h3>
                     </div>
                 </div>
 
@@ -141,39 +175,176 @@ export default function CRMDashboard() {
                         <FiBriefcase />
                     </div>
                     <div>
-                        <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">Active Deals</p>
-                        <h3 className="text-2xl font-black text-slate-800">
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Deals</p>
+                        <h3 className="text-xl font-black text-slate-800">
                             {Object.entries(stats.dealStages).reduce((acc, [k, v]) => k !== 'LOST' && k !== 'WON' ? acc + v : acc, 0)}
                         </h3>
+                    </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 ring-2 ring-primary/5 flex items-center gap-4 bg-gradient-to-br from-white to-primary/5">
+                    <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shadow-inner">
+                        <FiStar className="fill-current" />
+                    </div>
+                    <div>
+                        <p className="text-[10px] font-black text-primary uppercase tracking-widest">Rating</p>
+                        <div className="flex items-baseline gap-1">
+                            <h3 className="text-2xl font-black text-slate-800">{stats.feedbackStats.avgRating}</h3>
+                            <span className="text-slate-400 text-[10px] font-bold">/ 5</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
             {/* Charts Row */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-                    <h3 className="text-lg font-bold text-slate-800 mb-6">Deals by Stage</h3>
-                    <div className="h-64 flex justify-center">
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                    <h3 className="text-lg font-bold text-slate-800 mb-6 flex justify-between items-center">
+                        Deals by Stage
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Funnel Overview</span>
+                    </h3>
+                    <div className="h-64 flex justify-center relative">
                         {loading ? <p>Loading...</p> : (
                             Object.keys(stats.dealStages).length > 0 ?
-                                <Doughnut data={stageData} options={{ maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }} /> :
-                                <p className="text-slate-400 self-center">No deals data available</p>
+                                <Doughnut data={stageData} options={{ maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, padding: 15, font: { size: 10, weight: 'bold' } } } } }} /> :
+                                <div className="flex flex-col items-center justify-center text-slate-300">
+                                    <FiBriefcase size={48} className="opacity-10 mb-2" />
+                                    <p className="text-[10px] font-black uppercase tracking-widest">No deals yet</p>
+                                </div>
                         )}
                     </div>
                 </div>
 
-                {/* Recent Activity Placeholder - To be implemented */}
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-                    <h3 className="text-lg font-bold text-slate-800 mb-6">Quick Actions</h3>
-                    <div className="grid grid-cols-2 gap-4">
-                        <a href="/crm/leads" className="p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-primary/20 hover:bg-primary-light transition-all group cursor-pointer block">
-                            <div className="font-bold text-slate-700 group-hover:text-primary-dark">Add New Lead</div>
-                            <div className="text-xs text-slate-400 mt-1"> Capture a new potential client</div>
-                        </a>
-                        <a href="/crm/deals" className="p-4 rounded-xl bg-slate-50 border border-slate-100 hover:border-blue-200 hover:bg-blue-50 transition-all group cursor-pointer block">
-                            <div className="font-bold text-slate-700 group-hover:text-blue-700">Create Deal</div>
-                            <div className="text-xs text-slate-400 mt-1"> Start a new sales loop</div>
-                        </a>
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                    <h3 className="text-lg font-bold text-slate-800 mb-6 flex justify-between items-center">
+                        Sentiment Analysis
+                        <span className="text-[10px] font-black text-primary uppercase tracking-widest">Customer Voice</span>
+                    </h3>
+                    <div className="h-64 flex justify-center">
+                        {loading ? <p>Loading...</p> : (
+                            stats.feedbackStats.totalCount > 0 ?
+                                <Pie data={sentimentData} options={{ maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, padding: 15, font: { size: 10, weight: 'bold' } } } } }} /> :
+                                <div className="flex flex-col items-center justify-center text-slate-300">
+                                    <FiSmile size={48} className="opacity-10 mb-2" />
+                                    <p className="text-[10px] font-black uppercase tracking-widest">No feedback yet</p>
+                                </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {/* Bottom Row: Quick Actions and Recent Feedback */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10">
+                {/* Recent Feedback Feed */}
+                <div className="md:col-span-2 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col">
+                    <div className="flex justify-between items-center mb-6">
+                        <h3 className="text-lg font-bold text-slate-800">Recent Customer Feed</h3>
+                        <a href="/crm/feedback" className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline">View All Feedback</a>
+                    </div>
+
+                    <div className="space-y-4">
+                        {stats.feedbackStats.recent.length > 0 ? (
+                            stats.feedbackStats.recent.map(fb => (
+                                <div key={fb.id} className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100/50 hover:bg-white hover:border-primary/20 hover:shadow-sm transition-all group">
+                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${fb.experience === 'HAPPY' ? 'bg-emerald-50 text-emerald-600' :
+                                        fb.experience === 'GOOD' ? 'bg-blue-50 text-blue-600' :
+                                            fb.experience === 'NEUTRAL' ? 'bg-amber-50 text-amber-600' :
+                                                'bg-rose-50 text-rose-600'
+                                        }`}>
+                                        <FiMessageSquare />
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="flex justify-between items-center">
+                                            <h4 className="text-sm font-black text-slate-800">{fb.customerName}</h4>
+                                            <div className="flex text-amber-400 text-xs">
+                                                {[...Array(5)].map((_, i) => (
+                                                    <FiStar key={i} className={i < fb.rating ? 'fill-current' : 'text-slate-200'} />
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2 mt-1">
+                                            <span className="text-[9px] font-black uppercase tracking-tight text-slate-400">{fb.experience}</span>
+                                            <span className="text-slate-300 text-[8px]">•</span>
+                                            <span className="text-[9px] font-bold text-slate-400 flex items-center gap-1">
+                                                <FiClock size={10} /> {new Date(fb.date).toLocaleDateString()}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        ) : (
+                            <div className="flex flex-col items-center justify-center py-10 opacity-20">
+                                <FiMessageSquare size={48} />
+                                <p className="text-xs font-black uppercase tracking-widest mt-2 text-center">No feedback recorded yet</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Salesman Performance Card */}
+                <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col">
+                    <h3 className="text-lg font-bold text-slate-800 mb-6 flex justify-between items-center">
+                        Salesman Performance
+                        <span className="text-[10px] font-black text-rose-500 uppercase tracking-widest">Top Rated</span>
+                    </h3>
+                    <div className="space-y-4">
+                        {stats.feedbackStats.salesmanStats.length > 0 ? (
+                            stats.feedbackStats.salesmanStats.slice(0, 5).map(sm => (
+                                <div key={sm.id} className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100/50">
+                                    <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-black text-[10px]">
+                                        {sm.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-[11px] font-black text-slate-700 truncate">{sm.name}</div>
+                                        <div className="text-[9px] text-slate-400 font-bold">{sm.count} Feedbacks</div>
+                                    </div>
+                                    <div className="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-slate-100 shadow-sm">
+                                        <FiStar className="fill-amber-400 text-amber-400" size={10} />
+                                        <span className="text-[10px] font-black text-slate-800">{sm.avgRating}</span>
+                                    </div>
+                                </div>
+                            ))
+                        ) : (
+                            <div className="flex flex-col items-center justify-center py-10 opacity-20">
+                                <FiUsers size={32} />
+                                <p className="text-[10px] font-black uppercase tracking-widest mt-2 text-center">No salesman data</p>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="mt-auto pt-6">
+                        <h3 className="text-lg font-bold text-slate-800 mb-6">Quick Actions</h3>
+                        <div className="space-y-4">
+                            <a href="/crm/leads" className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-primary/20 hover:bg-primary-light transition-all group">
+                                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-400 group-hover:text-primary shadow-sm border border-slate-100">
+                                    <FiUsers />
+                                </div>
+                                <div>
+                                    <div className="font-black text-slate-700 text-xs group-hover:text-primary-dark uppercase tracking-tight">Add New Lead</div>
+                                    <div className="text-[10px] text-slate-400 mt-0.5">Capture potential client</div>
+                                </div>
+                            </a>
+
+                            <a href="/crm/deals" className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-blue-200 hover:bg-blue-50 transition-all group">
+                                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-400 group-hover:text-blue-600 shadow-sm border border-slate-100">
+                                    <FiBriefcase />
+                                </div>
+                                <div>
+                                    <div className="font-black text-slate-700 text-xs group-hover:text-blue-700 uppercase tracking-tight">Create Deal</div>
+                                    <div className="text-[10px] text-slate-400 mt-0.5">Start a sales loop</div>
+                                </div>
+                            </a>
+
+                            <a href="/crm/feedback" className="flex items-center gap-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-100 hover:bg-emerald-100 transition-all group">
+                                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-emerald-600 shadow-sm border border-emerald-100">
+                                    <FiStar />
+                                </div>
+                                <div>
+                                    <div className="font-black text-emerald-800 text-xs uppercase tracking-tight">Customer Feed</div>
+                                    <div className="text-[10px] text-emerald-600 mt-0.5">Launch feedback calls</div>
+                                </div>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

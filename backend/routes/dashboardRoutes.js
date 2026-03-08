@@ -9,6 +9,7 @@ router.use(authMiddleware);
 router.get('/stats', dashboardController.getDashboardStats);
 router.get('/sales', dashboardController.getSalesDashboardStats);
 router.get('/branches-performance', dashboardController.getBranchPerformanceStats);
+router.get('/schemes', dashboardController.getSchemeDashboardStats);
 router.get('/debug-dates', dashboardController.debugDates);
 
 module.exports = router;

@@ -1,8 +1,8 @@
 import Constants from 'expo-constants';
 
 // For local development, change this to your machine's IP address
-// Example: http://192.168.1.5:5001/api
-export const API_BASE_URL = 'http://10.0.2.2:5001/api'; // 10.0.2.2 is usually the host machine IP for Android Emulators
+// Example: http://192.168.0.177:5000/api
+export const API_BASE_URL = 'http://192.168.0.177:5000/api';
 
 export const COLORS = {
     primary: '#0f172a',

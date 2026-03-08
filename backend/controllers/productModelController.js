@@ -152,8 +152,19 @@ exports.createProductModel = async (req, res) => {
         } = req.body;
 
         let imageUrl = null;
-        if (req.file) {
-            imageUrl = `/uploads/models/${req.file.filename}`;
+        let imageUrl2 = null;
+        let imageUrl3 = null;
+
+        if (req.files) {
+            if (req.files['image'] && req.files['image'][0]) {
+                imageUrl = `/uploads/models/${req.files['image'][0].filename}`;
+            }
+            if (req.files['image2'] && req.files['image2'][0]) {
+                imageUrl2 = `/uploads/models/${req.files['image2'][0].filename}`;
+            }
+            if (req.files['image3'] && req.files['image3'][0]) {
+                imageUrl3 = `/uploads/models/${req.files['image3'][0].filename}`;
+            }
         }
 
         // Handle allowedBranchIds
@@ -175,6 +186,8 @@ exports.createProductModel = async (req, res) => {
                 touchPercent: parseFloat(touchPercent),
                 touchCode,
                 imageUrl,
+                imageUrl2,
+                imageUrl3,
                 size,
                 categoryId: parseInt(categoryId),
                 subCategoryId: subCategoryId ? parseInt(subCategoryId) : null,
@@ -225,13 +238,34 @@ exports.updateProductModel = async (req, res) => {
         if (!existingModel) return res.status(404).json({ error: 'Model not found' });
 
         let imageUrl = existingModel.imageUrl;
-        if (req.file) {
-            // Delete old image if exists
-            if (existingModel.imageUrl) {
-                const oldPath = path.join(__dirname, '..', existingModel.imageUrl);
-                if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+        let imageUrl2 = existingModel.imageUrl2;
+        let imageUrl3 = existingModel.imageUrl3;
+
+        if (req.files) {
+            // Handle first image
+            if (req.files['image'] && req.files['image'][0]) {
+                if (existingModel.imageUrl) {
+                    const oldPath = path.join(__dirname, '..', existingModel.imageUrl);
+                    if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+                }
+                imageUrl = `/uploads/models/${req.files['image'][0].filename}`;
             }
-            imageUrl = `/uploads/models/${req.file.filename}`;
+            // Handle second image
+            if (req.files['image2'] && req.files['image2'][0]) {
+                if (existingModel.imageUrl2) {
+                    const oldPath = path.join(__dirname, '..', existingModel.imageUrl2);
+                    if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+                }
+                imageUrl2 = `/uploads/models/${req.files['image2'][0].filename}`;
+            }
+            // Handle third image
+            if (req.files['image3'] && req.files['image3'][0]) {
+                if (existingModel.imageUrl3) {
+                    const oldPath = path.join(__dirname, '..', existingModel.imageUrl3);
+                    if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+                }
+                imageUrl3 = `/uploads/models/${req.files['image3'][0].filename}`;
+            }
         }
 
         // Prepare allowedBranches update
@@ -254,6 +288,8 @@ exports.updateProductModel = async (req, res) => {
                 touchPercent: touchPercent ? parseFloat(touchPercent) : undefined,
                 touchCode,
                 imageUrl,
+                imageUrl2,
+                imageUrl3,
                 categoryId: categoryId ? parseInt(categoryId) : undefined,
                 subCategoryId: subCategoryId ? parseInt(subCategoryId) : undefined,
                 branchId: branchId ? parseInt(branchId) : null,

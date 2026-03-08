@@ -17,11 +17,17 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
+const uploadFields = upload.fields([
+    { name: 'image', maxCount: 1 },
+    { name: 'image2', maxCount: 1 },
+    { name: 'image3', maxCount: 1 }
+]);
+
 router.use(authMiddleware);
 
 router.get('/', productModelController.getAllProductModels);
-router.post('/', upload.single('image'), productModelController.createProductModel);
-router.put('/:id', upload.single('image'), productModelController.updateProductModel);
+router.post('/', uploadFields, productModelController.createProductModel);
+router.put('/:id', uploadFields, productModelController.updateProductModel);
 router.delete('/:id', productModelController.deleteProductModel);
 
 module.exports = router;

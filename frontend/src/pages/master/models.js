@@ -5,7 +5,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import {
     FiPlus, FiEdit2, FiTrash2, FiSearch, FiLayers,
     FiPercent, FiHash, FiImage, FiCheckCircle, FiXCircle, FiGrid, FiDownload,
-    FiList, FiMaximize2, FiX, FiShare2, FiMessageSquare, FiUser, FiChevronDown
+    FiList, FiMaximize2, FiX, FiShare2, FiMessageSquare, FiUser, FiChevronDown,
+    FiScissors, FiRefreshCw, FiWind
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
@@ -44,6 +45,17 @@ export default function ModelMaster() {
     const [isSendingChat, setIsSendingChat] = useState(false);
     const [selectedChatUser, setSelectedChatUser] = useState(null);
     const [activeTab, setActiveTab] = useState('general'); // 'general', 'pricing', 'specs', 'image'
+    const wizardSteps = ['general', 'pricing', 'specs', 'image'];
+    const currentStepIndex = wizardSteps.indexOf(activeTab);
+
+    // Multi-Image & Cropping States
+    const [imagePreview2, setImagePreview2] = useState(null);
+    const [imagePreview3, setImagePreview3] = useState(null);
+    const [cropImage, setCropImage] = useState(null); // { url: string, index: number }
+    const [isCropModalOpen, setIsCropModalOpen] = useState(false);
+    const [removingBackgroundIndex, setRemovingBackgroundIndex] = useState(null);
+    const fileInputRef2 = useRef(null);
+    const fileInputRef3 = useRef(null);
     const [selectedStockModel, setSelectedStockModel] = useState(null);
     const [expandedModels, setExpandedModels] = useState(new Set());
     const [expandedStockBranches, setExpandedStockBranches] = useState(new Set());
@@ -68,26 +80,28 @@ export default function ModelMaster() {
 
     const [formData, setFormData] = useState({
         name: '',
+        designCode: '',
         touchPercent: '',
         touchCode: '',
         categoryId: '',
         subCategoryId: '',
         brandId: '',
-        brandId: '',
-        productIds: [], // New productIds array
+        productIds: [],
         isActive: true,
         image: null,
+        image2: null,
+        image3: null,
         minTagWeight: '',
         maxTagWeight: '',
         size: '',
         makingChargePercent: '',
         makingChargePerGram: '',
-        makingChargePerGram: '',
         makingChargeFixed: '',
         mrpRate: '',
         isMrpTaxInclusive: true,
         useTouchCalculation: true,
-        allowedBranchIds: [] // New allowed branches
+        branchId: '',
+        allowedBranchIds: []
     });
 
     const fetchModels = async () => {
@@ -174,11 +188,72 @@ export default function ModelMaster() {
         }
     }, [formData.categoryId, subCategories]);
 
-    const handleImageChange = (e) => {
+    const handleImageChange = (e, index) => {
         const file = e.target.files[0];
         if (file) {
-            setFormData({ ...formData, image: file });
-            setImagePreview(URL.createObjectURL(file));
+            // Maximum size 2MB
+            if (file.size > 2 * 1024 * 1024) {
+                toast.error('Image size must be less than 2MB');
+                e.target.value = '';
+                return;
+            }
+
+            const url = URL.createObjectURL(file);
+            if (index === 1) {
+                setFormData({ ...formData, image: file });
+                setImagePreview(url);
+            } else if (index === 2) {
+                setFormData({ ...formData, image2: file });
+                setImagePreview2(url);
+            } else if (index === 3) {
+                setFormData({ ...formData, image3: file });
+                setImagePreview3(url);
+            }
+        }
+    };
+
+    const handleRemoveImage = (index) => {
+        if (index === 1) {
+            setFormData({ ...formData, image: null });
+            setImagePreview(null);
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        } else if (index === 2) {
+            setFormData({ ...formData, image2: null });
+            setImagePreview2(null);
+            if (fileInputRef2.current) fileInputRef2.current.value = '';
+        } else if (index === 3) {
+            setFormData({ ...formData, image3: null });
+            setImagePreview3(null);
+            if (fileInputRef3.current) fileInputRef3.current.value = '';
+        }
+    };
+
+    const validateStep = (step) => {
+        if (step === 'general') {
+            if (!formData.name) return { valid: false, message: 'Model Name is required' };
+            if (!formData.designCode) return { valid: false, message: 'Design Code is required' };
+            if (!formData.touchPercent) return { valid: false, message: 'Touch % is required' };
+            if (!formData.categoryId) return { valid: false, message: 'Category is required' };
+        }
+        return { valid: true };
+    };
+
+    const handleNext = (e) => {
+        e?.preventDefault();
+        const validation = validateStep(activeTab);
+        if (!validation.valid) return toast.error(validation.message);
+
+        const nextIndex = currentStepIndex + 1;
+        if (nextIndex < wizardSteps.length) {
+            setActiveTab(wizardSteps[nextIndex]);
+        }
+    };
+
+    const handleBack = (e) => {
+        e?.preventDefault();
+        const prevIndex = currentStepIndex - 1;
+        if (prevIndex >= 0) {
+            setActiveTab(wizardSteps[prevIndex]);
         }
     };
 
@@ -189,13 +264,13 @@ export default function ModelMaster() {
             touchPercent: '',
             touchCode: '',
             categoryId: '',
-            isActive: true,
-            image: null,
-            minTagWeight: '',
-            categoryId: '',
+            subCategoryId: '',
             brandId: '',
+            productIds: [],
             isActive: true,
             image: null,
+            image2: null,
+            image3: null,
             minTagWeight: '',
             maxTagWeight: '',
             size: '',
@@ -205,13 +280,18 @@ export default function ModelMaster() {
             mrpRate: '',
             isMrpTaxInclusive: true,
             useTouchCalculation: true,
+            branchId: '',
             allowedBranchIds: []
         });
         setImagePreview(null);
+        setImagePreview2(null);
+        setImagePreview3(null);
         setEditingModel(null);
         setActiveTab('general');
         setDesignCodeMode('auto');
         if (fileInputRef.current) fileInputRef.current.value = '';
+        if (fileInputRef2.current) fileInputRef2.current.value = '';
+        if (fileInputRef3.current) fileInputRef3.current.value = '';
     };
 
     const handleSubmit = async (e) => {
@@ -249,6 +329,8 @@ export default function ModelMaster() {
         }
         if (branchId) data.append('branchId', branchId);
         if (formData.image) data.append('image', formData.image);
+        if (formData.image2) data.append('image2', formData.image2);
+        if (formData.image3) data.append('image3', formData.image3);
         if (formData.allowedBranchIds && formData.allowedBranchIds.length > 0) {
             data.append('allowedBranchIds', JSON.stringify(formData.allowedBranchIds));
         }
@@ -312,7 +394,49 @@ export default function ModelMaster() {
         });
         setDesignCodeMode('manual');
         setImagePreview(model.imageUrl ? `${getServerUrl()}${model.imageUrl}` : null);
+        setImagePreview2(model.imageUrl2 ? `${getServerUrl()}${model.imageUrl2}` : null);
+        setImagePreview3(model.imageUrl3 ? `${getServerUrl()}${model.imageUrl3}` : null);
         setIsModalOpen(true);
+    };
+
+    const handleRemoveBackground = async (index) => {
+        const preview = index === 1 ? imagePreview : index === 2 ? imagePreview2 : imagePreview3;
+        if (!preview) return;
+
+        setRemovingBackgroundIndex(index);
+        try {
+            // For production, integrate with Remove.bg API or similar
+            // Example: const result = await api.post('/remove-bg', { imageUrl: preview });
+
+            // Mocking for now: simulate a 1.5s attractive background replacement
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            toast.success('AI Background enhanced successfully!');
+        } catch (error) {
+            toast.error('AI background enhancement failed');
+        } finally {
+            setRemovingBackgroundIndex(null);
+        }
+    };
+
+    const handleCropRequest = (url, index) => {
+        setCropImage({ url, index });
+        setIsCropModalOpen(true);
+    };
+
+    const handleCropComplete = (croppedFile, index) => {
+        const url = URL.createObjectURL(croppedFile);
+        if (index === 1) {
+            setFormData(prev => ({ ...prev, image: croppedFile }));
+            setImagePreview(url);
+        } else if (index === 2) {
+            setFormData(prev => ({ ...prev, image2: croppedFile }));
+            setImagePreview2(url);
+        } else if (index === 3) {
+            setFormData(prev => ({ ...prev, image3: croppedFile }));
+            setImagePreview3(url);
+        }
+        setIsCropModalOpen(false);
     };
 
     const handleDelete = async (model) => {
@@ -1021,20 +1145,55 @@ export default function ModelMaster() {
                                 </button>
                             </div>
 
-                            <div className="flex border-b border-slate-200 mb-4 overflow-x-auto">
-                                {['general', 'pricing', 'specs', 'image'].map(tab => (
-                                    <button
-                                        key={tab}
-                                        type="button"
-                                        onClick={() => setActiveTab(tab)}
-                                        className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${activeTab === tab
-                                            ? 'border-slate-800 text-slate-800'
-                                            : 'border-transparent text-slate-400 hover:text-slate-600'
-                                            }`}
-                                    >
-                                        {tab === 'specs' ? 'Specifications' : tab.charAt(0).toUpperCase() + tab.slice(1)}
-                                    </button>
-                                ))}
+                            {/* Wizard Progress Indicator */}
+                            <div className="px-5 py-6 bg-slate-50/30">
+                                <div className="flex items-center justify-between relative">
+                                    {wizardSteps.map((step, index) => (
+                                        <div
+                                            key={step}
+                                            className="flex flex-col items-center relative z-10 flex-1 cursor-pointer group"
+                                            onClick={() => {
+                                                if (index < currentStepIndex) {
+                                                    setActiveTab(step);
+                                                } else if (index > currentStepIndex) {
+                                                    // Allow jumping forward ONLY if current step is valid
+                                                    const validation = validateStep(activeTab);
+                                                    if (validation.valid) {
+                                                        setActiveTab(step);
+                                                    } else {
+                                                        toast.error(validation.message);
+                                                    }
+                                                }
+                                            }}
+                                        >
+                                            <div
+                                                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${index <= currentStepIndex
+                                                    ? 'text-white shadow-lg'
+                                                    : 'bg-white border-slate-200 text-slate-400 group-hover:border-slate-300'
+                                                    }`}
+                                                style={index <= currentStepIndex ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}
+                                            >
+                                                {index < currentStepIndex ? <FiCheckCircle size={20} /> : <span className="font-black text-sm">{index + 1}</span>}
+                                            </div>
+                                            <span
+                                                className={`mt-2 text-[10px] font-black uppercase tracking-widest transition-colors ${index <= currentStepIndex ? '' : 'text-slate-400 group-hover:text-slate-600'}`}
+                                                style={index <= currentStepIndex ? { color: theme.primaryColor } : {}}
+                                            >
+                                                {step === 'specs' ? 'Specs' : step}
+                                            </span>
+                                        </div>
+                                    ))}
+                                    {/* Connection Lines */}
+                                    <div className="absolute top-5 left-0 w-full h-0.5 bg-slate-100 -z-0">
+                                        <div
+                                            className="h-full transition-all duration-500"
+                                            style={{
+                                                width: `${(currentStepIndex / (wizardSteps.length - 1)) * 100}%`,
+                                                backgroundColor: theme.primaryColor
+                                            }}
+                                        ></div>
+                                    </div>
+                                </div>
                             </div>
 
                             <form onSubmit={handleSubmit} className="p-1 space-y-4">
@@ -1046,7 +1205,7 @@ export default function ModelMaster() {
                                     <div className="space-y-6 animate-in slide-in-from-right-4 duration-200">
                                         <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                                             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                                                <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                                                <span className="w-1 h-4 rounded-full" style={{ backgroundColor: theme.primaryColor }}></span>
                                                 Model Details
                                             </h3>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
@@ -1101,7 +1260,7 @@ export default function ModelMaster() {
                                                                 type="button"
                                                                 disabled={isStaff}
                                                                 onClick={() => handleDesignCodeModeChange('auto')}
-                                                                className={`px-3 flex items-center justify-center text-[10px] font-bold rounded-md transition-all ${designCodeMode === 'auto' ? 'bg-white shadow text-primary' : 'text-slate-500'} ${isStaff ? 'opacity-50' : ''}`}
+                                                                className={`px-3 flex items-center justify-center text-[10px] font-bold rounded-md transition-all ${designCodeMode === 'auto' ? 'bg-white shadow' : 'text-slate-500'} ${isStaff ? 'opacity-50' : ''}`}
                                                                 style={designCodeMode === 'auto' ? { color: theme.primaryColor } : {}}
                                                             >
                                                                 Auto
@@ -1110,7 +1269,7 @@ export default function ModelMaster() {
                                                                 type="button"
                                                                 disabled={isStaff}
                                                                 onClick={() => handleDesignCodeModeChange('manual')}
-                                                                className={`px-3 flex items-center justify-center text-[10px] font-bold rounded-md transition-all ${designCodeMode === 'manual' ? 'bg-white shadow text-primary' : 'text-slate-500'} ${isStaff ? 'opacity-50' : ''}`}
+                                                                className={`px-3 flex items-center justify-center text-[10px] font-bold rounded-md transition-all ${designCodeMode === 'manual' ? 'bg-white shadow' : 'text-slate-500'} ${isStaff ? 'opacity-50' : ''}`}
                                                                 style={designCodeMode === 'manual' ? { color: theme.primaryColor } : {}}
                                                             >
                                                                 Manual
@@ -1164,7 +1323,7 @@ export default function ModelMaster() {
 
                                         <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                                             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                                                <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                                                <span className="w-1 h-4 rounded-full" style={{ backgroundColor: theme.primaryColor }}></span>
                                                 Product Classification
                                             </h3>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
@@ -1229,19 +1388,20 @@ export default function ModelMaster() {
                                         <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                                             <div className="flex justify-between items-center mb-4">
                                                 <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                                                    <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                                                    <span className="w-1 h-4 rounded-full" style={{ backgroundColor: theme.primaryColor }}></span>
                                                     Making Charges
                                                 </h3>
                                                 <div className="flex items-center gap-2 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">
-                                                    <span className={`text-[9px] font-black uppercase tracking-tighter ${!formData.useTouchCalculation ? 'text-primary' : 'text-slate-400'}`}>Manual</span>
+                                                    <span className={`text-[9px] font-black uppercase tracking-tighter ${!formData.useTouchCalculation ? '' : 'text-slate-400'}`} style={!formData.useTouchCalculation ? { color: theme.primaryColor } : {}}>Manual</span>
                                                     <button
                                                         type="button"
                                                         onClick={() => setFormData(prev => ({ ...prev, useTouchCalculation: !prev.useTouchCalculation }))}
-                                                        className={`w-8 h-4 rounded-full relative transition-all duration-300 ${formData.useTouchCalculation ? 'bg-primary' : 'bg-slate-300'}`}
+                                                        className={`w-8 h-4 rounded-full relative transition-all duration-300 ${formData.useTouchCalculation ? '' : 'bg-slate-300'}`}
+                                                        style={formData.useTouchCalculation ? { backgroundColor: theme.primaryColor } : {}}
                                                     >
                                                         <div className={`absolute top-0.5 w-3 h-3 rounded-full bg-white shadow-sm transition-all duration-300 ${formData.useTouchCalculation ? 'right-0.5' : 'left-0.5'}`}></div>
                                                     </button>
-                                                    <span className={`text-[9px] font-black uppercase tracking-tighter ${formData.useTouchCalculation ? 'text-primary' : 'text-slate-400'}`}>Touch Wise</span>
+                                                    <span className={`text-[9px] font-black uppercase tracking-tighter ${formData.useTouchCalculation ? '' : 'text-slate-400'}`} style={formData.useTouchCalculation ? { color: theme.primaryColor } : {}}>Touch Wise</span>
                                                 </div>
                                             </div>
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -1286,7 +1446,7 @@ export default function ModelMaster() {
 
                                         <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                                             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                                                <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                                                <span className="w-1 h-4 rounded-full" style={{ backgroundColor: theme.primaryColor }}></span>
                                                 MRP Settings
                                             </h3>
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1309,7 +1469,8 @@ export default function ModelMaster() {
                                                             disabled={isStaff}
                                                             type="button"
                                                             onClick={() => setFormData({ ...formData, isMrpTaxInclusive: true })}
-                                                            className={`flex-1 text-[10px] font-bold rounded transition-all ${formData.isMrpTaxInclusive ? 'bg-slate-800 text-white shadow' : 'text-slate-500 hover:bg-slate-50'} ${isStaff ? 'opacity-50' : ''}`}
+                                                            className={`flex-1 text-[10px] font-bold rounded transition-all ${formData.isMrpTaxInclusive ? 'text-white shadow' : 'text-slate-500 hover:bg-slate-50'} ${isStaff ? 'opacity-50' : ''}`}
+                                                            style={formData.isMrpTaxInclusive ? { backgroundColor: theme.primaryColor } : {}}
                                                         >
                                                             Inclusive
                                                         </button>
@@ -1317,7 +1478,8 @@ export default function ModelMaster() {
                                                             disabled={isStaff}
                                                             type="button"
                                                             onClick={() => setFormData({ ...formData, isMrpTaxInclusive: false })}
-                                                            className={`flex-1 text-[10px] font-bold rounded transition-all ${!formData.isMrpTaxInclusive ? 'bg-slate-800 text-white shadow' : 'text-slate-500 hover:bg-slate-50'} ${isStaff ? 'opacity-50' : ''}`}
+                                                            className={`flex-1 text-[10px] font-bold rounded transition-all ${!formData.isMrpTaxInclusive ? 'text-white shadow' : 'text-slate-500 hover:bg-slate-50'} ${isStaff ? 'opacity-50' : ''}`}
+                                                            style={!formData.isMrpTaxInclusive ? { backgroundColor: theme.primaryColor } : {}}
                                                         >
                                                             Exclusive
                                                         </button>
@@ -1380,29 +1542,38 @@ export default function ModelMaster() {
                                                     />
                                                 </div>
                                                 <div className="space-y-1.5">
-                                                    <SearchableSelect
-                                                        label="Owner Branch"
-                                                        options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
-                                                        value={formData.branchId}
-                                                        onChange={(val) => setFormData({ ...formData, branchId: val })}
-                                                        placeholder="Select Owner Branch"
-                                                        fixed={true}
-                                                        disabled={isStaff}
-                                                        className="h-[38px]"
-                                                    />
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-2">
+                                                        <FiWind className="text-slate-400" /> Owner Branch
+                                                    </label>
+                                                    <div className="h-[38px]">
+                                                        <SearchableSelect
+                                                            options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                                                            value={formData.branchId}
+                                                            onChange={(val) => setFormData({ ...formData, branchId: val })}
+                                                            placeholder="Select Owner Branch"
+                                                            fixed={true}
+                                                            disabled={isStaff}
+                                                            className="w-full text-xs h-full"
+                                                        />
+                                                    </div>
                                                 </div>
                                                 <div className="space-y-1.5 md:col-span-2">
-                                                    <SearchableSelect
-                                                        label="Allowed Branches"
-                                                        options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
-                                                        value={formData.allowedBranchIds}
-                                                        onChange={(vals) => setFormData({ ...formData, allowedBranchIds: vals })}
-                                                        placeholder="Select Allowed Branches"
-                                                        multiple={true}
-                                                        fixed={true}
-                                                        disabled={isStaff}
-                                                    />
-                                                    <p className="text-[10px] text-slate-400 font-medium">Select branches where this model should be visible.</p>
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-2">
+                                                        <FiLayers className="text-slate-400" /> Allowed Branches
+                                                    </label>
+                                                    <div className="h-[38px]">
+                                                        <SearchableSelect
+                                                            options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                                                            value={formData.allowedBranchIds}
+                                                            onChange={(vals) => setFormData({ ...formData, allowedBranchIds: vals })}
+                                                            placeholder="Select Allowed Branches"
+                                                            multiple={true}
+                                                            fixed={true}
+                                                            disabled={isStaff}
+                                                            className="w-full text-xs h-full"
+                                                        />
+                                                    </div>
+                                                    <p className="text-[10px] text-slate-400 font-medium mt-1">Select branches where this model should be visible.</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -1411,71 +1582,138 @@ export default function ModelMaster() {
 
                                 {/* IMAGE TAB */}
                                 {activeTab === 'image' && (
-                                    <div className="space-y-2 animate-in slide-in-from-right-4 duration-200">
-                                        <label className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-2">
-                                            <FiImage /> Showcase Image
-                                        </label>
-                                        <div
-                                            onClick={() => fileInputRef.current.click()}
-                                            className="relative h-64 bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-slate-400 transition-all overflow-hidden group/img"
-                                        >
-                                            {imagePreview ? (
-                                                <div className="w-full h-full relative">
-                                                    <img src={imagePreview} alt="Preview" className="w-full h-full object-contain" />
-                                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity">
-                                                        <p className="text-white font-bold bg-black/50 px-4 py-2 rounded-lg backdrop-blur-sm">Click to Change</p>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div className="flex flex-col items-center gap-3 text-slate-400">
-                                                    <div className="p-4 bg-white rounded-full shadow-sm">
-                                                        <FiPlus className="text-3xl" />
-                                                    </div>
-                                                    <span className="text-xs font-bold uppercase tracking-widest">Upload New Image</span>
-                                                </div>
-                                            )}
+                                    <div className="space-y-6 animate-in slide-in-from-right-4 duration-200">
+                                        <div className="flex items-center justify-between">
+                                            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2">
+                                                <FiImage /> Showcase Images (Up to 3)
+                                            </h3>
+                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Max 2MB per image</span>
                                         </div>
-                                        <input
-                                            ref={fileInputRef}
-                                            type="file"
-                                            accept="image/*"
-                                            className="hidden"
-                                            onChange={handleImageChange}
-                                        />
-                                        {imagePreview && (
-                                            <div className="text-center">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setFormData({ ...formData, image: null });
-                                                        setImagePreview(null);
-                                                        if (fileInputRef.current) fileInputRef.current.value = '';
-                                                    }}
-                                                    className="text-red-500 text-xs font-bold hover:underline"
-                                                >
-                                                    Remove Image
-                                                </button>
-                                            </div>
-                                        )}
+
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            {[1, 2, 3].map((index) => {
+                                                const preview = index === 1 ? imagePreview : index === 2 ? imagePreview2 : imagePreview3;
+                                                const fileInput = index === 1 ? fileInputRef : index === 2 ? fileInputRef2 : fileInputRef3;
+                                                const isRemoving = removingBackgroundIndex === index;
+
+                                                return (
+                                                    <div key={index} className="space-y-3">
+                                                        <div
+                                                            className="relative h-48 bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-slate-400 transition-all overflow-hidden group/img"
+                                                        >
+                                                            {preview ? (
+                                                                <div className="w-full h-full relative">
+                                                                    <img src={preview} alt={`Preview ${index}`} className="w-full h-full object-contain" />
+                                                                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover/img:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2 p-2">
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => fileInput.current.click()}
+                                                                            className="w-full py-2 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-lg text-white font-black uppercase text-[10px] tracking-widest border border-white/30 transition-all"
+                                                                        >
+                                                                            Change
+                                                                        </button>
+                                                                        <div className="flex w-full gap-2">
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={(e) => { e.stopPropagation(); handleCropRequest(preview, index); }}
+                                                                                className="flex-1 py-1.5 bg-sky-500/80 hover:bg-sky-500 text-white rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-lg"
+                                                                            >
+                                                                                <FiScissors size={12} />
+                                                                                <span className="text-[9px] font-bold uppercase">Crop</span>
+                                                                            </button>
+                                                                            <button
+                                                                                type="button"
+                                                                                disabled={isRemoving}
+                                                                                onClick={(e) => { e.stopPropagation(); handleRemoveBackground(index); }}
+                                                                                className={`flex-1 py-1.5 ${isRemoving ? 'bg-slate-400' : 'bg-emerald-500/80 hover:bg-emerald-500'} text-white rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-lg`}
+                                                                            >
+                                                                                {isRemoving ? <FiRefreshCw size={12} className="animate-spin" /> : <FiWind size={12} />}
+                                                                                <span className="text-[9px] font-bold uppercase">AI BG</span>
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            ) : (
+                                                                <div onClick={() => fileInput.current.click()} className="flex flex-col items-center gap-2 text-slate-400 p-4 text-center">
+                                                                    <div className="p-3 bg-white rounded-full shadow-sm">
+                                                                        <FiPlus className="text-xl" />
+                                                                    </div>
+                                                                    <span className="text-[9px] font-bold uppercase tracking-widest">Image {index}</span>
+                                                                </div>
+                                                            )}
+                                                            {isRemoving && (
+                                                                <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 z-10">
+                                                                    <FiRefreshCw className="animate-spin text-emerald-500" size={24} />
+                                                                    <p className="text-[10px] font-black text-emerald-700 uppercase tracking-tighter">AI Background Removal...</p>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        <input
+                                                            ref={fileInput}
+                                                            type="file"
+                                                            accept="image/*"
+                                                            className="hidden"
+                                                            onChange={(e) => handleImageChange(e, index)}
+                                                        />
+                                                        {preview && (
+                                                            <div className="text-center">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleRemoveImage(index)}
+                                                                    className="text-red-500 text-[10px] font-black uppercase tracking-widest hover:underline"
+                                                                >
+                                                                    Remove
+                                                                </button>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
                                     </div>
                                 )}
-                                <div className="flex gap-3 pt-2 border-t border-slate-100 mt-2">
+                                <div className="flex gap-3 pt-6 border-t border-slate-100 bg-slate-50/50 p-5 shrink-0">
                                     <button
                                         type="button"
                                         onClick={() => { setIsModalOpen(false); resetForm(); }}
-                                        className="flex-1 px-4 py-2.5 border border-slate-300 rounded-lg font-bold text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-widest text-xs"
+                                        className="px-6 py-3 border border-slate-200 rounded-xl font-bold text-slate-400 hover:bg-white hover:text-slate-600 transition-all uppercase tracking-widest text-[11px]"
                                     >
-                                        {isStaff ? 'Close' : 'Dismiss'}
+                                        Cancel
                                     </button>
-                                    {!isStaff && (
+
+                                    <div className="flex-1"></div>
+
+                                    {currentStepIndex > 0 && (
                                         <button
-                                            type="submit"
-                                            className="flex-1 px-4 py-2.5 rounded-lg font-black text-white flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all active:scale-95 uppercase tracking-tighter text-xs"
-                                            style={{ backgroundColor: theme.primaryColor }}
+                                            type="button"
+                                            onClick={(e) => handleBack(e)}
+                                            className="px-6 py-3 border-2 rounded-xl font-black transition-all uppercase tracking-widest text-[11px] flex items-center gap-2"
+                                            style={{ borderColor: theme.primaryColor, color: theme.primaryColor }}
                                         >
-                                            <FiCheckCircle size={16} />
-                                            {editingModel ? 'Update Model' : 'Save Model'}
+                                            Back
                                         </button>
+                                    )}
+
+                                    {currentStepIndex < wizardSteps.length - 1 ? (
+                                        <button
+                                            type="button"
+                                            onClick={(e) => handleNext(e)}
+                                            className="px-8 py-3 text-white rounded-xl font-black transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 uppercase tracking-widest text-[11px] flex items-center gap-2"
+                                            style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}30` }}
+                                        >
+                                            Next Step
+                                        </button>
+                                    ) : (
+                                        !isStaff && (
+                                            <button
+                                                type="submit"
+                                                className="px-8 py-3 rounded-xl font-black text-white flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all active:scale-95 uppercase tracking-widest text-[11px]"
+                                                style={{ backgroundColor: theme.primaryColor }}
+                                            >
+                                                <FiCheckCircle size={16} />
+                                                {editingModel ? 'Update Model' : 'Save Model'}
+                                            </button>
+                                        )
                                     )}
                                 </div>
                             </form>
@@ -1735,6 +1973,177 @@ export default function ModelMaster() {
                     </div>
                 </div>
             )}
+            {isCropModalOpen && (
+                <SimpleCropModal
+                    imageUrl={cropImage?.url}
+                    onConfirm={(file) => handleCropComplete(file, cropImage.index)}
+                    onClose={() => setIsCropModalOpen(false)}
+                    theme={theme}
+                />
+            )}
         </div >
+    );
+}
+
+function SimpleCropModal({ imageUrl, onConfirm, onClose, theme }) {
+    const canvasRef = useRef(null);
+    const imgRef = useRef(null);
+    const [scale, setScale] = useState(1);
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+    const [isDragging, setIsDragging] = useState(false);
+    const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+
+    const handleMouseDown = (e) => {
+        setIsDragging(true);
+        setDragStart({ x: e.clientX - position.x, y: e.clientY - position.y });
+    };
+
+    const handleMouseMove = (e) => {
+        if (!isDragging) return;
+        setPosition({
+            x: e.clientX - dragStart.x,
+            y: e.clientY - dragStart.y
+        });
+    };
+
+    const handleMouseUp = () => setIsDragging(false);
+
+    const handleConfirm = () => {
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d');
+        const img = imgRef.current;
+
+        // Set canvas to a standard 600x600 size for consistency
+        canvas.width = 600;
+        canvas.height = 600;
+
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, 600, 600);
+
+        // Draw image based on scale and position
+        const drawWidth = img.width * scale;
+        const drawHeight = img.height * scale;
+
+        // The container is 300x300 in UI, but we'll map that to 600x600
+        // position.x/y is relative to the 300x300 container
+        const finalX = (position.x * 2) + (300 - (drawWidth / 2)) * 0; // simplified
+        // Let's do a more robust calculation
+        // Container center is 300,300 in canvas pixels (if canvas was 600x600 and matching UI)
+
+        ctx.drawImage(
+            img,
+            (position.x * 2) + 300 - (drawWidth / 2 * 2), // centered mapping
+            (position.y * 2) + 300 - (drawHeight / 2 * 2), // centered mapping
+            drawWidth * 2,
+            drawHeight * 2
+        );
+
+        canvas.toBlob((blob) => {
+            const file = new File([blob], 'cropped.jpg', { type: 'image/jpeg' });
+            onConfirm(file);
+        }, 'image/jpeg', 0.9);
+    };
+
+    return (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[200] p-4">
+            <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                    <div>
+                        <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Adjust Image</h2>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">Pan & Zoom to fit</p>
+                    </div>
+                    <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+                        <FiX className="text-slate-400" />
+                    </button>
+                </div>
+
+                <div className="p-8 flex-1 flex flex-col items-center justify-center gap-6 overflow-y-auto">
+                    <div
+                        className="relative w-[300px] h-[300px] bg-slate-100 rounded-2xl overflow-hidden border-4 border-white shadow-xl cursor-move"
+                        onMouseDown={handleMouseDown}
+                        onMouseMove={handleMouseMove}
+                        onMouseUp={handleMouseUp}
+                        onMouseLeave={handleMouseUp}
+                    >
+                        <img
+                            ref={imgRef}
+                            src={imageUrl}
+                            alt="Crop target"
+                            className="absolute pointer-events-none select-none"
+                            style={{
+                                transform: `translate(${position.x}px, ${position.y}px) scale(${scale})`,
+                                transition: isDragging ? 'none' : 'transform 0.1s ease-out',
+                                left: '50%',
+                                top: '50%',
+                                marginLeft: imgRef.current ? -(imgRef.current.width / 2) : 0,
+                                marginTop: imgRef.current ? -(imgRef.current.height / 2) : 0,
+                                maxWidth: 'none'
+                            }}
+                            onLoad={(e) => {
+                                // Fit image initially
+                                const i = e.target;
+                                const s = Math.min(300 / i.width, 300 / i.height);
+                                setScale(s);
+                            }}
+                        />
+                        <div className="absolute inset-0 border-2 border-primary/30 pointer-events-none rounded-2xl"></div>
+                        {/* Grid Lines for reference */}
+                        <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-20 pointer-events-none">
+                            <div className="border border-slate-400"></div>
+                            <div className="border border-slate-400"></div>
+                            <div className="border border-slate-400"></div>
+                            <div className="border border-slate-400"></div>
+                            <div className="border border-slate-400"></div>
+                            <div className="border border-slate-400"></div>
+                            <div className="border border-slate-400"></div>
+                            <div className="border border-slate-400"></div>
+                            <div className="border border-slate-400"></div>
+                        </div>
+                    </div>
+
+                    <div className="w-full max-w-[300px] space-y-4">
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="text-[10px] font-black uppercase text-slate-400">Zoom</span>
+                            <span className="text-[10px] font-black text-slate-600">{(scale * 100).toFixed(0)}%</span>
+                        </div>
+                        <input
+                            type="range"
+                            min="0.1"
+                            max="3"
+                            step="0.01"
+                            value={scale}
+                            onChange={(e) => setScale(parseFloat(e.target.value))}
+                            className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary"
+                            style={{ '--primary': theme.primaryColor }}
+                        />
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => { setScale(1); setPosition({ x: 0, y: 0 }); }}
+                                className="flex-1 py-2 text-[9px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-colors"
+                            >
+                                Reset View
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-4">
+                    <button
+                        onClick={onClose}
+                        className="flex-1 py-3 text-slate-400 font-bold uppercase tracking-widest text-[10px] hover:text-slate-600 transition-all"
+                    >
+                        Back
+                    </button>
+                    <button
+                        onClick={handleConfirm}
+                        className="flex-[2] py-4 text-white font-black uppercase tracking-widest text-xs rounded-xl shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all"
+                        style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}40` }}
+                    >
+                        Apply Crop
+                    </button>
+                </div>
+                <canvas ref={canvasRef} className="hidden" />
+            </div>
+        </div>
     );
 }

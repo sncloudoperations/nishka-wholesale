@@ -3,13 +3,15 @@ import { useRouter } from 'next/router';
 import api, { getServerUrl } from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
-import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2, FiUpload } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2, FiUpload, FiChevronDown, FiChevronRight, FiCheckCircle, FiSearch, FiGrid, FiList, FiFilter, FiBriefcase, FiMapPin, FiCalendar } from 'react-icons/fi';
+import { useTheme } from '@/context/ThemeContext';
 import { toast } from 'react-toastify';
 import { formatDate } from '@/utils/dateUtils';
 import SearchableSelect from '@/components/SearchableSelect';
 
 
 export default function Users() {
+  const { theme } = useTheme();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -29,7 +31,14 @@ export default function Users() {
   const [departments, setDepartments] = useState([]);
   const [banks, setBanks] = useState([]);
   const [terminals, setTerminals] = useState([]);
+  const wizardSteps = ['general', 'access', 'salary', 'bank'];
   const [activeTab, setActiveTab] = useState('general');
+  const currentStepIndex = wizardSteps.indexOf(activeTab);
+  const [expandedGroups, setExpandedGroups] = useState(['HRMS', 'ACCOUNTING', 'SALES', 'INVENTORY']); // Default expanded
+  const [viewMode, setViewMode] = useState('card');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterRole, setFilterRole] = useState('all');
+  const [filterBranch, setFilterBranch] = useState('all');
   const router = useRouter();
 
   const [imageFile, setImageFile] = useState(null);
@@ -183,6 +192,33 @@ export default function Users() {
     setActiveTab('general');
   };
 
+  const validateStep = (step) => {
+    if (step === 'general') {
+      if (!formData.name || !formData.username || (!editingId && !formData.password)) {
+        toast.warning('Full Name, Username, and Password are required');
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const handleNext = (e) => {
+    e.preventDefault();
+    if (validateStep(activeTab)) {
+      const nextIndex = currentStepIndex + 1;
+      if (nextIndex < wizardSteps.length) {
+        setActiveTab(wizardSteps[nextIndex]);
+      }
+    }
+  };
+
+  const handleBack = () => {
+    const prevIndex = currentStepIndex - 1;
+    if (prevIndex >= 0) {
+      setActiveTab(wizardSteps[prevIndex]);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -292,341 +328,564 @@ export default function Users() {
   };
 
   const dashboardModule = 'DASHBOARD';
+  const currentUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user') || '{}') : {};
+  const isAdmin = currentUser?.role === 'admin';
+  const currentUserPermissions = currentUser?.allowedModules || [];
+
+  const canShowModule = (moduleKey) => {
+    // If not admin, or even if admin, only show modules that the current user has access to
+    if (!moduleKey) return false;
+    if (currentUserPermissions.includes(moduleKey)) return true;
+
+    // Check if parent group is allowed
+    if (moduleKey.includes(':')) {
+      const parent = moduleKey.split(':')[0];
+      if (currentUserPermissions.includes(parent)) return true;
+    }
+
+    // Check if any child module is allowed (e.g. they have MASTER:Branch Master, so they should see MASTER)
+    if (!moduleKey.includes(':')) {
+      // It's a root module like 'MASTER'
+      return currentUserPermissions.some(perm => perm.startsWith(`${moduleKey}:`));
+    }
+
+    return false;
+  };
+
+  const toggleGroupExpand = (groupKey) => {
+    setExpandedGroups(prev =>
+      prev.includes(groupKey)
+        ? prev.filter(g => g !== groupKey)
+        : [...prev, groupKey]
+    );
+  };
+
+  const filteredUsers = users.filter(user => {
+    const matchesSearch = !searchQuery ||
+      user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.username?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.employeeProfile?.employeeCode?.toLowerCase().includes(searchQuery.toLowerCase());
+
+    const matchesRole = filterRole === 'all' || user.role === filterRole;
+    const matchesBranch = filterBranch === 'all' || (user.branchId || 'global').toString() === filterBranch.toString();
+
+    return matchesSearch && matchesRole && matchesBranch;
+  });
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-8">
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Users</h1>
-          <p className="text-slate-500 text-sm mt-1">Manage system access and roles</p>
+          <h1 className="text-2xl font-black text-slate-800 tracking-tight italic">User Management</h1>
+          <p className="text-slate-500 text-sm mt-1 font-medium">Manage system access, roles and staff profiles</p>
         </div>
-        <button className="btn btn-primary" onClick={() => { resetForm(); setShowModal(true); }}>
-          <FiPlus className="text-lg" /> Add User
-        </button>
-      </div>
-
-      <div className="card border-0 shadow-lg">
-        <div className="table-container">
-          <table className="table-modern">
-            <thead>
-              <tr>
-                <th>User</th>
-                <th>EMP CODE</th>
-                <th>Branch</th>
-                <th>Role</th>
-                <th>Designation</th>
-                <th>Department</th>
-                <th>Access</th>
-                <th>Terminals</th>
-                <th>Joined Date</th>
-                <th>DOB</th>
-                <th>Wedding Date</th>
-                <th className="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map(user => (
-                <tr key={user.id}>
-                  <td className="font-medium text-slate-700">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 overflow-hidden border border-slate-200">
-                        {user.profileImage ? (
-                          <img
-                            src={user.profileImage ? `${getServerUrl()}${user.profileImage}` : '/default-avatar.png'}
-                            alt={user.username}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <FiUser />
-                        )}
-                      </div>
-                      <div>
-                        <div className="font-bold text-slate-800">{user.name || 'No Name'}</div>
-                        <div className="text-[10px] text-slate-400 font-mono tracking-tighter">@{user.username}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span className="font-mono text-xs font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">
-                      {user.employeeProfile?.employeeCode || '-'}
-                    </span>
-                  </td>
-                  <td>
-                    <span className="text-sm text-slate-600">
-                      {branches.find(b => b.id === user.branchId)?.name || 'Global'}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={`px-2 py-1 rounded text-xs font-medium uppercase ${user.role === 'admin' ? 'bg-purple-50 text-purple-600' : 'bg-slate-100 text-slate-600'}`}>
-                      {user.role}
-                    </span>
-                  </td>
-                  <td className="text-slate-600">
-                    {user.employeeProfile?.designation?.name ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
-                        {user.employeeProfile.designation.name}
-                      </span>
-                    ) : (
-                      <span className="text-slate-400 text-xs">-</span>
-                    )}
-                  </td>
-                  <td className="text-slate-600">
-                    {user.employeeProfile?.department?.name ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-100">
-                        {user.employeeProfile.department.name}
-                      </span>
-                    ) : (
-                      <span className="text-slate-400 text-xs">-</span>
-                    )}
-                  </td>
-                  <td>
-                    <div className="flex flex-wrap gap-1">
-                      {user.allowedModules && user.allowedModules.map(m => (
-                        <span key={m} className="px-2 py-0.5 bg-primary-light text-primary text-[10px] rounded border border-primary/20">{m}</span>
-                      ))}
-                      {(!user.allowedModules || user.allowedModules.length === 0) && <span className="text-slate-400 text-xs">-</span>}
-                    </div>
-                  </td>
-                  <td>
-                    <div className="flex flex-wrap gap-1">
-                      {user.terminals && user.terminals.map(t => (
-                        <span key={t.id} className="px-2 py-0.5 bg-green-50 text-green-600 text-[10px] rounded border border-green-100 font-bold">{t.name}</span>
-                      ))}
-                      {(!user.terminals || user.terminals.length === 0) && <span className="text-slate-400 text-xs">-</span>}
-                    </div>
-                  </td>
-                  <td className="text-slate-500">
-                    {formatDate(user.employeeProfile?.joiningDate)}
-                  </td>
-                  <td className="text-slate-500">
-                    {formatDate(user.employeeProfile?.dob)}
-                  </td>
-                  <td className="text-slate-500">
-                    {formatDate(user.employeeProfile?.weddingDate)}
-                  </td>
-                  <td className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <button
-                        onClick={() => handlePushToDevice(user.id, user.name)}
-                        className={`p-2 rounded-lg transition-colors ${user.employeeProfile?.employeeCode
-                          ? "text-emerald-500 hover:bg-emerald-50"
-                          : "text-slate-300 cursor-not-allowed"
-                          }`}
-                        title={user.employeeProfile?.employeeCode ? "Push to Biometric Machine" : "Employee Code Required"}
-                        disabled={!user.employeeProfile?.employeeCode}
-                      >
-                        <FiUpload />
-                      </button>
-                      <button
-                        onClick={() => openEditModal(user)}
-                        className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-colors"
-                        title="Edit User"
-                      >
-                        <FiEdit2 />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(user.id)}
-                        className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                        title="Delete User"
-                      >
-                        <FiTrash2 />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {users.length === 0 && !loading && (
-                <tr><td colSpan="5" className="text-center py-8 text-slate-400">No users found</td></tr>
-              )}
-            </tbody>
-          </table>
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button
+              onClick={() => setViewMode('card')}
+              className={`p-2 rounded-lg transition-all ${viewMode === 'card' ? 'bg-white shadow-sm text-primary font-bold' : 'text-slate-400 hover:text-slate-600'}`}
+              style={viewMode === 'card' ? { color: theme.primaryColor } : {}}
+            >
+              <FiGrid size={18} />
+            </button>
+            <button
+              onClick={() => setViewMode('list')}
+              className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-primary font-bold' : 'text-slate-400 hover:text-slate-600'}`}
+              style={viewMode === 'list' ? { color: theme.primaryColor } : {}}
+            >
+              <FiList size={18} />
+            </button>
+          </div>
+          <button className="btn text-white shadow-lg transition-transform active:scale-95 flex items-center gap-2 flex-1 md:flex-initial" style={{ backgroundColor: theme.primaryColor }} onClick={() => { resetForm(); setShowModal(true); }}>
+            <FiPlus className="text-lg" /> Add User
+          </button>
         </div>
       </div>
 
-      {/* Add User Modal */}
-      {
-        showModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 text-left">
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in duration-200">
-              <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/30 flex-shrink-0">
-                <div>
-                  <h2 className="text-xl font-bold text-slate-800 tracking-tight">{editingId ? 'Edit User' : 'Add New User'}</h2>
-                  <p className="text-slate-500 text-[11px] font-medium mt-0.5 uppercase tracking-wider">{editingId ? 'Modify existing account' : 'Setup system access for staff'}</p>
+      {/* Filter Bar */}
+      <div className="bg-white/60 backdrop-blur-md p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center gap-4">
+        <div className="flex-1 min-w-[300px] relative">
+          <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search by name, username or employee code..."
+            className="w-full pl-10 pr-4 h-11 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm"
+            style={{ '--tw-ring-color': `${theme.primaryColor}20`, '--tw-border-opacity': '1' }}
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        <div className="w-48 relative">
+          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+            <FiBriefcase size={16} />
+          </div>
+          <select
+            className="w-full pl-10 pr-10 h-11 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none appearance-none shadow-sm cursor-pointer hover:border-slate-300 transition-all"
+            value={filterRole}
+            onChange={e => setFilterRole(e.target.value)}
+          >
+            <option value="all">All Roles</option>
+            <option value="admin">Admin</option>
+            <option value="staff">Staff</option>
+          </select>
+          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+            <FiChevronDown size={16} />
+          </div>
+        </div>
+
+        <div className="w-48 relative">
+          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+            <FiMapPin size={16} />
+          </div>
+          <select
+            className="w-full pl-10 pr-10 h-11 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none appearance-none shadow-sm cursor-pointer hover:border-slate-300 transition-all"
+            value={filterBranch}
+            onChange={e => setFilterBranch(e.target.value)}
+          >
+            <option value="all">All Branches</option>
+            <option value="global">Global (Head Office)</option>
+            {branches.map(b => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
+          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+            <FiChevronDown size={16} />
+          </div>
+        </div>
+      </div>
+
+      {viewMode === 'card' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredUsers.map(user => {
+            const branchName = branches.find(b => b.id === user.branchId)?.name || 'Global / Head Office';
+            const designation = user.employeeProfile?.designation?.name;
+            const department = user.employeeProfile?.department?.name;
+
+            return (
+              <div key={user.id} className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-300 group relative flex flex-col h-full">
+                {/* Status Indicator */}
+                <div className="absolute top-4 right-4 flex gap-2">
+                  <span className={`px-2 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${user.role === 'admin' ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
+                    {user.role}
+                  </span>
                 </div>
-                <button onClick={() => { setShowModal(false); resetForm(); }} className="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-100 text-slate-400 hover:text-red-500 hover:border-red-100 transition-all">
-                  <FiPlus className="rotate-45 text-xl" />
-                </button>
-              </div>
 
-              <form onSubmit={handleSubmit} className="p-6 overflow-y-auto flex flex-col h-full">
-                {/* Tabs */}
-                <div className="flex gap-6 border-b border-slate-100 mb-6 sticky top-0 bg-white z-10">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('general')}
-                    className={`pb-3 text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${activeTab === 'general' ? 'text-primary border-primary' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                  >
-                    General Info
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('access')}
-                    className={`pb-3 text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${activeTab === 'access' ? 'text-primary border-primary' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                  >
-                    User Access
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('salary')}
-                    className={`pb-3 text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${activeTab === 'salary' ? 'text-primary border-primary' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                  >
-                    Salary & Biometric
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('bank')}
-                    className={`pb-3 text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${activeTab === 'bank' ? 'text-primary border-primary' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                  >
-                    Bank Details
-                  </button>
-                </div>
-
-                {/* General Tab */}
-                <div className={activeTab === 'general' ? 'block' : 'hidden'}>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-
-                    {/* Profile Image Section */}
-                    <div className="md:col-span-2 flex justify-center mb-4">
-                      <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                        <div className="w-24 h-24 rounded-full border-4 border-slate-100 bg-slate-50 flex items-center justify-center overflow-hidden shadow-sm hover:border-blue-100 transition-colors">
-                          {previewImage ? (
-                            <img src={previewImage} alt="Profile" className="w-full h-full object-cover" />
-                          ) : (
-                            <FiUser className="text-3xl text-slate-300" />
-                          )}
-                        </div>
-                        <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
-                          <span className="text-white text-[10px] uppercase font-bold tracking-wider">Change</span>
-                        </div>
-                        {previewImage && (
-                          <button
-                            onClick={(e) => { e.stopPropagation(); deleteUserImage(); }}
-                            className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1.5 shadow-sm hover:bg-red-600"
-                            type="button"
-                          >
-                            <FiTrash2 className="text-xs" />
-                          </button>
-                        )}
-                      </div>
-                      <input
-                        type="file"
-                        ref={fileInputRef}
-                        className="hidden"
-                        accept="image/*"
-                        onChange={(e) => {
-                          const file = e.target.files[0];
-                          if (file) {
-                            setImageFile(file);
-                            setPreviewImage(URL.createObjectURL(file));
-                          }
-                        }}
+                <div className="flex flex-col items-center mb-6 pt-2">
+                  <div className="w-20 h-20 rounded-full border-4 border-slate-50 shadow-md group-hover:scale-105 transition-transform overflow-hidden bg-slate-100 flex items-center justify-center mb-4">
+                    {user.profileImage ? (
+                      <img
+                        src={`${getServerUrl()}${user.profileImage}`}
+                        alt={user.name}
+                        className="w-full h-full object-cover"
                       />
+                    ) : (
+                      <FiUser size={32} className="text-slate-300" />
+                    )}
+                  </div>
+                  <h3 className="font-black text-slate-800 text-lg tracking-tight text-center leading-tight">{user.name || 'No Name'}</h3>
+                  <p className="text-slate-400 text-xs font-mono lowercase mt-1 tracking-tighter">@{user.username}</p>
+                  {user.employeeProfile?.employeeCode && (
+                    <span className="mt-2 px-3 py-1 bg-slate-50 text-[10px] font-black text-slate-500 rounded-full border border-slate-100 tracking-widest">
+                      {user.employeeProfile.employeeCode}
+                    </span>
+                  )}
+                </div>
+
+                <div className="space-y-4 flex-1">
+                  <div className="space-y-3 p-4 bg-slate-50/50 rounded-2xl border border-slate-50">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center text-slate-400">
+                        <FiMapPin size={14} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Branch</p>
+                        <p className="text-[11px] font-bold text-slate-700 truncate">{branchName}</p>
+                      </div>
                     </div>
 
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Full Name</label>
-                        <input
-                          required
-                          className="input w-full bg-slate-50 border-slate-100 focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all font-normal py-2.5 text-sm"
-                          placeholder="e.g. John Doe"
-                          value={formData.name}
-                          onChange={e => setFormData({ ...formData, name: e.target.value })}
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Username</label>
-                        <div className="relative">
-                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">@</span>
-                          <input
-                            required
-                            className="input w-full bg-slate-50 border-slate-100 focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all font-normal py-2.5 text-sm pl-8"
-                            placeholder="johndoe"
-                            value={formData.username}
-                            onChange={e => setFormData({ ...formData, username: e.target.value })}
-                          />
+                    {(designation || department) && (
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center text-slate-400">
+                          <FiBriefcase size={14} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Position</p>
+                          <p className="text-[11px] font-bold text-slate-700 truncate">
+                            {designation || '-'} {department ? `(${department})` : ''}
+                          </p>
                         </div>
                       </div>
+                    )}
 
-                      {!editingId && (
-                        <div>
-                          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Initial Password</label>
-                          <input
-                            required
-                            type="password"
-                            className="input w-full bg-slate-50 border-slate-100 focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all font-normal py-2.5 text-sm"
-                            placeholder="••••••••"
-                            value={formData.password}
-                            onChange={e => setFormData({ ...formData, password: e.target.value })}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Assigned Branch</label>
-                        <SearchableSelect
-                          options={[{ value: '', label: 'Global / No Branch' }, ...branches.map(b => ({ value: b.id, label: b.name }))]}
-                          value={formData.branchId}
-                          onChange={val => setFormData({ ...formData, branchId: val })}
-                          placeholder="Select Branch"
-                          disabled={JSON.parse(localStorage.getItem('user'))?.role !== 'admin'}
-                        />
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center text-slate-400">
+                        <FiCalendar size={14} />
                       </div>
-
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Incentive (%)</label>
-                        <input
-                          type="number"
-                          max="100"
-                          step="0.1"
-                          className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm"
-                          placeholder="e.g. 5"
-                          value={formData.incentivePercentage}
-                          onChange={e => setFormData({ ...formData, incentivePercentage: e.target.value })}
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">System Role</label>
-                        <div className="flex gap-2">
-                          {['staff', 'admin'].map(r => (
-                            <button
-                              key={r}
-                              type="button"
-                              onClick={() => setFormData({ ...formData, role: r })}
-                              className={`flex-1 py-2 px-3 rounded-lg border transition-all font-bold uppercase text-[9px] tracking-widest ${formData.role === r ? 'border-primary bg-primary-light text-primary-dark' : 'border-slate-100 text-slate-400 hover:border-slate-200'}`}
-                            >
-                              {r}
-                            </button>
-                          ))}
-                        </div>
+                      <div className="min-w-0">
+                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Joined</p>
+                        <p className="text-[11px] font-bold text-slate-700 truncate">{formatDate(user.employeeProfile?.joiningDate) || '-'}</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Access Tab */}
-                <div className={activeTab === 'access' ? 'block' : 'hidden'}>
-                  <div className="bg-slate-50 p-5 rounded-xl border border-slate-100">
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                      <div className="w-1 h-3 bg-primary rounded-full"></div>
-                      Module Permissions
-                    </label>
+                {/* Card Actions */}
+                <div className="mt-6 pt-6 border-t border-slate-100 flex items-center justify-between">
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => handlePushToDevice(user.id, user.name)}
+                      className={`p-2.5 rounded-xl transition-all ${user.employeeProfile?.employeeCode
+                        ? "text-emerald-500 hover:bg-emerald-50"
+                        : "text-slate-200 cursor-not-allowed"
+                        }`}
+                      disabled={!user.employeeProfile?.employeeCode}
+                    >
+                      <FiUpload size={18} />
+                    </button>
+                    <button
+                      onClick={() => openEditModal(user)}
+                      className="p-2.5 text-slate-400 hover:bg-slate-50 rounded-xl transition-all"
+                      onMouseEnter={e => e.currentTarget.style.color = theme.primaryColor}
+                      onMouseLeave={e => e.currentTarget.style.color = ''}
+                    >
+                      <FiEdit2 size={18} />
+                    </button>
+                  </div>
+                  <button
+                    onClick={() => handleDelete(user.id)}
+                    className="p-2.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                  >
+                    <FiTrash2 size={18} />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="card border-0 shadow-lg overflow-hidden rounded-[2rem]">
+          <div className="table-container">
+            <table className="table-modern">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>EMP CODE</th>
+                  <th>Branch</th>
+                  <th>Role</th>
+                  <th>Designation</th>
+                  <th>Department</th>
+                  <th>Terminals</th>
+                  <th>Joined Date</th>
+                  <th>DOB</th>
+                  <th>Wedding Date</th>
+                  <th className="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredUsers.map(user => (
+                  <tr key={user.id}>
+                    <td className="font-medium text-slate-700">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 overflow-hidden border border-slate-200">
+                          {user.profileImage ? (
+                            <img
+                              src={user.profileImage ? `${getServerUrl()}${user.profileImage}` : '/default-avatar.png'}
+                              alt={user.username}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <FiUser />
+                          )}
+                        </div>
+                        <div>
+                          <div className="font-bold text-slate-800">{user.name || 'No Name'}</div>
+                          <div className="text-[10px] text-slate-400 font-mono tracking-tighter">@{user.username}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span className="font-mono text-xs font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">
+                        {user.employeeProfile?.employeeCode || '-'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="text-sm text-slate-600">
+                        {branches.find(b => b.id === user.branchId)?.name || 'Global'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`px-2 py-1 rounded text-xs font-medium uppercase ${user.role === 'admin' ? 'bg-purple-50 text-purple-600' : 'bg-slate-100 text-slate-600'}`}>
+                        {user.role}
+                      </span>
+                    </td>
+                    <td className="text-slate-600">
+                      {user.employeeProfile?.designation?.name ? (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
+                          {user.employeeProfile.designation.name}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 text-xs">-</span>
+                      )}
+                    </td>
+                    <td className="text-slate-600">
+                      {user.employeeProfile?.department?.name ? (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-100">
+                          {user.employeeProfile.department.name}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 text-xs">-</span>
+                      )}
+                    </td>
+                    <td>
+                      <div className="flex flex-wrap gap-1">
+                        {user.terminals && user.terminals.map(t => (
+                          <span key={t.id} className="px-2 py-0.5 bg-green-50 text-green-600 text-[10px] rounded border border-green-100 font-bold">{t.name}</span>
+                        ))}
+                        {(!user.terminals || user.terminals.length === 0) && <span className="text-slate-400 text-xs">-</span>}
+                      </div>
+                    </td>
+                    <td className="text-slate-500">
+                      {formatDate(user.employeeProfile?.joiningDate)}
+                    </td>
+                    <td className="text-slate-500">
+                      {formatDate(user.employeeProfile?.dob)}
+                    </td>
+                    <td className="text-slate-500">
+                      {formatDate(user.employeeProfile?.weddingDate)}
+                    </td>
+                    <td className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          onClick={() => handlePushToDevice(user.id, user.name)}
+                          className={`p-2 rounded-lg transition-colors ${user.employeeProfile?.employeeCode
+                            ? "text-emerald-500 hover:bg-emerald-50"
+                            : "text-slate-300 cursor-not-allowed"
+                            }`}
+                          title={user.employeeProfile?.employeeCode ? "Push to Biometric Machine" : "Employee Code Required"}
+                          disabled={!user.employeeProfile?.employeeCode}
+                        >
+                          <FiUpload />
+                        </button>
+                        <button
+                          onClick={() => openEditModal(user)}
+                          className="p-2 text-slate-400 hover:bg-slate-50 rounded-lg transition-colors"
+                          style={{ '--hover-color': theme.primaryColor }}
+                          onMouseEnter={e => e.currentTarget.style.color = theme.primaryColor}
+                          onMouseLeave={e => e.currentTarget.style.color = ''}
+                          title="Edit User"
+                        >
+                          <FiEdit2 />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(user.id)}
+                          className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                          title="Delete User"
+                        >
+                          <FiTrash2 />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {filteredUsers.length === 0 && !loading && (
+                  <tr><td colSpan="11" className="text-center py-12 text-slate-400">No users found matching your filters</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
-                    {/* Dashboard separate */}
+      {/* Add User Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 text-left">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/30 flex-shrink-0">
+              <div>
+                <h2 className="text-xl font-bold text-slate-800 tracking-tight">{editingId ? 'Edit User' : 'Add New User'}</h2>
+                <p className="text-slate-500 text-[11px] font-medium mt-0.5 uppercase tracking-wider">{editingId ? 'Modify existing account' : 'Setup system access for staff'}</p>
+              </div>
+              <button onClick={() => { setShowModal(false); resetForm(); }} className="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-slate-100 text-slate-400 hover:text-red-500 hover:border-red-100 transition-all">
+                <FiPlus className="rotate-45 text-xl" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-6 overflow-y-auto flex flex-col h-full">
+              {/* Wizard Progress Indicator */}
+              <div className="px-8 py-6 bg-slate-50/30 border-b border-slate-100 flex-none sticky top-0 bg-white z-20">
+                <div className="flex items-center justify-between relative">
+                  {wizardSteps.map((step, index) => (
+                    <div key={step} className="flex flex-col items-center relative z-10 flex-1">
+                      <div
+                        className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${index <= currentStepIndex
+                          ? 'text-white shadow-lg'
+                          : 'bg-white border-slate-200 text-slate-400'
+                          }`}
+                        style={index <= currentStepIndex ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}
+                      >
+                        {index < currentStepIndex ? <FiCheckCircle size={20} /> : <span className="font-black text-sm">{index + 1}</span>}
+                      </div>
+                      <span
+                        className={`mt-2 text-[10px] font-black uppercase tracking-widest transition-colors ${index <= currentStepIndex ? '' : 'text-slate-400'}`}
+                        style={index <= currentStepIndex ? { color: theme.primaryColor } : {}}
+                      >
+                        {step === 'access' ? 'Access' : step === 'salary' ? 'HRMS' : step}
+                      </span>
+                    </div>
+                  ))}
+                  {/* Connection Lines */}
+                  <div className="absolute top-5 left-0 w-full h-0.5 bg-slate-100 -z-0">
+                    <div
+                      className="h-full transition-all duration-500"
+                      style={{
+                        width: `${(currentStepIndex / (wizardSteps.length - 1)) * 100}%`,
+                        backgroundColor: theme.primaryColor
+                      }}
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* General Tab */}
+              <div className={activeTab === 'general' ? 'block' : 'hidden'}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+
+                  {/* Profile Image Section */}
+                  <div className="md:col-span-2 flex justify-center mb-4">
+                    <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+                      <div className="w-24 h-24 rounded-full border-4 border-slate-100 bg-slate-50 flex items-center justify-center overflow-hidden shadow-sm hover:border-blue-100 transition-colors">
+                        {previewImage ? (
+                          <img src={previewImage} alt="Profile" className="w-full h-full object-cover" />
+                        ) : (
+                          <FiUser className="text-3xl text-slate-300" />
+                        )}
+                      </div>
+                      <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
+                        <span className="text-white text-[10px] uppercase font-bold tracking-wider">Change</span>
+                      </div>
+                      {previewImage && (
+                        <button
+                          onClick={(e) => { e.stopPropagation(); deleteUserImage(); }}
+                          className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1.5 shadow-sm hover:bg-red-600"
+                          type="button"
+                        >
+                          <FiTrash2 className="text-xs" />
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      className="hidden"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                          setImageFile(file);
+                          setPreviewImage(URL.createObjectURL(file));
+                        }
+                      }}
+                    />
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Full Name</label>
+                      <input
+                        required
+                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all font-normal py-2.5 text-sm"
+                        placeholder="e.g. John Doe"
+                        value={formData.name}
+                        onChange={e => setFormData({ ...formData, name: e.target.value })}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Username</label>
+                      <div className="relative">
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">@</span>
+                        <input
+                          required
+                          className="input w-full bg-slate-50 border-slate-100 focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all font-normal py-2.5 text-sm pl-8"
+                          placeholder="johndoe"
+                          value={formData.username}
+                          onChange={e => setFormData({ ...formData, username: e.target.value })}
+                        />
+                      </div>
+                    </div>
+
+                    {!editingId && (
+                      <div>
+                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Initial Password</label>
+                        <input
+                          required
+                          type="password"
+                          className="input w-full bg-slate-50 border-slate-100 focus:bg-white focus:ring-2 transition-all font-normal py-2.5 text-sm"
+                          style={{ '--tw-ring-color': `${theme.primaryColor}20` }}
+                          placeholder="••••••••"
+                          value={formData.password}
+                          onChange={e => setFormData({ ...formData, password: e.target.value })}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Assigned Branch</label>
+                      <SearchableSelect
+                        options={[{ value: '', label: 'Global / No Branch' }, ...branches.map(b => ({ value: b.id, label: b.name }))]}
+                        value={formData.branchId}
+                        onChange={val => setFormData({ ...formData, branchId: val })}
+                        placeholder="Select Branch"
+                        disabled={JSON.parse(localStorage.getItem('user'))?.role !== 'admin'}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Incentive (%)</label>
+                      <input
+                        type="number"
+                        max="100"
+                        step="0.1"
+                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm"
+                        placeholder="e.g. 5"
+                        value={formData.incentivePercentage}
+                        onChange={e => setFormData({ ...formData, incentivePercentage: e.target.value })}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">System Role</label>
+                      <div className="flex gap-2">
+                        {['staff', 'admin'].map(r => (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, role: r })}
+                            className={`flex-1 py-2 px-3 rounded-lg border transition-all font-bold uppercase text-[9px] tracking-widest ${formData.role === r ? 'border-transparent' : 'border-slate-100 text-slate-400 hover:border-slate-200'}`}
+                            style={formData.role === r ? { backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor, borderColor: theme.primaryColor } : {}}
+                          >
+                            {r}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Access Tab */}
+              <div className={activeTab === 'access' ? 'block' : 'hidden'}>
+                <div className="bg-slate-50 p-5 rounded-xl border border-slate-100">
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                    <div className="w-1 h-3 rounded-full" style={{ backgroundColor: theme.primaryColor }}></div>
+                    Module Permissions
+                  </label>
+
+                  {/* Dashboard separate */}
+                  {canShowModule(dashboardModule) && (
                     <div className="mb-3">
                       <label className="relative inline-flex items-center cursor-pointer p-2.5 rounded-lg border transition-all hover:bg-slate-50 border-slate-200">
                         <input
@@ -635,262 +894,368 @@ export default function Users() {
                           onChange={() => toggleModule(dashboardModule)}
                           className="sr-only peer"
                         />
-                        <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-primary"></div>
-                        <span className={`ml-3 text-[10px] font-bold tracking-tight uppercase ${formData.allowedModules?.includes(dashboardModule) ? 'text-primary-dark' : 'text-slate-500'}`}>DASHBOARD</span>
+                        <div className={`w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm`} style={formData.allowedModules?.includes(dashboardModule) ? { backgroundColor: theme.primaryColor } : {}}></div>
+                        <span className={`ml-3 text-[10px] font-bold tracking-tight uppercase ${formData.allowedModules?.includes(dashboardModule) ? '' : 'text-slate-500'}`} style={formData.allowedModules?.includes(dashboardModule) ? { color: theme.primaryColor } : {}}>DASHBOARD</span>
                       </label>
                     </div>
+                  )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {MENU_STRUCTURE.map(group => (
-                        <div key={group.title} className="bg-white p-2.5 rounded-lg border border-slate-200">
-                          <div className="flex items-center gap-2 mb-1.5 pb-1.5 border-b border-slate-100">
-                            <label className="relative inline-flex items-center cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={formData.allowedModules?.includes(group.title)}
-                                onChange={() => toggleModule(group.title)}
-                                className="sr-only peer"
-                              />
-                              <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all after:shadow-sm peer-checked:bg-primary"></div>
-                            </label>
-                            <span className="font-bold text-slate-700 text-[10px] uppercase tracking-wide">{group.title}</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {MENU_STRUCTURE.filter(group => canShowModule(group.title)).map(group => {
+                      const isGroupExpanded = expandedGroups.includes(group.title);
+                      return (
+                        <div key={group.title} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                          {/* Group Header */}
+                          <div
+                            onClick={() => toggleGroupExpand(group.title)}
+                            className="flex items-center justify-between p-3 bg-slate-50/50 cursor-pointer hover:bg-slate-100/50 transition-colors border-b border-slate-100"
+                          >
+                            <div className="flex items-center gap-2">
+                              <label className="relative inline-flex items-center cursor-pointer" onClick={e => e.stopPropagation()}>
+                                <input
+                                  type="checkbox"
+                                  checked={formData.allowedModules?.includes(group.title)}
+                                  onChange={() => toggleModule(group.title)}
+                                  className="sr-only peer"
+                                />
+                                <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all after:shadow-sm" style={formData.allowedModules?.includes(group.title) ? { backgroundColor: theme.primaryColor } : {}}></div>
+                              </label>
+                              <span className="font-bold text-slate-700 text-xs uppercase tracking-wide">{group.title}</span>
+                            </div>
+                            <div className="text-slate-400">
+                              {isGroupExpanded ? <FiChevronDown /> : <FiChevronRight />}
+                            </div>
                           </div>
 
-                          <div className="space-y-0.5">
-                            {(group.items || group.subGroups?.flatMap(sg => sg.items) || []).map(item => {
-                              const permissionKey = `${group.title}:${item.name}`;
-                              const isParentSelected = formData.allowedModules?.includes(group.title);
-                              const isSelected = formData.allowedModules?.includes(permissionKey);
+                          {/* Group Content */}
+                          {isGroupExpanded && (
+                            <div className="p-3 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200">
+                              {/* Direct Items (e.g. Dashboard) */}
+                              {group.items && group.items.length > 0 && (
+                                <div className="space-y-1">
+                                  {group.items.filter(item => canShowModule(`${group.title}:${item.name}`)).map(item => {
+                                    const permissionKey = `${group.title}:${item.name}`;
+                                    const isParentSelected = formData.allowedModules?.includes(group.title);
+                                    const isSelected = formData.allowedModules?.includes(permissionKey);
+                                    return (
+                                      <label key={permissionKey} className={`flex items-center gap-2 cursor-pointer px-1 py-0.5 rounded hover:bg-slate-50 transition-colors ${isParentSelected ? 'opacity-50' : ''}`}>
+                                        <div className="relative inline-flex items-center cursor-pointer">
+                                          <input
+                                            type="checkbox"
+                                            checked={isSelected || isParentSelected}
+                                            onChange={() => toggleModule(permissionKey)}
+                                            disabled={isParentSelected}
+                                            className="sr-only peer"
+                                          />
+                                          <div className="w-7 h-4 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all after:shadow-sm" style={isSelected || isParentSelected ? { backgroundColor: theme.primaryColor } : {}}></div>
+                                        </div>
+                                        <span className={`text-[11px] ${isSelected || isParentSelected ? 'text-slate-800 font-medium' : 'text-slate-500'}`}>{item.name}</span>
+                                      </label>
+                                    );
+                                  })}
+                                </div>
+                              )}
 
-                              return (
-                                <label key={permissionKey} className={`flex items-center gap-2 cursor-pointer px-1 py-0.5 rounded hover:bg-slate-50 transition-colors ${isParentSelected ? 'opacity-50' : ''}`}>
-                                  <div className="relative inline-flex items-center cursor-pointer">
-                                    <input
-                                      type="checkbox"
-                                      checked={isSelected || isParentSelected}
-                                      onChange={() => toggleModule(permissionKey)}
-                                      disabled={isParentSelected}
-                                      className="sr-only peer"
-                                    />
-                                    <div className="w-7 h-4 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all after:shadow-sm peer-checked:bg-primary"></div>
-                                  </div>
-                                  <span className={`text-[11px] ${isSelected || isParentSelected ? 'text-slate-800 font-medium' : 'text-slate-500'}`}>{item.name}</span>
-                                </label>
-                              );
-                            })}
-                          </div>
+                              {/* SubGroups (e.g. Transactions, Reports) */}
+                              {group.subGroups && group.subGroups.length > 0 && (
+                                <div className="space-y-3">
+                                  {group.subGroups.map(subGroup => {
+                                    const subKey = `${group.title}:${subGroup.name}`;
+                                    const isSubExpanded = expandedGroups.includes(subKey);
+                                    const hasVisibleItems = subGroup.items.some(item => canShowModule(`${group.title}:${item.name}`));
+
+                                    if (!hasVisibleItems) return null;
+
+                                    return (
+                                      <div key={subGroup.name} className="space-y-1 border-t border-slate-50 pt-2 first:border-0 first:pt-0">
+                                        <div
+                                          onClick={() => toggleGroupExpand(subKey)}
+                                          className="flex items-center justify-between py-1 cursor-pointer group/sub"
+                                        >
+                                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest group-hover/sub:text-primary transition-colors">{subGroup.name}</span>
+                                          <div className="text-slate-300 group-hover/sub:text-primary" style={{ '--primary-color': theme.primaryColor }} onMouseEnter={e => e.currentTarget.style.color = theme.primaryColor} onMouseLeave={e => e.currentTarget.style.color = ''}>
+                                            {isSubExpanded ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
+                                          </div>
+                                        </div>
+
+                                        {isSubExpanded && (
+                                          <div className="space-y-1 pl-1">
+                                            {subGroup.items.filter(item => canShowModule(`${group.title}:${item.name}`)).map(item => {
+                                              const permissionKey = `${group.title}:${item.name}`;
+                                              const isParentSelected = formData.allowedModules?.includes(group.title);
+                                              const isSelected = formData.allowedModules?.includes(permissionKey);
+                                              return (
+                                                <label key={permissionKey} className={`flex items-center gap-2 cursor-pointer px-1 py-0.5 rounded hover:bg-slate-50 transition-colors ${isParentSelected ? 'opacity-50' : ''}`}>
+                                                  <div className="relative inline-flex items-center cursor-pointer">
+                                                    <input
+                                                      type="checkbox"
+                                                      checked={isSelected || isParentSelected}
+                                                      onChange={() => toggleModule(permissionKey)}
+                                                      disabled={isParentSelected}
+                                                      className="sr-only peer"
+                                                    />
+                                                    <div className="w-7 h-4 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all after:shadow-sm" style={isSelected || isParentSelected ? { backgroundColor: theme.primaryColor } : {}}></div>
+                                                  </div>
+                                                  <span className={`text-[11px] ${isSelected || isParentSelected ? 'text-slate-800 font-medium' : 'text-slate-500'}`}>{item.name}</span>
+                                                </label>
+                                              );
+                                            })}
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Terminal Selection */}
+                  <div className="mt-4 bg-white p-3 rounded-lg border border-slate-200">
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                      <div className="w-1 h-3 bg-green-500 rounded-full"></div>
+                      Authorized Terminals
+                    </label>
+                    <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-2">
+                      {terminals.filter(t =>
+                        t.isActive &&
+                        (!formData.branchId || t.branchId === parseInt(formData.branchId))
+                      ).map(t => (
+                        <label key={t.id} className={`flex items-center gap-3 p-2 rounded-lg border transition-all cursor-pointer ${formData.terminalIds?.includes(t.id) ? 'bg-green-50 border-green-200' : 'bg-slate-50 border-slate-100'}`}>
+                          <input
+                            type="checkbox"
+                            className="accent-green-500"
+                            checked={formData.terminalIds?.includes(t.id)}
+                            onChange={(e) => {
+                              const current = formData.terminalIds || [];
+                              if (e.target.checked) {
+                                setFormData({ ...formData, terminalIds: [...current, t.id] });
+                              } else {
+                                setFormData({ ...formData, terminalIds: current.filter(id => id !== t.id) });
+                              }
+                            }}
+                          />
+                          <div>
+                            <div className={`text-xs font-bold ${formData.terminalIds?.includes(t.id) ? 'text-green-700' : 'text-slate-600'}`}>{t.name}</div>
+                            <div className="text-[10px] text-slate-400 font-mono">{t.terminalCode}</div>
+                          </div>
+                        </label>
                       ))}
                     </div>
+                  </div>
+                </div>
+              </div>
 
-                    {/* Terminal Selection */}
-                    <div className="mt-4 bg-white p-3 rounded-lg border border-slate-200">
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                        <div className="w-1 h-3 bg-green-500 rounded-full"></div>
-                        Authorized Terminals
-                      </label>
-                      <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-2">
-                        {terminals.filter(t =>
-                          t.isActive &&
-                          (!formData.branchId || t.branchId === parseInt(formData.branchId))
-                        ).map(t => (
-                          <label key={t.id} className={`flex items-center gap-3 p-2 rounded-lg border transition-all cursor-pointer ${formData.terminalIds?.includes(t.id) ? 'bg-green-50 border-green-200' : 'bg-slate-50 border-slate-100'}`}>
-                            <input
-                              type="checkbox"
-                              className="accent-green-500"
-                              checked={formData.terminalIds?.includes(t.id)}
-                              onChange={(e) => {
-                                const current = formData.terminalIds || [];
-                                if (e.target.checked) {
-                                  setFormData({ ...formData, terminalIds: [...current, t.id] });
-                                } else {
-                                  setFormData({ ...formData, terminalIds: current.filter(id => id !== t.id) });
-                                }
-                              }}
-                            />
-                            <div>
-                              <div className={`text-xs font-bold ${formData.terminalIds?.includes(t.id) ? 'text-green-700' : 'text-slate-600'}`}>{t.name}</div>
-                              <div className="text-[10px] text-slate-400 font-mono">{t.terminalCode}</div>
-                            </div>
-                          </label>
-                        ))}
+              {/* Salary & Labour Tab */}
+              <div className={activeTab === 'salary' ? 'block' : 'hidden'}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 flex justify-between">
+                      Employee Code
+                      <div className="flex items-center gap-1 cursor-pointer select-none" onClick={() => setFormData({ ...formData, autoCode: !formData.autoCode, employeeCode: !formData.autoCode ? '' : formData.employeeCode })}>
+                        <div className={`w-3 h-3 rounded-full border-2 ${formData.autoCode ? 'bg-primary border-primary' : 'bg-white border-slate-300'}`}></div>
+                        <span className="text-[9px]">AUTO</span>
                       </div>
-                    </div>
+                    </label>
+                    <input
+                      disabled={formData.autoCode}
+                      className={`input w-full transition-all font-normal text-sm py-2.5 ${formData.autoCode ? 'bg-slate-100 text-slate-400 italic' : 'bg-slate-50 border-slate-100'}`}
+                      placeholder={formData.autoCode ? "Auto-generated" : "Custom Code"}
+                      value={formData.employeeCode}
+                      onChange={e => setFormData({ ...formData, employeeCode: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Designation</label>
+                    <SearchableSelect
+                      options={designations.map(d => ({ value: d.id, label: d.name }))}
+                      value={formData.designation}
+                      onChange={val => setFormData({ ...formData, designation: val })}
+                      placeholder="Select Designation"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Department</label>
+                    <SearchableSelect
+                      options={departments.map(d => ({ value: d.id, label: d.name }))}
+                      value={formData.department}
+                      onChange={val => setFormData({ ...formData, department: val })}
+                      placeholder="Select Department"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Joining Date</label>
+                    <input
+                      type="date"
+                      className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                      value={formData.joiningDate}
+                      onChange={e => setFormData({ ...formData, joiningDate: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Date of Birth</label>
+                    <input
+                      type="date"
+                      className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                      value={formData.dob}
+                      onChange={e => setFormData({ ...formData, dob: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Wedding Date</label>
+                    <input
+                      type="date"
+                      className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                      value={formData.weddingDate}
+                      onChange={e => setFormData({ ...formData, weddingDate: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Basic Salary ({companyProfile?.currencySymbol || '₹'})</label>
+                    <input
+                      type="number"
+                      className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                      value={formData.basicSalary}
+                      onChange={e => setFormData({ ...formData, basicSalary: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
+                      {companyProfile?.country === 'India' ? 'Labour Rule (ESI/PF)' :
+                        companyProfile?.country === 'UAE' ? 'Labour Rule (WPS/MOL)' : 'Labour Rule'}
+                    </label>
+                    <input
+                      className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                      placeholder="e.g. Category A"
+                      value={formData.labourRule}
+                      onChange={e => setFormData({ ...formData, labourRule: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
+                      {companyProfile?.country === 'India' ? 'Aadhar / PAN' :
+                        companyProfile?.country === 'UAE' ? 'Emirates ID / Labor Card' : 'National ID'}
+                    </label>
+                    <input
+                      className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                      placeholder="ID Number"
+                      value={formData.nationalId}
+                      onChange={e => setFormData({ ...formData, nationalId: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Weekly Off Day</label>
+                    <SearchableSelect
+                      options={[
+                        { value: 0, label: 'Sunday' },
+                        { value: 1, label: 'Monday' },
+                        { value: 2, label: 'Tuesday' },
+                        { value: 3, label: 'Wednesday' },
+                        { value: 4, label: 'Thursday' },
+                        { value: 5, label: 'Friday' },
+                        { value: 6, label: 'Saturday' }
+                      ]}
+                      value={formData.weekOffDay}
+                      onChange={val => setFormData({ ...formData, weekOffDay: val })}
+                      placeholder="Select Week Off"
+                    />
                   </div>
                 </div>
+              </div>
 
-                {/* Salary & Labour Tab */}
-                <div className={activeTab === 'salary' ? 'block' : 'hidden'}>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 flex justify-between">
-                        Employee Code
-                        <div className="flex items-center gap-1 cursor-pointer select-none" onClick={() => setFormData({ ...formData, autoCode: !formData.autoCode, employeeCode: !formData.autoCode ? '' : formData.employeeCode })}>
-                          <div className={`w-3 h-3 rounded-full border-2 ${formData.autoCode ? 'bg-primary border-primary' : 'bg-white border-slate-300'}`}></div>
-                          <span className="text-[9px]">AUTO</span>
-                        </div>
-                      </label>
-                      <input
-                        disabled={formData.autoCode}
-                        className={`input w-full transition-all font-normal text-sm py-2.5 ${formData.autoCode ? 'bg-slate-100 text-slate-400 italic' : 'bg-slate-50 border-slate-100'}`}
-                        placeholder={formData.autoCode ? "Auto-generated" : "Custom Code"}
-                        value={formData.employeeCode}
-                        onChange={e => setFormData({ ...formData, employeeCode: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Designation</label>
-                      <SearchableSelect
-                        options={designations.map(d => ({ value: d.id, label: d.name }))}
-                        value={formData.designation}
-                        onChange={val => setFormData({ ...formData, designation: val })}
-                        placeholder="Select Designation"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Department</label>
-                      <SearchableSelect
-                        options={departments.map(d => ({ value: d.id, label: d.name }))}
-                        value={formData.department}
-                        onChange={val => setFormData({ ...formData, department: val })}
-                        placeholder="Select Department"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Joining Date</label>
-                      <input
-                        type="date"
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
-                        value={formData.joiningDate}
-                        onChange={e => setFormData({ ...formData, joiningDate: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Date of Birth</label>
-                      <input
-                        type="date"
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
-                        value={formData.dob}
-                        onChange={e => setFormData({ ...formData, dob: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Wedding Date</label>
-                      <input
-                        type="date"
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
-                        value={formData.weddingDate}
-                        onChange={e => setFormData({ ...formData, weddingDate: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Basic Salary ({companyProfile?.currencySymbol || '₹'})</label>
-                      <input
-                        type="number"
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
-                        value={formData.basicSalary}
-                        onChange={e => setFormData({ ...formData, basicSalary: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-                        {companyProfile?.country === 'India' ? 'Labour Rule (ESI/PF)' :
-                          companyProfile?.country === 'UAE' ? 'Labour Rule (WPS/MOL)' : 'Labour Rule'}
-                      </label>
-                      <input
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
-                        placeholder="e.g. Category A"
-                        value={formData.labourRule}
-                        onChange={e => setFormData({ ...formData, labourRule: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">
-                        {companyProfile?.country === 'India' ? 'Aadhar / PAN' :
-                          companyProfile?.country === 'UAE' ? 'Emirates ID / Labor Card' : 'National ID'}
-                      </label>
-                      <input
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
-                        placeholder="ID Number"
-                        value={formData.nationalId}
-                        onChange={e => setFormData({ ...formData, nationalId: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Weekly Off Day</label>
-                      <SearchableSelect
-                        options={[
-                          { value: 0, label: 'Sunday' },
-                          { value: 1, label: 'Monday' },
-                          { value: 2, label: 'Tuesday' },
-                          { value: 3, label: 'Wednesday' },
-                          { value: 4, label: 'Thursday' },
-                          { value: 5, label: 'Friday' },
-                          { value: 6, label: 'Saturday' }
-                        ]}
-                        value={formData.weekOffDay}
-                        onChange={val => setFormData({ ...formData, weekOffDay: val })}
-                        placeholder="Select Week Off"
-                      />
-                    </div>
+              {/* Bank Details Tab */}
+              <div className={activeTab === 'bank' ? 'block' : 'hidden'}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Bank Name</label>
+                    <input
+                      type="text"
+                      className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                      value={formData.bankName}
+                      onChange={e => setFormData({ ...formData, bankName: e.target.value })}
+                      placeholder="e.g. HDFC Bank"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Account Number</label>
+                    <input
+                      className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5 font-mono"
+                      placeholder="1234567890"
+                      value={formData.accountNumber}
+                      onChange={e => setFormData({ ...formData, accountNumber: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">IFSC / Routing Code</label>
+                    <input
+                      className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5 uppercase font-mono"
+                      placeholder="HDFC0001234"
+                      value={formData.ifscCode}
+                      onChange={e => setFormData({ ...formData, ifscCode: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Bank Branch</label>
+                    <input
+                      className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                      placeholder="Branch Name"
+                      value={formData.branchName}
+                      onChange={e => setFormData({ ...formData, branchName: e.target.value })}
+                    />
                   </div>
                 </div>
+              </div>
 
-                {/* Bank Details Tab */}
-                <div className={activeTab === 'bank' ? 'block' : 'hidden'}>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Bank Name</label>
-                      <input
-                        type="text"
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
-                        value={formData.bankName}
-                        onChange={e => setFormData({ ...formData, bankName: e.target.value })}
-                        placeholder="e.g. HDFC Bank"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Account Number</label>
-                      <input
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5 font-mono"
-                        placeholder="1234567890"
-                        value={formData.accountNumber}
-                        onChange={e => setFormData({ ...formData, accountNumber: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">IFSC / Routing Code</label>
-                      <input
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5 uppercase font-mono"
-                        placeholder="HDFC0001234"
-                        value={formData.ifscCode}
-                        onChange={e => setFormData({ ...formData, ifscCode: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Bank Branch</label>
-                      <input
-                        className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
-                        placeholder="Branch Name"
-                        value={formData.branchName}
-                        onChange={e => setFormData({ ...formData, branchName: e.target.value })}
-                      />
-                    </div>
-                  </div>
-                </div>
+              {/* Wizard Footer */}
+              <div className="p-6 border-t border-slate-100 bg-slate-50/30 flex items-center gap-3 mt-auto flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={() => { setShowModal(false); resetForm(); }}
+                  className="px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-slate-400 hover:bg-white hover:text-slate-600 transition-all border border-transparent hover:border-slate-200"
+                >
+                  Cancel
+                </button>
 
-                <div className="flex justify-end gap-3 mt-8">
-                  <button type="button" className="px-4 py-2 font-bold text-slate-400 hover:text-slate-600 transition-colors uppercase text-[10px]" onClick={() => { setShowModal(false); setEditingId(null); }}>Cancel</button>
-                  <button type="submit" className="bg-slate-900 text-white font-bold px-8 py-2.5 rounded-lg hover:bg-black hover:shadow-lg transition-all active:scale-95 text-xs uppercase tracking-widest">
-                    {editingId ? 'Save Changes' : 'Create Account'}
+                <div className="flex-1"></div>
+
+                {currentStepIndex > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleBack}
+                    className="px-6 py-3 border-2 rounded-xl font-black transition-all uppercase tracking-widest text-[11px] flex items-center gap-2"
+                    style={{ borderColor: theme.primaryColor, color: theme.primaryColor }}
+                  >
+                    Back
                   </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )
-      }
+                )}
 
-    </div >
+                {currentStepIndex < wizardSteps.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className="px-8 py-3 text-white rounded-xl font-black transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 uppercase tracking-widest text-[11px] flex items-center gap-2"
+                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}30` }}
+                  >
+                    Next Step
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    className="px-8 py-3 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center gap-2 text-xs uppercase tracking-wider"
+                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}50` }}
+                  >
+                    <FiCheckCircle size={16} /> {editingId ? 'Update User' : 'Create Account'}
+                  </button>
+                )}
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

@@ -260,6 +260,12 @@ export default function Layout({ children }) {
                   <span className="text-[11px] font-bold uppercase tracking-wider">{branch.name}</span>
                 </div>
               )}
+              {user?.role && (
+                <div className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-primary/5 text-primary rounded-full border border-primary/20" title="User Role">
+                  <FiAward className="text-xs" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider">{user.role}</span>
+                </div>
+              )}
 
               {/* Bill Date Badge */}
               {

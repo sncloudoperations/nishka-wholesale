@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import { FiPlus, FiPrinter, FiSearch, FiEdit, FiTrash2, FiBox, FiChevronDown, FiXCircle, FiGrid, FiHash, FiLayers, FiPercent, FiDollarSign } from 'react-icons/fi';
+import { FiPlus, FiPrinter, FiSearch, FiEdit, FiTrash2, FiBox, FiChevronDown, FiXCircle, FiGrid, FiHash, FiLayers, FiPercent, FiDollarSign, FiCheckCircle } from 'react-icons/fi';
 import Barcode from 'react-barcode';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
@@ -15,9 +15,11 @@ export default function Products() {
   const [companyProfile, setCompanyProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [activeTab, setActiveTab] = useState('general');
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const wizardSteps = ['general', 'pricing', 'specs', 'settings'];
+  const [activeTab, setActiveTab] = useState('general');
+  const currentStepIndex = wizardSteps.indexOf(activeTab);
   const [formData, setFormData] = useState({
     name: '', category: '', categoryId: '', price: '0', costPrice: '0',
     taxRate: '0', taxType: 'none', hsnCode: '',
@@ -86,7 +88,35 @@ export default function Products() {
       maxTagWeight: product.maxTagWeight || 0,
       allowedBranchIds: product.allowedBranches ? product.allowedBranches.map(b => b.id) : [] // Load allowed branches
     });
+    setActiveTab('general');
     setShowModal(true);
+  };
+
+  const validateStep = (step) => {
+    if (step === 'general') {
+      if (!formData.name || !formData.categoryId) {
+        toast.warning('Product Name and Category are required');
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const handleNext = (e) => {
+    e.preventDefault();
+    if (validateStep(activeTab)) {
+      const nextIndex = currentStepIndex + 1;
+      if (nextIndex < wizardSteps.length) {
+        setActiveTab(wizardSteps[nextIndex]);
+      }
+    }
+  };
+
+  const handleBack = () => {
+    const prevIndex = currentStepIndex - 1;
+    if (prevIndex >= 0) {
+      setActiveTab(wizardSteps[prevIndex]);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -162,6 +192,7 @@ export default function Products() {
                 barcode: '', hasBarcode: true,
                 baseTouch: '0', unitQuantity: '1', purity: ''
               });
+              setActiveTab('general');
               setShowModal(true);
             }}
           >
@@ -369,20 +400,39 @@ export default function Products() {
               </button>
             </div>
 
-            {/* Tabs */}
-            <div className="flex border-b border-slate-200 px-6 bg-white flex-none">
-              {['general', 'pricing', 'specs', 'settings'].map(tab => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-3 text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${activeTab === tab
-                    ? 'border-slate-800 text-slate-800'
-                    : 'border-transparent text-slate-400 hover:text-slate-600'
-                    }`}
-                >
-                  {tab === 'specs' ? 'Specifications' : tab.charAt(0).toUpperCase() + tab.slice(1)}
-                </button>
-              ))}
+            {/* Wizard Progress Indicator */}
+            <div className="px-8 py-6 bg-slate-50/30 border-b border-slate-100 flex-none">
+              <div className="flex items-center justify-between relative">
+                {wizardSteps.map((step, index) => (
+                  <div key={step} className="flex flex-col items-center relative z-10 flex-1">
+                    <div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${index <= currentStepIndex
+                        ? 'text-white shadow-lg'
+                        : 'bg-white border-slate-200 text-slate-400'
+                        }`}
+                      style={index <= currentStepIndex ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}
+                    >
+                      {index < currentStepIndex ? <FiCheckCircle size={20} /> : <span className="font-black text-sm">{index + 1}</span>}
+                    </div>
+                    <span
+                      className={`mt-2 text-[10px] font-black uppercase tracking-widest transition-colors ${index <= currentStepIndex ? '' : 'text-slate-400'}`}
+                      style={index <= currentStepIndex ? { color: theme.primaryColor } : {}}
+                    >
+                      {step === 'specs' ? 'Specs' : step}
+                    </span>
+                  </div>
+                ))}
+                {/* Connection Lines */}
+                <div className="absolute top-5 left-0 w-full h-0.5 bg-slate-100 -z-0">
+                  <div
+                    className="h-full transition-all duration-500"
+                    style={{
+                      width: `${(currentStepIndex / (wizardSteps.length - 1)) * 100}%`,
+                      backgroundColor: theme.primaryColor
+                    }}
+                  ></div>
+                </div>
+              </div>
             </div>
 
             {/* Content - Scrollable */}
@@ -394,7 +444,7 @@ export default function Products() {
                   <div className="animate-in slide-in-from-right-4 duration-200 space-y-6">
                     <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                       <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                        <span className="w-1 h-4 rounded-full" style={{ backgroundColor: theme.primaryColor }}></span>
                         Basic Information
                       </h3>
 
@@ -482,7 +532,7 @@ export default function Products() {
                   <div className="animate-in slide-in-from-right-4 duration-200 space-y-6">
                     <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                       <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                        <span className="w-1 h-4 rounded-full" style={{ backgroundColor: theme.primaryColor }}></span>
                         Tax & Pricing
                       </h3>
                       <div className="grid grid-cols-2 gap-4">
@@ -509,7 +559,7 @@ export default function Products() {
                   <div className="animate-in slide-in-from-right-4 duration-200 space-y-6">
                     <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                       <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                        <span className="w-1 h-4 rounded-full" style={{ backgroundColor: theme.primaryColor }}></span>
                         Product Specifications
                       </h3>
                       <div className="space-y-4">
@@ -577,12 +627,12 @@ export default function Products() {
                   <div className="animate-in slide-in-from-right-4 duration-200 space-y-6">
                     <div className="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                       <h3 className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <span className="w-1 h-4 bg-slate-800 rounded-full"></span>
+                        <span className="w-1 h-4 rounded-full" style={{ backgroundColor: theme.primaryColor }}></span>
                         Configuration
                       </h3>
                       <div className="flex items-center gap-3 py-2 bg-white p-3 rounded-lg border border-slate-200 shadow-sm cursor-pointer" onClick={() => setFormData({ ...formData, hasBarcode: !formData.hasBarcode })}>
-                        <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${!formData.hasBarcode ? 'bg-primary border-primary' : 'border-slate-300'}`}>
-                          {!formData.hasBarcode && <FiPlus className="text-white text-xs rotate-45" />}
+                        <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${!formData.hasBarcode ? 'border-transparent' : 'border-slate-300'}`} style={!formData.hasBarcode ? { backgroundColor: theme.primaryColor } : {}}>
+                          {!formData.hasBarcode && <FiCheckCircle className="text-white text-xs" />}
                         </div>
                         <div>
                           <label className="text-sm font-bold text-slate-800 cursor-pointer block">Non-Barcode Stock</label>
@@ -597,19 +647,46 @@ export default function Products() {
             </div>
 
             {/* Footer */}
-            <div className="p-5 border-t border-slate-100 bg-slate-50 flex justify-end gap-3 flex-none">
+            <div className="p-5 border-t border-slate-100 bg-slate-50/50 flex items-center gap-3 flex-none">
               <button
+                type="button"
                 onClick={() => setShowModal(false)}
-                className="px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-slate-500 hover:bg-white hover:text-slate-700 transition-all border border-transparent hover:border-slate-200"
+                className="px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-slate-400 hover:bg-white hover:text-slate-600 transition-all border border-transparent hover:border-slate-200"
               >
                 Cancel
               </button>
-              <button
-                onClick={handleSubmit} // Trigger form submit via function since button is outside form
-                className="px-8 py-3 bg-[#013547] text-white font-bold rounded-xl shadow-lg shadow-slate-200 hover:shadow-xl hover:bg-slate-800 transition-all active:scale-95 flex items-center gap-2 text-xs uppercase tracking-wider"
-              >
-                <FiPlus className="text-lg" /> {formData.id ? 'Save Changes' : 'Create Product'}
-              </button>
+
+              <div className="flex-1"></div>
+
+              {currentStepIndex > 0 && (
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="px-6 py-3 border-2 rounded-xl font-black transition-all uppercase tracking-widest text-[11px] flex items-center gap-2"
+                  style={{ borderColor: theme.primaryColor, color: theme.primaryColor }}
+                >
+                  Back
+                </button>
+              )}
+
+              {currentStepIndex < wizardSteps.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="px-8 py-3 text-white rounded-xl font-black transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 uppercase tracking-widest text-[11px] flex items-center gap-2"
+                  style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}30` }}
+                >
+                  Next Step
+                </button>
+              ) : (
+                <button
+                  onClick={handleSubmit}
+                  className="px-8 py-3 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center gap-2 text-xs uppercase tracking-wider"
+                  style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}50` }}
+                >
+                  <FiCheckCircle size={16} /> {formData.id ? 'Update Piece' : 'Save Piece'}
+                </button>
+              )}
             </div>
           </div>
         </div>

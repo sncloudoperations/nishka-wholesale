@@ -2,22 +2,126 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
 import { toast } from 'react-toastify';
-import { FiSave, FiMessageSquare, FiInfo, FiCopy, FiCheckCircle, FiClock } from 'react-icons/fi';
-import { motion } from 'framer-motion';
+import { FiSave, FiMessageSquare, FiInfo, FiCopy, FiCheckCircle, FiClock, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+
+const PlaceholderBadge = ({ text, toast }) => (
+    <span
+        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-200 transition-colors"
+        onClick={(e) => {
+            e.stopPropagation();
+            navigator.clipboard.writeText(`[[${text}]]`);
+            if (toast) toast.info(`Copied [[${text}]]`);
+        }}
+    >
+        <FiCopy className="w-2.5 h-2.5" />
+        {text}
+    </span>
+);
+
+const TemplateToggle = ({ isActive, onChange }) => (
+    <label className="relative inline-flex items-center cursor-pointer scale-90" onClick={e => e.stopPropagation()}>
+        <input
+            type="checkbox"
+            checked={isActive}
+            onChange={(e) => onChange(e.target.checked)}
+            className="sr-only peer"
+        />
+        <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"></div>
+        <span className="ml-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest">{isActive ? 'Active' : 'Off'}</span>
+    </label>
+);
+
+const TemplateSection = ({ title, isActive, templateValue, onChange, onActiveChange, placeholder, id, expandedTemplate, setExpandedTemplate, toast }) => {
+    const isExpanded = expandedTemplate === id;
+    return (
+        <div className={`rounded-2xl border transition-all duration-300 ${isExpanded ? 'border-primary/20 bg-primary/5 shadow-sm' : 'border-slate-100 bg-slate-50/30'}`}>
+            <div
+                className="flex items-center justify-between p-4 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-t-2xl"
+                onClick={() => setExpandedTemplate(isExpanded ? null : id)}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setExpandedTemplate(isExpanded ? null : id);
+                    }
+                }}
+                tabIndex={0}
+                role="button"
+                aria-expanded={isExpanded}
+            >
+                <div className="flex items-center gap-3">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isExpanded ? 'bg-primary text-white' : 'bg-slate-200 text-slate-500'}`}>
+                        {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
+                    </div>
+                    <span className="text-sm font-bold text-slate-700 uppercase tracking-wider select-none">{title}</span>
+                </div>
+                <TemplateToggle
+                    isActive={isActive}
+                    onChange={onActiveChange}
+                />
+            </div>
+
+            <AnimatePresence>
+                {isExpanded && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: 'easeInOut' }}
+                        className="overflow-hidden"
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}
+                    >
+                        <div className="px-4 pb-4 space-y-3">
+                            <textarea
+                                value={templateValue || ''}
+                                onChange={(e) => onChange(e.target.value)}
+                                className="w-full bg-white border border-slate-100 shadow-sm rounded-xl px-5 py-4 text-sm font-semibold leading-relaxed focus:ring-2 focus:ring-primary/20 transition-all min-h-[100px]"
+                                placeholder={placeholder}
+                                onKeyDown={(e) => e.stopPropagation()}
+                            />
+                            <div className="flex flex-wrap gap-2 pt-1" onKeyDown={(e) => e.stopPropagation()}>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mr-2 py-1">Placeholders:</span>
+                                {['sales', 'scheme', 'emi', 'credit'].includes(id) && (
+                                    <>
+                                        <PlaceholderBadge text="customer_name" toast={toast} />
+                                        {id === 'sales' && <PlaceholderBadge text="bill_no" toast={toast} />}
+                                        {(id === 'scheme' || id === 'emi') && <PlaceholderBadge text="account_number" toast={toast} />}
+                                        {id === 'emi' && <PlaceholderBadge text="receipt_no" toast={toast} />}
+                                        {['sales', 'credit'].includes(id) && <PlaceholderBadge text="total_amount" toast={toast} />}
+                                        {['emi', 'scheme'].includes(id) && <PlaceholderBadge text="amount" toast={toast} />}
+                                        {id === 'scheme' && <PlaceholderBadge text="scheme_name" toast={toast} />}
+                                        {id === 'emi' && <PlaceholderBadge text="emi_no" toast={toast} />}
+                                        <PlaceholderBadge text="company_name" toast={toast} />
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+};
 
 export default function WhatsAppSettings() {
     const { theme } = useTheme();
     const primaryColor = theme?.primaryColor || '#10b981';
     const [loading, setLoading] = useState(false);
+    const [expandedTemplate, setExpandedTemplate] = useState('sales');
     const [settings, setSettings] = useState({
         apiKey: '',
         apiUrl: 'http://whatsappapi.fastsmsindia.com/wapp/api/send',
         isActive: true,
         salesTemplate: 'Hello [[customer_name]], thank you for your purchase! Your Bill No: [[bill_no]] for amount [[total_amount]] is ready. View here: [[link]]',
-        quotationTemplate: 'Hi [[customer_name]], we have prepared a quotation [[quotation_no]] for you. Total Amount: [[total_amount]]. Check details: [[link]]',
-        paymentTemplate: 'Dear [[customer_name]], we have received your payment of [[amount]] against Bill: [[bill_no]]. Current Balance: [[balance]].',
-        creditTemplate: 'Hello [[customer_name]], this is a reminder regarding your outstanding balance of [[total_amount]]. Please settle the payment at your earliest convenience. Thank you.'
+        isSalesActive: true,
+        creditTemplate: 'Hello [[customer_name]], this is a reminder regarding your outstanding balance of [[total_amount]]. Please settle the payment at your earliest convenience. Thank you.',
+        isCreditActive: true,
+        schemeRegistrationTemplate: 'Hi [[customer_name]], your registration for [[scheme_name]] is successful. Account No: [[account_number]]. EMI amount [[emi_amount]]. Start Date: [[start_date]].',
+        isSchemeRegistrationActive: true,
+        emiReceiptTemplate: 'Hi [[customer_name]], your Installment of Rs.[[amount]] for A/C [[account_number]]/[[emi_no]] has been deposited successfully. Receipt No: [[receipt_no]]. Thank you.',
+        isEmiReceiptActive: true
     });
 
     useEffect(() => {
@@ -45,19 +149,6 @@ export default function WhatsAppSettings() {
             setLoading(false);
         }
     };
-
-    const PlaceholderBadge = ({ text }) => (
-        <span
-            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-slate-200 transition-colors"
-            onClick={() => {
-                navigator.clipboard.writeText(`[[${text}]]`);
-                toast.info(`Copied [[${text}]]`);
-            }}
-        >
-            <FiCopy className="w-2.5 h-2.5" />
-            {text}
-        </span>
-    );
 
     return (
         <motion.div
@@ -125,8 +216,8 @@ export default function WhatsAppSettings() {
 
                             <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
                                 <div className="flex flex-col">
-                                    <span className="text-xs font-bold text-slate-700">Active Status</span>
-                                    <span className="text-[10px] text-slate-400">Enable/Disable integration</span>
+                                    <span className="text-xs font-bold text-slate-700">Global Integration</span>
+                                    <span className="text-[10px] text-slate-400">Master switch for all messages</span>
                                 </div>
                                 <label className="relative inline-flex items-center cursor-pointer">
                                     <input
@@ -143,7 +234,7 @@ export default function WhatsAppSettings() {
                         <div className="p-4 bg-blue-50 rounded-xl flex gap-3 border border-blue-100">
                             <FiInfo className="text-blue-500 mt-1 flex-shrink-0" />
                             <p className="text-[11px] text-blue-700 leading-relaxed font-medium">
-                                This integration uses the GET method of the fastsmsindia API. Ensure your API Key is valid and has sufficient balance.
+                                Template-specific toggles will only work if the Global Integration is ON.
                             </p>
                         </div>
                     </div>
@@ -151,8 +242,8 @@ export default function WhatsAppSettings() {
 
                 {/* Template Designer */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-8">
-                        <div className="flex items-center justify-between">
+                    <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                        <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
                                     <FiCheckCircle className="w-5 h-5" />
@@ -161,79 +252,58 @@ export default function WhatsAppSettings() {
                             </div>
                         </div>
 
-                        {/* Available Tags */}
-                        <div className="p-4 bg-slate-50 rounded-2xl space-y-3">
-                            <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                                <FiCopy className="w-3 h-3" /> Click to copy placeholders
-                            </h3>
-                            <div className="flex flex-wrap gap-2">
-                                <PlaceholderBadge text="customer_name" />
-                                <PlaceholderBadge text="bill_no" />
-                                <PlaceholderBadge text="quotation_no" />
-                                <PlaceholderBadge text="total_amount" />
-                                <PlaceholderBadge text="amount" />
-                                <PlaceholderBadge text="balance" />
-                                <PlaceholderBadge text="link" />
-                                <PlaceholderBadge text="company_name" />
-                            </div>
-                        </div>
+                        <div className="space-y-3">
+                            <TemplateSection
+                                id="sales"
+                                title="POS Sales Invoice"
+                                isActive={settings.isSalesActive}
+                                templateValue={settings.salesTemplate}
+                                onActiveChange={(val) => setSettings({ ...settings, isSalesActive: val })}
+                                onChange={(val) => setSettings({ ...settings, salesTemplate: val })}
+                                placeholder="Example: Hello [[customer_name]], thank you for your purchase!"
+                                expandedTemplate={expandedTemplate}
+                                setExpandedTemplate={setExpandedTemplate}
+                                toast={toast}
+                            />
 
-                        <div className="space-y-6">
-                            {/* Sales Template */}
-                            <div className="space-y-2">
-                                <div className="flex items-center justify-between px-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">POS Sales Invoice</label>
-                                    <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Recommended for POS</span>
-                                </div>
-                                <textarea
-                                    value={settings.salesTemplate || ''}
-                                    onChange={(e) => setSettings({ ...settings, salesTemplate: e.target.value })}
-                                    className="w-full bg-slate-50 border-none rounded-2xl px-5 py-4 text-sm font-semibold leading-relaxed focus:ring-2 focus:ring-primary/20 transition-all min-h-[100px]"
-                                    placeholder="Hello [[customer_name]], thank you for your purchase!"
-                                />
-                            </div>
+                            <TemplateSection
+                                id="scheme"
+                                title="Scheme Registration"
+                                isActive={settings.isSchemeRegistrationActive}
+                                templateValue={settings.schemeRegistrationTemplate}
+                                onActiveChange={(val) => setSettings({ ...settings, isSchemeRegistrationActive: val })}
+                                onChange={(val) => setSettings({ ...settings, schemeRegistrationTemplate: val })}
+                                placeholder="Example: Hi [[customer_name]], welcome to [[scheme_name]]..."
+                                expandedTemplate={expandedTemplate}
+                                setExpandedTemplate={setExpandedTemplate}
+                                toast={toast}
+                            />
 
-                            {/* Quotation Template */}
-                            <div className="space-y-2">
-                                <div className="flex items-center justify-between px-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Quotations Template</label>
-                                    <span className="text-[10px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Used in Quotation Module</span>
-                                </div>
-                                <textarea
-                                    value={settings.quotationTemplate || ''}
-                                    onChange={(e) => setSettings({ ...settings, quotationTemplate: e.target.value })}
-                                    className="w-full bg-slate-50 border-none rounded-2xl px-5 py-4 text-sm font-semibold leading-relaxed focus:ring-2 focus:ring-primary/20 transition-all min-h-[100px]"
-                                    placeholder="Hi [[customer_name]], we have prepared a quotation..."
-                                />
-                            </div>
+                            <TemplateSection
+                                id="emi"
+                                title="EMI Payment Receipt"
+                                isActive={settings.isEmiReceiptActive}
+                                templateValue={settings.emiReceiptTemplate}
+                                onActiveChange={(val) => setSettings({ ...settings, isEmiReceiptActive: val })}
+                                onChange={(val) => setSettings({ ...settings, emiReceiptTemplate: val })}
+                                placeholder="Example: Hi [[customer_name]], your installment of [[amount]] received..."
+                                expandedTemplate={expandedTemplate}
+                                setExpandedTemplate={setExpandedTemplate}
+                                toast={toast}
+                            />
 
-                            {/* Payment Template */}
-                            <div className="space-y-2">
-                                <div className="flex items-center justify-between px-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Payment Receipts</label>
-                                    <span className="text-[10px] font-semibold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">For balance updates</span>
-                                </div>
-                                <textarea
-                                    value={settings.paymentTemplate || ''}
-                                    onChange={(e) => setSettings({ ...settings, paymentTemplate: e.target.value })}
-                                    className="w-full bg-slate-50 border-none rounded-2xl px-5 py-4 text-sm font-semibold leading-relaxed focus:ring-2 focus:ring-primary/20 transition-all min-h-[100px]"
-                                    placeholder="Dear [[customer_name]], payment of [[amount]] received."
-                                />
-                            </div>
-
-                            {/* Credit Template */}
-                            <div className="space-y-2">
-                                <div className="flex items-center justify-between px-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Credit Management</label>
-                                    <span className="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">Debt Reminders</span>
-                                </div>
-                                <textarea
-                                    value={settings.creditTemplate || ''}
-                                    onChange={(e) => setSettings({ ...settings, creditTemplate: e.target.value })}
-                                    className="w-full bg-slate-50 border-none rounded-2xl px-5 py-4 text-sm font-semibold leading-relaxed focus:ring-2 focus:ring-primary/20 transition-all min-h-[100px]"
-                                    placeholder="Hello [[customer_name]], your outstanding balance is [[total_amount]]..."
-                                />
-                            </div>
+                            <TemplateSection
+                                id="credit"
+                                title="Credit / Debt Reminder"
+                                isActive={settings.isCreditActive}
+                                templateValue={settings.creditTemplate}
+                                onActiveChange={(val) => setSettings({ ...settings, isCreditActive: val })}
+                                onChange={(val) => setSettings({ ...settings, creditTemplate: val })}
+                                placeholder="Example: Hello [[customer_name]], your outstanding balance is..."
+                                expandedTemplate={expandedTemplate}
+                                setExpandedTemplate={setExpandedTemplate}
+                                toast={toast}
+                            />
                         </div>
                     </div>
                 </div>

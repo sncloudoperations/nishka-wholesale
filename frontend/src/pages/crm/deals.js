@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
-import { FiPlus, FiMoreHorizontal, FiDollarSign, FiCalendar, FiUser, FiArrowRight } from 'react-icons/fi';
+import { motion } from 'framer-motion';
+import { FiPlus, FiMoreHorizontal, FiDollarSign, FiCalendar, FiUser, FiArrowRight, FiBriefcase } from 'react-icons/fi';
 
 export default function Deals() {
     const [deals, setDeals] = useState([]);
@@ -100,27 +101,43 @@ export default function Deals() {
     const formatCurrency = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumSignificantDigits: 3 }).format(val);
 
     return (
-        <div className="p-8 h-[calc(100vh-64px)] overflow-hidden flex flex-col bg-slate-50/50">
-            <div className="flex justify-between items-center mb-8 flex-shrink-0">
+        <div className="p-8 h-[calc(100vh-64px)] overflow-hidden flex flex-col bg-slate-50/30">
+            <header className="flex justify-between items-center mb-10 flex-shrink-0 animate-in fade-in slide-in-from-top-4 duration-700">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-800 tracking-tight">Pipeline</h1>
-                    <div className="flex items-center gap-2 mt-1">
-                        <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-                        <p className="text-slate-500 font-medium text-sm">Real-time Opportunity Tracking</p>
+                    <h1 className="text-4xl font-black text-slate-900 tracking-tightest">Pipeline</h1>
+                    <div className="flex items-center gap-3 mt-2">
+                        <div className="flex -space-x-1.5 overflow-hidden">
+                            {[1, 2, 3].map(i => (
+                                <div key={i} className="inline-block h-5 w-5 rounded-full ring-2 ring-white bg-slate-100 border border-slate-200"></div>
+                            ))}
+                        </div>
+                        <p className="text-slate-400 font-bold text-[11px] uppercase tracking-widest pl-1">
+                            <span className="text-primary animate-pulse mr-2">●</span>
+                            Real-time Opportunity Tracking
+                        </p>
                     </div>
                 </div>
-                <button
-                    onClick={() => {
-                        setEditingId(null);
-                        setForm({ title: '', value: '', stage: stages[0]?.name || '', leadId: '', assignedTo: '', probability: 50 });
-                        setShowModal(true);
-                    }}
-                    className="flex items-center gap-2 bg-slate-900 text-white px-6 py-3 rounded-2xl font-bold hover:bg-slate-800 transition shadow-xl shadow-slate-900/10 active:scale-95"
-                >
-                    <FiPlus className="text-lg" /> <span className="text-sm">New Deal</span>
-                </button>
-            </div>
-
+                <div className="flex items-center gap-4">
+                    <div className="hidden md:flex flex-col items-end mr-2">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Value</span>
+                        <span className="text-lg font-black text-slate-800 tracking-tighter">
+                            {formatCurrency(deals.reduce((sum, d) => sum + Number(d.value), 0))}
+                        </span>
+                    </div>
+                    <button
+                        onClick={() => {
+                            setEditingId(null);
+                            setForm({ title: '', value: '', stage: stages[0]?.name || '', leadId: '', assignedTo: '', probability: 50 });
+                            setShowModal(true);
+                        }}
+                        className="group relative flex items-center gap-2 bg-slate-900 text-white px-8 py-4 rounded-[1.5rem] font-black hover:bg-slate-800 transition-all shadow-2xl shadow-slate-900/20 active:scale-95 overflow-hidden"
+                    >
+                        <div className="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <FiPlus className="text-xl" />
+                        <span className="text-xs uppercase tracking-widest">New Deal</span>
+                    </button>
+                </div>
+            </header>
             {/* Kanban Board */}
             <DragDropContext onDragEnd={onDragEnd}>
                 <div className="flex-1 overflow-x-auto overflow-y-hidden pb-4 scrollbar-hide">
@@ -137,18 +154,19 @@ export default function Deals() {
                             };
 
                             return (
-                                <div key={stage.id} className="w-80 flex flex-col h-full rounded-3xl bg-slate-100/50 border border-slate-200/60 flex-shrink-0 backdrop-blur-sm">
+                                <div key={stage.id} className="w-80 flex flex-col h-full rounded-[2.5rem] bg-white/40 border border-slate-200/50 flex-shrink-0 backdrop-blur-xl animate-in fade-in slide-in-from-right-4 duration-500 shadow-sm transition-shadow hover:shadow-md">
                                     {/* Header */}
-                                    <div className="p-4 rounded-t-3xl bg-white/40 border-b border-slate-200/50 backdrop-blur-md sticky top-0 z-10">
-                                        <div className={`h-1 w-8 rounded-full mb-3 ${config.bar}`}></div>
-                                        <div className="flex justify-between items-end">
-                                            <div>
-                                                <h3 className="font-black text-sm uppercase tracking-wider text-slate-700">{config.label}</h3>
-                                                <p className="text-xs text-slate-400 font-semibold mt-0.5">{stageDeals.length} Deals</p>
+                                    <div className="p-6 rounded-t-3xl sticky top-0 z-20">
+                                        <div className="flex justify-between items-start mb-4">
+                                            <div className={`h-1.5 w-12 rounded-full ${config.bar} shadow-sm`}></div>
+                                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white/80 rounded-full border border-slate-100 shadow-sm backdrop-blur-md">
+                                                <span className="text-[10px] font-black text-slate-700">{stageDeals.length}</span>
                                             </div>
-                                            <div className="text-sm font-bold text-slate-800 bg-white px-2 py-1 rounded-lg border border-slate-100 shadow-sm">
-                                                {formatCurrency(stageValue)}
-                                            </div>
+                                        </div>
+                                        <h3 className="font-black text-xs uppercase tracking-[0.2em] text-slate-400">{config.label}</h3>
+                                        <div className="mt-1 flex items-baseline gap-1">
+                                            <span className="text-xl font-black text-slate-800 tracking-tighter">{formatCurrency(stageValue).split('.')[0]}</span>
+                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total</span>
                                         </div>
                                     </div>
 
@@ -158,53 +176,79 @@ export default function Deals() {
                                             <div
                                                 {...provided.droppableProps}
                                                 ref={provided.innerRef}
-                                                className={`flex-1 overflow-y-auto p-3 space-y-3 transition-colors ${snapshot.isDraggingOver ? 'bg-slate-100/80' : ''}`}
+                                                className={`flex-1 overflow-y-auto px-4 pb-6 space-y-4 transition-all duration-300 ${snapshot.isDraggingOver ? 'bg-slate-200/20 px-5' : ''}`}
                                             >
+                                                {stageDeals.length === 0 && !snapshot.isDraggingOver && (
+                                                    <div className="py-10 text-center space-y-3 opacity-30 select-none">
+                                                        <div className="w-12 h-12 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 mx-auto flex items-center justify-center text-slate-300">
+                                                            <FiBriefcase size={20} />
+                                                        </div>
+                                                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Empty Stage</p>
+                                                    </div>
+                                                )}
                                                 {stageDeals.map((deal, index) => (
                                                     <Draggable key={deal.id} draggableId={deal.id.toString()} index={index}>
                                                         {(provided, snapshot) => (
-                                                            <div
+                                                            <motion.div
+                                                                layout
                                                                 ref={provided.innerRef}
                                                                 {...provided.draggableProps}
                                                                 {...provided.dragHandleProps}
                                                                 onClick={() => handleEdit(deal)}
+                                                                initial={{ opacity: 0, y: 10 }}
+                                                                animate={{ opacity: 1, y: 0 }}
                                                                 style={{ ...provided.draggableProps.style }}
-                                                                className={`bg-white p-4 rounded-2xl border border-slate-100 cursor-grab active:cursor-grabbing group hover:border-primary/30 transition-all ${snapshot.isDragging ? 'shadow-2xl rotate-2 scale-105 z-50 ring-2 ring-primary/20' : 'shadow-sm hover:shadow-md'}`}
+                                                                className={`bg-white p-5 rounded-[2rem] border border-slate-100/80 cursor-grab active:cursor-grabbing group hover:border-primary/20 transition-all duration-300 ${snapshot.isDragging ? 'shadow-2xl rotate-1 scale-105 z-50 ring-4 ring-primary/10 border-primary/20 bg-slate-50' : 'shadow-sm hover:shadow-xl hover:-translate-y-1'}`}
                                                             >
-                                                                {/* Card Content */}
-                                                                <div className="flex justify-between items-start mb-2">
-                                                                    <div className={`text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider ${config.color}`}>
+                                                                <div className="flex justify-between items-start mb-4">
+                                                                    <div className={`text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-[0.15em] border ${config.color.includes('blue') ? 'bg-blue-50 border-blue-100 text-blue-600' : config.color.includes('indigo') ? 'bg-indigo-50 border-indigo-100 text-indigo-600' : config.color.includes('green') ? 'bg-emerald-50 border-emerald-100 text-emerald-600' : 'bg-slate-50 border-slate-100 text-slate-500'}`}>
                                                                         {config.label}
                                                                     </div>
-                                                                    <FiMoreHorizontal className="text-slate-300 group-hover:text-slate-500 transition-colors" />
+                                                                    <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 group-hover:text-primary transition-colors cursor-pointer opacity-0 group-hover:opacity-100">
+                                                                        <FiMoreHorizontal size={14} />
+                                                                    </div>
                                                                 </div>
 
-                                                                <h4 className="font-bold text-slate-800 mb-1 leading-snug">{deal.title}</h4>
-                                                                <p className="text-slate-500 font-medium text-sm mb-4">{formatCurrency(deal.value)}</p>
-
-                                                                {/* Probability Bar */}
-                                                                <div className="w-full h-1.5 bg-slate-100 rounded-full mb-4 overflow-hidden">
-                                                                    <div
-                                                                        className={`h-full rounded-full ${deal.probability > 75 ? 'bg-primary' : deal.probability > 40 ? 'bg-amber-500' : 'bg-red-500'}`}
-                                                                        style={{ width: `${deal.probability}%` }}
-                                                                    ></div>
+                                                                <h4 className="font-black text-slate-800 mb-1 leading-tight text-lg tracking-tight group-hover:text-primary transition-colors">{deal.title}</h4>
+                                                                <div className="flex items-center gap-1.5 mb-5">
+                                                                    <span className="text-lg font-black text-slate-900 tracking-tighter">{formatCurrency(deal.value)}</span>
+                                                                    <div className="w-1 h-1 rounded-full bg-slate-300" />
+                                                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{deal.probability}% Prob.</span>
                                                                 </div>
 
-                                                                <div className="flex items-center justify-between pt-3 border-t border-slate-50">
+                                                                {/* Probability Journey */}
+                                                                <div className="relative w-full h-1 bg-slate-100 rounded-full mb-6 overflow-hidden">
+                                                                    <motion.div
+                                                                        initial={{ width: 0 }}
+                                                                        animate={{ width: `${deal.probability}%` }}
+                                                                        transition={{ duration: 1, ease: 'easeOut' }}
+                                                                        className={`absolute inset-y-0 left-0 rounded-full ${deal.probability > 75 ? 'bg-primary' : deal.probability > 40 ? 'bg-amber-500' : 'bg-rose-500'} shadow-[0_0_8px_rgba(0,0,0,0.1)]`}
+                                                                    ></motion.div>
+                                                                </div>
+
+                                                                <div className="flex items-center justify-between pt-4 border-t border-slate-50/80">
                                                                     {deal.assignedUser ? (
-                                                                        <div className="flex items-center gap-1.5 ring-2 ring-white rounded-full bg-slate-50 pr-2">
-                                                                            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-[10px] flex items-center justify-center font-bold text-white shadow-sm">
+                                                                        <div className="flex items-center gap-2 group/user cursor-pointer">
+                                                                            <div className="w-7 h-7 rounded-2xl bg-gradient-to-tr from-slate-100 to-slate-200 border border-slate-200 flex items-center justify-center font-black text-slate-500 text-[10px] shadow-sm transform group-hover/user:scale-110 transition-transform">
                                                                                 {deal.assignedUser.name[0]}
                                                                             </div>
-                                                                            <span className="text-[10px] font-bold text-slate-600">{deal.assignedUser.name.split(' ')[0]}</span>
+                                                                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest group-hover/user:text-primary transition-colors">{deal.assignedUser.name.split(' ')[0]}</span>
                                                                         </div>
-                                                                    ) : <span className="text-[10px] text-slate-400 italic">Unassigned</span>}
+                                                                    ) : (
+                                                                        <div className="flex items-center gap-2 grayscale group-hover:grayscale-0 transition-all opacity-40">
+                                                                            <div className="w-7 h-7 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-400">
+                                                                                <FiUser size={12} />
+                                                                            </div>
+                                                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Unassigned</span>
+                                                                        </div>
+                                                                    )}
 
-                                                                    <span className="text-[10px] font-semibold text-slate-400">
+                                                                    <div className="flex items-center gap-1 text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                                                                        <FiCalendar size={10} className="mb-0.5" />
                                                                         {new Date(deal.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                                                                    </span>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
+                                                            </motion.div>
                                                         )}
                                                     </Draggable>
                                                 ))}
@@ -221,29 +265,36 @@ export default function Deals() {
 
             {/* Modal */}
             {showModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200">
-                        <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
-                            <h2 className="text-xl font-black text-slate-800">{editingId ? 'Edit Deal' : 'New Deal'}</h2>
-                            <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 font-bold transition-colors">✕</button>
-                        </div>
-                        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md">
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        className="bg-white rounded-[3rem] shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100"
+                    >
+                        <div className="p-8 border-b border-slate-100 bg-slate-50/30 flex justify-between items-center">
                             <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5 ml-1">Deal Title</label>
-                                <input required className="input w-full bg-slate-50 border-slate-200 focus:bg-white focus:ring-4 focus:ring-primary/10 transition-all font-semibold" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="e.g. Website Redesign" />
+                                <h2 className="text-2xl font-black text-slate-900 tracking-tight">{editingId ? 'Edit Deal' : 'Create New Deal'}</h2>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Opportunity Management</p>
+                            </div>
+                            <button onClick={() => setShowModal(false)} className="w-10 h-10 rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-500 transition-all shadow-sm hover:shadow-md active:scale-90 font-bold">✕</button>
+                        </div>
+                        <form onSubmit={handleSubmit} className="p-8 space-y-6">
+                            <div className="space-y-2">
+                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Deal Title</label>
+                                <input required className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 placeholder:text-slate-300" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="e.g. Website Redesign" />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5 ml-1">Value</label>
-                                    <div className="relative">
-                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
-                                        <input type="number" required className="input w-full bg-slate-50 border-slate-200 focus:bg-white pl-8 font-bold text-primary" value={form.value} onChange={e => setForm({ ...form, value: e.target.value })} placeholder="0.00" />
+                            <div className="grid grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Deal Value (₹)</label>
+                                    <div className="relative group">
+                                        <span className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 font-bold group-focus-within:text-primary transition-colors pr-2">₹</span>
+                                        <input type="number" required className="w-full pl-10 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-black text-slate-900" value={form.value} onChange={e => setForm({ ...form, value: e.target.value })} placeholder="0.00" />
                                     </div>
                                 </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5 ml-1">Stage</label>
-                                    <select className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-medium" value={form.stage} onChange={e => setForm({ ...form, stage: e.target.value })}>
+                                <div className="space-y-2">
+                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Pipeline Stage</label>
+                                    <select className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 h-[60px]" value={form.stage} onChange={e => setForm({ ...form, stage: e.target.value })}>
                                         {stages.map((s) => (
                                             <option key={s.id} value={s.name}>{s.name}</option>
                                         ))}
@@ -251,39 +302,43 @@ export default function Deals() {
                                 </div>
                             </div>
 
-                            <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5 ml-1">Related Lead</label>
-                                <select className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-medium" value={form.leadId} onChange={e => setForm({ ...form, leadId: e.target.value })}>
-                                    <option value="">Select Lead</option>
+                            <div className="space-y-2">
+                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Related Lead</label>
+                                <select className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 h-[60px]" value={form.leadId} onChange={e => setForm({ ...form, leadId: e.target.value })}>
+                                    <option value="">Select a lead...</option>
                                     {leads.map(l => (
-                                        <option key={l.id} value={l.id}>{l.name} ({l.company || 'No Company'})</option>
+                                        <option key={l.id} value={l.id}>{l.name} {l.company ? `(${l.company})` : ''}</option>
                                     ))}
                                 </select>
                             </div>
 
-                            <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase mb-1.5 ml-1">Assigned To</label>
-                                <select className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-medium" value={form.assignedTo} onChange={e => setForm({ ...form, assignedTo: e.target.value })}>
-                                    <option value="">Unassigned</option>
+                            <div className="space-y-2">
+                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Assign Opportunity To</label>
+                                <select className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 h-[60px]" value={form.assignedTo} onChange={e => setForm({ ...form, assignedTo: e.target.value })}>
+                                    <option value="">Choose team member...</option>
                                     {users.map(u => (
                                         <option key={u.id} value={u.id}>{u.name || u.username}</option>
                                     ))}
                                 </select>
                             </div>
 
-                            <div>
-                                <div className="flex justify-between items-center mb-1.5 ml-1">
-                                    <label className="block text-xs font-bold text-slate-400 uppercase">Probability</label>
-                                    <span className="text-xs font-bold text-primary bg-primary-light/10 px-2 py-0.5 rounded-full">{form.probability}%</span>
+                            <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100">
+                                <div className="flex justify-between items-center mb-4">
+                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Win Probability</label>
+                                    <span className="text-sm font-black text-primary bg-white px-3 py-1 rounded-full border border-primary/10 shadow-sm">{form.probability}%</span>
                                 </div>
-                                <input type="range" min="0" max="100" step="10" className="w-full accent-primary h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer" value={form.probability} onChange={e => setForm({ ...form, probability: e.target.value })} />
+                                <input type="range" min="0" max="100" step="10" className="w-full accent-primary h-2 bg-white border border-slate-200 rounded-lg appearance-none cursor-pointer" value={form.probability} onChange={e => setForm({ ...form, probability: e.target.value })} />
+                                <div className="flex justify-between mt-2 px-1">
+                                    <span className="text-[9px] font-black text-rose-400 uppercase tracking-widest">Low</span>
+                                    <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest">High</span>
+                                </div>
                             </div>
 
-                            <button type="submit" className="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 active:scale-[0.98]">
-                                {editingId ? 'Update Deal' : 'Create Deal'}
+                            <button type="submit" className="w-full bg-slate-900 text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] hover:bg-slate-800 transition-all shadow-xl shadow-slate-900/20 active:scale-[0.98] mt-2">
+                                {editingId ? 'Update Opportunity' : 'Launch Opportunity'}
                             </button>
                         </form>
-                    </div>
+                    </motion.div>
                 </div>
             )}
         </div>

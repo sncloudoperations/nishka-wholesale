@@ -35,8 +35,7 @@ exports.getUsers = async (req, res) => {
       name: true,
       role: true,
       branchId: true,
-      role: true,
-      branchId: true,
+      allowedModules: true,
       profileImage: true,
       themeColor: true
     };

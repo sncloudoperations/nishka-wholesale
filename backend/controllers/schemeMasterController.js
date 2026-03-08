@@ -36,7 +36,12 @@ exports.getSchemeById = async (req, res) => {
 exports.createScheme = async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
     try {
-        const { name, description, durationMonths, emiType, emiAmount, bonusType, bonusValue, isActive, allowGoldWeight, branchId } = req.body;
+        const {
+            name, description, durationMonths, emiType, emiAmount,
+            bonusType, bonusValue, isActive, allowGoldWeight, branchId,
+            appNumberPrefix, appNumberStarting, includeFYInAppNumber,
+            emiReceiptPrefix, emiReceiptStarting, includeFYInEMIReceipt
+        } = req.body;
         const scheme = await prisma.schemeMaster.create({
             data: {
                 name,
@@ -48,7 +53,13 @@ exports.createScheme = async (req, res) => {
                 bonusValue: parseFloat(bonusValue || 0),
                 isActive: isActive !== undefined ? isActive : true,
                 allowGoldWeight: allowGoldWeight !== undefined ? allowGoldWeight : false,
-                branchId: branchId ? parseInt(branchId) : null
+                branchId: branchId ? parseInt(branchId) : null,
+                appNumberPrefix,
+                appNumberStarting: appNumberStarting ? parseInt(appNumberStarting) : 1,
+                includeFYInAppNumber: includeFYInAppNumber !== undefined ? includeFYInAppNumber : true,
+                emiReceiptPrefix,
+                emiReceiptStarting: emiReceiptStarting ? parseInt(emiReceiptStarting) : 1,
+                includeFYInEMIReceipt: includeFYInEMIReceipt !== undefined ? includeFYInEMIReceipt : true
             }
         });
         res.status(201).json(scheme);
@@ -60,7 +71,12 @@ exports.createScheme = async (req, res) => {
 exports.updateScheme = async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
     try {
-        const { name, description, durationMonths, emiType, emiAmount, bonusType, bonusValue, isActive, allowGoldWeight, branchId } = req.body;
+        const {
+            name, description, durationMonths, emiType, emiAmount,
+            bonusType, bonusValue, isActive, allowGoldWeight, branchId,
+            appNumberPrefix, appNumberStarting, includeFYInAppNumber,
+            emiReceiptPrefix, emiReceiptStarting, includeFYInEMIReceipt
+        } = req.body;
         const scheme = await prisma.schemeMaster.update({
             where: { id: parseInt(req.params.id) },
             data: {
@@ -73,7 +89,13 @@ exports.updateScheme = async (req, res) => {
                 bonusValue: bonusValue !== undefined ? parseFloat(bonusValue) : undefined,
                 isActive,
                 allowGoldWeight,
-                branchId: branchId ? parseInt(branchId) : undefined
+                branchId: branchId ? parseInt(branchId) : undefined,
+                appNumberPrefix,
+                appNumberStarting: appNumberStarting ? parseInt(appNumberStarting) : undefined,
+                includeFYInAppNumber,
+                emiReceiptPrefix,
+                emiReceiptStarting: emiReceiptStarting ? parseInt(emiReceiptStarting) : undefined,
+                includeFYInEMIReceipt
             }
         });
         res.json(scheme);

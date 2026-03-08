@@ -2,9 +2,16 @@ const express = require('express');
 const router = express.Router();
 const crmController = require('../controllers/crmController');
 const crmStageController = require('../controllers/crmStageController');
+const customerFeedbackController = require('../controllers/customerFeedbackController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 router.use(authMiddleware);
+
+// Feedback
+router.get('/feedback/feed', customerFeedbackController.getDailyFeedbackFeed);
+router.post('/feedback', customerFeedbackController.createFeedback);
+router.put('/feedback/:id', customerFeedbackController.updateFeedback);
+router.get('/feedback/history', customerFeedbackController.getFeedbackHistory);
 
 // Stages (Master)
 router.get('/stages', crmStageController.getStages);

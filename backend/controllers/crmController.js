@@ -218,36 +218,112 @@ exports.updateTask = async (req, res) => {
 exports.getDashboardStats = async (req, res) => {
     try {
         const where = {};
+        const feedbackWhere = {};
         if (req.user.role !== 'admin') {
             where.assignedUser = { branchId: req.user.branchId };
+            feedbackWhere.customer = { branchId: req.user.branchId };
         }
 
-        const [totalLeads, newLeads, pipelines, stages] = await Promise.all([
+        const [totalLeads, newLeads, pipelines, stages, feedbackStats, recentFeedback, feedbackStatsBySalesman] = await Promise.all([
             prisma.lead.count({ where }),
             prisma.lead.count({ where: { ...where, status: 'NEW' } }),
             prisma.deal.findMany({ where }),
-            prisma.cRMStage.findMany({ orderBy: { order: 'asc' } })
+            prisma.cRMStage.findMany({ orderBy: { order: 'asc' } }),
+            prisma.customerFeedback.groupBy({
+                by: ['experience'],
+                where: feedbackWhere,
+                _count: true,
+                _avg: { rating: true }
+            }),
+            prisma.customerFeedback.findMany({
+                where: feedbackWhere,
+                take: 5,
+                orderBy: { collectedAt: 'desc' },
+                include: {
+                    customer: { select: { name: true } }
+                }
+            }),
+            prisma.customerFeedback.groupBy({
+                by: ['salesmanId'],
+                where: {
+                    ...feedbackWhere,
+                    salesmanId: { not: null }
+                },
+                _count: true,
+                _avg: { rating: true }
+            })
         ]);
 
         const totalPipelineValue = pipelines.reduce((sum, deal) => sum + Number(deal.value), 0);
 
-        // Group deals by stage (use stage name from CRMStage or fallback to string)
+        // Group deals by stage
         const dealStages = stages.reduce((acc, s) => {
             acc[s.name] = 0;
             return acc;
         }, {});
 
         pipelines.forEach(deal => {
-            const stageName = deal.stage; // Existing deals might only have the string stage
+            const stageName = deal.stage;
             dealStages[stageName] = (dealStages[stageName] || 0) + 1;
         });
+
+        // Format feedback stats
+        const experienceStats = {
+            HAPPY: 0,
+            GOOD: 0,
+            NEUTRAL: 0,
+            UNHAPPY: 0
+        };
+
+        let totalRatingSum = 0;
+        let totalFeedbackCount = 0;
+
+        feedbackStats.forEach(stat => {
+            if (experienceStats.hasOwnProperty(stat.experience)) {
+                experienceStats[stat.experience] = stat._count;
+            }
+            totalRatingSum += (stat._avg.rating || 0) * stat._count;
+            totalFeedbackCount += stat._count;
+        });
+
+        const avgRating = totalFeedbackCount > 0 ? (totalRatingSum / totalFeedbackCount).toFixed(1) : 0;
+
+        // Fetch salesman names for the stats
+        const salesmanIds = feedbackStatsBySalesman.map(s => s.salesmanId);
+        const salesmen = await prisma.user.findMany({
+            where: { id: { in: salesmanIds } },
+            select: { id: true, name: true, username: true }
+        });
+
+        const salesmanData = feedbackStatsBySalesman.map(stat => {
+            const salesman = salesmen.find(s => s.id === stat.salesmanId);
+            return {
+                id: stat.salesmanId,
+                name: salesman?.name || salesman?.username || 'Unknown',
+                avgRating: (stat._avg.rating || 0).toFixed(1),
+                count: stat._count
+            };
+        }).sort((a, b) => b.avgRating - a.avgRating);
 
         res.json({
             totalLeads,
             newLeads,
             totalPipelineValue,
             dealStages,
-            stages // Include stages metadata for colors/ordering
+            stages,
+            feedbackStats: {
+                avgRating,
+                totalCount: totalFeedbackCount,
+                experienceDistribution: experienceStats,
+                recent: recentFeedback.map(f => ({
+                    id: f.id,
+                    customerName: f.customer.name,
+                    rating: f.rating,
+                    experience: f.experience,
+                    date: f.collectedAt
+                })),
+                salesmanStats: salesmanData
+            }
         });
     } catch (error) {
         res.status(500).json({ error: error.message });

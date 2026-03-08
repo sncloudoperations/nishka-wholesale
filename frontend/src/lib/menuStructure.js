@@ -65,6 +65,7 @@ export const MENU_STRUCTURE = [
       { name: 'Deals Pipeline', icon: FiBriefcase, path: '/crm/deals' },
       { name: 'Stage Master', icon: FiSettings, path: '/crm/stages' },
       { name: 'Leads', icon: FiUsers, path: '/crm/leads' },
+      { name: 'Customer Feed', icon: FiMessageSquare, path: '/crm/feedback' },
       { name: 'Tasks', icon: FiCheckCircle, path: '/crm/tasks' },
     ]
   },
@@ -268,15 +269,23 @@ export const MENU_STRUCTURE = [
       {
         name: 'Transactions',
         items: [
+          { name: 'Dashboard', icon: FiActivity, path: '/schemes/dashboard' },
           { name: 'New Enrollment', icon: FiUserPlus, path: '/schemes/enrollment' },
           { name: 'EMI Receipt', icon: TbReceipt, path: '/schemes/receipt' },
-          { name: 'Scheme Closing', icon: FiCheckCircle, path: '/schemes/closing' },
+          { name: 'Scheme Management', icon: FiCheckCircle, path: '/schemes/closing' },
         ]
       },
       {
         name: 'Master',
         items: [
           { name: 'Scheme Master', icon: FiLayers, path: '/schemes/master' },
+        ]
+      },
+      {
+        name: 'Reports',
+        items: [
+          { name: 'Payment Due', icon: FiCalendar, path: '/schemes/payment-due' },
+          { name: 'Collection History', icon: FiClock, path: '/schemes/history' },
         ]
       }
     ]

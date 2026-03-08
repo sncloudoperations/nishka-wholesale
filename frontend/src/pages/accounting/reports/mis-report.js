@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { FiBarChart2, FiDownload, FiChevronRight, FiChevronDown, FiSearch, FiFileText, FiFilter } from 'react-icons/fi';
 import { exportToPDF } from '../../../utils/exportUtils';
 import { useTheme } from '@/context/ThemeContext';
+import SearchableSelect from '@/components/SearchableSelect';
 
 export default function MISReport() {
     const { theme } = useTheme();
@@ -146,17 +147,18 @@ export default function MISReport() {
                 <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
                     <div className="flex items-center gap-2">
                         <span className="text-[9px] opacity-60 uppercase tracking-tighter">Branch</span>
-                        <select
-                            className="bg-white/5 border border-white/10 rounded px-2 py-1 text-xs text-white focus:outline-none focus:ring-1 focus:ring-white/50 cursor-pointer disabled:opacity-50"
+                        <SearchableSelect
+                            variant="compact"
+                            options={[
+                                { value: '', label: 'All Branches' },
+                                ...branches.map(b => ({ value: b.id, label: b.name }))
+                            ]}
                             value={selectedBranch}
-                            onChange={e => setSelectedBranch(e.target.value)}
+                            onChange={(val) => setSelectedBranch(val)}
                             disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
-                        >
-                            {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && <option value="" className="text-slate-800">All Branches</option>}
-                            {branches.map(branch => (
-                                <option key={branch.id} value={branch.id} className="text-slate-800">{branch.name}</option>
-                            ))}
-                        </select>
+                            placeholder="Select Branch"
+                            className="w-40 text-xs text-slate-700"
+                        />
                     </div>
 
                     <div className="flex items-center gap-2">

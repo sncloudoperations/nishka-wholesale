@@ -51,7 +51,7 @@ exports.createBranch = async (req, res) => {
     return res.status(403).json({ error: 'Only administrators can create branches' });
   }
   try {
-    const { name, address, phone, email, type, storeNumber, cashLimit, refundLimit, state, country, currencySymbol, defaultBankId, gstin, billDate, primaryColor, secondaryColor, gradientType, defaultLabelTemplateId, dailyRate, defaultConv } = req.body;
+    const { name, address, phone, email, type, storeNumber, cashLimit, refundLimit, state, country, currencySymbol, defaultBankId, gstin, billDate } = req.body;
     const branch = await prisma.branch.create({
       data: {
         name,
@@ -68,13 +68,7 @@ exports.createBranch = async (req, res) => {
         defaultBankId: defaultBankId ? parseInt(defaultBankId) : null,
         gstin,
         billDate: billDate ? new Date(billDate) : new Date(),
-        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null,
-        primaryColor,
-        secondaryColor,
-        gradientType,
-        defaultLabelTemplateId: defaultLabelTemplateId ? parseInt(defaultLabelTemplateId) : null,
-        dailyRate: dailyRate ? parseFloat(dailyRate) : null,
-        defaultConv
+        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null
       }
     });
     res.status(201).json(branch);

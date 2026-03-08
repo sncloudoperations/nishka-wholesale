@@ -839,7 +839,13 @@ exports.getSkuDetails = async (req, res) => {
 exports.getNonBarcodeStock = async (req, res) => {
     try {
         const { branchId } = req.query;
-        const effectiveBranchId = branchId ? parseInt(branchId) : req.user.branchId;
+        // Robust handling for undefined/null/missing branchId
+        let effectiveBranchId = (branchId && branchId !== 'undefined' && branchId !== 'null') ? parseInt(branchId) : null;
+
+        // Fallback to user's branch if query param is invalid or missing
+        if (!effectiveBranchId || isNaN(effectiveBranchId)) {
+            effectiveBranchId = req.user.branchId;
+        }
 
         if (!effectiveBranchId) {
             return res.status(400).json({ error: "Branch ID required" });

@@ -969,9 +969,13 @@ exports.Prisma.WhatsAppSettingScalarFieldEnum = {
   apiUrl: 'apiUrl',
   isActive: 'isActive',
   salesTemplate: 'salesTemplate',
-  quotationTemplate: 'quotationTemplate',
-  paymentTemplate: 'paymentTemplate',
+  isSalesActive: 'isSalesActive',
   creditTemplate: 'creditTemplate',
+  isCreditActive: 'isCreditActive',
+  schemeRegistrationTemplate: 'schemeRegistrationTemplate',
+  isSchemeRegistrationActive: 'isSchemeRegistrationActive',
+  emiReceiptTemplate: 'emiReceiptTemplate',
+  isEmiReceiptActive: 'isEmiReceiptActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -2104,7 +2108,13 @@ exports.Prisma.SchemeMasterScalarFieldEnum = {
   allowGoldWeight: 'allowGoldWeight',
   branchId: 'branchId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  appNumberPrefix: 'appNumberPrefix',
+  appNumberStarting: 'appNumberStarting',
+  emiReceiptPrefix: 'emiReceiptPrefix',
+  emiReceiptStarting: 'emiReceiptStarting',
+  includeFYInAppNumber: 'includeFYInAppNumber',
+  includeFYInEMIReceipt: 'includeFYInEMIReceipt'
 };
 
 exports.Prisma.SchemeRegistrationScalarFieldEnum = {
@@ -2120,7 +2130,21 @@ exports.Prisma.SchemeRegistrationScalarFieldEnum = {
   branchId: 'branchId',
   salesmanId: 'salesmanId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  bankAccountNo: 'bankAccountNo',
+  bankBranch: 'bankBranch',
+  bankIfsc: 'bankIfsc',
+  bankName: 'bankName',
+  guardianName: 'guardianName',
+  guardianRelation: 'guardianRelation',
+  idProofNumber: 'idProofNumber',
+  idProofType: 'idProofType',
+  idProofUrl: 'idProofUrl',
+  isMinor: 'isMinor',
+  nomineeName: 'nomineeName',
+  nomineePhone: 'nomineePhone',
+  nomineeRelation: 'nomineeRelation',
+  customerPhotoUrl: 'customerPhotoUrl'
 };
 
 exports.Prisma.SchemeEMIScalarFieldEnum = {
@@ -2134,7 +2158,33 @@ exports.Prisma.SchemeEMIScalarFieldEnum = {
   paymentId: 'paymentId',
   remarks: 'remarks',
   createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  receiptNumber: 'receiptNumber',
+  status: 'status'
+};
+
+exports.Prisma.SchemeCancellationRequestScalarFieldEnum = {
+  id: 'id',
+  emiId: 'emiId',
+  requestedById: 'requestedById',
+  adminId: 'adminId',
+  status: 'status',
+  reason: 'reason',
+  adminNote: 'adminNote',
+  createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CustomerFeedbackScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  saleId: 'saleId',
+  userId: 'userId',
+  rating: 'rating',
+  experience: 'experience',
+  feedback: 'feedback',
+  source: 'source',
+  collectedAt: 'collectedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -2291,7 +2341,9 @@ exports.Prisma.ModelName = {
   PolishingVoucher: 'PolishingVoucher',
   SchemeMaster: 'SchemeMaster',
   SchemeRegistration: 'SchemeRegistration',
-  SchemeEMI: 'SchemeEMI'
+  SchemeEMI: 'SchemeEMI',
+  SchemeCancellationRequest: 'SchemeCancellationRequest',
+  CustomerFeedback: 'CustomerFeedback'
 };
 
 /**

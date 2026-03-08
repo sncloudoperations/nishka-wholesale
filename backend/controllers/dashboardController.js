@@ -644,3 +644,258 @@ exports.debugDates = async (req, res) => {
         res.status(500).json({ error: e.message });
     }
 };
+
+exports.getSchemeDashboardStats = async (req, res) => {
+    let branchId = req.query.branchId;
+    const { startDate, endDate } = req.query;
+
+    const userWithBranch = await prisma.user.findFirst({
+        where: { id: req.user.id },
+        include: { branch: true }
+    });
+
+    const isHeadOffice = userWithBranch?.branch?.type === 'HEAD_OFFICE';
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isAdmin && !isHeadOffice) {
+        branchId = req.user.branchId;
+    }
+
+    try {
+        const parsedBranchId = branchId && !isNaN(parseInt(branchId)) && branchId !== 'all' ? parseInt(branchId) : undefined;
+        const where = {};
+        if (parsedBranchId) where.branchId = parsedBranchId;
+
+        const dateFilter = {};
+        if (startDate && endDate) {
+            dateFilter.createdAt = { gte: new Date(startDate), lte: new Date(endDate) };
+        }
+
+        // 1. KPI Metrics
+        // Total (All-time)
+        const totalRegistrationsAgg = await prisma.schemeRegistration.aggregate({
+            where: where,
+            _count: { id: true },
+            _sum: { totalPaidAmount: true, totalGoldWeight: true }
+        });
+
+        // New in period
+        const newRegistrationsCount = await prisma.schemeRegistration.count({
+            where: { ...where, ...dateFilter }
+        });
+
+        const activeRegistrations = await prisma.schemeRegistration.count({
+            where: { ...where, status: 'ACTIVE' }
+        });
+
+        const completedRegistrations = await prisma.schemeRegistration.count({
+            where: { ...where, status: 'COMPLETED' }
+        });
+
+        const closedRegistrations = await prisma.schemeRegistration.count({
+            where: { ...where, status: 'CLOSED' }
+        });
+
+        const cancelledRegistrations = await prisma.schemeRegistration.count({
+            where: { ...where, status: 'CANCELLED' }
+        });
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const todayCollection = await prisma.schemeEMI.aggregate({
+            where: {
+                registration: where,
+                paymentDate: { gte: today }
+            },
+            _sum: { amount: true, goldWeight: true }
+        });
+
+        // 2. Monthly Trend (Collections)
+        const emiTrendRaw = await prisma.schemeEMI.findMany({
+            where: { registration: where },
+            select: { paymentDate: true, amount: true, goldWeight: true },
+            orderBy: { paymentDate: 'asc' }
+        });
+
+        const trendMap = new Map();
+        emiTrendRaw.forEach(e => {
+            const dateStr = e.paymentDate.toISOString().split('T')[0];
+            if (!trendMap.has(dateStr)) {
+                trendMap.set(dateStr, { date: dateStr, amount: 0, weight: 0 });
+            }
+            const dayData = trendMap.get(dateStr);
+            dayData.amount += Number(e.amount) || 0;
+            dayData.weight += Number(e.goldWeight) || 0;
+        });
+        const collectionTrend = Array.from(trendMap.values()).slice(-30);
+
+        // 3. Scheme-wise Distribution
+        const schemeDistributionRaw = await prisma.schemeRegistration.groupBy({
+            by: ['schemeId'],
+            where,
+            _count: { id: true },
+            _sum: { totalPaidAmount: true }
+        });
+
+        const schemeIds = schemeDistributionRaw.map(s => s.schemeId);
+        const schemesShort = await prisma.schemeMaster.findMany({
+            where: { id: { in: schemeIds } },
+            select: { id: true, name: true, emiType: true }
+        });
+        const schemeMap = new Map(schemesShort.map(s => [s.id, s]));
+
+        const schemeDistribution = schemeDistributionRaw.map(s => {
+            const scheme = schemeMap.get(s.schemeId);
+            return {
+                name: scheme?.name || 'Unknown',
+                type: scheme?.emiType || 'N/A',
+                count: s._count.id,
+                amount: Number(s._sum.totalPaidAmount) || 0
+            };
+        }).sort((a, b) => b.amount - a.amount);
+
+        // 4. Branch-wise Performance with Scheme Type Breakdown
+        const branchSchemeDataRaw = await prisma.schemeRegistration.groupBy({
+            by: ['branchId', 'schemeId'],
+            where,
+            _count: { id: true },
+            _sum: { totalPaidAmount: true }
+        });
+
+        const branchIds = [...new Set(branchSchemeDataRaw.map(b => b.branchId))];
+        const branchesShort = await prisma.branch.findMany({
+            where: { id: { in: branchIds } },
+            select: { id: true, name: true }
+        });
+        const branchMap = new Map(branchesShort.map(b => [b.id, b]));
+
+        const branchPerformanceMap = {};
+        branchSchemeDataRaw.forEach(item => {
+            const bId = item.branchId;
+            const sId = item.schemeId;
+            const branch = branchMap.get(bId);
+            const scheme = schemeMap.get(sId);
+
+            if (!branchPerformanceMap[bId]) {
+                branchPerformanceMap[bId] = {
+                    id: bId,
+                    name: branch?.name || 'Unknown',
+                    count: 0,
+                    amount: 0,
+                    types: {}
+                };
+            }
+
+            const bData = branchPerformanceMap[bId];
+            bData.count += item._count.id;
+            bData.amount += Number(item._sum.totalPaidAmount) || 0;
+
+            const type = scheme?.emiType || 'Other';
+            if (!bData.types[type]) bData.types[type] = { name: type, count: 0, amount: 0 };
+            bData.types[type].count += item._count.id;
+            bData.types[type].amount += Number(item._sum.totalPaidAmount) || 0;
+        });
+
+        const branchPerformance = Object.values(branchPerformanceMap).map(b => ({
+            ...b,
+            types: Object.values(b.types).sort((a, b) => b.amount - a.amount)
+        })).sort((a, b) => b.amount - a.amount);
+
+        // 5. Salesman Performance (Schemes)
+        const salesmanPerformanceRaw = await prisma.schemeRegistration.groupBy({
+            by: ['salesmanId'],
+            where,
+            _count: { id: true },
+            _sum: { totalPaidAmount: true }
+        });
+
+        // Also get collections by salesman (link through registration)
+        const collectionsBySalesmanRaw = await prisma.schemeEMI.groupBy({
+            by: ['registrationId'],
+            where: { registration: where },
+            _sum: { amount: true }
+        });
+
+        // Map collections back to salesman
+        const regToSalesman = await prisma.schemeRegistration.findMany({
+            where: { id: { in: collectionsBySalesmanRaw.map(c => c.registrationId) } },
+            select: { id: true, salesmanId: true }
+        });
+        const regToSalesmanMap = new Map(regToSalesman.map(r => [r.id, r.salesmanId]));
+
+        const collectionPerformanceMap = {};
+        collectionsBySalesmanRaw.forEach(item => {
+            const sId = regToSalesmanMap.get(item.registrationId);
+            if (sId) {
+                collectionPerformanceMap[sId] = (collectionPerformanceMap[sId] || 0) + (Number(item._sum.amount) || 0);
+            }
+        });
+
+        const sIds = salesmanPerformanceRaw.map(s => s.salesmanId).filter(Boolean);
+        const salesmen = await prisma.user.findMany({
+            where: { id: { in: sIds } },
+            select: { id: true, name: true, profileImage: true }
+        });
+        const salesmanMap = new Map(salesmen.map(s => [s.id, s]));
+
+        const salesmanPerformance = salesmanPerformanceRaw.map(s => {
+            const user = s.salesmanId ? salesmanMap.get(s.salesmanId) : null;
+            return {
+                id: s.salesmanId,
+                name: user?.name || 'Unknown',
+                profileImage: user?.profileImage,
+                enrollments: s._count.id,
+                totalPaid: Number(s._sum.totalPaidAmount) || 0,
+                collections: collectionPerformanceMap[s.salesmanId] || 0
+            };
+        }).sort((a, b) => b.enrollments - a.enrollments);
+
+        // 6. Recent Activity (Latest EMIs)
+        const recentEMIs = await prisma.schemeEMI.findMany({
+            where: { registration: where },
+            take: 10,
+            orderBy: { createdAt: 'desc' },
+            include: {
+                registration: {
+                    include: {
+                        customer: { select: { name: true } },
+                        scheme: { select: { name: true } }
+                    }
+                }
+            }
+        });
+
+        const activities = recentEMIs.map(e => ({
+            id: e.id,
+            customerName: e.registration.customer.name,
+            schemeName: e.registration.scheme.name,
+            amount: Number(e.amount),
+            date: e.paymentDate,
+            receiptNumber: e.receiptNumber
+        }));
+
+        res.json({
+            metrics: {
+                totalRegistrations: totalRegistrationsAgg._count.id,
+                newRegistrations: newRegistrationsCount,
+                activeRegistrations,
+                completedRegistrations,
+                closedRegistrations,
+                cancelledRegistrations,
+                totalCollection: Number(totalRegistrationsAgg._sum.totalPaidAmount) || 0,
+                totalWeight: Number(totalRegistrationsAgg._sum.totalGoldWeight) || 0,
+                todayCollection: Number(todayCollection._sum.amount) || 0,
+                todayWeight: Number(todayCollection._sum.goldWeight) || 0
+            },
+            trends: collectionTrend,
+            schemeDistribution,
+            branchPerformance,
+            salesmanPerformance,
+            activities
+        });
+    } catch (error) {
+        console.error('Scheme Dashboard Error:', error);
+        res.status(500).json({ error: error.message });
+    }
+};

@@ -7,6 +7,7 @@ import {
     TouchableOpacity,
     ActivityIndicator,
     SafeAreaView,
+    StatusBar,
 } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { COLORS } from '../constants/Constants';
@@ -47,55 +48,84 @@ export default function DashboardScreen({ navigation }) {
         );
     }
 
+    const QuickAction = ({ icon, label, color, onPress }) => (
+        <TouchableOpacity style={styles.actionItem} onPress={onPress}>
+            <View style={[styles.actionIconContainer, { backgroundColor: color + '15' }]}>
+                <MaterialCommunityIcons name={icon} size={28} color={color} />
+            </View>
+            <Text style={styles.actionLabel}>{label}</Text>
+        </TouchableOpacity>
+    );
+
     return (
         <SafeAreaView style={styles.container}>
+            <StatusBar barStyle="dark-content" />
             <View style={styles.header}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <View style={styles.avatar}>
-                        <MaterialCommunityIcons name="account" size={24} color={COLORS.primary} />
+                        <MaterialCommunityIcons name="account" size={26} color={COLORS.primary} />
                     </View>
                     <View>
-                        <Text style={styles.welcomeText}>Hello,</Text>
-                        <Text style={styles.nameText}>{userData?.name || 'User'}</Text>
+                        <Text style={styles.welcomeText}>Welcome back,</Text>
+                        <Text style={styles.nameText}>{userData?.name || 'Administrator'}</Text>
                     </View>
                 </View>
                 <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-                    <MaterialCommunityIcons name="logout" size={20} color={COLORS.danger} />
+                    <MaterialCommunityIcons name="logout-variant" size={22} color={COLORS.danger} />
                 </TouchableOpacity>
             </View>
 
-            <ScrollView contentContainerStyle={styles.scrollContent}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
                 <View style={styles.summaryCard}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 }}>
-                        <Text style={styles.cardTitle}>Sales Summary</Text>
-                        <MaterialCommunityIcons name="chart-box-outline" size={24} color="rgba(255,255,255,0.8)" />
+                    <View style={styles.cardHeader}>
+                        <View>
+                            <Text style={styles.cardTitle}>Sales Summary</Text>
+                            <Text style={styles.cardSubtitle}>Today's Overview</Text>
+                        </View>
+                        <TouchableOpacity style={styles.cardIcon}>
+                            <MaterialCommunityIcons name="chart-line" size={24} color="#fff" />
+                        </TouchableOpacity>
                     </View>
+
                     <View style={styles.statsGrid}>
                         <View style={styles.statItem}>
                             <Text style={styles.statLabel}>Today's Sales</Text>
                             <Text style={styles.statValue}>₹0.00</Text>
                         </View>
+                        <View style={styles.divider} />
                         <View style={styles.statItem}>
                             <Text style={styles.statLabel}>Total Bills</Text>
                             <Text style={styles.statValue}>0</Text>
                         </View>
                     </View>
+
+                    <View style={styles.cardFooter}>
+                        <Text style={styles.footerText}>Last updated: Just now</Text>
+                    </View>
                 </View>
 
-                <Text style={styles.sectionTitle}>Quick Actions</Text>
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>Quick Actions</Text>
+                    <TouchableOpacity>
+                        <Text style={styles.seeAllText}>View All</Text>
+                    </TouchableOpacity>
+                </View>
+
                 <View style={styles.actionGrid}>
-                    <TouchableOpacity style={styles.actionItem}>
-                        <Text style={styles.actionLabel}>View Inventory</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.actionItem}>
-                        <Text style={styles.actionLabel}>Sale History</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.actionItem}>
-                        <Text style={styles.actionLabel}>Price List</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.actionItem}>
-                        <Text style={styles.actionLabel}>Customers</Text>
-                    </TouchableOpacity>
+                    <QuickAction icon="package-variant-closed" label="Inventory" color="#6366f1" />
+                    <QuickAction icon="history" label="Sale History" color="#f59e0b" />
+                    <QuickAction icon="format-list-bulleted" label="Price List" color="#10b981" />
+                    <QuickAction icon="account-group" label="Customers" color="#ec4899" />
+                    {userData?.role === 'admin' && (
+                        <QuickAction
+                            icon="account-settings"
+                            label="Users"
+                            color="#0f172a"
+                            onPress={() => navigation.navigate('Users')}
+                        />
+                    )}
+                    <QuickAction icon="book-open-outline" label="Ledger" color="#8b5cf6" />
+                    <QuickAction icon="cog-outline" label="Settings" color="#64748b" />
                 </View>
             </ScrollView>
         </SafeAreaView>
@@ -111,28 +141,38 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
+        backgroundColor: '#F8FAFC',
     },
     header: {
-        padding: 20,
+        paddingVertical: 15,
+        paddingHorizontal: 20,
         backgroundColor: COLORS.white,
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         borderBottomWidth: 1,
-        borderBottomColor: COLORS.lightGray,
+        borderBottomColor: '#f1f5f9',
+        elevation: 2,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 5,
     },
     avatar: {
-        width: 45,
-        height: 45,
-        borderRadius: 23,
-        backgroundColor: COLORS.lightGray,
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        backgroundColor: '#f1f5f9',
         justifyContent: 'center',
         alignItems: 'center',
-        marginRight: 12,
+        marginRight: 15,
+        borderWidth: 1,
+        borderColor: '#e2e8f0',
     },
     welcomeText: {
-        fontSize: 14,
+        fontSize: 13,
         color: COLORS.gray,
+        fontWeight: '500',
     },
     nameText: {
         fontSize: 18,
@@ -140,57 +180,98 @@ const styles = StyleSheet.create({
         color: COLORS.primary,
     },
     logoutButton: {
-        padding: 8,
-        backgroundColor: '#FEE2E2',
-        borderRadius: 8,
-    },
-    logoutText: {
-        color: COLORS.danger,
-        fontWeight: 'bold',
-        fontSize: 12,
+        padding: 10,
+        backgroundColor: '#FFF1F2',
+        borderRadius: 12,
     },
     scrollContent: {
         padding: 20,
+        paddingBottom: 40,
     },
     summaryCard: {
         backgroundColor: COLORS.primary,
-        borderRadius: 16,
-        padding: 20,
-        marginBottom: 20,
+        borderRadius: 24,
+        padding: 25,
+        marginBottom: 30,
         shadowColor: COLORS.primary,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 8,
-        elevation: 4,
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.3,
+        shadowRadius: 15,
+        elevation: 10,
     },
-    cardTitle: {
-        color: '#fff',
-        fontSize: 16,
-        fontWeight: 'bold',
-        marginBottom: 15,
-    },
-    statsGrid: {
+    cardHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
+        alignItems: 'flex-start',
+        marginBottom: 25,
     },
-    statItem: {
-        flex: 1,
-    },
-    statLabel: {
-        color: 'rgba(255,255,255,0.6)',
-        fontSize: 12,
-        marginBottom: 5,
-    },
-    statValue: {
+    cardTitle: {
         color: '#fff',
         fontSize: 20,
         fontWeight: 'bold',
     },
-    sectionTitle: {
-        fontSize: 18,
+    cardSubtitle: {
+        color: 'rgba(255,255,255,0.6)',
+        fontSize: 13,
+        marginTop: 4,
+    },
+    cardIcon: {
+        backgroundColor: 'rgba(255,255,255,0.15)',
+        padding: 10,
+        borderRadius: 12,
+    },
+    statsGrid: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(255,255,255,0.08)',
+        borderRadius: 20,
+        padding: 20,
+    },
+    statItem: {
+        flex: 1,
+        alignItems: 'center',
+    },
+    divider: {
+        width: 1,
+        height: '60%',
+        backgroundColor: 'rgba(255,255,255,0.2)',
+    },
+    statLabel: {
+        color: 'rgba(255,255,255,0.6)',
+        fontSize: 12,
+        fontWeight: '600',
+        marginBottom: 8,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+    },
+    statValue: {
+        color: '#fff',
+        fontSize: 22,
         fontWeight: 'bold',
+    },
+    cardFooter: {
+        marginTop: 20,
+        alignItems: 'center',
+    },
+    footerText: {
+        color: 'rgba(255,255,255,0.4)',
+        fontSize: 11,
+    },
+    sectionHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 20,
+    },
+    sectionTitle: {
+        fontSize: 19,
+        fontWeight: '800',
         color: COLORS.primary,
-        marginBottom: 15,
+    },
+    seeAllText: {
+        color: COLORS.secondary,
+        fontSize: 14,
+        fontWeight: '600',
     },
     actionGrid: {
         flexDirection: 'row',
@@ -198,19 +279,33 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
     actionItem: {
-        width: '48%',
+        width: '47%',
         backgroundColor: COLORS.white,
         padding: 20,
-        borderRadius: 12,
-        marginBottom: 15,
+        borderRadius: 20,
+        marginBottom: 18,
         alignItems: 'center',
         justifyContent: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.04,
+        shadowRadius: 8,
+        elevation: 3,
         borderWidth: 1,
-        borderColor: COLORS.lightGray,
+        borderColor: '#f1f5f9',
+    },
+    actionIconContainer: {
+        width: 56,
+        height: 56,
+        borderRadius: 18,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 12,
     },
     actionLabel: {
         fontSize: 14,
-        fontWeight: '600',
+        fontWeight: '700',
         color: COLORS.secondary,
     },
 });
+

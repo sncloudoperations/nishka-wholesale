@@ -44,6 +44,17 @@ const SearchableSelect = ({
 
     const getSubLabel = (opt) => {
         if (!subLabelField || !opt) return null;
+
+        // Handle array of sub-label fields
+        if (Array.isArray(subLabelField)) {
+            return subLabelField.map(fieldPath => {
+                const fields = fieldPath.split('.');
+                let val = opt;
+                for (const f of fields) val = val?.[f];
+                return val;
+            }).filter(val => val !== undefined && val !== null && val !== '').join(' • ');
+        }
+
         const fields = subLabelField.split('.');
         let val = opt;
         for (const f of fields) val = val?.[f];
@@ -152,20 +163,21 @@ const SearchableSelect = ({
     const baseStyles = "w-full h-full flex items-center justify-between cursor-pointer transition-all group";
     const standardStyles = `min-h-[48px] bg-slate-50 border rounded-2xl px-5 ${isOpen ? 'border-primary ring-4 ring-primary/10 bg-white' : 'border-slate-200 hover:border-slate-300'}`;
     const gridStyles = `min-h-[24px] bg-transparent px-1 focus:bg-white ${isOpen ? 'bg-white' : ''} ${className.includes('text-right') ? 'justify-end' : ''}`;
+    const compactStyles = `min-h-[32px] bg-white border rounded-lg px-3 ${isOpen ? 'border-primary ring-2 ring-primary/10' : 'border-slate-200 hover:border-slate-300'}`;
     const disabledStyles = "opacity-60 cursor-not-allowed bg-slate-50 border-slate-200";
 
-    const containerClass = variant === 'grid' ? gridStyles : standardStyles;
+    const containerStyle = variant === 'grid' ? gridStyles : (variant === 'compact' ? compactStyles : standardStyles);
 
     return (
         <div className={`relative ${variant !== 'grid' ? className : 'h-full w-full'}`} ref={wrapperRef}>
             <div
                 onClick={() => !disabled && setIsOpen(!isOpen)}
-                className={`${baseStyles} ${containerClass} ${disabled ? disabledStyles : ''}`}
+                className={`${baseStyles} ${containerStyle} ${disabled ? disabledStyles : ''} ${className}`}
             >
-                <span className={`text-sm truncate font-bold ${selectedOption ? 'text-slate-700' : 'text-slate-400'} ${variant === 'grid' ? 'w-full' : ''} ${className.includes('text-right') ? 'text-right' : ''}`}>
+                <span className={`text-sm truncate font-bold ${selectedOption ? 'text-slate-700' : 'text-slate-400'} ${variant === 'grid' ? 'w-full' : ''} ${className.includes('text-right') ? 'text-right' : ''} ${variant === 'compact' ? 'group-hover:text-primary transition-colors' : ''}`}>
                     {displayLabel()}
                 </span>
-                {variant !== 'grid' && <FiChevronDown className={`text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} size={16} />}
+                {variant !== 'grid' && <FiChevronDown className={`text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} size={variant === 'compact' ? 14 : 16} />}
             </div>
 
             {isOpen && (

@@ -1,5 +1,4 @@
-const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+const prisma = require('../utils/prismaClient');
 const axios = require('axios');
 
 exports.getSettings = async (req, res) => {
@@ -22,17 +21,32 @@ exports.getSettings = async (req, res) => {
 
 exports.updateSettings = async (req, res) => {
     try {
-        const { apiKey, apiUrl, isActive, salesTemplate, quotationTemplate, paymentTemplate, creditTemplate } = req.body;
+        const {
+            apiKey, apiUrl, isActive,
+            salesTemplate, isSalesActive,
+            creditTemplate, isCreditActive,
+            schemeRegistrationTemplate, isSchemeRegistrationActive,
+            emiReceiptTemplate, isEmiReceiptActive
+        } = req.body;
+
         let settings = await prisma.whatsAppSetting.findFirst();
+
+        const data = {
+            apiKey, apiUrl, isActive,
+            salesTemplate, isSalesActive,
+            creditTemplate, isCreditActive,
+            schemeRegistrationTemplate, isSchemeRegistrationActive,
+            emiReceiptTemplate, isEmiReceiptActive
+        };
 
         if (settings) {
             settings = await prisma.whatsAppSetting.update({
                 where: { id: settings.id },
-                data: { apiKey, apiUrl, isActive, salesTemplate, quotationTemplate, paymentTemplate, creditTemplate }
+                data
             });
         } else {
             settings = await prisma.whatsAppSetting.create({
-                data: { apiKey, apiUrl, isActive, salesTemplate, quotationTemplate, paymentTemplate, creditTemplate }
+                data
             });
         }
         res.json(settings);

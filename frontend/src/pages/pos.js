@@ -372,10 +372,16 @@ export default function NewPOS() {
         if (!isRestored) return;
         localStorage.setItem('pos_header_draft', JSON.stringify(headerData));
 
-        // Detect Return Mode
+        // Detect Return Mode & Update Estimate Status
         const selectedType = transactionTypes.find(t => t.id === headerData.transactionTypeId);
         setIsReturnMode(selectedType?.name?.trim().toLowerCase() === 'sales return');
-    }, [headerData, isRestored, transactionTypes]);
+
+        // Sync isEstimate if it doesn't match the transaction type
+        const isActuallyEstimate = selectedType?.name?.toLowerCase().includes('estimate');
+        if (headerData.isEstimate !== isActuallyEstimate) {
+            setHeaderData(prev => ({ ...prev, isEstimate: isActuallyEstimate }));
+        }
+    }, [headerData.transactionTypeId, isRestored, transactionTypes, headerData.isEstimate]);
 
     useEffect(() => {
         if (!isRestored) return;
@@ -650,6 +656,7 @@ export default function NewPOS() {
     const [nonBarcodeStock, setNonBarcodeStock] = useState([]);
 
     const fetchNonBarcodeStock = async (branchId) => {
+        if (!branchId || branchId === 'undefined' || branchId === 'null') return;
         try {
             const res = await api.get(`/new-pos/non-barcode-stock?branchId=${branchId}`);
             setNonBarcodeStock(res.data);
@@ -870,7 +877,7 @@ export default function NewPOS() {
                 return toast.error("Gold Rate (99.5) is required for calculation");
             }
 
-            const finalStatus = overrideStatus || (headerData.isEstimate ? 'ESTIMATE' : 'ESTIMATE');
+            const finalStatus = overrideStatus || (headerData.isEstimate ? 'ESTIMATE' : 'DRAFT');
 
             const payload = {
                 ...headerData,
@@ -1201,7 +1208,14 @@ export default function NewPOS() {
                                     <SearchableSelect
                                         options={transactionTypes.filter(t => !/pur|chase/i.test(t.name)).map(t => ({ value: t.id, label: t.name }))}
                                         value={headerData.transactionTypeId}
-                                        onChange={(val) => setHeaderData({ ...headerData, transactionTypeId: val })}
+                                        onChange={(val) => {
+                                            const type = transactionTypes.find(t => t.id === val);
+                                            setHeaderData({
+                                                ...headerData,
+                                                transactionTypeId: val,
+                                                isEstimate: type?.name?.toLowerCase().includes('estimate')
+                                            });
+                                        }}
                                         placeholder="Type"
                                         className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
                                         fixed={true}

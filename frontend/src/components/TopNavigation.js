@@ -72,8 +72,8 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
 
     const results = [];
     MENU_STRUCTURE.forEach(group => {
-      // Role-based permission check
-      if (user && user.role !== 'admin') {
+      // Role-based permission check applies to all users
+      if (user) {
         const allowedModules = user.allowedModules || [];
         const hasFullGroupAccess = allowedModules.includes(group.title);
 
@@ -95,17 +95,6 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
             results.push({ ...item, group: group.title });
           }
         });
-      } else {
-        // Admin or fallback
-        const allItems = [
-          ...(group.items || []),
-          ...(group.subGroups?.flatMap(sg => sg.items) || [])
-        ];
-        allItems.forEach(item => {
-          if (item.name.toLowerCase().includes(searchTerm.toLowerCase())) {
-            results.push({ ...item, group: group.title });
-          }
-        });
       }
     });
     setSearchResults(results);
@@ -113,7 +102,6 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
 
   const filteredGroups = MENU_STRUCTURE.map(group => {
     if (!user) return null;
-    if (user.role === 'admin') return group;
 
     const allowedModules = user.allowedModules || [];
     const hasFullGroupAccess = allowedModules.includes(group.title);

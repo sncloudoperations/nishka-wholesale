@@ -4,6 +4,7 @@ import api from '@/lib/api';
 import { getSocket } from '@/utils/socket';
 import { IoSend, IoPersonCircleOutline, IoClose, IoChevronBack, IoAttach, IoImageOutline, IoDocumentTextOutline, IoSearchOutline, IoCheckmarkCircleSharp, IoCloseCircleSharp } from 'react-icons/io5';
 import { MdEditNote } from 'react-icons/md';
+import { FiTrash2 } from 'react-icons/fi';
 import moment from 'moment';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
@@ -84,6 +85,84 @@ function EditRequestCard({ payload, currentUserId }) {
                     }`}>
                     {status === 'APPROVED' ? <IoCheckmarkCircleSharp className="text-sm" /> : <IoCloseCircleSharp className="text-sm" />}
                     {status === 'APPROVED' ? 'Approved' : 'Rejected'}
+                </div>
+            )}
+        </div>
+    );
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// SchemeCancelCard — shown to admins for SCHEME_CANCEL_REQUEST
+// ──────────────────────────────────────────────────────────────────────
+function SchemeCancelCard({ payload, currentUserId }) {
+    const [status, setStatus] = useState('PENDING');
+    const [loading, setLoading] = useState(null);
+
+    const respond = async (decision) => {
+        setLoading(decision);
+        try {
+            await api.put(`/schemes/registrations/emi/cancel-request/${payload.requestId}`, { decision });
+            setStatus(decision);
+            toast.success(`Scheme receipt cancellation ${decision.toLowerCase()} for ${payload.receiptNumber}`);
+        } catch (err) {
+            toast.error(err.response?.data?.error || `Failed to ${decision.toLowerCase()} request`);
+        } finally {
+            setLoading(null);
+        }
+    };
+
+    useEffect(() => {
+        const fetchStatus = async () => {
+            try {
+                const { data } = await api.get(`/schemes/registrations/emi/${payload.emiId}/cancel-status`);
+                if (data.status) setStatus(data.status);
+            } catch (err) {
+                console.error("Failed to fetch cancel request status:", err);
+            }
+        };
+        fetchStatus();
+    }, [payload.requestId, payload.emiId]);
+
+    return (
+        <div className="my-1 p-3.5 bg-white border border-slate-200 rounded-2xl min-w-[230px] shadow-sm">
+            <div className="flex items-center gap-1.5 mb-2.5 pb-2 border-b border-slate-100">
+                <div className="w-5 h-5 bg-rose-100 rounded-md flex items-center justify-center">
+                    <FiTrash2 className="text-rose-600 text-sm" />
+                </div>
+                <span className="text-[10px] font-extrabold text-rose-700 uppercase tracking-widest">Receipt Cancellation</span>
+            </div>
+            <p className="text-xs font-bold text-slate-800 mb-1">Receipt: <span className="text-slate-600 font-semibold">{payload.receiptNumber}</span></p>
+            <p className="text-xs text-slate-500 mb-0.5">Customer: <span className="text-slate-700 font-medium">{payload.customerName}</span></p>
+            <p className="text-xs text-slate-500 mb-0.5">Amount: <span className="text-slate-900 font-black">₹{payload.amount}</span></p>
+            <p className="text-xs text-slate-500 mb-0.5">By: <span className="text-slate-700 font-medium">{payload.requestedBy}</span></p>
+            {payload.reason && <p className="text-[10px] text-slate-400 italic mt-1 mb-2 bg-slate-50 rounded-lg px-2 py-1">&quot;{payload.reason}&quot;</p>}
+
+            {status === 'PENDING' ? (
+                <div className="flex gap-2 mt-3">
+                    <button
+                        onClick={() => respond('APPROVED')}
+                        disabled={!!loading}
+                        className="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-xl shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
+                    >
+                        {loading === 'APPROVED' ? <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <IoCheckmarkCircleSharp />}
+                        Approve
+                    </button>
+                    <button
+                        onClick={() => respond('REJECTED')}
+                        disabled={!!loading}
+                        className="flex-1 py-2 bg-slate-600 hover:bg-slate-700 text-white text-[11px] font-bold rounded-xl shadow-sm transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
+                    >
+                        {loading === 'REJECTED' ? <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <IoCloseCircleSharp />}
+                        Reject
+                    </button>
+                </div>
+            ) : (
+                <div className={`mt-3 py-2 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1.5 ${status === 'APPROVED'
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                    : 'bg-slate-50 text-slate-700 border border-slate-200'
+                    }`}>
+                    {status === 'APPROVED' ? <IoCheckmarkCircleSharp /> : <IoCloseCircleSharp />}
+                    {status === 'APPROVED' ? 'Approved & Reversed' : 'Rejected'}
                 </div>
             )}
         </div>
@@ -470,17 +549,30 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
 
                                                                 if (parsed && user?.role === 'admin') {
                                                                     // Admin action card
-                                                                    return (
-                                                                        <EditRequestCard
-                                                                            key={msg.id}
-                                                                            payload={parsed}
-                                                                            currentUserId={user.id}
-                                                                        />
-                                                                    );
+                                                                    if (parsed.__type === 'EDIT_REQUEST') {
+                                                                        return (
+                                                                            <EditRequestCard
+                                                                                key={msg.id}
+                                                                                payload={parsed}
+                                                                                currentUserId={user.id}
+                                                                            />
+                                                                        );
+                                                                    }
+                                                                    if (parsed.__type === 'SCHEME_CANCEL_REQUEST') {
+                                                                        return (
+                                                                            <SchemeCancelCard
+                                                                                key={msg.id}
+                                                                                payload={parsed}
+                                                                                currentUserId={user.id}
+                                                                            />
+                                                                        );
+                                                                    }
                                                                 }
                                                                 // Regular user or non-edit message
                                                                 const displayText = parsed
-                                                                    ? `Edit request for Invoice ${parsed.invoiceNumber} — ${parsed.reason || ''}`
+                                                                    ? (parsed.__type === 'EDIT_REQUEST'
+                                                                        ? `Edit request for Invoice ${parsed.invoiceNumber} — ${parsed.reason || ''}`
+                                                                        : `Cancellation request for Receipt ${parsed.receiptNumber} — ${parsed.reason || ''}`)
                                                                     : msg.message;
                                                                 return <p className="leading-5 whitespace-pre-wrap">{displayText}</p>;
                                                             })()}

@@ -1,5 +1,5 @@
 const express = require("express");
-const cors = require("cors"); // Triggered restart to refresh Prisma Client
+const cors = require("cors"); // Fully refreshed Prisma Client v2
 const dotenv = require("dotenv");
 const http = require("http");
 const path = require('path');
