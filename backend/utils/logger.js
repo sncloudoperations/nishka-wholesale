@@ -59,4 +59,24 @@ if (process.env.NODE_ENV !== 'production') {
     }));
 }
 
+// Intercept console.log and console.error to winston
+const originalLog = console.log;
+const originalError = console.error;
+const originalWarn = console.warn;
+
+console.log = (...args) => {
+    logger.info(args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' '));
+    if (process.env.NODE_ENV !== 'production') originalLog(...args);
+};
+
+console.error = (...args) => {
+    logger.error(args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' '));
+    if (process.env.NODE_ENV !== 'production') originalError(...args);
+};
+
+console.warn = (...args) => {
+    logger.warn(args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' '));
+    if (process.env.NODE_ENV !== 'production') originalWarn(...args);
+};
+
 module.exports = logger;

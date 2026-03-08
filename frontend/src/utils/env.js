@@ -34,8 +34,8 @@ export const getApiUrl = () => {
     if (typeof window !== 'undefined') {
         const { hostname, protocol, port } = window.location;
 
-        // If on localhost, assume the backend is on port 5000 (standard dev port)
-        if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        // If on localhost or an IP, assume the backend is on port 5000 (standard dev port)
+        if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.match(/^\d+\.\d+\.\d+\.\d+$/)) {
             return `http://${hostname}:5000/api`;
         }
 

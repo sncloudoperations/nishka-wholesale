@@ -6,13 +6,25 @@ let io;
 const initSocket = (server) => {
     io = new Server(server, {
         cors: {
-            origin: process.env.NODE_ENV === 'production' ? "*" : (process.env.FRONTEND_URL || "*"),
+            origin: (origin, callback) => {
+                const allowedOrigins = [
+                    'http://localhost:3000',
+                    'http://127.0.0.1:3000',
+                    process.env.FRONTEND_URL
+                ].filter(Boolean);
+
+                if (!origin || allowedOrigins.indexOf(origin) !== -1 || !process.env.FRONTEND_URL) {
+                    callback(null, true);
+                } else {
+                    callback(new Error('Not allowed by CORS'));
+                }
+            },
             methods: ["GET", "POST"],
             credentials: true
         },
         pingTimeout: 60000,
         pingInterval: 25000,
-        transports: ['websocket', 'polling'] // Prefer websocket
+        transports: ['websocket', 'polling']
     });
 
     io.on("connection", (socket) => {
