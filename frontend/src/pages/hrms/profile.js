@@ -1,0 +1,233 @@
+import { useState, useEffect } from 'react';
+import api, { getServerUrl } from '@/lib/api';
+import { useTheme } from '@/context/ThemeContext';
+import { FiUser, FiMail, FiPhone, FiMapPin, FiBriefcase, FiLayers, FiCalendar, FiDollarSign, FiCreditCard, FiHash, FiClock, FiFileText, FiAward, FiSettings } from 'react-icons/fi';
+import { formatDate } from '@/utils/dateUtils';
+import { toast } from 'react-toastify';
+
+export default function MyProfile() {
+    const { theme } = useTheme();
+    const [profile, setProfile] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        fetchProfile();
+    }, []);
+
+    const fetchProfile = async () => {
+        try {
+            const { data } = await api.get('/users/me');
+            setProfile(data);
+        } catch (err) {
+            console.error(err);
+            toast.error('Failed to fetch profile details');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="flex items-center justify-center min-h-[60vh]">
+                <div className="relative w-12 h-12">
+                    <div className="absolute top-0 left-0 w-full h-full border-4 border-slate-100 rounded-full"></div>
+                    <div className="absolute top-0 left-0 w-full h-full border-4 border-primary rounded-full animate-spin border-t-transparent" style={{ borderColor: `${theme.primaryColor} transparent transparent transparent` }}></div>
+                </div>
+            </div>
+        );
+    }
+
+    if (!profile) return null;
+
+    const emp = profile.employeeProfile || {};
+
+    return (
+        <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-500">
+            {/* Header Profile Section */}
+            <div className="relative overflow-hidden bg-white rounded-[2.5rem] shadow-xl border border-slate-100 group">
+                <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent" style={{ backgroundImage: `linear-gradient(to right, ${theme.primaryColor}15, ${theme.primaryColor}05, transparent)` }}></div>
+
+                <div className="relative p-8 pt-16 flex flex-col md:flex-row items-center md:items-end gap-8">
+                    {/* Avatar Section */}
+                    <div className="relative">
+                        <div className="w-40 h-40 rounded-3xl overflow-hidden border-8 border-white shadow-2xl bg-slate-100 flex items-center justify-center transform group-hover:scale-[1.02] transition-transform duration-500">
+                            {profile.profileImage ? (
+                                <img src={`${getServerUrl()}${profile.profileImage}`} alt={profile.name} className="w-full h-full object-cover" />
+                            ) : (
+                                <FiUser size={64} className="text-slate-300" />
+                            )}
+                        </div>
+                        <div className="absolute -bottom-2 -right-2 w-10 h-10 bg-emerald-500 border-4 border-white rounded-full flex items-center justify-center shadow-lg" title="Active Account">
+                            <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                        </div>
+                    </div>
+
+                    <div className="flex-1 text-center md:text-left space-y-2">
+                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                            <h1 className="text-4xl font-black text-slate-800 tracking-tight leading-none">{profile.name}</h1>
+                            <span className="px-3 py-1 bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest rounded-full">{profile.role}</span>
+                        </div>
+                        <p className="text-xl text-slate-400 font-medium tracking-tight">@{profile.username}</p>
+                        <div className="flex flex-wrap justify-center md:justify-start gap-4 mt-4">
+                            <div className="flex items-center gap-2 text-slate-500 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100 text-sm font-bold">
+                                <FiHash className="text-primary" style={{ color: theme.primaryColor }} />
+                                {emp.employeeCode || 'N/A'}
+                            </div>
+                            <div className="flex items-center gap-2 text-slate-500 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100 text-sm font-bold">
+                                <FiMapPin className="text-primary" style={{ color: theme.primaryColor }} />
+                                {profile.branch?.name || 'Global'}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-3">
+                        <button className="px-6 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-black text-slate-600 hover:bg-slate-50 transition-all shadow-sm flex items-center gap-2">
+                            <FiSettings /> Account Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Left Column: HR Details */}
+                <div className="lg:col-span-2 space-y-8">
+                    <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100">
+                        <div className="flex items-center justify-between mb-8">
+                            <h3 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary" style={{ backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }}>
+                                    <FiBriefcase size={20} />
+                                </div>
+                                Professional Details
+                            </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="space-y-6">
+                                <InfoItem icon={<FiAward />} label="Designation" value={emp.designation?.name} />
+                                <InfoItem icon={<FiLayers />} label="Department" value={emp.department?.name} />
+                                <InfoItem icon={<FiCalendar />} label="Joining Date" value={formatDate(emp.joiningDate)} />
+                            </div>
+                            <div className="space-y-6">
+                                <InfoItem icon={<FiClock />} label="Weekly Off" value={['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][profile.weekOffDay || 0]} />
+                                <InfoItem icon={<FiFileText />} label="National ID" value={emp.nationalId} />
+                                <InfoItem icon={<FiCreditCard />} label="Biometric ID" value={emp.biometricId} />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100">
+                        <h3 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-3 mb-8">
+                            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-500">
+                                <FiDollarSign size={20} />
+                            </div>
+                            Financial & Bank Info
+                        </h3>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 flex items-center gap-6">
+                                <div className="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-emerald-500">
+                                    <FiDollarSign size={24} />
+                                </div>
+                                <div>
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Basic Salary</p>
+                                    <p className="text-2xl font-black text-slate-800">₹{emp.basicSalary?.toLocaleString() || '0'}</p>
+                                </div>
+                            </div>
+
+                            <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 flex items-center gap-6">
+                                <div className="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-primary" style={{ color: theme.primaryColor }}>
+                                    <FiBriefcase size={24} />
+                                </div>
+                                <div>
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Incentive</p>
+                                    <p className="text-2xl font-black text-slate-800">{profile.incentivePercentage || 0}%</p>
+                                </div>
+                            </div>
+
+                            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+                                <div className="space-y-1">
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Bank Name</p>
+                                    <p className="text-sm font-bold text-slate-700">{emp.bankName || 'N/A'}</p>
+                                </div>
+                                <div className="space-y-1">
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Account Number</p>
+                                    <p className="text-sm font-bold text-slate-700 font-mono">{emp.accountNumber || 'N/A'}</p>
+                                </div>
+                                <div className="space-y-1">
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">IFSC Code</p>
+                                    <p className="text-sm font-bold text-slate-700 font-mono">{emp.ifscCode || 'N/A'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Right Column: Mini Stats */}
+                <div className="space-y-8">
+                    <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white shadow-xl relative overflow-hidden">
+                        <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
+                        <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
+                            <FiActivity className="text-primary" style={{ color: theme.primaryColor }} /> System Access
+                        </h3>
+                        <div className="space-y-6">
+                            <div>
+                                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Allowed Modules</p>
+                                <div className="flex flex-wrap gap-2">
+                                    {(profile.allowedModules || []).slice(0, 6).map(mod => (
+                                        <span key={mod} className="px-3 py-1 bg-white/10 hover:bg-white/20 transition-colors rounded-full text-[10px] font-bold border border-white/5 uppercase tracking-tight">
+                                            {mod.includes(':') ? mod.split(':')[1] : mod}
+                                        </span>
+                                    ))}
+                                    {profile.allowedModules?.length > 6 && (
+                                        <span className="px-3 py-1 bg-primary/20 text-primary rounded-full text-[10px] font-bold" style={{ backgroundColor: `${theme.primaryColor}20`, color: theme.primaryColor }}>
+                                            +{profile.allowedModules.length - 6} more
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div>
+                                <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Authorized Terminals</p>
+                                <div className="space-y-2">
+                                    {(profile.terminals || []).map(t => (
+                                        <div key={t.id} className="flex items-center justify-between text-xs font-bold text-slate-300 bg-white/5 p-2 rounded-xl">
+                                            <span>{t.name}</span>
+                                            <span className="text-[9px] text-slate-500 font-mono">{t.terminalCode}</span>
+                                        </div>
+                                    ))}
+                                    {(!profile.terminals || profile.terminals.length === 0) && <p className="text-xs text-slate-600 italic">No terminals assigned</p>}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100">
+                        <h3 className="text-lg font-black text-slate-800 tracking-tight mb-6">Personal Life</h3>
+                        <div className="space-y-6">
+                            <InfoItem icon={<FiCalendar className="text-pink-500" />} label="Birth Date" value={formatDate(emp.dob)} />
+                            <InfoItem icon={<FiAward className="text-red-500" />} label="Wedding Date" value={formatDate(emp.weddingDate)} />
+                            <div className="pt-4 mt-4 border-t border-slate-50">
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Labour Rule</p>
+                                <p className="text-sm font-bold text-slate-700">{emp.labourRule || 'Standard Regulation'}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function InfoItem({ icon, label, value }) {
+    return (
+        <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400">
+                {icon}
+            </div>
+            <div>
+                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{label}</p>
+                <p className="text-sm font-bold text-slate-700">{value || 'Not Specified'}</p>
+            </div>
+        </div>
+    );
+}

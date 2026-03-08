@@ -1,6 +1,36 @@
-
 const bcrypt = require('bcryptjs');
 const prisma = require('../utils/prismaClient');
+
+// Get current user profile
+exports.getMe = async (req, res) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      include: {
+        branch: true,
+        terminals: {
+          select: { id: true, name: true, terminalCode: true }
+        },
+        employeeProfile: {
+          include: {
+            designation: true,
+            department: true
+          }
+        }
+      }
+    });
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Exclude sensitive data
+    const { password, ...userWithoutPassword } = user;
+    res.json(userWithoutPassword);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
 
 // Get all users
 exports.getUsers = async (req, res) => {

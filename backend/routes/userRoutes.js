@@ -7,6 +7,7 @@ router.use(authMiddleware);
 
 const upload = require('../middleware/uploadMiddleware');
 
+router.get('/me', userController.getMe);
 router.get('/', userController.getUsers);
 router.post('/', userController.createUser);
 router.put('/:id', userController.updateUser);
