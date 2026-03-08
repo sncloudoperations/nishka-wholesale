@@ -90,6 +90,7 @@ export default function Purchase() {
 
   // ... rest of component
   const [activeTab, setActiveTab] = useState('entry'); // 'entry' | 'history'
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [invoiceSettings, setInvoiceSettings] = useState(null);
   const [companyProfile, setCompanyProfile] = useState(null);
   const printRef = useRef();
@@ -814,117 +815,154 @@ export default function Purchase() {
           </div>
 
           {/* Transaction Header Info */}
-          <div className="bg-white p-5 rounded-xl border border-slate-200 mb-4 shadow-sm">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-
-              {/* Supplier Selection */}
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Supplier</label>
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <SearchableSelect
-                      options={suppliers.map(s => ({ value: s.id, label: s.name }))}
-                      value={supplier}
-                      onChange={val => setSupplier(val)}
-                      placeholder="Select Supplier"
-                      className="h-8 text-[11px] border-slate-200 rounded-lg bg-slate-50 focus:bg-white transition-all font-semibold"
-                    />
+          <div className="bg-white rounded-xl border border-slate-200 mb-4 shadow-sm">
+            {/* Collapsible Header Bar */}
+            <div
+              className="flex items-center justify-between px-5 py-2.5 cursor-pointer select-none border-b border-slate-100 hover:bg-slate-50 transition-colors"
+              onClick={() => setHeaderCollapsed(prev => !prev)}
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Transaction Header</span>
+                {headerCollapsed && (
+                  <div className="flex items-center gap-3 ml-4">
+                    {supplier && (
+                      <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+                        {suppliers.find(s => s.id === parseInt(supplier))?.name || ''}
+                      </span>
+                    )}
+                    {invoiceNo && (
+                      <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">#{invoiceNo}</span>
+                    )}
+                    {invoiceDate && (
+                      <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">{invoiceDate}</span>
+                    )}
+                    {paymentMethod && (
+                      <span className="text-[10px] font-bold text-primary bg-primary-light px-2 py-0.5 rounded">{paymentMethod}</span>
+                    )}
                   </div>
-                  <button
-                    onClick={() => setShowSupplierModal(true)}
-                    className="h-8 w-8 bg-primary text-white rounded-lg hover:opacity-90 transition-colors flex items-center justify-center shadow-sm"
-                    title="Add New Supplier"
-                  >
-                    <FiPlusCircle size={16} />
-                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-1 text-slate-400">
+                <span className="text-[9px] font-bold uppercase tracking-widest mr-1">
+                  {headerCollapsed ? 'Expand' : 'Collapse'}
+                </span>
+                {headerCollapsed ? <FiChevronDown size={14} /> : <FiChevronUp size={14} />}
+              </div>
+            </div>
+
+            {/* Collapsible Content */}
+            <div className={`transition-all duration-300 ease-in-out ${headerCollapsed ? 'max-h-0 overflow-hidden opacity-0 py-0' : 'max-h-[600px] opacity-100 p-5'}`}>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                {/* Supplier Selection */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Supplier</label>
+                  <div className="flex gap-2">
+                    <div className="flex-1">
+                      <SearchableSelect
+                        options={suppliers.map(s => ({ value: s.id, label: s.name }))}
+                        value={supplier}
+                        onChange={val => setSupplier(val)}
+                        placeholder="Select Supplier"
+                        className="h-8 text-[11px] border-slate-200 rounded-lg bg-slate-50 focus:bg-white transition-all font-semibold"
+                      />
+                    </div>
+                    <button
+                      onClick={() => setShowSupplierModal(true)}
+                      className="h-8 w-8 bg-primary text-white rounded-lg hover:opacity-90 transition-colors flex items-center justify-center shadow-sm"
+                      title="Add New Supplier"
+                    >
+                      <FiPlusCircle size={16} />
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              {/* Invoice Number */}
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Invoice Number</label>
-                <input
-                  className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
-                  value={invoiceNo}
-                  onChange={e => setInvoiceNo(e.target.value)}
-                  placeholder="Enter Invoice No"
-                />
-              </div>
-
-              {/* Invoice Date */}
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Invoice Date</label>
-                <div className="relative">
-                  <DatePicker
-                    selected={invoiceDate ? new Date(invoiceDate) : null}
-                    onChange={(date) => setInvoiceDate(date ? date.toISOString().split('T')[0] : '')}
-                    className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white"
-                    placeholderText="Select Date"
-                    dateFormat="dd-MM-yyyy"
+                {/* Invoice Number */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Invoice Number</label>
+                  <input
+                    className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
+                    value={invoiceNo}
+                    onChange={e => setInvoiceNo(e.target.value)}
+                    placeholder="Enter Invoice No"
                   />
                 </div>
-              </div>
 
-              {/* Payment Method */}
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Payment Method</label>
-                <select
-                  className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white appearance-none cursor-pointer"
-                  value={paymentMethod}
-                  onChange={e => setPaymentMethod(e.target.value)}
-                >
-                  <option value="Cash">Cash Transaction</option>
-                  <option value="Credit">Credit Transaction</option>
-                </select>
-              </div>
+                {/* Invoice Date */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Invoice Date</label>
+                  <div className="relative">
+                    <DatePicker
+                      selected={invoiceDate ? new Date(invoiceDate) : null}
+                      onChange={(date) => setInvoiceDate(date ? date.toISOString().split('T')[0] : '')}
+                      className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white"
+                      placeholderText="Select Date"
+                      dateFormat="dd-MM-yyyy"
+                    />
+                  </div>
+                </div>
 
-              {/* Second Row of Header (Branch / Types) */}
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Branch / Store</label>
-                <SearchableSelect
-                  options={branches
-                    .filter(b => user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' || b.id === user?.branchId)
-                    .map(b => ({ value: b.name, label: b.name }))}
-                  value={costCenter}
-                  onChange={val => {
-                    setCostCenter(val);
-                    const br = branches.find(b => b.name === val);
-                    if (br) setSelectedBranch(br.id.toString());
-                  }}
-                  placeholder="Select Branch"
-                  className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
-                  disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
-                />
-              </div>
+                {/* Payment Method */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Payment Method</label>
+                  <select
+                    className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white appearance-none cursor-pointer"
+                    value={paymentMethod}
+                    onChange={e => setPaymentMethod(e.target.value)}
+                  >
+                    <option value="Cash">Cash Transaction</option>
+                    <option value="Credit">Credit Transaction</option>
+                  </select>
+                </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Purchase Type</label>
-                <SearchableSelect
-                  options={purchaseTypes.map(pt => ({ value: pt.id, label: pt.name }))}
-                  value={purchaseTypeId}
-                  onChange={val => {
-                    setPurchaseTypeId(val);
-                    const pt = purchaseTypes.find(p => p.id == val);
-                    if (pt) setPurchaseType(pt.name);
-                  }}
-                  placeholder="Select Type"
-                  className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
-                />
-              </div>
+                {/* Second Row of Header (Branch / Types) */}
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Branch / Store</label>
+                  <SearchableSelect
+                    options={branches
+                      .filter(b => user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' || b.id === user?.branchId)
+                      .map(b => ({ value: b.name, label: b.name }))}
+                    value={costCenter}
+                    onChange={val => {
+                      setCostCenter(val);
+                      const br = branches.find(b => b.name === val);
+                      if (br) setSelectedBranch(br.id.toString());
+                    }}
+                    placeholder="Select Branch"
+                    className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
+                    disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
+                  />
+                </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Transaction Setup</label>
-                <SearchableSelect
-                  options={transactionTypes.map(tt => ({ value: tt.id, label: tt.name }))}
-                  value={selectedTransactionType?.id}
-                  onChange={val => {
-                    const type = transactionTypes.find(t => t.id === val);
-                    setSelectedTransactionType(type);
-                    setTransactionType(type?.name || '');
-                  }}
-                  placeholder="Select Transaction"
-                  className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
-                />
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Purchase Type</label>
+                  <SearchableSelect
+                    options={purchaseTypes.map(pt => ({ value: pt.id, label: pt.name }))}
+                    value={purchaseTypeId}
+                    onChange={val => {
+                      setPurchaseTypeId(val);
+                      const pt = purchaseTypes.find(p => p.id == val);
+                      if (pt) setPurchaseType(pt.name);
+                    }}
+                    placeholder="Select Type"
+                    className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Transaction Setup</label>
+                  <SearchableSelect
+                    options={transactionTypes.map(tt => ({ value: tt.id, label: tt.name }))}
+                    value={selectedTransactionType?.id}
+                    onChange={val => {
+                      const type = transactionTypes.find(t => t.id === val);
+                      setSelectedTransactionType(type);
+                      setTransactionType(type?.name || '');
+                    }}
+                    placeholder="Select Transaction"
+                    className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
+                  />
+                </div>
               </div>
             </div>
           </div>

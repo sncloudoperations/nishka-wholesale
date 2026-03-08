@@ -25,31 +25,38 @@ async function main() {
     ];
 
     for (const p of postings) {
-        await prisma.transactionPosting.upsert({
+        const existingPosting = await prisma.transactionPosting.findFirst({
             where: {
-                transactionType_role: {
-                    transactionType: 'PURCHASE',
-                    role: p.role
-                }
-            },
-            update: {
-                ledgerId: p.ledgerId,
-                side: p.side,
-                amountField: p.amountField,
-                customFormula: p.customFormula,
-                condition: p.condition
-            },
-            create: {
                 transactionType: 'PURCHASE',
-                role: p.role,
-                ledgerId: p.ledgerId,
-                side: p.side,
-                amountField: p.amountField,
-                customFormula: p.customFormula,
-                condition: p.condition,
-                isSystem: true
+                role: p.role
             }
         });
+
+        if (existingPosting) {
+            await prisma.transactionPosting.update({
+                where: { id: existingPosting.id },
+                data: {
+                    ledgerId: p.ledgerId,
+                    side: p.side,
+                    amountField: p.amountField,
+                    customFormula: p.customFormula,
+                    condition: p.condition
+                }
+            });
+        } else {
+            await prisma.transactionPosting.create({
+                data: {
+                    transactionType: 'PURCHASE',
+                    role: p.role,
+                    ledgerId: p.ledgerId,
+                    side: p.side,
+                    amountField: p.amountField,
+                    customFormula: p.customFormula,
+                    condition: p.condition,
+                    isSystem: true
+                }
+            });
+        }
         console.log(` - Fixed Rule: PURCHASE -> ${p.role}`);
     }
 

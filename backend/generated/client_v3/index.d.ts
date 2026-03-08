@@ -47505,6 +47505,8 @@ export namespace Prisma {
     dob: number
     weddingDate: number
     biometricId: number
+    familyDetails: number
+    documents: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -47586,6 +47588,8 @@ export namespace Prisma {
     dob?: true
     weddingDate?: true
     biometricId?: true
+    familyDetails?: true
+    documents?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -47694,6 +47698,8 @@ export namespace Prisma {
     dob: Date | null
     weddingDate: Date | null
     biometricId: string | null
+    familyDetails: JsonValue | null
+    documents: JsonValue | null
     createdAt: Date
     updatedAt: Date
     _count: EmployeeProfileCountAggregateOutputType | null
@@ -47734,6 +47740,8 @@ export namespace Prisma {
     dob?: boolean
     weddingDate?: boolean
     biometricId?: boolean
+    familyDetails?: boolean
+    documents?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     department?: boolean | EmployeeProfile$departmentArgs<ExtArgs>
@@ -47758,6 +47766,8 @@ export namespace Prisma {
     dob?: boolean
     weddingDate?: boolean
     biometricId?: boolean
+    familyDetails?: boolean
+    documents?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
@@ -47793,6 +47803,8 @@ export namespace Prisma {
       dob: Date | null
       weddingDate: Date | null
       biometricId: string | null
+      familyDetails: Prisma.JsonValue | null
+      documents: Prisma.JsonValue | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["employeeProfile"]>
@@ -48210,6 +48222,8 @@ export namespace Prisma {
     readonly dob: FieldRef<"EmployeeProfile", 'DateTime'>
     readonly weddingDate: FieldRef<"EmployeeProfile", 'DateTime'>
     readonly biometricId: FieldRef<"EmployeeProfile", 'String'>
+    readonly familyDetails: FieldRef<"EmployeeProfile", 'Json'>
+    readonly documents: FieldRef<"EmployeeProfile", 'Json'>
     readonly createdAt: FieldRef<"EmployeeProfile", 'DateTime'>
     readonly updatedAt: FieldRef<"EmployeeProfile", 'DateTime'>
   }
@@ -149985,6 +149999,8 @@ export namespace Prisma {
     dob: 'dob',
     weddingDate: 'weddingDate',
     biometricId: 'biometricId',
+    familyDetails: 'familyDetails',
+    documents: 'documents',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -155385,6 +155401,8 @@ export namespace Prisma {
     dob?: DateTimeNullableFilter<"EmployeeProfile"> | Date | string | null
     weddingDate?: DateTimeNullableFilter<"EmployeeProfile"> | Date | string | null
     biometricId?: StringNullableFilter<"EmployeeProfile"> | string | null
+    familyDetails?: JsonNullableFilter<"EmployeeProfile">
+    documents?: JsonNullableFilter<"EmployeeProfile">
     createdAt?: DateTimeFilter<"EmployeeProfile"> | Date | string
     updatedAt?: DateTimeFilter<"EmployeeProfile"> | Date | string
     department?: XOR<DepartmentNullableRelationFilter, DepartmentWhereInput> | null
@@ -155409,6 +155427,8 @@ export namespace Prisma {
     dob?: SortOrderInput | SortOrder
     weddingDate?: SortOrderInput | SortOrder
     biometricId?: SortOrderInput | SortOrder
+    familyDetails?: SortOrderInput | SortOrder
+    documents?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     department?: DepartmentOrderByWithRelationInput
@@ -155436,6 +155456,8 @@ export namespace Prisma {
     branchName?: StringNullableFilter<"EmployeeProfile"> | string | null
     dob?: DateTimeNullableFilter<"EmployeeProfile"> | Date | string | null
     weddingDate?: DateTimeNullableFilter<"EmployeeProfile"> | Date | string | null
+    familyDetails?: JsonNullableFilter<"EmployeeProfile">
+    documents?: JsonNullableFilter<"EmployeeProfile">
     createdAt?: DateTimeFilter<"EmployeeProfile"> | Date | string
     updatedAt?: DateTimeFilter<"EmployeeProfile"> | Date | string
     department?: XOR<DepartmentNullableRelationFilter, DepartmentWhereInput> | null
@@ -155460,6 +155482,8 @@ export namespace Prisma {
     dob?: SortOrderInput | SortOrder
     weddingDate?: SortOrderInput | SortOrder
     biometricId?: SortOrderInput | SortOrder
+    familyDetails?: SortOrderInput | SortOrder
+    documents?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: EmployeeProfileCountOrderByAggregateInput
@@ -155489,6 +155513,8 @@ export namespace Prisma {
     dob?: DateTimeNullableWithAggregatesFilter<"EmployeeProfile"> | Date | string | null
     weddingDate?: DateTimeNullableWithAggregatesFilter<"EmployeeProfile"> | Date | string | null
     biometricId?: StringNullableWithAggregatesFilter<"EmployeeProfile"> | string | null
+    familyDetails?: JsonNullableWithAggregatesFilter<"EmployeeProfile">
+    documents?: JsonNullableWithAggregatesFilter<"EmployeeProfile">
     createdAt?: DateTimeWithAggregatesFilter<"EmployeeProfile"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"EmployeeProfile"> | Date | string
   }
@@ -169208,6 +169234,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     department?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -169232,6 +169260,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -169249,6 +169279,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     department?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -169273,6 +169305,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -169294,6 +169328,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -169311,6 +169347,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -169332,6 +169370,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -183657,6 +183697,8 @@ export namespace Prisma {
     dob?: SortOrder
     weddingDate?: SortOrder
     biometricId?: SortOrder
+    familyDetails?: SortOrder
+    documents?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -203959,6 +204001,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     department?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -203981,6 +204025,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -205787,6 +205833,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     department?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -205809,6 +205857,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -223529,6 +223579,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     department?: DepartmentCreateNestedOneWithoutEmployeesInput
@@ -223551,6 +223603,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -223601,6 +223655,8 @@ export namespace Prisma {
     dob?: DateTimeNullableFilter<"EmployeeProfile"> | Date | string | null
     weddingDate?: DateTimeNullableFilter<"EmployeeProfile"> | Date | string | null
     biometricId?: StringNullableFilter<"EmployeeProfile"> | string | null
+    familyDetails?: JsonNullableFilter<"EmployeeProfile">
+    documents?: JsonNullableFilter<"EmployeeProfile">
     createdAt?: DateTimeFilter<"EmployeeProfile"> | Date | string
     updatedAt?: DateTimeFilter<"EmployeeProfile"> | Date | string
   }
@@ -223618,6 +223674,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     designation?: DesignationCreateNestedOneWithoutEmployeesInput
@@ -223640,6 +223698,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -264469,6 +264529,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -264486,6 +264548,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     department?: DepartmentUpdateOneWithoutEmployeesNestedInput
@@ -264508,6 +264572,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -264528,6 +264594,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -264548,6 +264616,8 @@ export namespace Prisma {
     dob?: Date | string | null
     weddingDate?: Date | string | null
     biometricId?: string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -264565,6 +264635,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     designation?: DesignationUpdateOneWithoutEmployeesNestedInput
@@ -264587,6 +264659,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -264607,6 +264681,8 @@ export namespace Prisma {
     dob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     weddingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     biometricId?: NullableStringFieldUpdateOperationsInput | string | null
+    familyDetails?: NullableJsonNullValueInput | InputJsonValue
+    documents?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

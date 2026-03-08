@@ -604,6 +604,8 @@ exports.Prisma.EmployeeProfileScalarFieldEnum = {
   dob: 'dob',
   weddingDate: 'weddingDate',
   biometricId: 'biometricId',
+  familyDetails: 'familyDetails',
+  documents: 'documents',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

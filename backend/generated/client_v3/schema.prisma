@@ -723,6 +723,8 @@ model EmployeeProfile {
   dob           DateTime?
   weddingDate   DateTime?
   biometricId   String?      @unique
+  familyDetails Json?        // Array of family members: { name, relation, phone, dob }
+  documents     Json?        // Array of documents: { type, number, expiry, fileUrl }
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   department    Department?  @relation(fields: [departmentId], references: [id])

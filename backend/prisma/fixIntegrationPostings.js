@@ -47,29 +47,38 @@ async function main() {
     ];
 
     for (const p of postings) {
-        await prisma.transactionPosting.upsert({
+        // Use findFirst + update/create to avoid compound unique key issues
+        const existing = await prisma.transactionPosting.findFirst({
             where: {
-                transactionType_role: {
-                    transactionType: p.type,
-                    role: p.role
-                }
-            },
-            update: {
-                ledgerId: p.ledgerId,
-                side: p.side,
-                amountField: null, // Dynamic amount passed by controller
-                customFormula: null,
-                condition: null
-            },
-            create: {
                 transactionType: p.type,
-                role: p.role,
-                ledgerId: p.ledgerId,
-                side: p.side,
-                isSystem: true
+                role: p.role
             }
         });
-        console.log(`Configured: ${p.type} -> ${p.role}`);
+
+        if (existing) {
+            await prisma.transactionPosting.update({
+                where: { id: existing.id },
+                data: {
+                    ledgerId: p.ledgerId,
+                    side: p.side,
+                    amountField: null,
+                    customFormula: null,
+                    condition: null
+                }
+            });
+            console.log(`Updated: ${p.type} -> ${p.role}`);
+        } else {
+            await prisma.transactionPosting.create({
+                data: {
+                    transactionType: p.type,
+                    role: p.role,
+                    ledgerId: p.ledgerId,
+                    side: p.side,
+                    isSystem: true
+                }
+            });
+            console.log(`Created: ${p.type} -> ${p.role}`);
+        }
     }
 
     console.log('Fix Completed.');

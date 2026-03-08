@@ -1,8 +1,86 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
-import { FiSave, FiTrendingUp, FiActivity, FiClock } from 'react-icons/fi';
+import { FiSave, FiTrendingUp, FiActivity, FiClock, FiChevronDown, FiSearch } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
 import { useTheme } from '@/context/ThemeContext';
+
+const PURITY_OPTIONS = [
+    { value: '24K', label: '24K (Pure)' },
+    { value: '22K', label: '22K (916)' },
+    { value: '18K', label: '18K' },
+    { value: '14K', label: '14K' },
+    { value: '999', label: 'Silver 999' },
+    { value: '925', label: 'Silver 925' },
+    { value: 'TAX_INCLUSIVE', label: 'Including Tax Rate' },
+];
+
+function SearchablePuritySelect({ value, onChange }) {
+    const [open, setOpen] = useState(false);
+    const [search, setSearch] = useState('');
+    const containerRef = useRef(null);
+    const { theme } = useTheme();
+
+    const filtered = PURITY_OPTIONS.filter(o =>
+        o.label.toLowerCase().includes(search.toLowerCase())
+    );
+    const selected = PURITY_OPTIONS.find(o => o.value === value);
+
+    useEffect(() => {
+        const handleClick = (e) => {
+            if (containerRef.current && !containerRef.current.contains(e.target)) setOpen(false);
+        };
+        document.addEventListener('mousedown', handleClick);
+        return () => document.removeEventListener('mousedown', handleClick);
+    }, []);
+
+    return (
+        <div ref={containerRef} className="relative">
+            <button
+                type="button"
+                onClick={() => { setOpen(!open); setSearch(''); }}
+                className="input bg-slate-50 border-transparent text-sm w-full flex items-center justify-between gap-2"
+            >
+                <span>{selected ? selected.label : 'Select Purity'}</span>
+                <FiChevronDown className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+            </button>
+            {open && (
+                <div className="absolute z-50 mt-1 w-full bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden">
+                    <div className="p-2 border-b border-slate-100">
+                        <div className="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-1.5">
+                            <FiSearch className="text-slate-400 text-xs" />
+                            <input
+                                autoFocus
+                                type="text"
+                                placeholder="Search purity..."
+                                className="bg-transparent text-xs outline-none flex-1 text-slate-700"
+                                value={search}
+                                onChange={e => setSearch(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                    <div className="max-h-48 overflow-y-auto">
+                        {filtered.length === 0 && (
+                            <div className="p-3 text-xs text-slate-400 text-center">No results</div>
+                        )}
+                        {filtered.map(opt => (
+                            <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => { onChange(opt.value); setOpen(false); }}
+                                className="w-full text-left px-4 py-2.5 text-sm hover:text-white transition-colors"
+                                style={value === opt.value
+                                    ? { backgroundColor: theme.primaryColor, color: 'white' }
+                                    : {}}
+                            >
+                                {opt.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
 
 export default function MetalRates() {
     const { theme } = useTheme();
@@ -10,7 +88,7 @@ export default function MetalRates() {
     const [loading, setLoading] = useState(true);
     const [newRate, setNewRate] = useState({ metalType: 'GOLD', purity: '22K', rate: '' });
 
-    const [viewMode, setViewMode] = useState('grid'); // 'grid' (table) or 'card'
+    const [viewMode, setViewMode] = useState('card'); // 'card' or 'grid'
     const [history, setHistory] = useState([]);
     const [historyLoading, setHistoryLoading] = useState(true);
 
@@ -107,14 +185,10 @@ export default function MetalRates() {
                             </div>
                             <div>
                                 <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Purity</label>
-                                <select className="input bg-slate-50 border-transparent text-sm" value={newRate.purity} onChange={e => setNewRate({ ...newRate, purity: e.target.value })}>
-                                    <option value="24K">24K (Pure)</option>
-                                    <option value="22K">22K (916)</option>
-                                    <option value="18K">18K</option>
-                                    <option value="14K">14K</option>
-                                    <option value="999">Silver 999</option>
-                                    <option value="925">Silver 925</option>
-                                </select>
+                                <SearchablePuritySelect
+                                    value={newRate.purity}
+                                    onChange={(val) => setNewRate({ ...newRate, purity: val })}
+                                />
                             </div>
                             <div>
                                 <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Rate per Gram (₹)</label>

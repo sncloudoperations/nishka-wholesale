@@ -168,31 +168,37 @@ async function main() {
     for (const p of postings) {
         try {
             const ledgerId = await getLedger(p.ledger);
-            await prisma.transactionPosting.upsert({
-                where: {
-                    transactionType_role: {
-                        transactionType: p.type,
-                        role: p.role
-                    }
-                },
-                update: {
-                    ledgerId: ledgerId,
-                    side: p.side,
-                    amountField: p.amountField,
-                    customFormula: p.customFormula,
-                    condition: p.condition
-                },
-                create: {
-                    transactionType: p.type,
-                    role: p.role,
-                    ledgerId: ledgerId,
-                    side: p.side,
-                    amountField: p.amountField,
-                    customFormula: p.customFormula,
-                    condition: p.condition,
-                    isSystem: true
-                }
+
+            // Use findFirst + update/create — schema no longer has 2-column unique key transactionType_role
+            const existing = await prisma.transactionPosting.findFirst({
+                where: { transactionType: p.type, role: p.role }
             });
+
+            if (existing) {
+                await prisma.transactionPosting.update({
+                    where: { id: existing.id },
+                    data: {
+                        ledgerId,
+                        side: p.side,
+                        amountField: p.amountField ?? null,
+                        customFormula: p.customFormula ?? null,
+                        condition: p.condition ?? null
+                    }
+                });
+            } else {
+                await prisma.transactionPosting.create({
+                    data: {
+                        transactionType: p.type,
+                        role: p.role,
+                        ledgerId,
+                        side: p.side,
+                        amountField: p.amountField ?? null,
+                        customFormula: p.customFormula ?? null,
+                        condition: p.condition ?? null,
+                        isSystem: true
+                    }
+                });
+            }
             console.log(`  - Configured: ${p.type} -> ${p.role}`);
         } catch (e) {
             console.error(`  ! Failed to configure ${p.type} -> ${p.role}: ${e.message}`);

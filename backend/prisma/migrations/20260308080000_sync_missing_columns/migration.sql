@@ -16,7 +16,45 @@ ALTER TABLE "ProductModel" ADD COLUMN IF NOT EXISTS "imageUrl2" TEXT;
 ALTER TABLE "ProductModel" ADD COLUMN IF NOT EXISTS "imageUrl3" TEXT;
 
 -- ─────────────────────────────────────────────
--- AlterTable: WhatsAppSetting (new template columns)
+-- CreateTable IF NOT EXISTS: WhatsAppSetting
+-- (For VPS that never ran the full 0_init migration)
+-- ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "WhatsAppSetting" (
+    "id" SERIAL NOT NULL,
+    "apiKey" TEXT,
+    "apiUrl" TEXT NOT NULL DEFAULT 'http://whatsappapi.fastsmsindia.com/wapp/api/send',
+    "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "salesTemplate" TEXT,
+    "quotationTemplate" TEXT,
+    "paymentTemplate" TEXT,
+    "creditTemplate" TEXT,
+    "isCreditActive" BOOLEAN NOT NULL DEFAULT true,
+    "schemeRegistrationTemplate" TEXT,
+    "isSchemeRegistrationActive" BOOLEAN NOT NULL DEFAULT true,
+    "emiReceiptTemplate" TEXT,
+    "isEmiReceiptActive" BOOLEAN NOT NULL DEFAULT true,
+    "isSalesActive" BOOLEAN NOT NULL DEFAULT true,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "WhatsAppSetting_pkey" PRIMARY KEY ("id")
+);
+
+-- ─────────────────────────────────────────────
+-- CreateTable IF NOT EXISTS: WhatsAppLog
+-- ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "WhatsAppLog" (
+    "id" SERIAL NOT NULL,
+    "mobile" TEXT NOT NULL,
+    "message" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'SENT',
+    "timestamp" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "WhatsAppLog_pkey" PRIMARY KEY ("id")
+);
+
+-- ─────────────────────────────────────────────
+-- AlterTable: WhatsAppSetting (add new template columns if table already existed)
 -- ─────────────────────────────────────────────
 ALTER TABLE "WhatsAppSetting" ADD COLUMN IF NOT EXISTS "isCreditActive" BOOLEAN NOT NULL DEFAULT true;
 ALTER TABLE "WhatsAppSetting" ADD COLUMN IF NOT EXISTS "isEmiReceiptActive" BOOLEAN NOT NULL DEFAULT true;
@@ -24,6 +62,8 @@ ALTER TABLE "WhatsAppSetting" ADD COLUMN IF NOT EXISTS "isSalesActive" BOOLEAN N
 ALTER TABLE "WhatsAppSetting" ADD COLUMN IF NOT EXISTS "isSchemeRegistrationActive" BOOLEAN NOT NULL DEFAULT true;
 ALTER TABLE "WhatsAppSetting" ADD COLUMN IF NOT EXISTS "schemeRegistrationTemplate" TEXT;
 ALTER TABLE "WhatsAppSetting" ADD COLUMN IF NOT EXISTS "emiReceiptTemplate" TEXT;
+ALTER TABLE "WhatsAppSetting" ADD COLUMN IF NOT EXISTS "creditTemplate" TEXT;
+ALTER TABLE "WhatsAppSetting" ADD COLUMN IF NOT EXISTS "salesTemplate" TEXT;
 
 -- ─────────────────────────────────────────────
 -- AlterTable: SchemeEMI (status and receiptNumber)
