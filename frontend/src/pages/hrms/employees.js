@@ -415,42 +415,34 @@ export default function Employees() {
                     />
                 </div>
 
-                <div className="w-48 relative">
-                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-                        <FiBriefcase size={16} />
-                    </div>
-                    <select
-                        className="w-full pl-10 pr-10 h-11 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none appearance-none shadow-sm cursor-pointer hover:border-slate-300 transition-all"
+                <div className="w-64">
+                    <SearchableSelect
+                        options={[
+                            { label: 'All Roles', value: 'all' },
+                            { label: 'Admin', value: 'admin' },
+                            { label: 'Staff', value: 'staff' }
+                        ]}
                         value={filterRole}
-                        onChange={e => setFilterRole(e.target.value)}
-                    >
-                        <option value="all">All Roles</option>
-                        <option value="admin">Admin</option>
-                        <option value="staff">Staff</option>
-                    </select>
-                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-                        <FiChevronDown size={16} />
-                    </div>
+                        onChange={(val) => setFilterRole(val)}
+                        placeholder="Search Role..."
+                        className="!h-11 shadow-sm"
+                        variant="standard"
+                    />
                 </div>
 
-                <div className="w-48 relative">
-                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-                        <FiMapPin size={16} />
-                    </div>
-                    <select
-                        className="w-full pl-10 pr-10 h-11 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none appearance-none shadow-sm cursor-pointer hover:border-slate-300 transition-all"
+                <div className="w-64">
+                    <SearchableSelect
+                        options={[
+                            { label: 'All Branches', value: 'all' },
+                            { label: 'Global (Head Office)', value: 'global' },
+                            ...branches.map(b => ({ label: b.name, value: b.id }))
+                        ]}
                         value={filterBranch}
-                        onChange={e => setFilterBranch(e.target.value)}
-                    >
-                        <option value="all">All Branches</option>
-                        <option value="global">Global (Head Office)</option>
-                        {branches.map(b => (
-                            <option key={b.id} value={b.id}>{b.name}</option>
-                        ))}
-                    </select>
-                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-                        <FiChevronDown size={16} />
-                    </div>
+                        onChange={(val) => setFilterBranch(val)}
+                        placeholder="Search Branch..."
+                        className="!h-11 shadow-sm"
+                        variant="standard"
+                    />
                 </div>
             </div>
 

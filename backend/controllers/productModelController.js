@@ -11,31 +11,23 @@ exports.getAllProductModels = async (req, res) => {
 
     try {
         let where = {};
-        const effectiveBranchIdInt = parseInt(effectiveBranchId);
 
-        if (effectiveBranchId) {
-            where = {
-                OR: [
-                    { branchId: effectiveBranchIdInt },
-                    { branchId: null }
-                ]
-            };
+        // Robust branch filtering
+        if (effectiveBranchId && effectiveBranchId !== 'all') {
+            const effectiveBranchIdInt = parseInt(effectiveBranchId);
 
-            // Advanced filtering for allowedBranches
-            try {
-                where.OR[1] = {
+            if (effectiveBranchId === 'global' || isNaN(effectiveBranchIdInt)) {
+                // Global/No Branch filter
+                where = { branchId: null };
+            } else {
+                // Specific branch filter with fallback to global
+                where = {
                     OR: [
-                        { allowedBranches: { some: { id: effectiveBranchIdInt } } },
-                        {
-                            AND: [
-                                { branchId: null },
-                                { allowedBranches: { none: {} } }
-                            ]
-                        }
+                        { branchId: effectiveBranchIdInt },
+                        { branchId: null },
+                        { allowedBranches: { some: { id: effectiveBranchIdInt } } }
                     ]
                 };
-            } catch (e) {
-                console.warn('Prisma Client outdated: Ignoring allowedBranches filter');
             }
         }
 
@@ -183,26 +175,26 @@ exports.createProductModel = async (req, res) => {
             data: {
                 name,
                 designCode,
-                touchPercent: parseFloat(touchPercent),
+                touchPercent: isNaN(parseFloat(touchPercent)) ? 0 : parseFloat(touchPercent),
                 touchCode,
                 imageUrl,
                 imageUrl2,
                 imageUrl3,
                 size,
-                categoryId: parseInt(categoryId),
-                subCategoryId: subCategoryId ? parseInt(subCategoryId) : null,
-                branchId: branchId ? parseInt(branchId) : null,
-                brandId: brandId ? parseInt(brandId) : null,
-                minTagWeight: minTagWeight ? parseFloat(minTagWeight) : 0,
-                maxTagWeight: maxTagWeight ? parseFloat(maxTagWeight) : 0,
-                makingChargePercent: makingChargePercent ? parseFloat(makingChargePercent) : 0,
-                makingChargePerGram: makingChargePerGram ? parseFloat(makingChargePerGram) : 0,
-                makingChargeFixed: makingChargeFixed ? parseFloat(makingChargeFixed) : 0,
-                mrpRate: mrpRate ? parseFloat(mrpRate) : 0,
+                categoryId: isNaN(parseInt(categoryId)) ? 0 : parseInt(categoryId),
+                subCategoryId: (subCategoryId && !isNaN(parseInt(subCategoryId))) ? parseInt(subCategoryId) : null,
+                branchId: (branchId && !isNaN(parseInt(branchId))) ? parseInt(branchId) : null,
+                brandId: (brandId && !isNaN(parseInt(brandId))) ? parseInt(brandId) : null,
+                minTagWeight: isNaN(parseFloat(minTagWeight)) ? 0 : parseFloat(minTagWeight),
+                maxTagWeight: isNaN(parseFloat(maxTagWeight)) ? 0 : parseFloat(maxTagWeight),
+                makingChargePercent: isNaN(parseFloat(makingChargePercent)) ? 0 : parseFloat(makingChargePercent),
+                makingChargePerGram: isNaN(parseFloat(makingChargePerGram)) ? 0 : parseFloat(makingChargePerGram),
+                makingChargeFixed: isNaN(parseFloat(makingChargeFixed)) ? 0 : parseFloat(makingChargeFixed),
+                mrpRate: isNaN(parseFloat(mrpRate)) ? 0 : parseFloat(mrpRate),
                 isMrpTaxInclusive: isMrpTaxInclusive !== undefined ? (isMrpTaxInclusive === 'true' || isMrpTaxInclusive === true) : true,
                 useTouchCalculation: useTouchCalculation !== undefined ? (useTouchCalculation === 'true' || useTouchCalculation === true) : true,
-                products: req.body.productIds ? {
-                    connect: JSON.parse(req.body.productIds).map(id => ({ id: parseInt(id) }))
+                products: (req.body.productIds && Array.isArray(JSON.parse(req.body.productIds || '[]'))) ? {
+                    connect: JSON.parse(req.body.productIds || '[]').map(id => ({ id: parseInt(id) }))
                 } : undefined,
                 allowedBranches: allowedBranchesConnect // Connect allowed branches
             },
