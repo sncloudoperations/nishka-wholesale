@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Layout from '@/components/Layout';
 import api from '@/lib/api';
 import { FiPlus, FiTrash2, FiSave, FiUser, FiFileText, FiTarget, FiEdit2 } from 'react-icons/fi';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
@@ -569,4 +568,3 @@ export default function MaterialReceipt() {
     );
 }
 
-MaterialReceipt.getLayout = (page) => <Layout>{page}</Layout>;

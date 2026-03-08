@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState, useEffect, useRef, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
@@ -236,20 +237,22 @@ export default function Layout({ children }) {
               >
                 <FiMenu size={20} />
               </button>
-              {theme.companyProfile?.logoUrl ? (
-                <img
-                  src={`${getServerUrl()}${theme.companyProfile.logoUrl}`}
-                  alt="Company Logo"
-                  className="h-10 w-auto object-contain"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-sm" style={{ backgroundColor: theme.primaryColor }}>
-                  {(theme.companyProfile?.companyName || 'P').charAt(0).toUpperCase()}
-                </div>
-              )}
-              <h1 className="text-lg md:text-xl font-bold text-slate-800 tracking-tight truncate max-w-[120px] md:max-w-none">
-                {theme.companyProfile?.companyName || 'Inventory'}
-              </h1>
+              <Link href="/dashboard" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                {theme.companyProfile?.logoUrl ? (
+                  <img
+                    src={`${getServerUrl()}${theme.companyProfile.logoUrl}`}
+                    alt="Company Logo"
+                    className="h-10 w-auto object-contain"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-sm" style={{ backgroundColor: theme.primaryColor }}>
+                    {(theme.companyProfile?.companyName || 'P').charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <h1 className="text-lg md:text-xl font-bold text-slate-800 tracking-tight truncate max-w-[120px] md:max-w-none">
+                  {theme.companyProfile?.companyName || 'Inventory'}
+                </h1>
+              </Link>
             </div >
 
             {/* Right - Profile & Global Actions */}

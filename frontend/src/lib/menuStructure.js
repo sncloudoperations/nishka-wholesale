@@ -35,7 +35,6 @@ export const MENU_STRUCTURE = [
           { name: 'Payables', icon: FiTrendingDown, path: '/accounting/reports/payables' },
           { name: 'Profit & Loss', icon: FiPieChart, path: '/accounting/reports/profit-loss' },
           { name: 'Receivables', icon: FiTrendingUp, path: '/accounting/reports/receivables' },
-          { name: 'TDS Report', icon: FiPercent, path: '/reports/tds' },
           { name: 'Trial Balance', icon: FiActivity, path: '/accounting/reports/trial-balance' },
         ]
       },
@@ -300,6 +299,7 @@ export const MENU_STRUCTURE = [
         name: 'Reports',
         items: [
           { name: 'Approval History', icon: FiCheckCircle, path: '/settings/approval-history' },
+          { name: 'Report Templates', icon: FiFileText, path: '/settings/report-templates' },
           { name: 'WhatsApp History', icon: FiClock, path: '/settings/whatsapp-history' },
         ]
       },

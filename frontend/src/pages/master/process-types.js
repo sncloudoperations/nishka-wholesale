@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Layout from '@/components/Layout';
 import api from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { toast } from 'react-toastify';
@@ -213,4 +212,3 @@ export default function ProcessTypeMaster() {
     );
 }
 
-ProcessTypeMaster.getLayout = (page) => <Layout>{page}</Layout>;

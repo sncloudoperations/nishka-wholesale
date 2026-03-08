@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Layout from '@/components/Layout';
 import api from '@/lib/api';
 import { FiPlus, FiSave, FiDroplet, FiUser, FiActivity, FiEdit2, FiTrash2, FiFileText, FiBox } from 'react-icons/fi';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -524,4 +523,3 @@ export default function Melting() {
     );
 }
 
-Melting.getLayout = (page) => <Layout>{page}</Layout>;

@@ -40,26 +40,27 @@ export default function App({ Component, pageProps }) {
 
   if (!mounted) return null; // Prevent hydration mismatch
 
+  // Use the layout defined at the page level, if available
+  const getLayout = Component.getLayout || ((page) => <Layout>{page}</Layout>);
+
   return (
     <ThemeProvider>
       <TabProvider>
         <CartProvider>
-          <Layout>
-            <Component {...pageProps} />
-            <ToastContainer
-              position="top-center"
-              autoClose={3000}
-              hideProgressBar={false}
-              newestOnTop={false}
-              closeOnClick
-              rtl={false}
-              pauseOnFocusLoss
-              draggable
-              pauseOnHover
-              theme="light"
-              style={{ zIndex: 99999 }}
-            />
-          </Layout>
+          {getLayout(<Component {...pageProps} />)}
+          <ToastContainer
+            position="top-center"
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop={false}
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="light"
+            style={{ zIndex: 99999 }}
+          />
         </CartProvider>
       </TabProvider>
     </ThemeProvider>

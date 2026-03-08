@@ -59,14 +59,13 @@ exports.updateCompanyProfile = async (req, res) => {
   if (!hasSettingsPermission) {
     return res.status(403).json({ error: 'Only administrators or users with Settings permission can update company profile' });
   }
-  console.log('Update Body:', req.body);
 
   // Extract fields - undefined if not present in JSON/FormData
   const {
     companyName, address, city, state, pincode, phone, email, website, registrationNumber,
     currencyCode, currencySymbol, country, taxSystem, bankId,
     primaryColor, secondaryColor, gradientType, defaultLabelTemplateId,
-    dailyRate, defaultConv
+    dailyRate, defaultConv, removeLogo, removeDashboardImage
   } = req.body;
 
   let logoUrl = req.body.logoUrl;
@@ -82,12 +81,26 @@ exports.updateCompanyProfile = async (req, res) => {
   }
 
   try {
-    const company = await prisma.companyProfile.findFirst();
+    // 1. Ensure we only have ONE company profile
+    const profiles = await prisma.companyProfile.findMany({
+      orderBy: { id: 'asc' }
+    });
+
+    let mainProfile = profiles[0];
+
+    // If duplicates exist, clean them up (safeguard)
+    if (profiles.length > 1) {
+      const idsToDelete = profiles.slice(1).map(p => p.id);
+      await prisma.companyProfile.deleteMany({
+        where: { id: { in: idsToDelete } }
+      });
+      console.log(`Cleaned up ${idsToDelete.length} duplicate company profiles.`);
+    }
 
     // Dynamically build data object to allow partial updates
     const data = {};
 
-    // String fields - directly assign if defined
+    // String fields - directly assign if defined and not null
     if (companyName !== undefined) data.companyName = companyName;
     if (address !== undefined) data.address = address;
     if (city !== undefined) data.city = city;
@@ -107,57 +120,52 @@ exports.updateCompanyProfile = async (req, res) => {
     if (country !== undefined) data.country = country;
     if (taxSystem !== undefined) data.taxSystem = taxSystem;
 
-
     // Computed / Boolean fields
     if (req.body.showOnlyLogoOnDashboard !== undefined) {
       data.showOnlyLogoOnDashboard = req.body.showOnlyLogoOnDashboard === 'true' || req.body.showOnlyLogoOnDashboard === true;
     }
 
     if (bankId !== undefined) {
-      data.bankId = bankId ? parseInt(bankId) : null;
+      data.bankId = (bankId && bankId !== 'null') ? parseInt(bankId) : null;
     }
     if (defaultLabelTemplateId !== undefined) {
-      data.defaultLabelTemplateId = defaultLabelTemplateId ? parseInt(defaultLabelTemplateId) : null;
+      data.defaultLabelTemplateId = (defaultLabelTemplateId && defaultLabelTemplateId !== 'null') ? parseInt(defaultLabelTemplateId) : null;
     }
     if (dailyRate !== undefined) data.dailyRate = parseFloat(dailyRate) || 0;
     if (defaultConv !== undefined) data.defaultConv = parseFloat(defaultConv) || 99.5;
 
-    // Images
-    if (logoUrl !== undefined) data.logoUrl = logoUrl;
-    if (dashboardImageUrl !== undefined) data.dashboardImageUrl = dashboardImageUrl;
+    // Images - ONLY update if value is provided (prevents accidental nulling)
+    if (logoUrl) data.logoUrl = logoUrl;
+    if (dashboardImageUrl) data.dashboardImageUrl = dashboardImageUrl;
 
-    // Explicit removal flags
-    if (req.body.removeDashboardImage === 'true' || req.body.removeDashboardImage === true) {
+    // Explicit removal flags - The only way to clear an image
+    if (removeLogo === 'true' || removeLogo === true) {
+      data.logoUrl = null;
+    }
+    if (removeDashboardImage === 'true' || removeDashboardImage === true) {
       data.dashboardImageUrl = null;
     }
 
-    if (company) {
-      const updated = await prisma.companyProfile.update({
-        where: { id: company.id },
+    let result;
+    if (mainProfile) {
+      result = await prisma.companyProfile.update({
+        where: { id: mainProfile.id },
         data,
       });
-      // Invalidate cache
-      cachedCompany = updated;
-      lastCompanyFetch = Date.now();
-      res.json(updated);
     } else {
-      // Create - requires minimum fields, or defaults will take over if we didn't populate data
-      // For safety, if creating, we might need to rely on schema defaults or ensure we have companyName.
-      // But getCompanyProfile ensures creation, so we are 99% in 'update'.
-      // If we did fell through to create, we might fail validation if companyName missing.
-      // Let's assume update path.
-      if (!data.companyName) data.companyName = 'New Company'; // Fallback
-
-      const newCompany = await prisma.companyProfile.create({
+      // Create path if none exists
+      if (!data.companyName) data.companyName = 'Jewellery Store';
+      result = await prisma.companyProfile.create({
         data,
       });
-      // Invalidate cache
-      cachedCompany = newCompany;
-      lastCompanyFetch = Date.now();
-      res.json(newCompany);
     }
+
+    // Update Cache
+    cachedCompany = result;
+    lastCompanyFetch = Date.now();
+    res.json(result);
   } catch (error) {
-    console.error("Update failed:", error);
+    console.error("Company profile update failed:", error);
     res.status(500).json({ error: error.message });
   }
 };

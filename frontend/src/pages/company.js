@@ -15,6 +15,7 @@ export default function CompanyProfile() {
   const [labelTemplates, setLabelTemplates] = useState([]);
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState(null);
+  const [removeLogo, setRemoveLogo] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -53,6 +54,15 @@ export default function CompanyProfile() {
     if (file) {
       setLogoFile(file);
       setLogoPreview(URL.createObjectURL(file));
+      setRemoveLogo(false);
+    }
+  };
+
+  const handleRemoveLogo = () => {
+    if (confirm('Are you sure you want to remove the business logo?')) {
+      setLogoFile(null);
+      setLogoPreview(null);
+      setRemoveLogo(true);
     }
   };
 
@@ -72,6 +82,10 @@ export default function CompanyProfile() {
         data.append('logo', logoFile);
       }
 
+      if (removeLogo) {
+        data.append('removeLogo', 'true');
+      }
+
       const res = await api.post('/company', data, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
@@ -79,6 +93,7 @@ export default function CompanyProfile() {
       setFormData(res.data);
       setLogoFile(null);
       setLogoPreview(null);
+      setRemoveLogo(false);
       toast.success('Profile Updated Successfully');
     } catch (err) {
       toast.error('Company update failed');
@@ -105,7 +120,7 @@ export default function CompanyProfile() {
             <div className="card bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col items-center">
               <h3 className="text-sm font-bold text-slate-700 mb-4 w-full text-center">Business Logo</h3>
               <div className="relative group w-48 h-48 bg-slate-50 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden mb-4 hover:border-primary transition-colors">
-                {(logoPreview || formData.logoUrl) ? (
+                {(logoPreview || (formData.logoUrl && !removeLogo)) ? (
                   <img
                     src={logoPreview || (formData.logoUrl ? `${getServerUrl()}${formData.logoUrl}` : null)}
                     alt="Logo"
@@ -122,6 +137,16 @@ export default function CompanyProfile() {
                   <input type="file" className="hidden" accept="image/*" onChange={handleFileChange} />
                 </label>
               </div>
+
+              {(logoPreview || (formData.logoUrl && !removeLogo)) && (
+                <button
+                  type="button"
+                  onClick={handleRemoveLogo}
+                  className="text-red-500 hover:text-red-700 text-[10px] font-bold uppercase tracking-wider mb-4 h-8 px-4 rounded-full border border-red-100 bg-red-50/50 hover:bg-red-50 transition-colors"
+                >
+                  Remove Logo
+                </button>
+              )}
               <p className="text-xs text-slate-500 text-center leading-relaxed max-w-[200px]">
                 Recommended: Square PNG or JPG<br />Max size: 2MB
               </p>

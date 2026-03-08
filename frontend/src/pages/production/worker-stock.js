@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Layout from '@/components/Layout';
 import api from '@/lib/api';
 import { FiBox, FiUser, FiArrowRight, FiArrowLeft, FiMinusCircle, FiSearch } from 'react-icons/fi';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -145,4 +144,3 @@ export default function WorkerStock() {
     );
 }
 
-WorkerStock.getLayout = (page) => <Layout>{page}</Layout>;

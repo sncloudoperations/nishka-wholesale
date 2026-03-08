@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Layout from '@/components/Layout';
 import api from '@/lib/api';
 import { FiPlus, FiSearch, FiFileText, FiClock, FiCheckCircle, FiXCircle } from 'react-icons/fi';
 import { useTabs } from '@/context/TabContext';
@@ -341,4 +340,3 @@ export default function JobCards() {
     );
 }
 
-JobCards.getLayout = (page) => <Layout>{page}</Layout>;

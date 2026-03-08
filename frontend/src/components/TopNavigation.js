@@ -17,6 +17,19 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
   const searchRef = useRef(null);
   const closeTimeoutRef = useRef(null);
 
+  // Dynamic visible count based on screen width
+  const getVisibleCount = (width) => {
+    if (width >= 1920) return 12;  // 4K / very wide
+    if (width >= 1600) return 11;  // large desktop
+    if (width >= 1440) return 10;  // standard desktop
+    if (width >= 1280) return 9;   // small desktop
+    if (width >= 1024) return 7;   // laptop
+    return 5;                      // small laptop
+  };
+  const [visibleCount, setVisibleCount] = useState(() =>
+    typeof window !== 'undefined' ? getVisibleCount(window.innerWidth) : 8
+  );
+
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
@@ -34,6 +47,13 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [router.pathname]);
+
+  // Update visible count on window resize
+  useEffect(() => {
+    const handleResize = () => setVisibleCount(getVisibleCount(window.innerWidth));
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const handleMouseEnter = (groupTitle) => {
     if (isMobile) return;
@@ -235,15 +255,14 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
     );
   }
 
-  // Split groups for "More" menu on smaller screens
-  const VISIBLE_COUNT = 8; // Adjust based on common screen sizes
-  const primaryGroups = filteredGroups.slice(0, VISIBLE_COUNT);
-  const overflowGroups = filteredGroups.slice(VISIBLE_COUNT);
+  // Split groups for "More" menu — count is dynamic based on screen width
+  const primaryGroups = filteredGroups.slice(0, visibleCount);
+  const overflowGroups = filteredGroups.slice(visibleCount);
 
   return (
-    <nav className="bg-gradient-to-r from-primary-dark to-primary px-2 xl:px-4 h-12 flex items-center justify-between gap-1 shadow-md relative z-30 overflow-visible">
-      <div className="flex items-center gap-0.5 xl:gap-1 flex-1 min-w-0">
-        <div className="flex items-center gap-0.5 xl:gap-1">
+    <nav className="bg-gradient-to-r from-primary-dark to-primary px-2 xl:px-4 h-12 flex items-center justify-between gap-2 shadow-md relative z-30 overflow-visible">
+      <div className="flex items-center h-full flex-1 min-w-0 overflow-visible">
+        <div className="flex items-center h-full gap-0.5 xl:gap-1">
           {primaryGroups.map((group, idx) => (
             <div
               key={idx}
@@ -253,7 +272,7 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
             >
               <button
                 onClick={() => setActiveDropdown(activeDropdown === group.title ? null : group.title)}
-                className={`flex items-center gap-1 xl:gap-1.5 px-2 xl:px-4 py-1.5 rounded-full text-[11px] xl:text-sm font-semibold capitalize tracking-normal transition-all whitespace-nowrap
+                className={`flex items-center gap-1 xl:gap-1.5 px-2 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-[13px] font-semibold capitalize tracking-normal transition-all whitespace-nowrap
                         ${activeDropdown === group.title
                     ? 'bg-white text-primary-dark shadow-sm transform scale-105'
                     : 'text-white/90 hover:bg-white/20 hover:text-white'}

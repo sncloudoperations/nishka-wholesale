@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import Layout from '@/components/Layout';
 import api from '@/lib/api';
 import { FiArrowLeft, FiActivity, FiUser, FiCalendar, FiArrowDown, FiArrowUp } from 'react-icons/fi';
 import Link from 'next/link';
@@ -29,7 +28,7 @@ export default function WorkerLedger() {
         }
     };
 
-    if (loading) return <Layout><div className="p-20 text-center animate-pulse">Loading Ledger...</div></Layout>;
+    if (loading) return <div className="p-20 text-center animate-pulse">Loading Ledger...</div>;
 
     return (
         <div className="space-y-6">
@@ -67,8 +66,8 @@ export default function WorkerLedger() {
                                 <td className="px-6 py-4 font-medium text-gray-600">{new Date(row.date).toLocaleDateString()}</td>
                                 <td className="px-6 py-4 px-6 py-4">
                                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${row.type === 'ISSUE' ? 'bg-emerald-50 text-emerald-700' :
-                                            row.type === 'RECEIPT' ? 'bg-red-50 text-red-700' :
-                                                'bg-blue-50 text-blue-700'
+                                        row.type === 'RECEIPT' ? 'bg-red-50 text-red-700' :
+                                            'bg-blue-50 text-blue-700'
                                         }`}>
                                         {row.type}
                                     </span>
@@ -98,4 +97,3 @@ export default function WorkerLedger() {
     );
 }
 
-WorkerLedger.getLayout = (page) => <Layout>{page}</Layout>;

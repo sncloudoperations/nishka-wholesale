@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Layout from '@/components/Layout';
 import api from '@/lib/api';
 import { FiPlus, FiTrash2, FiSave, FiUser, FiFileText, FiEdit2, FiEye, FiBox } from 'react-icons/fi';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
@@ -831,4 +830,3 @@ export default function MaterialIssue() {
     );
 }
 
-MaterialIssue.getLayout = (page) => <Layout>{page}</Layout>;
