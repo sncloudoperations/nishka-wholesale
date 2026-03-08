@@ -44,10 +44,18 @@ exports.setup = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Fetch all available modules to assign to the first admin
-    const modules = await prisma.module.findMany({
-      select: { key: true }
-    });
-    const moduleKeys = modules.map(m => m.key);
+    // Try to fetch from DB, fallback to hardcoded list if table doesn't exist yet
+    let moduleKeys = [];
+    try {
+      const modules = await prisma.module.findMany({
+        select: { key: true }
+      });
+      moduleKeys = modules.map(m => m.key);
+    } catch (e) {
+      console.warn('Failed to fetch modules from database, using fallback:', e.message);
+      // Fallback modules if table doesn't exist
+      moduleKeys = ["DASHBOARD", "MASTER", "PURCHASE", "SALES", "ACCOUNTING", "REPORTS", "USERS", "SETTINGS", "INVENTORY", "CRM", "HRMS", "OMS", "PRODUCTION", "SCHEMES"];
+    }
 
     // Transaction to create User and Company
     await prisma.$transaction([

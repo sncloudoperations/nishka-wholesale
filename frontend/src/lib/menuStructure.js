@@ -97,6 +97,7 @@ export const MENU_STRUCTURE = [
           { name: 'Biometric Machines', icon: FiServer, path: '/hrms/biometric-config' },
           { name: 'Departments', icon: FiLayers, path: '/hrms/departments' },
           { name: 'Designations', icon: FiBriefcase, path: '/hrms/designations' },
+          { name: 'Employee Master', icon: FiUsers, path: '/hrms/employees' },
           { name: 'Leave Types', icon: FiSettings, path: '/hrms/leave-types' },
           { name: 'Salary Advance', icon: FiDollarSign, path: '/hrms/salary-advance' },
         ]
