@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
+import { useTheme } from '@/context/ThemeContext';
 import {
     FaIndustry, FaHammer, FaGem, FaUserTie, FaClock,
     FaCheckCircle, FaExclamationTriangle, FaChartLine,
@@ -10,6 +10,7 @@ import {
 } from 'react-icons/fa';
 
 export default function ProductionDashboard() {
+    const { theme } = useTheme();
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
     const [user, setUser] = useState(null);
@@ -86,13 +87,13 @@ export default function ProductionDashboard() {
     }
 
     return (
-        <div className="p-6 bg-gray-50/50 min-h-screen">
+        <div className="p-8 max-w-7xl mx-auto space-y-8">
             <Head>
-                <title>Production Dashboard | Rizan Jewellery</title>
+                <title>Production Dashboard | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
 
             {/* Header */}
-            <div className="bg-primary p-6 rounded-xl text-white shadow-lg mb-8">
+            <div className="bg-primary p-6 rounded-xl text-white shadow-lg mb-8" style={{ backgroundColor: theme.primaryColor }}>
                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
                     <div className="flex items-center gap-4">
                         <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
@@ -144,6 +145,7 @@ export default function ProductionDashboard() {
                             <button
                                 onClick={fetchDashboardData}
                                 className="flex items-center gap-2 px-6 py-2 bg-white text-primary rounded-lg text-sm font-bold shadow-md hover:bg-blue-50 transition-all transform active:scale-95 border-none"
+                                style={{ color: theme.primaryColor }}
                             >
                                 <FaSync className={loading ? 'animate-spin' : ''} size={14} />
                                 Refresh
@@ -164,7 +166,7 @@ export default function ProductionDashboard() {
                 />
                 <StatCard
                     title="Metal In-Process"
-                    value={`${parseFloat(stats?.stats?.metalInProcess || 0).toFixed(3)}g`}
+                    value={`${parseFloat(stats?.stats?.metalInProcess || 0).toFixed(3)} g`}
                     icon={FaGem}
                     color="bg-primary"
                     subValue="Issued - Received"
@@ -183,7 +185,7 @@ export default function ProductionDashboard() {
                 <div className="mb-8 p-6 bg-white rounded-2xl border border-gray-100 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="flex items-center gap-3 mb-6">
                         <div className="p-2 bg-primary/10 rounded-lg">
-                            <FaClock className="text-primary text-xl" />
+                            <FaClock className="text-primary text-xl" style={{ color: theme.primaryColor }} />
                         </div>
                         <h2 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Process-wise Allocation</h2>
                     </div>
@@ -197,7 +199,7 @@ export default function ProductionDashboard() {
                                         <div className="text-[9px] text-gray-400 font-bold uppercase tracking-tight">Active Jobs</div>
                                     </div>
                                     <div className="text-right space-y-0.5">
-                                        <div className="text-sm font-black text-primary tracking-tight leading-none">{ps.pendingWeight}g</div>
+                                        <div className="text-sm font-black text-primary tracking-tight leading-none" style={{ color: theme.primaryColor }}>{ps.pendingWeight}g</div>
                                         <div className="text-[9px] text-gray-400 font-bold uppercase tracking-tight">In-Process Wt</div>
                                     </div>
                                 </div>
@@ -214,7 +216,7 @@ export default function ProductionDashboard() {
                 <div className="col-span-12 lg:col-span-7 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
                     <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
                         <h2 className="text-sm font-black text-gray-700 uppercase tracking-wider flex items-center gap-2">
-                            <FaUserTie size={14} className="text-primary" />
+                            <FaUserTie size={14} className="text-primary" style={{ color: theme.primaryColor }} />
                             Worker Performance (Metal Stock)
                         </h2>
                     </div>
@@ -233,10 +235,10 @@ export default function ProductionDashboard() {
                                     <tr key={worker.id} className="hover:bg-gray-50/50 transition-colors group">
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
+                                                <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs" style={{ backgroundColor: `${theme.primaryColor}20`, color: theme.primaryColor }}>
                                                     {worker.name[0]}
                                                 </div>
-                                                <span className="text-sm font-bold text-gray-700 group-hover:text-primary transition-colors">{worker.name}</span>
+                                                <span className="text-sm font-bold text-gray-700 group-hover:text-primary transition-colors" style={{ '--hover-color': theme.primaryColor }}>{worker.name}</span>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 text-sm text-gray-500 font-mono">{worker.username}</td>
@@ -257,7 +259,7 @@ export default function ProductionDashboard() {
                                 {/* Grid Summary Row */}
                                 {stats?.workerSummaries?.length > 0 && (
                                     <tr className="bg-slate-50 font-black border-t-2 border-slate-200 text-sm">
-                                        <td className="px-6 py-4 text-primary uppercase text-xs tracking-wider">Total Active Stock</td>
+                                        <td className="px-6 py-4 text-primary uppercase text-xs tracking-wider" style={{ color: theme.primaryColor }}>Total Active Stock</td>
                                         <td className="px-6 py-4"></td>
                                         <td className="px-6 py-4 text-right text-amber-600 font-black text-base">
                                             {stats.workerSummaries.reduce((sum, w) => sum + parseFloat(w.currentStock || 0), 0).toFixed(3)}g
@@ -277,7 +279,7 @@ export default function ProductionDashboard() {
                     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
                             <h2 className="text-sm font-black text-gray-700 uppercase tracking-wider flex items-center gap-2">
-                                <FaClock size={14} className="text-primary" />
+                                <FaClock size={14} className="text-primary" style={{ color: theme.primaryColor }} />
                                 Recent Job Cards
                             </h2>
                         </div>
@@ -285,7 +287,7 @@ export default function ProductionDashboard() {
                             {stats?.recentActivity?.jobCards?.map((jc) => (
                                 <div key={jc.id} className="flex items-center justify-between p-3 rounded-xl border border-gray-50 hover:border-primary/20 hover:bg-primary/5 transition-all group">
                                     <div className="flex flex-col">
-                                        <span className="text-xs font-black text-primary font-mono">{jc.jobCardNumber}</span>
+                                        <span className="text-xs font-black text-primary font-mono" style={{ color: theme.primaryColor }}>{jc.jobCardNumber}</span>
                                         <span className="text-sm font-bold text-gray-700">{jc.model?.name || 'Standard Item'}</span>
                                     </div>
                                     <div className="flex flex-col items-end">
@@ -300,7 +302,7 @@ export default function ProductionDashboard() {
                     </div>
 
                     {/* Quick Summary / Meta */}
-                    <div className="bg-gradient-to-br from-primary-dark to-primary p-6 rounded-2xl text-white shadow-lg relative overflow-hidden group">
+                    <div className="bg-gradient-to-br from-primary-dark to-primary p-6 rounded-2xl text-white shadow-lg relative overflow-hidden group" style={{ background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor || theme.primaryColor})` }}>
                         <FaChartLine className="absolute -right-4 -bottom-4 text-white/10 group-hover:scale-110 transition-transform duration-700" size={160} />
                         <h3 className="text-lg font-black mb-2 flex items-center gap-2">
                             <FaCheckCircle className="text-primary-light" />

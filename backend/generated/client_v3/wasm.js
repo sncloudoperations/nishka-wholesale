@@ -123,7 +123,8 @@ exports.Prisma.UserScalarFieldEnum = {
   isOnline: 'isOnline',
   lastSeen: 'lastSeen',
   lastSessionId: 'lastSessionId',
-  themeColor: 'themeColor'
+  themeColor: 'themeColor',
+  isActive: 'isActive'
 };
 
 exports.Prisma.BranchScalarFieldEnum = {
@@ -531,26 +532,49 @@ exports.Prisma.QuotationItemScalarFieldEnum = {
 
 exports.Prisma.StockTransferScalarFieldEnum = {
   id: 'id',
+  transferNo: 'transferNo',
   fromBranchId: 'fromBranchId',
   toBranchId: 'toBranchId',
+  transferType: 'transferType',
   status: 'status',
   transferDate: 'transferDate',
   remarks: 'remarks',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  dispatchedAt: 'dispatchedAt',
   receivedById: 'receivedById',
-  receivedAt: 'receivedAt'
+  receivedAt: 'receivedAt',
+  totalGrossWt: 'totalGrossWt',
+  totalNetWt: 'totalNetWt',
+  totalStoneWt: 'totalStoneWt',
+  totalValue: 'totalValue'
 };
 
 exports.Prisma.StockTransferItemScalarFieldEnum = {
   id: 'id',
   transferId: 'transferId',
   productId: 'productId',
+  barcodeId: 'barcodeId',
+  barcodeNo: 'barcodeNo',
   quantity: 'quantity',
   unitCost: 'unitCost',
   taxPercent: 'taxPercent',
   taxAmount: 'taxAmount',
-  totalCost: 'totalCost'
+  totalCost: 'totalCost',
+  grossWeight: 'grossWeight',
+  netWeight: 'netWeight',
+  stoneWeight: 'stoneWeight',
+  metalCost: 'metalCost',
+  stoneCost: 'stoneCost',
+  makingCost: 'makingCost',
+  salePrice: 'salePrice',
+  purity: 'purity',
+  designCode: 'designCode',
+  modelName: 'modelName',
+  categoryName: 'categoryName'
 };
 
 exports.Prisma.BarcodeSettingScalarFieldEnum = {

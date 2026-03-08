@@ -4,8 +4,11 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { FiDownload, FiSearch, FiCalendar, FiFilter, FiPrinter, FiUser, FiInfo } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTheme } from '@/context/ThemeContext';
+import Head from 'next/head';
 
 export default function TDSReport() {
+    const { theme } = useTheme();
     const [reportData, setReportData] = useState([]);
     const [loading, setLoading] = useState(false);
     const [startDate, setStartDate] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
@@ -67,6 +70,9 @@ export default function TDSReport() {
 
     return (
         <div className="p-4 md:p-6 max-w-[1600px] mx-auto min-h-screen bg-slate-50/50">
+            <Head>
+                <title>TDS Report | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             {/* Header Area */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 no-print">
                 <div>

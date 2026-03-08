@@ -10521,6 +10521,8 @@ export namespace Prisma {
     sqlQueryLogs: number
     notes: number
     receivedTransfers: number
+    approvedTransfers: number
+    createdTransfers: number
     verifiedStockVerifications: number
     workerSetting: number
     vouchers: number
@@ -10565,6 +10567,8 @@ export namespace Prisma {
     sqlQueryLogs?: boolean | UserCountOutputTypeCountSqlQueryLogsArgs
     notes?: boolean | UserCountOutputTypeCountNotesArgs
     receivedTransfers?: boolean | UserCountOutputTypeCountReceivedTransfersArgs
+    approvedTransfers?: boolean | UserCountOutputTypeCountApprovedTransfersArgs
+    createdTransfers?: boolean | UserCountOutputTypeCountCreatedTransfersArgs
     verifiedStockVerifications?: boolean | UserCountOutputTypeCountVerifiedStockVerificationsArgs
     workerSetting?: boolean | UserCountOutputTypeCountWorkerSettingArgs
     vouchers?: boolean | UserCountOutputTypeCountVouchersArgs
@@ -10841,6 +10845,22 @@ export namespace Prisma {
    * UserCountOutputType without action
    */
   export type UserCountOutputTypeCountReceivedTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StockTransferWhereInput
+  }
+
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountApprovedTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: StockTransferWhereInput
+  }
+
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountCreatedTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: StockTransferWhereInput
   }
 
@@ -14134,6 +14154,7 @@ export namespace Prisma {
     lastSeen: Date | null
     lastSessionId: string | null
     themeColor: string | null
+    isActive: boolean | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -14152,6 +14173,7 @@ export namespace Prisma {
     lastSeen: Date | null
     lastSessionId: string | null
     themeColor: string | null
+    isActive: boolean | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -14171,6 +14193,7 @@ export namespace Prisma {
     lastSeen: number
     lastSessionId: number
     themeColor: number
+    isActive: number
     _all: number
   }
 
@@ -14205,6 +14228,7 @@ export namespace Prisma {
     lastSeen?: true
     lastSessionId?: true
     themeColor?: true
+    isActive?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -14223,6 +14247,7 @@ export namespace Prisma {
     lastSeen?: true
     lastSessionId?: true
     themeColor?: true
+    isActive?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -14242,6 +14267,7 @@ export namespace Prisma {
     lastSeen?: true
     lastSessionId?: true
     themeColor?: true
+    isActive?: true
     _all?: true
   }
 
@@ -14348,6 +14374,7 @@ export namespace Prisma {
     lastSeen: Date | null
     lastSessionId: string | null
     themeColor: string | null
+    isActive: boolean
     _count: UserCountAggregateOutputType | null
     _avg: UserAvgAggregateOutputType | null
     _sum: UserSumAggregateOutputType | null
@@ -14386,6 +14413,7 @@ export namespace Prisma {
     lastSeen?: boolean
     lastSessionId?: boolean
     themeColor?: boolean
+    isActive?: boolean
     attendance?: boolean | User$attendanceArgs<ExtArgs>
     barcodeHistory?: boolean | User$barcodeHistoryArgs<ExtArgs>
     createdBarcodes?: boolean | User$createdBarcodesArgs<ExtArgs>
@@ -14419,6 +14447,8 @@ export namespace Prisma {
     sqlQueryLogs?: boolean | User$sqlQueryLogsArgs<ExtArgs>
     notes?: boolean | User$notesArgs<ExtArgs>
     receivedTransfers?: boolean | User$receivedTransfersArgs<ExtArgs>
+    approvedTransfers?: boolean | User$approvedTransfersArgs<ExtArgs>
+    createdTransfers?: boolean | User$createdTransfersArgs<ExtArgs>
     verifiedStockVerifications?: boolean | User$verifiedStockVerificationsArgs<ExtArgs>
     workerSetting?: boolean | User$workerSettingArgs<ExtArgs>
     branch?: boolean | User$branchArgs<ExtArgs>
@@ -14449,6 +14479,7 @@ export namespace Prisma {
     lastSeen?: boolean
     lastSessionId?: boolean
     themeColor?: boolean
+    isActive?: boolean
   }
 
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -14485,6 +14516,8 @@ export namespace Prisma {
     sqlQueryLogs?: boolean | User$sqlQueryLogsArgs<ExtArgs>
     notes?: boolean | User$notesArgs<ExtArgs>
     receivedTransfers?: boolean | User$receivedTransfersArgs<ExtArgs>
+    approvedTransfers?: boolean | User$approvedTransfersArgs<ExtArgs>
+    createdTransfers?: boolean | User$createdTransfersArgs<ExtArgs>
     verifiedStockVerifications?: boolean | User$verifiedStockVerificationsArgs<ExtArgs>
     workerSetting?: boolean | User$workerSettingArgs<ExtArgs>
     branch?: boolean | User$branchArgs<ExtArgs>
@@ -14535,6 +14568,8 @@ export namespace Prisma {
       sqlQueryLogs: Prisma.$SqlQueryLogPayload<ExtArgs>[]
       notes: Prisma.$StickyNotePayload<ExtArgs>[]
       receivedTransfers: Prisma.$StockTransferPayload<ExtArgs>[]
+      approvedTransfers: Prisma.$StockTransferPayload<ExtArgs>[]
+      createdTransfers: Prisma.$StockTransferPayload<ExtArgs>[]
       verifiedStockVerifications: Prisma.$StockVerificationPayload<ExtArgs>[]
       workerSetting: Prisma.$StoneSettingVoucherPayload<ExtArgs>[]
       branch: Prisma.$BranchPayload<ExtArgs> | null
@@ -14563,6 +14598,7 @@ export namespace Prisma {
       lastSeen: Date | null
       lastSessionId: string | null
       themeColor: string | null
+      isActive: boolean
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -14994,6 +15030,10 @@ export namespace Prisma {
 
     receivedTransfers<T extends User$receivedTransfersArgs<ExtArgs> = {}>(args?: Subset<T, User$receivedTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, 'findMany'> | Null>;
 
+    approvedTransfers<T extends User$approvedTransfersArgs<ExtArgs> = {}>(args?: Subset<T, User$approvedTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    createdTransfers<T extends User$createdTransfersArgs<ExtArgs> = {}>(args?: Subset<T, User$createdTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, 'findMany'> | Null>;
+
     verifiedStockVerifications<T extends User$verifiedStockVerificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$verifiedStockVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockVerificationPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     workerSetting<T extends User$workerSettingArgs<ExtArgs> = {}>(args?: Subset<T, User$workerSettingArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StoneSettingVoucherPayload<ExtArgs>, T, 'findMany'> | Null>;
@@ -15058,6 +15098,7 @@ export namespace Prisma {
     readonly lastSeen: FieldRef<"User", 'DateTime'>
     readonly lastSessionId: FieldRef<"User", 'String'>
     readonly themeColor: FieldRef<"User", 'String'>
+    readonly isActive: FieldRef<"User", 'Boolean'>
   }
     
 
@@ -16040,6 +16081,48 @@ export namespace Prisma {
    * User.receivedTransfers
    */
   export type User$receivedTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StockTransfer
+     */
+    select?: StockTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: StockTransferInclude<ExtArgs> | null
+    where?: StockTransferWhereInput
+    orderBy?: StockTransferOrderByWithRelationInput | StockTransferOrderByWithRelationInput[]
+    cursor?: StockTransferWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: StockTransferScalarFieldEnum | StockTransferScalarFieldEnum[]
+  }
+
+
+  /**
+   * User.approvedTransfers
+   */
+  export type User$approvedTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the StockTransfer
+     */
+    select?: StockTransferSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: StockTransferInclude<ExtArgs> | null
+    where?: StockTransferWhereInput
+    orderBy?: StockTransferOrderByWithRelationInput | StockTransferOrderByWithRelationInput[]
+    cursor?: StockTransferWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: StockTransferScalarFieldEnum | StockTransferScalarFieldEnum[]
+  }
+
+
+  /**
+   * User.createdTransfers
+   */
+  export type User$createdTransfersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the StockTransfer
      */
@@ -43241,53 +43324,95 @@ export namespace Prisma {
     id: number | null
     fromBranchId: number | null
     toBranchId: number | null
+    createdById: number | null
+    approvedById: number | null
     receivedById: number | null
+    totalGrossWt: Decimal | null
+    totalNetWt: Decimal | null
+    totalStoneWt: Decimal | null
+    totalValue: Decimal | null
   }
 
   export type StockTransferSumAggregateOutputType = {
     id: number | null
     fromBranchId: number | null
     toBranchId: number | null
+    createdById: number | null
+    approvedById: number | null
     receivedById: number | null
+    totalGrossWt: Decimal | null
+    totalNetWt: Decimal | null
+    totalStoneWt: Decimal | null
+    totalValue: Decimal | null
   }
 
   export type StockTransferMinAggregateOutputType = {
     id: number | null
+    transferNo: string | null
     fromBranchId: number | null
     toBranchId: number | null
+    transferType: string | null
     status: string | null
     transferDate: Date | null
     remarks: string | null
     createdAt: Date | null
     updatedAt: Date | null
+    createdById: number | null
+    approvedById: number | null
+    approvedAt: Date | null
+    dispatchedAt: Date | null
     receivedById: number | null
     receivedAt: Date | null
+    totalGrossWt: Decimal | null
+    totalNetWt: Decimal | null
+    totalStoneWt: Decimal | null
+    totalValue: Decimal | null
   }
 
   export type StockTransferMaxAggregateOutputType = {
     id: number | null
+    transferNo: string | null
     fromBranchId: number | null
     toBranchId: number | null
+    transferType: string | null
     status: string | null
     transferDate: Date | null
     remarks: string | null
     createdAt: Date | null
     updatedAt: Date | null
+    createdById: number | null
+    approvedById: number | null
+    approvedAt: Date | null
+    dispatchedAt: Date | null
     receivedById: number | null
     receivedAt: Date | null
+    totalGrossWt: Decimal | null
+    totalNetWt: Decimal | null
+    totalStoneWt: Decimal | null
+    totalValue: Decimal | null
   }
 
   export type StockTransferCountAggregateOutputType = {
     id: number
+    transferNo: number
     fromBranchId: number
     toBranchId: number
+    transferType: number
     status: number
     transferDate: number
     remarks: number
     createdAt: number
     updatedAt: number
+    createdById: number
+    approvedById: number
+    approvedAt: number
+    dispatchedAt: number
     receivedById: number
     receivedAt: number
+    totalGrossWt: number
+    totalNetWt: number
+    totalStoneWt: number
+    totalValue: number
     _all: number
   }
 
@@ -43296,53 +43421,95 @@ export namespace Prisma {
     id?: true
     fromBranchId?: true
     toBranchId?: true
+    createdById?: true
+    approvedById?: true
     receivedById?: true
+    totalGrossWt?: true
+    totalNetWt?: true
+    totalStoneWt?: true
+    totalValue?: true
   }
 
   export type StockTransferSumAggregateInputType = {
     id?: true
     fromBranchId?: true
     toBranchId?: true
+    createdById?: true
+    approvedById?: true
     receivedById?: true
+    totalGrossWt?: true
+    totalNetWt?: true
+    totalStoneWt?: true
+    totalValue?: true
   }
 
   export type StockTransferMinAggregateInputType = {
     id?: true
+    transferNo?: true
     fromBranchId?: true
     toBranchId?: true
+    transferType?: true
     status?: true
     transferDate?: true
     remarks?: true
     createdAt?: true
     updatedAt?: true
+    createdById?: true
+    approvedById?: true
+    approvedAt?: true
+    dispatchedAt?: true
     receivedById?: true
     receivedAt?: true
+    totalGrossWt?: true
+    totalNetWt?: true
+    totalStoneWt?: true
+    totalValue?: true
   }
 
   export type StockTransferMaxAggregateInputType = {
     id?: true
+    transferNo?: true
     fromBranchId?: true
     toBranchId?: true
+    transferType?: true
     status?: true
     transferDate?: true
     remarks?: true
     createdAt?: true
     updatedAt?: true
+    createdById?: true
+    approvedById?: true
+    approvedAt?: true
+    dispatchedAt?: true
     receivedById?: true
     receivedAt?: true
+    totalGrossWt?: true
+    totalNetWt?: true
+    totalStoneWt?: true
+    totalValue?: true
   }
 
   export type StockTransferCountAggregateInputType = {
     id?: true
+    transferNo?: true
     fromBranchId?: true
     toBranchId?: true
+    transferType?: true
     status?: true
     transferDate?: true
     remarks?: true
     createdAt?: true
     updatedAt?: true
+    createdById?: true
+    approvedById?: true
+    approvedAt?: true
+    dispatchedAt?: true
     receivedById?: true
     receivedAt?: true
+    totalGrossWt?: true
+    totalNetWt?: true
+    totalStoneWt?: true
+    totalValue?: true
     _all?: true
   }
 
@@ -43434,15 +43601,25 @@ export namespace Prisma {
 
   export type StockTransferGroupByOutputType = {
     id: number
+    transferNo: string | null
     fromBranchId: number
     toBranchId: number
+    transferType: string
     status: string
     transferDate: Date
     remarks: string | null
     createdAt: Date
     updatedAt: Date
+    createdById: number | null
+    approvedById: number | null
+    approvedAt: Date | null
+    dispatchedAt: Date | null
     receivedById: number | null
     receivedAt: Date | null
+    totalGrossWt: Decimal | null
+    totalNetWt: Decimal | null
+    totalStoneWt: Decimal | null
+    totalValue: Decimal | null
     _count: StockTransferCountAggregateOutputType | null
     _avg: StockTransferAvgAggregateOutputType | null
     _sum: StockTransferSumAggregateOutputType | null
@@ -43466,15 +43643,27 @@ export namespace Prisma {
 
   export type StockTransferSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    transferNo?: boolean
     fromBranchId?: boolean
     toBranchId?: boolean
+    transferType?: boolean
     status?: boolean
     transferDate?: boolean
     remarks?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    createdById?: boolean
+    approvedById?: boolean
+    approvedAt?: boolean
+    dispatchedAt?: boolean
     receivedById?: boolean
     receivedAt?: boolean
+    totalGrossWt?: boolean
+    totalNetWt?: boolean
+    totalStoneWt?: boolean
+    totalValue?: boolean
+    approvedBy?: boolean | StockTransfer$approvedByArgs<ExtArgs>
+    createdBy?: boolean | StockTransfer$createdByArgs<ExtArgs>
     fromBranch?: boolean | BranchDefaultArgs<ExtArgs>
     receivedBy?: boolean | StockTransfer$receivedByArgs<ExtArgs>
     toBranch?: boolean | BranchDefaultArgs<ExtArgs>
@@ -43484,18 +43673,30 @@ export namespace Prisma {
 
   export type StockTransferSelectScalar = {
     id?: boolean
+    transferNo?: boolean
     fromBranchId?: boolean
     toBranchId?: boolean
+    transferType?: boolean
     status?: boolean
     transferDate?: boolean
     remarks?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    createdById?: boolean
+    approvedById?: boolean
+    approvedAt?: boolean
+    dispatchedAt?: boolean
     receivedById?: boolean
     receivedAt?: boolean
+    totalGrossWt?: boolean
+    totalNetWt?: boolean
+    totalStoneWt?: boolean
+    totalValue?: boolean
   }
 
   export type StockTransferInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    approvedBy?: boolean | StockTransfer$approvedByArgs<ExtArgs>
+    createdBy?: boolean | StockTransfer$createdByArgs<ExtArgs>
     fromBranch?: boolean | BranchDefaultArgs<ExtArgs>
     receivedBy?: boolean | StockTransfer$receivedByArgs<ExtArgs>
     toBranch?: boolean | BranchDefaultArgs<ExtArgs>
@@ -43507,6 +43708,8 @@ export namespace Prisma {
   export type $StockTransferPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "StockTransfer"
     objects: {
+      approvedBy: Prisma.$UserPayload<ExtArgs> | null
+      createdBy: Prisma.$UserPayload<ExtArgs> | null
       fromBranch: Prisma.$BranchPayload<ExtArgs>
       receivedBy: Prisma.$UserPayload<ExtArgs> | null
       toBranch: Prisma.$BranchPayload<ExtArgs>
@@ -43514,15 +43717,25 @@ export namespace Prisma {
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
+      transferNo: string | null
       fromBranchId: number
       toBranchId: number
+      transferType: string
       status: string
       transferDate: Date
       remarks: string | null
       createdAt: Date
       updatedAt: Date
+      createdById: number | null
+      approvedById: number | null
+      approvedAt: Date | null
+      dispatchedAt: Date | null
       receivedById: number | null
       receivedAt: Date | null
+      totalGrossWt: Prisma.Decimal | null
+      totalNetWt: Prisma.Decimal | null
+      totalStoneWt: Prisma.Decimal | null
+      totalValue: Prisma.Decimal | null
     }, ExtArgs["result"]["stockTransfer"]>
     composites: {}
   }
@@ -43888,6 +44101,10 @@ export namespace Prisma {
   export interface Prisma__StockTransferClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: 'PrismaPromise';
 
+    approvedBy<T extends StockTransfer$approvedByArgs<ExtArgs> = {}>(args?: Subset<T, StockTransfer$approvedByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
+    createdBy<T extends StockTransfer$createdByArgs<ExtArgs> = {}>(args?: Subset<T, StockTransfer$createdByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
     fromBranch<T extends BranchDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BranchDefaultArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
 
     receivedBy<T extends StockTransfer$receivedByArgs<ExtArgs> = {}>(args?: Subset<T, StockTransfer$receivedByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
@@ -43925,15 +44142,25 @@ export namespace Prisma {
    */ 
   interface StockTransferFieldRefs {
     readonly id: FieldRef<"StockTransfer", 'Int'>
+    readonly transferNo: FieldRef<"StockTransfer", 'String'>
     readonly fromBranchId: FieldRef<"StockTransfer", 'Int'>
     readonly toBranchId: FieldRef<"StockTransfer", 'Int'>
+    readonly transferType: FieldRef<"StockTransfer", 'String'>
     readonly status: FieldRef<"StockTransfer", 'String'>
     readonly transferDate: FieldRef<"StockTransfer", 'DateTime'>
     readonly remarks: FieldRef<"StockTransfer", 'String'>
     readonly createdAt: FieldRef<"StockTransfer", 'DateTime'>
     readonly updatedAt: FieldRef<"StockTransfer", 'DateTime'>
+    readonly createdById: FieldRef<"StockTransfer", 'Int'>
+    readonly approvedById: FieldRef<"StockTransfer", 'Int'>
+    readonly approvedAt: FieldRef<"StockTransfer", 'DateTime'>
+    readonly dispatchedAt: FieldRef<"StockTransfer", 'DateTime'>
     readonly receivedById: FieldRef<"StockTransfer", 'Int'>
     readonly receivedAt: FieldRef<"StockTransfer", 'DateTime'>
+    readonly totalGrossWt: FieldRef<"StockTransfer", 'Decimal'>
+    readonly totalNetWt: FieldRef<"StockTransfer", 'Decimal'>
+    readonly totalStoneWt: FieldRef<"StockTransfer", 'Decimal'>
+    readonly totalValue: FieldRef<"StockTransfer", 'Decimal'>
   }
     
 
@@ -44246,6 +44473,38 @@ export namespace Prisma {
 
 
   /**
+   * StockTransfer.approvedBy
+   */
+  export type StockTransfer$approvedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+
+  /**
+   * StockTransfer.createdBy
+   */
+  export type StockTransfer$createdByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+
+  /**
    * StockTransfer.receivedBy
    */
   export type StockTransfer$receivedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -44314,55 +44573,110 @@ export namespace Prisma {
     id: number | null
     transferId: number | null
     productId: number | null
+    barcodeId: number | null
     quantity: number | null
     unitCost: Decimal | null
     taxPercent: Decimal | null
     taxAmount: Decimal | null
     totalCost: Decimal | null
+    grossWeight: Decimal | null
+    netWeight: Decimal | null
+    stoneWeight: Decimal | null
+    metalCost: Decimal | null
+    stoneCost: Decimal | null
+    makingCost: Decimal | null
+    salePrice: Decimal | null
   }
 
   export type StockTransferItemSumAggregateOutputType = {
     id: number | null
     transferId: number | null
     productId: number | null
+    barcodeId: number | null
     quantity: number | null
     unitCost: Decimal | null
     taxPercent: Decimal | null
     taxAmount: Decimal | null
     totalCost: Decimal | null
+    grossWeight: Decimal | null
+    netWeight: Decimal | null
+    stoneWeight: Decimal | null
+    metalCost: Decimal | null
+    stoneCost: Decimal | null
+    makingCost: Decimal | null
+    salePrice: Decimal | null
   }
 
   export type StockTransferItemMinAggregateOutputType = {
     id: number | null
     transferId: number | null
     productId: number | null
+    barcodeId: number | null
+    barcodeNo: string | null
     quantity: number | null
     unitCost: Decimal | null
     taxPercent: Decimal | null
     taxAmount: Decimal | null
     totalCost: Decimal | null
+    grossWeight: Decimal | null
+    netWeight: Decimal | null
+    stoneWeight: Decimal | null
+    metalCost: Decimal | null
+    stoneCost: Decimal | null
+    makingCost: Decimal | null
+    salePrice: Decimal | null
+    purity: string | null
+    designCode: string | null
+    modelName: string | null
+    categoryName: string | null
   }
 
   export type StockTransferItemMaxAggregateOutputType = {
     id: number | null
     transferId: number | null
     productId: number | null
+    barcodeId: number | null
+    barcodeNo: string | null
     quantity: number | null
     unitCost: Decimal | null
     taxPercent: Decimal | null
     taxAmount: Decimal | null
     totalCost: Decimal | null
+    grossWeight: Decimal | null
+    netWeight: Decimal | null
+    stoneWeight: Decimal | null
+    metalCost: Decimal | null
+    stoneCost: Decimal | null
+    makingCost: Decimal | null
+    salePrice: Decimal | null
+    purity: string | null
+    designCode: string | null
+    modelName: string | null
+    categoryName: string | null
   }
 
   export type StockTransferItemCountAggregateOutputType = {
     id: number
     transferId: number
     productId: number
+    barcodeId: number
+    barcodeNo: number
     quantity: number
     unitCost: number
     taxPercent: number
     taxAmount: number
     totalCost: number
+    grossWeight: number
+    netWeight: number
+    stoneWeight: number
+    metalCost: number
+    stoneCost: number
+    makingCost: number
+    salePrice: number
+    purity: number
+    designCode: number
+    modelName: number
+    categoryName: number
     _all: number
   }
 
@@ -44371,55 +44685,110 @@ export namespace Prisma {
     id?: true
     transferId?: true
     productId?: true
+    barcodeId?: true
     quantity?: true
     unitCost?: true
     taxPercent?: true
     taxAmount?: true
     totalCost?: true
+    grossWeight?: true
+    netWeight?: true
+    stoneWeight?: true
+    metalCost?: true
+    stoneCost?: true
+    makingCost?: true
+    salePrice?: true
   }
 
   export type StockTransferItemSumAggregateInputType = {
     id?: true
     transferId?: true
     productId?: true
+    barcodeId?: true
     quantity?: true
     unitCost?: true
     taxPercent?: true
     taxAmount?: true
     totalCost?: true
+    grossWeight?: true
+    netWeight?: true
+    stoneWeight?: true
+    metalCost?: true
+    stoneCost?: true
+    makingCost?: true
+    salePrice?: true
   }
 
   export type StockTransferItemMinAggregateInputType = {
     id?: true
     transferId?: true
     productId?: true
+    barcodeId?: true
+    barcodeNo?: true
     quantity?: true
     unitCost?: true
     taxPercent?: true
     taxAmount?: true
     totalCost?: true
+    grossWeight?: true
+    netWeight?: true
+    stoneWeight?: true
+    metalCost?: true
+    stoneCost?: true
+    makingCost?: true
+    salePrice?: true
+    purity?: true
+    designCode?: true
+    modelName?: true
+    categoryName?: true
   }
 
   export type StockTransferItemMaxAggregateInputType = {
     id?: true
     transferId?: true
     productId?: true
+    barcodeId?: true
+    barcodeNo?: true
     quantity?: true
     unitCost?: true
     taxPercent?: true
     taxAmount?: true
     totalCost?: true
+    grossWeight?: true
+    netWeight?: true
+    stoneWeight?: true
+    metalCost?: true
+    stoneCost?: true
+    makingCost?: true
+    salePrice?: true
+    purity?: true
+    designCode?: true
+    modelName?: true
+    categoryName?: true
   }
 
   export type StockTransferItemCountAggregateInputType = {
     id?: true
     transferId?: true
     productId?: true
+    barcodeId?: true
+    barcodeNo?: true
     quantity?: true
     unitCost?: true
     taxPercent?: true
     taxAmount?: true
     totalCost?: true
+    grossWeight?: true
+    netWeight?: true
+    stoneWeight?: true
+    metalCost?: true
+    stoneCost?: true
+    makingCost?: true
+    salePrice?: true
+    purity?: true
+    designCode?: true
+    modelName?: true
+    categoryName?: true
     _all?: true
   }
 
@@ -44512,12 +44881,25 @@ export namespace Prisma {
   export type StockTransferItemGroupByOutputType = {
     id: number
     transferId: number
-    productId: number
+    productId: number | null
+    barcodeId: number | null
+    barcodeNo: string | null
     quantity: number
     unitCost: Decimal
     taxPercent: Decimal
     taxAmount: Decimal
     totalCost: Decimal
+    grossWeight: Decimal | null
+    netWeight: Decimal | null
+    stoneWeight: Decimal | null
+    metalCost: Decimal | null
+    stoneCost: Decimal | null
+    makingCost: Decimal | null
+    salePrice: Decimal | null
+    purity: string | null
+    designCode: string | null
+    modelName: string | null
+    categoryName: string | null
     _count: StockTransferItemCountAggregateOutputType | null
     _avg: StockTransferItemAvgAggregateOutputType | null
     _sum: StockTransferItemSumAggregateOutputType | null
@@ -44543,12 +44925,25 @@ export namespace Prisma {
     id?: boolean
     transferId?: boolean
     productId?: boolean
+    barcodeId?: boolean
+    barcodeNo?: boolean
     quantity?: boolean
     unitCost?: boolean
     taxPercent?: boolean
     taxAmount?: boolean
     totalCost?: boolean
-    product?: boolean | ProductDefaultArgs<ExtArgs>
+    grossWeight?: boolean
+    netWeight?: boolean
+    stoneWeight?: boolean
+    metalCost?: boolean
+    stoneCost?: boolean
+    makingCost?: boolean
+    salePrice?: boolean
+    purity?: boolean
+    designCode?: boolean
+    modelName?: boolean
+    categoryName?: boolean
+    product?: boolean | StockTransferItem$productArgs<ExtArgs>
     transfer?: boolean | StockTransferDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["stockTransferItem"]>
 
@@ -44556,15 +44951,28 @@ export namespace Prisma {
     id?: boolean
     transferId?: boolean
     productId?: boolean
+    barcodeId?: boolean
+    barcodeNo?: boolean
     quantity?: boolean
     unitCost?: boolean
     taxPercent?: boolean
     taxAmount?: boolean
     totalCost?: boolean
+    grossWeight?: boolean
+    netWeight?: boolean
+    stoneWeight?: boolean
+    metalCost?: boolean
+    stoneCost?: boolean
+    makingCost?: boolean
+    salePrice?: boolean
+    purity?: boolean
+    designCode?: boolean
+    modelName?: boolean
+    categoryName?: boolean
   }
 
   export type StockTransferItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    product?: boolean | ProductDefaultArgs<ExtArgs>
+    product?: boolean | StockTransferItem$productArgs<ExtArgs>
     transfer?: boolean | StockTransferDefaultArgs<ExtArgs>
   }
 
@@ -44572,18 +44980,31 @@ export namespace Prisma {
   export type $StockTransferItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "StockTransferItem"
     objects: {
-      product: Prisma.$ProductPayload<ExtArgs>
+      product: Prisma.$ProductPayload<ExtArgs> | null
       transfer: Prisma.$StockTransferPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       transferId: number
-      productId: number
+      productId: number | null
+      barcodeId: number | null
+      barcodeNo: string | null
       quantity: number
       unitCost: Prisma.Decimal
       taxPercent: Prisma.Decimal
       taxAmount: Prisma.Decimal
       totalCost: Prisma.Decimal
+      grossWeight: Prisma.Decimal | null
+      netWeight: Prisma.Decimal | null
+      stoneWeight: Prisma.Decimal | null
+      metalCost: Prisma.Decimal | null
+      stoneCost: Prisma.Decimal | null
+      makingCost: Prisma.Decimal | null
+      salePrice: Prisma.Decimal | null
+      purity: string | null
+      designCode: string | null
+      modelName: string | null
+      categoryName: string | null
     }, ExtArgs["result"]["stockTransferItem"]>
     composites: {}
   }
@@ -44949,7 +45370,7 @@ export namespace Prisma {
   export interface Prisma__StockTransferItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: 'PrismaPromise';
 
-    product<T extends ProductDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProductDefaultArgs<ExtArgs>>): Prisma__ProductClient<$Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+    product<T extends StockTransferItem$productArgs<ExtArgs> = {}>(args?: Subset<T, StockTransferItem$productArgs<ExtArgs>>): Prisma__ProductClient<$Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
     transfer<T extends StockTransferDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StockTransferDefaultArgs<ExtArgs>>): Prisma__StockTransferClient<$Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
 
@@ -44984,11 +45405,24 @@ export namespace Prisma {
     readonly id: FieldRef<"StockTransferItem", 'Int'>
     readonly transferId: FieldRef<"StockTransferItem", 'Int'>
     readonly productId: FieldRef<"StockTransferItem", 'Int'>
+    readonly barcodeId: FieldRef<"StockTransferItem", 'Int'>
+    readonly barcodeNo: FieldRef<"StockTransferItem", 'String'>
     readonly quantity: FieldRef<"StockTransferItem", 'Int'>
     readonly unitCost: FieldRef<"StockTransferItem", 'Decimal'>
     readonly taxPercent: FieldRef<"StockTransferItem", 'Decimal'>
     readonly taxAmount: FieldRef<"StockTransferItem", 'Decimal'>
     readonly totalCost: FieldRef<"StockTransferItem", 'Decimal'>
+    readonly grossWeight: FieldRef<"StockTransferItem", 'Decimal'>
+    readonly netWeight: FieldRef<"StockTransferItem", 'Decimal'>
+    readonly stoneWeight: FieldRef<"StockTransferItem", 'Decimal'>
+    readonly metalCost: FieldRef<"StockTransferItem", 'Decimal'>
+    readonly stoneCost: FieldRef<"StockTransferItem", 'Decimal'>
+    readonly makingCost: FieldRef<"StockTransferItem", 'Decimal'>
+    readonly salePrice: FieldRef<"StockTransferItem", 'Decimal'>
+    readonly purity: FieldRef<"StockTransferItem", 'String'>
+    readonly designCode: FieldRef<"StockTransferItem", 'String'>
+    readonly modelName: FieldRef<"StockTransferItem", 'String'>
+    readonly categoryName: FieldRef<"StockTransferItem", 'String'>
   }
     
 
@@ -45297,6 +45731,22 @@ export namespace Prisma {
      * Filter which StockTransferItems to delete
      */
     where?: StockTransferItemWhereInput
+  }
+
+
+  /**
+   * StockTransferItem.product
+   */
+  export type StockTransferItem$productArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Product
+     */
+    select?: ProductSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ProductInclude<ExtArgs> | null
+    where?: ProductWhereInput
   }
 
 
@@ -149437,7 +149887,8 @@ export namespace Prisma {
     isOnline: 'isOnline',
     lastSeen: 'lastSeen',
     lastSessionId: 'lastSessionId',
-    themeColor: 'themeColor'
+    themeColor: 'themeColor',
+    isActive: 'isActive'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -149914,15 +150365,25 @@ export namespace Prisma {
 
   export const StockTransferScalarFieldEnum: {
     id: 'id',
+    transferNo: 'transferNo',
     fromBranchId: 'fromBranchId',
     toBranchId: 'toBranchId',
+    transferType: 'transferType',
     status: 'status',
     transferDate: 'transferDate',
     remarks: 'remarks',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
+    createdById: 'createdById',
+    approvedById: 'approvedById',
+    approvedAt: 'approvedAt',
+    dispatchedAt: 'dispatchedAt',
     receivedById: 'receivedById',
-    receivedAt: 'receivedAt'
+    receivedAt: 'receivedAt',
+    totalGrossWt: 'totalGrossWt',
+    totalNetWt: 'totalNetWt',
+    totalStoneWt: 'totalStoneWt',
+    totalValue: 'totalValue'
   };
 
   export type StockTransferScalarFieldEnum = (typeof StockTransferScalarFieldEnum)[keyof typeof StockTransferScalarFieldEnum]
@@ -149932,11 +150393,24 @@ export namespace Prisma {
     id: 'id',
     transferId: 'transferId',
     productId: 'productId',
+    barcodeId: 'barcodeId',
+    barcodeNo: 'barcodeNo',
     quantity: 'quantity',
     unitCost: 'unitCost',
     taxPercent: 'taxPercent',
     taxAmount: 'taxAmount',
-    totalCost: 'totalCost'
+    totalCost: 'totalCost',
+    grossWeight: 'grossWeight',
+    netWeight: 'netWeight',
+    stoneWeight: 'stoneWeight',
+    metalCost: 'metalCost',
+    stoneCost: 'stoneCost',
+    makingCost: 'makingCost',
+    salePrice: 'salePrice',
+    purity: 'purity',
+    designCode: 'designCode',
+    modelName: 'modelName',
+    categoryName: 'categoryName'
   };
 
   export type StockTransferItemScalarFieldEnum = (typeof StockTransferItemScalarFieldEnum)[keyof typeof StockTransferItemScalarFieldEnum]
@@ -152057,6 +152531,7 @@ export namespace Prisma {
     lastSeen?: DateTimeNullableFilter<"User"> | Date | string | null
     lastSessionId?: StringNullableFilter<"User"> | string | null
     themeColor?: StringNullableFilter<"User"> | string | null
+    isActive?: BoolFilter<"User"> | boolean
     attendance?: AttendanceListRelationFilter
     barcodeHistory?: BarcodeHistoryListRelationFilter
     createdBarcodes?: BarcodeMasterListRelationFilter
@@ -152090,6 +152565,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogListRelationFilter
     notes?: StickyNoteListRelationFilter
     receivedTransfers?: StockTransferListRelationFilter
+    approvedTransfers?: StockTransferListRelationFilter
+    createdTransfers?: StockTransferListRelationFilter
     verifiedStockVerifications?: StockVerificationListRelationFilter
     workerSetting?: StoneSettingVoucherListRelationFilter
     branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
@@ -152119,6 +152596,7 @@ export namespace Prisma {
     lastSeen?: SortOrderInput | SortOrder
     lastSessionId?: SortOrderInput | SortOrder
     themeColor?: SortOrderInput | SortOrder
+    isActive?: SortOrder
     attendance?: AttendanceOrderByRelationAggregateInput
     barcodeHistory?: BarcodeHistoryOrderByRelationAggregateInput
     createdBarcodes?: BarcodeMasterOrderByRelationAggregateInput
@@ -152152,6 +152630,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogOrderByRelationAggregateInput
     notes?: StickyNoteOrderByRelationAggregateInput
     receivedTransfers?: StockTransferOrderByRelationAggregateInput
+    approvedTransfers?: StockTransferOrderByRelationAggregateInput
+    createdTransfers?: StockTransferOrderByRelationAggregateInput
     verifiedStockVerifications?: StockVerificationOrderByRelationAggregateInput
     workerSetting?: StoneSettingVoucherOrderByRelationAggregateInput
     branch?: BranchOrderByWithRelationInput
@@ -152184,6 +152664,7 @@ export namespace Prisma {
     lastSeen?: DateTimeNullableFilter<"User"> | Date | string | null
     lastSessionId?: StringNullableFilter<"User"> | string | null
     themeColor?: StringNullableFilter<"User"> | string | null
+    isActive?: BoolFilter<"User"> | boolean
     attendance?: AttendanceListRelationFilter
     barcodeHistory?: BarcodeHistoryListRelationFilter
     createdBarcodes?: BarcodeMasterListRelationFilter
@@ -152217,6 +152698,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogListRelationFilter
     notes?: StickyNoteListRelationFilter
     receivedTransfers?: StockTransferListRelationFilter
+    approvedTransfers?: StockTransferListRelationFilter
+    createdTransfers?: StockTransferListRelationFilter
     verifiedStockVerifications?: StockVerificationListRelationFilter
     workerSetting?: StoneSettingVoucherListRelationFilter
     branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
@@ -152246,6 +152729,7 @@ export namespace Prisma {
     lastSeen?: SortOrderInput | SortOrder
     lastSessionId?: SortOrderInput | SortOrder
     themeColor?: SortOrderInput | SortOrder
+    isActive?: SortOrder
     _count?: UserCountOrderByAggregateInput
     _avg?: UserAvgOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
@@ -152273,6 +152757,7 @@ export namespace Prisma {
     lastSeen?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     lastSessionId?: StringNullableWithAggregatesFilter<"User"> | string | null
     themeColor?: StringNullableWithAggregatesFilter<"User"> | string | null
+    isActive?: BoolWithAggregatesFilter<"User"> | boolean
   }
 
   export type BranchWhereInput = {
@@ -155019,15 +155504,27 @@ export namespace Prisma {
     OR?: StockTransferWhereInput[]
     NOT?: StockTransferWhereInput | StockTransferWhereInput[]
     id?: IntFilter<"StockTransfer"> | number
+    transferNo?: StringNullableFilter<"StockTransfer"> | string | null
     fromBranchId?: IntFilter<"StockTransfer"> | number
     toBranchId?: IntFilter<"StockTransfer"> | number
+    transferType?: StringFilter<"StockTransfer"> | string
     status?: StringFilter<"StockTransfer"> | string
     transferDate?: DateTimeFilter<"StockTransfer"> | Date | string
     remarks?: StringNullableFilter<"StockTransfer"> | string | null
     createdAt?: DateTimeFilter<"StockTransfer"> | Date | string
     updatedAt?: DateTimeFilter<"StockTransfer"> | Date | string
+    createdById?: IntNullableFilter<"StockTransfer"> | number | null
+    approvedById?: IntNullableFilter<"StockTransfer"> | number | null
+    approvedAt?: DateTimeNullableFilter<"StockTransfer"> | Date | string | null
+    dispatchedAt?: DateTimeNullableFilter<"StockTransfer"> | Date | string | null
     receivedById?: IntNullableFilter<"StockTransfer"> | number | null
     receivedAt?: DateTimeNullableFilter<"StockTransfer"> | Date | string | null
+    totalGrossWt?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalValue?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    approvedBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+    createdBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     fromBranch?: XOR<BranchRelationFilter, BranchWhereInput>
     receivedBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     toBranch?: XOR<BranchRelationFilter, BranchWhereInput>
@@ -155036,15 +155533,27 @@ export namespace Prisma {
 
   export type StockTransferOrderByWithRelationInput = {
     id?: SortOrder
+    transferNo?: SortOrderInput | SortOrder
     fromBranchId?: SortOrder
     toBranchId?: SortOrder
+    transferType?: SortOrder
     status?: SortOrder
     transferDate?: SortOrder
     remarks?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    approvedById?: SortOrderInput | SortOrder
+    approvedAt?: SortOrderInput | SortOrder
+    dispatchedAt?: SortOrderInput | SortOrder
     receivedById?: SortOrderInput | SortOrder
     receivedAt?: SortOrderInput | SortOrder
+    totalGrossWt?: SortOrderInput | SortOrder
+    totalNetWt?: SortOrderInput | SortOrder
+    totalStoneWt?: SortOrderInput | SortOrder
+    totalValue?: SortOrderInput | SortOrder
+    approvedBy?: UserOrderByWithRelationInput
+    createdBy?: UserOrderByWithRelationInput
     fromBranch?: BranchOrderByWithRelationInput
     receivedBy?: UserOrderByWithRelationInput
     toBranch?: BranchOrderByWithRelationInput
@@ -155053,35 +155562,57 @@ export namespace Prisma {
 
   export type StockTransferWhereUniqueInput = Prisma.AtLeast<{
     id?: number
+    transferNo?: string
     AND?: StockTransferWhereInput | StockTransferWhereInput[]
     OR?: StockTransferWhereInput[]
     NOT?: StockTransferWhereInput | StockTransferWhereInput[]
     fromBranchId?: IntFilter<"StockTransfer"> | number
     toBranchId?: IntFilter<"StockTransfer"> | number
+    transferType?: StringFilter<"StockTransfer"> | string
     status?: StringFilter<"StockTransfer"> | string
     transferDate?: DateTimeFilter<"StockTransfer"> | Date | string
     remarks?: StringNullableFilter<"StockTransfer"> | string | null
     createdAt?: DateTimeFilter<"StockTransfer"> | Date | string
     updatedAt?: DateTimeFilter<"StockTransfer"> | Date | string
+    createdById?: IntNullableFilter<"StockTransfer"> | number | null
+    approvedById?: IntNullableFilter<"StockTransfer"> | number | null
+    approvedAt?: DateTimeNullableFilter<"StockTransfer"> | Date | string | null
+    dispatchedAt?: DateTimeNullableFilter<"StockTransfer"> | Date | string | null
     receivedById?: IntNullableFilter<"StockTransfer"> | number | null
     receivedAt?: DateTimeNullableFilter<"StockTransfer"> | Date | string | null
+    totalGrossWt?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalValue?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    approvedBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+    createdBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     fromBranch?: XOR<BranchRelationFilter, BranchWhereInput>
     receivedBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     toBranch?: XOR<BranchRelationFilter, BranchWhereInput>
     items?: StockTransferItemListRelationFilter
-  }, "id">
+  }, "id" | "transferNo">
 
   export type StockTransferOrderByWithAggregationInput = {
     id?: SortOrder
+    transferNo?: SortOrderInput | SortOrder
     fromBranchId?: SortOrder
     toBranchId?: SortOrder
+    transferType?: SortOrder
     status?: SortOrder
     transferDate?: SortOrder
     remarks?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    approvedById?: SortOrderInput | SortOrder
+    approvedAt?: SortOrderInput | SortOrder
+    dispatchedAt?: SortOrderInput | SortOrder
     receivedById?: SortOrderInput | SortOrder
     receivedAt?: SortOrderInput | SortOrder
+    totalGrossWt?: SortOrderInput | SortOrder
+    totalNetWt?: SortOrderInput | SortOrder
+    totalStoneWt?: SortOrderInput | SortOrder
+    totalValue?: SortOrderInput | SortOrder
     _count?: StockTransferCountOrderByAggregateInput
     _avg?: StockTransferAvgOrderByAggregateInput
     _max?: StockTransferMaxOrderByAggregateInput
@@ -155094,15 +155625,25 @@ export namespace Prisma {
     OR?: StockTransferScalarWhereWithAggregatesInput[]
     NOT?: StockTransferScalarWhereWithAggregatesInput | StockTransferScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"StockTransfer"> | number
+    transferNo?: StringNullableWithAggregatesFilter<"StockTransfer"> | string | null
     fromBranchId?: IntWithAggregatesFilter<"StockTransfer"> | number
     toBranchId?: IntWithAggregatesFilter<"StockTransfer"> | number
+    transferType?: StringWithAggregatesFilter<"StockTransfer"> | string
     status?: StringWithAggregatesFilter<"StockTransfer"> | string
     transferDate?: DateTimeWithAggregatesFilter<"StockTransfer"> | Date | string
     remarks?: StringNullableWithAggregatesFilter<"StockTransfer"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"StockTransfer"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"StockTransfer"> | Date | string
+    createdById?: IntNullableWithAggregatesFilter<"StockTransfer"> | number | null
+    approvedById?: IntNullableWithAggregatesFilter<"StockTransfer"> | number | null
+    approvedAt?: DateTimeNullableWithAggregatesFilter<"StockTransfer"> | Date | string | null
+    dispatchedAt?: DateTimeNullableWithAggregatesFilter<"StockTransfer"> | Date | string | null
     receivedById?: IntNullableWithAggregatesFilter<"StockTransfer"> | number | null
     receivedAt?: DateTimeNullableWithAggregatesFilter<"StockTransfer"> | Date | string | null
+    totalGrossWt?: DecimalNullableWithAggregatesFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: DecimalNullableWithAggregatesFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: DecimalNullableWithAggregatesFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalValue?: DecimalNullableWithAggregatesFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockTransferItemWhereInput = {
@@ -155111,25 +155652,51 @@ export namespace Prisma {
     NOT?: StockTransferItemWhereInput | StockTransferItemWhereInput[]
     id?: IntFilter<"StockTransferItem"> | number
     transferId?: IntFilter<"StockTransferItem"> | number
-    productId?: IntFilter<"StockTransferItem"> | number
+    productId?: IntNullableFilter<"StockTransferItem"> | number | null
+    barcodeId?: IntNullableFilter<"StockTransferItem"> | number | null
+    barcodeNo?: StringNullableFilter<"StockTransferItem"> | string | null
     quantity?: IntFilter<"StockTransferItem"> | number
     unitCost?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
-    product?: XOR<ProductRelationFilter, ProductWhereInput>
+    grossWeight?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    netWeight?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    metalCost?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    makingCost?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    salePrice?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    purity?: StringNullableFilter<"StockTransferItem"> | string | null
+    designCode?: StringNullableFilter<"StockTransferItem"> | string | null
+    modelName?: StringNullableFilter<"StockTransferItem"> | string | null
+    categoryName?: StringNullableFilter<"StockTransferItem"> | string | null
+    product?: XOR<ProductNullableRelationFilter, ProductWhereInput> | null
     transfer?: XOR<StockTransferRelationFilter, StockTransferWhereInput>
   }
 
   export type StockTransferItemOrderByWithRelationInput = {
     id?: SortOrder
     transferId?: SortOrder
-    productId?: SortOrder
+    productId?: SortOrderInput | SortOrder
+    barcodeId?: SortOrderInput | SortOrder
+    barcodeNo?: SortOrderInput | SortOrder
     quantity?: SortOrder
     unitCost?: SortOrder
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     totalCost?: SortOrder
+    grossWeight?: SortOrderInput | SortOrder
+    netWeight?: SortOrderInput | SortOrder
+    stoneWeight?: SortOrderInput | SortOrder
+    metalCost?: SortOrderInput | SortOrder
+    stoneCost?: SortOrderInput | SortOrder
+    makingCost?: SortOrderInput | SortOrder
+    salePrice?: SortOrderInput | SortOrder
+    purity?: SortOrderInput | SortOrder
+    designCode?: SortOrderInput | SortOrder
+    modelName?: SortOrderInput | SortOrder
+    categoryName?: SortOrderInput | SortOrder
     product?: ProductOrderByWithRelationInput
     transfer?: StockTransferOrderByWithRelationInput
   }
@@ -155140,25 +155707,51 @@ export namespace Prisma {
     OR?: StockTransferItemWhereInput[]
     NOT?: StockTransferItemWhereInput | StockTransferItemWhereInput[]
     transferId?: IntFilter<"StockTransferItem"> | number
-    productId?: IntFilter<"StockTransferItem"> | number
+    productId?: IntNullableFilter<"StockTransferItem"> | number | null
+    barcodeId?: IntNullableFilter<"StockTransferItem"> | number | null
+    barcodeNo?: StringNullableFilter<"StockTransferItem"> | string | null
     quantity?: IntFilter<"StockTransferItem"> | number
     unitCost?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
-    product?: XOR<ProductRelationFilter, ProductWhereInput>
+    grossWeight?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    netWeight?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    metalCost?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    makingCost?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    salePrice?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    purity?: StringNullableFilter<"StockTransferItem"> | string | null
+    designCode?: StringNullableFilter<"StockTransferItem"> | string | null
+    modelName?: StringNullableFilter<"StockTransferItem"> | string | null
+    categoryName?: StringNullableFilter<"StockTransferItem"> | string | null
+    product?: XOR<ProductNullableRelationFilter, ProductWhereInput> | null
     transfer?: XOR<StockTransferRelationFilter, StockTransferWhereInput>
   }, "id">
 
   export type StockTransferItemOrderByWithAggregationInput = {
     id?: SortOrder
     transferId?: SortOrder
-    productId?: SortOrder
+    productId?: SortOrderInput | SortOrder
+    barcodeId?: SortOrderInput | SortOrder
+    barcodeNo?: SortOrderInput | SortOrder
     quantity?: SortOrder
     unitCost?: SortOrder
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     totalCost?: SortOrder
+    grossWeight?: SortOrderInput | SortOrder
+    netWeight?: SortOrderInput | SortOrder
+    stoneWeight?: SortOrderInput | SortOrder
+    metalCost?: SortOrderInput | SortOrder
+    stoneCost?: SortOrderInput | SortOrder
+    makingCost?: SortOrderInput | SortOrder
+    salePrice?: SortOrderInput | SortOrder
+    purity?: SortOrderInput | SortOrder
+    designCode?: SortOrderInput | SortOrder
+    modelName?: SortOrderInput | SortOrder
+    categoryName?: SortOrderInput | SortOrder
     _count?: StockTransferItemCountOrderByAggregateInput
     _avg?: StockTransferItemAvgOrderByAggregateInput
     _max?: StockTransferItemMaxOrderByAggregateInput
@@ -155172,12 +155765,25 @@ export namespace Prisma {
     NOT?: StockTransferItemScalarWhereWithAggregatesInput | StockTransferItemScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"StockTransferItem"> | number
     transferId?: IntWithAggregatesFilter<"StockTransferItem"> | number
-    productId?: IntWithAggregatesFilter<"StockTransferItem"> | number
+    productId?: IntNullableWithAggregatesFilter<"StockTransferItem"> | number | null
+    barcodeId?: IntNullableWithAggregatesFilter<"StockTransferItem"> | number | null
+    barcodeNo?: StringNullableWithAggregatesFilter<"StockTransferItem"> | string | null
     quantity?: IntWithAggregatesFilter<"StockTransferItem"> | number
     unitCost?: DecimalWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
+    grossWeight?: DecimalNullableWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    netWeight?: DecimalNullableWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: DecimalNullableWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    metalCost?: DecimalNullableWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: DecimalNullableWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    makingCost?: DecimalNullableWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    salePrice?: DecimalNullableWithAggregatesFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    purity?: StringNullableWithAggregatesFilter<"StockTransferItem"> | string | null
+    designCode?: StringNullableWithAggregatesFilter<"StockTransferItem"> | string | null
+    modelName?: StringNullableWithAggregatesFilter<"StockTransferItem"> | string | null
+    categoryName?: StringNullableWithAggregatesFilter<"StockTransferItem"> | string | null
   }
 
   export type BarcodeSettingWhereInput = {
@@ -165465,6 +166071,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -165498,6 +166105,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -165527,6 +166136,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -165560,6 +166170,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -165586,6 +166198,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -165619,6 +166232,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -165648,6 +166263,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -165681,6 +166297,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -165709,6 +166327,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
   }
 
   export type UserUpdateManyMutationInput = {
@@ -165726,6 +166345,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type UserUncheckedUpdateManyInput = {
@@ -165745,6 +166365,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type BranchCreateInput = {
@@ -168830,12 +169451,22 @@ export namespace Prisma {
   }
 
   export type StockTransferCreateInput = {
+    transferNo?: string | null
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserCreateNestedOneWithoutApprovedTransfersInput
+    createdBy?: UserCreateNestedOneWithoutCreatedTransfersInput
     fromBranch: BranchCreateNestedOneWithoutOutgoingTransfersInput
     receivedBy?: UserCreateNestedOneWithoutReceivedTransfersInput
     toBranch: BranchCreateNestedOneWithoutIncomingTransfersInput
@@ -168844,25 +169475,45 @@ export namespace Prisma {
 
   export type StockTransferUncheckedCreateInput = {
     id?: number
+    transferNo?: string | null
     fromBranchId: number
     toBranchId: number
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    createdById?: number | null
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedById?: number | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
     items?: StockTransferItemUncheckedCreateNestedManyWithoutTransferInput
   }
 
   export type StockTransferUpdateInput = {
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserUpdateOneWithoutApprovedTransfersNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedTransfersNestedInput
     fromBranch?: BranchUpdateOneRequiredWithoutOutgoingTransfersNestedInput
     receivedBy?: UserUpdateOneWithoutReceivedTransfersNestedInput
     toBranch?: BranchUpdateOneRequiredWithoutIncomingTransfersNestedInput
@@ -168871,123 +169522,252 @@ export namespace Prisma {
 
   export type StockTransferUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
     fromBranchId?: IntFieldUpdateOperationsInput | number
     toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableIntFieldUpdateOperationsInput | number | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     items?: StockTransferItemUncheckedUpdateManyWithoutTransferNestedInput
   }
 
   export type StockTransferCreateManyInput = {
     id?: number
+    transferNo?: string | null
     fromBranchId: number
     toBranchId: number
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    createdById?: number | null
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedById?: number | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockTransferUpdateManyMutationInput = {
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockTransferUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
     fromBranchId?: IntFieldUpdateOperationsInput | number
     toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableIntFieldUpdateOperationsInput | number | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockTransferItemCreateInput = {
-    quantity: number
+    barcodeId?: number | null
+    barcodeNo?: string | null
+    quantity?: number
     unitCost?: Decimal | DecimalJsLike | number | string
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     totalCost?: Decimal | DecimalJsLike | number | string
-    product: ProductCreateNestedOneWithoutTransferItemsInput
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    designCode?: string | null
+    modelName?: string | null
+    categoryName?: string | null
+    product?: ProductCreateNestedOneWithoutTransferItemsInput
     transfer: StockTransferCreateNestedOneWithoutItemsInput
   }
 
   export type StockTransferItemUncheckedCreateInput = {
     id?: number
     transferId: number
-    productId: number
-    quantity: number
+    productId?: number | null
+    barcodeId?: number | null
+    barcodeNo?: string | null
+    quantity?: number
     unitCost?: Decimal | DecimalJsLike | number | string
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     totalCost?: Decimal | DecimalJsLike | number | string
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    designCode?: string | null
+    modelName?: string | null
+    categoryName?: string | null
   }
 
   export type StockTransferItemUpdateInput = {
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeNo?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    product?: ProductUpdateOneRequiredWithoutTransferItemsNestedInput
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    modelName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
+    product?: ProductUpdateOneWithoutTransferItemsNestedInput
     transfer?: StockTransferUpdateOneRequiredWithoutItemsNestedInput
   }
 
   export type StockTransferItemUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
     transferId?: IntFieldUpdateOperationsInput | number
-    productId?: IntFieldUpdateOperationsInput | number
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeNo?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    modelName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type StockTransferItemCreateManyInput = {
     id?: number
     transferId: number
-    productId: number
-    quantity: number
+    productId?: number | null
+    barcodeId?: number | null
+    barcodeNo?: string | null
+    quantity?: number
     unitCost?: Decimal | DecimalJsLike | number | string
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     totalCost?: Decimal | DecimalJsLike | number | string
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    designCode?: string | null
+    modelName?: string | null
+    categoryName?: string | null
   }
 
   export type StockTransferItemUpdateManyMutationInput = {
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeNo?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    modelName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type StockTransferItemUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
     transferId?: IntFieldUpdateOperationsInput | number
-    productId?: IntFieldUpdateOperationsInput | number
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeNo?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    modelName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type BarcodeSettingCreateInput = {
@@ -180899,6 +181679,7 @@ export namespace Prisma {
     lastSeen?: SortOrder
     lastSessionId?: SortOrder
     themeColor?: SortOrder
+    isActive?: SortOrder
   }
 
   export type UserAvgOrderByAggregateInput = {
@@ -180924,6 +181705,7 @@ export namespace Prisma {
     lastSeen?: SortOrder
     lastSessionId?: SortOrder
     themeColor?: SortOrder
+    isActive?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
@@ -180942,6 +181724,7 @@ export namespace Prisma {
     lastSeen?: SortOrder
     lastSessionId?: SortOrder
     themeColor?: SortOrder
+    isActive?: SortOrder
   }
 
   export type UserSumOrderByAggregateInput = {
@@ -183343,55 +184126,102 @@ export namespace Prisma {
 
   export type StockTransferCountOrderByAggregateInput = {
     id?: SortOrder
+    transferNo?: SortOrder
     fromBranchId?: SortOrder
     toBranchId?: SortOrder
+    transferType?: SortOrder
     status?: SortOrder
     transferDate?: SortOrder
     remarks?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    createdById?: SortOrder
+    approvedById?: SortOrder
+    approvedAt?: SortOrder
+    dispatchedAt?: SortOrder
     receivedById?: SortOrder
     receivedAt?: SortOrder
+    totalGrossWt?: SortOrder
+    totalNetWt?: SortOrder
+    totalStoneWt?: SortOrder
+    totalValue?: SortOrder
   }
 
   export type StockTransferAvgOrderByAggregateInput = {
     id?: SortOrder
     fromBranchId?: SortOrder
     toBranchId?: SortOrder
+    createdById?: SortOrder
+    approvedById?: SortOrder
     receivedById?: SortOrder
+    totalGrossWt?: SortOrder
+    totalNetWt?: SortOrder
+    totalStoneWt?: SortOrder
+    totalValue?: SortOrder
   }
 
   export type StockTransferMaxOrderByAggregateInput = {
     id?: SortOrder
+    transferNo?: SortOrder
     fromBranchId?: SortOrder
     toBranchId?: SortOrder
+    transferType?: SortOrder
     status?: SortOrder
     transferDate?: SortOrder
     remarks?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    createdById?: SortOrder
+    approvedById?: SortOrder
+    approvedAt?: SortOrder
+    dispatchedAt?: SortOrder
     receivedById?: SortOrder
     receivedAt?: SortOrder
+    totalGrossWt?: SortOrder
+    totalNetWt?: SortOrder
+    totalStoneWt?: SortOrder
+    totalValue?: SortOrder
   }
 
   export type StockTransferMinOrderByAggregateInput = {
     id?: SortOrder
+    transferNo?: SortOrder
     fromBranchId?: SortOrder
     toBranchId?: SortOrder
+    transferType?: SortOrder
     status?: SortOrder
     transferDate?: SortOrder
     remarks?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    createdById?: SortOrder
+    approvedById?: SortOrder
+    approvedAt?: SortOrder
+    dispatchedAt?: SortOrder
     receivedById?: SortOrder
     receivedAt?: SortOrder
+    totalGrossWt?: SortOrder
+    totalNetWt?: SortOrder
+    totalStoneWt?: SortOrder
+    totalValue?: SortOrder
   }
 
   export type StockTransferSumOrderByAggregateInput = {
     id?: SortOrder
     fromBranchId?: SortOrder
     toBranchId?: SortOrder
+    createdById?: SortOrder
+    approvedById?: SortOrder
     receivedById?: SortOrder
+    totalGrossWt?: SortOrder
+    totalNetWt?: SortOrder
+    totalStoneWt?: SortOrder
+    totalValue?: SortOrder
+  }
+
+  export type ProductNullableRelationFilter = {
+    is?: ProductWhereInput | null
+    isNot?: ProductWhereInput | null
   }
 
   export type StockTransferRelationFilter = {
@@ -183403,55 +184233,110 @@ export namespace Prisma {
     id?: SortOrder
     transferId?: SortOrder
     productId?: SortOrder
+    barcodeId?: SortOrder
+    barcodeNo?: SortOrder
     quantity?: SortOrder
     unitCost?: SortOrder
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     totalCost?: SortOrder
+    grossWeight?: SortOrder
+    netWeight?: SortOrder
+    stoneWeight?: SortOrder
+    metalCost?: SortOrder
+    stoneCost?: SortOrder
+    makingCost?: SortOrder
+    salePrice?: SortOrder
+    purity?: SortOrder
+    designCode?: SortOrder
+    modelName?: SortOrder
+    categoryName?: SortOrder
   }
 
   export type StockTransferItemAvgOrderByAggregateInput = {
     id?: SortOrder
     transferId?: SortOrder
     productId?: SortOrder
+    barcodeId?: SortOrder
     quantity?: SortOrder
     unitCost?: SortOrder
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     totalCost?: SortOrder
+    grossWeight?: SortOrder
+    netWeight?: SortOrder
+    stoneWeight?: SortOrder
+    metalCost?: SortOrder
+    stoneCost?: SortOrder
+    makingCost?: SortOrder
+    salePrice?: SortOrder
   }
 
   export type StockTransferItemMaxOrderByAggregateInput = {
     id?: SortOrder
     transferId?: SortOrder
     productId?: SortOrder
+    barcodeId?: SortOrder
+    barcodeNo?: SortOrder
     quantity?: SortOrder
     unitCost?: SortOrder
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     totalCost?: SortOrder
+    grossWeight?: SortOrder
+    netWeight?: SortOrder
+    stoneWeight?: SortOrder
+    metalCost?: SortOrder
+    stoneCost?: SortOrder
+    makingCost?: SortOrder
+    salePrice?: SortOrder
+    purity?: SortOrder
+    designCode?: SortOrder
+    modelName?: SortOrder
+    categoryName?: SortOrder
   }
 
   export type StockTransferItemMinOrderByAggregateInput = {
     id?: SortOrder
     transferId?: SortOrder
     productId?: SortOrder
+    barcodeId?: SortOrder
+    barcodeNo?: SortOrder
     quantity?: SortOrder
     unitCost?: SortOrder
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     totalCost?: SortOrder
+    grossWeight?: SortOrder
+    netWeight?: SortOrder
+    stoneWeight?: SortOrder
+    metalCost?: SortOrder
+    stoneCost?: SortOrder
+    makingCost?: SortOrder
+    salePrice?: SortOrder
+    purity?: SortOrder
+    designCode?: SortOrder
+    modelName?: SortOrder
+    categoryName?: SortOrder
   }
 
   export type StockTransferItemSumOrderByAggregateInput = {
     id?: SortOrder
     transferId?: SortOrder
     productId?: SortOrder
+    barcodeId?: SortOrder
     quantity?: SortOrder
     unitCost?: SortOrder
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     totalCost?: SortOrder
+    grossWeight?: SortOrder
+    netWeight?: SortOrder
+    stoneWeight?: SortOrder
+    metalCost?: SortOrder
+    stoneCost?: SortOrder
+    makingCost?: SortOrder
+    salePrice?: SortOrder
   }
 
   export type FloatFilter<$PrismaModel = never> = {
@@ -186073,11 +186958,6 @@ export namespace Prisma {
   export type ProductModelNullableRelationFilter = {
     is?: ProductModelWhereInput | null
     isNot?: ProductModelWhereInput | null
-  }
-
-  export type ProductNullableRelationFilter = {
-    is?: ProductWhereInput | null
-    isNot?: ProductWhereInput | null
   }
 
   export type PurchaseNullableRelationFilter = {
@@ -191029,6 +191909,20 @@ export namespace Prisma {
     connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
   }
 
+  export type StockTransferCreateNestedManyWithoutApprovedByInput = {
+    create?: XOR<StockTransferCreateWithoutApprovedByInput, StockTransferUncheckedCreateWithoutApprovedByInput> | StockTransferCreateWithoutApprovedByInput[] | StockTransferUncheckedCreateWithoutApprovedByInput[]
+    connectOrCreate?: StockTransferCreateOrConnectWithoutApprovedByInput | StockTransferCreateOrConnectWithoutApprovedByInput[]
+    createMany?: StockTransferCreateManyApprovedByInputEnvelope
+    connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+  }
+
+  export type StockTransferCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<StockTransferCreateWithoutCreatedByInput, StockTransferUncheckedCreateWithoutCreatedByInput> | StockTransferCreateWithoutCreatedByInput[] | StockTransferUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: StockTransferCreateOrConnectWithoutCreatedByInput | StockTransferCreateOrConnectWithoutCreatedByInput[]
+    createMany?: StockTransferCreateManyCreatedByInputEnvelope
+    connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+  }
+
   export type StockVerificationCreateNestedManyWithoutVerifiedByInput = {
     create?: XOR<StockVerificationCreateWithoutVerifiedByInput, StockVerificationUncheckedCreateWithoutVerifiedByInput> | StockVerificationCreateWithoutVerifiedByInput[] | StockVerificationUncheckedCreateWithoutVerifiedByInput[]
     connectOrCreate?: StockVerificationCreateOrConnectWithoutVerifiedByInput | StockVerificationCreateOrConnectWithoutVerifiedByInput[]
@@ -191324,6 +192218,20 @@ export namespace Prisma {
     create?: XOR<StockTransferCreateWithoutReceivedByInput, StockTransferUncheckedCreateWithoutReceivedByInput> | StockTransferCreateWithoutReceivedByInput[] | StockTransferUncheckedCreateWithoutReceivedByInput[]
     connectOrCreate?: StockTransferCreateOrConnectWithoutReceivedByInput | StockTransferCreateOrConnectWithoutReceivedByInput[]
     createMany?: StockTransferCreateManyReceivedByInputEnvelope
+    connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+  }
+
+  export type StockTransferUncheckedCreateNestedManyWithoutApprovedByInput = {
+    create?: XOR<StockTransferCreateWithoutApprovedByInput, StockTransferUncheckedCreateWithoutApprovedByInput> | StockTransferCreateWithoutApprovedByInput[] | StockTransferUncheckedCreateWithoutApprovedByInput[]
+    connectOrCreate?: StockTransferCreateOrConnectWithoutApprovedByInput | StockTransferCreateOrConnectWithoutApprovedByInput[]
+    createMany?: StockTransferCreateManyApprovedByInputEnvelope
+    connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+  }
+
+  export type StockTransferUncheckedCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<StockTransferCreateWithoutCreatedByInput, StockTransferUncheckedCreateWithoutCreatedByInput> | StockTransferCreateWithoutCreatedByInput[] | StockTransferUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: StockTransferCreateOrConnectWithoutCreatedByInput | StockTransferCreateOrConnectWithoutCreatedByInput[]
+    createMany?: StockTransferCreateManyCreatedByInputEnvelope
     connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
   }
 
@@ -191880,6 +192788,34 @@ export namespace Prisma {
     connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
     update?: StockTransferUpdateWithWhereUniqueWithoutReceivedByInput | StockTransferUpdateWithWhereUniqueWithoutReceivedByInput[]
     updateMany?: StockTransferUpdateManyWithWhereWithoutReceivedByInput | StockTransferUpdateManyWithWhereWithoutReceivedByInput[]
+    deleteMany?: StockTransferScalarWhereInput | StockTransferScalarWhereInput[]
+  }
+
+  export type StockTransferUpdateManyWithoutApprovedByNestedInput = {
+    create?: XOR<StockTransferCreateWithoutApprovedByInput, StockTransferUncheckedCreateWithoutApprovedByInput> | StockTransferCreateWithoutApprovedByInput[] | StockTransferUncheckedCreateWithoutApprovedByInput[]
+    connectOrCreate?: StockTransferCreateOrConnectWithoutApprovedByInput | StockTransferCreateOrConnectWithoutApprovedByInput[]
+    upsert?: StockTransferUpsertWithWhereUniqueWithoutApprovedByInput | StockTransferUpsertWithWhereUniqueWithoutApprovedByInput[]
+    createMany?: StockTransferCreateManyApprovedByInputEnvelope
+    set?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    disconnect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    delete?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    update?: StockTransferUpdateWithWhereUniqueWithoutApprovedByInput | StockTransferUpdateWithWhereUniqueWithoutApprovedByInput[]
+    updateMany?: StockTransferUpdateManyWithWhereWithoutApprovedByInput | StockTransferUpdateManyWithWhereWithoutApprovedByInput[]
+    deleteMany?: StockTransferScalarWhereInput | StockTransferScalarWhereInput[]
+  }
+
+  export type StockTransferUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<StockTransferCreateWithoutCreatedByInput, StockTransferUncheckedCreateWithoutCreatedByInput> | StockTransferCreateWithoutCreatedByInput[] | StockTransferUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: StockTransferCreateOrConnectWithoutCreatedByInput | StockTransferCreateOrConnectWithoutCreatedByInput[]
+    upsert?: StockTransferUpsertWithWhereUniqueWithoutCreatedByInput | StockTransferUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: StockTransferCreateManyCreatedByInputEnvelope
+    set?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    disconnect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    delete?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    update?: StockTransferUpdateWithWhereUniqueWithoutCreatedByInput | StockTransferUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: StockTransferUpdateManyWithWhereWithoutCreatedByInput | StockTransferUpdateManyWithWhereWithoutCreatedByInput[]
     deleteMany?: StockTransferScalarWhereInput | StockTransferScalarWhereInput[]
   }
 
@@ -192481,6 +193417,34 @@ export namespace Prisma {
     connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
     update?: StockTransferUpdateWithWhereUniqueWithoutReceivedByInput | StockTransferUpdateWithWhereUniqueWithoutReceivedByInput[]
     updateMany?: StockTransferUpdateManyWithWhereWithoutReceivedByInput | StockTransferUpdateManyWithWhereWithoutReceivedByInput[]
+    deleteMany?: StockTransferScalarWhereInput | StockTransferScalarWhereInput[]
+  }
+
+  export type StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput = {
+    create?: XOR<StockTransferCreateWithoutApprovedByInput, StockTransferUncheckedCreateWithoutApprovedByInput> | StockTransferCreateWithoutApprovedByInput[] | StockTransferUncheckedCreateWithoutApprovedByInput[]
+    connectOrCreate?: StockTransferCreateOrConnectWithoutApprovedByInput | StockTransferCreateOrConnectWithoutApprovedByInput[]
+    upsert?: StockTransferUpsertWithWhereUniqueWithoutApprovedByInput | StockTransferUpsertWithWhereUniqueWithoutApprovedByInput[]
+    createMany?: StockTransferCreateManyApprovedByInputEnvelope
+    set?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    disconnect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    delete?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    update?: StockTransferUpdateWithWhereUniqueWithoutApprovedByInput | StockTransferUpdateWithWhereUniqueWithoutApprovedByInput[]
+    updateMany?: StockTransferUpdateManyWithWhereWithoutApprovedByInput | StockTransferUpdateManyWithWhereWithoutApprovedByInput[]
+    deleteMany?: StockTransferScalarWhereInput | StockTransferScalarWhereInput[]
+  }
+
+  export type StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<StockTransferCreateWithoutCreatedByInput, StockTransferUncheckedCreateWithoutCreatedByInput> | StockTransferCreateWithoutCreatedByInput[] | StockTransferUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: StockTransferCreateOrConnectWithoutCreatedByInput | StockTransferCreateOrConnectWithoutCreatedByInput[]
+    upsert?: StockTransferUpsertWithWhereUniqueWithoutCreatedByInput | StockTransferUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: StockTransferCreateManyCreatedByInputEnvelope
+    set?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    disconnect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    delete?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    connect?: StockTransferWhereUniqueInput | StockTransferWhereUniqueInput[]
+    update?: StockTransferUpdateWithWhereUniqueWithoutCreatedByInput | StockTransferUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: StockTransferUpdateManyWithWhereWithoutCreatedByInput | StockTransferUpdateManyWithWhereWithoutCreatedByInput[]
     deleteMany?: StockTransferScalarWhereInput | StockTransferScalarWhereInput[]
   }
 
@@ -197167,6 +198131,18 @@ export namespace Prisma {
     update?: XOR<XOR<QuotationUpdateToOneWithWhereWithoutItemsInput, QuotationUpdateWithoutItemsInput>, QuotationUncheckedUpdateWithoutItemsInput>
   }
 
+  export type UserCreateNestedOneWithoutApprovedTransfersInput = {
+    create?: XOR<UserCreateWithoutApprovedTransfersInput, UserUncheckedCreateWithoutApprovedTransfersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutApprovedTransfersInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutCreatedTransfersInput = {
+    create?: XOR<UserCreateWithoutCreatedTransfersInput, UserUncheckedCreateWithoutCreatedTransfersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreatedTransfersInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type BranchCreateNestedOneWithoutOutgoingTransfersInput = {
     create?: XOR<BranchCreateWithoutOutgoingTransfersInput, BranchUncheckedCreateWithoutOutgoingTransfersInput>
     connectOrCreate?: BranchCreateOrConnectWithoutOutgoingTransfersInput
@@ -197197,6 +198173,26 @@ export namespace Prisma {
     connectOrCreate?: StockTransferItemCreateOrConnectWithoutTransferInput | StockTransferItemCreateOrConnectWithoutTransferInput[]
     createMany?: StockTransferItemCreateManyTransferInputEnvelope
     connect?: StockTransferItemWhereUniqueInput | StockTransferItemWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneWithoutApprovedTransfersNestedInput = {
+    create?: XOR<UserCreateWithoutApprovedTransfersInput, UserUncheckedCreateWithoutApprovedTransfersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutApprovedTransfersInput
+    upsert?: UserUpsertWithoutApprovedTransfersInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutApprovedTransfersInput, UserUpdateWithoutApprovedTransfersInput>, UserUncheckedUpdateWithoutApprovedTransfersInput>
+  }
+
+  export type UserUpdateOneWithoutCreatedTransfersNestedInput = {
+    create?: XOR<UserCreateWithoutCreatedTransfersInput, UserUncheckedCreateWithoutCreatedTransfersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreatedTransfersInput
+    upsert?: UserUpsertWithoutCreatedTransfersInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutCreatedTransfersInput, UserUpdateWithoutCreatedTransfersInput>, UserUncheckedUpdateWithoutCreatedTransfersInput>
   }
 
   export type BranchUpdateOneRequiredWithoutOutgoingTransfersNestedInput = {
@@ -197265,10 +198261,12 @@ export namespace Prisma {
     connect?: StockTransferWhereUniqueInput
   }
 
-  export type ProductUpdateOneRequiredWithoutTransferItemsNestedInput = {
+  export type ProductUpdateOneWithoutTransferItemsNestedInput = {
     create?: XOR<ProductCreateWithoutTransferItemsInput, ProductUncheckedCreateWithoutTransferItemsInput>
     connectOrCreate?: ProductCreateOrConnectWithoutTransferItemsInput
     upsert?: ProductUpsertWithoutTransferItemsInput
+    disconnect?: ProductWhereInput | boolean
+    delete?: ProductWhereInput | boolean
     connect?: ProductWhereUniqueInput
     update?: XOR<XOR<ProductUpdateToOneWithWhereWithoutTransferItemsInput, ProductUpdateWithoutTransferItemsInput>, ProductUncheckedUpdateWithoutTransferItemsInput>
   }
@@ -204921,12 +205919,22 @@ export namespace Prisma {
   }
 
   export type StockTransferCreateWithoutReceivedByInput = {
+    transferNo?: string | null
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserCreateNestedOneWithoutApprovedTransfersInput
+    createdBy?: UserCreateNestedOneWithoutCreatedTransfersInput
     fromBranch: BranchCreateNestedOneWithoutOutgoingTransfersInput
     toBranch: BranchCreateNestedOneWithoutIncomingTransfersInput
     items?: StockTransferItemCreateNestedManyWithoutTransferInput
@@ -204934,14 +205942,24 @@ export namespace Prisma {
 
   export type StockTransferUncheckedCreateWithoutReceivedByInput = {
     id?: number
+    transferNo?: string | null
     fromBranchId: number
     toBranchId: number
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    createdById?: number | null
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
     items?: StockTransferItemUncheckedCreateNestedManyWithoutTransferInput
   }
 
@@ -204952,6 +205970,116 @@ export namespace Prisma {
 
   export type StockTransferCreateManyReceivedByInputEnvelope = {
     data: StockTransferCreateManyReceivedByInput | StockTransferCreateManyReceivedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type StockTransferCreateWithoutApprovedByInput = {
+    transferNo?: string | null
+    transferType?: string
+    status?: string
+    transferDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
+    receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+    createdBy?: UserCreateNestedOneWithoutCreatedTransfersInput
+    fromBranch: BranchCreateNestedOneWithoutOutgoingTransfersInput
+    receivedBy?: UserCreateNestedOneWithoutReceivedTransfersInput
+    toBranch: BranchCreateNestedOneWithoutIncomingTransfersInput
+    items?: StockTransferItemCreateNestedManyWithoutTransferInput
+  }
+
+  export type StockTransferUncheckedCreateWithoutApprovedByInput = {
+    id?: number
+    transferNo?: string | null
+    fromBranchId: number
+    toBranchId: number
+    transferType?: string
+    status?: string
+    transferDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
+    receivedById?: number | null
+    receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+    items?: StockTransferItemUncheckedCreateNestedManyWithoutTransferInput
+  }
+
+  export type StockTransferCreateOrConnectWithoutApprovedByInput = {
+    where: StockTransferWhereUniqueInput
+    create: XOR<StockTransferCreateWithoutApprovedByInput, StockTransferUncheckedCreateWithoutApprovedByInput>
+  }
+
+  export type StockTransferCreateManyApprovedByInputEnvelope = {
+    data: StockTransferCreateManyApprovedByInput | StockTransferCreateManyApprovedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type StockTransferCreateWithoutCreatedByInput = {
+    transferNo?: string | null
+    transferType?: string
+    status?: string
+    transferDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
+    receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserCreateNestedOneWithoutApprovedTransfersInput
+    fromBranch: BranchCreateNestedOneWithoutOutgoingTransfersInput
+    receivedBy?: UserCreateNestedOneWithoutReceivedTransfersInput
+    toBranch: BranchCreateNestedOneWithoutIncomingTransfersInput
+    items?: StockTransferItemCreateNestedManyWithoutTransferInput
+  }
+
+  export type StockTransferUncheckedCreateWithoutCreatedByInput = {
+    id?: number
+    transferNo?: string | null
+    fromBranchId: number
+    toBranchId: number
+    transferType?: string
+    status?: string
+    transferDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
+    receivedById?: number | null
+    receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+    items?: StockTransferItemUncheckedCreateNestedManyWithoutTransferInput
+  }
+
+  export type StockTransferCreateOrConnectWithoutCreatedByInput = {
+    where: StockTransferWhereUniqueInput
+    create: XOR<StockTransferCreateWithoutCreatedByInput, StockTransferUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type StockTransferCreateManyCreatedByInputEnvelope = {
+    data: StockTransferCreateManyCreatedByInput | StockTransferCreateManyCreatedByInput[]
     skipDuplicates?: boolean
   }
 
@@ -206553,15 +207681,57 @@ export namespace Prisma {
     OR?: StockTransferScalarWhereInput[]
     NOT?: StockTransferScalarWhereInput | StockTransferScalarWhereInput[]
     id?: IntFilter<"StockTransfer"> | number
+    transferNo?: StringNullableFilter<"StockTransfer"> | string | null
     fromBranchId?: IntFilter<"StockTransfer"> | number
     toBranchId?: IntFilter<"StockTransfer"> | number
+    transferType?: StringFilter<"StockTransfer"> | string
     status?: StringFilter<"StockTransfer"> | string
     transferDate?: DateTimeFilter<"StockTransfer"> | Date | string
     remarks?: StringNullableFilter<"StockTransfer"> | string | null
     createdAt?: DateTimeFilter<"StockTransfer"> | Date | string
     updatedAt?: DateTimeFilter<"StockTransfer"> | Date | string
+    createdById?: IntNullableFilter<"StockTransfer"> | number | null
+    approvedById?: IntNullableFilter<"StockTransfer"> | number | null
+    approvedAt?: DateTimeNullableFilter<"StockTransfer"> | Date | string | null
+    dispatchedAt?: DateTimeNullableFilter<"StockTransfer"> | Date | string | null
     receivedById?: IntNullableFilter<"StockTransfer"> | number | null
     receivedAt?: DateTimeNullableFilter<"StockTransfer"> | Date | string | null
+    totalGrossWt?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+    totalValue?: DecimalNullableFilter<"StockTransfer"> | Decimal | DecimalJsLike | number | string | null
+  }
+
+  export type StockTransferUpsertWithWhereUniqueWithoutApprovedByInput = {
+    where: StockTransferWhereUniqueInput
+    update: XOR<StockTransferUpdateWithoutApprovedByInput, StockTransferUncheckedUpdateWithoutApprovedByInput>
+    create: XOR<StockTransferCreateWithoutApprovedByInput, StockTransferUncheckedCreateWithoutApprovedByInput>
+  }
+
+  export type StockTransferUpdateWithWhereUniqueWithoutApprovedByInput = {
+    where: StockTransferWhereUniqueInput
+    data: XOR<StockTransferUpdateWithoutApprovedByInput, StockTransferUncheckedUpdateWithoutApprovedByInput>
+  }
+
+  export type StockTransferUpdateManyWithWhereWithoutApprovedByInput = {
+    where: StockTransferScalarWhereInput
+    data: XOR<StockTransferUpdateManyMutationInput, StockTransferUncheckedUpdateManyWithoutApprovedByInput>
+  }
+
+  export type StockTransferUpsertWithWhereUniqueWithoutCreatedByInput = {
+    where: StockTransferWhereUniqueInput
+    update: XOR<StockTransferUpdateWithoutCreatedByInput, StockTransferUncheckedUpdateWithoutCreatedByInput>
+    create: XOR<StockTransferCreateWithoutCreatedByInput, StockTransferUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type StockTransferUpdateWithWhereUniqueWithoutCreatedByInput = {
+    where: StockTransferWhereUniqueInput
+    data: XOR<StockTransferUpdateWithoutCreatedByInput, StockTransferUncheckedUpdateWithoutCreatedByInput>
+  }
+
+  export type StockTransferUpdateManyWithWhereWithoutCreatedByInput = {
+    where: StockTransferScalarWhereInput
+    data: XOR<StockTransferUpdateManyMutationInput, StockTransferUncheckedUpdateManyWithoutCreatedByInput>
   }
 
   export type StockVerificationUpsertWithWhereUniqueWithoutVerifiedByInput = {
@@ -208416,12 +209586,22 @@ export namespace Prisma {
   }
 
   export type StockTransferCreateWithoutFromBranchInput = {
+    transferNo?: string | null
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserCreateNestedOneWithoutApprovedTransfersInput
+    createdBy?: UserCreateNestedOneWithoutCreatedTransfersInput
     receivedBy?: UserCreateNestedOneWithoutReceivedTransfersInput
     toBranch: BranchCreateNestedOneWithoutIncomingTransfersInput
     items?: StockTransferItemCreateNestedManyWithoutTransferInput
@@ -208429,14 +209609,24 @@ export namespace Prisma {
 
   export type StockTransferUncheckedCreateWithoutFromBranchInput = {
     id?: number
+    transferNo?: string | null
     toBranchId: number
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    createdById?: number | null
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedById?: number | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
     items?: StockTransferItemUncheckedCreateNestedManyWithoutTransferInput
   }
 
@@ -208451,12 +209641,22 @@ export namespace Prisma {
   }
 
   export type StockTransferCreateWithoutToBranchInput = {
+    transferNo?: string | null
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserCreateNestedOneWithoutApprovedTransfersInput
+    createdBy?: UserCreateNestedOneWithoutCreatedTransfersInput
     fromBranch: BranchCreateNestedOneWithoutOutgoingTransfersInput
     receivedBy?: UserCreateNestedOneWithoutReceivedTransfersInput
     items?: StockTransferItemCreateNestedManyWithoutTransferInput
@@ -208464,14 +209664,24 @@ export namespace Prisma {
 
   export type StockTransferUncheckedCreateWithoutToBranchInput = {
     id?: number
+    transferNo?: string | null
     fromBranchId: number
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    createdById?: number | null
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedById?: number | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
     items?: StockTransferItemUncheckedCreateNestedManyWithoutTransferInput
   }
 
@@ -208609,6 +209819,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -208642,6 +209853,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherCreateNestedManyWithoutCreatorInput
@@ -208669,6 +209882,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -208702,6 +209916,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -210044,6 +211260,7 @@ export namespace Prisma {
     lastSeen?: DateTimeNullableFilter<"User"> | Date | string | null
     lastSessionId?: StringNullableFilter<"User"> | string | null
     themeColor?: StringNullableFilter<"User"> | string | null
+    isActive?: BoolFilter<"User"> | boolean
   }
 
   export type VoucherUpsertWithWhereUniqueWithoutBranchInput = {
@@ -213860,22 +215077,48 @@ export namespace Prisma {
   }
 
   export type StockTransferItemCreateWithoutProductInput = {
-    quantity: number
+    barcodeId?: number | null
+    barcodeNo?: string | null
+    quantity?: number
     unitCost?: Decimal | DecimalJsLike | number | string
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     totalCost?: Decimal | DecimalJsLike | number | string
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    designCode?: string | null
+    modelName?: string | null
+    categoryName?: string | null
     transfer: StockTransferCreateNestedOneWithoutItemsInput
   }
 
   export type StockTransferItemUncheckedCreateWithoutProductInput = {
     id?: number
     transferId: number
-    quantity: number
+    barcodeId?: number | null
+    barcodeNo?: string | null
+    quantity?: number
     unitCost?: Decimal | DecimalJsLike | number | string
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     totalCost?: Decimal | DecimalJsLike | number | string
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    designCode?: string | null
+    modelName?: string | null
+    categoryName?: string | null
   }
 
   export type StockTransferItemCreateOrConnectWithoutProductInput = {
@@ -214458,12 +215701,25 @@ export namespace Prisma {
     NOT?: StockTransferItemScalarWhereInput | StockTransferItemScalarWhereInput[]
     id?: IntFilter<"StockTransferItem"> | number
     transferId?: IntFilter<"StockTransferItem"> | number
-    productId?: IntFilter<"StockTransferItem"> | number
+    productId?: IntNullableFilter<"StockTransferItem"> | number | null
+    barcodeId?: IntNullableFilter<"StockTransferItem"> | number | null
+    barcodeNo?: StringNullableFilter<"StockTransferItem"> | string | null
     quantity?: IntFilter<"StockTransferItem"> | number
     unitCost?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string
+    grossWeight?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    netWeight?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    metalCost?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    makingCost?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    salePrice?: DecimalNullableFilter<"StockTransferItem"> | Decimal | DecimalJsLike | number | string | null
+    purity?: StringNullableFilter<"StockTransferItem"> | string | null
+    designCode?: StringNullableFilter<"StockTransferItem"> | string | null
+    modelName?: StringNullableFilter<"StockTransferItem"> | string | null
+    categoryName?: StringNullableFilter<"StockTransferItem"> | string | null
   }
 
   export type StockVerificationItemUpsertWithWhereUniqueWithoutProductInput = {
@@ -216086,6 +217342,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -216118,6 +217375,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -216147,6 +217406,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -216179,6 +217439,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -216440,6 +217702,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -216472,6 +217735,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -216501,6 +217766,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -216533,6 +217799,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -217082,6 +218350,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -217114,6 +218383,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -217143,6 +218414,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -217175,6 +218447,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -217638,6 +218912,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -217670,6 +218945,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -217699,6 +218976,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -217731,6 +219009,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -218413,6 +219693,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -218445,6 +219726,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -218474,6 +219757,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -218506,6 +219790,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -218537,6 +219823,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -218569,6 +219856,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -218598,6 +219887,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -218630,6 +219920,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -218790,6 +220082,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -218822,6 +220115,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -218851,6 +220146,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -218883,6 +220179,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -218920,6 +220218,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -218952,6 +220251,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -218981,6 +220282,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -219013,6 +220315,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -221220,6 +222524,266 @@ export namespace Prisma {
     payments?: PaymentUncheckedUpdateManyWithoutQuotationNestedInput
   }
 
+  export type UserCreateWithoutApprovedTransfersInput = {
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutSalesmanInput
+    deals?: DealCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileCreateNestedOneWithoutUserInput
+    leads?: LeadCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    payrolls?: PayrollCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceCreateNestedManyWithoutUserInput
+    sales?: SaleCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
+    notes?: StickyNoteCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
+    verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    vouchers?: VoucherCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestCreateNestedManyWithoutRequestedByInput
+  }
+
+  export type UserUncheckedCreateWithoutApprovedTransfersInput = {
+    id?: number
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    branchId?: number | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogUncheckedCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageUncheckedCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutSalesmanInput
+    deals?: DealUncheckedCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileUncheckedCreateNestedOneWithoutUserInput
+    leads?: LeadUncheckedCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestUncheckedCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestUncheckedCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    payrolls?: PayrollUncheckedCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueUncheckedCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemUncheckedCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutUserInput
+    sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
+    notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceUncheckedCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  }
+
+  export type UserCreateOrConnectWithoutApprovedTransfersInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutApprovedTransfersInput, UserUncheckedCreateWithoutApprovedTransfersInput>
+  }
+
+  export type UserCreateWithoutCreatedTransfersInput = {
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutSalesmanInput
+    deals?: DealCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileCreateNestedOneWithoutUserInput
+    leads?: LeadCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    payrolls?: PayrollCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceCreateNestedManyWithoutUserInput
+    sales?: SaleCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
+    notes?: StickyNoteCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    vouchers?: VoucherCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestCreateNestedManyWithoutRequestedByInput
+  }
+
+  export type UserUncheckedCreateWithoutCreatedTransfersInput = {
+    id?: number
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    branchId?: number | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogUncheckedCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageUncheckedCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutSalesmanInput
+    deals?: DealUncheckedCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileUncheckedCreateNestedOneWithoutUserInput
+    leads?: LeadUncheckedCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestUncheckedCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestUncheckedCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    payrolls?: PayrollUncheckedCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueUncheckedCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemUncheckedCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutUserInput
+    sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
+    notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceUncheckedCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  }
+
+  export type UserCreateOrConnectWithoutCreatedTransfersInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutCreatedTransfersInput, UserUncheckedCreateWithoutCreatedTransfersInput>
+  }
+
   export type BranchCreateWithoutOutgoingTransfersInput = {
     name: string
     type?: string
@@ -221363,6 +222927,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -221395,6 +222960,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -221424,6 +222991,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -221456,6 +223024,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -221601,22 +223171,48 @@ export namespace Prisma {
   }
 
   export type StockTransferItemCreateWithoutTransferInput = {
-    quantity: number
+    barcodeId?: number | null
+    barcodeNo?: string | null
+    quantity?: number
     unitCost?: Decimal | DecimalJsLike | number | string
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     totalCost?: Decimal | DecimalJsLike | number | string
-    product: ProductCreateNestedOneWithoutTransferItemsInput
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    designCode?: string | null
+    modelName?: string | null
+    categoryName?: string | null
+    product?: ProductCreateNestedOneWithoutTransferItemsInput
   }
 
   export type StockTransferItemUncheckedCreateWithoutTransferInput = {
     id?: number
-    productId: number
-    quantity: number
+    productId?: number | null
+    barcodeId?: number | null
+    barcodeNo?: string | null
+    quantity?: number
     unitCost?: Decimal | DecimalJsLike | number | string
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     totalCost?: Decimal | DecimalJsLike | number | string
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    designCode?: string | null
+    modelName?: string | null
+    categoryName?: string | null
   }
 
   export type StockTransferItemCreateOrConnectWithoutTransferInput = {
@@ -221627,6 +223223,278 @@ export namespace Prisma {
   export type StockTransferItemCreateManyTransferInputEnvelope = {
     data: StockTransferItemCreateManyTransferInput | StockTransferItemCreateManyTransferInput[]
     skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutApprovedTransfersInput = {
+    update: XOR<UserUpdateWithoutApprovedTransfersInput, UserUncheckedUpdateWithoutApprovedTransfersInput>
+    create: XOR<UserCreateWithoutApprovedTransfersInput, UserUncheckedCreateWithoutApprovedTransfersInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutApprovedTransfersInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutApprovedTransfersInput, UserUncheckedUpdateWithoutApprovedTransfersInput>
+  }
+
+  export type UserUpdateWithoutApprovedTransfersInput = {
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUpdateOneWithoutUserNestedInput
+    leads?: LeadUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUpdateManyWithoutUserNestedInput
+    sales?: SaleUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
+    verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    vouchers?: VoucherUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUpdateManyWithoutRequestedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutApprovedTransfersInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUncheckedUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUncheckedUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUncheckedUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUncheckedUpdateOneWithoutUserNestedInput
+    leads?: LeadUncheckedUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUncheckedUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUncheckedUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUncheckedUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUncheckedUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUncheckedUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUncheckedUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutUserNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUncheckedUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  }
+
+  export type UserUpsertWithoutCreatedTransfersInput = {
+    update: XOR<UserUpdateWithoutCreatedTransfersInput, UserUncheckedUpdateWithoutCreatedTransfersInput>
+    create: XOR<UserCreateWithoutCreatedTransfersInput, UserUncheckedCreateWithoutCreatedTransfersInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutCreatedTransfersInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutCreatedTransfersInput, UserUncheckedUpdateWithoutCreatedTransfersInput>
+  }
+
+  export type UserUpdateWithoutCreatedTransfersInput = {
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUpdateOneWithoutUserNestedInput
+    leads?: LeadUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUpdateManyWithoutUserNestedInput
+    sales?: SaleUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    vouchers?: VoucherUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUpdateManyWithoutRequestedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutCreatedTransfersInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUncheckedUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUncheckedUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUncheckedUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUncheckedUpdateOneWithoutUserNestedInput
+    leads?: LeadUncheckedUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUncheckedUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUncheckedUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUncheckedUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUncheckedUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUncheckedUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUncheckedUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutUserNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUncheckedUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedUpdateManyWithoutRequestedByNestedInput
   }
 
   export type BranchUpsertWithoutOutgoingTransfersInput = {
@@ -221789,6 +223657,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -221821,6 +223690,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -221850,6 +223721,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -221882,6 +223754,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -222156,12 +224030,22 @@ export namespace Prisma {
   }
 
   export type StockTransferCreateWithoutItemsInput = {
+    transferNo?: string | null
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserCreateNestedOneWithoutApprovedTransfersInput
+    createdBy?: UserCreateNestedOneWithoutCreatedTransfersInput
     fromBranch: BranchCreateNestedOneWithoutOutgoingTransfersInput
     receivedBy?: UserCreateNestedOneWithoutReceivedTransfersInput
     toBranch: BranchCreateNestedOneWithoutIncomingTransfersInput
@@ -222169,15 +224053,25 @@ export namespace Prisma {
 
   export type StockTransferUncheckedCreateWithoutItemsInput = {
     id?: number
+    transferNo?: string | null
     fromBranchId: number
     toBranchId: number
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    createdById?: number | null
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedById?: number | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockTransferCreateOrConnectWithoutItemsInput = {
@@ -222315,12 +224209,22 @@ export namespace Prisma {
   }
 
   export type StockTransferUpdateWithoutItemsInput = {
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserUpdateOneWithoutApprovedTransfersNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedTransfersNestedInput
     fromBranch?: BranchUpdateOneRequiredWithoutOutgoingTransfersNestedInput
     receivedBy?: UserUpdateOneWithoutReceivedTransfersNestedInput
     toBranch?: BranchUpdateOneRequiredWithoutIncomingTransfersNestedInput
@@ -222328,15 +224232,25 @@ export namespace Prisma {
 
   export type StockTransferUncheckedUpdateWithoutItemsInput = {
     id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
     fromBranchId?: IntFieldUpdateOperationsInput | number
     toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableIntFieldUpdateOperationsInput | number | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
   }
 
   export type BranchCreateWithoutBarcodeSettingInput = {
@@ -222652,6 +224566,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -222684,6 +224599,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -222713,6 +224630,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -222745,6 +224663,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -222835,6 +224755,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -222867,6 +224788,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -222896,6 +224819,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -222928,6 +224852,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -223291,6 +225217,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -223323,6 +225250,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -223352,6 +225281,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -223384,6 +225314,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -223462,6 +225394,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -223494,6 +225427,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -223523,6 +225458,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -223555,6 +225491,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -223745,6 +225683,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
     lockedBarcodes?: BarcodeMasterCreateNestedManyWithoutLockedByInput
@@ -223777,6 +225716,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -223806,6 +225747,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
     lockedBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutLockedByInput
@@ -223838,6 +225780,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -223880,6 +225824,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
     lockedBarcodes?: BarcodeMasterUpdateManyWithoutLockedByNestedInput
@@ -223912,6 +225857,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -223941,6 +225888,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
     lockedBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutLockedByNestedInput
@@ -223973,6 +225921,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -223999,6 +225949,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -224031,6 +225982,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -224060,6 +226013,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -224092,6 +226046,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -224149,6 +226105,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -224181,6 +226138,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -224210,6 +226169,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -224242,6 +226202,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -224284,6 +226246,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -224316,6 +226279,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -224345,6 +226310,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -224377,6 +226343,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -224446,6 +226414,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -224478,6 +226447,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -224507,6 +226478,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -224539,6 +226511,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -224616,6 +226590,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -224648,6 +226623,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -224677,6 +226654,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -224709,6 +226687,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -224862,6 +226842,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -224894,6 +226875,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -224923,6 +226906,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -224955,6 +226939,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -225147,6 +227133,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -225179,6 +227166,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -225208,6 +227197,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -225240,6 +227230,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -225314,6 +227306,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -225346,6 +227339,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -225375,6 +227370,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -225407,6 +227403,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -225521,6 +227519,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -225553,6 +227552,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -225582,6 +227583,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -225614,6 +227616,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -225754,6 +227758,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -225786,6 +227791,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -225815,6 +227822,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -225847,6 +227855,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -225967,6 +227977,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -225999,6 +228010,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -226028,6 +228041,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -226060,6 +228074,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -226192,6 +228208,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -226224,6 +228241,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -226253,6 +228272,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -226285,6 +228305,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -226413,6 +228435,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -226445,6 +228468,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -226474,6 +228499,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -226506,6 +228532,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -226537,6 +228565,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -226569,6 +228598,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -226598,6 +228629,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -226630,6 +228662,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -226672,6 +228706,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -226704,6 +228739,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -226733,6 +228770,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -226765,6 +228803,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -226802,6 +228842,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -226834,6 +228875,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -226863,6 +228906,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -226895,6 +228939,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -226921,6 +228967,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -226953,6 +229000,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -226982,6 +229031,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -227014,6 +229064,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -227083,6 +229135,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -227115,6 +229168,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -227144,6 +229199,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -227176,6 +229232,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -227290,6 +229348,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -227322,6 +229381,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -227351,6 +229412,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -227383,6 +229445,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -227464,6 +229528,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -227496,6 +229561,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -227525,6 +229592,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -227557,6 +229625,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -229137,6 +231207,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -229170,6 +231241,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -229198,6 +231271,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -229231,6 +231305,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     wholesaleSales?: WholesaleInvoiceUncheckedCreateNestedManyWithoutSalesmanInput
@@ -229506,6 +231582,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -229539,6 +231616,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -229567,6 +231646,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -229600,6 +231680,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     wholesaleSales?: WholesaleInvoiceUncheckedUpdateManyWithoutSalesmanNestedInput
@@ -231415,6 +233497,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -231448,6 +233531,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -231476,6 +233561,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -231509,6 +233595,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -231705,6 +233793,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -231737,6 +233826,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -231766,6 +233857,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -231798,6 +233890,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -231829,6 +233923,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -231861,6 +233956,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -231890,6 +233987,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -231922,6 +234020,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -231964,6 +234064,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -231996,6 +234097,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -232025,6 +234128,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -232057,6 +234161,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -232094,6 +234200,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -232126,6 +234233,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -232155,6 +234264,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -232187,6 +234297,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -232213,6 +234325,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -232245,6 +234358,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -232274,6 +234389,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -232306,6 +234422,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -232348,6 +234466,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -232380,6 +234499,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -232409,6 +234530,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -232441,6 +234563,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -235341,6 +237465,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     lockedBarcodes?: BarcodeMasterCreateNestedManyWithoutLockedByInput
@@ -235373,6 +237498,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -235402,6 +237529,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     lockedBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutLockedByInput
@@ -235434,6 +237562,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -235533,6 +237663,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -235565,6 +237696,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -235594,6 +237727,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -235626,6 +237760,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -236318,6 +238454,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     lockedBarcodes?: BarcodeMasterUpdateManyWithoutLockedByNestedInput
@@ -236350,6 +238487,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -236379,6 +238518,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     lockedBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutLockedByNestedInput
@@ -236411,6 +238551,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -236522,6 +238664,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -236554,6 +238697,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -236583,6 +238728,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -236615,6 +238761,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -237372,6 +239520,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -237404,6 +239553,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -237433,6 +239584,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -237465,6 +239617,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -237715,6 +239869,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -237747,6 +239902,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -237776,6 +239933,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -237808,6 +239966,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -237908,6 +240068,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
     lockedBarcodes?: BarcodeMasterCreateNestedManyWithoutLockedByInput
@@ -237940,6 +240101,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -237969,6 +240132,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
     lockedBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutLockedByInput
@@ -238001,6 +240165,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -238123,6 +240289,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
     lockedBarcodes?: BarcodeMasterUpdateManyWithoutLockedByNestedInput
@@ -238155,6 +240322,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -238184,6 +240353,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
     lockedBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutLockedByNestedInput
@@ -238216,6 +240386,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -242341,6 +244513,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -242373,6 +244546,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -242402,6 +244577,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -242434,6 +244610,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -242476,6 +244654,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -242508,6 +244687,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -242537,6 +244718,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -242569,6 +244751,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -242697,6 +244881,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -242729,6 +244914,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -242758,6 +244945,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -242790,6 +244978,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -242832,6 +245022,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -242864,6 +245055,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -242893,6 +245086,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -242925,6 +245119,8 @@ export namespace Prisma {
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -243692,6 +245888,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -243725,6 +245922,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -243753,6 +245952,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -243786,6 +245986,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -244154,6 +246356,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -244187,6 +246390,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -244215,6 +246420,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -244248,6 +246454,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -244773,6 +246981,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -244806,6 +247015,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
     vouchers?: VoucherCreateNestedManyWithoutCreatorInput
@@ -244834,6 +247045,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -244867,6 +247079,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
     wholesaleSales?: WholesaleInvoiceUncheckedCreateNestedManyWithoutSalesmanInput
@@ -245085,6 +247299,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -245118,6 +247333,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
     vouchers?: VoucherUpdateManyWithoutCreatorNestedInput
@@ -245146,6 +247363,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -245179,6 +247397,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
     wholesaleSales?: WholesaleInvoiceUncheckedUpdateManyWithoutSalesmanNestedInput
@@ -246081,6 +248301,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -246113,6 +248334,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -246142,6 +248365,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -246174,6 +248398,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -246493,6 +248719,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -246525,6 +248752,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -246554,6 +248783,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -246586,6 +248816,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -247483,6 +249715,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -247515,6 +249748,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -247544,6 +249779,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -247576,6 +249812,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -247894,6 +250132,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -247926,6 +250165,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -247955,6 +250196,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -247987,6 +250229,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -248639,6 +250883,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -248671,6 +250916,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -248700,6 +250947,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -248732,6 +250980,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -249025,6 +251275,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -249057,6 +251308,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -249086,6 +251339,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -249118,6 +251372,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -249638,6 +251894,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -249670,6 +251927,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -249699,6 +251958,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -249731,6 +251991,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -249980,6 +252242,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -250012,6 +252275,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -250041,6 +252306,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -250073,6 +252339,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -250593,6 +252861,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -250626,6 +252895,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     branch?: BranchCreateNestedOneWithoutUsersInput
     vouchers?: VoucherCreateNestedManyWithoutCreatorInput
@@ -250654,6 +252925,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -250687,6 +252959,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
     wholesaleSales?: WholesaleInvoiceUncheckedCreateNestedManyWithoutSalesmanInput
@@ -250910,6 +253184,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -250943,6 +253218,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
     vouchers?: VoucherUpdateManyWithoutCreatorNestedInput
@@ -250971,6 +253248,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -251004,6 +253282,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
     wholesaleSales?: WholesaleInvoiceUncheckedUpdateManyWithoutSalesmanNestedInput
@@ -251199,6 +253479,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -251231,6 +253512,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -251260,6 +253543,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -251292,6 +253576,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -251516,6 +253802,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -251548,6 +253835,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -251577,6 +253866,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -251609,6 +253899,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -252209,6 +254501,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -252241,6 +254534,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -252270,6 +254565,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -252302,6 +254598,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -252606,6 +254904,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -252638,6 +254937,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -252667,6 +254968,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -252699,6 +255001,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -253046,6 +255350,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -253079,6 +255384,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -253107,6 +255414,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -253140,6 +255448,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -253170,6 +255480,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -253203,6 +255514,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -253231,6 +255544,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -253264,6 +255578,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -253341,6 +255657,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -253374,6 +255691,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -253402,6 +255721,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -253435,6 +255755,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -253471,6 +255793,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -253504,6 +255827,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -253532,6 +255857,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -253565,6 +255891,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -253808,6 +256136,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -253841,6 +256170,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -253869,6 +256200,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -253902,6 +256234,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -253932,6 +256266,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
@@ -253965,6 +256300,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
     branch?: BranchCreateNestedOneWithoutUsersInput
@@ -253993,6 +256330,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
     attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
     barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
     createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
@@ -254026,6 +256364,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
     verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
     workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
     vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
@@ -254255,6 +256595,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -254288,6 +256629,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -254316,6 +256659,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -254349,6 +256693,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -254385,6 +256731,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -254418,6 +256765,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -254446,6 +256795,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -254479,6 +256829,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -255010,14 +257362,68 @@ export namespace Prisma {
 
   export type StockTransferCreateManyReceivedByInput = {
     id?: number
+    transferNo?: string | null
     fromBranchId: number
     toBranchId: number
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    createdById?: number | null
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+  }
+
+  export type StockTransferCreateManyApprovedByInput = {
+    id?: number
+    transferNo?: string | null
+    fromBranchId: number
+    toBranchId: number
+    transferType?: string
+    status?: string
+    transferDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
+    receivedById?: number | null
+    receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
+  }
+
+  export type StockTransferCreateManyCreatedByInput = {
+    id?: number
+    transferNo?: string | null
+    fromBranchId: number
+    toBranchId: number
+    transferType?: string
+    status?: string
+    transferDate?: Date | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
+    receivedById?: number | null
+    receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockVerificationCreateManyVerifiedByInput = {
@@ -256727,12 +259133,22 @@ export namespace Prisma {
   }
 
   export type StockTransferUpdateWithoutReceivedByInput = {
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserUpdateOneWithoutApprovedTransfersNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedTransfersNestedInput
     fromBranch?: BranchUpdateOneRequiredWithoutOutgoingTransfersNestedInput
     toBranch?: BranchUpdateOneRequiredWithoutIncomingTransfersNestedInput
     items?: StockTransferItemUpdateManyWithoutTransferNestedInput
@@ -256740,27 +259156,181 @@ export namespace Prisma {
 
   export type StockTransferUncheckedUpdateWithoutReceivedByInput = {
     id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
     fromBranchId?: IntFieldUpdateOperationsInput | number
     toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     items?: StockTransferItemUncheckedUpdateManyWithoutTransferNestedInput
   }
 
   export type StockTransferUncheckedUpdateManyWithoutReceivedByInput = {
     id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
     fromBranchId?: IntFieldUpdateOperationsInput | number
     toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+  }
+
+  export type StockTransferUpdateWithoutApprovedByInput = {
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    transferType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    createdBy?: UserUpdateOneWithoutCreatedTransfersNestedInput
+    fromBranch?: BranchUpdateOneRequiredWithoutOutgoingTransfersNestedInput
+    receivedBy?: UserUpdateOneWithoutReceivedTransfersNestedInput
+    toBranch?: BranchUpdateOneRequiredWithoutIncomingTransfersNestedInput
+    items?: StockTransferItemUpdateManyWithoutTransferNestedInput
+  }
+
+  export type StockTransferUncheckedUpdateWithoutApprovedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    fromBranchId?: IntFieldUpdateOperationsInput | number
+    toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receivedById?: NullableIntFieldUpdateOperationsInput | number | null
+    receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    items?: StockTransferItemUncheckedUpdateManyWithoutTransferNestedInput
+  }
+
+  export type StockTransferUncheckedUpdateManyWithoutApprovedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    fromBranchId?: IntFieldUpdateOperationsInput | number
+    toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receivedById?: NullableIntFieldUpdateOperationsInput | number | null
+    receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+  }
+
+  export type StockTransferUpdateWithoutCreatedByInput = {
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    transferType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserUpdateOneWithoutApprovedTransfersNestedInput
+    fromBranch?: BranchUpdateOneRequiredWithoutOutgoingTransfersNestedInput
+    receivedBy?: UserUpdateOneWithoutReceivedTransfersNestedInput
+    toBranch?: BranchUpdateOneRequiredWithoutIncomingTransfersNestedInput
+    items?: StockTransferItemUpdateManyWithoutTransferNestedInput
+  }
+
+  export type StockTransferUncheckedUpdateWithoutCreatedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    fromBranchId?: IntFieldUpdateOperationsInput | number
+    toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receivedById?: NullableIntFieldUpdateOperationsInput | number | null
+    receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    items?: StockTransferItemUncheckedUpdateManyWithoutTransferNestedInput
+  }
+
+  export type StockTransferUncheckedUpdateManyWithoutCreatedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    fromBranchId?: IntFieldUpdateOperationsInput | number
+    toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receivedById?: NullableIntFieldUpdateOperationsInput | number | null
+    receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockVerificationUpdateWithoutVerifiedByInput = {
@@ -257683,26 +260253,46 @@ export namespace Prisma {
 
   export type StockTransferCreateManyFromBranchInput = {
     id?: number
+    transferNo?: string | null
     toBranchId: number
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    createdById?: number | null
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedById?: number | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockTransferCreateManyToBranchInput = {
     id?: number
+    transferNo?: string | null
     fromBranchId: number
+    transferType?: string
     status?: string
     transferDate?: Date | string
     remarks?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    createdById?: number | null
+    approvedById?: number | null
+    approvedAt?: Date | string | null
+    dispatchedAt?: Date | string | null
     receivedById?: number | null
     receivedAt?: Date | string | null
+    totalGrossWt?: Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: Decimal | DecimalJsLike | number | string | null
+    totalValue?: Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockVerificationCreateManyBranchInput = {
@@ -257759,6 +260349,7 @@ export namespace Prisma {
     lastSeen?: Date | string | null
     lastSessionId?: string | null
     themeColor?: string | null
+    isActive?: boolean
   }
 
   export type VoucherCreateManyBranchInput = {
@@ -259370,12 +261961,22 @@ export namespace Prisma {
   }
 
   export type StockTransferUpdateWithoutFromBranchInput = {
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserUpdateOneWithoutApprovedTransfersNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedTransfersNestedInput
     receivedBy?: UserUpdateOneWithoutReceivedTransfersNestedInput
     toBranch?: BranchUpdateOneRequiredWithoutIncomingTransfersNestedInput
     items?: StockTransferItemUpdateManyWithoutTransferNestedInput
@@ -259383,36 +261984,66 @@ export namespace Prisma {
 
   export type StockTransferUncheckedUpdateWithoutFromBranchInput = {
     id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
     toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableIntFieldUpdateOperationsInput | number | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     items?: StockTransferItemUncheckedUpdateManyWithoutTransferNestedInput
   }
 
   export type StockTransferUncheckedUpdateManyWithoutFromBranchInput = {
     id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
     toBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableIntFieldUpdateOperationsInput | number | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockTransferUpdateWithoutToBranchInput = {
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    approvedBy?: UserUpdateOneWithoutApprovedTransfersNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedTransfersNestedInput
     fromBranch?: BranchUpdateOneRequiredWithoutOutgoingTransfersNestedInput
     receivedBy?: UserUpdateOneWithoutReceivedTransfersNestedInput
     items?: StockTransferItemUpdateManyWithoutTransferNestedInput
@@ -259420,27 +262051,47 @@ export namespace Prisma {
 
   export type StockTransferUncheckedUpdateWithoutToBranchInput = {
     id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
     fromBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableIntFieldUpdateOperationsInput | number | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     items?: StockTransferItemUncheckedUpdateManyWithoutTransferNestedInput
   }
 
   export type StockTransferUncheckedUpdateManyWithoutToBranchInput = {
     id?: IntFieldUpdateOperationsInput | number
+    transferNo?: NullableStringFieldUpdateOperationsInput | string | null
     fromBranchId?: IntFieldUpdateOperationsInput | number
+    transferType?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     transferDate?: DateTimeFieldUpdateOperationsInput | Date | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedById?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedById?: NullableIntFieldUpdateOperationsInput | number | null
     receivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    totalGrossWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalNetWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalStoneWt?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    totalValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
   }
 
   export type StockVerificationUpdateWithoutBranchInput = {
@@ -259575,6 +262226,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -259608,6 +262260,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUpdateManyWithoutCreatorNestedInput
@@ -259635,6 +262289,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -259668,6 +262323,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -259695,6 +262352,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type VoucherUpdateWithoutBranchInput = {
@@ -262172,11 +264830,24 @@ export namespace Prisma {
   export type StockTransferItemCreateManyProductInput = {
     id?: number
     transferId: number
-    quantity: number
+    barcodeId?: number | null
+    barcodeNo?: string | null
+    quantity?: number
     unitCost?: Decimal | DecimalJsLike | number | string
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     totalCost?: Decimal | DecimalJsLike | number | string
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    designCode?: string | null
+    modelName?: string | null
+    categoryName?: string | null
   }
 
   export type StockVerificationItemCreateManyProductInput = {
@@ -262738,32 +265409,71 @@ export namespace Prisma {
   }
 
   export type StockTransferItemUpdateWithoutProductInput = {
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeNo?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    modelName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
     transfer?: StockTransferUpdateOneRequiredWithoutItemsNestedInput
   }
 
   export type StockTransferItemUncheckedUpdateWithoutProductInput = {
     id?: IntFieldUpdateOperationsInput | number
     transferId?: IntFieldUpdateOperationsInput | number
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeNo?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    modelName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type StockTransferItemUncheckedUpdateManyWithoutProductInput = {
     id?: IntFieldUpdateOperationsInput | number
     transferId?: IntFieldUpdateOperationsInput | number
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeNo?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    modelName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type StockVerificationItemUpdateWithoutProductInput = {
@@ -264437,41 +267147,93 @@ export namespace Prisma {
 
   export type StockTransferItemCreateManyTransferInput = {
     id?: number
-    productId: number
-    quantity: number
+    productId?: number | null
+    barcodeId?: number | null
+    barcodeNo?: string | null
+    quantity?: number
     unitCost?: Decimal | DecimalJsLike | number | string
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     totalCost?: Decimal | DecimalJsLike | number | string
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    designCode?: string | null
+    modelName?: string | null
+    categoryName?: string | null
   }
 
   export type StockTransferItemUpdateWithoutTransferInput = {
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeNo?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    product?: ProductUpdateOneRequiredWithoutTransferItemsNestedInput
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    modelName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
+    product?: ProductUpdateOneWithoutTransferItemsNestedInput
   }
 
   export type StockTransferItemUncheckedUpdateWithoutTransferInput = {
     id?: IntFieldUpdateOperationsInput | number
-    productId?: IntFieldUpdateOperationsInput | number
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeNo?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    modelName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type StockTransferItemUncheckedUpdateManyWithoutTransferInput = {
     id?: IntFieldUpdateOperationsInput | number
-    productId?: IntFieldUpdateOperationsInput | number
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodeNo?: NullableStringFieldUpdateOperationsInput | string | null
     quantity?: IntFieldUpdateOperationsInput | number
     unitCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalCost?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    modelName?: NullableStringFieldUpdateOperationsInput | string | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type BiometricLogCreateManyMachineInput = {
@@ -266420,6 +269182,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
@@ -266453,6 +269216,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
     branch?: BranchUpdateOneWithoutUsersNestedInput
@@ -266481,6 +269246,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
     attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
     barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
     createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -266514,6 +269280,8 @@ export namespace Prisma {
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
     verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
     workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
     vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
@@ -266541,6 +269309,7 @@ export namespace Prisma {
     lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
     themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type BarcodeMasterCreateManyDesignInput = {

@@ -3,6 +3,7 @@ import api from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
 import { toast } from 'react-toastify';
 import { FiSave, FiRefreshCw, FiDroplet, FiLayout, FiCheck, FiTrash2, FiX } from 'react-icons/fi';
+import Head from 'next/head';
 
 export default function ThemeSettings() {
     const { theme, updateTheme } = useTheme();
@@ -157,6 +158,9 @@ export default function ThemeSettings() {
 
     return (
         <div className="max-w-5xl mx-auto space-y-8">
+            <Head>
+                <title>Theme Settings | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             <div>
                 <h1 className="text-2xl font-bold text-slate-800">Theme Settings</h1>
                 <p className="text-slate-500 text-sm">Customize the look and feel of the application.</p>

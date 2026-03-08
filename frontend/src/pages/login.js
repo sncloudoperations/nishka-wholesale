@@ -36,6 +36,7 @@ export default function Login() {
       const { data } = await api.post('/auth/login', { ...formData, terminalCode });
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
+      localStorage.removeItem('openTabs'); // Clear any stale tabs
       toast.success('Login Successful! Redirecting...');
       router.push('/dashboard');
     } catch (err) {

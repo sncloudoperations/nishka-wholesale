@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
+import Head from 'next/head';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import { FiClock, FiCheckCircle, FiXCircle } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
 export default function HRMSDashboard() {
+    const { theme } = useTheme();
     const [user, setUser] = useState(null);
     const [status, setStatus] = useState(null); // { checkIn: ..., checkOut: ... }
     const [loading, setLoading] = useState(true);
@@ -55,6 +58,9 @@ export default function HRMSDashboard() {
 
     return (
         <div className="p-6 max-w-6xl mx-auto space-y-6">
+            <Head>
+                <title>HRMS Dashboard | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             <header>
                 <h1 className="text-2xl font-bold text-slate-800">HRMS Dashboard</h1>
                 <p className="text-slate-500">Welcome, {user?.name}</p>

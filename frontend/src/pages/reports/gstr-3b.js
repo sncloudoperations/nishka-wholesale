@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiDownload } from 'react-icons/fi';
+import { useTheme } from '@/context/ThemeContext';
 import Head from 'next/head';
 
 export default function GSTR3BReport() {
+    const { theme } = useTheme();
     const [loading, setLoading] = useState(false);
     const [data, setData] = useState({ outwardSupplies: {} });
     const [filters, setFilters] = useState({
@@ -53,7 +55,7 @@ export default function GSTR3BReport() {
     return (
         <>
             <Head>
-                <title>GSTR-3B Report | POS</title>
+                <title>GSTR-3B Report | {theme.companyProfile?.companyName || 'POS'}</title>
             </Head>
 
             <div className="max-w-7xl mx-auto">

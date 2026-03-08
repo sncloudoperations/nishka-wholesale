@@ -85,7 +85,7 @@ export default function SchemeDashboard() {
     return (
         <div className="min-h-screen bg-slate-50/50 p-3 md:p-6 space-y-6">
             <Head>
-                <title>Scheme Dashboard | Jewellery ERP</title>
+                <title>Scheme Dashboard | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
 
             {/* Header Section */}

@@ -267,7 +267,7 @@ export default function PosterDesigner() {
     return (
         <div className="flex h-screen bg-gray-900 text-white overflow-hidden">
             <Head>
-                <title>Poster Designer | Master Settings</title>
+                <title>Poster Designer | {theme.companyProfile?.companyName || 'Master Settings'}</title>
             </Head>
 
             {/* LEFT SIDEBAR - CONTROLS */}

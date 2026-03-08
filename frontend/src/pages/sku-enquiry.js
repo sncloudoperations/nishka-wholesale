@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import api from '@/lib/api';
+import { useTheme } from '@/context/ThemeContext';
 import { toast } from 'react-toastify';
 import { FiSearch, FiPrinter, FiRefreshCw, FiFilter, FiClock, FiUser, FiEye, FiDownload } from 'react-icons/fi';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -13,6 +14,7 @@ import ModelCard from '@/components/ModelCard';
 import { exportToExcel, exportToPDF } from '@/utils/exportUtils';
 
 export default function SkuEnquiry() {
+    const { theme } = useTheme();
     // Filters
     const [filters, setFilters] = useState({
         startDate: '',
@@ -224,7 +226,7 @@ export default function SkuEnquiry() {
     return (
         <>
             <Head>
-                <title>SKU Enquiry | Jewellery ERP</title>
+                <title>SKU Enquiry | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
 
             <div className="p-6">

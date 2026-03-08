@@ -15,6 +15,7 @@ import { initSocket, disconnectSocket } from '@/utils/socket';
 import { IoChatbubbleEllipsesOutline } from 'react-icons/io5';
 import { FiFileText } from 'react-icons/fi';
 import NotesContainer from './NotesContainer';
+import QuickAccess from './QuickAccess';
 
 export default function Layout({ children }) {
   const router = useRouter();
@@ -218,8 +219,12 @@ export default function Layout({ children }) {
       )}
 
       <Head>
+        <title>{theme.companyProfile?.companyName || 'Jewellery Management System'}</title>
         {theme.companyProfile?.logoUrl ? (
-          <link rel="icon" href={`${getServerUrl()}${theme.companyProfile.logoUrl}`} />
+          <>
+            <link rel="icon" href={`${getServerUrl()}${theme.companyProfile.logoUrl}`} />
+            <link rel="apple-touch-icon" href={`${getServerUrl()}${theme.companyProfile.logoUrl}`} />
+          </>
         ) : (
           <link rel="icon" href="/favicon.ico" />
         )}
@@ -249,14 +254,14 @@ export default function Layout({ children }) {
                     {(theme.companyProfile?.companyName || 'P').charAt(0).toUpperCase()}
                   </div>
                 )}
-                <h1 className="text-lg md:text-xl font-bold text-slate-800 tracking-tight truncate max-w-[120px] md:max-w-none">
+                <h1 className="text-lg md:text-xl font-bold text-slate-800 tracking-tight truncate max-w-[200px] md:max-w-none">
                   {theme.companyProfile?.companyName || 'Inventory'}
                 </h1>
               </Link>
-            </div >
+            </div>
 
             {/* Right - Profile & Global Actions */}
-            < div className="flex items-center gap-6" >
+            <div className="flex items-center gap-6">
               {branch && (
                 <div className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-gray-50 text-slate-600 rounded-full border border-gray-200">
                   <FiMapPin className="text-xs" />
@@ -424,6 +429,8 @@ export default function Layout({ children }) {
         onClose={() => { setIsChatOpen(false); setTargetChatUser(null); }}
         targetUserId={targetChatUser}
       />
+
+      <QuickAccess />
 
       {/* 6. Profile Upload Modal */}
       {isProfileOpen && (

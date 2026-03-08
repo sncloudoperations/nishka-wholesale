@@ -48,6 +48,7 @@ exports.getUsers = async (req, res) => {
       weekOffDay: true,
       incentivePercentage: true,
       profileImage: true,
+      isActive: true,
       createdAt: true,
       terminals: {
         select: { id: true, name: true, terminalCode: true }
@@ -190,15 +191,24 @@ exports.createUser = async (req, res) => {
   }
 };
 
-// Delete user
-exports.deleteUser = async (req, res) => {
+// Toggle User Active/Inactive status
+exports.toggleUserStatus = async (req, res) => {
   if (req.user.role !== 'admin') {
-    return res.status(403).json({ error: 'Only administrators can delete users' });
+    return res.status(403).json({ error: 'Only administrators can change user status' });
   }
   const { id } = req.params;
   try {
-    await prisma.user.delete({ where: { id: parseInt(id) } });
-    res.json({ message: 'User deleted successfully' });
+    const user = await prisma.user.findUnique({ where: { id: parseInt(id) }, select: { isActive: true } });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    const updated = await prisma.user.update({
+      where: { id: parseInt(id) },
+      data: { isActive: !user.isActive }
+    });
+    res.json({
+      message: updated.isActive ? 'User activated successfully' : 'User deactivated successfully',
+      isActive: updated.isActive
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

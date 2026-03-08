@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
+import Head from 'next/head';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import { FiPlus, FiSearch, FiFileText, FiClock, FiCheckCircle, FiXCircle } from 'react-icons/fi';
 import { useTabs } from '@/context/TabContext';
 
 export default function JobCards() {
+    const { theme } = useTheme();
     const [jobCards, setJobCards] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -126,6 +129,9 @@ export default function JobCards() {
 
     return (
         <div className="space-y-6">
+            <Head>
+                <title>Job Cards | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             <div className="bg-primary p-6 rounded-xl text-white flex justify-between items-center shadow-lg">
                 <div>
                     <h1 className="text-2xl font-bold text-white mb-0.5">Job Cards</h1>

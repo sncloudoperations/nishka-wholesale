@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Head from 'next/head';
 import { useTheme } from '../../context/ThemeContext';
 import api from '../../lib/api';
 import { FiFilter, FiDownload, FiPrinter, FiRefreshCw } from 'react-icons/fi';
@@ -120,6 +121,9 @@ export default function StockBalanceReport() {
 
     return (
         <div className="p-6 bg-slate-50 min-h-screen">
+            <Head>
+                <title>Stock Balance | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-2xl font-black text-slate-800 tracking-tight">Stock Balance Report</h1>

@@ -184,9 +184,9 @@ const SearchableSelect = ({
                 <div
                     className={`${(variant === 'grid' || fixed) ? 'fixed' : 'absolute'} z-[9999] ${(variant === 'grid' || fixed) ? '' : 'top-full left-0'} w-full mt-2 bg-white border border-slate-200 shadow-2xl rounded-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-100`}
                     style={(variant === 'grid' || fixed) ? {
-                        top: `${dropdownPosition.top}px`,
+                        top: `${dropdownPosition.top + 4}px`,
                         left: `${dropdownPosition.left}px`,
-                        width: `${Math.max(dropdownPosition.width, 240)}px`
+                        width: `${Math.max(dropdownPosition.width, 280)}px`
                     } : {}}
                 >
                     <div className="p-3 border-b border-slate-100 bg-slate-50">
@@ -220,13 +220,21 @@ const SearchableSelect = ({
                                     <div
                                         key={getValue(opt)}
                                         onClick={() => handleSelect(opt)}
-                                        className={`px-4 py-2.5 text-sm cursor-pointer transition-colors flex items-center justify-between ${isSelected ? 'bg-primary/5 text-primary font-bold' : 'hover:bg-slate-50 text-slate-700 font-medium'}`}
+                                        className={`px-4 py-3 text-sm cursor-pointer transition-all flex items-center justify-between gap-3 ${isSelected
+                                                ? 'font-black'
+                                                : 'hover:bg-slate-100 text-slate-800 font-semibold'
+                                            }`}
+                                        style={isSelected ? { backgroundColor: `${theme.primaryColor}12`, color: theme.primaryColor } : {}}
                                     >
-                                        <div className="flex flex-col truncate">
-                                            <span className="truncate">{label}</span>
-                                            {subLabel && <span className="text-[10px] text-slate-400 font-normal">{subLabel}</span>}
+                                        <div className="flex flex-col truncate min-w-0">
+                                            <span className="truncate text-[13px]">{label}</span>
+                                            {subLabel && <span className="text-[10px] text-slate-400 font-normal mt-0.5">{subLabel}</span>}
                                         </div>
-                                        {isSelected && (multiple ? <div className="w-4 h-4 bg-primary text-white rounded flex items-center justify-center text-[10px]">✓</div> : <div className="w-1.5 h-1.5 bg-primary rounded-full" />)}
+                                        {isSelected && (
+                                            multiple
+                                                ? <div className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] flex-shrink-0" style={{ backgroundColor: theme.primaryColor }}>✓</div>
+                                                : <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: theme.primaryColor }} />
+                                        )}
                                     </div>
                                 );
                             })

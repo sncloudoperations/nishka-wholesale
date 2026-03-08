@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import api from '@/lib/api';
 import {
@@ -76,7 +77,10 @@ export default function OMSDashboard() {
     ];
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto">
+        <div className="p-8 max-w-7xl mx-auto space-y-8">
+            <Head>
+                <title>OMS Dashboard | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800">Order Management</h1>

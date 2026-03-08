@@ -285,7 +285,7 @@ export default function SalesEstimate() {
 
     return (
         <div className="flex flex-col h-screen bg-gray-50 font-sans text-sm">
-            <Head><title>Sales Estimates | Jewellery ERP</title></Head>
+            <Head><title>Sales Estimates | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title></Head>
 
             {/* Polished Header (Matching Cash Counter) */}
             <div className="bg-white shadow-sm border-b p-4 flex justify-between items-center" style={{ borderTop: `4px solid ${theme.primaryColor}` }}>

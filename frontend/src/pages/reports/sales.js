@@ -164,6 +164,9 @@ export default function SalesReport() {
 
     return (
         <div className="p-6 max-w-[1600px] mx-auto">
+            <Head>
+                <title>Sales Report | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
                 <div>

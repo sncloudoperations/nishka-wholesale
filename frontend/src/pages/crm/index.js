@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import Head from 'next/head';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import { FiUsers, FiDollarSign, FiBriefcase, FiTrendingUp, FiStar, FiSmile, FiMessageSquare, FiClock } from 'react-icons/fi';
 import { Bar, Doughnut, Pie } from 'react-chartjs-2';
@@ -24,6 +26,7 @@ ChartJS.register(
 );
 
 export default function CRMDashboard() {
+    const { theme } = useTheme();
     const [stats, setStats] = useState({
         totalLeads: 0,
         newLeads: 0,
@@ -133,6 +136,9 @@ export default function CRMDashboard() {
 
     return (
         <div className="p-8 max-w-7xl mx-auto space-y-8">
+            <Head>
+                <title>CRM Dashboard | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             <header className="mb-8">
                 <h1 className="text-3xl font-black text-slate-800 tracking-tight">CRM Dashboard</h1>
                 <p className="text-slate-500 mt-2 font-medium">Overview of your sales pipeline and activities</p>

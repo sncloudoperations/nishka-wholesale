@@ -14,6 +14,6 @@ router.put('/:id', userController.updateUser);
 router.put('/:id/password', userController.updatePassword);
 router.post('/:id/profile-image', upload.single('image'), userController.uploadProfileImage);
 router.post('/upload-document', upload.single('document'), userController.uploadDocument);
-router.delete('/:id', userController.deleteUser);
+router.patch('/:id/toggle-status', userController.toggleUserStatus);
 
 module.exports = router;

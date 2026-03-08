@@ -1166,7 +1166,7 @@ export default function NewPOS() {
     return (
         <div className="flex flex-col h-[calc(100vh-140px)] md:h-[calc(100vh-175px)] bg-white font-sans text-xs overflow-hidden rounded-lg shadow-sm border border-gray-200">
             <Head>
-                <title>POS Sale | Jewellery ERP</title>
+                <title>POS Sale | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
 
             {/* --- HEADER SECTION --- */}

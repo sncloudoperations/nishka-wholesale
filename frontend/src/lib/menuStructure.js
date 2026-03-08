@@ -60,7 +60,7 @@ export const MENU_STRUCTURE = [
     title: 'CRM',
     icon: FiTarget,
     items: [
-      { name: 'Dashboard', icon: FiBarChart2, path: '/crm' },
+      { name: 'CRM Dashboard', icon: FiBarChart2, path: '/crm' },
       { name: 'Deals Pipeline', icon: FiBriefcase, path: '/crm/deals' },
       { name: 'Stage Master', icon: FiSettings, path: '/crm/stages' },
       { name: 'Leads', icon: FiUsers, path: '/crm/leads' },
@@ -103,7 +103,7 @@ export const MENU_STRUCTURE = [
       }
     ],
     items: [
-      { name: 'Dashboard', icon: FiGrid, path: '/hrms' },
+      { name: 'HRMS Dashboard', icon: FiGrid, path: '/hrms' },
       { name: 'My Profile', icon: FiUser, path: '/hrms/profile' },
     ]
   },
@@ -174,7 +174,7 @@ export const MENU_STRUCTURE = [
     title: 'OMS',
     icon: FiZap,
     items: [
-      { name: 'Dashboard', icon: FiGrid, path: '/oms' },
+      { name: 'OMS Dashboard', icon: FiGrid, path: '/oms' },
       { name: 'Order Processing', icon: FiShoppingCart, path: '/oms/orders' },
       { name: 'Order History', icon: FiClock, path: '/oms/history' },
     ]
@@ -205,31 +205,26 @@ export const MENU_STRUCTURE = [
       }
     ],
     items: [
-      { name: 'Dashboard', icon: FiGrid, path: '/production/dashboard' },
+      { name: 'Production Dashboard', icon: FiGrid, path: '/production/dashboard' },
     ]
   },
   {
     title: 'REPORTS',
     icon: TbChartInfographic,
-    subGroups: [
-      {
-        name: 'Reports',
-        items: [
-          { name: 'Current Stock Balance (Simple)', icon: FiPackage, path: '/reports/current-stock' },
-          { name: 'GSTR-1', icon: FiFileText, path: '/reports/gstr-1' },
-          { name: 'GSTR-2', icon: FiFileText, path: '/reports/gstr-2' },
-          { name: 'GSTR-3B', icon: FiPieChart, path: '/reports/gstr-3b' },
-          { name: 'HSN Summary', icon: FiList, path: '/reports/hsn-summary' },
-          { name: 'Sales Performance', icon: FiTrendingUp, path: '/reports/sales-performance' },
-          { name: 'Sales Report', icon: FiFileText, path: '/reports/sales' },
-          { name: 'Stock Balance Report', icon: FiBox, path: '/reports/stock-balance' },
-          { name: 'Stock Movement Register', icon: FiRefreshCw, path: '/reports/stock-movement' },
-          { name: 'Stock Summary Report', icon: FiActivity, path: '/reports/stock-summary' },
-          { name: 'Category Stock Register', icon: FiHexagon, path: '/reports/stock-register-category' },
-          { name: 'Stock Value Report', icon: FiDollarSign, path: '/reports/stock-value' },
-          { name: 'TDS Report', icon: FiPercent, path: '/reports/tds' },
-        ]
-      }
+    items: [
+      { name: 'Current Stock Balance (Simple)', icon: FiPackage, path: '/reports/current-stock' },
+      { name: 'GSTR-1', icon: FiFileText, path: '/reports/gstr-1' },
+      { name: 'GSTR-2', icon: FiFileText, path: '/reports/gstr-2' },
+      { name: 'GSTR-3B', icon: FiPieChart, path: '/reports/gstr-3b' },
+      { name: 'HSN Summary', icon: FiList, path: '/reports/hsn-summary' },
+      { name: 'Sales Performance', icon: FiTrendingUp, path: '/reports/sales-performance' },
+      { name: 'Sales Report', icon: FiFileText, path: '/reports/sales' },
+      { name: 'Stock Balance Report', icon: FiBox, path: '/reports/stock-balance' },
+      { name: 'Stock Movement Register', icon: FiRefreshCw, path: '/reports/stock-movement' },
+      { name: 'Stock Summary Report', icon: FiActivity, path: '/reports/stock-summary' },
+      { name: 'Category Stock Register', icon: FiHexagon, path: '/reports/stock-register-category' },
+      { name: 'Stock Value Report', icon: FiDollarSign, path: '/reports/stock-value' },
+      { name: 'TDS Report', icon: FiPercent, path: '/reports/tds' },
     ]
   },
   {
@@ -270,7 +265,7 @@ export const MENU_STRUCTURE = [
       {
         name: 'Transactions',
         items: [
-          { name: 'Dashboard', icon: FiActivity, path: '/schemes/dashboard' },
+          { name: 'Scheme Dashboard', icon: FiActivity, path: '/schemes/dashboard' },
           { name: 'New Enrollment', icon: FiUserPlus, path: '/schemes/enrollment' },
           { name: 'EMI Receipt', icon: TbReceipt, path: '/schemes/receipt' },
           { name: 'Scheme Management', icon: FiCheckCircle, path: '/schemes/closing' },

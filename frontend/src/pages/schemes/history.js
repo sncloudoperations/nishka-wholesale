@@ -148,7 +148,7 @@ export default function SchemeCollectionHistory() {
     return (
         <div className="p-4 md:p-8 bg-slate-50 min-h-screen space-y-8">
             <Head>
-                <title>Collection History | Scheme Management</title>
+                <title>Collection History | {theme.companyProfile?.companyName || 'Scheme Management'}</title>
             </Head>
 
             {/* Header */}

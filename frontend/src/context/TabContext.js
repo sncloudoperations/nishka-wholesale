@@ -7,17 +7,12 @@ export function TabProvider({ children }) {
   const [tabs, setTabs] = useState([]);
   const router = useRouter();
 
-  // Load tabs from localStorage on mount
+  // Clear tabs and localStorage on mount (fresh start)
   useEffect(() => {
-    const storedTabs = localStorage.getItem('openTabs');
-    if (storedTabs) {
-      try {
-        setTabs(JSON.parse(storedTabs));
-      } catch (e) {
-        console.error("Failed to parse tabs", e);
-      }
-    }
+    localStorage.removeItem('openTabs');
+    setTabs([]);
   }, []);
+
 
   // Save tabs to localStorage whenever they change
   useEffect(() => {
@@ -36,7 +31,7 @@ export function TabProvider({ children }) {
   const removeTab = (path, currentPath) => {
     setTabs((prev) => {
       const newTabs = prev.filter((t) => t.path !== path);
-      
+
       // If we closed the active tab, navigate to the last remaining tab or dashboard
       if (path === currentPath) {
         if (newTabs.length > 0) {

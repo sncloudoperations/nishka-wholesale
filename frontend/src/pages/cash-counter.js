@@ -289,7 +289,7 @@ export default function CashCounter() {
     return (
         <div className="flex flex-col h-screen bg-gray-50 font-sans text-sm">
             <Head>
-                <title>Cash Counter | Jewellery ERP</title>
+                <title>Cash Counter | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
 
             {/* Header */}

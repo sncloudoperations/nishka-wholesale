@@ -104,6 +104,9 @@ export default function StockSummary() {
 
     return (
         <div className="p-6 max-w-[1600px] mx-auto">
+            <Head>
+                <title>Stock Summary | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
                 <div>

@@ -309,16 +309,20 @@ export default function Employees() {
         if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
-    const handleDelete = async (id) => {
-        const result = await showDeleteConfirm('Delete Employee', 'Are you sure you want to delete this employee?');
+    const handleToggleStatus = async (user) => {
+        const action = user.isActive ? 'Deactivate' : 'Activate';
+        const result = await showDeleteConfirm(
+            `${action} Employee`,
+            `Are you sure you want to ${action.toLowerCase()} this employee?`
+        );
         if (!result.isConfirmed) return;
 
         try {
-            await api.delete(`/users/${id}`);
-            toast.success('Employee deleted');
+            await api.patch(`/users/${user.id}/toggle-status`);
+            toast.success(`Employee ${action.toLowerCase()}d successfully`);
             fetchUsers();
         } catch (err) {
-            toast.error('Failed to delete employee');
+            toast.error(`Failed to ${action.toLowerCase()} employee`);
         }
     };
 
@@ -456,6 +460,9 @@ export default function Employees() {
                         return (
                             <div key={user.id} className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-300 group relative flex flex-col h-full">
                                 <div className="absolute top-4 right-4 flex gap-2">
+                                    <span className={`px-2 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${user.isActive ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>
+                                        {user.isActive ? 'Active' : 'Inactive'}
+                                    </span>
                                     <span className={`px-2 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${user.role === 'admin' ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
                                         {user.role}
                                     </span>
@@ -542,10 +549,11 @@ export default function Employees() {
                                         </button>
                                     </div>
                                     <button
-                                        onClick={() => handleDelete(user.id)}
-                                        className="p-2.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                                        onClick={() => handleToggleStatus(user)}
+                                        className={`p-2.5 rounded-xl transition-all ${user.isActive ? 'text-slate-300 hover:text-red-500 hover:bg-red-50' : 'text-emerald-500 hover:bg-emerald-50'}`}
+                                        title={user.isActive ? 'Deactivate Employee' : 'Activate Employee'}
                                     >
-                                        <FiTrash2 size={18} />
+                                        {user.isActive ? <FiTrash2 size={18} /> : <FiCheckCircle size={18} />}
                                     </button>
                                 </div>
                             </div>
@@ -666,11 +674,11 @@ export default function Employees() {
                                                     <FiEdit2 />
                                                 </button>
                                                 <button
-                                                    onClick={() => handleDelete(user.id)}
-                                                    className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                                                    title="Delete Employee"
+                                                    onClick={() => handleToggleStatus(user)}
+                                                    className={`p-2 rounded-lg transition-colors ${user.isActive ? 'text-slate-400 hover:text-red-500 hover:bg-red-50' : 'text-emerald-500 hover:bg-emerald-50'}`}
+                                                    title={user.isActive ? "Deactivate Employee" : "Activate Employee"}
                                                 >
-                                                    <FiTrash2 />
+                                                    {user.isActive ? <FiTrash2 /> : <FiCheckCircle />}
                                                 </button>
                                             </div>
                                         </td>

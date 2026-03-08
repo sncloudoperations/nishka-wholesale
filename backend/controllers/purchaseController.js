@@ -34,7 +34,6 @@ exports.createPurchase = async (req, res) => {
 
   try {
     // 0. Pre-verification: Check if Posting Rules are configured
-    // We check for base roles. Taxes are checked dynamically with fallbacks.
     const requiredRoles = ['METAL_PURCHASE', 'MAKING_CHARGE', 'STONE_PURCHASE', 'ROUND_OFF'];
     const rules = await prisma.transactionPosting.findMany({
       where: {
@@ -43,13 +42,11 @@ exports.createPurchase = async (req, res) => {
       }
     });
 
-    if (rules.length < requiredRoles.length) {
+    const skipFinancePosting = rules.length < requiredRoles.length;
+    if (skipFinancePosting) {
       const foundRoles = rules.map(r => r.role);
       const missingRoles = requiredRoles.filter(r => !foundRoles.includes(r));
-      console.warn('PRE-VERIFICATION FAILED: Missing Posting Rules', missingRoles);
-      return res.status(400).json({
-        error: `Missing Finance Posting Setup for Purchase: ${missingRoles.join(', ')}. Please configure these in Ledger Posting Setup.`
-      });
+      console.warn('⚠️  FINANCE POSTING will be SKIPPED - missing rules:', missingRoles.join(', '));
     }
 
     const result = await prisma.$transaction(async (tx) => {
@@ -242,202 +239,207 @@ exports.createPurchase = async (req, res) => {
       console.log('TX: Inventory Sync Success');
 
 
-      // 6. FINANCIAL POSTING
-      const entries = [];
-      const ref = purchase.invoiceNumber || `PUR-${purchase.id}`;
-      const gstGroups = {}; // { "3.00": { tax: 0 }, "18.00": { tax: 0 } }
+      // 6. FINANCIAL POSTING (only if posting rules are configured)
+      if (!skipFinancePosting) {
+        const entries = [];
+        const ref = purchase.invoiceNumber || `PUR-${purchase.id}`;
+        const gstGroups = {}; // { "3.00": { tax: 0 }, "18.00": { tax: 0 } }
 
-      // Map item-level taxes into groups
-      for (const item of processedItems) {
-        const rate = parseFloat(item.taxPercent || 0).toFixed(2);
-        const tax = parseFloat(item.taxAmount || 0);
-        if (tax > 0) {
-          if (!gstGroups[rate]) gstGroups[rate] = { tax: 0 };
-          gstGroups[rate].tax += tax;
+        // Map item-level taxes into groups
+        for (const item of processedItems) {
+          const rate = parseFloat(item.taxPercent || 0).toFixed(2);
+          const tax = parseFloat(item.taxAmount || 0);
+          if (tax > 0) {
+            if (!gstGroups[rate]) gstGroups[rate] = { tax: 0 };
+            gstGroups[rate].tax += tax;
+          }
         }
-      }
 
-      // GST Split Logic
-      const companyState = company?.state?.toLowerCase()?.trim();
-      const supplierState = supplier?.state?.toLowerCase()?.trim() || req.body.supplierState?.toLowerCase()?.trim();
+        // GST Split Logic
+        const companyState = company?.state?.toLowerCase()?.trim();
+        const supplierState = supplier?.state?.toLowerCase()?.trim() || req.body.supplierState?.toLowerCase()?.trim();
 
-      let isInterState = false;
-      if (companyState && supplierState && companyState !== supplierState) {
-        isInterState = true;
-      }
+        let isInterState = false;
+        if (companyState && supplierState && companyState !== supplierState) {
+          isInterState = true;
+        }
 
-      // A. Debits (Purchases) Category-wise
-      for (const catId in categoryTotals) {
-        const catTotals = categoryTotals[catId];
-        const categoryId = catId === 'null' ? null : parseInt(catId);
+        // A. Debits (Purchases) Category-wise
+        for (const catId in categoryTotals) {
+          const catTotals = categoryTotals[catId];
+          const categoryId = catId === 'null' ? null : parseInt(catId);
 
-        const postingRoles = [
-          { role: 'METAL_PURCHASE', amount: catTotals.metal },
-          { role: 'MAKING_CHARGE', amount: catTotals.making },
-          { role: 'STONE_PURCHASE', amount: catTotals.stone }
-        ];
+          const postingRoles = [
+            { role: 'METAL_PURCHASE', amount: catTotals.metal },
+            { role: 'MAKING_CHARGE', amount: catTotals.making },
+            { role: 'STONE_PURCHASE', amount: catTotals.stone }
+          ];
 
-        for (const r of postingRoles) {
-          if (r.amount > 0) {
-            try {
-              const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', r.role, categoryId);
-              entries.push({
-                ledgerId: l.id,
-                side: 'DEBIT',
-                amount: parseFloat(r.amount.toFixed(2)) || 0,
-                description: `${r.role.replace('_', ' ')} - ${catTotals.name}`
-              });
-            } catch (e) {
-              // Fallback for Tax rules if specific ones are missing, try generic TAX_INPUT (Legacy support)
-              if (r.role.includes('TAX')) {
-                console.warn(`Missing rule for ${r.role}, trying TAX_INPUT fallback...`);
-                const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT', categoryId);
+          for (const r of postingRoles) {
+            if (r.amount > 0) {
+              try {
+                const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', r.role, categoryId);
                 entries.push({
                   ledgerId: l.id,
                   side: 'DEBIT',
                   amount: parseFloat(r.amount.toFixed(2)) || 0,
-                  description: `Purchase: ${r.role} (Fallback)`
+                  description: `${r.role.replace('_', ' ')} - ${catTotals.name}`
                 });
-              } else {
-                throw e;
-              }
-            }
-          }
-        }
-      }
-
-      // Other Charges Posting & Tax inclusion
-      if (req.body.otherChargeDetails && Array.isArray(req.body.otherChargeDetails)) {
-        for (const charge of req.body.otherChargeDetails) {
-          const amount = parseFloat(charge.amount || 0);
-          const gst = parseFloat(charge.gstAmount || charge.gst || 0);
-          const rate = parseFloat(charge.gstPercent || 0).toFixed(2);
-
-          if (gst > 0) {
-            if (!gstGroups[rate]) gstGroups[rate] = { tax: 0 };
-            gstGroups[rate].tax += gst;
-          }
-
-          if (amount > 0) {
-            let ledgerId = charge.ledgerId ? parseInt(charge.ledgerId) : null;
-            if (!ledgerId && charge.name) {
-              try {
-                const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', charge.name.toUpperCase());
-                ledgerId = l.id;
               } catch (e) {
-                console.warn(`Could not resolve ledger for charge ${charge.name}`);
+                // Fallback for Tax rules if specific ones are missing, try generic TAX_INPUT (Legacy support)
+                if (r.role.includes('TAX')) {
+                  console.warn(`Missing rule for ${r.role}, trying TAX_INPUT fallback...`);
+                  const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT', categoryId);
+                  entries.push({
+                    ledgerId: l.id,
+                    side: 'DEBIT',
+                    amount: parseFloat(r.amount.toFixed(2)) || 0,
+                    description: `Purchase: ${r.role} (Fallback)`
+                  });
+                } else {
+                  throw e;
+                }
               }
             }
-            if (ledgerId) {
-              entries.push({ ledgerId, side: 'DEBIT', amount, description: `Charge: ${charge.name}` });
-            } else {
-              // Fallback to MAKING_CHARGE ledger if specific charge ledger not found
-              const fallbackLedger = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'MAKING_CHARGE');
-              entries.push({ ledgerId: fallbackLedger.id, side: 'DEBIT', amount, description: `Charge: ${charge.name} (Fallback)` });
+          }
+        }
+
+        // Other Charges Posting & Tax inclusion
+        if (req.body.otherChargeDetails && Array.isArray(req.body.otherChargeDetails)) {
+          for (const charge of req.body.otherChargeDetails) {
+            const amount = parseFloat(charge.amount || 0);
+            const gst = parseFloat(charge.gstAmount || charge.gst || 0);
+            const rate = parseFloat(charge.gstPercent || 0).toFixed(2);
+
+            if (gst > 0) {
+              if (!gstGroups[rate]) gstGroups[rate] = { tax: 0 };
+              gstGroups[rate].tax += gst;
             }
+
+            if (amount > 0) {
+              let ledgerId = charge.ledgerId ? parseInt(charge.ledgerId) : null;
+              if (!ledgerId && charge.name) {
+                try {
+                  const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', charge.name.toUpperCase());
+                  ledgerId = l.id;
+                } catch (e) {
+                  console.warn(`Could not resolve ledger for charge ${charge.name}`);
+                }
+              }
+              if (ledgerId) {
+                entries.push({ ledgerId, side: 'DEBIT', amount, description: `Charge: ${charge.name}` });
+              } else {
+                // Fallback to MAKING_CHARGE ledger if specific charge ledger not found
+                const fallbackLedger = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'MAKING_CHARGE');
+                entries.push({ ledgerId: fallbackLedger.id, side: 'DEBIT', amount, description: `Charge: ${charge.name} (Fallback)` });
+              }
+            }
+
+          }
+        }
+
+        // Add split taxes from grouping
+        for (const rateStr in gstGroups) {
+          const g = gstGroups[rateStr];
+          const rate = parseFloat(rateStr);
+          if (g.tax > 0) {
+            if (isInterState) {
+              const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_IGST_INPUT');
+              entries.push({ ledgerId: l.id, side: 'DEBIT', amount: g.tax, description: `IGST ${rate}% Input` });
+            } else {
+              const halfRate = (rate / 2).toFixed(2).replace(/\.00$/, '');
+              const halfTax = parseFloat((g.tax / 2).toFixed(2));
+
+              // Try specific split taxes, fall back to generic TAX_INPUT if missing
+              const lC = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_CGST_INPUT').catch(() =>
+                FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT')
+              );
+              const lS = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_SGST_INPUT').catch(() =>
+                FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT')
+              );
+
+              entries.push({ ledgerId: lC.id, side: 'DEBIT', amount: halfTax, description: `CGST ${halfRate}% Input` });
+              entries.push({ ledgerId: lS.id, side: 'DEBIT', amount: parseFloat((g.tax - halfTax).toFixed(2)), description: `SGST ${halfRate}% Input` });
+            }
+
+          }
+        }
+
+        // Round Off
+        if (Math.abs(purchase.roundOffAmount) > 0) {
+          const rl = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'ROUND_OFF');
+          entries.push({ ledgerId: rl.id, side: purchase.roundOffAmount > 0 ? 'DEBIT' : 'CREDIT', amount: Math.abs(parseFloat(purchase.roundOffAmount)) || 0 });
+        }
+
+        // B. Credits (Supplier Account & TDS)
+        const supplierLedger = await FinancePostingEngine.resolvePartyLedger(tx, supplier?.name || 'Walk-in Supplier', 'Sundry Creditors');
+
+        if (tdsAmount > 0) {
+          // Post TDS Amount to TDS Ledger
+          let tdsLedgerId = supplier.tds?.ledgerId;
+          if (!tdsLedgerId) {
+            // Fallback: Resolve or create a 'TDS Payable' ledger
+            const tdsLedger = await ensureLedger(tx, 'TDS Payable', 'Duties & Taxes');
+            tdsLedgerId = tdsLedger.id;
           }
 
-        }
-      }
+          entries.push({
+            ledgerId: tdsLedgerId,
+            side: 'CREDIT',
+            amount: tdsAmount,
+            description: `TDS @ ${payableAmount < grandTotal ? ((tdsAmount / totals.taxable) * 100).toFixed(2) : 0}% on #${ref}`
+          });
 
-      // Add split taxes from grouping
-      for (const rateStr in gstGroups) {
-        const g = gstGroups[rateStr];
-        const rate = parseFloat(rateStr);
-        if (g.tax > 0) {
-          if (isInterState) {
-            const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_IGST_INPUT');
-            entries.push({ ledgerId: l.id, side: 'DEBIT', amount: g.tax, description: `IGST ${rate}% Input` });
-          } else {
-            const halfRate = (rate / 2).toFixed(2).replace(/\.00$/, '');
-            const halfTax = parseFloat((g.tax / 2).toFixed(2));
-
-            // Try specific split taxes, fall back to generic TAX_INPUT if missing
-            const lC = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_CGST_INPUT').catch(() =>
-              FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT')
-            );
-            const lS = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_SGST_INPUT').catch(() =>
-              FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_INPUT')
-            );
-
-            entries.push({ ledgerId: lC.id, side: 'DEBIT', amount: halfTax, description: `CGST ${halfRate}% Input` });
-            entries.push({ ledgerId: lS.id, side: 'DEBIT', amount: parseFloat((g.tax - halfTax).toFixed(2)), description: `SGST ${halfRate}% Input` });
-          }
-
-        }
-      }
-
-      // Round Off
-      if (Math.abs(purchase.roundOffAmount) > 0) {
-        const rl = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'ROUND_OFF');
-        entries.push({ ledgerId: rl.id, side: purchase.roundOffAmount > 0 ? 'DEBIT' : 'CREDIT', amount: Math.abs(parseFloat(purchase.roundOffAmount)) || 0 });
-      }
-
-      // B. Credits (Supplier Account & TDS)
-      const supplierLedger = await FinancePostingEngine.resolvePartyLedger(tx, supplier?.name || 'Walk-in Supplier', 'Sundry Creditors');
-
-      if (tdsAmount > 0) {
-        // Post TDS Amount to TDS Ledger
-        let tdsLedgerId = supplier.tds?.ledgerId;
-        if (!tdsLedgerId) {
-          // Fallback: Resolve or create a 'TDS Payable' ledger
-          const tdsLedger = await ensureLedger(tx, 'TDS Payable', 'Duties & Taxes');
-          tdsLedgerId = tdsLedger.id;
+          // Supplier gets the net amount
+          entries.push({
+            ledgerId: supplierLedger.id,
+            side: 'CREDIT',
+            amount: payableAmount,
+            description: `Purchase Invoice #${ref} (Net of TDS)`
+          });
+        } else {
+          entries.push({
+            ledgerId: supplierLedger.id,
+            side: 'CREDIT',
+            amount: parseFloat(grandTotal) || 0,
+            description: `Purchase Invoice #${ref}`
+          });
         }
 
-        entries.push({
-          ledgerId: tdsLedgerId,
-          side: 'CREDIT',
-          amount: tdsAmount,
-          description: `TDS @ ${payableAmount < grandTotal ? ((tdsAmount / totals.taxable) * 100).toFixed(2) : 0}% on #${ref}`
-        });
+        // C. Post Main Voucher
+        console.log('TX: Posting Main Purchase Voucher');
+        const mainVoucher = await VoucherPostingService.postVoucher(tx, {
+          type: 'PURCHASE', date: effectiveDate, reference: ref, branchId, userId: user.id,
+          voucherNumber: autoVoucherNumber // Use the same number if auto-generated
+        }, entries);
 
-        // Supplier gets the net amount
-        entries.push({
-          ledgerId: supplierLedger.id,
-          side: 'CREDIT',
-          amount: payableAmount,
-          description: `Purchase Invoice #${ref} (Net of TDS)`
-        });
-      } else {
-        entries.push({
-          ledgerId: supplierLedger.id,
-          side: 'CREDIT',
-          amount: parseFloat(grandTotal) || 0,
-          description: `Purchase Invoice #${ref}`
-        });
-      }
-
-      // C. Post Main Voucher
-      console.log('TX: Posting Main Purchase Voucher');
-      const mainVoucher = await VoucherPostingService.postVoucher(tx, {
-        type: 'PURCHASE', date: effectiveDate, reference: ref, branchId, userId: user.id,
-        voucherNumber: autoVoucherNumber // Use the same number if auto-generated
-      }, entries);
-
-      // D. Handle Payment (If not credit)
-      if (purchase.paidAmount > 0) {
-        console.log('TX: Posting Payment Voucher for Cash/Bank Purchase');
-        const payMethod = (paymentMethod || 'Cash').toLowerCase();
-        const payRole = payMethod.includes('bank') ? 'BANK' : 'CASH';
-        const assetLedger = await FinancePostingEngine.resolveLedger(tx, 'PAYMENT', payRole).catch(() =>
-          FinancePostingEngine.resolvePartyLedger(tx, payRole === 'CASH' ? 'Cash' : 'Bank Account', payRole === 'CASH' ? 'Cash-in-Hand' : 'Bank Accounts')
-        );
+        // D. Handle Payment (If not credit)
+        if (purchase.paidAmount > 0) {
+          console.log('TX: Posting Payment Voucher for Cash/Bank Purchase');
+          const payMethod = (paymentMethod || 'Cash').toLowerCase();
+          const payRole = payMethod.includes('bank') ? 'BANK' : 'CASH';
+          const assetLedger = await FinancePostingEngine.resolveLedger(tx, 'PAYMENT', payRole).catch(() =>
+            FinancePostingEngine.resolvePartyLedger(tx, payRole === 'CASH' ? 'Cash' : 'Bank Account', payRole === 'CASH' ? 'Cash-in-Hand' : 'Bank Accounts')
+          );
 
 
-        await VoucherPostingService.postVoucher(tx, {
-          type: 'PAYMENT', date: effectiveDate, reference: ref, branchId, userId: user.id
-        }, [
-          { ledgerId: supplierLedger.id, side: 'DEBIT', amount: parseFloat(purchase.paidAmount) || 0, description: `Payment for #${ref}` },
-          { ledgerId: assetLedger.id, side: 'CREDIT', amount: parseFloat(purchase.paidAmount) || 0, description: `Cash/Bank Payment` }
-        ]);
-      }
+          await VoucherPostingService.postVoucher(tx, {
+            type: 'PAYMENT', date: effectiveDate, reference: ref, branchId, userId: user.id
+          }, [
+            { ledgerId: supplierLedger.id, side: 'DEBIT', amount: parseFloat(purchase.paidAmount) || 0, description: `Payment for #${ref}` },
+            { ledgerId: assetLedger.id, side: 'CREDIT', amount: parseFloat(purchase.paidAmount) || 0, description: `Cash/Bank Payment` }
+          ]);
+        }
 
-      console.log('TX COMMIT: Full Purchase Workflow Successful');
-      return {
-        ...purchase,
-        voucherNumber: mainVoucher.voucherNumber
-      };
+        console.log('TX: Finance Posted Successfully');
+        return {
+          ...purchase,
+          voucherNumber: mainVoucher.voucherNumber
+        };
+      } // end if (!skipFinancePosting)
+
+      console.log('TX COMMIT: Purchase Workflow Successful (Finance Skipped)');
+      return { ...purchase, voucherNumber: null };
     });
 
     res.status(201).json(result);

@@ -145,7 +145,7 @@ export default function Dashboard() {
     <div className="space-y-8 font-sans relative">
       <header className="flex justify-between items-end relative z-10">
         <div className="flex flex-col">
-          <h1 className="text-3xl font-bold text-slate-800 tracking-tight">Main Menu</h1>
+          <h1 className="text-3xl font-bold text-slate-800 tracking-tight">Main Menu (Updated)</h1>
           <p className="text-slate-500 mt-1">Welcome back, {userData?.name || userData?.username || 'User'}!</p>
         </div>
 

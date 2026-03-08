@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiDownload } from 'react-icons/fi';
+import { useTheme } from '@/context/ThemeContext';
 import Head from 'next/head';
 
 export default function HSNSummaryReport() {
+    const { theme } = useTheme();
     const [loading, setLoading] = useState(false);
     const [data, setData] = useState([]);
     const [filters, setFilters] = useState({
@@ -51,7 +53,7 @@ export default function HSNSummaryReport() {
     return (
         <>
             <Head>
-                <title>HSN Summary | POS</title>
+                <title>HSN Summary | {theme.companyProfile?.companyName || 'POS'}</title>
             </Head>
 
             <div className="max-w-7xl mx-auto">

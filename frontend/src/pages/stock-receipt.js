@@ -169,10 +169,11 @@ export default function StockReceipt() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <table className="w-full text-sm text-left">
           <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-widest border-b border-slate-100">
-            <tr>
+            <tr className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-widest border-b border-slate-100 italic">
               <th className="p-4 pl-6">Date</th>
               <th className="p-4">From Branch</th>
-              <th className="p-4">Items</th>
+              <th className="p-4">Jewellery Details</th>
+              <th className="p-4">Total Weight</th>
               <th className="p-4">Remarks</th>
               <th className="p-4">Received By/Time</th>
               <th className="p-4 text-right pr-6">Action</th>
@@ -186,13 +187,30 @@ export default function StockReceipt() {
                   <span className="font-bold text-slate-800">{t.fromBranch?.name}</span>
                 </td>
                 <td className="p-4">
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-col gap-2">
                     {t.items.map(i => (
-                      <span key={i.id} className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded text-[10px] items-center gap-1 font-bold">
-                        {i.product.name} <span className="text-indigo-500">x{i.quantity}</span>
-                      </span>
+                      <div key={i.id} className="flex items-center gap-2 group">
+                        <div className="w-8 h-8 rounded bg-primary/5 flex items-center justify-center text-primary border border-primary/10">
+                          <FiPackage size={14} />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="font-bold text-slate-800 text-xs leading-none">{i.product.name}</span>
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <span className="text-[10px] font-black text-indigo-500 uppercase">{i.product.purity || '-'}</span>
+                            <span className="text-[10px] text-slate-300">|</span>
+                            <span className="text-[10px] font-bold text-slate-500 uppercase">{i.product.grossWeight || 0}g</span>
+                            <span className="text-[10px] text-slate-300">|</span>
+                            <span className="text-[10px] bg-slate-100 text-slate-500 px-1 rounded font-mono tracking-tighter">x{i.quantity}</span>
+                          </div>
+                        </div>
+                      </div>
                     ))}
                   </div>
+                </td>
+                <td className="p-4">
+                  <span className="text-sm font-black text-slate-700">
+                    {t.items.reduce((sum, i) => sum + (i.product.grossWeight || 0) * i.quantity, 0).toFixed(3)}g
+                  </span>
                 </td>
                 <td className="p-4 italic text-slate-400 text-xs">
                   {t.remarks || 'No remarks'}
@@ -241,7 +259,7 @@ export default function StockReceipt() {
             ))}
             {filteredTransfers.length === 0 && !loading && (
               <tr>
-                <td colSpan="5" className="p-16 text-center">
+                <td colSpan="7" className="p-16 text-center">
                   <div className="flex flex-col items-center gap-3">
                     <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-300">
                       {activeTab === 'pending' ? <FiPackage size={32} /> : <FiClock size={32} />}
