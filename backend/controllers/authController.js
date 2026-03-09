@@ -93,6 +93,10 @@ exports.setup = async (req, res) => {
 exports.login = async (req, res) => {
   const { username, password } = req.body;
 
+  if (!username || !password) {
+    return res.status(400).json({ message: 'Username and password are required.' });
+  }
+
   try {
     const user = await prisma.user.findUnique({
       where: { username },
@@ -220,7 +224,8 @@ exports.login = async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error('CRITICAL LOGIN ERROR:', error);
+    res.status(500).json({ error: error.message, stack: error.stack });
   }
 };
 // Change Password
