@@ -61,10 +61,12 @@ export default function StockTransfer() {
   const [totalTransfers, setTotalTransfers] = useState(0);
   const [historyTab, setHistoryTab] = useState('outgoing');
   const [filterStatus, setFilterStatus] = useState('');
+  const [filterBranchId, setFilterBranchId] = useState('');
   const [filterSearch, setFilterSearch] = useState('');
   const [historyPage, setHistoryPage] = useState(1);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [selectedForPrint, setSelectedForPrint] = useState(null);
+  const [confirmConfig, setConfirmConfig] = useState({ show: false, title: '', message: '', action: null, type: 'primary' });
 
   const barcodeRef = useRef(null);
   const printRef = useRef(null);
@@ -92,7 +94,13 @@ export default function StockTransfer() {
     setLoadingHistory(true);
     try {
       const { data } = await api.get('/transfers', {
-        params: { type: historyTab, status: filterStatus || undefined, search: filterSearch || undefined, page: historyPage }
+        params: {
+          type: historyTab,
+          status: filterStatus || undefined,
+          search: filterSearch || undefined,
+          branchId: filterBranchId || undefined,
+          page: historyPage
+        }
       });
       setTransfers(data.transfers || data);
       setTotalTransfers(data.total || (data.transfers || data).length);
@@ -184,9 +192,10 @@ export default function StockTransfer() {
 
   // ─── Submit Transfer ───────────────────────────────────────────
   const handleSubmit = async (statusOverride = 'SUBMITTED') => {
+    if (!fromBranchId) { toast.error('Select source branch'); return; }
     if (!toBranchId) { toast.error('Select destination branch'); return; }
     if (items.length === 0) { toast.error('Add items to transfer'); return; }
-    if (toBranchId === fromBranchId) { toast.error('Source and destination cannot be same'); return; }
+    if (toBranchId.toString() === fromBranchId.toString()) { toast.error('Source and destination cannot be same'); return; }
 
     setSubmitting(true);
     try {
@@ -228,14 +237,31 @@ export default function StockTransfer() {
 
   // ─── Workflow Actions ──────────────────────────────────────────
   const workflowAction = async (id, action) => {
-    const labels = { approve: 'approved', dispatch: 'dispatched', receive: 'received', cancel: 'cancelled' };
-    try {
-      await api.put(`/transfers/${id}/${action}`);
-      toast.success(`Transfer ${labels[action]}!`);
-      fetchHistory();
-    } catch (err) {
-      toast.error(err.response?.data?.error || `Failed to ${action}`);
-    }
+    const configs = {
+      approve: { title: 'Approve Transfer', message: 'Are you sure you want to approve this transfer? This will lock the items for movement.', type: 'primary' },
+      dispatch: { title: 'Dispatch Transfer', message: 'Confirm dispatch of this stock. Items will be marked as IN_TRANSIT.', type: 'indigo' },
+      receive: { title: 'Receive Stock', message: 'Mark this transfer as received? Items will be added to your branch inventory.', type: 'emerald' },
+      cancel: { title: 'Cancel Transfer', message: 'Are you sure you want to cancel this transfer? Stock will be released back to the source branch.', type: 'red' }
+    };
+
+    const config = configs[action];
+    setConfirmConfig({
+      show: true,
+      title: config.title,
+      message: config.message,
+      type: config.type,
+      action: async () => {
+        const labels = { approve: 'approved', dispatch: 'dispatched', receive: 'received', cancel: 'cancelled' };
+        try {
+          await api.put(`/transfers/${id}/${action}`);
+          toast.success(`Transfer ${labels[action]}!`);
+          fetchHistory();
+        } catch (err) {
+          toast.error(err.response?.data?.error || `Failed to ${action}`);
+        }
+        setConfirmConfig(prev => ({ ...prev, show: false }));
+      }
+    });
   };
 
   const triggerPrint = (t) => {
@@ -331,14 +357,14 @@ export default function StockTransfer() {
               <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
                 {/* From Branch */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">From Branch</label>
-                  <div className="h-10 pointer-events-none opacity-60">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">From Branch *</label>
+                  <div className={`h-10 ${currentUser?.role !== 'admin' ? 'pointer-events-none opacity-60' : ''}`}>
                     <SearchableSelect
                       options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
                       value={fromBranchId}
                       onChange={setFromBranchId}
                       placeholder="Source branch…"
-                      disabled
+                      disabled={currentUser?.role !== 'admin'}
                     />
                   </div>
                 </div>
@@ -638,6 +664,16 @@ export default function StockTransfer() {
                 <option value="">All Status</option>
                 {Object.entries(STATUS_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
+              {currentUser?.role === 'admin' && (
+                <div className="w-48 text-xs font-bold">
+                  <SearchableSelect
+                    options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                    value={filterBranchId}
+                    onChange={val => { setFilterBranchId(val); setHistoryPage(1); }}
+                    placeholder="Filter Branch..."
+                  />
+                </div>
+              )}
               <input
                 className="input py-2 text-xs w-48"
                 placeholder="Search Transfer No / SKU…"
@@ -708,7 +744,7 @@ export default function StockTransfer() {
                             </button>
                           )}
                           {!['RECEIVED', 'CANCELLED'].includes(t.status) && (
-                            <button onClick={() => { if (confirm('Cancel this transfer?')) workflowAction(t.id, 'cancel'); }} className="p-1.5 rounded-lg text-red-300 hover:text-red-500 hover:bg-red-50 transition-colors">
+                            <button onClick={() => workflowAction(t.id, 'cancel')} className="p-1.5 rounded-lg text-red-300 hover:text-red-500 hover:bg-red-50 transition-colors">
                               <FiX size={13} />
                             </button>
                           )}
@@ -743,6 +779,36 @@ export default function StockTransfer() {
         branchId={fromBranchId}
         excludeBarcodes={items.map(i => i.barcodeNo)}
       />
+
+      {/* ─── Confirmation Modal ─── */}
+      {confirmConfig.show && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="p-6 text-center">
+              <div className={`w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center bg-${confirmConfig.type}-50 text-${confirmConfig.type}-500`}>
+                {confirmConfig.title.includes('Cancel') ? <FiX size={32} /> : <FiAlertTriangle size={32} />}
+              </div>
+              <h3 className="text-lg font-black text-slate-800 mb-2">{confirmConfig.title}</h3>
+              <p className="text-sm text-slate-500 leading-relaxed">{confirmConfig.message}</p>
+            </div>
+            <div className="bg-slate-50 p-4 flex gap-3">
+              <button
+                onClick={() => setConfirmConfig(prev => ({ ...prev, show: false }))}
+                className="flex-1 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-slate-400 hover:bg-slate-200 transition-colors"
+              >
+                Go Back
+              </button>
+              <button
+                onClick={confirmConfig.action}
+                className={`flex-1 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white shadow-lg transition-transform active:scale-95`}
+                style={{ backgroundColor: theme.primaryColor }}
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ─── Print Challan (hidden) ─── */}
       <div style={{ display: 'none' }}>

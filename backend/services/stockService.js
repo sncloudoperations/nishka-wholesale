@@ -11,16 +11,24 @@ const StockService = {
      * Consolidates Barcoded Inventory minus Production/Melting adjustments.
      */
     getBranchStockBalance: async (branchId) => {
-        const bId = parseInt(branchId);
-        if (isNaN(bId)) throw new Error("Invalid Branch ID");
+        const bId = branchId ? parseInt(branchId) : null;
+        if (branchId && isNaN(bId)) throw new Error("Invalid Branch ID");
+
+        const whereCondition = bId ? { branchId: bId } : {};
+        const whereStatusCondition = bId ? { branchId: bId, status: 'Approved' } : { status: 'Approved' };
+        const whereNonBarcodedCondition = bId ? {
+            branchId: bId,
+            product: { hasBarcode: false },
+            quantity: { gt: 0 }
+        } : {
+            product: { hasBarcode: false },
+            quantity: { gt: 0 }
+        };
 
         // 1. Fetch Barcodes Status 'Approved' (In Stock)
         const [barcodes, nonBarcodedStocks] = await Promise.all([
             prisma.barcodeMaster.findMany({
-                where: {
-                    status: 'Approved',
-                    branchId: bId
-                },
+                where: whereStatusCondition,
                 include: {
                     product: {
                         include: {
@@ -31,11 +39,7 @@ const StockService = {
                 }
             }),
             prisma.productStock.findMany({
-                where: {
-                    branchId: bId,
-                    product: { hasBarcode: false },
-                    quantity: { gt: 0 }
-                },
+                where: whereNonBarcodedCondition,
                 include: {
                     product: {
                         include: {
@@ -48,23 +52,20 @@ const StockService = {
         ]);
 
         // 2. Fetch Production & Melting Adjustments to find "issued but not sold" weight
-        // Note: These adjustments apply to "Bulk/Non-Barcoded" stocks or 
-        // they might be deductions from general inventory if they aren't linked to barcodes.
-        // As per stockReportController, they are deducted from the barcoded aggregate per product/purity.
         const [issuesAgg, receiptsAgg, meltingAgg] = await Promise.all([
             prisma.productionIssueItem.groupBy({
                 by: ['productId', 'purity'],
-                where: { issue: { branchId: bId, status: { not: 'CANCELLED' } } },
+                where: { issue: { ...whereCondition, status: { not: 'CANCELLED' } } },
                 _sum: { weight: true }
             }),
             prisma.productionReceiptItem.groupBy({
                 by: ['productId', 'purity'],
-                where: { receipt: { branchId: bId, status: { not: 'CANCELLED' } } },
+                where: { receipt: { ...whereCondition, status: { not: 'CANCELLED' } } },
                 _sum: { weight: true }
             }),
             prisma.meltingVoucherItem.groupBy({
                 by: ['productId', 'purity'],
-                where: { melting: { branchId: bId } },
+                where: { melting: whereCondition },
                 _sum: { weight: true }
             })
         ]);
@@ -208,7 +209,7 @@ const StockService = {
         const pendingSaleItems = await prisma.saleItem.findMany({
             where: {
                 sale: {
-                    branchId: bId,
+                    ...whereCondition,
                     status: { in: ['DRAFT', 'ESTIMATE'] }
                 },
                 product: { hasBarcode: false } // Only non-barcoded products need manual deduction from bulk stock

@@ -84,6 +84,33 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
     if (isMobile) onClose();
   };
 
+  // Auto-expand subgroups when searching within a menu
+  useEffect(() => {
+    if (!menuSearch) {
+      setExpandedGroups({});
+      return;
+    }
+
+    const currentGroup = MENU_STRUCTURE.find(g => g.title === activeDropdown);
+    if (!currentGroup || !currentGroup.subGroups) return;
+
+    const searchLower = menuSearch.toLowerCase();
+    const newExpanded = {};
+
+    currentGroup.subGroups.forEach(sg => {
+      const hasMatch = sg.items.some(item =>
+        item.name.toLowerCase().includes(searchLower)
+      );
+      if (hasMatch) {
+        newExpanded[sg.name] = true;
+      }
+    });
+
+    if (Object.keys(newExpanded).length > 0) {
+      setExpandedGroups(prev => ({ ...prev, ...newExpanded }));
+    }
+  }, [menuSearch, activeDropdown]);
+
   useEffect(() => {
     if (!searchTerm) {
       setSearchResults([]);
@@ -225,9 +252,12 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                     <div key={sgIdx} className="border-t border-gray-100/50">
                       <div
                         onClick={() => toggleGroup(sg.name)}
-                        className="flex items-center justify-between px-6 py-2.5 cursor-pointer bg-white/50"
+                        className="flex items-center justify-between px-6 py-2.5 cursor-pointer bg-white/50 hover:bg-slate-50 transition-colors"
                       >
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{sg.name}</span>
+                        <div className="flex items-center gap-2">
+                          {sg.icon && <sg.icon className="text-slate-400" size={14} />}
+                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{sg.name}</span>
+                        </div>
                         <FiChevronDown className={`text-slate-300 transition-transform ${expandedGroups[sg.name] ? 'rotate-180' : ''}`} />
                       </div>
                       {expandedGroups[sg.name] && (
@@ -334,6 +364,7 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                                       ${isExpanded ? 'bg-primary-light/30' : 'hover:bg-slate-50'}`}
                           >
                             <div className="flex items-center gap-2">
+                              {sg.icon && <sg.icon className={`transition-colors duration-200 ${isExpanded ? 'text-primary-dark' : 'text-slate-400'}`} size={14} />}
                               <span className={`text-[11px] font-bold uppercase tracking-wider transition-colors duration-200
                                               ${isExpanded ? 'text-primary-dark' : 'text-slate-400'}`}>
                                 {sg.name}

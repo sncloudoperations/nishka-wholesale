@@ -49,14 +49,14 @@ export default function Layout({ children }) {
   }, []);
 
   useEffect(() => {
-    if (user) {
+    if (user && showNavigation) {
       fetchGlobalData();
       const interval = setInterval(() => {
         fetchGlobalData();
       }, 60000); // Refresh every minute
       return () => clearInterval(interval);
     }
-  }, [user]);
+  }, [user, showNavigation]);
 
   // Carousel Effect for Celebrations
   useEffect(() => {
@@ -126,7 +126,7 @@ export default function Layout({ children }) {
         });
 
         // Sync branch info
-        if (userData.branchId && !userData.branchName) {
+        if (userData.branchId && !userData.branchName && showNavigation) {
           api.get(`/branches/${userData.branchId}`)
             .then(res => {
               setBranch(res.data);
@@ -430,7 +430,7 @@ export default function Layout({ children }) {
         targetUserId={targetChatUser}
       />
 
-      <QuickAccess />
+      {showNavigation && <QuickAccess />}
 
       {/* 6. Profile Upload Modal */}
       {isProfileOpen && (

@@ -4,7 +4,7 @@ import Head from 'next/head';
 import api from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
 import { toast } from 'react-toastify';
-import { FiSearch, FiPrinter, FiRefreshCw, FiFilter, FiClock, FiUser, FiEye, FiDownload } from 'react-icons/fi';
+import { FiSearch, FiPrinter, FiRefreshCw, FiFilter, FiClock, FiUser, FiEye, FiDownload, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import SearchableSelect from '@/components/SearchableSelect';
 import { formatDate } from '@/utils/dateUtils';
 import PreviewModal from '@/components/label-designer/PreviewModal';
@@ -48,6 +48,7 @@ export default function SkuEnquiry() {
     const [selectedIds, setSelectedIds] = useState([]);
     const [previewModalOpen, setPreviewModalOpen] = useState(false);
     const [defaultTemplateId, setDefaultTemplateId] = useState(null);
+    const [isFiltersExpanded, setIsFiltersExpanded] = useState(true);
 
     useEffect(() => {
         fetchMasters();
@@ -229,10 +230,19 @@ export default function SkuEnquiry() {
                 <title>SKU Enquiry | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
 
-            <div className="p-6">
-                <div className="flex justify-between items-center mb-6">
-                    <h1 className="text-2xl font-bold text-slate-800">SKU Enquiry</h1>
-                    <div className="flex gap-2">
+            <div className="p-4 md:p-6">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <div className="flex items-center gap-3">
+                        <h1 className="text-2xl font-bold text-slate-800">SKU Enquiry</h1>
+                        <button
+                            onClick={() => setIsFiltersExpanded(!isFiltersExpanded)}
+                            className={`p-2 rounded-lg border transition-all ${isFiltersExpanded ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-primary/10 border-primary/20 text-primary'}`}
+                            title={isFiltersExpanded ? "Collapse Filters" : "Expand Filters"}
+                        >
+                            {isFiltersExpanded ? <FiChevronUp /> : <FiSearch />}
+                        </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2 w-full md:w-auto">
                         <button
                             onClick={handleExportExcel}
                             className="btn btn-secondary flex items-center gap-2"
@@ -257,8 +267,8 @@ export default function SkuEnquiry() {
                     </div>
                 </div>
 
-                {/* Filters */}
-                <div className="bg-white p-4 rounded-lg shadow-sm mb-6 border border-slate-200">
+                {/* Collapsible Filters */}
+                <div className={`bg-white rounded-lg shadow-sm mb-6 border border-slate-200 overflow-hidden transition-all duration-300 ${isFiltersExpanded ? 'max-h-[500px] p-4 opacity-100' : 'max-h-0 p-0 opacity-0 pointer-events-none'}`}>
                     <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
                         <div className="col-span-1 md:col-span-1">
                             <label className="label">Branch</label>
@@ -366,25 +376,49 @@ export default function SkuEnquiry() {
                                 />
                             </div>
                         </div>
-                        <div className="flex items-end">
-                            <button
-                                onClick={handleSearch}
-                                className="btn btn-secondary w-full flex justify-center items-center gap-2"
-                                disabled={loading}
-                            >
-                                {loading ? 'Searching...' : <><FiSearch /> Search</>}
-                            </button>
-                        </div>
+                    </div>
+                    <div className="flex justify-end mt-4">
+                        <button
+                            onClick={handleSearch}
+                            className="btn btn-primary px-10 flex justify-center items-center gap-2"
+                            disabled={loading}
+                        >
+                            {loading ? 'Searching...' : <><FiSearch /> Search Results</>}
+                        </button>
                     </div>
                 </div>
+
+                {/* Quick Search (Sticky/Visible when filters collapsed) */}
+                {!isFiltersExpanded && (
+                    <div className="bg-white p-3 rounded-lg shadow-sm mb-6 border border-primary/20 flex items-center gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                        <div className="flex-1 relative">
+                            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                type="text"
+                                className="input pl-10 h-10 border-0 focus:ring-0"
+                                placeholder="Quick Scan Barcode and Search..."
+                                value={filters.barcode}
+                                onChange={e => setFilters({ ...filters, barcode: e.target.value })}
+                                onKeyDown={e => e.key === 'Enter' && handleSearch()}
+                            />
+                        </div>
+                        <button
+                            onClick={handleSearch}
+                            className="btn btn-primary btn-sm flex items-center gap-2"
+                            disabled={loading}
+                        >
+                            <FiSearch /> Search
+                        </button>
+                    </div>
+                )}
 
                 {/* Results Grid */}
                 <div className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left">
-                            <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b">
+                            <thead className="text-[10px] text-slate-500 uppercase bg-slate-50 border-b">
                                 <tr>
-                                    <th className="p-4 w-10">
+                                    <th className="p-3 w-8">
                                         <input
                                             type="checkbox"
                                             className="rounded border-slate-300"
@@ -392,19 +426,19 @@ export default function SkuEnquiry() {
                                             onChange={toggleAll}
                                         />
                                     </th>
-                                    <th className="px-4 py-3">Barcode</th>
-                                    <th className="px-4 py-3">Product / Category</th>
-                                    <th className="px-4 py-3">Design / Model</th>
-                                    <th className="px-4 py-3">Supplier</th>
-                                    <th className="px-4 py-3 text-right">Gross Wt</th>
-                                    <th className="px-4 py-3 text-right">Net Wt</th>
-                                    <th className="px-4 py-3 text-right">Stone Wt</th>
-                                    <th className="px-4 py-3">Purity/Touch</th>
-                                    <th className="px-4 py-3">User</th>
-                                    <th className="px-4 py-3 text-right">Age</th>
-                                    <th className="px-4 py-3">Status</th>
-                                    <th className="px-4 py-3">Date</th>
-                                    <th className="px-4 py-3 text-right">Actions</th>
+                                    <th className="px-2 py-3 w-32">Barcode</th>
+                                    <th className="px-2 py-3">Product / Category</th>
+                                    <th className="px-2 py-3">Design / Model</th>
+                                    <th className="px-2 py-3">Supplier</th>
+                                    <th className="px-2 py-3 text-right">Gross</th>
+                                    <th className="px-2 py-3 text-right">Net</th>
+                                    <th className="px-2 py-3 text-right">Stone</th>
+                                    <th className="px-2 py-3">Purity</th>
+                                    <th className="px-2 py-3">User</th>
+                                    <th className="px-2 py-3 text-right w-12">Age</th>
+                                    <th className="px-2 py-3 w-24">Status</th>
+                                    <th className="px-2 py-3 w-28">Date</th>
+                                    <th className="px-3 py-3 text-right w-20">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -415,7 +449,7 @@ export default function SkuEnquiry() {
                                 ) : (
                                     barcodes.map(item => (
                                         <tr key={item.id} className="hover:bg-slate-50">
-                                            <td className="p-4">
+                                            <td className="p-3">
                                                 <input
                                                     type="checkbox"
                                                     className="rounded border-slate-300"
@@ -423,38 +457,44 @@ export default function SkuEnquiry() {
                                                     onChange={() => toggleSelection(item.id)}
                                                 />
                                             </td>
-                                            <td className="px-4 py-3 font-mono font-medium text-slate-700">
+                                            <td className="px-2 py-2 font-mono text-[11px] font-bold text-slate-700 whitespace-nowrap">
                                                 {item.isBulk ? (
-                                                    <span className="px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded text-[10px] font-bold border border-slate-200">BULK</span>
+                                                    <span className="px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded text-[9px] font-black border border-slate-200">BULK</span>
                                                 ) : item.barcode}
                                             </td>
-                                            <td className="px-4 py-3">
-                                                <div className="font-medium">{item.productName}</div>
-                                                <div className="text-xs text-slate-500">{item.category}</div>
+                                            <td className="px-2 py-2">
+                                                <div className="font-bold text-slate-800 text-[11px] leading-tight mb-0.5">{item.productName}</div>
+                                                <div className="text-[9px] font-medium text-slate-400 uppercase tracking-tighter">{item.category}</div>
                                             </td>
-                                            <td className="px-4 py-3">
-                                                <div className="text-sm font-medium text-slate-700">
+                                            <td className="px-2 py-2">
+                                                <div className="text-[11px] font-medium text-slate-600 truncate max-w-[120px]">
                                                     {item.isBulk ? '-' : (item.designCode || designs.find(d => d.id === item.designId)?.name || '-')}
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3 text-slate-600">{item.supplierName}</td>
-                                            <td className="px-4 py-3 text-right font-medium">{Number(item.grossWeight).toFixed(3)}</td>
-                                            <td className="px-4 py-3 text-right font-medium">{Number(item.netWeight).toFixed(3)}</td>
-                                            <td className="px-4 py-3 text-right text-slate-500">{Number(item.stoneWeight).toFixed(3)}</td>
-                                            <td className="px-4 py-3">
-                                                <div className="text-xs">{item.purity}</div>
-                                                {item.touch && <div className="text-[10px] text-slate-400">Touch: {item.touch}%</div>}
+                                            <td className="px-2 py-2">
+                                                <div className="text-[11px] text-slate-500 truncate max-w-[120px]" title={item.supplierName}>
+                                                    {item.supplierName}
+                                                </div>
                                             </td>
-                                            <td className="px-4 py-3 text-sm text-slate-600">
-                                                {item.createdBy || <span className="text-slate-400 italic">System</span>}
+                                            <td className="px-2 py-2 text-right font-black text-slate-800 text-[11px]">{Number(item.grossWeight).toFixed(3)}</td>
+                                            <td className="px-2 py-2 text-right font-black text-slate-900 text-[11px]">{Number(item.netWeight).toFixed(3)}</td>
+                                            <td className="px-2 py-2 text-right text-slate-500 text-[11px]">{Number(item.stoneWeight).toFixed(3)}</td>
+                                            <td className="px-2 py-2">
+                                                <div className="text-[10px] font-bold text-slate-700">{item.purity}</div>
+                                                {item.touch && <div className="text-[9px] text-slate-400">T: {item.touch}%</div>}
                                             </td>
-                                            <td className="px-4 py-3 text-right">
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600">
-                                                    {item.isBulk ? `${item.quantity} pcs` : `${Math.floor((new Date() - new Date(item.createdAt)) / (1000 * 60 * 60 * 24))}d`}
+                                            <td className="px-2 py-2">
+                                                <div className="text-[10px] text-slate-500 truncate max-w-[100px]" title={item.createdBy}>
+                                                    {item.createdBy || <span className="text-slate-300 italic">System</span>}
+                                                </div>
+                                            </td>
+                                            <td className="px-2 py-2 text-right">
+                                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
+                                                    {item.isBulk ? `${item.quantity}P` : `${Math.floor((new Date() - new Date(item.createdAt)) / (1000 * 60 * 60 * 24))}d`}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3">
-                                                <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${item.status === 'Approved' || item.status === 'STOCK' ? 'bg-green-100 text-green-700' :
+                                            <td className="px-2 py-2">
+                                                <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-tighter ${item.status === 'Approved' || item.status === 'STOCK' ? 'bg-green-100 text-green-700' :
                                                     item.status === 'Draft' ? 'bg-amber-100 text-amber-700' :
                                                         item.status === 'Reversed' ? 'bg-red-100 text-red-700 border border-red-200' :
                                                             'bg-slate-100 text-slate-600'
@@ -462,24 +502,24 @@ export default function SkuEnquiry() {
                                                     {item.status}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
+                                            <td className="px-2 py-2 text-slate-500 whitespace-nowrap text-[10px]">
                                                 {formatDate(item.createdAt)}
                                             </td>
-                                            <td className="px-4 py-3 text-right">
-                                                <div className="flex justify-end gap-1">
+                                            <td className="px-3 py-2 text-right">
+                                                <div className="flex justify-end gap-0.5">
                                                     <button
                                                         onClick={() => openDetails(item.id)}
-                                                        className="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded transition-colors"
+                                                        className="p-1 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded transition-colors"
                                                         title="Full View"
                                                     >
-                                                        <FiEye size={16} />
+                                                        <FiEye size={14} />
                                                     </button>
                                                     <button
                                                         onClick={() => openHistory(item)}
-                                                        className="p-1.5 text-slate-400 hover:text-primary hover:bg-slate-100 rounded transition-colors"
+                                                        className="p-1 text-slate-400 hover:text-primary hover:bg-slate-100 rounded transition-colors"
                                                         title="View History"
                                                     >
-                                                        <FiClock size={16} />
+                                                        <FiClock size={14} />
                                                     </button>
                                                 </div>
                                             </td>

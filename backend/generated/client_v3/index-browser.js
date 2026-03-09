@@ -2225,6 +2225,258 @@ exports.Prisma.ModuleScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.StockReceiptScalarFieldEnum = {
+  id: 'id',
+  receiptNo: 'receiptNo',
+  receiptDate: 'receiptDate',
+  receiptType: 'receiptType',
+  supplierId: 'supplierId',
+  branchId: 'branchId',
+  fromBranchId: 'fromBranchId',
+  jobCardId: 'jobCardId',
+  invoiceNo: 'invoiceNo',
+  invoiceDate: 'invoiceDate',
+  receivedById: 'receivedById',
+  remarks: 'remarks',
+  status: 'status',
+  totalGrossWt: 'totalGrossWt',
+  totalStoneWt: 'totalStoneWt',
+  totalNetWt: 'totalNetWt',
+  totalValue: 'totalValue',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.StockReceiptItemScalarFieldEnum = {
+  id: 'id',
+  receiptId: 'receiptId',
+  skuCode: 'skuCode',
+  barcodeId: 'barcodeId',
+  productId: 'productId',
+  modelId: 'modelId',
+  modelName: 'modelName',
+  categoryName: 'categoryName',
+  purity: 'purity',
+  grossWeight: 'grossWeight',
+  stoneWeight: 'stoneWeight',
+  netWeight: 'netWeight',
+  makingCharge: 'makingCharge',
+  goldRate: 'goldRate',
+  goldCost: 'goldCost',
+  stoneCost: 'stoneCost',
+  makingCost: 'makingCost',
+  otherCharges: 'otherCharges',
+  totalCost: 'totalCost',
+  salePrice: 'salePrice',
+  purityVerified: 'purityVerified',
+  weightVerified: 'weightVerified',
+  stoneVerified: 'stoneVerified',
+  hallmarkVerified: 'hallmarkVerified'
+};
+
+exports.Prisma.StockReceiptStoneScalarFieldEnum = {
+  id: 'id',
+  receiptItemId: 'receiptItemId',
+  stoneType: 'stoneType',
+  pieces: 'pieces',
+  weight: 'weight',
+  rate: 'rate',
+  amount: 'amount'
+};
+
+exports.Prisma.OnlineSaleScalarFieldEnum = {
+  id: 'id',
+  transferNo: 'transferNo',
+  fromBranchId: 'fromBranchId',
+  toBranchId: 'toBranchId',
+  transferType: 'transferType',
+  status: 'status',
+  transferDate: 'transferDate',
+  remarks: 'remarks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  dispatchedAt: 'dispatchedAt',
+  receivedById: 'receivedById',
+  receivedAt: 'receivedAt',
+  totalGrossWt: 'totalGrossWt',
+  totalNetWt: 'totalNetWt',
+  totalStoneWt: 'totalStoneWt',
+  totalValue: 'totalValue'
+};
+
+exports.Prisma.OnlineSaleItemScalarFieldEnum = {
+  id: 'id',
+  transferId: 'transferId',
+  productId: 'productId',
+  barcodeId: 'barcodeId',
+  barcodeNo: 'barcodeNo',
+  quantity: 'quantity',
+  unitCost: 'unitCost',
+  taxPercent: 'taxPercent',
+  taxAmount: 'taxAmount',
+  totalCost: 'totalCost',
+  grossWeight: 'grossWeight',
+  netWeight: 'netWeight',
+  stoneWeight: 'stoneWeight',
+  metalCost: 'metalCost',
+  stoneCost: 'stoneCost',
+  makingCost: 'makingCost',
+  salePrice: 'salePrice',
+  purity: 'purity',
+  designCode: 'designCode',
+  modelName: 'modelName',
+  categoryName: 'categoryName'
+};
+
+exports.Prisma.OnlineSaleReceiveScalarFieldEnum = {
+  id: 'id',
+  receiptNo: 'receiptNo',
+  receiptDate: 'receiptDate',
+  receiptType: 'receiptType',
+  supplierId: 'supplierId',
+  branchId: 'branchId',
+  fromBranchId: 'fromBranchId',
+  jobCardId: 'jobCardId',
+  invoiceNo: 'invoiceNo',
+  invoiceDate: 'invoiceDate',
+  receivedById: 'receivedById',
+  remarks: 'remarks',
+  status: 'status',
+  totalGrossWt: 'totalGrossWt',
+  totalStoneWt: 'totalStoneWt',
+  totalNetWt: 'totalNetWt',
+  totalValue: 'totalValue',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.OnlineSaleReceiveItemScalarFieldEnum = {
+  id: 'id',
+  receiptId: 'receiptId',
+  skuCode: 'skuCode',
+  barcodeId: 'barcodeId',
+  productId: 'productId',
+  modelId: 'modelId',
+  modelName: 'modelName',
+  categoryName: 'categoryName',
+  purity: 'purity',
+  grossWeight: 'grossWeight',
+  stoneWeight: 'stoneWeight',
+  netWeight: 'netWeight',
+  makingCharge: 'makingCharge',
+  goldRate: 'goldRate',
+  goldCost: 'goldCost',
+  stoneCost: 'stoneCost',
+  makingCost: 'makingCost',
+  otherCharges: 'otherCharges',
+  totalCost: 'totalCost',
+  salePrice: 'salePrice',
+  purityVerified: 'purityVerified',
+  weightVerified: 'weightVerified',
+  stoneVerified: 'stoneVerified',
+  hallmarkVerified: 'hallmarkVerified'
+};
+
+exports.Prisma.OnlineSaleReceiveStoneScalarFieldEnum = {
+  id: 'id',
+  receiptItemId: 'receiptItemId',
+  stoneType: 'stoneType',
+  pieces: 'pieces',
+  weight: 'weight',
+  rate: 'rate',
+  amount: 'amount'
+};
+
+exports.Prisma.CustomerRepairScalarFieldEnum = {
+  id: 'id',
+  repairNo: 'repairNo',
+  customerId: 'customerId',
+  branchId: 'branchId',
+  receivedById: 'receivedById',
+  receivedDate: 'receivedDate',
+  expectedDeliveryDate: 'expectedDeliveryDate',
+  status: 'status',
+  totalEstimatedCost: 'totalEstimatedCost',
+  totalFinalCost: 'totalFinalCost',
+  advancePaid: 'advancePaid',
+  remarks: 'remarks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.HallmarkIssueScalarFieldEnum = {
+  id: 'id',
+  issueNo: 'issueNo',
+  branchId: 'branchId',
+  supplierId: 'supplierId',
+  issuedById: 'issuedById',
+  issueDate: 'issueDate',
+  expectedReturnDate: 'expectedReturnDate',
+  status: 'status',
+  totalGrossWt: 'totalGrossWt',
+  totalNetWt: 'totalNetWt',
+  totalPieces: 'totalPieces',
+  remarks: 'remarks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  categoryId: 'categoryId'
+};
+
+exports.Prisma.HallmarkIssueItemScalarFieldEnum = {
+  id: 'id',
+  hallmarkIssueId: 'hallmarkIssueId',
+  itemName: 'itemName',
+  purity: 'purity',
+  grossWeight: 'grossWeight',
+  netWeight: 'netWeight',
+  pieces: 'pieces'
+};
+
+exports.Prisma.HallmarkReceiptScalarFieldEnum = {
+  id: 'id',
+  receiptNo: 'receiptNo',
+  branchId: 'branchId',
+  supplierId: 'supplierId',
+  hallmarkIssueId: 'hallmarkIssueId',
+  receivedById: 'receivedById',
+  receiptDate: 'receiptDate',
+  totalHallmarkCharges: 'totalHallmarkCharges',
+  remarks: 'remarks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  categoryId: 'categoryId'
+};
+
+exports.Prisma.HallmarkReceiptItemScalarFieldEnum = {
+  id: 'id',
+  hallmarkReceiptId: 'hallmarkReceiptId',
+  hallmarkIssueItemId: 'hallmarkIssueItemId',
+  receivedGrossWt: 'receivedGrossWt',
+  receivedNetWt: 'receivedNetWt',
+  receivedPieces: 'receivedPieces',
+  huid: 'huid',
+  hallmarkCharge: 'hallmarkCharge'
+};
+
+exports.Prisma.CustomerRepairItemScalarFieldEnum = {
+  id: 'id',
+  repairId: 'repairId',
+  itemName: 'itemName',
+  description: 'description',
+  repairType: 'repairType',
+  grossWeight: 'grossWeight',
+  netWeight: 'netWeight',
+  purity: 'purity',
+  condition: 'condition',
+  issues: 'issues',
+  estimatedCost: 'estimatedCost',
+  finalCost: 'finalCost',
+  images: 'images'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2382,7 +2634,21 @@ exports.Prisma.ModelName = {
   SchemeEMI: 'SchemeEMI',
   SchemeCancellationRequest: 'SchemeCancellationRequest',
   CustomerFeedback: 'CustomerFeedback',
-  Module: 'Module'
+  Module: 'Module',
+  StockReceipt: 'StockReceipt',
+  StockReceiptItem: 'StockReceiptItem',
+  StockReceiptStone: 'StockReceiptStone',
+  OnlineSale: 'OnlineSale',
+  OnlineSaleItem: 'OnlineSaleItem',
+  OnlineSaleReceive: 'OnlineSaleReceive',
+  OnlineSaleReceiveItem: 'OnlineSaleReceiveItem',
+  OnlineSaleReceiveStone: 'OnlineSaleReceiveStone',
+  CustomerRepair: 'CustomerRepair',
+  HallmarkIssue: 'HallmarkIssue',
+  HallmarkIssueItem: 'HallmarkIssueItem',
+  HallmarkReceipt: 'HallmarkReceipt',
+  HallmarkReceiptItem: 'HallmarkReceiptItem',
+  CustomerRepairItem: 'CustomerRepairItem'
 };
 
 /**

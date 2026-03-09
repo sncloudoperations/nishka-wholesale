@@ -1,0 +1,541 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import api from '@/lib/api';
+import {
+    FiPlus, FiTrash2, FiSend, FiPrinter, FiSearch, FiLayers, FiChevronDown,
+    FiChevronRight, FiCheck, FiX, FiAlertTriangle, FiClock, FiTruck, FiPackage,
+    FiFilter, FiRefreshCw, FiDownload, FiEye
+} from 'react-icons/fi';
+import { FaBarcode } from 'react-icons/fa';
+import { BsGridFill } from 'react-icons/bs';
+import { useReactToPrint } from 'react-to-print';
+import { toast } from 'react-toastify';
+import SearchableSelect from '@/components/SearchableSelect';
+import { useTheme } from '@/context/ThemeContext';
+import OnlineSaleBulkModal from '@/components/OnlineSaleBulkModal';
+import Head from 'next/head';
+
+// ─── Status Config ────────────────────────────────────────────────
+const STATUS_CONFIG = {
+    DRAFT: { label: 'Draft', color: 'bg-slate-100 text-slate-600', dot: 'bg-slate-400' },
+    PENDING: { label: 'Pending Approval', color: 'bg-amber-100 text-amber-700', dot: 'bg-amber-400' },
+    APPROVED: { label: 'Approved', color: 'bg-blue-100 text-blue-700', dot: 'bg-blue-400' },
+    DISPATCHED: { label: 'Dispatched', color: 'bg-indigo-100 text-indigo-700', dot: 'bg-indigo-400' },
+    RECEIVED: { label: 'Received', color: 'bg-emerald-100 text-emerald-700', dot: 'bg-emerald-400' },
+    CANCELLED: { label: 'Cancelled', color: 'bg-red-100 text-red-600', dot: 'bg-red-400' },
+};
+
+const TRANSFER_TYPES = ['NORMAL', 'CONSIGNMENT', 'REPAIR'];
+
+function StatusBadge({ status }) {
+    const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.DRAFT;
+    return (
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${cfg.color}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`}></span>
+            {cfg.label}
+        </span>
+    );
+}
+
+// ─── Main Component ───────────────────────────────────────────────
+export default function OnlineSale() {
+    const { theme } = useTheme();
+    const [activeTab, setActiveTab] = useState('new');
+    const [currentUser, setCurrentUser] = useState(null);
+    const [branches, setBranches] = useState([]);
+    const [company, setCompany] = useState(null);
+
+    // New Sale State
+    const [fromBranchId, setFromBranchId] = useState('');
+    const [toBranchId, setToBranchId] = useState('');
+    const [transferType, setTransferType] = useState('NORMAL');
+    const [remarks, setRemarks] = useState('');
+    const [items, setItems] = useState([]);
+    const [barcodeInput, setBarcodeInput] = useState('');
+    const [scanning, setScanning] = useState(false);
+    const [showBulkModal, setShowBulkModal] = useState(false);
+    const [expandedRows, setExpandedRows] = useState(new Set());
+    const [headerCollapsed, setHeaderCollapsed] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+
+    // History State
+    const [onlineSales, setOnlineSales] = useState([]);
+    const [totalSales, setTotalSales] = useState(0);
+    const [historyTab, setHistoryTab] = useState('outgoing');
+    const [filterStatus, setFilterStatus] = useState('');
+    const [filterBranchId, setFilterBranchId] = useState('');
+    const [filterSearch, setFilterSearch] = useState('');
+    const [historyPage, setHistoryPage] = useState(1);
+    const [loadingHistory, setLoadingHistory] = useState(false);
+    const [selectedForPrint, setSelectedForPrint] = useState(null);
+    const [confirmConfig, setConfirmConfig] = useState({ show: false, title: '', message: '', action: null, type: 'primary' });
+
+    const barcodeRef = useRef(null);
+    const printRef = useRef(null);
+    const handlePrint = useReactToPrint({ contentRef: printRef });
+
+    // ─── Init ─────────────────────────────────────────────────────
+    useEffect(() => {
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        setCurrentUser(user);
+        setFromBranchId(user.branchId?.toString() || '');
+        api.get('/branches').then(r => setBranches(r.data)).catch(console.error);
+        api.get('/company').then(r => setCompany(r.data)).catch(console.error);
+    }, []);
+
+    useEffect(() => {
+        if (activeTab === 'history') fetchHistory();
+    }, [activeTab, historyTab, filterStatus, filterSearch, historyPage]);
+
+    useEffect(() => {
+        if (scanning && barcodeRef.current) barcodeRef.current.focus();
+    }, [scanning]);
+
+    // ─── Fetch History ────────────────────────────────────────────
+    const fetchHistory = async () => {
+        setLoadingHistory(true);
+        try {
+            const { data } = await api.get('/online-sales', {
+                params: {
+                    type: historyTab,
+                    status: filterStatus || undefined,
+                    search: filterSearch || undefined,
+                    branchId: filterBranchId || undefined,
+                    page: historyPage
+                }
+            });
+            setOnlineSales(data.onlineSales || data);
+            setTotalSales(data.total || (data.onlineSales || data).length);
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setLoadingHistory(false);
+        }
+    };
+
+    // ─── Barcode Scan ──────────────────────────────────────────────
+    const handleBarcodeScan = async (e) => {
+        if (e.key !== 'Enter') return;
+        const code = barcodeInput.trim();
+        if (!code) return;
+
+        if (items.some(i => i.barcodeNo === code)) {
+            toast.warning(`⚠️ SKU "${code}" already added!`);
+            setBarcodeInput('');
+            return;
+        }
+
+        try {
+            const { data } = await api.get(`/online-sales/sku/${code}`, { params: { branchId: fromBranchId } });
+            addItem(data);
+            setBarcodeInput('');
+            toast.success(`✅ ${data.barcodeNo} — ${data.modelName} added`);
+            try { new Audio('/beep.mp3').play(); } catch (_) { }
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'SKU not found');
+            setBarcodeInput('');
+        }
+    };
+
+    const addItem = (sku) => {
+        setItems(prev => [...prev, {
+            ...sku,
+            quantity: 1,
+            metalCost: parseFloat(sku.purchaseCost || 0),
+            stoneCost: parseFloat(sku.stoneCharge || 0),
+            makingCost: 0,
+            _newlyAdded: true
+        }]);
+        setTimeout(() => {
+            setItems(prev => prev.map(i => i.barcodeNo === sku.barcodeNo ? { ...i, _newlyAdded: false } : i));
+        }, 2000);
+    };
+
+    const handleBulkAdd = (selected) => {
+        const newItems = selected.filter(s => !items.some(i => i.barcodeNo === s.barcodeNo));
+        if (newItems.length < selected.length) {
+            toast.warning(`${selected.length - newItems.length} duplicate(s) skipped`);
+        }
+        setItems(prev => [...prev, ...newItems.map(s => ({
+            ...s,
+            quantity: 1,
+            metalCost: parseFloat(s.purchaseCost || 0),
+            stoneCost: parseFloat(s.stoneCharge || 0),
+            makingCost: 0,
+        }))]);
+        setShowBulkModal(false);
+        toast.success(`${newItems.length} items added`);
+    };
+
+    const removeItem = (barcodeNo) => setItems(prev => prev.filter(i => i.barcodeNo !== barcodeNo));
+
+    const updateItem = (barcodeNo, field, value) => {
+        setItems(prev => prev.map(i => i.barcodeNo === barcodeNo ? { ...i, [field]: value } : i));
+    };
+
+    const totals = items.reduce((acc, i) => {
+        const q = parseFloat(i.quantity || 1);
+        acc.grossWt += parseFloat(i.grossWeight || 0) * q;
+        acc.netWt += parseFloat(i.netWeight || 0) * q;
+        acc.stoneWt += parseFloat(i.stoneWeight || 0) * q;
+        acc.metalCost += parseFloat(i.metalCost || 0) * q;
+        acc.stoneCost += parseFloat(i.stoneCost || 0) * q;
+        acc.makingCost += parseFloat(i.makingCost || 0) * q;
+        acc.totalValue += (parseFloat(i.metalCost || 0) + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0)) * q;
+        return acc;
+    }, { grossWt: 0, netWt: 0, stoneWt: 0, metalCost: 0, stoneCost: 0, makingCost: 0, totalValue: 0 });
+
+    const handleSubmit = async (statusOverride = 'SUBMITTED') => {
+        if (!fromBranchId) { toast.error('Select source branch'); return; }
+        if (!toBranchId) { toast.error('Select destination branch'); return; }
+        if (items.length === 0) { toast.error('Add items to sale'); return; }
+        if (toBranchId.toString() === fromBranchId.toString()) { toast.error('Source and destination cannot be same'); return; }
+
+        setSubmitting(true);
+        try {
+            const payload = {
+                fromBranchId, toBranchId, transferType, remarks,
+                status: statusOverride,
+                items: items.map(i => ({
+                    barcodeId: i.barcodeId,
+                    barcodeNo: i.barcodeNo,
+                    productId: i.productId,
+                    quantity: i.quantity,
+                    metalCost: i.metalCost,
+                    stoneCost: i.stoneCost,
+                    makingCost: i.makingCost,
+                    grossWeight: i.grossWeight,
+                    netWeight: i.netWeight,
+                    stoneWeight: i.stoneWeight,
+                    purity: i.purity,
+                    designCode: i.designCode,
+                    modelName: i.modelName,
+                    categoryName: i.categoryName,
+                    salePrice: i.salePrice,
+                }))
+            };
+            const { data } = await api.post('/online-sales', payload);
+            const isSubmitted = statusOverride === 'SUBMITTED';
+            toast.success(`Online Sale ${data.transferNo} ${isSubmitted ? 'submitted!' : 'saved as draft!'}`);
+            setItems([]);
+            setToBranchId('');
+            setRemarks('');
+            setActiveTab('history');
+            setHistoryTab('outgoing');
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Sale failed');
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const workflowAction = async (id, action) => {
+        const configs = {
+            approve: { title: 'Approve Online Sale', message: 'Are you sure you want to approve this online sale?', type: 'primary' },
+            dispatch: { title: 'Dispatch Online Sale', message: 'Confirm dispatch of this stock.', type: 'indigo' },
+            receive: { title: 'Receive Stock', message: 'Mark this online sale as received?', type: 'emerald' },
+            cancel: { title: 'Cancel Online Sale', message: 'Are you sure you want to cancel this online sale?', type: 'red' }
+        };
+
+        const config = configs[action];
+        setConfirmConfig({
+            show: true,
+            title: config.title,
+            message: config.message,
+            type: config.type,
+            action: async () => {
+                const labels = { approve: 'approved', dispatch: 'dispatched', receive: 'received', cancel: 'cancelled' };
+                try {
+                    await api.put(`/online-sales/${id}/${action}`);
+                    toast.success(`Online Sale ${labels[action]}!`);
+                    fetchHistory();
+                } catch (err) {
+                    toast.error(err.response?.data?.error || `Failed to ${action}`);
+                }
+                setConfirmConfig(prev => ({ ...prev, show: false }));
+            }
+        });
+    };
+
+    const triggerPrint = (t) => {
+        setSelectedForPrint(t);
+        setTimeout(() => handlePrint(), 200);
+    };
+
+    const toggleRow = (barcodeNo) => {
+        setExpandedRows(prev => {
+            const next = new Set(prev);
+            next.has(barcodeNo) ? next.delete(barcodeNo) : next.add(barcodeNo);
+            return next;
+        });
+    };
+
+    return (
+        <div className="min-h-screen bg-slate-50/50">
+            <Head>
+                <title>Online Sale | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
+
+            <div className="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-30">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${theme.primaryColor}15` }}>
+                            <FiSend size={18} style={{ color: theme.primaryColor }} />
+                        </div>
+                        <div>
+                            <h1 className="text-lg font-black text-slate-800 tracking-tight">Online Sale</h1>
+                            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest">Digital Order fulfillment</p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={() => { setActiveTab('new'); setItems([]); setToBranchId(''); setRemarks(''); }}
+                            className="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+                        >
+                            + New Sale
+                        </button>
+                    </div>
+                </div>
+
+                <div className="flex gap-1 mt-4">
+                    {[
+                        { key: 'new', label: 'New Sale', icon: FiPlus },
+                        { key: 'history', label: 'Sale History', icon: FiClock }
+                    ].map(tab => (
+                        <button
+                            key={tab.key}
+                            onClick={() => setActiveTab(tab.key)}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${activeTab === tab.key
+                                ? 'text-white shadow-sm'
+                                : 'text-slate-500 hover:bg-slate-100'
+                                }`}
+                            style={activeTab === tab.key ? { backgroundColor: theme.primaryColor } : {}}
+                        >
+                            <tab.icon size={13} />
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {activeTab === 'new' && (
+                <div className="p-6 space-y-5 max-w-7xl mx-auto">
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div
+                            className="px-6 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between cursor-pointer select-none hover:bg-slate-100/80 transition-colors"
+                            onClick={() => setHeaderCollapsed(c => !c)}
+                        >
+                            <div className="flex items-center gap-2">
+                                <FiLayers size={14} className="text-slate-400" />
+                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Sale Details</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 text-slate-400">
+                                <span className="text-[9px] uppercase tracking-widest font-bold">{headerCollapsed ? 'Expand' : 'Collapse'}</span>
+                                {headerCollapsed ? <FiChevronRight size={14} /> : <FiChevronDown size={14} />}
+                            </div>
+                        </div>
+                        {!headerCollapsed && (
+                            <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                                <div className="flex flex-col gap-1.5">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">From Branch *</label>
+                                    <div className={`h-10 ${currentUser?.role !== 'admin' ? 'pointer-events-none opacity-60' : ''}`}>
+                                        <SearchableSelect
+                                            options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                                            value={fromBranchId}
+                                            onChange={setFromBranchId}
+                                            placeholder="Source branch…"
+                                            disabled={currentUser?.role !== 'admin'}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">To Branch *</label>
+                                    <SearchableSelect
+                                        fixed
+                                        options={branches.filter(b => b.id.toString() !== fromBranchId).map(b => ({ value: b.id.toString(), label: b.name }))}
+                                        value={toBranchId}
+                                        onChange={setToBranchId}
+                                        placeholder="Select destination…"
+                                    />
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sale Type</label>
+                                    <select
+                                        className="input h-10 w-full font-bold text-sm"
+                                        value={transferType}
+                                        onChange={e => setTransferType(e.target.value)}
+                                    >
+                                        {TRANSFER_TYPES.map(t => <option key={t}>{t}</option>)}
+                                    </select>
+                                </div>
+                                <div className="flex flex-col gap-1.5">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Remarks</label>
+                                    <input
+                                        className="input h-10 w-full text-sm"
+                                        placeholder="Internal notes…"
+                                        value={remarks}
+                                        onChange={e => setRemarks(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div className="px-6 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <FaBarcode size={14} className="text-slate-400" />
+                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">SKU Entry</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => setScanning(s => !s)}
+                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${scanning ? 'bg-emerald-500 text-white' : 'border border-slate-200 text-slate-500 hover:bg-slate-50'
+                                        }`}
+                                >
+                                    <FaBarcode size={11} />
+                                    {scanning ? '● SCAN MODE ON' : 'Enable Scan Mode'}
+                                </button>
+                                <button
+                                    onClick={() => setShowBulkModal(true)}
+                                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border border-indigo-200 text-indigo-600 hover:bg-indigo-50 transition-all"
+                                >
+                                    <BsGridFill size={11} />
+                                    Bulk Select
+                                </button>
+                            </div>
+                        </div>
+                        <div className="p-4">
+                            <div className="relative max-w-lg">
+                                <FaBarcode className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                                <input
+                                    ref={barcodeRef}
+                                    className={`w-full pl-12 pr-4 py-3 font-mono text-sm border rounded-xl transition-all ${scanning
+                                        ? 'border-emerald-400 ring-2 ring-emerald-200 bg-emerald-50/30 focus:outline-none'
+                                        : 'border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50'
+                                        }`}
+                                    placeholder={scanning ? '▶ Scan barcode…' : 'Type SKU and press Enter…'}
+                                    value={barcodeInput}
+                                    onChange={e => setBarcodeInput(e.target.value)}
+                                    onKeyDown={handleBarcodeScan}
+                                    autoComplete="off"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div className="px-6 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <FiPackage size={14} className="text-slate-400" />
+                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                                    Sale Items {items.length > 0 && <span className="ml-2 px-2 py-0.5 rounded-full text-white text-[9px]" style={{ backgroundColor: theme.primaryColor }}>{items.length}</span>}
+                                </span>
+                            </div>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="text-left border-b border-slate-100">
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest w-6"></th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">SKU / Model</th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Category</th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Purity</th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Gr.Wt</th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Net.Wt</th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">St.Wt</th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Cost</th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {items.map((item) => (
+                                        <tr key={item.barcodeNo} className={`border-b border-slate-50 transition-all ${item._newlyAdded ? 'bg-emerald-50' : 'hover:bg-slate-50/50'}`}>
+                                            <td className="py-3 px-4"></td>
+                                            <td className="py-3 px-4 text-xs font-bold">{item.barcodeNo} <br /><span className="text-[10px] text-slate-400">{item.modelName}</span></td>
+                                            <td className="py-3 px-4 text-xs">{item.categoryName}</td>
+                                            <td className="py-3 px-4 text-xs">{item.purity}</td>
+                                            <td className="py-3 px-4 text-right text-xs">{parseFloat(item.grossWeight).toFixed(3)}g</td>
+                                            <td className="py-3 px-4 text-right text-xs">{parseFloat(item.netWeight).toFixed(3)}g</td>
+                                            <td className="py-3 px-4 text-right text-xs">{parseFloat(item.stoneWeight).toFixed(3)}g</td>
+                                            <td className="py-3 px-4 text-right text-xs font-black">₹{parseFloat(item.metalCost + item.stoneCost).toLocaleString()}</td>
+                                            <td className="py-3 px-4 text-center">
+                                                <button onClick={() => removeItem(item.barcodeNo)} className="text-red-400 hover:text-red-600"><FiTrash2 size={14} /></button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div className="border-t border-slate-100 px-6 py-4 flex items-center justify-between bg-white">
+                            <span className="text-xs text-slate-400">{items.length} item(s) selected</span>
+                            <div className="flex items-center gap-3">
+                                <button onClick={() => handleSubmit('SUBMITTED')} disabled={submitting || items.length === 0} className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white bg-primary" style={{ backgroundColor: theme.primaryColor }}>
+                                    Submit Sale
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {activeTab === 'history' && (
+                <div className="p-6 max-w-7xl mx-auto space-y-4">
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex gap-3">
+                        {[{ k: 'outgoing', l: 'Outgoing' }, { k: 'incoming', l: 'Incoming' }].map(t => (
+                            <button key={t.k} onClick={() => setHistoryTab(t.k)} className={`px-4 py-2 rounded-xl text-xs font-black uppercase ${historyTab === t.k ? 'bg-primary text-white' : 'text-slate-500'}`} style={historyTab === t.k ? { backgroundColor: theme.primaryColor } : {}}>{t.l}</button>
+                        ))}
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <table className="w-full text-sm">
+                            <thead className="bg-slate-50 border-b border-slate-100">
+                                <tr>
+                                    {['Sale No', 'Date', 'From', 'To', 'Items', 'Status', 'Actions'].map(h => (
+                                        <th key={h} className="py-3 px-4 text-left text-[10px] font-black text-slate-400 uppercase">{h}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {onlineSales.map(t => (
+                                    <tr key={t.id} className="border-b border-slate-50">
+                                        <td className="py-3 px-4 font-mono font-black text-[11px]">{t.transferNo}</td>
+                                        <td className="py-3 px-4 text-xs text-slate-600">{new Date(t.transferDate).toLocaleDateString()}</td>
+                                        <td className="py-3 px-4 text-xs font-bold">{t.fromBranch?.name}</td>
+                                        <td className="py-3 px-4 text-xs font-bold">{t.toBranch?.name}</td>
+                                        <td className="py-3 px-4 text-xs">{t.items?.length}</td>
+                                        <td className="py-3 px-4"><StatusBadge status={t.status} /></td>
+                                        <td className="py-3 px-4 flex gap-2">
+                                            {t.status === 'PENDING' && <button onClick={() => workflowAction(t.id, 'approve')} className="text-[9px] font-black uppercase text-blue-500">Approve</button>}
+                                            {t.status === 'APPROVED' && <button onClick={() => workflowAction(t.id, 'dispatch')} className="text-[9px] font-black uppercase text-indigo-500">Dispatch</button>}
+                                            <button onClick={() => triggerPrint(t)} className="text-slate-400"><FiPrinter size={13} /></button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+
+            <OnlineSaleBulkModal
+                isOpen={showBulkModal}
+                onClose={() => setShowBulkModal(false)}
+                onConfirm={handleBulkAdd}
+                branchId={fromBranchId}
+                excludeBarcodes={items.map(i => i.barcodeNo)}
+            />
+
+            {confirmConfig.show && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+                    <div className="bg-white p-6 rounded-3xl shadow-2xl max-w-sm w-full text-center">
+                        <h3 className="text-lg font-black mb-2">{confirmConfig.title}</h3>
+                        <p className="text-sm text-slate-500 mb-6">{confirmConfig.message}</p>
+                        <div className="flex gap-3">
+                            <button onClick={() => setConfirmConfig({ show: false })} className="flex-1 py-3 text-xs font-black uppercase text-slate-400">Cancel</button>
+                            <button onClick={confirmConfig.action} className="flex-1 py-3 text-xs font-black uppercase text-white rounded-xl bg-primary" style={{ backgroundColor: theme.primaryColor }}>Confirm</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}

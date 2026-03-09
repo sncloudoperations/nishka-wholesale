@@ -46,6 +46,9 @@ const PORT = process.env.PORT || 5000;
 // Trust proxy for rate limiter (if behind Nginx/Heroku/etc)
 app.set('trust proxy', 1);
 
+// Disable ETags to prevent Axios Network Error on 304 responses with missing CORS headers
+app.set('etag', false);
+
 // Standard Security Headers
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
@@ -54,13 +57,7 @@ app.use(helmet({
 // Performance: Compression
 app.use(compression());
 
-// Logging - Standardize with winston
-const stream = {
-  write: (message) => logger.info(message.trim()),
-};
-app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev', { stream }));
-
-// 2. CORS Configuration - More specific in production
+// 2. CORS Configuration - Apply early to handle all preflight and cached requests
 const corsOptions = {
   origin: (origin, callback) => {
     const allowedOrigins = [
@@ -69,7 +66,6 @@ const corsOptions = {
       process.env.FRONTEND_URL
     ].filter(Boolean);
 
-    // Allow requests with no origin (like mobile apps or curl) or if origin is in allowed list
     if (!origin || allowedOrigins.indexOf(origin) !== -1 || !process.env.FRONTEND_URL) {
       callback(null, true);
     } else {
@@ -77,9 +73,16 @@ const corsOptions = {
     }
   },
   optionsSuccessStatus: 200,
-  credentials: true
+  credentials: true,
+  exposedHeaders: ["set-cookie"]
 };
 app.use(cors(corsOptions));
+
+// Logging - Standardize with winston
+const stream = {
+  write: (message) => logger.info(message.trim()),
+};
+app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev', { stream }));
 
 // Rate Limiting
 const limiter = rateLimit({
@@ -217,9 +220,13 @@ app.use('/api/customer-advances', require('./routes/customerAdvanceRoutes'));
 app.use('/api/production', require('./routes/productionRoutes'));
 app.use('/api/process-types', require('./routes/processTypeRoutes'));
 app.use('/api/schemes/master', require('./routes/schemeMasterRoutes'));
+app.use('/api/stock-receipts', require('./routes/stockReceiptRoutes'));
+app.use('/api/online-sales', require('./routes/onlineSaleRoutes'));
+app.use('/api/online-sale-receive', require('./routes/onlineSaleReceiveRoutes'));
+const customerRepairRoutes = require('./routes/customerRepairRoutes');
+app.use('/api/repairs', customerRepairRoutes);
 app.use('/api/schemes/registrations', require('./routes/schemeRegistrationRoutes'));
-
-
+app.use('/api/hallmark', require('./routes/hallmarkRoutes'));
 
 // 5. Global Error Handler
 app.use((err, req, res, next) => {

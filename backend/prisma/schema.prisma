@@ -10,133 +10,150 @@ datasource db {
 }
 
 model User {
-  id                         Int                   @id @default(autoincrement())
-  username                   String                @unique
+  id                         Int                         @id @default(autoincrement())
+  username                   String                      @unique
   password                   String
-  role                       String                @default("user")
-  createdAt                  DateTime              @default(now())
-  updatedAt                  DateTime              @updatedAt
-  weekOffDay                 Int?                  @default(0)
+  role                       String                      @default("user")
+  createdAt                  DateTime                    @default(now())
+  updatedAt                  DateTime                    @updatedAt
+  weekOffDay                 Int?                        @default(0)
   allowedModules             Json?
   name                       String?
   branchId                   Int?
-  incentivePercentage        Decimal               @default(0) @db.Decimal(5, 2)
+  incentivePercentage        Decimal                     @default(0) @db.Decimal(5, 2)
   profileImage               String?
-  isOnline                   Boolean               @default(false)
+  isOnline                   Boolean                     @default(false)
   lastSeen                   DateTime?
   lastSessionId              String?
   themeColor                 String?
-  isActive                   Boolean               @default(true)
+  isActive                   Boolean                     @default(true)
   attendance                 Attendance[]
   barcodeHistory             BarcodeHistory[]
-  createdBarcodes            BarcodeMaster[]       @relation("BarcodeCreator")
-  lockedBarcodes             BarcodeMaster[]       @relation("LockedBarcodes")
+  createdBarcodes            BarcodeMaster[]             @relation("BarcodeCreator")
+  lockedBarcodes             BarcodeMaster[]             @relation("LockedBarcodes")
   barcodeReversals           BarcodeReversal[]
   biometricLogs              BiometricLog[]
   crmTasks                   CRMTask[]
-  receivedMessages           ChatMessage[]         @relation("ReceivedMessages")
-  sentMessages               ChatMessage[]         @relation("SentMessages")
+  receivedMessages           ChatMessage[]               @relation("ReceivedMessages")
+  sentMessages               ChatMessage[]               @relation("SentMessages")
   customerAdvances           CustomerAdvance[]
   deals                      Deal[]
   employeeProfile            EmployeeProfile?
   leads                      Lead[]
-  approvedLeaves             LeaveRequest[]        @relation("LeaveApprover")
+  approvedLeaves             LeaveRequest[]              @relation("LeaveApprover")
   leaveRequests              LeaveRequest[]
-  workerMelting              MeltingVoucher[]      @relation("WorkerMelting")
-  reviewedMissPunches        MissPunchRequest[]    @relation("ReviewedMissPunch")
+  workerMelting              MeltingVoucher[]            @relation("WorkerMelting")
+  reviewedMissPunches        MissPunchRequest[]          @relation("ReviewedMissPunch")
   missPunchRequests          MissPunchRequest[]
   notifications              Notification[]
   payrolls                   Payroll[]
-  workerPolishing            PolishingVoucher[]    @relation("WorkerPolishing")
-  workerIssues               ProductionIssue[]     @relation("WorkerIssues")
-  workerReceipts             ProductionReceipt[]   @relation("WorkerReceipts")
-  lockedItems                PurchaseItem[]        @relation("LockedItems")
-  approvedAdvances           SalaryAdvance[]       @relation("ApprovedAdvances")
+  workerPolishing            PolishingVoucher[]          @relation("WorkerPolishing")
+  workerIssues               ProductionIssue[]           @relation("WorkerIssues")
+  workerReceipts             ProductionReceipt[]         @relation("WorkerReceipts")
+  lockedItems                PurchaseItem[]              @relation("LockedItems")
+  approvedAdvances           SalaryAdvance[]             @relation("ApprovedAdvances")
   salaryAdvances             SalaryAdvance[]
-  sales                      Sale[]                @relation("Salesman")
-  editRequestsApproved       SaleEditRequest[]     @relation("EditApprovedBy")
-  editRequestsRequested      SaleEditRequest[]     @relation("EditRequestedBy")
+  sales                      Sale[]                      @relation("Salesman")
+  editRequestsApproved       SaleEditRequest[]           @relation("EditApprovedBy")
+  editRequestsRequested      SaleEditRequest[]           @relation("EditRequestedBy")
   schemeSales                SchemeRegistration[]
   sqlQueryLogs               SqlQueryLog[]
   notes                      StickyNote[]
-  receivedTransfers          StockTransfer[]       @relation("ReceivedTransfers")
-  approvedTransfers          StockTransfer[]       @relation("ApprovedTransfers")
-  createdTransfers           StockTransfer[]       @relation("CreatedTransfers")
+  receivedTransfers          StockTransfer[]             @relation("ReceivedTransfers")
+  approvedTransfers          StockTransfer[]             @relation("ApprovedTransfers")
+  createdTransfers           StockTransfer[]             @relation("CreatedTransfers")
   verifiedStockVerifications StockVerification[]
-  workerSetting              StoneSettingVoucher[] @relation("WorkerSetting")
-  branch                     Branch?               @relation(fields: [branchId], references: [id])
+  workerSetting              StoneSettingVoucher[]       @relation("WorkerSetting")
+  branch                     Branch?                     @relation(fields: [branchId], references: [id])
   vouchers                   Voucher[]
-  wholesaleSales             WholesaleInvoice[]    @relation("WholesaleSalesman")
-  terminals                  Terminal[]            @relation("TerminalToUser")
-  collectedFeedback          CustomerFeedback[]    @relation("FeedbackCollector")
-  salesmanFeedback           CustomerFeedback[]    @relation("SalesmanFeedback")
+  wholesaleSales             WholesaleInvoice[]          @relation("WholesaleSalesman")
+  terminals                  Terminal[]                  @relation("TerminalToUser")
+  collectedFeedback          CustomerFeedback[]          @relation("FeedbackCollector")
+  salesmanFeedback           CustomerFeedback[]          @relation("SalesmanFeedback")
   schemeCancelApproved       SchemeCancellationRequest[] @relation("SchemeCancelApprovedBy")
   schemeCancelRequested      SchemeCancellationRequest[] @relation("SchemeCancelRequestedBy")
+  receivedStockReceipts      StockReceipt[]              @relation("ReceivedBy")
+  createdOnlineSales         OnlineSale[]                @relation("OnlineSaleCreator")
+  approvedOnlineSales        OnlineSale[]                @relation("OnlineSaleApprover")
+  receivedOnlineSales        OnlineSale[]                @relation("OnlineSaleReceiver")
+  onlineSaleReceives         OnlineSaleReceive[]         @relation("OnlineReceiptReceiver")
+  receivedRepairs            CustomerRepair[]            @relation("RepairReceiver")
+  issuedHallmarks            HallmarkIssue[]             @relation("HallmarkIssuer")
+  receivedHallmarks          HallmarkReceipt[]           @relation("HallmarkReceiver")
 }
 
 model Branch {
-  id                     Int                   @id @default(autoincrement())
-  name                   String
-  type                   String                @default("BRANCH")
-  address                String?
-  phone                  String?
-  email                  String?
-  isActive               Boolean               @default(true)
-  cashLimit              Decimal               @default(0) @db.Decimal(15, 2)
-  refundLimit            Decimal               @default(0) @db.Decimal(15, 2)
-  state                  String?
-  country                String?               @default("India")
-  currencySymbol         String?               @default("₹")
-  defaultBankId          Int?
-  createdAt              DateTime              @default(now())
-  updatedAt              DateTime              @updatedAt
-  storeNumber            String?
-  gstin                  String?
-  currentFinancialYearId Int?
-  invoiceSettings        Json?
-  billDate               DateTime              @default(now())
-  advancePlans           AdvancePlanMaster[]
-  barcodes               BarcodeMaster[]
-  barcodeReversals       BarcodeReversal[]
-  barcodeSetting         BarcodeSetting?
-  biometricMachines      BiometricMachine[]
-  currentFinancialYear   FinancialYear?        @relation(fields: [currentFinancialYearId], references: [id])
-  defaultBank            Bank?                 @relation(fields: [defaultBankId], references: [id])
-  ledgerBalances         BranchLedgerBalance[]
-  customers              Customer[]
-  customerAdvances       CustomerAdvance[]
-  challans               DeliveryChallan[]
-  expenses               Expense[]
-  jobCards               JobCard[]             @relation("BranchJobCards")
-  meltingVouchers        MeltingVoucher[]      @relation("BranchMelting")
-  oldGoldPurchases       OldGoldPurchase[]
-  orders                 Order[]               @relation("BranchOrders")
-  receivedOrders         Order[]               @relation("TargetBranchOrders")
-  payments               Payment[]
-  polishingVouchers      PolishingVoucher[]    @relation("BranchPolishing")
-  models                 ProductModel[]
-  productStocks          ProductStock[]
-  productionIssues       ProductionIssue[]     @relation("BranchProductionIssues")
-  productionReceipts     ProductionReceipt[]   @relation("BranchProductionReceipts")
-  purchases              Purchase[]
-  purchaseReturns        PurchaseReturn[]
-  quotations             Quotation[]
-  sales                  Sale[]
-  schemes                SchemeMaster[]
-  schemeRegistrations    SchemeRegistration[]
-  stockApprovals         StockApproval[]
-  outgoingTransfers      StockTransfer[]       @relation("FromBranch")
-  incomingTransfers      StockTransfer[]       @relation("ToBranch")
-  stockVerifications     StockVerification[]
-  stoneSettingVouchers   StoneSettingVoucher[] @relation("BranchSetting")
-  terminals              Terminal[]
-  users                  User[]
-  vouchers               Voucher[]
-  sequences              VoucherSequence[]
-  weighingScaleSetting   WeighingScaleSetting?
-  wholesaleInvoices      WholesaleInvoice[]
-  allowedCategories      Category[]            @relation("CategoryAllowedBranches")
-  allowedModels          ProductModel[]        @relation("ModelAllowedBranches")
+  id                        Int                   @id @default(autoincrement())
+  name                      String
+  type                      String                @default("BRANCH")
+  address                   String?
+  phone                     String?
+  email                     String?
+  isActive                  Boolean               @default(true)
+  cashLimit                 Decimal               @default(0) @db.Decimal(15, 2)
+  refundLimit               Decimal               @default(0) @db.Decimal(15, 2)
+  state                     String?
+  country                   String?               @default("India")
+  currencySymbol            String?               @default("₹")
+  defaultBankId             Int?
+  createdAt                 DateTime              @default(now())
+  updatedAt                 DateTime              @updatedAt
+  storeNumber               String?
+  gstin                     String?
+  currentFinancialYearId    Int?
+  invoiceSettings           Json?
+  billDate                  DateTime              @default(now())
+  advancePlans              AdvancePlanMaster[]
+  barcodes                  BarcodeMaster[]
+  barcodeReversals          BarcodeReversal[]
+  barcodeSetting            BarcodeSetting?
+  biometricMachines         BiometricMachine[]
+  currentFinancialYear      FinancialYear?        @relation(fields: [currentFinancialYearId], references: [id])
+  defaultBank               Bank?                 @relation(fields: [defaultBankId], references: [id])
+  ledgerBalances            BranchLedgerBalance[]
+  customers                 Customer[]
+  customerAdvances          CustomerAdvance[]
+  challans                  DeliveryChallan[]
+  expenses                  Expense[]
+  jobCards                  JobCard[]             @relation("BranchJobCards")
+  meltingVouchers           MeltingVoucher[]      @relation("BranchMelting")
+  oldGoldPurchases          OldGoldPurchase[]
+  orders                    Order[]               @relation("BranchOrders")
+  receivedOrders            Order[]               @relation("TargetBranchOrders")
+  payments                  Payment[]
+  polishingVouchers         PolishingVoucher[]    @relation("BranchPolishing")
+  models                    ProductModel[]
+  productStocks             ProductStock[]
+  productionIssues          ProductionIssue[]     @relation("BranchProductionIssues")
+  productionReceipts        ProductionReceipt[]   @relation("BranchProductionReceipts")
+  purchases                 Purchase[]
+  purchaseReturns           PurchaseReturn[]
+  quotations                Quotation[]
+  sales                     Sale[]
+  schemes                   SchemeMaster[]
+  schemeRegistrations       SchemeRegistration[]
+  stockApprovals            StockApproval[]
+  outgoingTransfers         StockTransfer[]       @relation("FromBranch")
+  incomingTransfers         StockTransfer[]       @relation("ToBranch")
+  stockVerifications        StockVerification[]
+  stoneSettingVouchers      StoneSettingVoucher[] @relation("BranchSetting")
+  terminals                 Terminal[]
+  users                     User[]
+  vouchers                  Voucher[]
+  sequences                 VoucherSequence[]
+  weighingScaleSetting      WeighingScaleSetting?
+  wholesaleInvoices         WholesaleInvoice[]
+  allowedCategories         Category[]            @relation("CategoryAllowedBranches")
+  allowedModels             ProductModel[]        @relation("ModelAllowedBranches")
+  destinationStockReceipts  StockReceipt[]        @relation("DestinationBranch")
+  sourceStockReceipts       StockReceipt[]        @relation("SourceBranch")
+  outgoingOnlineSales       OnlineSale[]          @relation("OnlineFromBranch")
+  incomingOnlineSales       OnlineSale[]          @relation("OnlineToBranch")
+  destinationOnlineReceipts OnlineSaleReceive[]   @relation("OnlineDestBranch")
+  sourceOnlineReceipts      OnlineSaleReceive[]   @relation("OnlineSrcBranch")
+  customerRepairs           CustomerRepair[]
+  hallmarkIssues            HallmarkIssue[]
+  hallmarkReceipts          HallmarkReceipt[]
 }
 
 model Order {
@@ -243,12 +260,13 @@ model Customer {
   stockApprovals      StockApproval[]
   wholesaleInvoices   WholesaleInvoice[]
   customerFeedback    CustomerFeedback[]
+  repairs             CustomerRepair[]
 
   @@index([branchId])
 }
 
 model Supplier {
-  id              Int              @id @default(autoincrement())
+  id              Int                 @id @default(autoincrement())
   name            String
   phone           String?
   email           String?
@@ -256,28 +274,34 @@ model Supplier {
   state           String?
   gstNumber       String?
   contactPerson   String?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
   tdsId           Int?
   panNumber       String?
   payments        Payment[]
   purchases       Purchase[]
   purchaseReturns PurchaseReturn[]
   stockApprovals  StockApproval[]
-  tds             TDS?             @relation(fields: [tdsId], references: [id])
+  tds             TDS?                @relation(fields: [tdsId], references: [id])
+  stockReceipts   StockReceipt[]
+  onlineReceipts  OnlineSaleReceive[]
+  HallmarkIssue   HallmarkIssue[]
+  HallmarkReceipt HallmarkReceipt[]
 }
 
 model Category {
-  id              Int                  @id @default(autoincrement())
-  name            String               @unique
-  unitType        String?
-  labelTemplateId Int?
-  labelTemplate   LabelTemplate?       @relation(fields: [labelTemplateId], references: [id])
-  products        Product[]
-  models          ProductModel[]
-  subCategories   SubCategory[]
-  postings        TransactionPosting[]
-  allowedBranches Branch[]             @relation("CategoryAllowedBranches")
+  id               Int                  @id @default(autoincrement())
+  name             String               @unique
+  unitType         String?
+  labelTemplateId  Int?
+  labelTemplate    LabelTemplate?       @relation(fields: [labelTemplateId], references: [id])
+  products         Product[]
+  models           ProductModel[]
+  subCategories    SubCategory[]
+  postings         TransactionPosting[]
+  allowedBranches  Branch[]             @relation("CategoryAllowedBranches")
+  hallmarkIssues   HallmarkIssue[]
+  hallmarkReceipts HallmarkReceipt[]
 }
 
 model SubCategory {
@@ -347,6 +371,9 @@ model Product {
   stockVerificationItems StockVerificationItem[]
   wholesaleItems         WholesaleInvoiceItem[]
   productModels          ProductModel[]          @relation("ProductModelsToProducts")
+  stockReceiptItems      StockReceiptItem[]
+  onlineSaleItems        OnlineSaleItem[]
+  onlineReceiptItems     OnlineSaleReceiveItem[]
 
   @@index([categoryId])
   @@index([brandId])
@@ -444,43 +471,43 @@ model PurchaseItem {
 }
 
 model Sale {
-  id                  Int               @id @default(autoincrement())
-  invoiceNumber       String            @unique
+  id                  Int                @id @default(autoincrement())
+  invoiceNumber       String             @unique
   customerId          Int?
-  saleDate            DateTime          @default(now())
-  subTotal            Decimal           @db.Decimal(10, 2)
-  taxAmount           Decimal           @db.Decimal(10, 2)
-  totalAmount         Decimal           @db.Decimal(10, 2)
-  roundOffAmount      Decimal           @default(0) @db.Decimal(10, 2)
+  saleDate            DateTime           @default(now())
+  subTotal            Decimal            @db.Decimal(10, 2)
+  taxAmount           Decimal            @db.Decimal(10, 2)
+  totalAmount         Decimal            @db.Decimal(10, 2)
+  roundOffAmount      Decimal            @default(0) @db.Decimal(10, 2)
   paymentMethod       String?
-  status              String            @default("completed")
-  isReturn            Boolean           @default(false)
+  status              String             @default("completed")
+  isReturn            Boolean            @default(false)
   returnReason        String?
   originalInvoice     String?
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
-  balanceAmount       Decimal           @default(0) @db.Decimal(10, 2)
-  paidAmount          Decimal           @default(0) @db.Decimal(10, 2)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  balanceAmount       Decimal            @default(0) @db.Decimal(10, 2)
+  paidAmount          Decimal            @default(0) @db.Decimal(10, 2)
   cancelledAt         DateTime?
   cancelledBy         String?
   cancelReason        String?
   branchId            Int
   salesmanId          Int?
-  incentiveAmount     Decimal           @default(0) @db.Decimal(10, 2)
+  incentiveAmount     Decimal            @default(0) @db.Decimal(10, 2)
   transactionTypeId   Int?
-  taxableAmount       Decimal           @default(0) @db.Decimal(10, 2)
-  cgstAmount          Decimal           @default(0) @db.Decimal(10, 2)
-  sgstAmount          Decimal           @default(0) @db.Decimal(10, 2)
-  igstAmount          Decimal           @default(0) @db.Decimal(10, 2)
-  cessAmount          Decimal           @default(0) @db.Decimal(10, 2)
-  discountAmount      Decimal           @default(0) @db.Decimal(10, 2)
+  taxableAmount       Decimal            @default(0) @db.Decimal(10, 2)
+  cgstAmount          Decimal            @default(0) @db.Decimal(10, 2)
+  sgstAmount          Decimal            @default(0) @db.Decimal(10, 2)
+  igstAmount          Decimal            @default(0) @db.Decimal(10, 2)
+  cessAmount          Decimal            @default(0) @db.Decimal(10, 2)
+  discountAmount      Decimal            @default(0) @db.Decimal(10, 2)
   discountNarrative   String?
-  otherCharges        Decimal           @default(0) @db.Decimal(10, 2)
+  otherCharges        Decimal            @default(0) @db.Decimal(10, 2)
   otherChargeDetails  Json?
-  grossWeight         Decimal           @default(0) @db.Decimal(10, 3)
-  netWeight           Decimal           @default(0) @db.Decimal(10, 3)
-  stoneWeight         Decimal           @default(0) @db.Decimal(10, 3)
-  isB2B               Boolean           @default(false)
+  grossWeight         Decimal            @default(0) @db.Decimal(10, 3)
+  netWeight           Decimal            @default(0) @db.Decimal(10, 3)
+  stoneWeight         Decimal            @default(0) @db.Decimal(10, 3)
+  isB2B               Boolean            @default(false)
   placeOfSupply       String?
   ewayBillNumber      String?
   ewayBillDate        DateTime?
@@ -488,19 +515,19 @@ model Sale {
   vehicleNumber       String?
   transporterName     String?
   transporterId       String?
-  isTaxInclusive      Boolean           @default(false)
+  isTaxInclusive      Boolean            @default(false)
   terminalId          Int?
-  globalGstRate       Decimal           @default(0) @db.Decimal(5, 2)
+  globalGstRate       Decimal            @default(0) @db.Decimal(5, 2)
   gstRule             String?
-  boardRate           Decimal           @default(0) @db.Decimal(10, 2)
-  useTouchCalculation Boolean           @default(true)
-  barcodes            BarcodeMaster[]   @relation("SaleBarcodes")
+  boardRate           Decimal            @default(0) @db.Decimal(10, 2)
+  useTouchCalculation Boolean            @default(true)
+  barcodes            BarcodeMaster[]    @relation("SaleBarcodes")
   payments            Payment[]
-  branch              Branch            @relation(fields: [branchId], references: [id])
-  customer            Customer?         @relation(fields: [customerId], references: [id])
-  salesman            User?             @relation("Salesman", fields: [salesmanId], references: [id])
-  terminal            Terminal?         @relation(fields: [terminalId], references: [id])
-  transactionType     TransactionType?  @relation(fields: [transactionTypeId], references: [id])
+  branch              Branch             @relation(fields: [branchId], references: [id])
+  customer            Customer?          @relation(fields: [customerId], references: [id])
+  salesman            User?              @relation("Salesman", fields: [salesmanId], references: [id])
+  terminal            Terminal?          @relation(fields: [terminalId], references: [id])
+  transactionType     TransactionType?   @relation(fields: [transactionTypeId], references: [id])
   editRequests        SaleEditRequest[]
   items               SaleItem[]
   customerFeedback    CustomerFeedback[]
@@ -645,58 +672,58 @@ model QuotationItem {
 }
 
 model StockTransfer {
-  id             Int                 @id @default(autoincrement())
-  transferNo     String?             @unique
-  fromBranchId   Int
-  toBranchId     Int
-  transferType   String              @default("NORMAL")
-  status         String              @default("DRAFT")
-  transferDate   DateTime            @default(now())
-  remarks        String?
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
-  createdById    Int?
-  approvedById   Int?
-  approvedAt     DateTime?
-  dispatchedAt   DateTime?
-  receivedById   Int?
-  receivedAt     DateTime?
-  totalGrossWt   Decimal?            @db.Decimal(10, 3)
-  totalNetWt     Decimal?            @db.Decimal(10, 3)
-  totalStoneWt   Decimal?            @db.Decimal(10, 3)
-  totalValue     Decimal?            @db.Decimal(15, 2)
-  approvedBy     User?               @relation("ApprovedTransfers", fields: [approvedById], references: [id])
-  createdBy      User?               @relation("CreatedTransfers", fields: [createdById], references: [id])
-  fromBranch     Branch              @relation("FromBranch", fields: [fromBranchId], references: [id])
-  receivedBy     User?               @relation("ReceivedTransfers", fields: [receivedById], references: [id])
-  toBranch       Branch              @relation("ToBranch", fields: [toBranchId], references: [id])
-  items          StockTransferItem[]
+  id           Int                 @id @default(autoincrement())
+  transferNo   String?             @unique
+  fromBranchId Int
+  toBranchId   Int
+  transferType String              @default("NORMAL")
+  status       String              @default("DRAFT")
+  transferDate DateTime            @default(now())
+  remarks      String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  createdById  Int?
+  approvedById Int?
+  approvedAt   DateTime?
+  dispatchedAt DateTime?
+  receivedById Int?
+  receivedAt   DateTime?
+  totalGrossWt Decimal?            @db.Decimal(10, 3)
+  totalNetWt   Decimal?            @db.Decimal(10, 3)
+  totalStoneWt Decimal?            @db.Decimal(10, 3)
+  totalValue   Decimal?            @db.Decimal(15, 2)
+  approvedBy   User?               @relation("ApprovedTransfers", fields: [approvedById], references: [id])
+  createdBy    User?               @relation("CreatedTransfers", fields: [createdById], references: [id])
+  fromBranch   Branch              @relation("FromBranch", fields: [fromBranchId], references: [id])
+  receivedBy   User?               @relation("ReceivedTransfers", fields: [receivedById], references: [id])
+  toBranch     Branch              @relation("ToBranch", fields: [toBranchId], references: [id])
+  items        StockTransferItem[]
 }
 
 model StockTransferItem {
-  id           Int            @id @default(autoincrement())
+  id           Int           @id @default(autoincrement())
   transferId   Int
   productId    Int?
   barcodeId    Int?
   barcodeNo    String?
-  quantity     Int            @default(1)
-  unitCost     Decimal        @default(0) @db.Decimal(10, 2)
-  taxPercent   Decimal        @default(0) @db.Decimal(5, 2)
-  taxAmount    Decimal        @default(0) @db.Decimal(10, 2)
-  totalCost    Decimal        @default(0) @db.Decimal(10, 2)
-  grossWeight  Decimal?       @db.Decimal(10, 3)
-  netWeight    Decimal?       @db.Decimal(10, 3)
-  stoneWeight  Decimal?       @db.Decimal(10, 3)
-  metalCost    Decimal?       @db.Decimal(12, 2)
-  stoneCost    Decimal?       @db.Decimal(12, 2)
-  makingCost   Decimal?       @db.Decimal(12, 2)
-  salePrice    Decimal?       @db.Decimal(12, 2)
+  quantity     Int           @default(1)
+  unitCost     Decimal       @default(0) @db.Decimal(10, 2)
+  taxPercent   Decimal       @default(0) @db.Decimal(5, 2)
+  taxAmount    Decimal       @default(0) @db.Decimal(10, 2)
+  totalCost    Decimal       @default(0) @db.Decimal(10, 2)
+  grossWeight  Decimal?      @db.Decimal(10, 3)
+  netWeight    Decimal?      @db.Decimal(10, 3)
+  stoneWeight  Decimal?      @db.Decimal(10, 3)
+  metalCost    Decimal?      @db.Decimal(12, 2)
+  stoneCost    Decimal?      @db.Decimal(12, 2)
+  makingCost   Decimal?      @db.Decimal(12, 2)
+  salePrice    Decimal?      @db.Decimal(12, 2)
   purity       String?
   designCode   String?
   modelName    String?
   categoryName String?
-  product      Product?       @relation(fields: [productId], references: [id])
-  transfer     StockTransfer  @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  product      Product?      @relation(fields: [productId], references: [id])
+  transfer     StockTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
 }
 
 model BarcodeSetting {
@@ -751,8 +778,8 @@ model EmployeeProfile {
   dob           DateTime?
   weddingDate   DateTime?
   biometricId   String?      @unique
-  familyDetails Json?        // Array of family members: { name, relation, phone, dob }
-  documents     Json?        // Array of documents: { type, number, expiry, fileUrl }
+  familyDetails Json? // Array of family members: { name, relation, phone, dob }
+  documents     Json? // Array of documents: { type, number, expiry, fileUrl }
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   department    Department?  @relation(fields: [departmentId], references: [id])
@@ -1272,40 +1299,42 @@ model MetalPrice {
 }
 
 model ProductModel {
-  id                  Int               @id @default(autoincrement())
-  name                String
-  touchPercent        Decimal           @db.Decimal(5, 2)
-  touchCode           String?
-  minTagWeight        Decimal?          @default(0) @db.Decimal(10, 3)
-  maxTagWeight        Decimal?          @default(0) @db.Decimal(10, 3)
-  imageUrl            String?
-  imageUrl2           String?
-  imageUrl3           String?
-  size                String?
-  designCode          String?           @unique
-  makingChargePercent Decimal?          @default(0) @db.Decimal(5, 2)
-  makingChargePerGram Decimal?          @default(0) @db.Decimal(10, 2)
-  makingChargeFixed   Decimal?          @default(0) @db.Decimal(10, 2)
-  mrpRate             Decimal?          @default(0) @db.Decimal(10, 2)
-  isMrpTaxInclusive   Boolean           @default(true)
-  isActive            Boolean           @default(true)
-  useTouchCalculation Boolean           @default(true)
-  categoryId          Int
-  branchId            Int?
-  brandId             Int?
-  subCategoryId       Int?
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
-  barcodeMasters      BarcodeMaster[]
-  barcodeReversals    BarcodeReversal[]
-  jobCards            JobCard[]
-  orderItems          OrderItem[]
-  branch              Branch?           @relation(fields: [branchId], references: [id])
-  brand               Brand?            @relation(fields: [brandId], references: [id])
-  category            Category          @relation(fields: [categoryId], references: [id])
-  subCategory         SubCategory?      @relation(fields: [subCategoryId], references: [id])
-  allowedBranches     Branch[]          @relation("ModelAllowedBranches")
-  products            Product[]         @relation("ProductModelsToProducts")
+  id                     Int                     @id @default(autoincrement())
+  name                   String
+  touchPercent           Decimal                 @db.Decimal(5, 2)
+  touchCode              String?
+  minTagWeight           Decimal?                @default(0) @db.Decimal(10, 3)
+  maxTagWeight           Decimal?                @default(0) @db.Decimal(10, 3)
+  imageUrl               String?
+  imageUrl2              String?
+  imageUrl3              String?
+  size                   String?
+  designCode             String?                 @unique
+  makingChargePercent    Decimal?                @default(0) @db.Decimal(5, 2)
+  makingChargePerGram    Decimal?                @default(0) @db.Decimal(10, 2)
+  makingChargeFixed      Decimal?                @default(0) @db.Decimal(10, 2)
+  mrpRate                Decimal?                @default(0) @db.Decimal(10, 2)
+  isMrpTaxInclusive      Boolean                 @default(true)
+  isActive               Boolean                 @default(true)
+  useTouchCalculation    Boolean                 @default(true)
+  categoryId             Int
+  branchId               Int?
+  brandId                Int?
+  subCategoryId          Int?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  barcodeMasters         BarcodeMaster[]
+  barcodeReversals       BarcodeReversal[]
+  jobCards               JobCard[]
+  orderItems             OrderItem[]
+  branch                 Branch?                 @relation(fields: [branchId], references: [id])
+  brand                  Brand?                  @relation(fields: [brandId], references: [id])
+  category               Category                @relation(fields: [categoryId], references: [id])
+  subCategory            SubCategory?            @relation(fields: [subCategoryId], references: [id])
+  allowedBranches        Branch[]                @relation("ModelAllowedBranches")
+  products               Product[]               @relation("ProductModelsToProducts")
+  stockReceiptItems      StockReceiptItem[]
+  onlineSaleReceiveItems OnlineSaleReceiveItem[]
 }
 
 model PurchaseType {
@@ -2362,6 +2391,8 @@ model JobCard {
   issues           ProductionIssue[]
   receipts         ProductionReceipt[]
   settingEntries   StoneSettingVoucher[]
+  stockReceipts    StockReceipt[]
+  onlineReceipts   OnlineSaleReceive[]
 }
 
 model ProductionIssue {
@@ -2559,21 +2590,21 @@ model SchemeRegistration {
 }
 
 model SchemeEMI {
-  id             Int                @id @default(autoincrement())
-  registrationId Int
-  emiNumber      Int
-  amount         Decimal            @db.Decimal(15, 2)
-  goldWeight     Decimal?           @db.Decimal(15, 3)
-  goldRate       Decimal?           @db.Decimal(15, 2)
-  paymentDate    DateTime           @default(now())
-  paymentId      Int?
-  remarks        String?
-  createdAt      DateTime           @default(now())
-  updatedAt      DateTime           @updatedAt
-  receiptNumber  String?
-  status         String             @default("PAID") // PAID, CANCELLED
-  payment        Payment?           @relation(fields: [paymentId], references: [id])
-  registration   SchemeRegistration @relation(fields: [registrationId], references: [id])
+  id                   Int                         @id @default(autoincrement())
+  registrationId       Int
+  emiNumber            Int
+  amount               Decimal                     @db.Decimal(15, 2)
+  goldWeight           Decimal?                    @db.Decimal(15, 3)
+  goldRate             Decimal?                    @db.Decimal(15, 2)
+  paymentDate          DateTime                    @default(now())
+  paymentId            Int?
+  remarks              String?
+  createdAt            DateTime                    @default(now())
+  updatedAt            DateTime                    @updatedAt
+  receiptNumber        String?
+  status               String                      @default("PAID") // PAID, CANCELLED
+  payment              Payment?                    @relation(fields: [paymentId], references: [id])
+  registration         SchemeRegistration          @relation(fields: [registrationId], references: [id])
   cancellationRequests SchemeCancellationRequest[]
 
   @@index([registrationId])
@@ -2633,3 +2664,313 @@ model Module {
   updatedAt DateTime @updatedAt
 }
 
+model StockReceipt {
+  id           Int                @id @default(autoincrement())
+  receiptNo    String             @unique
+  receiptDate  DateTime           @default(now())
+  receiptType  String             @default("PURCHASE") // PURCHASE, TRANSFER, MANUFACTURING
+  supplierId   Int?
+  branchId     Int // Destination branch
+  fromBranchId Int? // Source branch (for transfers)
+  jobCardId    Int? // For manufacturing
+  invoiceNo    String?
+  invoiceDate  DateTime?
+  receivedById Int
+  remarks      String?
+  status       String             @default("DRAFT") // DRAFT, VERIFIED, APPROVED
+  totalGrossWt Decimal            @default(0) @db.Decimal(10, 3)
+  totalStoneWt Decimal            @default(0) @db.Decimal(10, 3)
+  totalNetWt   Decimal            @default(0) @db.Decimal(10, 3)
+  totalValue   Decimal            @default(0) @db.Decimal(15, 2)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  branch       Branch             @relation("DestinationBranch", fields: [branchId], references: [id])
+  fromBranch   Branch?            @relation("SourceBranch", fields: [fromBranchId], references: [id])
+  jobCard      JobCard?           @relation(fields: [jobCardId], references: [id])
+  receivedBy   User               @relation("ReceivedBy", fields: [receivedById], references: [id])
+  supplier     Supplier?          @relation(fields: [supplierId], references: [id])
+  items        StockReceiptItem[]
+}
+
+model StockReceiptItem {
+  id               Int                 @id @default(autoincrement())
+  receiptId        Int
+  skuCode          String
+  barcodeId        Int?
+  productId        Int?
+  modelId          Int?
+  modelName        String?
+  categoryName     String?
+  purity           String?
+  grossWeight      Decimal             @db.Decimal(10, 3)
+  stoneWeight      Decimal             @default(0) @db.Decimal(10, 3)
+  netWeight        Decimal             @db.Decimal(10, 3)
+  makingCharge     Decimal             @default(0) @db.Decimal(10, 2)
+  goldRate         Decimal             @default(0) @db.Decimal(10, 2)
+  goldCost         Decimal             @default(0) @db.Decimal(10, 2)
+  stoneCost        Decimal             @default(0) @db.Decimal(10, 2)
+  makingCost       Decimal             @default(0) @db.Decimal(10, 2)
+  otherCharges     Decimal             @default(0) @db.Decimal(10, 2)
+  totalCost        Decimal             @db.Decimal(15, 2)
+  salePrice        Decimal?            @db.Decimal(15, 2)
+  purityVerified   Boolean             @default(false)
+  weightVerified   Boolean             @default(false)
+  stoneVerified    Boolean             @default(false)
+  hallmarkVerified Boolean             @default(false)
+  receipt          StockReceipt        @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  product          Product?            @relation(fields: [productId], references: [id])
+  design           ProductModel?       @relation(fields: [modelId], references: [id])
+  stones           StockReceiptStone[]
+}
+
+model StockReceiptStone {
+  id            Int              @id @default(autoincrement())
+  receiptItemId Int
+  stoneType     String
+  pieces        Int              @default(1)
+  weight        Decimal          @db.Decimal(10, 3)
+  rate          Decimal          @db.Decimal(10, 2)
+  amount        Decimal          @db.Decimal(15, 2)
+  receiptItem   StockReceiptItem @relation(fields: [receiptItemId], references: [id], onDelete: Cascade)
+}
+
+model OnlineSale {
+  id           Int              @id @default(autoincrement())
+  transferNo   String?          @unique
+  fromBranchId Int
+  toBranchId   Int
+  transferType String           @default("NORMAL")
+  status       String           @default("DRAFT")
+  transferDate DateTime         @default(now())
+  remarks      String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  createdById  Int?
+  approvedById Int?
+  approvedAt   DateTime?
+  dispatchedAt DateTime?
+  receivedById Int?
+  receivedAt   DateTime?
+  totalGrossWt Decimal?         @db.Decimal(10, 3)
+  totalNetWt   Decimal?         @db.Decimal(10, 3)
+  totalStoneWt Decimal?         @db.Decimal(10, 3)
+  totalValue   Decimal?         @db.Decimal(15, 2)
+  approvedBy   User?            @relation("OnlineSaleApprover", fields: [approvedById], references: [id])
+  createdBy    User?            @relation("OnlineSaleCreator", fields: [createdById], references: [id])
+  fromBranch   Branch           @relation("OnlineFromBranch", fields: [fromBranchId], references: [id])
+  receivedBy   User?            @relation("OnlineSaleReceiver", fields: [receivedById], references: [id])
+  toBranch     Branch           @relation("OnlineToBranch", fields: [toBranchId], references: [id])
+  items        OnlineSaleItem[]
+}
+
+model OnlineSaleItem {
+  id           Int        @id @default(autoincrement())
+  transferId   Int
+  productId    Int?
+  barcodeId    Int?
+  barcodeNo    String?
+  quantity     Int        @default(1)
+  unitCost     Decimal    @default(0) @db.Decimal(10, 2)
+  taxPercent   Decimal    @default(0) @db.Decimal(5, 2)
+  taxAmount    Decimal    @default(0) @db.Decimal(10, 2)
+  totalCost    Decimal    @default(0) @db.Decimal(10, 2)
+  grossWeight  Decimal?   @db.Decimal(10, 3)
+  netWeight    Decimal?   @db.Decimal(10, 3)
+  stoneWeight  Decimal?   @db.Decimal(10, 3)
+  metalCost    Decimal?   @db.Decimal(12, 2)
+  stoneCost    Decimal?   @db.Decimal(12, 2)
+  makingCost   Decimal?   @db.Decimal(12, 2)
+  salePrice    Decimal?   @db.Decimal(12, 2)
+  purity       String?
+  designCode   String?
+  modelName    String?
+  categoryName String?
+  product      Product?   @relation(fields: [productId], references: [id])
+  transfer     OnlineSale @relation(fields: [transferId], references: [id], onDelete: Cascade)
+}
+
+model OnlineSaleReceive {
+  id           Int                     @id @default(autoincrement())
+  receiptNo    String                  @unique
+  receiptDate  DateTime                @default(now())
+  receiptType  String                  @default("PURCHASE")
+  supplierId   Int?
+  branchId     Int // Destination branch
+  fromBranchId Int? // Source branch
+  jobCardId    Int? // For manufacturing
+  invoiceNo    String?
+  invoiceDate  DateTime?
+  receivedById Int
+  remarks      String?
+  status       String                  @default("DRAFT")
+  totalGrossWt Decimal                 @default(0) @db.Decimal(10, 3)
+  totalStoneWt Decimal                 @default(0) @db.Decimal(10, 3)
+  totalNetWt   Decimal                 @default(0) @db.Decimal(10, 3)
+  totalValue   Decimal                 @default(0) @db.Decimal(15, 2)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+  branch       Branch                  @relation("OnlineDestBranch", fields: [branchId], references: [id])
+  fromBranch   Branch?                 @relation("OnlineSrcBranch", fields: [fromBranchId], references: [id])
+  jobCard      JobCard?                @relation(fields: [jobCardId], references: [id])
+  receivedBy   User                    @relation("OnlineReceiptReceiver", fields: [receivedById], references: [id])
+  supplier     Supplier?               @relation(fields: [supplierId], references: [id])
+  items        OnlineSaleReceiveItem[]
+}
+
+model OnlineSaleReceiveItem {
+  id               Int                      @id @default(autoincrement())
+  receiptId        Int
+  skuCode          String
+  barcodeId        Int?
+  productId        Int?
+  modelId          Int?
+  modelName        String?
+  categoryName     String?
+  purity           String?
+  grossWeight      Decimal                  @db.Decimal(10, 3)
+  stoneWeight      Decimal                  @default(0) @db.Decimal(10, 3)
+  netWeight        Decimal                  @db.Decimal(10, 3)
+  makingCharge     Decimal                  @default(0) @db.Decimal(10, 2)
+  goldRate         Decimal                  @default(0) @db.Decimal(10, 2)
+  goldCost         Decimal                  @default(0) @db.Decimal(10, 2)
+  stoneCost        Decimal                  @default(0) @db.Decimal(10, 2)
+  makingCost       Decimal                  @default(0) @db.Decimal(10, 2)
+  otherCharges     Decimal                  @default(0) @db.Decimal(10, 2)
+  totalCost        Decimal                  @db.Decimal(15, 2)
+  salePrice        Decimal?                 @db.Decimal(15, 2)
+  purityVerified   Boolean                  @default(false)
+  weightVerified   Boolean                  @default(false)
+  stoneVerified    Boolean                  @default(false)
+  hallmarkVerified Boolean                  @default(false)
+  receipt          OnlineSaleReceive        @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  product          Product?                 @relation(fields: [productId], references: [id])
+  design           ProductModel?            @relation(fields: [modelId], references: [id])
+  stones           OnlineSaleReceiveStone[]
+}
+
+model OnlineSaleReceiveStone {
+  id            Int                   @id @default(autoincrement())
+  receiptItemId Int
+  stoneType     String
+  pieces        Int                   @default(1)
+  weight        Decimal               @db.Decimal(10, 3)
+  rate          Decimal               @db.Decimal(10, 2)
+  amount        Decimal               @db.Decimal(15, 2)
+  receiptItem   OnlineSaleReceiveItem @relation(fields: [receiptItemId], references: [id], onDelete: Cascade)
+}
+
+model CustomerRepair {
+  id                   Int       @id @default(autoincrement())
+  repairNo             String    @unique
+  customerId           Int
+  branchId             Int
+  receivedById         Int
+  receivedDate         DateTime  @default(now())
+  expectedDeliveryDate DateTime?
+  status               String    @default("RECEIVED") // RECEIVED, IN_PROGRESS, READY, DELIVERED, CANCELLED
+  totalEstimatedCost   Decimal   @default(0) @db.Decimal(10, 2)
+  totalFinalCost       Decimal   @default(0) @db.Decimal(10, 2)
+  advancePaid          Decimal   @default(0) @db.Decimal(10, 2)
+  remarks              String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  customer   Customer             @relation(fields: [customerId], references: [id])
+  branch     Branch               @relation(fields: [branchId], references: [id])
+  receivedBy User                 @relation("RepairReceiver", fields: [receivedById], references: [id])
+  items      CustomerRepairItem[]
+}
+
+model HallmarkIssue {
+  id                 Int       @id @default(autoincrement())
+  issueNo            String    @unique
+  branchId           Int
+  supplierId         Int
+  issuedById         Int
+  issueDate          DateTime  @default(now())
+  expectedReturnDate DateTime?
+  status             String    @default("ISSUED") // ISSUED, PARTIALLY_RECEIVED, COMPLETED, CANCELLED
+  totalGrossWt       Decimal   @default(0) @db.Decimal(10, 3)
+  totalNetWt         Decimal   @default(0) @db.Decimal(10, 3)
+  totalPieces        Int       @default(0)
+  remarks            String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  branch   Branch   @relation(fields: [branchId], references: [id])
+  supplier Supplier @relation(fields: [supplierId], references: [id])
+  issuedBy User     @relation("HallmarkIssuer", fields: [issuedById], references: [id])
+
+  items      HallmarkIssueItem[]
+  receipts   HallmarkReceipt[]
+  Category   Category?           @relation(fields: [categoryId], references: [id])
+  categoryId Int?
+}
+
+model HallmarkIssueItem {
+  id              Int     @id @default(autoincrement())
+  hallmarkIssueId Int
+  itemName        String
+  purity          String
+  grossWeight     Decimal @db.Decimal(10, 3)
+  netWeight       Decimal @db.Decimal(10, 3)
+  pieces          Int     @default(1)
+
+  issue        HallmarkIssue         @relation(fields: [hallmarkIssueId], references: [id], onDelete: Cascade)
+  receiptItems HallmarkReceiptItem[]
+}
+
+model HallmarkReceipt {
+  id                   Int      @id @default(autoincrement())
+  receiptNo            String   @unique
+  branchId             Int
+  supplierId           Int
+  hallmarkIssueId      Int
+  receivedById         Int
+  receiptDate          DateTime @default(now())
+  totalHallmarkCharges Decimal  @default(0) @db.Decimal(10, 2)
+  remarks              String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  branch     Branch        @relation(fields: [branchId], references: [id])
+  supplier   Supplier      @relation(fields: [supplierId], references: [id])
+  issue      HallmarkIssue @relation(fields: [hallmarkIssueId], references: [id])
+  receivedBy User          @relation("HallmarkReceiver", fields: [receivedById], references: [id])
+
+  items      HallmarkReceiptItem[]
+  Category   Category?             @relation(fields: [categoryId], references: [id])
+  categoryId Int?
+}
+
+model HallmarkReceiptItem {
+  id                  Int     @id @default(autoincrement())
+  hallmarkReceiptId   Int
+  hallmarkIssueItemId Int
+  receivedGrossWt     Decimal @db.Decimal(10, 3)
+  receivedNetWt       Decimal @db.Decimal(10, 3)
+  receivedPieces      Int     @default(1)
+  huid                String?
+  hallmarkCharge      Decimal @default(0) @db.Decimal(10, 2)
+
+  receipt   HallmarkReceipt   @relation(fields: [hallmarkReceiptId], references: [id], onDelete: Cascade)
+  issueItem HallmarkIssueItem @relation(fields: [hallmarkIssueItemId], references: [id])
+}
+
+model CustomerRepairItem {
+  id            Int      @id @default(autoincrement())
+  repairId      Int
+  itemName      String
+  description   String?
+  repairType    String? // Polish, Sizing, Stone Setting, etc.
+  grossWeight   Decimal? @db.Decimal(10, 3)
+  netWeight     Decimal? @db.Decimal(10, 3)
+  purity        String?
+  condition     String? // Pre-repair condition (scratched, broken, etc.)
+  issues        String? // Specific issues reported
+  estimatedCost Decimal  @default(0) @db.Decimal(10, 2)
+  finalCost     Decimal  @default(0) @db.Decimal(10, 2)
+  images        Json? // Array of image URIs/paths
+
+  repair CustomerRepair @relation(fields: [repairId], references: [id], onDelete: Cascade)
+}

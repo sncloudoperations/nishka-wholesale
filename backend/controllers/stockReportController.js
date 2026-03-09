@@ -12,7 +12,9 @@ exports.getStockBalance = async (req, res) => {
         }
 
         const bId = queryBranchId && queryBranchId !== 'all' ? parseInt(queryBranchId) : null;
-        if (!bId) return res.status(400).json({ error: "Branch ID is required" });
+
+        // Removed: if (!bId) return res.status(400).json({ error: "Branch ID is required" });
+        // Allow bId to be null for 'all' branches support
 
         console.log(`REPORT REQUEST: StockBalance. Branch: ${bId}`);
 

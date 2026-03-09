@@ -15,7 +15,7 @@ export const MENU_STRUCTURE = [
     icon: FiFileText,
     subGroups: [
       {
-        name: 'Vouchers',
+        name: 'Vouchers', icon: FiFileText,
         items: [
           { name: 'Advanced Note Console', icon: FiBook, path: '/accounting/vouchers/advanced-notes' },
           { name: 'Contra Entry', icon: FiRefreshCw, path: '/accounting/vouchers/contra' },
@@ -26,7 +26,7 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Reports',
+        name: 'Reports', icon: FiPieChart,
         items: [
           { name: 'Balance Sheet', icon: FiClipboard, path: '/accounting/reports/balance-sheet' },
           { name: 'Cash Book', icon: FiBook, path: '/accounting/reports/cash-book' },
@@ -39,7 +39,7 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Transactions',
+        name: 'Transactions', icon: FiActivity,
         items: [
           { name: 'Bank Reconciliation', icon: FiCheckCircle, path: '/accounting/bank-reconciliation' },
           { name: 'Bulk Posting Utility', icon: FiRefreshCw, path: '/accounting/bulk-posting' },
@@ -47,7 +47,7 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Master',
+        name: 'Master', icon: FiDatabase,
         items: [
           { name: 'Chart of Accounts', icon: FiLayers, path: '/accounting/chart-of-accounts' },
           { name: 'Finance Ledger Posting Setup', icon: FiSettings, path: '/accounting/posting-setup' },
@@ -73,7 +73,7 @@ export const MENU_STRUCTURE = [
     icon: FiUserGroup,
     subGroups: [
       {
-        name: 'Transactions',
+        name: 'Transactions', icon: FiActivity,
         items: [
           { name: 'Attendance', icon: FiCheckCircle, path: '/hrms/attendance' },
           { name: 'Leaves', icon: FiCalendar, path: '/hrms/leaves' },
@@ -82,7 +82,7 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Reports',
+        name: 'Reports', icon: FiPieChart,
         items: [
           { name: 'Attendance Sheet', icon: FiList, path: '/hrms/attendance-sheet' },
           { name: 'Bank Statement', icon: FiCreditCard, path: '/hrms/bank-statement' },
@@ -91,7 +91,7 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Master',
+        name: 'Master', icon: FiDatabase,
         items: [
           { name: 'Biometric Machines', icon: FiServer, path: '/hrms/biometric-config' },
           { name: 'Departments', icon: FiLayers, path: '/hrms/departments' },
@@ -112,27 +112,45 @@ export const MENU_STRUCTURE = [
     icon: FiArchive,
     subGroups: [
       {
-        name: 'Transactions',
+        name: 'Transactions', icon: FiActivity,
         items: [
           { name: 'Purchase Entry', icon: FiShoppingBag, path: '/purchase' },
           { name: 'Purchase Return', icon: FiTruck, path: '/purchase-return' },
           { name: 'Stock Receipt', icon: FiPackage, path: '/stock-receipt' },
           { name: 'Stock Transfer', icon: FiTruck, path: '/stock-transfer' },
+          { name: 'Online Sale', icon: FiShoppingBag, path: '/inventory/online-sale' },
+          { name: 'Online Sale Receive', icon: FiPackage, path: '/inventory/online-sale-receive' },
           { name: 'Stock Verification', icon: FiCheckCircle, path: '/inventory/stock-verification' },
         ]
       },
       {
-        name: 'Master',
+        name: 'Master', icon: FiDatabase,
         items: [
           { name: 'Suppliers', icon: FiTruck, path: '/suppliers' },
         ]
       },
       {
-        name: 'Tools',
+        name: 'Tools', icon: FiTool,
         items: [
           { name: 'SKU Enquiry', icon: FiSearch, path: '/sku-enquiry' },
           { name: 'SKU Generation', icon: TbBarcode, path: '/barcode-generation' },
           { name: 'SKU Reverse', icon: FiRefreshCw, path: '/inventory/sku-reverse' },
+        ]
+      },
+      {
+        name: 'Hallmarking', icon: FiCheckCircle,
+        items: [
+          { name: 'Hallmark Issue', icon: FiTruck, path: '/inventory/hallmark-issue' },
+          { name: 'Hallmark Receipt', icon: FiCheckCircle, path: '/inventory/hallmark-receipt' },
+          { name: 'Tracking Register', icon: FiActivity, path: '/inventory/hallmark-register' },
+        ]
+      },
+      {
+        name: 'Customer Repairs', icon: FiTool,
+        items: [
+          { name: 'Repair Inward', icon: FiArrowDownLeft, path: '/services/repair-inward' },
+          { name: 'Repair Tracking', icon: FiActivity, path: '/services/repair-track' },
+          { name: 'Repair Outward', icon: FiArrowUpRight, path: '/services/repair-outward' }
         ]
       }
     ]
@@ -142,29 +160,49 @@ export const MENU_STRUCTURE = [
     icon: FiDatabase,
     subGroups: [
       {
-        name: 'Master',
+        name: 'Products & Items', icon: FiBox,
         items: [
-          { name: 'Advance Plan Master', icon: FiLayers, path: '/master/advance-plan' },
-          { name: 'Bank Master', icon: FiCreditCard, path: '/master/banks' },
-          { name: 'Brand Master', icon: FiLayers, path: '/master/brands' },
-          { name: 'Branches', icon: FiHome, path: '/branches' },
+          { name: 'Product Master', icon: FiBox, path: '/products' },
+          { name: 'Model Master', icon: FiLayers, path: '/master/models' },
           { name: 'Category Master', icon: FiGrid, path: '/master/categories' },
+          { name: 'Sub-Category Master', icon: FiList, path: '/master/sub-categories' },
+          { name: 'Brand Master', icon: FiLayers, path: '/master/brands' },
+        ]
+      },
+      {
+        name: 'Stones & Materials', icon: FiHexagon,
+        items: [
+          { name: 'Stone Master', icon: FiHexagon, path: '/master/stones' },
+          { name: 'Stone Attributes', icon: FiLayers, path: '/master/stone-attributes' },
+        ]
+      },
+      {
+        name: 'Finance & Rates', icon: FiDollarSign,
+        items: [
+          { name: 'Metal Rates', icon: FiActivity, path: '/master/metal-rates' },
+          { name: 'Bank Master', icon: FiCreditCard, path: '/master/banks' },
+          { name: 'TDS Master', icon: FiPercent, path: '/master/tds' },
+          { name: 'Advance Plan Master', icon: FiLayers, path: '/master/advance-plan' },
+          { name: 'Other Charges Master', icon: FiDollarSign, path: '/master/other-charges' },
+        ]
+      },
+      {
+        name: 'Organization', icon: FiUsers,
+        items: [
           { name: 'Company Profile', icon: FiSettings, path: '/company' },
+          { name: 'Branches', icon: FiHome, path: '/branches' },
+          { name: 'Users', icon: FiUsers, path: '/users' },
+          { name: 'State Master', icon: FiArrowUpRight, path: '/master/states' },
+        ]
+      },
+      {
+        name: 'System Configuration', icon: FiSettings,
+        items: [
           { name: 'Invoice Settings', icon: FiFileText, path: '/master/invoice_settings' },
           { name: 'Label Designer', icon: TbBarcode, path: '/barcode-designer' },
-          { name: 'Metal Rates', icon: FiActivity, path: '/master/metal-rates' },
-          { name: 'Model Master', icon: FiLayers, path: '/master/models' },
-          { name: 'Other Charges Master', icon: FiDollarSign, path: '/master/other-charges' },
-          { name: 'Process Type Master', icon: FiActivity, path: '/master/process-types' },
-          { name: 'Product Master', icon: FiBox, path: '/products' },
-          { name: 'Purchase Type Master', icon: FiFileText, path: '/master/purchase-type' },
-          { name: 'State Master', icon: FiArrowUpRight, path: '/master/states' },
-          { name: 'Stone Attributes', icon: FiLayers, path: '/master/stone-attributes' },
-          { name: 'Stone Master', icon: FiHexagon, path: '/master/stones' },
-          { name: 'Sub-Category Master', icon: FiList, path: '/master/sub-categories' },
-          { name: 'TDS Master', icon: FiPercent, path: '/master/tds' },
           { name: 'Transaction Type Master', icon: FiClipboard, path: '/master/transaction-type' },
-          { name: 'Users', icon: FiUsers, path: '/users' },
+          { name: 'Purchase Type Master', icon: FiFileText, path: '/master/purchase-type' },
+          { name: 'Process Type Master', icon: FiActivity, path: '/master/process-types' },
           { name: 'Weighing Scale', icon: FiActivity, path: '/master/weighing-scale' },
         ]
       }
@@ -184,7 +222,7 @@ export const MENU_STRUCTURE = [
     icon: TbHammer,
     subGroups: [
       {
-        name: 'Vouchers',
+        name: 'Vouchers', icon: FiFileText,
         items: [
           { name: 'Material Issue', icon: FiArrowUpRight, path: '/production/material-issue' },
           { name: 'Material Receipt', icon: FiArrowDownLeft, path: '/production/material-receipt' },
@@ -192,13 +230,13 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Reports',
+        name: 'Reports', icon: FiPieChart,
         items: [
           { name: 'Worker Stock', icon: FiBox, path: '/production/worker-stock' },
         ]
       },
       {
-        name: 'Transactions',
+        name: 'Transactions', icon: FiActivity,
         items: [
           { name: 'Job Cards', icon: FiFileText, path: '/production/job-cards' },
         ]
@@ -211,20 +249,35 @@ export const MENU_STRUCTURE = [
   {
     title: 'REPORTS',
     icon: TbChartInfographic,
-    items: [
-      { name: 'Current Stock Balance (Simple)', icon: FiPackage, path: '/reports/current-stock' },
-      { name: 'GSTR-1', icon: FiFileText, path: '/reports/gstr-1' },
-      { name: 'GSTR-2', icon: FiFileText, path: '/reports/gstr-2' },
-      { name: 'GSTR-3B', icon: FiPieChart, path: '/reports/gstr-3b' },
-      { name: 'HSN Summary', icon: FiList, path: '/reports/hsn-summary' },
-      { name: 'Sales Performance', icon: FiTrendingUp, path: '/reports/sales-performance' },
-      { name: 'Sales Report', icon: FiFileText, path: '/reports/sales' },
-      { name: 'Stock Balance Report', icon: FiBox, path: '/reports/stock-balance' },
-      { name: 'Stock Movement Register', icon: FiRefreshCw, path: '/reports/stock-movement' },
-      { name: 'Stock Summary Report', icon: FiActivity, path: '/reports/stock-summary' },
-      { name: 'Category Stock Register', icon: FiHexagon, path: '/reports/stock-register-category' },
-      { name: 'Stock Value Report', icon: FiDollarSign, path: '/reports/stock-value' },
-      { name: 'TDS Report', icon: FiPercent, path: '/reports/tds' },
+    subGroups: [
+      {
+        name: 'Stock Reports', icon: FiPackage,
+        items: [
+          { name: 'Current Stock Balance (Simple)', icon: FiPackage, path: '/reports/current-stock' },
+          { name: 'Stock Balance Report', icon: FiBox, path: '/reports/stock-balance' },
+          { name: 'Stock Movement Register', icon: FiRefreshCw, path: '/reports/stock-movement' },
+          { name: 'Stock Summary Report', icon: FiActivity, path: '/reports/stock-summary' },
+          { name: 'Category Stock Register', icon: FiHexagon, path: '/reports/stock-register-category' },
+          { name: 'Stock Value Report', icon: FiDollarSign, path: '/reports/stock-value' },
+        ]
+      },
+      {
+        name: 'Sales Reports', icon: FiTrendingUp,
+        items: [
+          { name: 'Sales Performance', icon: FiTrendingUp, path: '/reports/sales-performance' },
+          { name: 'Sales Report', icon: FiFileText, path: '/reports/sales' },
+        ]
+      },
+      {
+        name: 'Statutory Reports', icon: FiClipboard,
+        items: [
+          { name: 'GSTR-1', icon: FiFileText, path: '/reports/gstr-1' },
+          { name: 'GSTR-2', icon: FiFileText, path: '/reports/gstr-2' },
+          { name: 'GSTR-3B', icon: FiPieChart, path: '/reports/gstr-3b' },
+          { name: 'HSN Summary', icon: FiList, path: '/reports/hsn-summary' },
+          { name: 'TDS Report', icon: FiPercent, path: '/reports/tds' },
+        ]
+      }
     ]
   },
   {
@@ -232,7 +285,7 @@ export const MENU_STRUCTURE = [
     icon: FiShoppingCart,
     subGroups: [
       {
-        name: 'Transactions',
+        name: 'Transactions', icon: FiActivity,
         items: [
           { name: 'Cash Counter', icon: FiDollarSign, path: '/cash-counter' },
           { name: 'New POS Sale', icon: FiGrid, path: '/pos' },
@@ -240,13 +293,13 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Reports',
+        name: 'Reports', icon: FiPieChart,
         items: [
           { name: 'Sales History', icon: FiClock, path: '/sales/history' },
         ]
       },
       {
-        name: 'Master',
+        name: 'Master', icon: FiDatabase,
         items: [
           { name: 'Credit Management', icon: FiLayers, path: '/credit' },
           { name: 'Customer Advance', icon: FiDollarSign, path: '/sales/customer-advance' },
@@ -263,7 +316,7 @@ export const MENU_STRUCTURE = [
     icon: FiGift,
     subGroups: [
       {
-        name: 'Transactions',
+        name: 'Transactions', icon: FiActivity,
         items: [
           { name: 'Scheme Dashboard', icon: FiActivity, path: '/schemes/dashboard' },
           { name: 'New Enrollment', icon: FiUserPlus, path: '/schemes/enrollment' },
@@ -272,13 +325,13 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Master',
+        name: 'Master', icon: FiDatabase,
         items: [
           { name: 'Scheme Master', icon: FiLayers, path: '/schemes/master' },
         ]
       },
       {
-        name: 'Reports',
+        name: 'Reports', icon: FiPieChart,
         items: [
           { name: 'Payment Due', icon: FiCalendar, path: '/schemes/payment-due' },
           { name: 'Collection History', icon: FiClock, path: '/schemes/history' },
@@ -291,7 +344,7 @@ export const MENU_STRUCTURE = [
     icon: FiSettings,
     subGroups: [
       {
-        name: 'Reports',
+        name: 'Reports', icon: FiPieChart,
         items: [
           { name: 'Approval History', icon: FiCheckCircle, path: '/settings/approval-history' },
           { name: 'Report Templates', icon: FiFileText, path: '/settings/report-templates' },
@@ -299,13 +352,13 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Transactions',
+        name: 'Transactions', icon: FiActivity,
         items: [
           { name: 'Day Closing', icon: FiCalendar, path: '/settings/day-closing' },
         ]
       },
       {
-        name: 'Master',
+        name: 'Master', icon: FiDatabase,
         items: [
           { name: 'Change Password', icon: FiKey, path: '/settings/change-password' },
           { name: 'Database Integration', icon: FiDatabase, path: '/settings/database-integration' },

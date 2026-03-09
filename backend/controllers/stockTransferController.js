@@ -142,6 +142,14 @@ exports.createTransfer = async (req, res) => {
     fromBranchId = user.branchId;
   }
 
+  // Validation
+  if (!fromBranchId || isNaN(parseInt(fromBranchId))) {
+    return res.status(400).json({ error: 'Valid source branch is required' });
+  }
+  if (!toBranchId || isNaN(parseInt(toBranchId))) {
+    return res.status(400).json({ error: 'Valid destination branch is required' });
+  }
+
   try {
     const result = await prisma.$transaction(async (tx) => {
       const branch = await tx.branch.findUnique({ where: { id: parseInt(fromBranchId) } });
@@ -353,11 +361,15 @@ exports.getTransfers = async (req, res) => {
   const { type, branchId: queryBranchId, status, search, page = 1, limit = 50 } = req.query;
   let branchId = queryBranchId;
 
-  if (req.user.role !== 'admin') branchId = req.user.branchId;
+  if (req.user.role !== 'admin') {
+    branchId = req.user.branchId;
+  }
+
+  const parsedBranchId = branchId ? parseInt(branchId) : null;
 
   const where = {
-    ...(type === 'outgoing' ? { fromBranchId: parseInt(branchId) } : {}),
-    ...(type === 'incoming' ? { toBranchId: parseInt(branchId) } : {}),
+    ...(type === 'outgoing' && parsedBranchId ? { fromBranchId: parsedBranchId } : {}),
+    ...(type === 'incoming' && parsedBranchId ? { toBranchId: parsedBranchId } : {}),
     ...(status ? { status } : {}),
     ...(search ? {
       OR: [

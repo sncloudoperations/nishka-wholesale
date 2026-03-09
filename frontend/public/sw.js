@@ -21,5 +21,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     // Basic network-only fetch handler to avoid "no-op" warning
-    event.respondWith(fetch(event.request));
+    event.respondWith(
+        fetch(event.request).catch(err => {
+            console.warn('Service Worker fetch failed:', err);
+            return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+        })
+    );
 });
