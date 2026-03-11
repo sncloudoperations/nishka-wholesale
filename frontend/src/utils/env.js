@@ -53,14 +53,20 @@ export const getSocketUrl = () => {
         return process.env.NEXT_PUBLIC_SOCKET_URL;
     }
 
-    // In Browser: fallback to current hostname on port 5000 for local network access
+    // In Browser context
     if (typeof window !== 'undefined') {
-        const { hostname, protocol } = window.location;
+        const { hostname, protocol, origin } = window.location;
+        
+        // If on localhost or an IP, assume the backend is on port 5000
         if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.match(/^\d+\.\d+\.\d+\.\d+$/)) {
             return `${protocol === 'https:' ? 'wss:' : 'http:'}//${hostname}:5000`;
         }
+
+        // For production VPS: if we're on a domain but NO explicit socket URL is provided,
+        // assume the socket is served on the same origin (handled by Nginx reverse proxy)
+        return origin;
     }
 
-    console.warn('⚠️ NEXT_PUBLIC_SOCKET_URL is not defined! Falling back to 127.0.0.1');
+    // SSR or fallback
     return 'http://127.0.0.1:5000';
 };

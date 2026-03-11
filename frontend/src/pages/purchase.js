@@ -1187,126 +1187,95 @@ export default function Purchase() {
             {/* Footer Pagination / Summary */}
           </div>
 
-          {/* Footer Totals - Professional Summary Area */}
-          <div className="bg-white border-t border-slate-200 mt-auto">
-            <div className="flex flex-col lg:flex-row divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
-
-              {/* Left Side: Inventory Stats Section */}
-              <div className="flex-1 p-3 flex flex-wrap items-center gap-x-8 gap-y-4 bg-slate-50/30">
-                <div className="flex flex-col">
-                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-1 opacity-80">Total Qty</span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-lg font-black text-slate-900 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.quantity) || 0), 0)}</span>
-                    <span className="text-xs font-bold text-slate-400 uppercase">Items</span>
-                  </div>
+          {/* Horizontal Footer Summary Bar - Aligned with POS */}
+          <div className="bg-white border-t border-slate-300 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-4 py-3 gap-4" style={{ backgroundColor: theme.primaryColor, color: 'white' }}>
+              
+              <div className="flex flex-wrap gap-3 items-center">
+                {/* Physical Totals Group */}
+                <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/5">
+                  <div className="bg-white/10 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">Gross</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono">{rows.reduce((sum, r) => sum + (parseFloat(r.grossWeight) || 0), 0).toFixed(3)}</div>
                 </div>
 
-                <div className="h-6 w-px bg-slate-200 hidden md:block" />
-
-                <div className="flex flex-col">
-                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-1 opacity-80">Gross Wt</span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-sm font-bold text-slate-700 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.grossWeight) || 0), 0).toFixed(3)}</span>
-                    <span className="text-xs font-semibold text-slate-400 uppercase">g</span>
-                  </div>
+                <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/5">
+                  <div className="bg-white/10 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">Stone</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono">{rows.reduce((sum, r) => sum + (parseFloat(r.stoneWeight) || 0), 0).toFixed(3)}</div>
                 </div>
 
-                <div className="flex flex-col">
-                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-1 opacity-80">Stone Wt</span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-sm font-bold text-slate-700 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.stoneWeight) || 0), 0).toFixed(3)}</span>
-                    <span className="text-xs font-semibold text-slate-400 uppercase">g</span>
-                  </div>
+                <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/10 ring-1 ring-white/10">
+                  <div className="bg-white/20 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white">Net</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono">{rows.reduce((sum, r) => sum + (parseFloat(r.netWeight) || 0), 0).toFixed(3)}</div>
                 </div>
 
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-slate-900 uppercase tracking-widest mb-1">Net Weight</span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-xl font-black text-slate-900 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.netWeight) || 0), 0).toFixed(3)}</span>
-                    <span className="text-xs font-bold text-slate-900 uppercase">g</span>
-                  </div>
+                <div className="flex border border-yellow-400/30 rounded overflow-hidden h-9 shadow-inner bg-yellow-400/10">
+                  <div className="bg-yellow-400/20 px-2.5 flex items-center border-r border-yellow-400/20 text-[10px] font-black uppercase tracking-tighter text-yellow-100">Pure</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono text-white">{rows.reduce((sum, r) => sum + (parseFloat(r.pureWeight) || 0), 0).toFixed(3)}</div>
                 </div>
 
-                <div className="h-6 w-px bg-slate-200 hidden md:block" />
+                <div className="h-8 w-px bg-white/10 mx-1 hidden lg:block" />
 
-                <div className="flex flex-col">
-                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-1 opacity-80">Pure Wt</span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-sm font-bold text-slate-900 leading-none">{rows.reduce((sum, r) => sum + (parseFloat(r.pureWeight) || 0), 0).toFixed(3)}</span>
-                    <span className="text-xs font-semibold text-slate-500 uppercase">g</span>
-                  </div>
+                {/* Financial Totals Group */}
+                <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/5">
+                  <div className="bg-white/10 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">Taxable</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono">₹{rows.reduce((sum, r) => sum + (parseFloat(r.taxableAmount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+
+                <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/5">
+                  <div className="bg-white/10 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">GST</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono">₹{(rows.reduce((sum, r) => sum + (parseFloat(r.taxAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.gstAmount || c.gst) || 0), 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+
+                <div className="flex border border-orange-400/30 rounded overflow-hidden h-9 shadow-inner bg-orange-400/10">
+                  <div className="bg-orange-400/20 px-2.5 flex items-center border-r border-orange-400/20 text-[10px] font-black uppercase tracking-tighter text-orange-100">TDS (-)</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono text-white">₹{rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+
+                {/* Round Off Input Embedded in Bar */}
+                <div className="flex border border-white/30 rounded overflow-hidden h-9 shadow-inner bg-white/10">
+                  <div className="bg-white/20 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white">R.Off</div>
+                  <input
+                    type="number"
+                    step="0.01"
+                    className="w-16 bg-transparent text-right font-black font-mono text-sm px-2 focus:outline-none placeholder-white/30"
+                    value={manualRoundOff}
+                    onChange={(e) => setManualRoundOff(e.target.value)}
+                    placeholder="0.00"
+                  />
                 </div>
               </div>
 
-              {/* Right Side: Financial Summary & Actions */}
-              <div className="w-full lg:w-[400px] p-4 bg-white flex flex-col gap-4">
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-2 border-b border-slate-100 pb-1">
-                    <span>Financial Summary</span>
-                    <button
-                      onClick={() => setShowOtherChargesModal(true)}
-                      className="text-primary hover:bg-primary-light px-2 py-0.5 rounded transition-all flex items-center gap-1 border border-primary/20"
-                    >
-                      <FiPlus size={10} /> Other Charges
-                    </button>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Item Taxable</span>
-                    <span className="text-[11px] font-semibold text-slate-700">₹ {rows.reduce((sum, r) => sum + (parseFloat(r.taxableAmount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Line Other Charges</span>
-                    <span className="text-[11px] font-semibold text-primary">₹ {rows.filter(r => r.isCharge).reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Additional Charges (Global)</span>
-                    <span className="text-[11px] font-semibold text-slate-700">₹ {otherCharges.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">GST Total</span>
-                    <span className="text-[11px] font-semibold text-slate-700">₹ {(rows.reduce((sum, r) => sum + (parseFloat(r.taxAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.gstAmount || c.gst) || 0), 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-semibold text-orange-500 uppercase tracking-wider">TDS Total (-)</span>
-                    <span className="text-[11px] font-semibold text-orange-600">₹ {rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                  </div>
-                  <div className="flex justify-between items-center pt-2 border-t border-slate-50">
-                    <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Round Off</span>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        step="0.01"
-                        className="w-20 text-right font-semibold text-slate-600 border border-slate-200 rounded px-1.5 py-0.5 focus:border-slate-900 focus:outline-none bg-slate-50 text-[11px]"
-                        value={manualRoundOff}
-                        onChange={(e) => setManualRoundOff(e.target.value)}
-                        placeholder="0.00"
-                      />
-                    </div>
-                  </div>
+              {/* Net Total & Actions */}
+              <div className="flex items-center gap-4 border-t lg:border-t-0 border-white/10 pt-3 lg:pt-0">
+                <div className="flex flex-col items-end mr-2">
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/60 leading-none mb-1">Net Balance Due</span>
+                  <span className="text-3xl font-black tracking-tighter font-mono leading-none drop-shadow-md">
+                    ₹ {(() => {
+                      const baseTotal = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0);
+                      const tdsTotal = rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0);
+                      const rOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(baseTotal - tdsTotal) - (baseTotal - tdsTotal));
+                      return (baseTotal - tdsTotal + rOff).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    })()}
+                  </span>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <div className="bg-primary px-4 py-3 rounded-xl flex justify-between items-center shadow-lg shadow-primary/10 transition-all hover:scale-[1.01]">
-                    <div className="flex flex-col">
-                      <span className="text-white/60 font-black uppercase text-[10px] tracking-[0.2em]">Net Payable</span>
-                      <span className="text-white font-black text-3xl tracking-tight">
-                        ₹ {(() => {
-                          const baseTotal = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0);
-                          const tdsTotal = rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0);
-                          const rOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(baseTotal - tdsTotal) - (baseTotal - tdsTotal));
-                          return (baseTotal - tdsTotal + rOff).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                        })()}
-                      </span>
-                    </div>
-                  </div>
+                <div className="h-10 w-px bg-white/20 hidden sm:block" />
 
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setShowOtherChargesModal(true)}
+                    className="h-10 px-3 bg-white/10 hover:bg-white/20 rounded-lg flex items-center justify-center transition-all border border-white/10"
+                    title="Add Other Charges"
+                  >
+                    <FiPlus size={18} />
+                  </button>
                   <button
                     onClick={handleSubmit}
                     disabled={rows.length === 0}
-                    className={`w-full py-3 rounded-xl font-semibold text-[11px] uppercase tracking-[0.25em] shadow-sm transition-all flex items-center justify-center gap-2
+                    className={`h-10 px-6 rounded-lg font-black text-[11px] uppercase tracking-[0.2em] shadow-xl transition-all flex items-center justify-center gap-2
                       ${rows.length > 0
-                        ? 'bg-primary text-white hover:bg-primary-dark active:scale-[0.98]'
-                        : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}
+                        ? 'bg-white text-slate-900 hover:bg-slate-100 active:scale-95'
+                        : 'bg-white/10 text-white/40 cursor-not-allowed border border-white/5'}`}
                   >
                     <FiSave size={14} />
                     Complete Save

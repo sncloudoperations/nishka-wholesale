@@ -20,10 +20,19 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-    // Basic network-only fetch handler to avoid "no-op" warning
+    const url = new URL(event.request.url);
+    
+    // Bypass Service Worker for API calls and Socket.IO to prevent "Offline" errors
+    // in unstable network conditions or production proxy issues.
+    if (url.pathname.includes('/api/') || url.pathname.includes('socket.io')) {
+        return; // Allow the browser to handle these normally
+    }
+
+    // Basic network-only fetch handler for non-API requests
     event.respondWith(
         fetch(event.request).catch(err => {
             console.warn('Service Worker fetch failed:', err);
+            // Only return the custom Offline response for non-API requests
             return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
         })
     );
