@@ -50,8 +50,15 @@ const PosCalculatorService = {
         // Formula 3: 995Rate = GSTLS / (Conv/100) -> Equivalent to (GSTLS / Conv) * 100
         const rate995 = gstLs.div(conv).times(100);
 
-        // Formula 4: MetalRate = 995Rate * (ProductTouch / 100)
-        const metalRate = rate995.times(productTouch).div(100);
+        // Formula 4: MetalRate
+        let metalRate;
+        if (item.specificMetalRate && parseFloat(item.specificMetalRate) > 0) {
+            // Direct Metal Rate from Purity Rate Master
+            metalRate = new Decimal(item.specificMetalRate);
+        } else {
+            // Derived from 995Rate * (ProductTouch / 100)
+            metalRate = rate995.times(productTouch).div(100);
+        }
 
         // Formula 5: MetalValue = MetalRate * NetWeight
         const metalValue = metalRate.times(netWeight);

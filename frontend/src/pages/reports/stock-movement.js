@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Head from 'next/head';
 import api from '@/lib/api';
 import {
     FiFilter, FiBox, FiCalendar, FiArrowDownLeft, FiArrowUpRight, FiPrinter, FiDownload, FiSearch, FiRefreshCw
@@ -114,6 +115,9 @@ export default function StockMovementRegister() {
 
     return (
         <div className="p-6 max-w-[1600px] mx-auto">
+            <Head>
+                <title>Stock Movement | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
                 <div>

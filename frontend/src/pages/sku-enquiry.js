@@ -49,6 +49,7 @@ export default function SkuEnquiry() {
     const [previewModalOpen, setPreviewModalOpen] = useState(false);
     const [defaultTemplateId, setDefaultTemplateId] = useState(null);
     const [isFiltersExpanded, setIsFiltersExpanded] = useState(true);
+    const [expandedRows, setExpandedRows] = useState([]); // Track IDs of expanded rows for stone details
 
     useEffect(() => {
         fetchMasters();
@@ -166,6 +167,12 @@ export default function SkuEnquiry() {
     const openDetails = (barcode) => {
         setSelectedDetailsBarcode(barcode);
         setDetailsModalOpen(true);
+    };
+
+    const toggleRowExpansion = (id) => {
+        setExpandedRows(prev =>
+            prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+        );
     };
 
     const handleExportExcel = () => {
@@ -439,6 +446,7 @@ export default function SkuEnquiry() {
                                     <th className="px-2 py-3 w-24">Status</th>
                                     <th className="px-2 py-3 w-28">Date</th>
                                     <th className="px-3 py-3 text-right w-20">Actions</th>
+                                    <th className="w-8"></th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -448,82 +456,139 @@ export default function SkuEnquiry() {
                                     <tr><td colSpan="14" className="p-8 text-center text-slate-500">No records found</td></tr>
                                 ) : (
                                     barcodes.map(item => (
-                                        <tr key={item.id} className="hover:bg-slate-50">
-                                            <td className="p-3">
-                                                <input
-                                                    type="checkbox"
-                                                    className="rounded border-slate-300"
-                                                    checked={selectedIds.includes(item.id)}
-                                                    onChange={() => toggleSelection(item.id)}
-                                                />
-                                            </td>
-                                            <td className="px-2 py-2 font-mono text-[11px] font-bold text-slate-700 whitespace-nowrap">
-                                                {item.isBulk ? (
-                                                    <span className="px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded text-[9px] font-black border border-slate-200">BULK</span>
-                                                ) : item.barcode}
-                                            </td>
-                                            <td className="px-2 py-2">
-                                                <div className="font-bold text-slate-800 text-[11px] leading-tight mb-0.5">{item.productName}</div>
-                                                <div className="text-[9px] font-medium text-slate-400 uppercase tracking-tighter">{item.category}</div>
-                                            </td>
-                                            <td className="px-2 py-2">
-                                                <div className="text-[11px] font-medium text-slate-600 truncate max-w-[120px]">
-                                                    {item.isBulk ? '-' : (item.designCode || designs.find(d => d.id === item.designId)?.name || '-')}
-                                                </div>
-                                            </td>
-                                            <td className="px-2 py-2">
-                                                <div className="text-[11px] text-slate-500 truncate max-w-[120px]" title={item.supplierName}>
-                                                    {item.supplierName}
-                                                </div>
-                                            </td>
-                                            <td className="px-2 py-2 text-right font-black text-slate-800 text-[11px]">{Number(item.grossWeight).toFixed(3)}</td>
-                                            <td className="px-2 py-2 text-right font-black text-slate-900 text-[11px]">{Number(item.netWeight).toFixed(3)}</td>
-                                            <td className="px-2 py-2 text-right text-slate-500 text-[11px]">{Number(item.stoneWeight).toFixed(3)}</td>
-                                            <td className="px-2 py-2">
-                                                <div className="text-[10px] font-bold text-slate-700">{item.purity}</div>
-                                                {item.touch && <div className="text-[9px] text-slate-400">T: {item.touch}%</div>}
-                                            </td>
-                                            <td className="px-2 py-2">
-                                                <div className="text-[10px] text-slate-500 truncate max-w-[100px]" title={item.createdBy}>
-                                                    {item.createdBy || <span className="text-slate-300 italic">System</span>}
-                                                </div>
-                                            </td>
-                                            <td className="px-2 py-2 text-right">
-                                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
-                                                    {item.isBulk ? `${item.quantity}P` : `${Math.floor((new Date() - new Date(item.createdAt)) / (1000 * 60 * 60 * 24))}d`}
-                                                </span>
-                                            </td>
-                                            <td className="px-2 py-2">
-                                                <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-tighter ${item.status === 'Approved' || item.status === 'STOCK' ? 'bg-green-100 text-green-700' :
-                                                    item.status === 'Draft' ? 'bg-amber-100 text-amber-700' :
-                                                        item.status === 'Reversed' ? 'bg-red-100 text-red-700 border border-red-200' :
-                                                            'bg-slate-100 text-slate-600'
-                                                    }`}>
-                                                    {item.status}
-                                                </span>
-                                            </td>
-                                            <td className="px-2 py-2 text-slate-500 whitespace-nowrap text-[10px]">
-                                                {formatDate(item.createdAt)}
-                                            </td>
-                                            <td className="px-3 py-2 text-right">
-                                                <div className="flex justify-end gap-0.5">
-                                                    <button
-                                                        onClick={() => openDetails(item.id)}
-                                                        className="p-1 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded transition-colors"
-                                                        title="Full View"
-                                                    >
-                                                        <FiEye size={14} />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => openHistory(item)}
-                                                        className="p-1 text-slate-400 hover:text-primary hover:bg-slate-100 rounded transition-colors"
-                                                        title="View History"
-                                                    >
-                                                        <FiClock size={14} />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
+                                        <>
+                                            <tr key={item.id} className={`hover:bg-slate-50 ${expandedRows.includes(item.id) ? 'bg-slate-50/80 border-l-4 border-l-amber-500' : ''}`}>
+                                                <td className="p-3">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="rounded border-slate-300"
+                                                        checked={selectedIds.includes(item.id)}
+                                                        onChange={() => toggleSelection(item.id)}
+                                                    />
+                                                </td>
+                                                <td className="px-2 py-2 font-mono text-[11px] font-bold text-slate-700 whitespace-nowrap">
+                                                    {item.isBulk ? (
+                                                        <span className="px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded text-[9px] font-black border border-slate-200">BULK</span>
+                                                    ) : item.barcode}
+                                                </td>
+                                                <td className="px-2 py-2">
+                                                    <div className="font-bold text-slate-800 text-[11px] leading-tight mb-0.5">{item.productName}</div>
+                                                    <div className="text-[9px] font-medium text-slate-400 uppercase tracking-tighter">{item.category}</div>
+                                                </td>
+                                                <td className="px-2 py-2">
+                                                    <div className="text-[11px] font-medium text-slate-600 truncate max-w-[120px]">
+                                                        {item.isBulk ? '-' : (item.designCode || designs.find(d => d.id === item.designId)?.name || '-')}
+                                                    </div>
+                                                </td>
+                                                <td className="px-2 py-2">
+                                                    <div className="text-[11px] text-slate-500 truncate max-w-[120px]" title={item.supplierName}>
+                                                        {item.supplierName}
+                                                    </div>
+                                                </td>
+                                                <td className="px-2 py-2 text-right font-black text-slate-800 text-[11px]">{Number(item.grossWeight).toFixed(3)}</td>
+                                                <td className="px-2 py-2 text-right font-black text-slate-900 text-[11px]">{Number(item.netWeight).toFixed(3)}</td>
+                                                <td className="px-2 py-2 text-right text-slate-500 text-[11px]">{Number(item.stoneWeight).toFixed(3)}</td>
+                                                <td className="px-2 py-2">
+                                                    <div className="text-[10px] font-bold text-slate-700">{item.purity}</div>
+                                                    {item.touch && <div className="text-[9px] text-slate-400">T: {item.touch}%</div>}
+                                                </td>
+                                                <td className="px-2 py-2">
+                                                    <div className="text-[10px] text-slate-500 truncate max-w-[100px]" title={item.createdBy}>
+                                                        {item.createdBy || <span className="text-slate-300 italic">System</span>}
+                                                    </div>
+                                                </td>
+                                                <td className="px-2 py-2 text-right">
+                                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">
+                                                        {item.isBulk ? `${item.quantity}P` : `${Math.floor((new Date() - new Date(item.createdAt)) / (1000 * 60 * 60 * 24))}d`}
+                                                    </span>
+                                                </td>
+                                                <td className="px-2 py-2">
+                                                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-tighter ${item.status === 'Approved' || item.status === 'STOCK' ? 'bg-green-100 text-green-700' :
+                                                        item.status === 'Draft' ? 'bg-amber-100 text-amber-700' :
+                                                            item.status === 'Reversed' ? 'bg-red-100 text-red-700 border border-red-200' :
+                                                                'bg-slate-100 text-slate-600'
+                                                        }`}>
+                                                        {item.status}
+                                                    </span>
+                                                </td>
+                                                <td className="px-2 py-2 text-slate-500 whitespace-nowrap text-[10px]">
+                                                    {formatDate(item.createdAt)}
+                                                </td>
+                                                <td className="px-3 py-2 text-right">
+                                                    <div className="flex justify-end gap-0.5">
+                                                        <button
+                                                            onClick={() => openDetails(item.id)}
+                                                            className="p-1 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded transition-colors"
+                                                            title="Full View"
+                                                        >
+                                                            <FiEye size={14} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => openHistory(item)}
+                                                            className="p-1 text-slate-400 hover:text-primary hover:bg-slate-100 rounded transition-colors"
+                                                            title="View History"
+                                                        >
+                                                            <FiClock size={14} />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                                <td className="px-1 text-center">
+                                                    {item.stones?.length > 0 && (
+                                                        <button
+                                                            onClick={() => toggleRowExpansion(item.id)}
+                                                            className={`p-1 rounded transition-colors ${expandedRows.includes(item.id) ? 'text-amber-600 bg-amber-50' : 'text-slate-300 hover:text-slate-500'}`}
+                                                        >
+                                                            {expandedRows.includes(item.id) ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                            {/* Expandable Stone Details Row */}
+                                            {expandedRows.includes(item.id) && (
+                                                <tr className="bg-slate-50/50 animate-in slide-in-from-top-1 duration-200">
+                                                    <td className="p-0 border-l-4 border-l-amber-500" colSpan="15">
+                                                        <div className="px-8 py-4">
+                                                            <div className="max-w-4xl bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+                                                                <div className="bg-slate-50/80 px-4 py-2 border-b border-slate-100 flex justify-between items-center text-[10px] font-black uppercase text-slate-500">
+                                                                    <div className="flex items-center gap-2">
+                                                                        <FiEye className="text-amber-500" /> Precise Stone Composition
+                                                                    </div>
+                                                                    <div className="text-slate-400 italic font-medium tracking-normal capitalize">
+                                                                        Details for Barcode: {item.barcode}
+                                                                    </div>
+                                                                </div>
+                                                                <table className="w-full text-left text-[11px]">
+                                                                    <thead className="bg-white text-[9px] font-black text-slate-400 uppercase border-b border-slate-50">
+                                                                        <tr>
+                                                                            <th className="px-4 py-2">Stone Type</th>
+                                                                            <th className="px-4 py-2 text-center">Qty</th>
+                                                                            <th className="px-4 py-2 text-right">Weight</th>
+                                                                            <th className="px-4 py-2 text-right">Amount</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody className="divide-y divide-slate-50">
+                                                                        {item.stones.map((s, idx) => (
+                                                                            <tr key={idx} className="hover:bg-slate-50/20">
+                                                                                <td className="px-4 py-2 font-bold text-slate-700">{s.stone?.name || 'Direct Entry'}</td>
+                                                                                <td className="px-4 py-2 text-center text-slate-500 font-medium">{s.pieces}</td>
+                                                                                <td className="px-4 py-2 text-right font-black text-slate-800">{Number(s.weight).toFixed(3)} <span className="text-[9px] text-slate-400 ml-0.5">{s.unit}</span></td>
+                                                                                <td className="px-4 py-2 text-right font-black text-teal-600">₹{Number(s.amount).toLocaleString()}</td>
+                                                                            </tr>
+                                                                        ))}
+                                                                        <tr className="bg-slate-50/40">
+                                                                            <td className="px-4 py-2 font-black text-slate-400 uppercase text-[9px]">Accumulated Totals</td>
+                                                                            <td className="px-4 py-2 text-center font-black text-slate-700">{item.stones.reduce((sum, s) => sum + (s.pieces || 0), 0)}</td>
+                                                                            <td className="px-4 py-2 text-right font-black text-slate-900">{item.stones.reduce((sum, s) => sum + (parseFloat(s.weight) || 0), 0).toFixed(3)}</td>
+                                                                            <td className="px-4 py-2 text-right font-black text-teal-700">₹{item.stones.reduce((sum, s) => sum + (parseFloat(s.amount) || 0), 0).toLocaleString()}</td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </>
                                     ))
                                 )}
                             </tbody>

@@ -36,6 +36,7 @@ export const MENU_STRUCTURE = [
           { name: 'Profit & Loss', icon: FiPieChart, path: '/accounting/reports/profit-loss' },
           { name: 'Receivables', icon: FiTrendingUp, path: '/accounting/reports/receivables' },
           { name: 'Trial Balance', icon: FiActivity, path: '/accounting/reports/trial-balance' },
+          { name: 'Cash Balance Report', icon: FiDollarSign, path: '/accounting/reports/cash-balance' },
         ]
       },
       {
@@ -264,6 +265,7 @@ export const MENU_STRUCTURE = [
       {
         name: 'Sales Reports', icon: FiTrendingUp,
         items: [
+          { name: 'Category Wise Salesman Perf.', icon: FiUserGroup, path: '/reports/category-wise-salesman-performance' },
           { name: 'Sales Performance', icon: FiTrendingUp, path: '/reports/sales-performance' },
           { name: 'Sales Report', icon: FiFileText, path: '/reports/sales' },
         ]
@@ -288,7 +290,8 @@ export const MENU_STRUCTURE = [
         name: 'Transactions', icon: FiActivity,
         items: [
           { name: 'Cash Counter', icon: FiDollarSign, path: '/cash-counter' },
-          { name: 'New POS Sale', icon: FiGrid, path: '/pos' },
+          { name: 'Retail POS', icon: FiGrid, path: '/retail-pos' },
+          { name: 'Whole Sale Billing', icon: FiGrid, path: '/pos' },
           { name: 'Sale (Estimates)', icon: FiFileText, path: '/sales' },
         ]
       },

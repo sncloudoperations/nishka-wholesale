@@ -1641,7 +1641,7 @@ async function calculateNetChange(ledgerId, startDate, endDate, branchId) {
   return { total, branches: branchBalances };
 }
 
-async function calculateClosingBalance(ledgerId, asOfDate, branchId) {
+exports.calculateClosingBalance = async function (ledgerId, asOfDate, branchId) {
   const ledger = await prisma.ledger.findUnique({
     where: { id: ledgerId },
     include: {

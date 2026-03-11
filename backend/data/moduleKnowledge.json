@@ -1,0 +1,98 @@
+{
+    "applicationName": "Jewellery Management System",
+    "modules": [
+        {
+            "name": "Point of Sale (POS)",
+            "image": "/uploads/modules/pos_module_screenshot.png",
+            "description": "The main interface for retail sales, allowing users to create invoices and estimates.",
+            "features": [
+                "Barcode Scanning: Rapid item entry using barcode scanners.",
+                "Manual Entry: Add items manually by selecting product type and entering weight.",
+                "Customer Management: Quick add and search for customers.",
+                "Calculations: Automatic calculation of Net Weight, Metal Value (based on board rate), Making Charges, and Taxes.",
+                "Estimates vs Invoices: Toggle between official GST invoices and estimates.",
+                "Sales Return: Process returns within the same interface."
+            ],
+            "concepts": [
+                "Board Rate: The daily market rate for 22K/24K gold.",
+                "Making Charge: Fee for craftsmanship, can be per gram, percentage, or fixed.",
+                "Touch (Purity): The purity of the metal (e.g., 916 for 22K gold)."
+            ],
+            "steps": {
+                "Create Sale": [
+                    "1. Select Branch and Salesman in the header.",
+                    "2. Search or add a Customer.",
+                    "3. Scan a Barcode or select a Product manually.",
+                    "4. Enter Gross Weight and Stone Weight (Net Weight is calculated).",
+                    "5. Verify Board Rate and Making Charges.",
+                    "6. Click 'Add Item' to move it to the grid.",
+                    "7. Select Payment Method and click 'Complete Save'."
+                ]
+            }
+        },
+        {
+            "name": "Purchase Module",
+            "image": "/uploads/modules/purchase_module_screenshot.png",
+            "description": "Used to record metal and item purchases from suppliers.",
+            "features": [
+                "Supplier Management: Track purchases by supplier with GST verification.",
+                "Metal Price Integration: Automatically fetches daily rates.",
+                "Stone Split-up: Detailed tracking of individual stones in a purchased item.",
+                "Accounting Integration: Automatically posts to ledgers (Purchase A/c, Supplier A/c, Tax A/cs)."
+            ],
+            "steps": {
+                "Record Purchase": [
+                    "1. Go to Purchase Entry page.",
+                    "2. Select Supplier and date.",
+                    "3. Enter the items received with weights and purity.",
+                    "4. Add stone details if applicable.",
+                    "5. Verify the grand total matches the supplier's invoice.",
+                    "6. Save to update inventory and accounts."
+                ]
+            }
+        },
+        {
+            "name": "Inventory & Barcoding",
+            "image": "/uploads/modules/inventory_module_screenshot.png",
+            "description": "Tools for managing stock levels and generating labels.",
+            "features": [
+                "Barcode Designer: Customize the layout of barcode tags.",
+                "Stock Transfer: Move items between branches (requires approval).",
+                "Stock Receipt: Acknowledge items received from production or other branches.",
+                "SKU Enquiry: Search for specific item details and history."
+            ]
+        },
+        {
+            "name": "Accounting",
+            "image": "/uploads/modules/accounting_module_screenshot.png",
+            "description": "Comprehensive financial management module.",
+            "features": [
+                "Chart of Accounts: Standardized list of all accounts.",
+                "Voucher Entry: Record Cash, Bank, and Journal entries.",
+                "Financial Reports: Balance Sheet, P&L, and Ledger summaries.",
+                "Bank Reconciliation: Match bank statements with recorded entries."
+            ]
+        },
+        {
+            "name": "Master Data & Finance",
+            "image": "/uploads/modules/metal_rates_screenshot.png",
+            "description": "Core configuration for metal rates, branches, and system settings.",
+            "features": [
+                "Metal Rates: Update daily Gold, Silver, and Platinum rates.",
+                "Company Profile: Manage store details and branding.",
+                "Branch Management: Configure multiple store locations.",
+                "User Access: Control permissions for different staff roles."
+            ],
+            "steps": {
+                "Update Metal Rates": [
+                    "1. Navigate to MASTER > Finance & Rates > Metal Rates.",
+                    "2. Review the 'Active Rates' cards for Gold, Silver, and Platinum.",
+                    "3. To update, use the 'Set Manual Rate' form on the left.",
+                    "4. Select the Metal and Purity (e.g., Gold 22K).",
+                    "5. Enter the new 'Rate Per Gram' and click 'Update Rate'.",
+                    "6. The change will reflect immediately in POS and Purchase modules."
+                ]
+            }
+        }
+    ]
+}

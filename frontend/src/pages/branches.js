@@ -166,11 +166,12 @@ export default function Branches() {
   const [banks, setBanks] = useState([]);
   const [states, setStates] = useState([]);
   const [financialYears, setFinancialYears] = useState([]);
+  const [calculationProfiles, setCalculationProfiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState('basic');
   const [formData, setFormData] = useState({
-    cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', billDate: new Date().toISOString().split('T')[0]
+    cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0]
   });
   const [editingId, setEditingId] = useState(null);
   const [expandedBranches, setExpandedBranches] = useState({});
@@ -187,14 +188,16 @@ export default function Branches() {
 
   const fetchDependencies = async () => {
     try {
-      const [banksRes, statesRes, fyRes] = await Promise.all([
+      const [banksRes, statesRes, fyRes, calcProfilesRes] = await Promise.all([
         api.get('/banks'),
         api.get('/states'),
-        api.get('/financial-years')
+        api.get('/financial-years'),
+        api.get('/calculation-profiles')
       ]);
       setBanks(banksRes.data);
       setStates(statesRes.data);
       setFinancialYears(fyRes.data);
+      setCalculationProfiles(calcProfilesRes.data);
     } catch (err) {
       console.error('Failed to fetch dependencies', err);
     }
@@ -234,7 +237,7 @@ export default function Branches() {
   const resetForm = () => {
     setFormData({
       name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH', storeNumber: '',
-      cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', billDate: new Date().toISOString().split('T')[0]
+      cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0]
     });
     setActiveTab('basic');
   };
@@ -261,6 +264,7 @@ export default function Branches() {
       defaultBankId: branch.defaultBankId || '',
       gstin: branch.gstin || '',
       currentFinancialYearId: branch.currentFinancialYearId || '',
+      calculationProfileId: branch.calculationProfileId || '',
       billDate: branch.billDate ? new Date(branch.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
     });
     setActiveTab('basic');
@@ -571,6 +575,20 @@ export default function Branches() {
                       <option value="">Select State</option>
                       {states.map(state => (
                         <option key={state.id} value={state.name}>{state.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1">
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Calculation Profile</label>
+                    <select
+                      className="input w-full"
+                      value={formData.calculationProfileId}
+                      onChange={e => setFormData({ ...formData, calculationProfileId: e.target.value })}
+                    >
+                      <option value="">Select Formula Group</option>
+                      {calculationProfiles.map(profile => (
+                        <option key={profile.id} value={profile.id}>{profile.name}</option>
                       ))}
                     </select>
                   </div>

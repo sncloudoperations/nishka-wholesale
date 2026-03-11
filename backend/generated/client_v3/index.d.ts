@@ -24,6 +24,16 @@ export type User = $Result.DefaultSelection<Prisma.$UserPayload>
  */
 export type Branch = $Result.DefaultSelection<Prisma.$BranchPayload>
 /**
+ * Model CalculationProfile
+ * 
+ */
+export type CalculationProfile = $Result.DefaultSelection<Prisma.$CalculationProfilePayload>
+/**
+ * Model ModuleFormula
+ * 
+ */
+export type ModuleFormula = $Result.DefaultSelection<Prisma.$ModuleFormulaPayload>
+/**
  * Model Order
  * 
  */
@@ -363,6 +373,11 @@ export type BarcodeReversal = $Result.DefaultSelection<Prisma.$BarcodeReversalPa
  * 
  */
 export type BarcodeHistory = $Result.DefaultSelection<Prisma.$BarcodeHistoryPayload>
+/**
+ * Model BarcodeEditRequest
+ * 
+ */
+export type BarcodeEditRequest = $Result.DefaultSelection<Prisma.$BarcodeEditRequestPayload>
 /**
  * Model StockLedger
  * 
@@ -844,6 +859,26 @@ export class PrismaClient<
     * ```
     */
   get branch(): Prisma.BranchDelegate<ExtArgs>;
+
+  /**
+   * `prisma.calculationProfile`: Exposes CRUD operations for the **CalculationProfile** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CalculationProfiles
+    * const calculationProfiles = await prisma.calculationProfile.findMany()
+    * ```
+    */
+  get calculationProfile(): Prisma.CalculationProfileDelegate<ExtArgs>;
+
+  /**
+   * `prisma.moduleFormula`: Exposes CRUD operations for the **ModuleFormula** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ModuleFormulas
+    * const moduleFormulas = await prisma.moduleFormula.findMany()
+    * ```
+    */
+  get moduleFormula(): Prisma.ModuleFormulaDelegate<ExtArgs>;
 
   /**
    * `prisma.order`: Exposes CRUD operations for the **Order** model.
@@ -1524,6 +1559,16 @@ export class PrismaClient<
     * ```
     */
   get barcodeHistory(): Prisma.BarcodeHistoryDelegate<ExtArgs>;
+
+  /**
+   * `prisma.barcodeEditRequest`: Exposes CRUD operations for the **BarcodeEditRequest** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BarcodeEditRequests
+    * const barcodeEditRequests = await prisma.barcodeEditRequest.findMany()
+    * ```
+    */
+  get barcodeEditRequest(): Prisma.BarcodeEditRequestDelegate<ExtArgs>;
 
   /**
    * `prisma.stockLedger`: Exposes CRUD operations for the **StockLedger** model.
@@ -2616,6 +2661,8 @@ export namespace Prisma {
   export const ModelName: {
     User: 'User',
     Branch: 'Branch',
+    CalculationProfile: 'CalculationProfile',
+    ModuleFormula: 'ModuleFormula',
     Order: 'Order',
     OrderItem: 'OrderItem',
     CompanyProfile: 'CompanyProfile',
@@ -2684,6 +2731,7 @@ export namespace Prisma {
     BarcodeMaster: 'BarcodeMaster',
     BarcodeReversal: 'BarcodeReversal',
     BarcodeHistory: 'BarcodeHistory',
+    BarcodeEditRequest: 'BarcodeEditRequest',
     StockLedger: 'StockLedger',
     LabelTemplate: 'LabelTemplate',
     LabelElement: 'LabelElement',
@@ -2762,7 +2810,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     meta: {
-      modelProps: 'user' | 'branch' | 'order' | 'orderItem' | 'companyProfile' | 'state' | 'processType' | 'customer' | 'supplier' | 'category' | 'subCategory' | 'product' | 'brand' | 'productStock' | 'purchase' | 'purchaseItem' | 'sale' | 'saleItem' | 'saleEditRequest' | 'expense' | 'payment' | 'quotation' | 'quotationItem' | 'stockTransfer' | 'stockTransferItem' | 'barcodeSetting' | 'posterTemplate' | 'employeeProfile' | 'biometricMachine' | 'biometricLog' | 'designation' | 'department' | 'attendance' | 'leaveRequest' | 'leaveType' | 'payroll' | 'lead' | 'cRMStage' | 'deal' | 'cRMTask' | 'missPunchRequest' | 'salaryAdvance' | 'accountGroup' | 'ledger' | 'branchLedgerBalance' | 'transactionPosting' | 'voucher' | 'journalEntry' | 'financialYear' | 'gSTSettings' | 'deliveryChallan' | 'deliveryChallanItem' | 'bank' | 'whatsAppSetting' | 'whatsAppLog' | 'terminal' | 'systemSetting' | 'chatMessage' | 'notification' | 'metalPrice' | 'productModel' | 'purchaseType' | 'transactionType' | 'oldGoldPurchase' | 'oldGoldItem' | 'stockApproval' | 'stockApprovalItem' | 'barcodeMaster' | 'barcodeReversal' | 'barcodeHistory' | 'stockLedger' | 'labelTemplate' | 'labelElement' | 'weighingScaleSetting' | 'tDS' | 'purchaseReturn' | 'purchaseReturnItem' | 'stoneType' | 'stoneCut' | 'stoneColor' | 'stoneClarity' | 'stoneMaster' | 'purchaseItemStone' | 'barcodeStone' | 'saleItemStone' | 'otherCharge' | 'noteItem' | 'sqlQueryLog' | 'integrationConfig' | 'syncHistory' | 'stickyNote' | 'voucherSequence' | 'wholesalePriceLevel' | 'wholesaleRateMaster' | 'wholesaleInvoice' | 'wholesaleInvoiceItem' | 'posLegacySaleItem' | 'posLegacySale' | 'posLegacyPayment' | 'stockVerification' | 'stockVerificationItem' | 'advancePlanMaster' | 'customerAdvance' | 'jobCard' | 'productionIssue' | 'productionIssueItem' | 'productionReceipt' | 'productionReceiptItem' | 'meltingVoucher' | 'meltingVoucherItem' | 'stoneSettingVoucher' | 'polishingVoucher' | 'schemeMaster' | 'schemeRegistration' | 'schemeEMI' | 'schemeCancellationRequest' | 'customerFeedback' | 'module' | 'stockReceipt' | 'stockReceiptItem' | 'stockReceiptStone' | 'onlineSale' | 'onlineSaleItem' | 'onlineSaleReceive' | 'onlineSaleReceiveItem' | 'onlineSaleReceiveStone' | 'customerRepair' | 'hallmarkIssue' | 'hallmarkIssueItem' | 'hallmarkReceipt' | 'hallmarkReceiptItem' | 'customerRepairItem'
+      modelProps: 'user' | 'branch' | 'calculationProfile' | 'moduleFormula' | 'order' | 'orderItem' | 'companyProfile' | 'state' | 'processType' | 'customer' | 'supplier' | 'category' | 'subCategory' | 'product' | 'brand' | 'productStock' | 'purchase' | 'purchaseItem' | 'sale' | 'saleItem' | 'saleEditRequest' | 'expense' | 'payment' | 'quotation' | 'quotationItem' | 'stockTransfer' | 'stockTransferItem' | 'barcodeSetting' | 'posterTemplate' | 'employeeProfile' | 'biometricMachine' | 'biometricLog' | 'designation' | 'department' | 'attendance' | 'leaveRequest' | 'leaveType' | 'payroll' | 'lead' | 'cRMStage' | 'deal' | 'cRMTask' | 'missPunchRequest' | 'salaryAdvance' | 'accountGroup' | 'ledger' | 'branchLedgerBalance' | 'transactionPosting' | 'voucher' | 'journalEntry' | 'financialYear' | 'gSTSettings' | 'deliveryChallan' | 'deliveryChallanItem' | 'bank' | 'whatsAppSetting' | 'whatsAppLog' | 'terminal' | 'systemSetting' | 'chatMessage' | 'notification' | 'metalPrice' | 'productModel' | 'purchaseType' | 'transactionType' | 'oldGoldPurchase' | 'oldGoldItem' | 'stockApproval' | 'stockApprovalItem' | 'barcodeMaster' | 'barcodeReversal' | 'barcodeHistory' | 'barcodeEditRequest' | 'stockLedger' | 'labelTemplate' | 'labelElement' | 'weighingScaleSetting' | 'tDS' | 'purchaseReturn' | 'purchaseReturnItem' | 'stoneType' | 'stoneCut' | 'stoneColor' | 'stoneClarity' | 'stoneMaster' | 'purchaseItemStone' | 'barcodeStone' | 'saleItemStone' | 'otherCharge' | 'noteItem' | 'sqlQueryLog' | 'integrationConfig' | 'syncHistory' | 'stickyNote' | 'voucherSequence' | 'wholesalePriceLevel' | 'wholesaleRateMaster' | 'wholesaleInvoice' | 'wholesaleInvoiceItem' | 'posLegacySaleItem' | 'posLegacySale' | 'posLegacyPayment' | 'stockVerification' | 'stockVerificationItem' | 'advancePlanMaster' | 'customerAdvance' | 'jobCard' | 'productionIssue' | 'productionIssueItem' | 'productionReceipt' | 'productionReceiptItem' | 'meltingVoucher' | 'meltingVoucherItem' | 'stoneSettingVoucher' | 'polishingVoucher' | 'schemeMaster' | 'schemeRegistration' | 'schemeEMI' | 'schemeCancellationRequest' | 'customerFeedback' | 'module' | 'stockReceipt' | 'stockReceiptItem' | 'stockReceiptStone' | 'onlineSale' | 'onlineSaleItem' | 'onlineSaleReceive' | 'onlineSaleReceiveItem' | 'onlineSaleReceiveStone' | 'customerRepair' | 'hallmarkIssue' | 'hallmarkIssueItem' | 'hallmarkReceipt' | 'hallmarkReceiptItem' | 'customerRepairItem'
       txIsolationLevel: Prisma.TransactionIsolationLevel
     },
     model: {
@@ -2895,6 +2943,138 @@ export namespace Prisma {
           count: {
             args: Prisma.BranchCountArgs<ExtArgs>,
             result: $Utils.Optional<BranchCountAggregateOutputType> | number
+          }
+        }
+      }
+      CalculationProfile: {
+        payload: Prisma.$CalculationProfilePayload<ExtArgs>
+        fields: Prisma.CalculationProfileFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CalculationProfileFindUniqueArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$CalculationProfilePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CalculationProfileFindUniqueOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$CalculationProfilePayload>
+          }
+          findFirst: {
+            args: Prisma.CalculationProfileFindFirstArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$CalculationProfilePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CalculationProfileFindFirstOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$CalculationProfilePayload>
+          }
+          findMany: {
+            args: Prisma.CalculationProfileFindManyArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$CalculationProfilePayload>[]
+          }
+          create: {
+            args: Prisma.CalculationProfileCreateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$CalculationProfilePayload>
+          }
+          createMany: {
+            args: Prisma.CalculationProfileCreateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          delete: {
+            args: Prisma.CalculationProfileDeleteArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$CalculationProfilePayload>
+          }
+          update: {
+            args: Prisma.CalculationProfileUpdateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$CalculationProfilePayload>
+          }
+          deleteMany: {
+            args: Prisma.CalculationProfileDeleteManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CalculationProfileUpdateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          upsert: {
+            args: Prisma.CalculationProfileUpsertArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$CalculationProfilePayload>
+          }
+          aggregate: {
+            args: Prisma.CalculationProfileAggregateArgs<ExtArgs>,
+            result: $Utils.Optional<AggregateCalculationProfile>
+          }
+          groupBy: {
+            args: Prisma.CalculationProfileGroupByArgs<ExtArgs>,
+            result: $Utils.Optional<CalculationProfileGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CalculationProfileCountArgs<ExtArgs>,
+            result: $Utils.Optional<CalculationProfileCountAggregateOutputType> | number
+          }
+        }
+      }
+      ModuleFormula: {
+        payload: Prisma.$ModuleFormulaPayload<ExtArgs>
+        fields: Prisma.ModuleFormulaFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ModuleFormulaFindUniqueArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModuleFormulaPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ModuleFormulaFindUniqueOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModuleFormulaPayload>
+          }
+          findFirst: {
+            args: Prisma.ModuleFormulaFindFirstArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModuleFormulaPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ModuleFormulaFindFirstOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModuleFormulaPayload>
+          }
+          findMany: {
+            args: Prisma.ModuleFormulaFindManyArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModuleFormulaPayload>[]
+          }
+          create: {
+            args: Prisma.ModuleFormulaCreateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModuleFormulaPayload>
+          }
+          createMany: {
+            args: Prisma.ModuleFormulaCreateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          delete: {
+            args: Prisma.ModuleFormulaDeleteArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModuleFormulaPayload>
+          }
+          update: {
+            args: Prisma.ModuleFormulaUpdateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModuleFormulaPayload>
+          }
+          deleteMany: {
+            args: Prisma.ModuleFormulaDeleteManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ModuleFormulaUpdateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          upsert: {
+            args: Prisma.ModuleFormulaUpsertArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$ModuleFormulaPayload>
+          }
+          aggregate: {
+            args: Prisma.ModuleFormulaAggregateArgs<ExtArgs>,
+            result: $Utils.Optional<AggregateModuleFormula>
+          }
+          groupBy: {
+            args: Prisma.ModuleFormulaGroupByArgs<ExtArgs>,
+            result: $Utils.Optional<ModuleFormulaGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ModuleFormulaCountArgs<ExtArgs>,
+            result: $Utils.Optional<ModuleFormulaCountAggregateOutputType> | number
           }
         }
       }
@@ -7386,6 +7566,72 @@ export namespace Prisma {
           }
         }
       }
+      BarcodeEditRequest: {
+        payload: Prisma.$BarcodeEditRequestPayload<ExtArgs>
+        fields: Prisma.BarcodeEditRequestFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BarcodeEditRequestFindUniqueArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$BarcodeEditRequestPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BarcodeEditRequestFindUniqueOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$BarcodeEditRequestPayload>
+          }
+          findFirst: {
+            args: Prisma.BarcodeEditRequestFindFirstArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$BarcodeEditRequestPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BarcodeEditRequestFindFirstOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$BarcodeEditRequestPayload>
+          }
+          findMany: {
+            args: Prisma.BarcodeEditRequestFindManyArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$BarcodeEditRequestPayload>[]
+          }
+          create: {
+            args: Prisma.BarcodeEditRequestCreateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$BarcodeEditRequestPayload>
+          }
+          createMany: {
+            args: Prisma.BarcodeEditRequestCreateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          delete: {
+            args: Prisma.BarcodeEditRequestDeleteArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$BarcodeEditRequestPayload>
+          }
+          update: {
+            args: Prisma.BarcodeEditRequestUpdateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$BarcodeEditRequestPayload>
+          }
+          deleteMany: {
+            args: Prisma.BarcodeEditRequestDeleteManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BarcodeEditRequestUpdateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          upsert: {
+            args: Prisma.BarcodeEditRequestUpsertArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$BarcodeEditRequestPayload>
+          }
+          aggregate: {
+            args: Prisma.BarcodeEditRequestAggregateArgs<ExtArgs>,
+            result: $Utils.Optional<AggregateBarcodeEditRequest>
+          }
+          groupBy: {
+            args: Prisma.BarcodeEditRequestGroupByArgs<ExtArgs>,
+            result: $Utils.Optional<BarcodeEditRequestGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BarcodeEditRequestCountArgs<ExtArgs>,
+            result: $Utils.Optional<BarcodeEditRequestCountAggregateOutputType> | number
+          }
+        }
+      }
       StockLedger: {
         payload: Prisma.$StockLedgerPayload<ExtArgs>
         fields: Prisma.StockLedgerFieldRefs
@@ -11665,6 +11911,8 @@ export namespace Prisma {
     sales: number
     editRequestsApproved: number
     editRequestsRequested: number
+    barcodeEditRequestsApproved: number
+    barcodeEditRequestsRequested: number
     schemeSales: number
     sqlQueryLogs: number
     notes: number
@@ -11719,6 +11967,8 @@ export namespace Prisma {
     sales?: boolean | UserCountOutputTypeCountSalesArgs
     editRequestsApproved?: boolean | UserCountOutputTypeCountEditRequestsApprovedArgs
     editRequestsRequested?: boolean | UserCountOutputTypeCountEditRequestsRequestedArgs
+    barcodeEditRequestsApproved?: boolean | UserCountOutputTypeCountBarcodeEditRequestsApprovedArgs
+    barcodeEditRequestsRequested?: boolean | UserCountOutputTypeCountBarcodeEditRequestsRequestedArgs
     schemeSales?: boolean | UserCountOutputTypeCountSchemeSalesArgs
     sqlQueryLogs?: boolean | UserCountOutputTypeCountSqlQueryLogsArgs
     notes?: boolean | UserCountOutputTypeCountNotesArgs
@@ -11978,6 +12228,22 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountEditRequestsRequestedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SaleEditRequestWhereInput
+  }
+
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountBarcodeEditRequestsApprovedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BarcodeEditRequestWhereInput
+  }
+
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountBarcodeEditRequestsRequestedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BarcodeEditRequestWhereInput
   }
 
 
@@ -12656,6 +12922,50 @@ export namespace Prisma {
    */
   export type BranchCountOutputTypeCountHallmarkReceiptsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: HallmarkReceiptWhereInput
+  }
+
+
+
+  /**
+   * Count Type CalculationProfileCountOutputType
+   */
+
+  export type CalculationProfileCountOutputType = {
+    formulas: number
+    branches: number
+  }
+
+  export type CalculationProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    formulas?: boolean | CalculationProfileCountOutputTypeCountFormulasArgs
+    branches?: boolean | CalculationProfileCountOutputTypeCountBranchesArgs
+  }
+
+  // Custom InputTypes
+
+  /**
+   * CalculationProfileCountOutputType without action
+   */
+  export type CalculationProfileCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfileCountOutputType
+     */
+    select?: CalculationProfileCountOutputTypeSelect<ExtArgs> | null
+  }
+
+
+  /**
+   * CalculationProfileCountOutputType without action
+   */
+  export type CalculationProfileCountOutputTypeCountFormulasArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ModuleFormulaWhereInput
+  }
+
+
+  /**
+   * CalculationProfileCountOutputType without action
+   */
+  export type CalculationProfileCountOutputTypeCountBranchesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BranchWhereInput
   }
 
 
@@ -14578,12 +14888,14 @@ export namespace Prisma {
     history: number
     stones: number
     stockLedger: number
+    editRequests: number
   }
 
   export type BarcodeMasterCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     history?: boolean | BarcodeMasterCountOutputTypeCountHistoryArgs
     stones?: boolean | BarcodeMasterCountOutputTypeCountStonesArgs
     stockLedger?: boolean | BarcodeMasterCountOutputTypeCountStockLedgerArgs
+    editRequests?: boolean | BarcodeMasterCountOutputTypeCountEditRequestsArgs
   }
 
   // Custom InputTypes
@@ -14620,6 +14932,14 @@ export namespace Prisma {
    */
   export type BarcodeMasterCountOutputTypeCountStockLedgerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: StockLedgerWhereInput
+  }
+
+
+  /**
+   * BarcodeMasterCountOutputType without action
+   */
+  export type BarcodeMasterCountOutputTypeCountEditRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BarcodeEditRequestWhereInput
   }
 
 
@@ -16217,6 +16537,8 @@ export namespace Prisma {
     sales?: boolean | User$salesArgs<ExtArgs>
     editRequestsApproved?: boolean | User$editRequestsApprovedArgs<ExtArgs>
     editRequestsRequested?: boolean | User$editRequestsRequestedArgs<ExtArgs>
+    barcodeEditRequestsApproved?: boolean | User$barcodeEditRequestsApprovedArgs<ExtArgs>
+    barcodeEditRequestsRequested?: boolean | User$barcodeEditRequestsRequestedArgs<ExtArgs>
     schemeSales?: boolean | User$schemeSalesArgs<ExtArgs>
     sqlQueryLogs?: boolean | User$sqlQueryLogsArgs<ExtArgs>
     notes?: boolean | User$notesArgs<ExtArgs>
@@ -16294,6 +16616,8 @@ export namespace Prisma {
     sales?: boolean | User$salesArgs<ExtArgs>
     editRequestsApproved?: boolean | User$editRequestsApprovedArgs<ExtArgs>
     editRequestsRequested?: boolean | User$editRequestsRequestedArgs<ExtArgs>
+    barcodeEditRequestsApproved?: boolean | User$barcodeEditRequestsApprovedArgs<ExtArgs>
+    barcodeEditRequestsRequested?: boolean | User$barcodeEditRequestsRequestedArgs<ExtArgs>
     schemeSales?: boolean | User$schemeSalesArgs<ExtArgs>
     sqlQueryLogs?: boolean | User$sqlQueryLogsArgs<ExtArgs>
     notes?: boolean | User$notesArgs<ExtArgs>
@@ -16354,6 +16678,8 @@ export namespace Prisma {
       sales: Prisma.$SalePayload<ExtArgs>[]
       editRequestsApproved: Prisma.$SaleEditRequestPayload<ExtArgs>[]
       editRequestsRequested: Prisma.$SaleEditRequestPayload<ExtArgs>[]
+      barcodeEditRequestsApproved: Prisma.$BarcodeEditRequestPayload<ExtArgs>[]
+      barcodeEditRequestsRequested: Prisma.$BarcodeEditRequestPayload<ExtArgs>[]
       schemeSales: Prisma.$SchemeRegistrationPayload<ExtArgs>[]
       sqlQueryLogs: Prisma.$SqlQueryLogPayload<ExtArgs>[]
       notes: Prisma.$StickyNotePayload<ExtArgs>[]
@@ -16819,6 +17145,10 @@ export namespace Prisma {
     editRequestsApproved<T extends User$editRequestsApprovedArgs<ExtArgs> = {}>(args?: Subset<T, User$editRequestsApprovedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SaleEditRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     editRequestsRequested<T extends User$editRequestsRequestedArgs<ExtArgs> = {}>(args?: Subset<T, User$editRequestsRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SaleEditRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    barcodeEditRequestsApproved<T extends User$barcodeEditRequestsApprovedArgs<ExtArgs> = {}>(args?: Subset<T, User$barcodeEditRequestsApprovedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    barcodeEditRequestsRequested<T extends User$barcodeEditRequestsRequestedArgs<ExtArgs> = {}>(args?: Subset<T, User$barcodeEditRequestsRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     schemeSales<T extends User$schemeSalesArgs<ExtArgs> = {}>(args?: Subset<T, User$schemeSalesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findMany'> | Null>;
 
@@ -17829,6 +18159,48 @@ export namespace Prisma {
 
 
   /**
+   * User.barcodeEditRequestsApproved
+   */
+  export type User$barcodeEditRequestsApprovedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    where?: BarcodeEditRequestWhereInput
+    orderBy?: BarcodeEditRequestOrderByWithRelationInput | BarcodeEditRequestOrderByWithRelationInput[]
+    cursor?: BarcodeEditRequestWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BarcodeEditRequestScalarFieldEnum | BarcodeEditRequestScalarFieldEnum[]
+  }
+
+
+  /**
+   * User.barcodeEditRequestsRequested
+   */
+  export type User$barcodeEditRequestsRequestedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    where?: BarcodeEditRequestWhereInput
+    orderBy?: BarcodeEditRequestOrderByWithRelationInput | BarcodeEditRequestOrderByWithRelationInput[]
+    cursor?: BarcodeEditRequestWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BarcodeEditRequestScalarFieldEnum | BarcodeEditRequestScalarFieldEnum[]
+  }
+
+
+  /**
    * User.schemeSales
    */
   export type User$schemeSalesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -18361,6 +18733,7 @@ export namespace Prisma {
     refundLimit: Decimal | null
     defaultBankId: number | null
     currentFinancialYearId: number | null
+    calculationProfileId: number | null
   }
 
   export type BranchSumAggregateOutputType = {
@@ -18369,6 +18742,7 @@ export namespace Prisma {
     refundLimit: Decimal | null
     defaultBankId: number | null
     currentFinancialYearId: number | null
+    calculationProfileId: number | null
   }
 
   export type BranchMinAggregateOutputType = {
@@ -18390,6 +18764,7 @@ export namespace Prisma {
     storeNumber: string | null
     gstin: string | null
     currentFinancialYearId: number | null
+    calculationProfileId: number | null
     billDate: Date | null
   }
 
@@ -18412,6 +18787,7 @@ export namespace Prisma {
     storeNumber: string | null
     gstin: string | null
     currentFinancialYearId: number | null
+    calculationProfileId: number | null
     billDate: Date | null
   }
 
@@ -18435,6 +18811,7 @@ export namespace Prisma {
     gstin: number
     currentFinancialYearId: number
     invoiceSettings: number
+    calculationProfileId: number
     billDate: number
     _all: number
   }
@@ -18446,6 +18823,7 @@ export namespace Prisma {
     refundLimit?: true
     defaultBankId?: true
     currentFinancialYearId?: true
+    calculationProfileId?: true
   }
 
   export type BranchSumAggregateInputType = {
@@ -18454,6 +18832,7 @@ export namespace Prisma {
     refundLimit?: true
     defaultBankId?: true
     currentFinancialYearId?: true
+    calculationProfileId?: true
   }
 
   export type BranchMinAggregateInputType = {
@@ -18475,6 +18854,7 @@ export namespace Prisma {
     storeNumber?: true
     gstin?: true
     currentFinancialYearId?: true
+    calculationProfileId?: true
     billDate?: true
   }
 
@@ -18497,6 +18877,7 @@ export namespace Prisma {
     storeNumber?: true
     gstin?: true
     currentFinancialYearId?: true
+    calculationProfileId?: true
     billDate?: true
   }
 
@@ -18520,6 +18901,7 @@ export namespace Prisma {
     gstin?: true
     currentFinancialYearId?: true
     invoiceSettings?: true
+    calculationProfileId?: true
     billDate?: true
     _all?: true
   }
@@ -18630,6 +19012,7 @@ export namespace Prisma {
     gstin: string | null
     currentFinancialYearId: number | null
     invoiceSettings: JsonValue | null
+    calculationProfileId: number | null
     billDate: Date
     _count: BranchCountAggregateOutputType | null
     _avg: BranchAvgAggregateOutputType | null
@@ -18672,7 +19055,9 @@ export namespace Prisma {
     gstin?: boolean
     currentFinancialYearId?: boolean
     invoiceSettings?: boolean
+    calculationProfileId?: boolean
     billDate?: boolean
+    calculationProfile?: boolean | Branch$calculationProfileArgs<ExtArgs>
     advancePlans?: boolean | Branch$advancePlansArgs<ExtArgs>
     barcodes?: boolean | Branch$barcodesArgs<ExtArgs>
     barcodeReversals?: boolean | Branch$barcodeReversalsArgs<ExtArgs>
@@ -18747,10 +19132,12 @@ export namespace Prisma {
     gstin?: boolean
     currentFinancialYearId?: boolean
     invoiceSettings?: boolean
+    calculationProfileId?: boolean
     billDate?: boolean
   }
 
   export type BranchInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    calculationProfile?: boolean | Branch$calculationProfileArgs<ExtArgs>
     advancePlans?: boolean | Branch$advancePlansArgs<ExtArgs>
     barcodes?: boolean | Branch$barcodesArgs<ExtArgs>
     barcodeReversals?: boolean | Branch$barcodeReversalsArgs<ExtArgs>
@@ -18809,6 +19196,7 @@ export namespace Prisma {
   export type $BranchPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Branch"
     objects: {
+      calculationProfile: Prisma.$CalculationProfilePayload<ExtArgs> | null
       advancePlans: Prisma.$AdvancePlanMasterPayload<ExtArgs>[]
       barcodes: Prisma.$BarcodeMasterPayload<ExtArgs>[]
       barcodeReversals: Prisma.$BarcodeReversalPayload<ExtArgs>[]
@@ -18881,6 +19269,7 @@ export namespace Prisma {
       gstin: string | null
       currentFinancialYearId: number | null
       invoiceSettings: Prisma.JsonValue | null
+      calculationProfileId: number | null
       billDate: Date
     }, ExtArgs["result"]["branch"]>
     composites: {}
@@ -19247,6 +19636,8 @@ export namespace Prisma {
   export interface Prisma__BranchClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: 'PrismaPromise';
 
+    calculationProfile<T extends Branch$calculationProfileArgs<ExtArgs> = {}>(args?: Subset<T, Branch$calculationProfileArgs<ExtArgs>>): Prisma__CalculationProfileClient<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
     advancePlans<T extends Branch$advancePlansArgs<ExtArgs> = {}>(args?: Subset<T, Branch$advancePlansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdvancePlanMasterPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     barcodes<T extends Branch$barcodesArgs<ExtArgs> = {}>(args?: Subset<T, Branch$barcodesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BarcodeMasterPayload<ExtArgs>, T, 'findMany'> | Null>;
@@ -19396,6 +19787,7 @@ export namespace Prisma {
     readonly gstin: FieldRef<"Branch", 'String'>
     readonly currentFinancialYearId: FieldRef<"Branch", 'Int'>
     readonly invoiceSettings: FieldRef<"Branch", 'Json'>
+    readonly calculationProfileId: FieldRef<"Branch", 'Int'>
     readonly billDate: FieldRef<"Branch", 'DateTime'>
   }
     
@@ -19705,6 +20097,22 @@ export namespace Prisma {
      * Filter which Branches to delete
      */
     where?: BranchWhereInput
+  }
+
+
+  /**
+   * Branch.calculationProfile
+   */
+  export type Branch$calculationProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+    where?: CalculationProfileWhereInput
   }
 
 
@@ -20771,6 +21179,1981 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well.
      */
     include?: BranchInclude<ExtArgs> | null
+  }
+
+
+
+  /**
+   * Model CalculationProfile
+   */
+
+  export type AggregateCalculationProfile = {
+    _count: CalculationProfileCountAggregateOutputType | null
+    _avg: CalculationProfileAvgAggregateOutputType | null
+    _sum: CalculationProfileSumAggregateOutputType | null
+    _min: CalculationProfileMinAggregateOutputType | null
+    _max: CalculationProfileMaxAggregateOutputType | null
+  }
+
+  export type CalculationProfileAvgAggregateOutputType = {
+    id: number | null
+  }
+
+  export type CalculationProfileSumAggregateOutputType = {
+    id: number | null
+  }
+
+  export type CalculationProfileMinAggregateOutputType = {
+    id: number | null
+    name: string | null
+    description: string | null
+    isActive: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CalculationProfileMaxAggregateOutputType = {
+    id: number | null
+    name: string | null
+    description: string | null
+    isActive: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CalculationProfileCountAggregateOutputType = {
+    id: number
+    name: number
+    description: number
+    isActive: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type CalculationProfileAvgAggregateInputType = {
+    id?: true
+  }
+
+  export type CalculationProfileSumAggregateInputType = {
+    id?: true
+  }
+
+  export type CalculationProfileMinAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    isActive?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CalculationProfileMaxAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    isActive?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CalculationProfileCountAggregateInputType = {
+    id?: true
+    name?: true
+    description?: true
+    isActive?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type CalculationProfileAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CalculationProfile to aggregate.
+     */
+    where?: CalculationProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CalculationProfiles to fetch.
+     */
+    orderBy?: CalculationProfileOrderByWithRelationInput | CalculationProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CalculationProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CalculationProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CalculationProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CalculationProfiles
+    **/
+    _count?: true | CalculationProfileCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CalculationProfileAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CalculationProfileSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CalculationProfileMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CalculationProfileMaxAggregateInputType
+  }
+
+  export type GetCalculationProfileAggregateType<T extends CalculationProfileAggregateArgs> = {
+        [P in keyof T & keyof AggregateCalculationProfile]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCalculationProfile[P]>
+      : GetScalarType<T[P], AggregateCalculationProfile[P]>
+  }
+
+
+
+
+  export type CalculationProfileGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CalculationProfileWhereInput
+    orderBy?: CalculationProfileOrderByWithAggregationInput | CalculationProfileOrderByWithAggregationInput[]
+    by: CalculationProfileScalarFieldEnum[] | CalculationProfileScalarFieldEnum
+    having?: CalculationProfileScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CalculationProfileCountAggregateInputType | true
+    _avg?: CalculationProfileAvgAggregateInputType
+    _sum?: CalculationProfileSumAggregateInputType
+    _min?: CalculationProfileMinAggregateInputType
+    _max?: CalculationProfileMaxAggregateInputType
+  }
+
+  export type CalculationProfileGroupByOutputType = {
+    id: number
+    name: string
+    description: string | null
+    isActive: boolean
+    createdAt: Date
+    updatedAt: Date
+    _count: CalculationProfileCountAggregateOutputType | null
+    _avg: CalculationProfileAvgAggregateOutputType | null
+    _sum: CalculationProfileSumAggregateOutputType | null
+    _min: CalculationProfileMinAggregateOutputType | null
+    _max: CalculationProfileMaxAggregateOutputType | null
+  }
+
+  type GetCalculationProfileGroupByPayload<T extends CalculationProfileGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CalculationProfileGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CalculationProfileGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CalculationProfileGroupByOutputType[P]>
+            : GetScalarType<T[P], CalculationProfileGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CalculationProfileSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    isActive?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    formulas?: boolean | CalculationProfile$formulasArgs<ExtArgs>
+    branches?: boolean | CalculationProfile$branchesArgs<ExtArgs>
+    _count?: boolean | CalculationProfileCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["calculationProfile"]>
+
+  export type CalculationProfileSelectScalar = {
+    id?: boolean
+    name?: boolean
+    description?: boolean
+    isActive?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type CalculationProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    formulas?: boolean | CalculationProfile$formulasArgs<ExtArgs>
+    branches?: boolean | CalculationProfile$branchesArgs<ExtArgs>
+    _count?: boolean | CalculationProfileCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+
+  export type $CalculationProfilePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CalculationProfile"
+    objects: {
+      formulas: Prisma.$ModuleFormulaPayload<ExtArgs>[]
+      branches: Prisma.$BranchPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      name: string
+      description: string | null
+      isActive: boolean
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["calculationProfile"]>
+    composites: {}
+  }
+
+
+  type CalculationProfileGetPayload<S extends boolean | null | undefined | CalculationProfileDefaultArgs> = $Result.GetResult<Prisma.$CalculationProfilePayload, S>
+
+  type CalculationProfileCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<CalculationProfileFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: CalculationProfileCountAggregateInputType | true
+    }
+
+  export interface CalculationProfileDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CalculationProfile'], meta: { name: 'CalculationProfile' } }
+    /**
+     * Find zero or one CalculationProfile that matches the filter.
+     * @param {CalculationProfileFindUniqueArgs} args - Arguments to find a CalculationProfile
+     * @example
+     * // Get one CalculationProfile
+     * const calculationProfile = await prisma.calculationProfile.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUnique<T extends CalculationProfileFindUniqueArgs<ExtArgs>>(
+      args: SelectSubset<T, CalculationProfileFindUniqueArgs<ExtArgs>>
+    ): Prisma__CalculationProfileClient<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'findUnique'> | null, null, ExtArgs>
+
+    /**
+     * Find one CalculationProfile that matches the filter or throw an error  with `error.code='P2025'` 
+     *     if no matches were found.
+     * @param {CalculationProfileFindUniqueOrThrowArgs} args - Arguments to find a CalculationProfile
+     * @example
+     * // Get one CalculationProfile
+     * const calculationProfile = await prisma.calculationProfile.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUniqueOrThrow<T extends CalculationProfileFindUniqueOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, CalculationProfileFindUniqueOrThrowArgs<ExtArgs>>
+    ): Prisma__CalculationProfileClient<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'findUniqueOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find the first CalculationProfile that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalculationProfileFindFirstArgs} args - Arguments to find a CalculationProfile
+     * @example
+     * // Get one CalculationProfile
+     * const calculationProfile = await prisma.calculationProfile.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirst<T extends CalculationProfileFindFirstArgs<ExtArgs>>(
+      args?: SelectSubset<T, CalculationProfileFindFirstArgs<ExtArgs>>
+    ): Prisma__CalculationProfileClient<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'findFirst'> | null, null, ExtArgs>
+
+    /**
+     * Find the first CalculationProfile that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalculationProfileFindFirstOrThrowArgs} args - Arguments to find a CalculationProfile
+     * @example
+     * // Get one CalculationProfile
+     * const calculationProfile = await prisma.calculationProfile.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirstOrThrow<T extends CalculationProfileFindFirstOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, CalculationProfileFindFirstOrThrowArgs<ExtArgs>>
+    ): Prisma__CalculationProfileClient<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'findFirstOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find zero or more CalculationProfiles that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalculationProfileFindManyArgs=} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CalculationProfiles
+     * const calculationProfiles = await prisma.calculationProfile.findMany()
+     * 
+     * // Get first 10 CalculationProfiles
+     * const calculationProfiles = await prisma.calculationProfile.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const calculationProfileWithIdOnly = await prisma.calculationProfile.findMany({ select: { id: true } })
+     * 
+    **/
+    findMany<T extends CalculationProfileFindManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, CalculationProfileFindManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'findMany'>>
+
+    /**
+     * Create a CalculationProfile.
+     * @param {CalculationProfileCreateArgs} args - Arguments to create a CalculationProfile.
+     * @example
+     * // Create one CalculationProfile
+     * const CalculationProfile = await prisma.calculationProfile.create({
+     *   data: {
+     *     // ... data to create a CalculationProfile
+     *   }
+     * })
+     * 
+    **/
+    create<T extends CalculationProfileCreateArgs<ExtArgs>>(
+      args: SelectSubset<T, CalculationProfileCreateArgs<ExtArgs>>
+    ): Prisma__CalculationProfileClient<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'create'>, never, ExtArgs>
+
+    /**
+     * Create many CalculationProfiles.
+     *     @param {CalculationProfileCreateManyArgs} args - Arguments to create many CalculationProfiles.
+     *     @example
+     *     // Create many CalculationProfiles
+     *     const calculationProfile = await prisma.calculationProfile.createMany({
+     *       data: {
+     *         // ... provide data here
+     *       }
+     *     })
+     *     
+    **/
+    createMany<T extends CalculationProfileCreateManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, CalculationProfileCreateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a CalculationProfile.
+     * @param {CalculationProfileDeleteArgs} args - Arguments to delete one CalculationProfile.
+     * @example
+     * // Delete one CalculationProfile
+     * const CalculationProfile = await prisma.calculationProfile.delete({
+     *   where: {
+     *     // ... filter to delete one CalculationProfile
+     *   }
+     * })
+     * 
+    **/
+    delete<T extends CalculationProfileDeleteArgs<ExtArgs>>(
+      args: SelectSubset<T, CalculationProfileDeleteArgs<ExtArgs>>
+    ): Prisma__CalculationProfileClient<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'delete'>, never, ExtArgs>
+
+    /**
+     * Update one CalculationProfile.
+     * @param {CalculationProfileUpdateArgs} args - Arguments to update one CalculationProfile.
+     * @example
+     * // Update one CalculationProfile
+     * const calculationProfile = await prisma.calculationProfile.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    update<T extends CalculationProfileUpdateArgs<ExtArgs>>(
+      args: SelectSubset<T, CalculationProfileUpdateArgs<ExtArgs>>
+    ): Prisma__CalculationProfileClient<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'update'>, never, ExtArgs>
+
+    /**
+     * Delete zero or more CalculationProfiles.
+     * @param {CalculationProfileDeleteManyArgs} args - Arguments to filter CalculationProfiles to delete.
+     * @example
+     * // Delete a few CalculationProfiles
+     * const { count } = await prisma.calculationProfile.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+    **/
+    deleteMany<T extends CalculationProfileDeleteManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, CalculationProfileDeleteManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CalculationProfiles.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalculationProfileUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CalculationProfiles
+     * const calculationProfile = await prisma.calculationProfile.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    updateMany<T extends CalculationProfileUpdateManyArgs<ExtArgs>>(
+      args: SelectSubset<T, CalculationProfileUpdateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one CalculationProfile.
+     * @param {CalculationProfileUpsertArgs} args - Arguments to update or create a CalculationProfile.
+     * @example
+     * // Update or create a CalculationProfile
+     * const calculationProfile = await prisma.calculationProfile.upsert({
+     *   create: {
+     *     // ... data to create a CalculationProfile
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CalculationProfile we want to update
+     *   }
+     * })
+    **/
+    upsert<T extends CalculationProfileUpsertArgs<ExtArgs>>(
+      args: SelectSubset<T, CalculationProfileUpsertArgs<ExtArgs>>
+    ): Prisma__CalculationProfileClient<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'upsert'>, never, ExtArgs>
+
+    /**
+     * Count the number of CalculationProfiles.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalculationProfileCountArgs} args - Arguments to filter CalculationProfiles to count.
+     * @example
+     * // Count the number of CalculationProfiles
+     * const count = await prisma.calculationProfile.count({
+     *   where: {
+     *     // ... the filter for the CalculationProfiles we want to count
+     *   }
+     * })
+    **/
+    count<T extends CalculationProfileCountArgs>(
+      args?: Subset<T, CalculationProfileCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CalculationProfileCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CalculationProfile.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalculationProfileAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CalculationProfileAggregateArgs>(args: Subset<T, CalculationProfileAggregateArgs>): Prisma.PrismaPromise<GetCalculationProfileAggregateType<T>>
+
+    /**
+     * Group by CalculationProfile.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalculationProfileGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CalculationProfileGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CalculationProfileGroupByArgs['orderBy'] }
+        : { orderBy?: CalculationProfileGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CalculationProfileGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCalculationProfileGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CalculationProfile model
+   */
+  readonly fields: CalculationProfileFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CalculationProfile.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CalculationProfileClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: 'PrismaPromise';
+
+    formulas<T extends CalculationProfile$formulasArgs<ExtArgs> = {}>(args?: Subset<T, CalculationProfile$formulasArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ModuleFormulaPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    branches<T extends CalculationProfile$branchesArgs<ExtArgs> = {}>(args?: Subset<T, CalculationProfile$branchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>;
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>;
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>;
+  }
+
+
+
+  /**
+   * Fields of the CalculationProfile model
+   */ 
+  interface CalculationProfileFieldRefs {
+    readonly id: FieldRef<"CalculationProfile", 'Int'>
+    readonly name: FieldRef<"CalculationProfile", 'String'>
+    readonly description: FieldRef<"CalculationProfile", 'String'>
+    readonly isActive: FieldRef<"CalculationProfile", 'Boolean'>
+    readonly createdAt: FieldRef<"CalculationProfile", 'DateTime'>
+    readonly updatedAt: FieldRef<"CalculationProfile", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+
+  /**
+   * CalculationProfile findUnique
+   */
+  export type CalculationProfileFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which CalculationProfile to fetch.
+     */
+    where: CalculationProfileWhereUniqueInput
+  }
+
+
+  /**
+   * CalculationProfile findUniqueOrThrow
+   */
+  export type CalculationProfileFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which CalculationProfile to fetch.
+     */
+    where: CalculationProfileWhereUniqueInput
+  }
+
+
+  /**
+   * CalculationProfile findFirst
+   */
+  export type CalculationProfileFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which CalculationProfile to fetch.
+     */
+    where?: CalculationProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CalculationProfiles to fetch.
+     */
+    orderBy?: CalculationProfileOrderByWithRelationInput | CalculationProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CalculationProfiles.
+     */
+    cursor?: CalculationProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CalculationProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CalculationProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CalculationProfiles.
+     */
+    distinct?: CalculationProfileScalarFieldEnum | CalculationProfileScalarFieldEnum[]
+  }
+
+
+  /**
+   * CalculationProfile findFirstOrThrow
+   */
+  export type CalculationProfileFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which CalculationProfile to fetch.
+     */
+    where?: CalculationProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CalculationProfiles to fetch.
+     */
+    orderBy?: CalculationProfileOrderByWithRelationInput | CalculationProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CalculationProfiles.
+     */
+    cursor?: CalculationProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CalculationProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CalculationProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CalculationProfiles.
+     */
+    distinct?: CalculationProfileScalarFieldEnum | CalculationProfileScalarFieldEnum[]
+  }
+
+
+  /**
+   * CalculationProfile findMany
+   */
+  export type CalculationProfileFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which CalculationProfiles to fetch.
+     */
+    where?: CalculationProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CalculationProfiles to fetch.
+     */
+    orderBy?: CalculationProfileOrderByWithRelationInput | CalculationProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CalculationProfiles.
+     */
+    cursor?: CalculationProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CalculationProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CalculationProfiles.
+     */
+    skip?: number
+    distinct?: CalculationProfileScalarFieldEnum | CalculationProfileScalarFieldEnum[]
+  }
+
+
+  /**
+   * CalculationProfile create
+   */
+  export type CalculationProfileCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CalculationProfile.
+     */
+    data: XOR<CalculationProfileCreateInput, CalculationProfileUncheckedCreateInput>
+  }
+
+
+  /**
+   * CalculationProfile createMany
+   */
+  export type CalculationProfileCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CalculationProfiles.
+     */
+    data: CalculationProfileCreateManyInput | CalculationProfileCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+
+  /**
+   * CalculationProfile update
+   */
+  export type CalculationProfileUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CalculationProfile.
+     */
+    data: XOR<CalculationProfileUpdateInput, CalculationProfileUncheckedUpdateInput>
+    /**
+     * Choose, which CalculationProfile to update.
+     */
+    where: CalculationProfileWhereUniqueInput
+  }
+
+
+  /**
+   * CalculationProfile updateMany
+   */
+  export type CalculationProfileUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CalculationProfiles.
+     */
+    data: XOR<CalculationProfileUpdateManyMutationInput, CalculationProfileUncheckedUpdateManyInput>
+    /**
+     * Filter which CalculationProfiles to update
+     */
+    where?: CalculationProfileWhereInput
+  }
+
+
+  /**
+   * CalculationProfile upsert
+   */
+  export type CalculationProfileUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CalculationProfile to update in case it exists.
+     */
+    where: CalculationProfileWhereUniqueInput
+    /**
+     * In case the CalculationProfile found by the `where` argument doesn't exist, create a new CalculationProfile with this data.
+     */
+    create: XOR<CalculationProfileCreateInput, CalculationProfileUncheckedCreateInput>
+    /**
+     * In case the CalculationProfile was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CalculationProfileUpdateInput, CalculationProfileUncheckedUpdateInput>
+  }
+
+
+  /**
+   * CalculationProfile delete
+   */
+  export type CalculationProfileDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+    /**
+     * Filter which CalculationProfile to delete.
+     */
+    where: CalculationProfileWhereUniqueInput
+  }
+
+
+  /**
+   * CalculationProfile deleteMany
+   */
+  export type CalculationProfileDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CalculationProfiles to delete
+     */
+    where?: CalculationProfileWhereInput
+  }
+
+
+  /**
+   * CalculationProfile.formulas
+   */
+  export type CalculationProfile$formulasArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
+    where?: ModuleFormulaWhereInput
+    orderBy?: ModuleFormulaOrderByWithRelationInput | ModuleFormulaOrderByWithRelationInput[]
+    cursor?: ModuleFormulaWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ModuleFormulaScalarFieldEnum | ModuleFormulaScalarFieldEnum[]
+  }
+
+
+  /**
+   * CalculationProfile.branches
+   */
+  export type CalculationProfile$branchesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Branch
+     */
+    select?: BranchSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BranchInclude<ExtArgs> | null
+    where?: BranchWhereInput
+    orderBy?: BranchOrderByWithRelationInput | BranchOrderByWithRelationInput[]
+    cursor?: BranchWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BranchScalarFieldEnum | BranchScalarFieldEnum[]
+  }
+
+
+  /**
+   * CalculationProfile without action
+   */
+  export type CalculationProfileDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalculationProfile
+     */
+    select?: CalculationProfileSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CalculationProfileInclude<ExtArgs> | null
+  }
+
+
+
+  /**
+   * Model ModuleFormula
+   */
+
+  export type AggregateModuleFormula = {
+    _count: ModuleFormulaCountAggregateOutputType | null
+    _avg: ModuleFormulaAvgAggregateOutputType | null
+    _sum: ModuleFormulaSumAggregateOutputType | null
+    _min: ModuleFormulaMinAggregateOutputType | null
+    _max: ModuleFormulaMaxAggregateOutputType | null
+  }
+
+  export type ModuleFormulaAvgAggregateOutputType = {
+    id: number | null
+    profileId: number | null
+  }
+
+  export type ModuleFormulaSumAggregateOutputType = {
+    id: number | null
+    profileId: number | null
+  }
+
+  export type ModuleFormulaMinAggregateOutputType = {
+    id: number | null
+    profileId: number | null
+    moduleName: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ModuleFormulaMaxAggregateOutputType = {
+    id: number | null
+    profileId: number | null
+    moduleName: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ModuleFormulaCountAggregateOutputType = {
+    id: number
+    profileId: number
+    moduleName: number
+    formulas: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ModuleFormulaAvgAggregateInputType = {
+    id?: true
+    profileId?: true
+  }
+
+  export type ModuleFormulaSumAggregateInputType = {
+    id?: true
+    profileId?: true
+  }
+
+  export type ModuleFormulaMinAggregateInputType = {
+    id?: true
+    profileId?: true
+    moduleName?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ModuleFormulaMaxAggregateInputType = {
+    id?: true
+    profileId?: true
+    moduleName?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ModuleFormulaCountAggregateInputType = {
+    id?: true
+    profileId?: true
+    moduleName?: true
+    formulas?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ModuleFormulaAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ModuleFormula to aggregate.
+     */
+    where?: ModuleFormulaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ModuleFormulas to fetch.
+     */
+    orderBy?: ModuleFormulaOrderByWithRelationInput | ModuleFormulaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ModuleFormulaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ModuleFormulas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ModuleFormulas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ModuleFormulas
+    **/
+    _count?: true | ModuleFormulaCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ModuleFormulaAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ModuleFormulaSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ModuleFormulaMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ModuleFormulaMaxAggregateInputType
+  }
+
+  export type GetModuleFormulaAggregateType<T extends ModuleFormulaAggregateArgs> = {
+        [P in keyof T & keyof AggregateModuleFormula]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateModuleFormula[P]>
+      : GetScalarType<T[P], AggregateModuleFormula[P]>
+  }
+
+
+
+
+  export type ModuleFormulaGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ModuleFormulaWhereInput
+    orderBy?: ModuleFormulaOrderByWithAggregationInput | ModuleFormulaOrderByWithAggregationInput[]
+    by: ModuleFormulaScalarFieldEnum[] | ModuleFormulaScalarFieldEnum
+    having?: ModuleFormulaScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ModuleFormulaCountAggregateInputType | true
+    _avg?: ModuleFormulaAvgAggregateInputType
+    _sum?: ModuleFormulaSumAggregateInputType
+    _min?: ModuleFormulaMinAggregateInputType
+    _max?: ModuleFormulaMaxAggregateInputType
+  }
+
+  export type ModuleFormulaGroupByOutputType = {
+    id: number
+    profileId: number
+    moduleName: string
+    formulas: JsonValue
+    createdAt: Date
+    updatedAt: Date
+    _count: ModuleFormulaCountAggregateOutputType | null
+    _avg: ModuleFormulaAvgAggregateOutputType | null
+    _sum: ModuleFormulaSumAggregateOutputType | null
+    _min: ModuleFormulaMinAggregateOutputType | null
+    _max: ModuleFormulaMaxAggregateOutputType | null
+  }
+
+  type GetModuleFormulaGroupByPayload<T extends ModuleFormulaGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ModuleFormulaGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ModuleFormulaGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ModuleFormulaGroupByOutputType[P]>
+            : GetScalarType<T[P], ModuleFormulaGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ModuleFormulaSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    moduleName?: boolean
+    formulas?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    profile?: boolean | CalculationProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["moduleFormula"]>
+
+  export type ModuleFormulaSelectScalar = {
+    id?: boolean
+    profileId?: boolean
+    moduleName?: boolean
+    formulas?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ModuleFormulaInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    profile?: boolean | CalculationProfileDefaultArgs<ExtArgs>
+  }
+
+
+  export type $ModuleFormulaPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ModuleFormula"
+    objects: {
+      profile: Prisma.$CalculationProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      profileId: number
+      moduleName: string
+      formulas: Prisma.JsonValue
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["moduleFormula"]>
+    composites: {}
+  }
+
+
+  type ModuleFormulaGetPayload<S extends boolean | null | undefined | ModuleFormulaDefaultArgs> = $Result.GetResult<Prisma.$ModuleFormulaPayload, S>
+
+  type ModuleFormulaCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ModuleFormulaFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ModuleFormulaCountAggregateInputType | true
+    }
+
+  export interface ModuleFormulaDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ModuleFormula'], meta: { name: 'ModuleFormula' } }
+    /**
+     * Find zero or one ModuleFormula that matches the filter.
+     * @param {ModuleFormulaFindUniqueArgs} args - Arguments to find a ModuleFormula
+     * @example
+     * // Get one ModuleFormula
+     * const moduleFormula = await prisma.moduleFormula.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUnique<T extends ModuleFormulaFindUniqueArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleFormulaFindUniqueArgs<ExtArgs>>
+    ): Prisma__ModuleFormulaClient<$Result.GetResult<Prisma.$ModuleFormulaPayload<ExtArgs>, T, 'findUnique'> | null, null, ExtArgs>
+
+    /**
+     * Find one ModuleFormula that matches the filter or throw an error  with `error.code='P2025'` 
+     *     if no matches were found.
+     * @param {ModuleFormulaFindUniqueOrThrowArgs} args - Arguments to find a ModuleFormula
+     * @example
+     * // Get one ModuleFormula
+     * const moduleFormula = await prisma.moduleFormula.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUniqueOrThrow<T extends ModuleFormulaFindUniqueOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleFormulaFindUniqueOrThrowArgs<ExtArgs>>
+    ): Prisma__ModuleFormulaClient<$Result.GetResult<Prisma.$ModuleFormulaPayload<ExtArgs>, T, 'findUniqueOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find the first ModuleFormula that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleFormulaFindFirstArgs} args - Arguments to find a ModuleFormula
+     * @example
+     * // Get one ModuleFormula
+     * const moduleFormula = await prisma.moduleFormula.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirst<T extends ModuleFormulaFindFirstArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleFormulaFindFirstArgs<ExtArgs>>
+    ): Prisma__ModuleFormulaClient<$Result.GetResult<Prisma.$ModuleFormulaPayload<ExtArgs>, T, 'findFirst'> | null, null, ExtArgs>
+
+    /**
+     * Find the first ModuleFormula that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleFormulaFindFirstOrThrowArgs} args - Arguments to find a ModuleFormula
+     * @example
+     * // Get one ModuleFormula
+     * const moduleFormula = await prisma.moduleFormula.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirstOrThrow<T extends ModuleFormulaFindFirstOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleFormulaFindFirstOrThrowArgs<ExtArgs>>
+    ): Prisma__ModuleFormulaClient<$Result.GetResult<Prisma.$ModuleFormulaPayload<ExtArgs>, T, 'findFirstOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find zero or more ModuleFormulas that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleFormulaFindManyArgs=} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ModuleFormulas
+     * const moduleFormulas = await prisma.moduleFormula.findMany()
+     * 
+     * // Get first 10 ModuleFormulas
+     * const moduleFormulas = await prisma.moduleFormula.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const moduleFormulaWithIdOnly = await prisma.moduleFormula.findMany({ select: { id: true } })
+     * 
+    **/
+    findMany<T extends ModuleFormulaFindManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleFormulaFindManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ModuleFormulaPayload<ExtArgs>, T, 'findMany'>>
+
+    /**
+     * Create a ModuleFormula.
+     * @param {ModuleFormulaCreateArgs} args - Arguments to create a ModuleFormula.
+     * @example
+     * // Create one ModuleFormula
+     * const ModuleFormula = await prisma.moduleFormula.create({
+     *   data: {
+     *     // ... data to create a ModuleFormula
+     *   }
+     * })
+     * 
+    **/
+    create<T extends ModuleFormulaCreateArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleFormulaCreateArgs<ExtArgs>>
+    ): Prisma__ModuleFormulaClient<$Result.GetResult<Prisma.$ModuleFormulaPayload<ExtArgs>, T, 'create'>, never, ExtArgs>
+
+    /**
+     * Create many ModuleFormulas.
+     *     @param {ModuleFormulaCreateManyArgs} args - Arguments to create many ModuleFormulas.
+     *     @example
+     *     // Create many ModuleFormulas
+     *     const moduleFormula = await prisma.moduleFormula.createMany({
+     *       data: {
+     *         // ... provide data here
+     *       }
+     *     })
+     *     
+    **/
+    createMany<T extends ModuleFormulaCreateManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleFormulaCreateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a ModuleFormula.
+     * @param {ModuleFormulaDeleteArgs} args - Arguments to delete one ModuleFormula.
+     * @example
+     * // Delete one ModuleFormula
+     * const ModuleFormula = await prisma.moduleFormula.delete({
+     *   where: {
+     *     // ... filter to delete one ModuleFormula
+     *   }
+     * })
+     * 
+    **/
+    delete<T extends ModuleFormulaDeleteArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleFormulaDeleteArgs<ExtArgs>>
+    ): Prisma__ModuleFormulaClient<$Result.GetResult<Prisma.$ModuleFormulaPayload<ExtArgs>, T, 'delete'>, never, ExtArgs>
+
+    /**
+     * Update one ModuleFormula.
+     * @param {ModuleFormulaUpdateArgs} args - Arguments to update one ModuleFormula.
+     * @example
+     * // Update one ModuleFormula
+     * const moduleFormula = await prisma.moduleFormula.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    update<T extends ModuleFormulaUpdateArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleFormulaUpdateArgs<ExtArgs>>
+    ): Prisma__ModuleFormulaClient<$Result.GetResult<Prisma.$ModuleFormulaPayload<ExtArgs>, T, 'update'>, never, ExtArgs>
+
+    /**
+     * Delete zero or more ModuleFormulas.
+     * @param {ModuleFormulaDeleteManyArgs} args - Arguments to filter ModuleFormulas to delete.
+     * @example
+     * // Delete a few ModuleFormulas
+     * const { count } = await prisma.moduleFormula.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+    **/
+    deleteMany<T extends ModuleFormulaDeleteManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, ModuleFormulaDeleteManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ModuleFormulas.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleFormulaUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ModuleFormulas
+     * const moduleFormula = await prisma.moduleFormula.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    updateMany<T extends ModuleFormulaUpdateManyArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleFormulaUpdateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ModuleFormula.
+     * @param {ModuleFormulaUpsertArgs} args - Arguments to update or create a ModuleFormula.
+     * @example
+     * // Update or create a ModuleFormula
+     * const moduleFormula = await prisma.moduleFormula.upsert({
+     *   create: {
+     *     // ... data to create a ModuleFormula
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ModuleFormula we want to update
+     *   }
+     * })
+    **/
+    upsert<T extends ModuleFormulaUpsertArgs<ExtArgs>>(
+      args: SelectSubset<T, ModuleFormulaUpsertArgs<ExtArgs>>
+    ): Prisma__ModuleFormulaClient<$Result.GetResult<Prisma.$ModuleFormulaPayload<ExtArgs>, T, 'upsert'>, never, ExtArgs>
+
+    /**
+     * Count the number of ModuleFormulas.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleFormulaCountArgs} args - Arguments to filter ModuleFormulas to count.
+     * @example
+     * // Count the number of ModuleFormulas
+     * const count = await prisma.moduleFormula.count({
+     *   where: {
+     *     // ... the filter for the ModuleFormulas we want to count
+     *   }
+     * })
+    **/
+    count<T extends ModuleFormulaCountArgs>(
+      args?: Subset<T, ModuleFormulaCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ModuleFormulaCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ModuleFormula.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleFormulaAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ModuleFormulaAggregateArgs>(args: Subset<T, ModuleFormulaAggregateArgs>): Prisma.PrismaPromise<GetModuleFormulaAggregateType<T>>
+
+    /**
+     * Group by ModuleFormula.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModuleFormulaGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ModuleFormulaGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ModuleFormulaGroupByArgs['orderBy'] }
+        : { orderBy?: ModuleFormulaGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ModuleFormulaGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetModuleFormulaGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ModuleFormula model
+   */
+  readonly fields: ModuleFormulaFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ModuleFormula.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ModuleFormulaClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: 'PrismaPromise';
+
+    profile<T extends CalculationProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CalculationProfileDefaultArgs<ExtArgs>>): Prisma__CalculationProfileClient<$Result.GetResult<Prisma.$CalculationProfilePayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>;
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>;
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>;
+  }
+
+
+
+  /**
+   * Fields of the ModuleFormula model
+   */ 
+  interface ModuleFormulaFieldRefs {
+    readonly id: FieldRef<"ModuleFormula", 'Int'>
+    readonly profileId: FieldRef<"ModuleFormula", 'Int'>
+    readonly moduleName: FieldRef<"ModuleFormula", 'String'>
+    readonly formulas: FieldRef<"ModuleFormula", 'Json'>
+    readonly createdAt: FieldRef<"ModuleFormula", 'DateTime'>
+    readonly updatedAt: FieldRef<"ModuleFormula", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+
+  /**
+   * ModuleFormula findUnique
+   */
+  export type ModuleFormulaFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
+    /**
+     * Filter, which ModuleFormula to fetch.
+     */
+    where: ModuleFormulaWhereUniqueInput
+  }
+
+
+  /**
+   * ModuleFormula findUniqueOrThrow
+   */
+  export type ModuleFormulaFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
+    /**
+     * Filter, which ModuleFormula to fetch.
+     */
+    where: ModuleFormulaWhereUniqueInput
+  }
+
+
+  /**
+   * ModuleFormula findFirst
+   */
+  export type ModuleFormulaFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
+    /**
+     * Filter, which ModuleFormula to fetch.
+     */
+    where?: ModuleFormulaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ModuleFormulas to fetch.
+     */
+    orderBy?: ModuleFormulaOrderByWithRelationInput | ModuleFormulaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ModuleFormulas.
+     */
+    cursor?: ModuleFormulaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ModuleFormulas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ModuleFormulas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ModuleFormulas.
+     */
+    distinct?: ModuleFormulaScalarFieldEnum | ModuleFormulaScalarFieldEnum[]
+  }
+
+
+  /**
+   * ModuleFormula findFirstOrThrow
+   */
+  export type ModuleFormulaFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
+    /**
+     * Filter, which ModuleFormula to fetch.
+     */
+    where?: ModuleFormulaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ModuleFormulas to fetch.
+     */
+    orderBy?: ModuleFormulaOrderByWithRelationInput | ModuleFormulaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ModuleFormulas.
+     */
+    cursor?: ModuleFormulaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ModuleFormulas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ModuleFormulas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ModuleFormulas.
+     */
+    distinct?: ModuleFormulaScalarFieldEnum | ModuleFormulaScalarFieldEnum[]
+  }
+
+
+  /**
+   * ModuleFormula findMany
+   */
+  export type ModuleFormulaFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
+    /**
+     * Filter, which ModuleFormulas to fetch.
+     */
+    where?: ModuleFormulaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ModuleFormulas to fetch.
+     */
+    orderBy?: ModuleFormulaOrderByWithRelationInput | ModuleFormulaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ModuleFormulas.
+     */
+    cursor?: ModuleFormulaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ModuleFormulas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ModuleFormulas.
+     */
+    skip?: number
+    distinct?: ModuleFormulaScalarFieldEnum | ModuleFormulaScalarFieldEnum[]
+  }
+
+
+  /**
+   * ModuleFormula create
+   */
+  export type ModuleFormulaCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ModuleFormula.
+     */
+    data: XOR<ModuleFormulaCreateInput, ModuleFormulaUncheckedCreateInput>
+  }
+
+
+  /**
+   * ModuleFormula createMany
+   */
+  export type ModuleFormulaCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ModuleFormulas.
+     */
+    data: ModuleFormulaCreateManyInput | ModuleFormulaCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+
+  /**
+   * ModuleFormula update
+   */
+  export type ModuleFormulaUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ModuleFormula.
+     */
+    data: XOR<ModuleFormulaUpdateInput, ModuleFormulaUncheckedUpdateInput>
+    /**
+     * Choose, which ModuleFormula to update.
+     */
+    where: ModuleFormulaWhereUniqueInput
+  }
+
+
+  /**
+   * ModuleFormula updateMany
+   */
+  export type ModuleFormulaUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ModuleFormulas.
+     */
+    data: XOR<ModuleFormulaUpdateManyMutationInput, ModuleFormulaUncheckedUpdateManyInput>
+    /**
+     * Filter which ModuleFormulas to update
+     */
+    where?: ModuleFormulaWhereInput
+  }
+
+
+  /**
+   * ModuleFormula upsert
+   */
+  export type ModuleFormulaUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ModuleFormula to update in case it exists.
+     */
+    where: ModuleFormulaWhereUniqueInput
+    /**
+     * In case the ModuleFormula found by the `where` argument doesn't exist, create a new ModuleFormula with this data.
+     */
+    create: XOR<ModuleFormulaCreateInput, ModuleFormulaUncheckedCreateInput>
+    /**
+     * In case the ModuleFormula was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ModuleFormulaUpdateInput, ModuleFormulaUncheckedUpdateInput>
+  }
+
+
+  /**
+   * ModuleFormula delete
+   */
+  export type ModuleFormulaDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
+    /**
+     * Filter which ModuleFormula to delete.
+     */
+    where: ModuleFormulaWhereUniqueInput
+  }
+
+
+  /**
+   * ModuleFormula deleteMany
+   */
+  export type ModuleFormulaDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ModuleFormulas to delete
+     */
+    where?: ModuleFormulaWhereInput
+  }
+
+
+  /**
+   * ModuleFormula without action
+   */
+  export type ModuleFormulaDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModuleFormula
+     */
+    select?: ModuleFormulaSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ModuleFormulaInclude<ExtArgs> | null
   }
 
 
@@ -93048,6 +95431,7 @@ export namespace Prisma {
     touch: Decimal | null
     touchCode: string | null
     stoneCharge: Decimal | null
+    priceSpec: string | null
     tagWeight: Decimal | null
     isTagWeightSet: boolean | null
     status: string | null
@@ -93080,6 +95464,7 @@ export namespace Prisma {
     touch: Decimal | null
     touchCode: string | null
     stoneCharge: Decimal | null
+    priceSpec: string | null
     tagWeight: Decimal | null
     isTagWeightSet: boolean | null
     status: string | null
@@ -93112,6 +95497,7 @@ export namespace Prisma {
     touch: number
     touchCode: number
     stoneCharge: number
+    priceSpec: number
     tagWeight: number
     isTagWeightSet: number
     status: number
@@ -93188,6 +95574,7 @@ export namespace Prisma {
     touch?: true
     touchCode?: true
     stoneCharge?: true
+    priceSpec?: true
     tagWeight?: true
     isTagWeightSet?: true
     status?: true
@@ -93220,6 +95607,7 @@ export namespace Prisma {
     touch?: true
     touchCode?: true
     stoneCharge?: true
+    priceSpec?: true
     tagWeight?: true
     isTagWeightSet?: true
     status?: true
@@ -93252,6 +95640,7 @@ export namespace Prisma {
     touch?: true
     touchCode?: true
     stoneCharge?: true
+    priceSpec?: true
     tagWeight?: true
     isTagWeightSet?: true
     status?: true
@@ -93371,6 +95760,7 @@ export namespace Prisma {
     touch: Decimal | null
     touchCode: string | null
     stoneCharge: Decimal | null
+    priceSpec: string | null
     tagWeight: Decimal | null
     isTagWeightSet: boolean
     status: string
@@ -93422,6 +95812,7 @@ export namespace Prisma {
     touch?: boolean
     touchCode?: boolean
     stoneCharge?: boolean
+    priceSpec?: boolean
     tagWeight?: boolean
     isTagWeightSet?: boolean
     status?: boolean
@@ -93447,6 +95838,7 @@ export namespace Prisma {
     stones?: boolean | BarcodeMaster$stonesArgs<ExtArgs>
     returnItem?: boolean | BarcodeMaster$returnItemArgs<ExtArgs>
     stockLedger?: boolean | BarcodeMaster$stockLedgerArgs<ExtArgs>
+    editRequests?: boolean | BarcodeMaster$editRequestsArgs<ExtArgs>
     _count?: boolean | BarcodeMasterCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["barcodeMaster"]>
 
@@ -93468,6 +95860,7 @@ export namespace Prisma {
     touch?: boolean
     touchCode?: boolean
     stoneCharge?: boolean
+    priceSpec?: boolean
     tagWeight?: boolean
     isTagWeightSet?: boolean
     status?: boolean
@@ -93496,6 +95889,7 @@ export namespace Prisma {
     stones?: boolean | BarcodeMaster$stonesArgs<ExtArgs>
     returnItem?: boolean | BarcodeMaster$returnItemArgs<ExtArgs>
     stockLedger?: boolean | BarcodeMaster$stockLedgerArgs<ExtArgs>
+    editRequests?: boolean | BarcodeMaster$editRequestsArgs<ExtArgs>
     _count?: boolean | BarcodeMasterCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -93516,6 +95910,7 @@ export namespace Prisma {
       stones: Prisma.$BarcodeStonePayload<ExtArgs>[]
       returnItem: Prisma.$PurchaseReturnItemPayload<ExtArgs> | null
       stockLedger: Prisma.$StockLedgerPayload<ExtArgs>[]
+      editRequests: Prisma.$BarcodeEditRequestPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -93535,6 +95930,7 @@ export namespace Prisma {
       touch: Prisma.Decimal | null
       touchCode: string | null
       stoneCharge: Prisma.Decimal | null
+      priceSpec: string | null
       tagWeight: Prisma.Decimal | null
       isTagWeightSet: boolean
       status: string
@@ -93938,6 +96334,8 @@ export namespace Prisma {
 
     stockLedger<T extends BarcodeMaster$stockLedgerArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeMaster$stockLedgerArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockLedgerPayload<ExtArgs>, T, 'findMany'> | Null>;
 
+    editRequests<T extends BarcodeMaster$editRequestsArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeMaster$editRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
+
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -93983,6 +96381,7 @@ export namespace Prisma {
     readonly touch: FieldRef<"BarcodeMaster", 'Decimal'>
     readonly touchCode: FieldRef<"BarcodeMaster", 'String'>
     readonly stoneCharge: FieldRef<"BarcodeMaster", 'Decimal'>
+    readonly priceSpec: FieldRef<"BarcodeMaster", 'String'>
     readonly tagWeight: FieldRef<"BarcodeMaster", 'Decimal'>
     readonly isTagWeightSet: FieldRef<"BarcodeMaster", 'Boolean'>
     readonly status: FieldRef<"BarcodeMaster", 'String'>
@@ -94526,6 +96925,27 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: StockLedgerScalarFieldEnum | StockLedgerScalarFieldEnum[]
+  }
+
+
+  /**
+   * BarcodeMaster.editRequests
+   */
+  export type BarcodeMaster$editRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    where?: BarcodeEditRequestWhereInput
+    orderBy?: BarcodeEditRequestOrderByWithRelationInput | BarcodeEditRequestOrderByWithRelationInput[]
+    cursor?: BarcodeEditRequestWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BarcodeEditRequestScalarFieldEnum | BarcodeEditRequestScalarFieldEnum[]
   }
 
 
@@ -96721,6 +99141,1024 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well.
      */
     include?: BarcodeHistoryInclude<ExtArgs> | null
+  }
+
+
+
+  /**
+   * Model BarcodeEditRequest
+   */
+
+  export type AggregateBarcodeEditRequest = {
+    _count: BarcodeEditRequestCountAggregateOutputType | null
+    _avg: BarcodeEditRequestAvgAggregateOutputType | null
+    _sum: BarcodeEditRequestSumAggregateOutputType | null
+    _min: BarcodeEditRequestMinAggregateOutputType | null
+    _max: BarcodeEditRequestMaxAggregateOutputType | null
+  }
+
+  export type BarcodeEditRequestAvgAggregateOutputType = {
+    id: number | null
+    barcodeId: number | null
+    requestedById: number | null
+    adminId: number | null
+  }
+
+  export type BarcodeEditRequestSumAggregateOutputType = {
+    id: number | null
+    barcodeId: number | null
+    requestedById: number | null
+    adminId: number | null
+  }
+
+  export type BarcodeEditRequestMinAggregateOutputType = {
+    id: number | null
+    barcodeId: number | null
+    requestedById: number | null
+    adminId: number | null
+    status: string | null
+    reason: string | null
+    adminNote: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type BarcodeEditRequestMaxAggregateOutputType = {
+    id: number | null
+    barcodeId: number | null
+    requestedById: number | null
+    adminId: number | null
+    status: string | null
+    reason: string | null
+    adminNote: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type BarcodeEditRequestCountAggregateOutputType = {
+    id: number
+    barcodeId: number
+    requestedById: number
+    adminId: number
+    status: number
+    reason: number
+    adminNote: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type BarcodeEditRequestAvgAggregateInputType = {
+    id?: true
+    barcodeId?: true
+    requestedById?: true
+    adminId?: true
+  }
+
+  export type BarcodeEditRequestSumAggregateInputType = {
+    id?: true
+    barcodeId?: true
+    requestedById?: true
+    adminId?: true
+  }
+
+  export type BarcodeEditRequestMinAggregateInputType = {
+    id?: true
+    barcodeId?: true
+    requestedById?: true
+    adminId?: true
+    status?: true
+    reason?: true
+    adminNote?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type BarcodeEditRequestMaxAggregateInputType = {
+    id?: true
+    barcodeId?: true
+    requestedById?: true
+    adminId?: true
+    status?: true
+    reason?: true
+    adminNote?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type BarcodeEditRequestCountAggregateInputType = {
+    id?: true
+    barcodeId?: true
+    requestedById?: true
+    adminId?: true
+    status?: true
+    reason?: true
+    adminNote?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type BarcodeEditRequestAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BarcodeEditRequest to aggregate.
+     */
+    where?: BarcodeEditRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BarcodeEditRequests to fetch.
+     */
+    orderBy?: BarcodeEditRequestOrderByWithRelationInput | BarcodeEditRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BarcodeEditRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BarcodeEditRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BarcodeEditRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BarcodeEditRequests
+    **/
+    _count?: true | BarcodeEditRequestCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BarcodeEditRequestAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BarcodeEditRequestSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BarcodeEditRequestMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BarcodeEditRequestMaxAggregateInputType
+  }
+
+  export type GetBarcodeEditRequestAggregateType<T extends BarcodeEditRequestAggregateArgs> = {
+        [P in keyof T & keyof AggregateBarcodeEditRequest]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBarcodeEditRequest[P]>
+      : GetScalarType<T[P], AggregateBarcodeEditRequest[P]>
+  }
+
+
+
+
+  export type BarcodeEditRequestGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BarcodeEditRequestWhereInput
+    orderBy?: BarcodeEditRequestOrderByWithAggregationInput | BarcodeEditRequestOrderByWithAggregationInput[]
+    by: BarcodeEditRequestScalarFieldEnum[] | BarcodeEditRequestScalarFieldEnum
+    having?: BarcodeEditRequestScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BarcodeEditRequestCountAggregateInputType | true
+    _avg?: BarcodeEditRequestAvgAggregateInputType
+    _sum?: BarcodeEditRequestSumAggregateInputType
+    _min?: BarcodeEditRequestMinAggregateInputType
+    _max?: BarcodeEditRequestMaxAggregateInputType
+  }
+
+  export type BarcodeEditRequestGroupByOutputType = {
+    id: number
+    barcodeId: number
+    requestedById: number
+    adminId: number
+    status: string
+    reason: string | null
+    adminNote: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: BarcodeEditRequestCountAggregateOutputType | null
+    _avg: BarcodeEditRequestAvgAggregateOutputType | null
+    _sum: BarcodeEditRequestSumAggregateOutputType | null
+    _min: BarcodeEditRequestMinAggregateOutputType | null
+    _max: BarcodeEditRequestMaxAggregateOutputType | null
+  }
+
+  type GetBarcodeEditRequestGroupByPayload<T extends BarcodeEditRequestGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BarcodeEditRequestGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BarcodeEditRequestGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BarcodeEditRequestGroupByOutputType[P]>
+            : GetScalarType<T[P], BarcodeEditRequestGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BarcodeEditRequestSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    barcodeId?: boolean
+    requestedById?: boolean
+    adminId?: boolean
+    status?: boolean
+    reason?: boolean
+    adminNote?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    barcode?: boolean | BarcodeMasterDefaultArgs<ExtArgs>
+    requestedBy?: boolean | UserDefaultArgs<ExtArgs>
+    admin?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["barcodeEditRequest"]>
+
+  export type BarcodeEditRequestSelectScalar = {
+    id?: boolean
+    barcodeId?: boolean
+    requestedById?: boolean
+    adminId?: boolean
+    status?: boolean
+    reason?: boolean
+    adminNote?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type BarcodeEditRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    barcode?: boolean | BarcodeMasterDefaultArgs<ExtArgs>
+    requestedBy?: boolean | UserDefaultArgs<ExtArgs>
+    admin?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+
+  export type $BarcodeEditRequestPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BarcodeEditRequest"
+    objects: {
+      barcode: Prisma.$BarcodeMasterPayload<ExtArgs>
+      requestedBy: Prisma.$UserPayload<ExtArgs>
+      admin: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      barcodeId: number
+      requestedById: number
+      adminId: number
+      status: string
+      reason: string | null
+      adminNote: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["barcodeEditRequest"]>
+    composites: {}
+  }
+
+
+  type BarcodeEditRequestGetPayload<S extends boolean | null | undefined | BarcodeEditRequestDefaultArgs> = $Result.GetResult<Prisma.$BarcodeEditRequestPayload, S>
+
+  type BarcodeEditRequestCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<BarcodeEditRequestFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: BarcodeEditRequestCountAggregateInputType | true
+    }
+
+  export interface BarcodeEditRequestDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BarcodeEditRequest'], meta: { name: 'BarcodeEditRequest' } }
+    /**
+     * Find zero or one BarcodeEditRequest that matches the filter.
+     * @param {BarcodeEditRequestFindUniqueArgs} args - Arguments to find a BarcodeEditRequest
+     * @example
+     * // Get one BarcodeEditRequest
+     * const barcodeEditRequest = await prisma.barcodeEditRequest.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUnique<T extends BarcodeEditRequestFindUniqueArgs<ExtArgs>>(
+      args: SelectSubset<T, BarcodeEditRequestFindUniqueArgs<ExtArgs>>
+    ): Prisma__BarcodeEditRequestClient<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'findUnique'> | null, null, ExtArgs>
+
+    /**
+     * Find one BarcodeEditRequest that matches the filter or throw an error  with `error.code='P2025'` 
+     *     if no matches were found.
+     * @param {BarcodeEditRequestFindUniqueOrThrowArgs} args - Arguments to find a BarcodeEditRequest
+     * @example
+     * // Get one BarcodeEditRequest
+     * const barcodeEditRequest = await prisma.barcodeEditRequest.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUniqueOrThrow<T extends BarcodeEditRequestFindUniqueOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, BarcodeEditRequestFindUniqueOrThrowArgs<ExtArgs>>
+    ): Prisma__BarcodeEditRequestClient<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'findUniqueOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find the first BarcodeEditRequest that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BarcodeEditRequestFindFirstArgs} args - Arguments to find a BarcodeEditRequest
+     * @example
+     * // Get one BarcodeEditRequest
+     * const barcodeEditRequest = await prisma.barcodeEditRequest.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirst<T extends BarcodeEditRequestFindFirstArgs<ExtArgs>>(
+      args?: SelectSubset<T, BarcodeEditRequestFindFirstArgs<ExtArgs>>
+    ): Prisma__BarcodeEditRequestClient<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'findFirst'> | null, null, ExtArgs>
+
+    /**
+     * Find the first BarcodeEditRequest that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BarcodeEditRequestFindFirstOrThrowArgs} args - Arguments to find a BarcodeEditRequest
+     * @example
+     * // Get one BarcodeEditRequest
+     * const barcodeEditRequest = await prisma.barcodeEditRequest.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirstOrThrow<T extends BarcodeEditRequestFindFirstOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, BarcodeEditRequestFindFirstOrThrowArgs<ExtArgs>>
+    ): Prisma__BarcodeEditRequestClient<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'findFirstOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find zero or more BarcodeEditRequests that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BarcodeEditRequestFindManyArgs=} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BarcodeEditRequests
+     * const barcodeEditRequests = await prisma.barcodeEditRequest.findMany()
+     * 
+     * // Get first 10 BarcodeEditRequests
+     * const barcodeEditRequests = await prisma.barcodeEditRequest.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const barcodeEditRequestWithIdOnly = await prisma.barcodeEditRequest.findMany({ select: { id: true } })
+     * 
+    **/
+    findMany<T extends BarcodeEditRequestFindManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, BarcodeEditRequestFindManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'findMany'>>
+
+    /**
+     * Create a BarcodeEditRequest.
+     * @param {BarcodeEditRequestCreateArgs} args - Arguments to create a BarcodeEditRequest.
+     * @example
+     * // Create one BarcodeEditRequest
+     * const BarcodeEditRequest = await prisma.barcodeEditRequest.create({
+     *   data: {
+     *     // ... data to create a BarcodeEditRequest
+     *   }
+     * })
+     * 
+    **/
+    create<T extends BarcodeEditRequestCreateArgs<ExtArgs>>(
+      args: SelectSubset<T, BarcodeEditRequestCreateArgs<ExtArgs>>
+    ): Prisma__BarcodeEditRequestClient<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'create'>, never, ExtArgs>
+
+    /**
+     * Create many BarcodeEditRequests.
+     *     @param {BarcodeEditRequestCreateManyArgs} args - Arguments to create many BarcodeEditRequests.
+     *     @example
+     *     // Create many BarcodeEditRequests
+     *     const barcodeEditRequest = await prisma.barcodeEditRequest.createMany({
+     *       data: {
+     *         // ... provide data here
+     *       }
+     *     })
+     *     
+    **/
+    createMany<T extends BarcodeEditRequestCreateManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, BarcodeEditRequestCreateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a BarcodeEditRequest.
+     * @param {BarcodeEditRequestDeleteArgs} args - Arguments to delete one BarcodeEditRequest.
+     * @example
+     * // Delete one BarcodeEditRequest
+     * const BarcodeEditRequest = await prisma.barcodeEditRequest.delete({
+     *   where: {
+     *     // ... filter to delete one BarcodeEditRequest
+     *   }
+     * })
+     * 
+    **/
+    delete<T extends BarcodeEditRequestDeleteArgs<ExtArgs>>(
+      args: SelectSubset<T, BarcodeEditRequestDeleteArgs<ExtArgs>>
+    ): Prisma__BarcodeEditRequestClient<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'delete'>, never, ExtArgs>
+
+    /**
+     * Update one BarcodeEditRequest.
+     * @param {BarcodeEditRequestUpdateArgs} args - Arguments to update one BarcodeEditRequest.
+     * @example
+     * // Update one BarcodeEditRequest
+     * const barcodeEditRequest = await prisma.barcodeEditRequest.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    update<T extends BarcodeEditRequestUpdateArgs<ExtArgs>>(
+      args: SelectSubset<T, BarcodeEditRequestUpdateArgs<ExtArgs>>
+    ): Prisma__BarcodeEditRequestClient<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'update'>, never, ExtArgs>
+
+    /**
+     * Delete zero or more BarcodeEditRequests.
+     * @param {BarcodeEditRequestDeleteManyArgs} args - Arguments to filter BarcodeEditRequests to delete.
+     * @example
+     * // Delete a few BarcodeEditRequests
+     * const { count } = await prisma.barcodeEditRequest.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+    **/
+    deleteMany<T extends BarcodeEditRequestDeleteManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, BarcodeEditRequestDeleteManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BarcodeEditRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BarcodeEditRequestUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BarcodeEditRequests
+     * const barcodeEditRequest = await prisma.barcodeEditRequest.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    updateMany<T extends BarcodeEditRequestUpdateManyArgs<ExtArgs>>(
+      args: SelectSubset<T, BarcodeEditRequestUpdateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one BarcodeEditRequest.
+     * @param {BarcodeEditRequestUpsertArgs} args - Arguments to update or create a BarcodeEditRequest.
+     * @example
+     * // Update or create a BarcodeEditRequest
+     * const barcodeEditRequest = await prisma.barcodeEditRequest.upsert({
+     *   create: {
+     *     // ... data to create a BarcodeEditRequest
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BarcodeEditRequest we want to update
+     *   }
+     * })
+    **/
+    upsert<T extends BarcodeEditRequestUpsertArgs<ExtArgs>>(
+      args: SelectSubset<T, BarcodeEditRequestUpsertArgs<ExtArgs>>
+    ): Prisma__BarcodeEditRequestClient<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'upsert'>, never, ExtArgs>
+
+    /**
+     * Count the number of BarcodeEditRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BarcodeEditRequestCountArgs} args - Arguments to filter BarcodeEditRequests to count.
+     * @example
+     * // Count the number of BarcodeEditRequests
+     * const count = await prisma.barcodeEditRequest.count({
+     *   where: {
+     *     // ... the filter for the BarcodeEditRequests we want to count
+     *   }
+     * })
+    **/
+    count<T extends BarcodeEditRequestCountArgs>(
+      args?: Subset<T, BarcodeEditRequestCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BarcodeEditRequestCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BarcodeEditRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BarcodeEditRequestAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BarcodeEditRequestAggregateArgs>(args: Subset<T, BarcodeEditRequestAggregateArgs>): Prisma.PrismaPromise<GetBarcodeEditRequestAggregateType<T>>
+
+    /**
+     * Group by BarcodeEditRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BarcodeEditRequestGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BarcodeEditRequestGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BarcodeEditRequestGroupByArgs['orderBy'] }
+        : { orderBy?: BarcodeEditRequestGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BarcodeEditRequestGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBarcodeEditRequestGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BarcodeEditRequest model
+   */
+  readonly fields: BarcodeEditRequestFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BarcodeEditRequest.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BarcodeEditRequestClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: 'PrismaPromise';
+
+    barcode<T extends BarcodeMasterDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeMasterDefaultArgs<ExtArgs>>): Prisma__BarcodeMasterClient<$Result.GetResult<Prisma.$BarcodeMasterPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    requestedBy<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    admin<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>;
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>;
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>;
+  }
+
+
+
+  /**
+   * Fields of the BarcodeEditRequest model
+   */ 
+  interface BarcodeEditRequestFieldRefs {
+    readonly id: FieldRef<"BarcodeEditRequest", 'Int'>
+    readonly barcodeId: FieldRef<"BarcodeEditRequest", 'Int'>
+    readonly requestedById: FieldRef<"BarcodeEditRequest", 'Int'>
+    readonly adminId: FieldRef<"BarcodeEditRequest", 'Int'>
+    readonly status: FieldRef<"BarcodeEditRequest", 'String'>
+    readonly reason: FieldRef<"BarcodeEditRequest", 'String'>
+    readonly adminNote: FieldRef<"BarcodeEditRequest", 'String'>
+    readonly createdAt: FieldRef<"BarcodeEditRequest", 'DateTime'>
+    readonly updatedAt: FieldRef<"BarcodeEditRequest", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+
+  /**
+   * BarcodeEditRequest findUnique
+   */
+  export type BarcodeEditRequestFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which BarcodeEditRequest to fetch.
+     */
+    where: BarcodeEditRequestWhereUniqueInput
+  }
+
+
+  /**
+   * BarcodeEditRequest findUniqueOrThrow
+   */
+  export type BarcodeEditRequestFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which BarcodeEditRequest to fetch.
+     */
+    where: BarcodeEditRequestWhereUniqueInput
+  }
+
+
+  /**
+   * BarcodeEditRequest findFirst
+   */
+  export type BarcodeEditRequestFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which BarcodeEditRequest to fetch.
+     */
+    where?: BarcodeEditRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BarcodeEditRequests to fetch.
+     */
+    orderBy?: BarcodeEditRequestOrderByWithRelationInput | BarcodeEditRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BarcodeEditRequests.
+     */
+    cursor?: BarcodeEditRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BarcodeEditRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BarcodeEditRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BarcodeEditRequests.
+     */
+    distinct?: BarcodeEditRequestScalarFieldEnum | BarcodeEditRequestScalarFieldEnum[]
+  }
+
+
+  /**
+   * BarcodeEditRequest findFirstOrThrow
+   */
+  export type BarcodeEditRequestFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which BarcodeEditRequest to fetch.
+     */
+    where?: BarcodeEditRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BarcodeEditRequests to fetch.
+     */
+    orderBy?: BarcodeEditRequestOrderByWithRelationInput | BarcodeEditRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BarcodeEditRequests.
+     */
+    cursor?: BarcodeEditRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BarcodeEditRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BarcodeEditRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BarcodeEditRequests.
+     */
+    distinct?: BarcodeEditRequestScalarFieldEnum | BarcodeEditRequestScalarFieldEnum[]
+  }
+
+
+  /**
+   * BarcodeEditRequest findMany
+   */
+  export type BarcodeEditRequestFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which BarcodeEditRequests to fetch.
+     */
+    where?: BarcodeEditRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BarcodeEditRequests to fetch.
+     */
+    orderBy?: BarcodeEditRequestOrderByWithRelationInput | BarcodeEditRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BarcodeEditRequests.
+     */
+    cursor?: BarcodeEditRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BarcodeEditRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BarcodeEditRequests.
+     */
+    skip?: number
+    distinct?: BarcodeEditRequestScalarFieldEnum | BarcodeEditRequestScalarFieldEnum[]
+  }
+
+
+  /**
+   * BarcodeEditRequest create
+   */
+  export type BarcodeEditRequestCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    /**
+     * The data needed to create a BarcodeEditRequest.
+     */
+    data: XOR<BarcodeEditRequestCreateInput, BarcodeEditRequestUncheckedCreateInput>
+  }
+
+
+  /**
+   * BarcodeEditRequest createMany
+   */
+  export type BarcodeEditRequestCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BarcodeEditRequests.
+     */
+    data: BarcodeEditRequestCreateManyInput | BarcodeEditRequestCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+
+  /**
+   * BarcodeEditRequest update
+   */
+  export type BarcodeEditRequestUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    /**
+     * The data needed to update a BarcodeEditRequest.
+     */
+    data: XOR<BarcodeEditRequestUpdateInput, BarcodeEditRequestUncheckedUpdateInput>
+    /**
+     * Choose, which BarcodeEditRequest to update.
+     */
+    where: BarcodeEditRequestWhereUniqueInput
+  }
+
+
+  /**
+   * BarcodeEditRequest updateMany
+   */
+  export type BarcodeEditRequestUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BarcodeEditRequests.
+     */
+    data: XOR<BarcodeEditRequestUpdateManyMutationInput, BarcodeEditRequestUncheckedUpdateManyInput>
+    /**
+     * Filter which BarcodeEditRequests to update
+     */
+    where?: BarcodeEditRequestWhereInput
+  }
+
+
+  /**
+   * BarcodeEditRequest upsert
+   */
+  export type BarcodeEditRequestUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    /**
+     * The filter to search for the BarcodeEditRequest to update in case it exists.
+     */
+    where: BarcodeEditRequestWhereUniqueInput
+    /**
+     * In case the BarcodeEditRequest found by the `where` argument doesn't exist, create a new BarcodeEditRequest with this data.
+     */
+    create: XOR<BarcodeEditRequestCreateInput, BarcodeEditRequestUncheckedCreateInput>
+    /**
+     * In case the BarcodeEditRequest was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BarcodeEditRequestUpdateInput, BarcodeEditRequestUncheckedUpdateInput>
+  }
+
+
+  /**
+   * BarcodeEditRequest delete
+   */
+  export type BarcodeEditRequestDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
+    /**
+     * Filter which BarcodeEditRequest to delete.
+     */
+    where: BarcodeEditRequestWhereUniqueInput
+  }
+
+
+  /**
+   * BarcodeEditRequest deleteMany
+   */
+  export type BarcodeEditRequestDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BarcodeEditRequests to delete
+     */
+    where?: BarcodeEditRequestWhereInput
+  }
+
+
+  /**
+   * BarcodeEditRequest without action
+   */
+  export type BarcodeEditRequestDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeEditRequest
+     */
+    select?: BarcodeEditRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeEditRequestInclude<ExtArgs> | null
   }
 
 
@@ -168491,10 +171929,35 @@ export namespace Prisma {
     gstin: 'gstin',
     currentFinancialYearId: 'currentFinancialYearId',
     invoiceSettings: 'invoiceSettings',
+    calculationProfileId: 'calculationProfileId',
     billDate: 'billDate'
   };
 
   export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
+
+
+  export const CalculationProfileScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    description: 'description',
+    isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type CalculationProfileScalarFieldEnum = (typeof CalculationProfileScalarFieldEnum)[keyof typeof CalculationProfileScalarFieldEnum]
+
+
+  export const ModuleFormulaScalarFieldEnum: {
+    id: 'id',
+    profileId: 'profileId',
+    moduleName: 'moduleName',
+    formulas: 'formulas',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ModuleFormulaScalarFieldEnum = (typeof ModuleFormulaScalarFieldEnum)[keyof typeof ModuleFormulaScalarFieldEnum]
 
 
   export const OrderScalarFieldEnum: {
@@ -169727,6 +173190,7 @@ export namespace Prisma {
     touch: 'touch',
     touchCode: 'touchCode',
     stoneCharge: 'stoneCharge',
+    priceSpec: 'priceSpec',
     tagWeight: 'tagWeight',
     isTagWeightSet: 'isTagWeightSet',
     status: 'status',
@@ -169779,6 +173243,21 @@ export namespace Prisma {
   };
 
   export type BarcodeHistoryScalarFieldEnum = (typeof BarcodeHistoryScalarFieldEnum)[keyof typeof BarcodeHistoryScalarFieldEnum]
+
+
+  export const BarcodeEditRequestScalarFieldEnum: {
+    id: 'id',
+    barcodeId: 'barcodeId',
+    requestedById: 'requestedById',
+    adminId: 'adminId',
+    status: 'status',
+    reason: 'reason',
+    adminNote: 'adminNote',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type BarcodeEditRequestScalarFieldEnum = (typeof BarcodeEditRequestScalarFieldEnum)[keyof typeof BarcodeEditRequestScalarFieldEnum]
 
 
   export const StockLedgerScalarFieldEnum: {
@@ -171432,6 +174911,8 @@ export namespace Prisma {
     sales?: SaleListRelationFilter
     editRequestsApproved?: SaleEditRequestListRelationFilter
     editRequestsRequested?: SaleEditRequestListRelationFilter
+    barcodeEditRequestsApproved?: BarcodeEditRequestListRelationFilter
+    barcodeEditRequestsRequested?: BarcodeEditRequestListRelationFilter
     schemeSales?: SchemeRegistrationListRelationFilter
     sqlQueryLogs?: SqlQueryLogListRelationFilter
     notes?: StickyNoteListRelationFilter
@@ -171505,6 +174986,8 @@ export namespace Prisma {
     sales?: SaleOrderByRelationAggregateInput
     editRequestsApproved?: SaleEditRequestOrderByRelationAggregateInput
     editRequestsRequested?: SaleEditRequestOrderByRelationAggregateInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestOrderByRelationAggregateInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestOrderByRelationAggregateInput
     schemeSales?: SchemeRegistrationOrderByRelationAggregateInput
     sqlQueryLogs?: SqlQueryLogOrderByRelationAggregateInput
     notes?: StickyNoteOrderByRelationAggregateInput
@@ -171581,6 +175064,8 @@ export namespace Prisma {
     sales?: SaleListRelationFilter
     editRequestsApproved?: SaleEditRequestListRelationFilter
     editRequestsRequested?: SaleEditRequestListRelationFilter
+    barcodeEditRequestsApproved?: BarcodeEditRequestListRelationFilter
+    barcodeEditRequestsRequested?: BarcodeEditRequestListRelationFilter
     schemeSales?: SchemeRegistrationListRelationFilter
     sqlQueryLogs?: SqlQueryLogListRelationFilter
     notes?: StickyNoteListRelationFilter
@@ -171678,7 +175163,9 @@ export namespace Prisma {
     gstin?: StringNullableFilter<"Branch"> | string | null
     currentFinancialYearId?: IntNullableFilter<"Branch"> | number | null
     invoiceSettings?: JsonNullableFilter<"Branch">
+    calculationProfileId?: IntNullableFilter<"Branch"> | number | null
     billDate?: DateTimeFilter<"Branch"> | Date | string
+    calculationProfile?: XOR<CalculationProfileNullableRelationFilter, CalculationProfileWhereInput> | null
     advancePlans?: AdvancePlanMasterListRelationFilter
     barcodes?: BarcodeMasterListRelationFilter
     barcodeReversals?: BarcodeReversalListRelationFilter
@@ -171752,7 +175239,9 @@ export namespace Prisma {
     gstin?: SortOrderInput | SortOrder
     currentFinancialYearId?: SortOrderInput | SortOrder
     invoiceSettings?: SortOrderInput | SortOrder
+    calculationProfileId?: SortOrderInput | SortOrder
     billDate?: SortOrder
+    calculationProfile?: CalculationProfileOrderByWithRelationInput
     advancePlans?: AdvancePlanMasterOrderByRelationAggregateInput
     barcodes?: BarcodeMasterOrderByRelationAggregateInput
     barcodeReversals?: BarcodeReversalOrderByRelationAggregateInput
@@ -171829,7 +175318,9 @@ export namespace Prisma {
     gstin?: StringNullableFilter<"Branch"> | string | null
     currentFinancialYearId?: IntNullableFilter<"Branch"> | number | null
     invoiceSettings?: JsonNullableFilter<"Branch">
+    calculationProfileId?: IntNullableFilter<"Branch"> | number | null
     billDate?: DateTimeFilter<"Branch"> | Date | string
+    calculationProfile?: XOR<CalculationProfileNullableRelationFilter, CalculationProfileWhereInput> | null
     advancePlans?: AdvancePlanMasterListRelationFilter
     barcodes?: BarcodeMasterListRelationFilter
     barcodeReversals?: BarcodeReversalListRelationFilter
@@ -171903,6 +175394,7 @@ export namespace Prisma {
     gstin?: SortOrderInput | SortOrder
     currentFinancialYearId?: SortOrderInput | SortOrder
     invoiceSettings?: SortOrderInput | SortOrder
+    calculationProfileId?: SortOrderInput | SortOrder
     billDate?: SortOrder
     _count?: BranchCountOrderByAggregateInput
     _avg?: BranchAvgOrderByAggregateInput
@@ -171934,7 +175426,136 @@ export namespace Prisma {
     gstin?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     currentFinancialYearId?: IntNullableWithAggregatesFilter<"Branch"> | number | null
     invoiceSettings?: JsonNullableWithAggregatesFilter<"Branch">
+    calculationProfileId?: IntNullableWithAggregatesFilter<"Branch"> | number | null
     billDate?: DateTimeWithAggregatesFilter<"Branch"> | Date | string
+  }
+
+  export type CalculationProfileWhereInput = {
+    AND?: CalculationProfileWhereInput | CalculationProfileWhereInput[]
+    OR?: CalculationProfileWhereInput[]
+    NOT?: CalculationProfileWhereInput | CalculationProfileWhereInput[]
+    id?: IntFilter<"CalculationProfile"> | number
+    name?: StringFilter<"CalculationProfile"> | string
+    description?: StringNullableFilter<"CalculationProfile"> | string | null
+    isActive?: BoolFilter<"CalculationProfile"> | boolean
+    createdAt?: DateTimeFilter<"CalculationProfile"> | Date | string
+    updatedAt?: DateTimeFilter<"CalculationProfile"> | Date | string
+    formulas?: ModuleFormulaListRelationFilter
+    branches?: BranchListRelationFilter
+  }
+
+  export type CalculationProfileOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrderInput | SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    formulas?: ModuleFormulaOrderByRelationAggregateInput
+    branches?: BranchOrderByRelationAggregateInput
+  }
+
+  export type CalculationProfileWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    name?: string
+    AND?: CalculationProfileWhereInput | CalculationProfileWhereInput[]
+    OR?: CalculationProfileWhereInput[]
+    NOT?: CalculationProfileWhereInput | CalculationProfileWhereInput[]
+    description?: StringNullableFilter<"CalculationProfile"> | string | null
+    isActive?: BoolFilter<"CalculationProfile"> | boolean
+    createdAt?: DateTimeFilter<"CalculationProfile"> | Date | string
+    updatedAt?: DateTimeFilter<"CalculationProfile"> | Date | string
+    formulas?: ModuleFormulaListRelationFilter
+    branches?: BranchListRelationFilter
+  }, "id" | "name">
+
+  export type CalculationProfileOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrderInput | SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: CalculationProfileCountOrderByAggregateInput
+    _avg?: CalculationProfileAvgOrderByAggregateInput
+    _max?: CalculationProfileMaxOrderByAggregateInput
+    _min?: CalculationProfileMinOrderByAggregateInput
+    _sum?: CalculationProfileSumOrderByAggregateInput
+  }
+
+  export type CalculationProfileScalarWhereWithAggregatesInput = {
+    AND?: CalculationProfileScalarWhereWithAggregatesInput | CalculationProfileScalarWhereWithAggregatesInput[]
+    OR?: CalculationProfileScalarWhereWithAggregatesInput[]
+    NOT?: CalculationProfileScalarWhereWithAggregatesInput | CalculationProfileScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"CalculationProfile"> | number
+    name?: StringWithAggregatesFilter<"CalculationProfile"> | string
+    description?: StringNullableWithAggregatesFilter<"CalculationProfile"> | string | null
+    isActive?: BoolWithAggregatesFilter<"CalculationProfile"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"CalculationProfile"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"CalculationProfile"> | Date | string
+  }
+
+  export type ModuleFormulaWhereInput = {
+    AND?: ModuleFormulaWhereInput | ModuleFormulaWhereInput[]
+    OR?: ModuleFormulaWhereInput[]
+    NOT?: ModuleFormulaWhereInput | ModuleFormulaWhereInput[]
+    id?: IntFilter<"ModuleFormula"> | number
+    profileId?: IntFilter<"ModuleFormula"> | number
+    moduleName?: StringFilter<"ModuleFormula"> | string
+    formulas?: JsonFilter<"ModuleFormula">
+    createdAt?: DateTimeFilter<"ModuleFormula"> | Date | string
+    updatedAt?: DateTimeFilter<"ModuleFormula"> | Date | string
+    profile?: XOR<CalculationProfileRelationFilter, CalculationProfileWhereInput>
+  }
+
+  export type ModuleFormulaOrderByWithRelationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    moduleName?: SortOrder
+    formulas?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    profile?: CalculationProfileOrderByWithRelationInput
+  }
+
+  export type ModuleFormulaWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    profileId_moduleName?: ModuleFormulaProfileIdModuleNameCompoundUniqueInput
+    AND?: ModuleFormulaWhereInput | ModuleFormulaWhereInput[]
+    OR?: ModuleFormulaWhereInput[]
+    NOT?: ModuleFormulaWhereInput | ModuleFormulaWhereInput[]
+    profileId?: IntFilter<"ModuleFormula"> | number
+    moduleName?: StringFilter<"ModuleFormula"> | string
+    formulas?: JsonFilter<"ModuleFormula">
+    createdAt?: DateTimeFilter<"ModuleFormula"> | Date | string
+    updatedAt?: DateTimeFilter<"ModuleFormula"> | Date | string
+    profile?: XOR<CalculationProfileRelationFilter, CalculationProfileWhereInput>
+  }, "id" | "profileId_moduleName">
+
+  export type ModuleFormulaOrderByWithAggregationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    moduleName?: SortOrder
+    formulas?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ModuleFormulaCountOrderByAggregateInput
+    _avg?: ModuleFormulaAvgOrderByAggregateInput
+    _max?: ModuleFormulaMaxOrderByAggregateInput
+    _min?: ModuleFormulaMinOrderByAggregateInput
+    _sum?: ModuleFormulaSumOrderByAggregateInput
+  }
+
+  export type ModuleFormulaScalarWhereWithAggregatesInput = {
+    AND?: ModuleFormulaScalarWhereWithAggregatesInput | ModuleFormulaScalarWhereWithAggregatesInput[]
+    OR?: ModuleFormulaScalarWhereWithAggregatesInput[]
+    NOT?: ModuleFormulaScalarWhereWithAggregatesInput | ModuleFormulaScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"ModuleFormula"> | number
+    profileId?: IntWithAggregatesFilter<"ModuleFormula"> | number
+    moduleName?: StringWithAggregatesFilter<"ModuleFormula"> | string
+    formulas?: JsonWithAggregatesFilter<"ModuleFormula">
+    createdAt?: DateTimeWithAggregatesFilter<"ModuleFormula"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ModuleFormula"> | Date | string
   }
 
   export type OrderWhereInput = {
@@ -178602,6 +182223,7 @@ export namespace Prisma {
     touch?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     touchCode?: StringNullableFilter<"BarcodeMaster"> | string | null
     stoneCharge?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: StringNullableFilter<"BarcodeMaster"> | string | null
     tagWeight?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFilter<"BarcodeMaster"> | boolean
     status?: StringFilter<"BarcodeMaster"> | string
@@ -178627,6 +182249,7 @@ export namespace Prisma {
     stones?: BarcodeStoneListRelationFilter
     returnItem?: XOR<PurchaseReturnItemNullableRelationFilter, PurchaseReturnItemWhereInput> | null
     stockLedger?: StockLedgerListRelationFilter
+    editRequests?: BarcodeEditRequestListRelationFilter
   }
 
   export type BarcodeMasterOrderByWithRelationInput = {
@@ -178647,6 +182270,7 @@ export namespace Prisma {
     touch?: SortOrderInput | SortOrder
     touchCode?: SortOrderInput | SortOrder
     stoneCharge?: SortOrderInput | SortOrder
+    priceSpec?: SortOrderInput | SortOrder
     tagWeight?: SortOrderInput | SortOrder
     isTagWeightSet?: SortOrder
     status?: SortOrder
@@ -178672,6 +182296,7 @@ export namespace Prisma {
     stones?: BarcodeStoneOrderByRelationAggregateInput
     returnItem?: PurchaseReturnItemOrderByWithRelationInput
     stockLedger?: StockLedgerOrderByRelationAggregateInput
+    editRequests?: BarcodeEditRequestOrderByRelationAggregateInput
   }
 
   export type BarcodeMasterWhereUniqueInput = Prisma.AtLeast<{
@@ -178696,6 +182321,7 @@ export namespace Prisma {
     touch?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     touchCode?: StringNullableFilter<"BarcodeMaster"> | string | null
     stoneCharge?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: StringNullableFilter<"BarcodeMaster"> | string | null
     tagWeight?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFilter<"BarcodeMaster"> | boolean
     status?: StringFilter<"BarcodeMaster"> | string
@@ -178721,6 +182347,7 @@ export namespace Prisma {
     stones?: BarcodeStoneListRelationFilter
     returnItem?: XOR<PurchaseReturnItemNullableRelationFilter, PurchaseReturnItemWhereInput> | null
     stockLedger?: StockLedgerListRelationFilter
+    editRequests?: BarcodeEditRequestListRelationFilter
   }, "id" | "barcodeNo_branchId">
 
   export type BarcodeMasterOrderByWithAggregationInput = {
@@ -178741,6 +182368,7 @@ export namespace Prisma {
     touch?: SortOrderInput | SortOrder
     touchCode?: SortOrderInput | SortOrder
     stoneCharge?: SortOrderInput | SortOrder
+    priceSpec?: SortOrderInput | SortOrder
     tagWeight?: SortOrderInput | SortOrder
     isTagWeightSet?: SortOrder
     status?: SortOrder
@@ -178781,6 +182409,7 @@ export namespace Prisma {
     touch?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     touchCode?: StringNullableWithAggregatesFilter<"BarcodeMaster"> | string | null
     stoneCharge?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: StringNullableWithAggregatesFilter<"BarcodeMaster"> | string | null
     tagWeight?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolWithAggregatesFilter<"BarcodeMaster"> | boolean
     status?: StringWithAggregatesFilter<"BarcodeMaster"> | string
@@ -178991,6 +182620,89 @@ export namespace Prisma {
     details?: StringNullableWithAggregatesFilter<"BarcodeHistory"> | string | null
     userId?: IntNullableWithAggregatesFilter<"BarcodeHistory"> | number | null
     date?: DateTimeWithAggregatesFilter<"BarcodeHistory"> | Date | string
+  }
+
+  export type BarcodeEditRequestWhereInput = {
+    AND?: BarcodeEditRequestWhereInput | BarcodeEditRequestWhereInput[]
+    OR?: BarcodeEditRequestWhereInput[]
+    NOT?: BarcodeEditRequestWhereInput | BarcodeEditRequestWhereInput[]
+    id?: IntFilter<"BarcodeEditRequest"> | number
+    barcodeId?: IntFilter<"BarcodeEditRequest"> | number
+    requestedById?: IntFilter<"BarcodeEditRequest"> | number
+    adminId?: IntFilter<"BarcodeEditRequest"> | number
+    status?: StringFilter<"BarcodeEditRequest"> | string
+    reason?: StringNullableFilter<"BarcodeEditRequest"> | string | null
+    adminNote?: StringNullableFilter<"BarcodeEditRequest"> | string | null
+    createdAt?: DateTimeFilter<"BarcodeEditRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"BarcodeEditRequest"> | Date | string
+    barcode?: XOR<BarcodeMasterRelationFilter, BarcodeMasterWhereInput>
+    requestedBy?: XOR<UserRelationFilter, UserWhereInput>
+    admin?: XOR<UserRelationFilter, UserWhereInput>
+  }
+
+  export type BarcodeEditRequestOrderByWithRelationInput = {
+    id?: SortOrder
+    barcodeId?: SortOrder
+    requestedById?: SortOrder
+    adminId?: SortOrder
+    status?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    adminNote?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    barcode?: BarcodeMasterOrderByWithRelationInput
+    requestedBy?: UserOrderByWithRelationInput
+    admin?: UserOrderByWithRelationInput
+  }
+
+  export type BarcodeEditRequestWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: BarcodeEditRequestWhereInput | BarcodeEditRequestWhereInput[]
+    OR?: BarcodeEditRequestWhereInput[]
+    NOT?: BarcodeEditRequestWhereInput | BarcodeEditRequestWhereInput[]
+    barcodeId?: IntFilter<"BarcodeEditRequest"> | number
+    requestedById?: IntFilter<"BarcodeEditRequest"> | number
+    adminId?: IntFilter<"BarcodeEditRequest"> | number
+    status?: StringFilter<"BarcodeEditRequest"> | string
+    reason?: StringNullableFilter<"BarcodeEditRequest"> | string | null
+    adminNote?: StringNullableFilter<"BarcodeEditRequest"> | string | null
+    createdAt?: DateTimeFilter<"BarcodeEditRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"BarcodeEditRequest"> | Date | string
+    barcode?: XOR<BarcodeMasterRelationFilter, BarcodeMasterWhereInput>
+    requestedBy?: XOR<UserRelationFilter, UserWhereInput>
+    admin?: XOR<UserRelationFilter, UserWhereInput>
+  }, "id">
+
+  export type BarcodeEditRequestOrderByWithAggregationInput = {
+    id?: SortOrder
+    barcodeId?: SortOrder
+    requestedById?: SortOrder
+    adminId?: SortOrder
+    status?: SortOrder
+    reason?: SortOrderInput | SortOrder
+    adminNote?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: BarcodeEditRequestCountOrderByAggregateInput
+    _avg?: BarcodeEditRequestAvgOrderByAggregateInput
+    _max?: BarcodeEditRequestMaxOrderByAggregateInput
+    _min?: BarcodeEditRequestMinOrderByAggregateInput
+    _sum?: BarcodeEditRequestSumOrderByAggregateInput
+  }
+
+  export type BarcodeEditRequestScalarWhereWithAggregatesInput = {
+    AND?: BarcodeEditRequestScalarWhereWithAggregatesInput | BarcodeEditRequestScalarWhereWithAggregatesInput[]
+    OR?: BarcodeEditRequestScalarWhereWithAggregatesInput[]
+    NOT?: BarcodeEditRequestScalarWhereWithAggregatesInput | BarcodeEditRequestScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"BarcodeEditRequest"> | number
+    barcodeId?: IntWithAggregatesFilter<"BarcodeEditRequest"> | number
+    requestedById?: IntWithAggregatesFilter<"BarcodeEditRequest"> | number
+    adminId?: IntWithAggregatesFilter<"BarcodeEditRequest"> | number
+    status?: StringWithAggregatesFilter<"BarcodeEditRequest"> | string
+    reason?: StringNullableWithAggregatesFilter<"BarcodeEditRequest"> | string | null
+    adminNote?: StringNullableWithAggregatesFilter<"BarcodeEditRequest"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"BarcodeEditRequest"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"BarcodeEditRequest"> | Date | string
   }
 
   export type StockLedgerWhereInput = {
@@ -186674,6 +190386,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -186747,6 +190461,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -186817,6 +190533,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -186890,6 +190608,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -186991,6 +190711,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -187064,6 +190785,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -187134,6 +190856,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -187207,6 +190930,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -187279,6 +191003,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
   }
 
@@ -187322,7 +191047,135 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CalculationProfileCreateInput = {
+    name: string
+    description?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    formulas?: ModuleFormulaCreateNestedManyWithoutProfileInput
+    branches?: BranchCreateNestedManyWithoutCalculationProfileInput
+  }
+
+  export type CalculationProfileUncheckedCreateInput = {
+    id?: number
+    name: string
+    description?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    formulas?: ModuleFormulaUncheckedCreateNestedManyWithoutProfileInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCalculationProfileInput
+  }
+
+  export type CalculationProfileUpdateInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    formulas?: ModuleFormulaUpdateManyWithoutProfileNestedInput
+    branches?: BranchUpdateManyWithoutCalculationProfileNestedInput
+  }
+
+  export type CalculationProfileUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    formulas?: ModuleFormulaUncheckedUpdateManyWithoutProfileNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCalculationProfileNestedInput
+  }
+
+  export type CalculationProfileCreateManyInput = {
+    id?: number
+    name: string
+    description?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CalculationProfileUpdateManyMutationInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CalculationProfileUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModuleFormulaCreateInput = {
+    moduleName: string
+    formulas: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    profile: CalculationProfileCreateNestedOneWithoutFormulasInput
+  }
+
+  export type ModuleFormulaUncheckedCreateInput = {
+    id?: number
+    profileId: number
+    moduleName: string
+    formulas: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModuleFormulaUpdateInput = {
+    moduleName?: StringFieldUpdateOperationsInput | string
+    formulas?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: CalculationProfileUpdateOneRequiredWithoutFormulasNestedInput
+  }
+
+  export type ModuleFormulaUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    profileId?: IntFieldUpdateOperationsInput | number
+    moduleName?: StringFieldUpdateOperationsInput | string
+    formulas?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModuleFormulaCreateManyInput = {
+    id?: number
+    profileId: number
+    moduleName: string
+    formulas: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModuleFormulaUpdateManyMutationInput = {
+    moduleName?: StringFieldUpdateOperationsInput | string
+    formulas?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModuleFormulaUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    profileId?: IntFieldUpdateOperationsInput | number
+    moduleName?: StringFieldUpdateOperationsInput | string
+    formulas?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OrderCreateInput = {
@@ -194581,6 +198434,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -194602,6 +198456,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateInput = {
@@ -194622,6 +198477,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -194638,6 +198494,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUpdateInput = {
@@ -194652,6 +198509,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -194673,6 +198531,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateInput = {
@@ -194693,6 +198552,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -194709,6 +198569,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterCreateManyInput = {
@@ -194729,6 +198590,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -194755,6 +198617,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -194783,6 +198646,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -195001,6 +198865,84 @@ export namespace Prisma {
     details?: NullableStringFieldUpdateOperationsInput | string | null
     userId?: NullableIntFieldUpdateOperationsInput | number | null
     date?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BarcodeEditRequestCreateInput = {
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    barcode: BarcodeMasterCreateNestedOneWithoutEditRequestsInput
+    requestedBy: UserCreateNestedOneWithoutBarcodeEditRequestsRequestedInput
+    admin: UserCreateNestedOneWithoutBarcodeEditRequestsApprovedInput
+  }
+
+  export type BarcodeEditRequestUncheckedCreateInput = {
+    id?: number
+    barcodeId: number
+    requestedById: number
+    adminId: number
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BarcodeEditRequestUpdateInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    barcode?: BarcodeMasterUpdateOneRequiredWithoutEditRequestsNestedInput
+    requestedBy?: UserUpdateOneRequiredWithoutBarcodeEditRequestsRequestedNestedInput
+    admin?: UserUpdateOneRequiredWithoutBarcodeEditRequestsApprovedNestedInput
+  }
+
+  export type BarcodeEditRequestUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    adminId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BarcodeEditRequestCreateManyInput = {
+    id?: number
+    barcodeId: number
+    requestedById: number
+    adminId: number
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BarcodeEditRequestUpdateManyMutationInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BarcodeEditRequestUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    adminId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type StockLedgerCreateInput = {
@@ -203872,6 +207814,12 @@ export namespace Prisma {
     none?: SaleEditRequestWhereInput
   }
 
+  export type BarcodeEditRequestListRelationFilter = {
+    every?: BarcodeEditRequestWhereInput
+    some?: BarcodeEditRequestWhereInput
+    none?: BarcodeEditRequestWhereInput
+  }
+
   export type SchemeRegistrationListRelationFilter = {
     every?: SchemeRegistrationWhereInput
     some?: SchemeRegistrationWhereInput
@@ -204069,6 +208017,10 @@ export namespace Prisma {
   }
 
   export type SaleEditRequestOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type BarcodeEditRequestOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -204357,6 +208309,11 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
+  export type CalculationProfileNullableRelationFilter = {
+    is?: CalculationProfileWhereInput | null
+    isNot?: CalculationProfileWhereInput | null
+  }
+
   export type AdvancePlanMasterListRelationFilter = {
     every?: AdvancePlanMasterWhereInput
     some?: AdvancePlanMasterWhereInput
@@ -204597,6 +208554,7 @@ export namespace Prisma {
     gstin?: SortOrder
     currentFinancialYearId?: SortOrder
     invoiceSettings?: SortOrder
+    calculationProfileId?: SortOrder
     billDate?: SortOrder
   }
 
@@ -204606,6 +208564,7 @@ export namespace Prisma {
     refundLimit?: SortOrder
     defaultBankId?: SortOrder
     currentFinancialYearId?: SortOrder
+    calculationProfileId?: SortOrder
   }
 
   export type BranchMaxOrderByAggregateInput = {
@@ -204627,6 +208586,7 @@ export namespace Prisma {
     storeNumber?: SortOrder
     gstin?: SortOrder
     currentFinancialYearId?: SortOrder
+    calculationProfileId?: SortOrder
     billDate?: SortOrder
   }
 
@@ -204649,6 +208609,7 @@ export namespace Prisma {
     storeNumber?: SortOrder
     gstin?: SortOrder
     currentFinancialYearId?: SortOrder
+    calculationProfileId?: SortOrder
     billDate?: SortOrder
   }
 
@@ -204658,6 +208619,154 @@ export namespace Prisma {
     refundLimit?: SortOrder
     defaultBankId?: SortOrder
     currentFinancialYearId?: SortOrder
+    calculationProfileId?: SortOrder
+  }
+
+  export type ModuleFormulaListRelationFilter = {
+    every?: ModuleFormulaWhereInput
+    some?: ModuleFormulaWhereInput
+    none?: ModuleFormulaWhereInput
+  }
+
+  export type BranchListRelationFilter = {
+    every?: BranchWhereInput
+    some?: BranchWhereInput
+    none?: BranchWhereInput
+  }
+
+  export type ModuleFormulaOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type BranchOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type CalculationProfileCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CalculationProfileAvgOrderByAggregateInput = {
+    id?: SortOrder
+  }
+
+  export type CalculationProfileMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CalculationProfileMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    description?: SortOrder
+    isActive?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CalculationProfileSumOrderByAggregateInput = {
+    id?: SortOrder
+  }
+  export type JsonFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type CalculationProfileRelationFilter = {
+    is?: CalculationProfileWhereInput
+    isNot?: CalculationProfileWhereInput
+  }
+
+  export type ModuleFormulaProfileIdModuleNameCompoundUniqueInput = {
+    profileId: number
+    moduleName: string
+  }
+
+  export type ModuleFormulaCountOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    moduleName?: SortOrder
+    formulas?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ModuleFormulaAvgOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+  }
+
+  export type ModuleFormulaMaxOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    moduleName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ModuleFormulaMinOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    moduleName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ModuleFormulaSumOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
   }
 
   export type BranchRelationFilter = {
@@ -205132,12 +209241,6 @@ export namespace Prisma {
     none?: TransactionPostingWhereInput
   }
 
-  export type BranchListRelationFilter = {
-    every?: BranchWhereInput
-    some?: BranchWhereInput
-    none?: BranchWhereInput
-  }
-
   export type ProductOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -205147,10 +209250,6 @@ export namespace Prisma {
   }
 
   export type TransactionPostingOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type BranchOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -206979,28 +211078,6 @@ export namespace Prisma {
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
   }
-  export type JsonFilter<$PrismaModel = never> = 
-    | PatchUndefined<
-        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-  }
 
   export type PosterTemplateCountOrderByAggregateInput = {
     id?: SortOrder
@@ -207036,31 +211113,6 @@ export namespace Prisma {
 
   export type PosterTemplateSumOrderByAggregateInput = {
     id?: SortOrder
-  }
-  export type JsonWithAggregatesFilter<$PrismaModel = never> = 
-    | PatchUndefined<
-        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedJsonFilter<$PrismaModel>
-    _max?: NestedJsonFilter<$PrismaModel>
   }
 
   export type DepartmentNullableRelationFilter = {
@@ -209531,6 +213583,7 @@ export namespace Prisma {
     touch?: SortOrder
     touchCode?: SortOrder
     stoneCharge?: SortOrder
+    priceSpec?: SortOrder
     tagWeight?: SortOrder
     isTagWeightSet?: SortOrder
     status?: SortOrder
@@ -209584,6 +213637,7 @@ export namespace Prisma {
     touch?: SortOrder
     touchCode?: SortOrder
     stoneCharge?: SortOrder
+    priceSpec?: SortOrder
     tagWeight?: SortOrder
     isTagWeightSet?: SortOrder
     status?: SortOrder
@@ -209616,6 +213670,7 @@ export namespace Prisma {
     touch?: SortOrder
     touchCode?: SortOrder
     stoneCharge?: SortOrder
+    priceSpec?: SortOrder
     tagWeight?: SortOrder
     isTagWeightSet?: SortOrder
     status?: SortOrder
@@ -209787,6 +213842,56 @@ export namespace Prisma {
     id?: SortOrder
     barcodeId?: SortOrder
     userId?: SortOrder
+  }
+
+  export type BarcodeEditRequestCountOrderByAggregateInput = {
+    id?: SortOrder
+    barcodeId?: SortOrder
+    requestedById?: SortOrder
+    adminId?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    adminNote?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BarcodeEditRequestAvgOrderByAggregateInput = {
+    id?: SortOrder
+    barcodeId?: SortOrder
+    requestedById?: SortOrder
+    adminId?: SortOrder
+  }
+
+  export type BarcodeEditRequestMaxOrderByAggregateInput = {
+    id?: SortOrder
+    barcodeId?: SortOrder
+    requestedById?: SortOrder
+    adminId?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    adminNote?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BarcodeEditRequestMinOrderByAggregateInput = {
+    id?: SortOrder
+    barcodeId?: SortOrder
+    requestedById?: SortOrder
+    adminId?: SortOrder
+    status?: SortOrder
+    reason?: SortOrder
+    adminNote?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BarcodeEditRequestSumOrderByAggregateInput = {
+    id?: SortOrder
+    barcodeId?: SortOrder
+    requestedById?: SortOrder
+    adminId?: SortOrder
   }
 
   export type StockLedgerCountOrderByAggregateInput = {
@@ -215587,6 +219692,20 @@ export namespace Prisma {
     connect?: SaleEditRequestWhereUniqueInput | SaleEditRequestWhereUniqueInput[]
   }
 
+  export type BarcodeEditRequestCreateNestedManyWithoutAdminInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutAdminInput, BarcodeEditRequestUncheckedCreateWithoutAdminInput> | BarcodeEditRequestCreateWithoutAdminInput[] | BarcodeEditRequestUncheckedCreateWithoutAdminInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutAdminInput | BarcodeEditRequestCreateOrConnectWithoutAdminInput[]
+    createMany?: BarcodeEditRequestCreateManyAdminInputEnvelope
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+  }
+
+  export type BarcodeEditRequestCreateNestedManyWithoutRequestedByInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutRequestedByInput, BarcodeEditRequestUncheckedCreateWithoutRequestedByInput> | BarcodeEditRequestCreateWithoutRequestedByInput[] | BarcodeEditRequestUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutRequestedByInput | BarcodeEditRequestCreateOrConnectWithoutRequestedByInput[]
+    createMany?: BarcodeEditRequestCreateManyRequestedByInputEnvelope
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+  }
+
   export type SchemeRegistrationCreateNestedManyWithoutSalesmanInput = {
     create?: XOR<SchemeRegistrationCreateWithoutSalesmanInput, SchemeRegistrationUncheckedCreateWithoutSalesmanInput> | SchemeRegistrationCreateWithoutSalesmanInput[] | SchemeRegistrationUncheckedCreateWithoutSalesmanInput[]
     connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutSalesmanInput | SchemeRegistrationCreateOrConnectWithoutSalesmanInput[]
@@ -215953,6 +220072,20 @@ export namespace Prisma {
     connectOrCreate?: SaleEditRequestCreateOrConnectWithoutRequestedByInput | SaleEditRequestCreateOrConnectWithoutRequestedByInput[]
     createMany?: SaleEditRequestCreateManyRequestedByInputEnvelope
     connect?: SaleEditRequestWhereUniqueInput | SaleEditRequestWhereUniqueInput[]
+  }
+
+  export type BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutAdminInput, BarcodeEditRequestUncheckedCreateWithoutAdminInput> | BarcodeEditRequestCreateWithoutAdminInput[] | BarcodeEditRequestUncheckedCreateWithoutAdminInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutAdminInput | BarcodeEditRequestCreateOrConnectWithoutAdminInput[]
+    createMany?: BarcodeEditRequestCreateManyAdminInputEnvelope
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+  }
+
+  export type BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutRequestedByInput, BarcodeEditRequestUncheckedCreateWithoutRequestedByInput> | BarcodeEditRequestCreateWithoutRequestedByInput[] | BarcodeEditRequestUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutRequestedByInput | BarcodeEditRequestCreateOrConnectWithoutRequestedByInput[]
+    createMany?: BarcodeEditRequestCreateManyRequestedByInputEnvelope
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
   }
 
   export type SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput = {
@@ -216551,6 +220684,34 @@ export namespace Prisma {
     update?: SaleEditRequestUpdateWithWhereUniqueWithoutRequestedByInput | SaleEditRequestUpdateWithWhereUniqueWithoutRequestedByInput[]
     updateMany?: SaleEditRequestUpdateManyWithWhereWithoutRequestedByInput | SaleEditRequestUpdateManyWithWhereWithoutRequestedByInput[]
     deleteMany?: SaleEditRequestScalarWhereInput | SaleEditRequestScalarWhereInput[]
+  }
+
+  export type BarcodeEditRequestUpdateManyWithoutAdminNestedInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutAdminInput, BarcodeEditRequestUncheckedCreateWithoutAdminInput> | BarcodeEditRequestCreateWithoutAdminInput[] | BarcodeEditRequestUncheckedCreateWithoutAdminInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutAdminInput | BarcodeEditRequestCreateOrConnectWithoutAdminInput[]
+    upsert?: BarcodeEditRequestUpsertWithWhereUniqueWithoutAdminInput | BarcodeEditRequestUpsertWithWhereUniqueWithoutAdminInput[]
+    createMany?: BarcodeEditRequestCreateManyAdminInputEnvelope
+    set?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    disconnect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    delete?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    update?: BarcodeEditRequestUpdateWithWhereUniqueWithoutAdminInput | BarcodeEditRequestUpdateWithWhereUniqueWithoutAdminInput[]
+    updateMany?: BarcodeEditRequestUpdateManyWithWhereWithoutAdminInput | BarcodeEditRequestUpdateManyWithWhereWithoutAdminInput[]
+    deleteMany?: BarcodeEditRequestScalarWhereInput | BarcodeEditRequestScalarWhereInput[]
+  }
+
+  export type BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutRequestedByInput, BarcodeEditRequestUncheckedCreateWithoutRequestedByInput> | BarcodeEditRequestCreateWithoutRequestedByInput[] | BarcodeEditRequestUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutRequestedByInput | BarcodeEditRequestCreateOrConnectWithoutRequestedByInput[]
+    upsert?: BarcodeEditRequestUpsertWithWhereUniqueWithoutRequestedByInput | BarcodeEditRequestUpsertWithWhereUniqueWithoutRequestedByInput[]
+    createMany?: BarcodeEditRequestCreateManyRequestedByInputEnvelope
+    set?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    disconnect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    delete?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    update?: BarcodeEditRequestUpdateWithWhereUniqueWithoutRequestedByInput | BarcodeEditRequestUpdateWithWhereUniqueWithoutRequestedByInput[]
+    updateMany?: BarcodeEditRequestUpdateManyWithWhereWithoutRequestedByInput | BarcodeEditRequestUpdateManyWithWhereWithoutRequestedByInput[]
+    deleteMany?: BarcodeEditRequestScalarWhereInput | BarcodeEditRequestScalarWhereInput[]
   }
 
   export type SchemeRegistrationUpdateManyWithoutSalesmanNestedInput = {
@@ -217294,6 +221455,34 @@ export namespace Prisma {
     deleteMany?: SaleEditRequestScalarWhereInput | SaleEditRequestScalarWhereInput[]
   }
 
+  export type BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutAdminInput, BarcodeEditRequestUncheckedCreateWithoutAdminInput> | BarcodeEditRequestCreateWithoutAdminInput[] | BarcodeEditRequestUncheckedCreateWithoutAdminInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutAdminInput | BarcodeEditRequestCreateOrConnectWithoutAdminInput[]
+    upsert?: BarcodeEditRequestUpsertWithWhereUniqueWithoutAdminInput | BarcodeEditRequestUpsertWithWhereUniqueWithoutAdminInput[]
+    createMany?: BarcodeEditRequestCreateManyAdminInputEnvelope
+    set?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    disconnect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    delete?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    update?: BarcodeEditRequestUpdateWithWhereUniqueWithoutAdminInput | BarcodeEditRequestUpdateWithWhereUniqueWithoutAdminInput[]
+    updateMany?: BarcodeEditRequestUpdateManyWithWhereWithoutAdminInput | BarcodeEditRequestUpdateManyWithWhereWithoutAdminInput[]
+    deleteMany?: BarcodeEditRequestScalarWhereInput | BarcodeEditRequestScalarWhereInput[]
+  }
+
+  export type BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutRequestedByInput, BarcodeEditRequestUncheckedCreateWithoutRequestedByInput> | BarcodeEditRequestCreateWithoutRequestedByInput[] | BarcodeEditRequestUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutRequestedByInput | BarcodeEditRequestCreateOrConnectWithoutRequestedByInput[]
+    upsert?: BarcodeEditRequestUpsertWithWhereUniqueWithoutRequestedByInput | BarcodeEditRequestUpsertWithWhereUniqueWithoutRequestedByInput[]
+    createMany?: BarcodeEditRequestCreateManyRequestedByInputEnvelope
+    set?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    disconnect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    delete?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    update?: BarcodeEditRequestUpdateWithWhereUniqueWithoutRequestedByInput | BarcodeEditRequestUpdateWithWhereUniqueWithoutRequestedByInput[]
+    updateMany?: BarcodeEditRequestUpdateManyWithWhereWithoutRequestedByInput | BarcodeEditRequestUpdateManyWithWhereWithoutRequestedByInput[]
+    deleteMany?: BarcodeEditRequestScalarWhereInput | BarcodeEditRequestScalarWhereInput[]
+  }
+
   export type SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput = {
     create?: XOR<SchemeRegistrationCreateWithoutSalesmanInput, SchemeRegistrationUncheckedCreateWithoutSalesmanInput> | SchemeRegistrationCreateWithoutSalesmanInput[] | SchemeRegistrationUncheckedCreateWithoutSalesmanInput[]
     connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutSalesmanInput | SchemeRegistrationCreateOrConnectWithoutSalesmanInput[]
@@ -217613,6 +221802,12 @@ export namespace Prisma {
     update?: HallmarkReceiptUpdateWithWhereUniqueWithoutReceivedByInput | HallmarkReceiptUpdateWithWhereUniqueWithoutReceivedByInput[]
     updateMany?: HallmarkReceiptUpdateManyWithWhereWithoutReceivedByInput | HallmarkReceiptUpdateManyWithWhereWithoutReceivedByInput[]
     deleteMany?: HallmarkReceiptScalarWhereInput | HallmarkReceiptScalarWhereInput[]
+  }
+
+  export type CalculationProfileCreateNestedOneWithoutBranchesInput = {
+    create?: XOR<CalculationProfileCreateWithoutBranchesInput, CalculationProfileUncheckedCreateWithoutBranchesInput>
+    connectOrCreate?: CalculationProfileCreateOrConnectWithoutBranchesInput
+    connect?: CalculationProfileWhereUniqueInput
   }
 
   export type AdvancePlanMasterCreateNestedManyWithoutBranchInput = {
@@ -218303,6 +222498,16 @@ export namespace Prisma {
     connectOrCreate?: HallmarkReceiptCreateOrConnectWithoutBranchInput | HallmarkReceiptCreateOrConnectWithoutBranchInput[]
     createMany?: HallmarkReceiptCreateManyBranchInputEnvelope
     connect?: HallmarkReceiptWhereUniqueInput | HallmarkReceiptWhereUniqueInput[]
+  }
+
+  export type CalculationProfileUpdateOneWithoutBranchesNestedInput = {
+    create?: XOR<CalculationProfileCreateWithoutBranchesInput, CalculationProfileUncheckedCreateWithoutBranchesInput>
+    connectOrCreate?: CalculationProfileCreateOrConnectWithoutBranchesInput
+    upsert?: CalculationProfileUpsertWithoutBranchesInput
+    disconnect?: CalculationProfileWhereInput | boolean
+    delete?: CalculationProfileWhereInput | boolean
+    connect?: CalculationProfileWhereUniqueInput
+    update?: XOR<XOR<CalculationProfileUpdateToOneWithWhereWithoutBranchesInput, CalculationProfileUpdateWithoutBranchesInput>, CalculationProfileUncheckedUpdateWithoutBranchesInput>
   }
 
   export type AdvancePlanMasterUpdateManyWithoutBranchNestedInput = {
@@ -219675,6 +223880,104 @@ export namespace Prisma {
     update?: HallmarkReceiptUpdateWithWhereUniqueWithoutBranchInput | HallmarkReceiptUpdateWithWhereUniqueWithoutBranchInput[]
     updateMany?: HallmarkReceiptUpdateManyWithWhereWithoutBranchInput | HallmarkReceiptUpdateManyWithWhereWithoutBranchInput[]
     deleteMany?: HallmarkReceiptScalarWhereInput | HallmarkReceiptScalarWhereInput[]
+  }
+
+  export type ModuleFormulaCreateNestedManyWithoutProfileInput = {
+    create?: XOR<ModuleFormulaCreateWithoutProfileInput, ModuleFormulaUncheckedCreateWithoutProfileInput> | ModuleFormulaCreateWithoutProfileInput[] | ModuleFormulaUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: ModuleFormulaCreateOrConnectWithoutProfileInput | ModuleFormulaCreateOrConnectWithoutProfileInput[]
+    createMany?: ModuleFormulaCreateManyProfileInputEnvelope
+    connect?: ModuleFormulaWhereUniqueInput | ModuleFormulaWhereUniqueInput[]
+  }
+
+  export type BranchCreateNestedManyWithoutCalculationProfileInput = {
+    create?: XOR<BranchCreateWithoutCalculationProfileInput, BranchUncheckedCreateWithoutCalculationProfileInput> | BranchCreateWithoutCalculationProfileInput[] | BranchUncheckedCreateWithoutCalculationProfileInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutCalculationProfileInput | BranchCreateOrConnectWithoutCalculationProfileInput[]
+    createMany?: BranchCreateManyCalculationProfileInputEnvelope
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+  }
+
+  export type ModuleFormulaUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<ModuleFormulaCreateWithoutProfileInput, ModuleFormulaUncheckedCreateWithoutProfileInput> | ModuleFormulaCreateWithoutProfileInput[] | ModuleFormulaUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: ModuleFormulaCreateOrConnectWithoutProfileInput | ModuleFormulaCreateOrConnectWithoutProfileInput[]
+    createMany?: ModuleFormulaCreateManyProfileInputEnvelope
+    connect?: ModuleFormulaWhereUniqueInput | ModuleFormulaWhereUniqueInput[]
+  }
+
+  export type BranchUncheckedCreateNestedManyWithoutCalculationProfileInput = {
+    create?: XOR<BranchCreateWithoutCalculationProfileInput, BranchUncheckedCreateWithoutCalculationProfileInput> | BranchCreateWithoutCalculationProfileInput[] | BranchUncheckedCreateWithoutCalculationProfileInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutCalculationProfileInput | BranchCreateOrConnectWithoutCalculationProfileInput[]
+    createMany?: BranchCreateManyCalculationProfileInputEnvelope
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+  }
+
+  export type ModuleFormulaUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<ModuleFormulaCreateWithoutProfileInput, ModuleFormulaUncheckedCreateWithoutProfileInput> | ModuleFormulaCreateWithoutProfileInput[] | ModuleFormulaUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: ModuleFormulaCreateOrConnectWithoutProfileInput | ModuleFormulaCreateOrConnectWithoutProfileInput[]
+    upsert?: ModuleFormulaUpsertWithWhereUniqueWithoutProfileInput | ModuleFormulaUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: ModuleFormulaCreateManyProfileInputEnvelope
+    set?: ModuleFormulaWhereUniqueInput | ModuleFormulaWhereUniqueInput[]
+    disconnect?: ModuleFormulaWhereUniqueInput | ModuleFormulaWhereUniqueInput[]
+    delete?: ModuleFormulaWhereUniqueInput | ModuleFormulaWhereUniqueInput[]
+    connect?: ModuleFormulaWhereUniqueInput | ModuleFormulaWhereUniqueInput[]
+    update?: ModuleFormulaUpdateWithWhereUniqueWithoutProfileInput | ModuleFormulaUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: ModuleFormulaUpdateManyWithWhereWithoutProfileInput | ModuleFormulaUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: ModuleFormulaScalarWhereInput | ModuleFormulaScalarWhereInput[]
+  }
+
+  export type BranchUpdateManyWithoutCalculationProfileNestedInput = {
+    create?: XOR<BranchCreateWithoutCalculationProfileInput, BranchUncheckedCreateWithoutCalculationProfileInput> | BranchCreateWithoutCalculationProfileInput[] | BranchUncheckedCreateWithoutCalculationProfileInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutCalculationProfileInput | BranchCreateOrConnectWithoutCalculationProfileInput[]
+    upsert?: BranchUpsertWithWhereUniqueWithoutCalculationProfileInput | BranchUpsertWithWhereUniqueWithoutCalculationProfileInput[]
+    createMany?: BranchCreateManyCalculationProfileInputEnvelope
+    set?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    disconnect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    delete?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    update?: BranchUpdateWithWhereUniqueWithoutCalculationProfileInput | BranchUpdateWithWhereUniqueWithoutCalculationProfileInput[]
+    updateMany?: BranchUpdateManyWithWhereWithoutCalculationProfileInput | BranchUpdateManyWithWhereWithoutCalculationProfileInput[]
+    deleteMany?: BranchScalarWhereInput | BranchScalarWhereInput[]
+  }
+
+  export type ModuleFormulaUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<ModuleFormulaCreateWithoutProfileInput, ModuleFormulaUncheckedCreateWithoutProfileInput> | ModuleFormulaCreateWithoutProfileInput[] | ModuleFormulaUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: ModuleFormulaCreateOrConnectWithoutProfileInput | ModuleFormulaCreateOrConnectWithoutProfileInput[]
+    upsert?: ModuleFormulaUpsertWithWhereUniqueWithoutProfileInput | ModuleFormulaUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: ModuleFormulaCreateManyProfileInputEnvelope
+    set?: ModuleFormulaWhereUniqueInput | ModuleFormulaWhereUniqueInput[]
+    disconnect?: ModuleFormulaWhereUniqueInput | ModuleFormulaWhereUniqueInput[]
+    delete?: ModuleFormulaWhereUniqueInput | ModuleFormulaWhereUniqueInput[]
+    connect?: ModuleFormulaWhereUniqueInput | ModuleFormulaWhereUniqueInput[]
+    update?: ModuleFormulaUpdateWithWhereUniqueWithoutProfileInput | ModuleFormulaUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: ModuleFormulaUpdateManyWithWhereWithoutProfileInput | ModuleFormulaUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: ModuleFormulaScalarWhereInput | ModuleFormulaScalarWhereInput[]
+  }
+
+  export type BranchUncheckedUpdateManyWithoutCalculationProfileNestedInput = {
+    create?: XOR<BranchCreateWithoutCalculationProfileInput, BranchUncheckedCreateWithoutCalculationProfileInput> | BranchCreateWithoutCalculationProfileInput[] | BranchUncheckedCreateWithoutCalculationProfileInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutCalculationProfileInput | BranchCreateOrConnectWithoutCalculationProfileInput[]
+    upsert?: BranchUpsertWithWhereUniqueWithoutCalculationProfileInput | BranchUpsertWithWhereUniqueWithoutCalculationProfileInput[]
+    createMany?: BranchCreateManyCalculationProfileInputEnvelope
+    set?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    disconnect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    delete?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    update?: BranchUpdateWithWhereUniqueWithoutCalculationProfileInput | BranchUpdateWithWhereUniqueWithoutCalculationProfileInput[]
+    updateMany?: BranchUpdateManyWithWhereWithoutCalculationProfileInput | BranchUpdateManyWithWhereWithoutCalculationProfileInput[]
+    deleteMany?: BranchScalarWhereInput | BranchScalarWhereInput[]
+  }
+
+  export type CalculationProfileCreateNestedOneWithoutFormulasInput = {
+    create?: XOR<CalculationProfileCreateWithoutFormulasInput, CalculationProfileUncheckedCreateWithoutFormulasInput>
+    connectOrCreate?: CalculationProfileCreateOrConnectWithoutFormulasInput
+    connect?: CalculationProfileWhereUniqueInput
+  }
+
+  export type CalculationProfileUpdateOneRequiredWithoutFormulasNestedInput = {
+    create?: XOR<CalculationProfileCreateWithoutFormulasInput, CalculationProfileUncheckedCreateWithoutFormulasInput>
+    connectOrCreate?: CalculationProfileCreateOrConnectWithoutFormulasInput
+    upsert?: CalculationProfileUpsertWithoutFormulasInput
+    connect?: CalculationProfileWhereUniqueInput
+    update?: XOR<XOR<CalculationProfileUpdateToOneWithWhereWithoutFormulasInput, CalculationProfileUpdateWithoutFormulasInput>, CalculationProfileUncheckedUpdateWithoutFormulasInput>
   }
 
   export type BranchCreateNestedOneWithoutOrdersInput = {
@@ -225882,6 +230185,13 @@ export namespace Prisma {
     connect?: StockLedgerWhereUniqueInput | StockLedgerWhereUniqueInput[]
   }
 
+  export type BarcodeEditRequestCreateNestedManyWithoutBarcodeInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutBarcodeInput, BarcodeEditRequestUncheckedCreateWithoutBarcodeInput> | BarcodeEditRequestCreateWithoutBarcodeInput[] | BarcodeEditRequestUncheckedCreateWithoutBarcodeInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutBarcodeInput | BarcodeEditRequestCreateOrConnectWithoutBarcodeInput[]
+    createMany?: BarcodeEditRequestCreateManyBarcodeInputEnvelope
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+  }
+
   export type BarcodeHistoryUncheckedCreateNestedManyWithoutBarcodeInput = {
     create?: XOR<BarcodeHistoryCreateWithoutBarcodeInput, BarcodeHistoryUncheckedCreateWithoutBarcodeInput> | BarcodeHistoryCreateWithoutBarcodeInput[] | BarcodeHistoryUncheckedCreateWithoutBarcodeInput[]
     connectOrCreate?: BarcodeHistoryCreateOrConnectWithoutBarcodeInput | BarcodeHistoryCreateOrConnectWithoutBarcodeInput[]
@@ -225907,6 +230217,13 @@ export namespace Prisma {
     connectOrCreate?: StockLedgerCreateOrConnectWithoutBarcodeInput | StockLedgerCreateOrConnectWithoutBarcodeInput[]
     createMany?: StockLedgerCreateManyBarcodeInputEnvelope
     connect?: StockLedgerWhereUniqueInput | StockLedgerWhereUniqueInput[]
+  }
+
+  export type BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutBarcodeInput, BarcodeEditRequestUncheckedCreateWithoutBarcodeInput> | BarcodeEditRequestCreateWithoutBarcodeInput[] | BarcodeEditRequestUncheckedCreateWithoutBarcodeInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutBarcodeInput | BarcodeEditRequestCreateOrConnectWithoutBarcodeInput[]
+    createMany?: BarcodeEditRequestCreateManyBarcodeInputEnvelope
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
   }
 
   export type BarcodeHistoryUpdateManyWithoutBarcodeNestedInput = {
@@ -226051,6 +230368,20 @@ export namespace Prisma {
     deleteMany?: StockLedgerScalarWhereInput | StockLedgerScalarWhereInput[]
   }
 
+  export type BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutBarcodeInput, BarcodeEditRequestUncheckedCreateWithoutBarcodeInput> | BarcodeEditRequestCreateWithoutBarcodeInput[] | BarcodeEditRequestUncheckedCreateWithoutBarcodeInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutBarcodeInput | BarcodeEditRequestCreateOrConnectWithoutBarcodeInput[]
+    upsert?: BarcodeEditRequestUpsertWithWhereUniqueWithoutBarcodeInput | BarcodeEditRequestUpsertWithWhereUniqueWithoutBarcodeInput[]
+    createMany?: BarcodeEditRequestCreateManyBarcodeInputEnvelope
+    set?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    disconnect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    delete?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    update?: BarcodeEditRequestUpdateWithWhereUniqueWithoutBarcodeInput | BarcodeEditRequestUpdateWithWhereUniqueWithoutBarcodeInput[]
+    updateMany?: BarcodeEditRequestUpdateManyWithWhereWithoutBarcodeInput | BarcodeEditRequestUpdateManyWithWhereWithoutBarcodeInput[]
+    deleteMany?: BarcodeEditRequestScalarWhereInput | BarcodeEditRequestScalarWhereInput[]
+  }
+
   export type BarcodeHistoryUncheckedUpdateManyWithoutBarcodeNestedInput = {
     create?: XOR<BarcodeHistoryCreateWithoutBarcodeInput, BarcodeHistoryUncheckedCreateWithoutBarcodeInput> | BarcodeHistoryCreateWithoutBarcodeInput[] | BarcodeHistoryUncheckedCreateWithoutBarcodeInput[]
     connectOrCreate?: BarcodeHistoryCreateOrConnectWithoutBarcodeInput | BarcodeHistoryCreateOrConnectWithoutBarcodeInput[]
@@ -226101,6 +230432,20 @@ export namespace Prisma {
     update?: StockLedgerUpdateWithWhereUniqueWithoutBarcodeInput | StockLedgerUpdateWithWhereUniqueWithoutBarcodeInput[]
     updateMany?: StockLedgerUpdateManyWithWhereWithoutBarcodeInput | StockLedgerUpdateManyWithWhereWithoutBarcodeInput[]
     deleteMany?: StockLedgerScalarWhereInput | StockLedgerScalarWhereInput[]
+  }
+
+  export type BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput = {
+    create?: XOR<BarcodeEditRequestCreateWithoutBarcodeInput, BarcodeEditRequestUncheckedCreateWithoutBarcodeInput> | BarcodeEditRequestCreateWithoutBarcodeInput[] | BarcodeEditRequestUncheckedCreateWithoutBarcodeInput[]
+    connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutBarcodeInput | BarcodeEditRequestCreateOrConnectWithoutBarcodeInput[]
+    upsert?: BarcodeEditRequestUpsertWithWhereUniqueWithoutBarcodeInput | BarcodeEditRequestUpsertWithWhereUniqueWithoutBarcodeInput[]
+    createMany?: BarcodeEditRequestCreateManyBarcodeInputEnvelope
+    set?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    disconnect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    delete?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+    update?: BarcodeEditRequestUpdateWithWhereUniqueWithoutBarcodeInput | BarcodeEditRequestUpdateWithWhereUniqueWithoutBarcodeInput[]
+    updateMany?: BarcodeEditRequestUpdateManyWithWhereWithoutBarcodeInput | BarcodeEditRequestUpdateManyWithWhereWithoutBarcodeInput[]
+    deleteMany?: BarcodeEditRequestScalarWhereInput | BarcodeEditRequestScalarWhereInput[]
   }
 
   export type BranchCreateNestedOneWithoutBarcodeReversalsInput = {
@@ -226177,6 +230522,48 @@ export namespace Prisma {
     delete?: UserWhereInput | boolean
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutBarcodeHistoryInput, UserUpdateWithoutBarcodeHistoryInput>, UserUncheckedUpdateWithoutBarcodeHistoryInput>
+  }
+
+  export type BarcodeMasterCreateNestedOneWithoutEditRequestsInput = {
+    create?: XOR<BarcodeMasterCreateWithoutEditRequestsInput, BarcodeMasterUncheckedCreateWithoutEditRequestsInput>
+    connectOrCreate?: BarcodeMasterCreateOrConnectWithoutEditRequestsInput
+    connect?: BarcodeMasterWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutBarcodeEditRequestsRequestedInput = {
+    create?: XOR<UserCreateWithoutBarcodeEditRequestsRequestedInput, UserUncheckedCreateWithoutBarcodeEditRequestsRequestedInput>
+    connectOrCreate?: UserCreateOrConnectWithoutBarcodeEditRequestsRequestedInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutBarcodeEditRequestsApprovedInput = {
+    create?: XOR<UserCreateWithoutBarcodeEditRequestsApprovedInput, UserUncheckedCreateWithoutBarcodeEditRequestsApprovedInput>
+    connectOrCreate?: UserCreateOrConnectWithoutBarcodeEditRequestsApprovedInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type BarcodeMasterUpdateOneRequiredWithoutEditRequestsNestedInput = {
+    create?: XOR<BarcodeMasterCreateWithoutEditRequestsInput, BarcodeMasterUncheckedCreateWithoutEditRequestsInput>
+    connectOrCreate?: BarcodeMasterCreateOrConnectWithoutEditRequestsInput
+    upsert?: BarcodeMasterUpsertWithoutEditRequestsInput
+    connect?: BarcodeMasterWhereUniqueInput
+    update?: XOR<XOR<BarcodeMasterUpdateToOneWithWhereWithoutEditRequestsInput, BarcodeMasterUpdateWithoutEditRequestsInput>, BarcodeMasterUncheckedUpdateWithoutEditRequestsInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutBarcodeEditRequestsRequestedNestedInput = {
+    create?: XOR<UserCreateWithoutBarcodeEditRequestsRequestedInput, UserUncheckedCreateWithoutBarcodeEditRequestsRequestedInput>
+    connectOrCreate?: UserCreateOrConnectWithoutBarcodeEditRequestsRequestedInput
+    upsert?: UserUpsertWithoutBarcodeEditRequestsRequestedInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutBarcodeEditRequestsRequestedInput, UserUpdateWithoutBarcodeEditRequestsRequestedInput>, UserUncheckedUpdateWithoutBarcodeEditRequestsRequestedInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutBarcodeEditRequestsApprovedNestedInput = {
+    create?: XOR<UserCreateWithoutBarcodeEditRequestsApprovedInput, UserUncheckedCreateWithoutBarcodeEditRequestsApprovedInput>
+    connectOrCreate?: UserCreateOrConnectWithoutBarcodeEditRequestsApprovedInput
+    upsert?: UserUpsertWithoutBarcodeEditRequestsApprovedInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutBarcodeEditRequestsApprovedInput, UserUpdateWithoutBarcodeEditRequestsApprovedInput>, UserUncheckedUpdateWithoutBarcodeEditRequestsApprovedInput>
   }
 
   export type BarcodeMasterCreateNestedOneWithoutStockLedgerInput = {
@@ -230408,6 +234795,28 @@ export namespace Prisma {
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
+  export type NestedJsonFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type NestedDecimalNullableFilter<$PrismaModel = never> = {
     equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
@@ -230450,28 +234859,6 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
-  }
-  export type NestedJsonFilter<$PrismaModel = never> = 
-    | PatchUndefined<
-        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
-        Required<NestedJsonFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
-
-  export type NestedJsonFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
   export type NestedBoolNullableFilter<$PrismaModel = never> = {
@@ -230603,6 +234990,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -230623,6 +235011,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutCreatedByInput = {
@@ -230643,6 +235032,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -230658,6 +235048,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutCreatedByInput = {
@@ -230682,6 +235073,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -230702,6 +235094,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutLockedByInput = {
@@ -230722,6 +235115,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -230737,6 +235131,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutLockedByInput = {
@@ -231825,6 +236220,68 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type BarcodeEditRequestCreateWithoutAdminInput = {
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    barcode: BarcodeMasterCreateNestedOneWithoutEditRequestsInput
+    requestedBy: UserCreateNestedOneWithoutBarcodeEditRequestsRequestedInput
+  }
+
+  export type BarcodeEditRequestUncheckedCreateWithoutAdminInput = {
+    id?: number
+    barcodeId: number
+    requestedById: number
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BarcodeEditRequestCreateOrConnectWithoutAdminInput = {
+    where: BarcodeEditRequestWhereUniqueInput
+    create: XOR<BarcodeEditRequestCreateWithoutAdminInput, BarcodeEditRequestUncheckedCreateWithoutAdminInput>
+  }
+
+  export type BarcodeEditRequestCreateManyAdminInputEnvelope = {
+    data: BarcodeEditRequestCreateManyAdminInput | BarcodeEditRequestCreateManyAdminInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BarcodeEditRequestCreateWithoutRequestedByInput = {
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    barcode: BarcodeMasterCreateNestedOneWithoutEditRequestsInput
+    admin: UserCreateNestedOneWithoutBarcodeEditRequestsApprovedInput
+  }
+
+  export type BarcodeEditRequestUncheckedCreateWithoutRequestedByInput = {
+    id?: number
+    barcodeId: number
+    adminId: number
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BarcodeEditRequestCreateOrConnectWithoutRequestedByInput = {
+    where: BarcodeEditRequestWhereUniqueInput
+    create: XOR<BarcodeEditRequestCreateWithoutRequestedByInput, BarcodeEditRequestUncheckedCreateWithoutRequestedByInput>
+  }
+
+  export type BarcodeEditRequestCreateManyRequestedByInputEnvelope = {
+    data: BarcodeEditRequestCreateManyRequestedByInput | BarcodeEditRequestCreateManyRequestedByInput[]
+    skipDuplicates?: boolean
+  }
+
   export type SchemeRegistrationCreateWithoutSalesmanInput = {
     accountNumber: string
     startDate?: Date | string
@@ -232209,6 +236666,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -232281,6 +236739,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -233132,6 +237591,7 @@ export namespace Prisma {
     touch?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     touchCode?: StringNullableFilter<"BarcodeMaster"> | string | null
     stoneCharge?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: StringNullableFilter<"BarcodeMaster"> | string | null
     tagWeight?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFilter<"BarcodeMaster"> | boolean
     status?: StringFilter<"BarcodeMaster"> | string
@@ -234003,6 +238463,53 @@ export namespace Prisma {
     data: XOR<SaleEditRequestUpdateManyMutationInput, SaleEditRequestUncheckedUpdateManyWithoutRequestedByInput>
   }
 
+  export type BarcodeEditRequestUpsertWithWhereUniqueWithoutAdminInput = {
+    where: BarcodeEditRequestWhereUniqueInput
+    update: XOR<BarcodeEditRequestUpdateWithoutAdminInput, BarcodeEditRequestUncheckedUpdateWithoutAdminInput>
+    create: XOR<BarcodeEditRequestCreateWithoutAdminInput, BarcodeEditRequestUncheckedCreateWithoutAdminInput>
+  }
+
+  export type BarcodeEditRequestUpdateWithWhereUniqueWithoutAdminInput = {
+    where: BarcodeEditRequestWhereUniqueInput
+    data: XOR<BarcodeEditRequestUpdateWithoutAdminInput, BarcodeEditRequestUncheckedUpdateWithoutAdminInput>
+  }
+
+  export type BarcodeEditRequestUpdateManyWithWhereWithoutAdminInput = {
+    where: BarcodeEditRequestScalarWhereInput
+    data: XOR<BarcodeEditRequestUpdateManyMutationInput, BarcodeEditRequestUncheckedUpdateManyWithoutAdminInput>
+  }
+
+  export type BarcodeEditRequestScalarWhereInput = {
+    AND?: BarcodeEditRequestScalarWhereInput | BarcodeEditRequestScalarWhereInput[]
+    OR?: BarcodeEditRequestScalarWhereInput[]
+    NOT?: BarcodeEditRequestScalarWhereInput | BarcodeEditRequestScalarWhereInput[]
+    id?: IntFilter<"BarcodeEditRequest"> | number
+    barcodeId?: IntFilter<"BarcodeEditRequest"> | number
+    requestedById?: IntFilter<"BarcodeEditRequest"> | number
+    adminId?: IntFilter<"BarcodeEditRequest"> | number
+    status?: StringFilter<"BarcodeEditRequest"> | string
+    reason?: StringNullableFilter<"BarcodeEditRequest"> | string | null
+    adminNote?: StringNullableFilter<"BarcodeEditRequest"> | string | null
+    createdAt?: DateTimeFilter<"BarcodeEditRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"BarcodeEditRequest"> | Date | string
+  }
+
+  export type BarcodeEditRequestUpsertWithWhereUniqueWithoutRequestedByInput = {
+    where: BarcodeEditRequestWhereUniqueInput
+    update: XOR<BarcodeEditRequestUpdateWithoutRequestedByInput, BarcodeEditRequestUncheckedUpdateWithoutRequestedByInput>
+    create: XOR<BarcodeEditRequestCreateWithoutRequestedByInput, BarcodeEditRequestUncheckedCreateWithoutRequestedByInput>
+  }
+
+  export type BarcodeEditRequestUpdateWithWhereUniqueWithoutRequestedByInput = {
+    where: BarcodeEditRequestWhereUniqueInput
+    data: XOR<BarcodeEditRequestUpdateWithoutRequestedByInput, BarcodeEditRequestUncheckedUpdateWithoutRequestedByInput>
+  }
+
+  export type BarcodeEditRequestUpdateManyWithWhereWithoutRequestedByInput = {
+    where: BarcodeEditRequestScalarWhereInput
+    data: XOR<BarcodeEditRequestUpdateManyMutationInput, BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByInput>
+  }
+
   export type SchemeRegistrationUpsertWithWhereUniqueWithoutSalesmanInput = {
     where: SchemeRegistrationWhereUniqueInput
     update: XOR<SchemeRegistrationUpdateWithoutSalesmanInput, SchemeRegistrationUncheckedUpdateWithoutSalesmanInput>
@@ -234282,6 +238789,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -234354,6 +238862,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -234891,6 +239400,30 @@ export namespace Prisma {
     categoryId?: IntNullableFilter<"HallmarkReceipt"> | number | null
   }
 
+  export type CalculationProfileCreateWithoutBranchesInput = {
+    name: string
+    description?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    formulas?: ModuleFormulaCreateNestedManyWithoutProfileInput
+  }
+
+  export type CalculationProfileUncheckedCreateWithoutBranchesInput = {
+    id?: number
+    name: string
+    description?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    formulas?: ModuleFormulaUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type CalculationProfileCreateOrConnectWithoutBranchesInput = {
+    where: CalculationProfileWhereUniqueInput
+    create: XOR<CalculationProfileCreateWithoutBranchesInput, CalculationProfileUncheckedCreateWithoutBranchesInput>
+  }
+
   export type AdvancePlanMasterCreateWithoutBranchInput = {
     planName: string
     advanceFrom: Decimal | DecimalJsLike | number | string
@@ -234936,6 +239469,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -234956,6 +239490,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutBranchInput = {
@@ -234976,6 +239511,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -234991,6 +239527,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutBranchInput = {
@@ -236592,6 +241129,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -236663,6 +241202,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -237472,6 +242013,36 @@ export namespace Prisma {
   export type HallmarkReceiptCreateManyBranchInputEnvelope = {
     data: HallmarkReceiptCreateManyBranchInput | HallmarkReceiptCreateManyBranchInput[]
     skipDuplicates?: boolean
+  }
+
+  export type CalculationProfileUpsertWithoutBranchesInput = {
+    update: XOR<CalculationProfileUpdateWithoutBranchesInput, CalculationProfileUncheckedUpdateWithoutBranchesInput>
+    create: XOR<CalculationProfileCreateWithoutBranchesInput, CalculationProfileUncheckedCreateWithoutBranchesInput>
+    where?: CalculationProfileWhereInput
+  }
+
+  export type CalculationProfileUpdateToOneWithWhereWithoutBranchesInput = {
+    where?: CalculationProfileWhereInput
+    data: XOR<CalculationProfileUpdateWithoutBranchesInput, CalculationProfileUncheckedUpdateWithoutBranchesInput>
+  }
+
+  export type CalculationProfileUpdateWithoutBranchesInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    formulas?: ModuleFormulaUpdateManyWithoutProfileNestedInput
+  }
+
+  export type CalculationProfileUncheckedUpdateWithoutBranchesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    formulas?: ModuleFormulaUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type AdvancePlanMasterUpsertWithWhereUniqueWithoutBranchInput = {
@@ -238784,6 +243355,309 @@ export namespace Prisma {
     data: XOR<HallmarkReceiptUpdateManyMutationInput, HallmarkReceiptUncheckedUpdateManyWithoutBranchInput>
   }
 
+  export type ModuleFormulaCreateWithoutProfileInput = {
+    moduleName: string
+    formulas: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModuleFormulaUncheckedCreateWithoutProfileInput = {
+    id?: number
+    moduleName: string
+    formulas: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModuleFormulaCreateOrConnectWithoutProfileInput = {
+    where: ModuleFormulaWhereUniqueInput
+    create: XOR<ModuleFormulaCreateWithoutProfileInput, ModuleFormulaUncheckedCreateWithoutProfileInput>
+  }
+
+  export type ModuleFormulaCreateManyProfileInputEnvelope = {
+    data: ModuleFormulaCreateManyProfileInput | ModuleFormulaCreateManyProfileInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BranchCreateWithoutCalculationProfileInput = {
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: Date | string
+    advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
+    barcodeSetting?: BarcodeSettingCreateNestedOneWithoutBranchInput
+    biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
+    currentFinancialYear?: FinancialYearCreateNestedOneWithoutBranchesInput
+    defaultBank?: BankCreateNestedOneWithoutBranchesInput
+    ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    customers?: CustomerCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutBranchInput
+    challans?: DeliveryChallanCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutBranchInput
+    orders?: OrderCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderCreateNestedManyWithoutTargetBranchInput
+    payments?: PaymentCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherCreateNestedManyWithoutBranchInput
+    models?: ProductModelCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnCreateNestedManyWithoutBranchInput
+    quotations?: QuotationCreateNestedManyWithoutBranchInput
+    sales?: SaleCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferCreateNestedManyWithoutToBranchInput
+    stockVerifications?: StockVerificationCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherCreateNestedManyWithoutBranchInput
+    terminals?: TerminalCreateNestedManyWithoutBranchInput
+    users?: UserCreateNestedManyWithoutBranchInput
+    vouchers?: VoucherCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingCreateNestedOneWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelCreateNestedManyWithoutAllowedBranchesInput
+    destinationStockReceipts?: StockReceiptCreateNestedManyWithoutBranchInput
+    sourceStockReceipts?: StockReceiptCreateNestedManyWithoutFromBranchInput
+    outgoingOnlineSales?: OnlineSaleCreateNestedManyWithoutFromBranchInput
+    incomingOnlineSales?: OnlineSaleCreateNestedManyWithoutToBranchInput
+    destinationOnlineReceipts?: OnlineSaleReceiveCreateNestedManyWithoutBranchInput
+    sourceOnlineReceipts?: OnlineSaleReceiveCreateNestedManyWithoutFromBranchInput
+    customerRepairs?: CustomerRepairCreateNestedManyWithoutBranchInput
+    hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
+    hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutCalculationProfileInput = {
+    id?: number
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    defaultBankId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    currentFinancialYearId?: number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: Date | string
+    advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
+    barcodeSetting?: BarcodeSettingUncheckedCreateNestedOneWithoutBranchInput
+    biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    customers?: CustomerUncheckedCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutBranchInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutBranchInput
+    orders?: OrderUncheckedCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderUncheckedCreateNestedManyWithoutTargetBranchInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    models?: ProductModelUncheckedCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockUncheckedCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseUncheckedCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutBranchInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutBranchInput
+    sales?: SaleUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferUncheckedCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferUncheckedCreateNestedManyWithoutToBranchInput
+    stockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutBranchInput
+    users?: UserUncheckedCreateNestedManyWithoutBranchInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceUncheckedCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedCreateNestedOneWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    destinationStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutBranchInput
+    sourceStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutFromBranchInput
+    outgoingOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutFromBranchInput
+    incomingOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutToBranchInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutBranchInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutFromBranchInput
+    customerRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutBranchInput
+    hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
+    hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutCalculationProfileInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutCalculationProfileInput, BranchUncheckedCreateWithoutCalculationProfileInput>
+  }
+
+  export type BranchCreateManyCalculationProfileInputEnvelope = {
+    data: BranchCreateManyCalculationProfileInput | BranchCreateManyCalculationProfileInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ModuleFormulaUpsertWithWhereUniqueWithoutProfileInput = {
+    where: ModuleFormulaWhereUniqueInput
+    update: XOR<ModuleFormulaUpdateWithoutProfileInput, ModuleFormulaUncheckedUpdateWithoutProfileInput>
+    create: XOR<ModuleFormulaCreateWithoutProfileInput, ModuleFormulaUncheckedCreateWithoutProfileInput>
+  }
+
+  export type ModuleFormulaUpdateWithWhereUniqueWithoutProfileInput = {
+    where: ModuleFormulaWhereUniqueInput
+    data: XOR<ModuleFormulaUpdateWithoutProfileInput, ModuleFormulaUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type ModuleFormulaUpdateManyWithWhereWithoutProfileInput = {
+    where: ModuleFormulaScalarWhereInput
+    data: XOR<ModuleFormulaUpdateManyMutationInput, ModuleFormulaUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type ModuleFormulaScalarWhereInput = {
+    AND?: ModuleFormulaScalarWhereInput | ModuleFormulaScalarWhereInput[]
+    OR?: ModuleFormulaScalarWhereInput[]
+    NOT?: ModuleFormulaScalarWhereInput | ModuleFormulaScalarWhereInput[]
+    id?: IntFilter<"ModuleFormula"> | number
+    profileId?: IntFilter<"ModuleFormula"> | number
+    moduleName?: StringFilter<"ModuleFormula"> | string
+    formulas?: JsonFilter<"ModuleFormula">
+    createdAt?: DateTimeFilter<"ModuleFormula"> | Date | string
+    updatedAt?: DateTimeFilter<"ModuleFormula"> | Date | string
+  }
+
+  export type BranchUpsertWithWhereUniqueWithoutCalculationProfileInput = {
+    where: BranchWhereUniqueInput
+    update: XOR<BranchUpdateWithoutCalculationProfileInput, BranchUncheckedUpdateWithoutCalculationProfileInput>
+    create: XOR<BranchCreateWithoutCalculationProfileInput, BranchUncheckedCreateWithoutCalculationProfileInput>
+  }
+
+  export type BranchUpdateWithWhereUniqueWithoutCalculationProfileInput = {
+    where: BranchWhereUniqueInput
+    data: XOR<BranchUpdateWithoutCalculationProfileInput, BranchUncheckedUpdateWithoutCalculationProfileInput>
+  }
+
+  export type BranchUpdateManyWithWhereWithoutCalculationProfileInput = {
+    where: BranchScalarWhereInput
+    data: XOR<BranchUpdateManyMutationInput, BranchUncheckedUpdateManyWithoutCalculationProfileInput>
+  }
+
+  export type BranchScalarWhereInput = {
+    AND?: BranchScalarWhereInput | BranchScalarWhereInput[]
+    OR?: BranchScalarWhereInput[]
+    NOT?: BranchScalarWhereInput | BranchScalarWhereInput[]
+    id?: IntFilter<"Branch"> | number
+    name?: StringFilter<"Branch"> | string
+    type?: StringFilter<"Branch"> | string
+    address?: StringNullableFilter<"Branch"> | string | null
+    phone?: StringNullableFilter<"Branch"> | string | null
+    email?: StringNullableFilter<"Branch"> | string | null
+    isActive?: BoolFilter<"Branch"> | boolean
+    cashLimit?: DecimalFilter<"Branch"> | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFilter<"Branch"> | Decimal | DecimalJsLike | number | string
+    state?: StringNullableFilter<"Branch"> | string | null
+    country?: StringNullableFilter<"Branch"> | string | null
+    currencySymbol?: StringNullableFilter<"Branch"> | string | null
+    defaultBankId?: IntNullableFilter<"Branch"> | number | null
+    createdAt?: DateTimeFilter<"Branch"> | Date | string
+    updatedAt?: DateTimeFilter<"Branch"> | Date | string
+    storeNumber?: StringNullableFilter<"Branch"> | string | null
+    gstin?: StringNullableFilter<"Branch"> | string | null
+    currentFinancialYearId?: IntNullableFilter<"Branch"> | number | null
+    invoiceSettings?: JsonNullableFilter<"Branch">
+    calculationProfileId?: IntNullableFilter<"Branch"> | number | null
+    billDate?: DateTimeFilter<"Branch"> | Date | string
+  }
+
+  export type CalculationProfileCreateWithoutFormulasInput = {
+    name: string
+    description?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branches?: BranchCreateNestedManyWithoutCalculationProfileInput
+  }
+
+  export type CalculationProfileUncheckedCreateWithoutFormulasInput = {
+    id?: number
+    name: string
+    description?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branches?: BranchUncheckedCreateNestedManyWithoutCalculationProfileInput
+  }
+
+  export type CalculationProfileCreateOrConnectWithoutFormulasInput = {
+    where: CalculationProfileWhereUniqueInput
+    create: XOR<CalculationProfileCreateWithoutFormulasInput, CalculationProfileUncheckedCreateWithoutFormulasInput>
+  }
+
+  export type CalculationProfileUpsertWithoutFormulasInput = {
+    update: XOR<CalculationProfileUpdateWithoutFormulasInput, CalculationProfileUncheckedUpdateWithoutFormulasInput>
+    create: XOR<CalculationProfileCreateWithoutFormulasInput, CalculationProfileUncheckedCreateWithoutFormulasInput>
+    where?: CalculationProfileWhereInput
+  }
+
+  export type CalculationProfileUpdateToOneWithWhereWithoutFormulasInput = {
+    where?: CalculationProfileWhereInput
+    data: XOR<CalculationProfileUpdateWithoutFormulasInput, CalculationProfileUncheckedUpdateWithoutFormulasInput>
+  }
+
+  export type CalculationProfileUpdateWithoutFormulasInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branches?: BranchUpdateManyWithoutCalculationProfileNestedInput
+  }
+
+  export type CalculationProfileUncheckedUpdateWithoutFormulasInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branches?: BranchUncheckedUpdateManyWithoutCalculationProfileNestedInput
+  }
+
   export type BranchCreateWithoutOrdersInput = {
     name: string
     type?: string
@@ -238802,6 +243676,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -238874,6 +243749,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -238948,6 +243824,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -239020,6 +243897,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -239128,6 +244006,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -239200,6 +244079,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -239280,6 +244160,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -239352,6 +244233,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -239863,6 +244745,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -239935,6 +244818,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -240657,6 +245541,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -240729,6 +245614,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -241902,6 +246788,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -241974,6 +246861,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -242311,32 +247199,6 @@ export namespace Prisma {
     data: XOR<BranchUpdateManyMutationInput, BranchUncheckedUpdateManyWithoutAllowedCategoriesInput>
   }
 
-  export type BranchScalarWhereInput = {
-    AND?: BranchScalarWhereInput | BranchScalarWhereInput[]
-    OR?: BranchScalarWhereInput[]
-    NOT?: BranchScalarWhereInput | BranchScalarWhereInput[]
-    id?: IntFilter<"Branch"> | number
-    name?: StringFilter<"Branch"> | string
-    type?: StringFilter<"Branch"> | string
-    address?: StringNullableFilter<"Branch"> | string | null
-    phone?: StringNullableFilter<"Branch"> | string | null
-    email?: StringNullableFilter<"Branch"> | string | null
-    isActive?: BoolFilter<"Branch"> | boolean
-    cashLimit?: DecimalFilter<"Branch"> | Decimal | DecimalJsLike | number | string
-    refundLimit?: DecimalFilter<"Branch"> | Decimal | DecimalJsLike | number | string
-    state?: StringNullableFilter<"Branch"> | string | null
-    country?: StringNullableFilter<"Branch"> | string | null
-    currencySymbol?: StringNullableFilter<"Branch"> | string | null
-    defaultBankId?: IntNullableFilter<"Branch"> | number | null
-    createdAt?: DateTimeFilter<"Branch"> | Date | string
-    updatedAt?: DateTimeFilter<"Branch"> | Date | string
-    storeNumber?: StringNullableFilter<"Branch"> | string | null
-    gstin?: StringNullableFilter<"Branch"> | string | null
-    currentFinancialYearId?: IntNullableFilter<"Branch"> | number | null
-    invoiceSettings?: JsonNullableFilter<"Branch">
-    billDate?: DateTimeFilter<"Branch"> | Date | string
-  }
-
   export type HallmarkIssueUpsertWithWhereUniqueWithoutCategoryInput = {
     where: HallmarkIssueWhereUniqueInput
     update: XOR<HallmarkIssueUpdateWithoutCategoryInput, HallmarkIssueUncheckedUpdateWithoutCategoryInput>
@@ -242540,6 +247402,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -242560,6 +247423,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutProductInput = {
@@ -242579,6 +247443,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -242595,6 +247460,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutProductInput = {
@@ -244352,6 +249218,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -244424,6 +249291,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -244627,6 +249495,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -244699,6 +249568,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -244886,6 +249756,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -244906,6 +249777,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutPurchaseInput = {
@@ -244925,6 +249797,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -244941,6 +249814,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutPurchaseInput = {
@@ -244971,6 +249845,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -245043,6 +249918,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -245364,6 +250240,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -245436,6 +250313,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -245649,6 +250527,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -245669,6 +250548,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutPurchaseItemInput = {
@@ -245688,6 +250568,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -245704,6 +250585,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutPurchaseItemInput = {
@@ -245760,6 +250642,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -245832,6 +250716,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -246142,6 +251028,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -246214,6 +251102,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -246470,6 +251360,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -246490,6 +251381,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutSaleInput = {
@@ -246510,6 +251402,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -246525,6 +251418,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutSaleInput = {
@@ -246600,6 +251494,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -246672,6 +251567,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -246832,6 +251728,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceCreateNestedManyWithoutUserInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -246904,6 +251802,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutUserInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -247186,6 +252086,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -247258,6 +252159,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -247430,6 +252332,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceUpdateManyWithoutUserNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -247502,6 +252406,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutUserNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -248239,6 +253145,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceCreateNestedManyWithoutUserInput
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -248311,6 +253219,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutUserInput
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -248385,6 +253295,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceCreateNestedManyWithoutUserInput
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -248457,6 +253369,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutUserInput
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -248660,6 +253574,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceUpdateManyWithoutUserNestedInput
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -248732,6 +253648,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutUserNestedInput
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -248812,6 +253730,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceUpdateManyWithoutUserNestedInput
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -248884,6 +253804,8 @@ export namespace Prisma {
     salaryAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutUserNestedInput
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -249051,6 +253973,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -249123,6 +254046,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -249208,6 +254132,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -249280,6 +254205,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -249349,6 +254275,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -249421,6 +254348,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -249869,6 +254797,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -249941,6 +254870,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -250442,6 +255372,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -250514,6 +255445,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -250708,6 +255640,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -250780,6 +255713,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -251294,6 +256228,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -251366,6 +256302,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -251440,6 +256378,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -251512,6 +256452,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -251559,6 +256501,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -251631,6 +256574,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -251732,6 +256676,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -251804,6 +256750,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -251851,6 +256799,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -251923,6 +256872,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -252090,6 +257040,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -252162,6 +257114,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -252242,6 +257196,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -252314,6 +257270,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -252367,6 +257325,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -252439,6 +257398,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -252546,6 +257506,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -252618,6 +257580,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -252671,6 +257635,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -252743,6 +257708,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -253176,6 +258142,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -253248,6 +258215,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -253333,6 +258301,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -253405,6 +258374,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -253536,6 +258506,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -253608,6 +258580,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -253741,6 +258715,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -253813,6 +258789,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -253885,6 +258863,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -253957,6 +258936,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -254058,6 +259038,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -254130,6 +259111,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -254255,6 +259237,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -254327,6 +259311,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -254448,6 +259434,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -254520,6 +259508,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -254753,6 +259743,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -254825,6 +259817,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -254910,6 +259904,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -254982,6 +259978,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -255051,6 +260049,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -255123,6 +260123,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -255223,6 +260225,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -255295,6 +260299,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -255380,6 +260386,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -255452,6 +260460,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -255564,6 +260574,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -255636,6 +260648,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -255756,6 +260770,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -255828,6 +260844,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -256024,6 +261042,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -256096,6 +261116,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -256331,6 +261353,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -256403,6 +261427,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -256520,6 +261546,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -256592,6 +261620,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -256749,6 +261779,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -256821,6 +261853,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -257004,6 +262038,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -257076,6 +262112,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -257239,6 +262277,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -257311,6 +262351,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -257486,6 +262528,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -257558,6 +262602,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -257729,6 +262775,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -257801,6 +262849,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -257875,6 +262925,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -257947,6 +262999,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -258032,6 +263086,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -258104,6 +263160,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -258184,6 +263242,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -258256,6 +263316,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -258325,6 +263387,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -258397,6 +263461,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -258509,6 +263575,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -258581,6 +263649,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -258738,6 +263808,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -258810,6 +263882,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -258934,6 +264008,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -259006,6 +264082,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -259815,6 +264893,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -259887,6 +264966,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -260014,6 +265094,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -260086,6 +265167,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -260519,6 +265601,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -260591,6 +265674,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -260692,6 +265776,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -260764,6 +265850,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -260922,6 +266010,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -260994,6 +266083,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -261101,6 +266191,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -261173,6 +266265,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -261587,6 +266681,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -261658,6 +266753,7 @@ export namespace Prisma {
     storeNumber?: string | null
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -261754,6 +266850,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -261826,6 +266923,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -261996,6 +267094,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -262068,6 +267167,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -262559,6 +267659,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -262630,6 +267731,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -262965,6 +268067,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -263037,6 +268140,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -263138,6 +268242,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -263210,6 +268316,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -263284,6 +268392,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -263356,6 +268465,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -263467,6 +268577,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -263539,6 +268651,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -263613,6 +268727,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -263685,6 +268801,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -263770,6 +268888,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -263842,6 +268962,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -263922,6 +269044,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -263994,6 +269118,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -264063,6 +269189,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -264135,6 +269263,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -264220,6 +269350,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -264292,6 +269424,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -264329,6 +269463,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -264349,6 +269484,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutDesignInput = {
@@ -264368,6 +269504,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -264384,6 +269521,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutDesignInput = {
@@ -264539,6 +269677,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -264611,6 +269750,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -264755,6 +269895,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -264827,6 +269968,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -265220,6 +270362,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -265292,6 +270435,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -265977,6 +271121,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -266049,6 +271194,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -266226,6 +271372,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -266298,6 +271445,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -266507,6 +271655,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -266579,6 +271728,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -266801,6 +271951,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -266873,6 +272024,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -267419,6 +272571,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     barcodeSetting?: BarcodeSettingCreateNestedOneWithoutBranchInput
@@ -267491,6 +272644,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -267591,6 +272745,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -267663,6 +272819,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -267809,6 +272967,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -267881,6 +273041,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -268417,6 +273579,37 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type BarcodeEditRequestCreateWithoutBarcodeInput = {
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    requestedBy: UserCreateNestedOneWithoutBarcodeEditRequestsRequestedInput
+    admin: UserCreateNestedOneWithoutBarcodeEditRequestsApprovedInput
+  }
+
+  export type BarcodeEditRequestUncheckedCreateWithoutBarcodeInput = {
+    id?: number
+    requestedById: number
+    adminId: number
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BarcodeEditRequestCreateOrConnectWithoutBarcodeInput = {
+    where: BarcodeEditRequestWhereUniqueInput
+    create: XOR<BarcodeEditRequestCreateWithoutBarcodeInput, BarcodeEditRequestUncheckedCreateWithoutBarcodeInput>
+  }
+
+  export type BarcodeEditRequestCreateManyBarcodeInputEnvelope = {
+    data: BarcodeEditRequestCreateManyBarcodeInput | BarcodeEditRequestCreateManyBarcodeInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BarcodeHistoryUpsertWithWhereUniqueWithoutBarcodeInput = {
     where: BarcodeHistoryWhereUniqueInput
     update: XOR<BarcodeHistoryUpdateWithoutBarcodeInput, BarcodeHistoryUncheckedUpdateWithoutBarcodeInput>
@@ -268462,6 +273655,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     barcodeSetting?: BarcodeSettingUpdateOneWithoutBranchNestedInput
@@ -268534,6 +273728,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -268640,6 +273835,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -268712,6 +273909,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -268870,6 +274069,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -268942,6 +274143,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -269508,6 +274711,22 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"StockLedger"> | Date | string
   }
 
+  export type BarcodeEditRequestUpsertWithWhereUniqueWithoutBarcodeInput = {
+    where: BarcodeEditRequestWhereUniqueInput
+    update: XOR<BarcodeEditRequestUpdateWithoutBarcodeInput, BarcodeEditRequestUncheckedUpdateWithoutBarcodeInput>
+    create: XOR<BarcodeEditRequestCreateWithoutBarcodeInput, BarcodeEditRequestUncheckedCreateWithoutBarcodeInput>
+  }
+
+  export type BarcodeEditRequestUpdateWithWhereUniqueWithoutBarcodeInput = {
+    where: BarcodeEditRequestWhereUniqueInput
+    data: XOR<BarcodeEditRequestUpdateWithoutBarcodeInput, BarcodeEditRequestUncheckedUpdateWithoutBarcodeInput>
+  }
+
+  export type BarcodeEditRequestUpdateManyWithWhereWithoutBarcodeInput = {
+    where: BarcodeEditRequestScalarWhereInput
+    data: XOR<BarcodeEditRequestUpdateManyMutationInput, BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeInput>
+  }
+
   export type BranchCreateWithoutBarcodeReversalsInput = {
     name: string
     type?: string
@@ -269526,6 +274745,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeSetting?: BarcodeSettingCreateNestedOneWithoutBranchInput
@@ -269598,6 +274818,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -269770,6 +274991,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -269842,6 +275065,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -269901,6 +275126,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeSetting?: BarcodeSettingUpdateOneWithoutBranchNestedInput
@@ -269973,6 +275199,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -270157,6 +275384,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -270229,6 +275458,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -270266,6 +275497,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -270286,6 +275518,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutHistoryInput = {
@@ -270306,6 +275539,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -270321,6 +275555,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutHistoryInput = {
@@ -270372,6 +275607,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -270444,6 +275681,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -270497,6 +275736,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -270517,6 +275757,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutHistoryInput = {
@@ -270537,6 +275778,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -270552,6 +275794,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type UserUpsertWithoutBarcodeHistoryInput = {
@@ -270609,6 +275852,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -270681,6 +275926,782 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUncheckedUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    receivedStockReceipts?: StockReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    createdOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+    approvedOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutApprovedByNestedInput
+    receivedOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutReceivedByNestedInput
+    onlineSaleReceives?: OnlineSaleReceiveUncheckedUpdateManyWithoutReceivedByNestedInput
+    receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
+    issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
+    receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  }
+
+  export type BarcodeMasterCreateWithoutEditRequestsInput = {
+    barcodeNo: string
+    designCode?: string | null
+    huid?: string | null
+    purity?: string | null
+    grossWeight: Decimal | DecimalJsLike | number | string
+    stoneWeight?: Decimal | DecimalJsLike | number | string
+    netWeight: Decimal | DecimalJsLike | number | string
+    purchaseCost?: Decimal | DecimalJsLike | number | string | null
+    touch?: Decimal | DecimalJsLike | number | string | null
+    touchCode?: string | null
+    stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
+    tagWeight?: Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    quantity?: number
+    isLocked?: boolean
+    lockedAt?: Date | string | null
+    history?: BarcodeHistoryCreateNestedManyWithoutBarcodeInput
+    branch?: BranchCreateNestedOneWithoutBarcodesInput
+    createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
+    lockedBy?: UserCreateNestedOneWithoutLockedBarcodesInput
+    product?: ProductCreateNestedOneWithoutBarcodesInput
+    purchase?: PurchaseCreateNestedOneWithoutBarcodesInput
+    purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
+    purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
+    sale?: SaleCreateNestedOneWithoutBarcodesInput
+    stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
+    returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
+    stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+  }
+
+  export type BarcodeMasterUncheckedCreateWithoutEditRequestsInput = {
+    id?: number
+    barcodeNo: string
+    purchaseId?: number | null
+    purchaseItemId?: number | null
+    purchaseReturnId?: number | null
+    productId?: number | null
+    designId?: number | null
+    designCode?: string | null
+    huid?: string | null
+    purity?: string | null
+    grossWeight: Decimal | DecimalJsLike | number | string
+    stoneWeight?: Decimal | DecimalJsLike | number | string
+    netWeight: Decimal | DecimalJsLike | number | string
+    purchaseCost?: Decimal | DecimalJsLike | number | string | null
+    touch?: Decimal | DecimalJsLike | number | string | null
+    touchCode?: string | null
+    stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
+    tagWeight?: Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: boolean
+    status?: string
+    createdById?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchId?: number | null
+    saleId?: number | null
+    quantity?: number
+    isLocked?: boolean
+    lockedById?: number | null
+    lockedAt?: Date | string | null
+    history?: BarcodeHistoryUncheckedCreateNestedManyWithoutBarcodeInput
+    stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
+    returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
+    stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+  }
+
+  export type BarcodeMasterCreateOrConnectWithoutEditRequestsInput = {
+    where: BarcodeMasterWhereUniqueInput
+    create: XOR<BarcodeMasterCreateWithoutEditRequestsInput, BarcodeMasterUncheckedCreateWithoutEditRequestsInput>
+  }
+
+  export type UserCreateWithoutBarcodeEditRequestsRequestedInput = {
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutSalesmanInput
+    deals?: DealCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileCreateNestedOneWithoutUserInput
+    leads?: LeadCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    payrolls?: PayrollCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceCreateNestedManyWithoutUserInput
+    sales?: SaleCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
+    notes?: StickyNoteCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
+    verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    vouchers?: VoucherCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestCreateNestedManyWithoutRequestedByInput
+    receivedStockReceipts?: StockReceiptCreateNestedManyWithoutReceivedByInput
+    createdOnlineSales?: OnlineSaleCreateNestedManyWithoutCreatedByInput
+    approvedOnlineSales?: OnlineSaleCreateNestedManyWithoutApprovedByInput
+    receivedOnlineSales?: OnlineSaleCreateNestedManyWithoutReceivedByInput
+    onlineSaleReceives?: OnlineSaleReceiveCreateNestedManyWithoutReceivedByInput
+    receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
+    issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
+    receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+  }
+
+  export type UserUncheckedCreateWithoutBarcodeEditRequestsRequestedInput = {
+    id?: number
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    branchId?: number | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogUncheckedCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageUncheckedCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutSalesmanInput
+    deals?: DealUncheckedCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileUncheckedCreateNestedOneWithoutUserInput
+    leads?: LeadUncheckedCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestUncheckedCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestUncheckedCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    payrolls?: PayrollUncheckedCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueUncheckedCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemUncheckedCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutUserInput
+    sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
+    notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceUncheckedCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    receivedStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    createdOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutCreatedByInput
+    approvedOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutApprovedByInput
+    receivedOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutReceivedByInput
+    onlineSaleReceives?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutReceivedByInput
+    receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
+    issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
+    receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  }
+
+  export type UserCreateOrConnectWithoutBarcodeEditRequestsRequestedInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutBarcodeEditRequestsRequestedInput, UserUncheckedCreateWithoutBarcodeEditRequestsRequestedInput>
+  }
+
+  export type UserCreateWithoutBarcodeEditRequestsApprovedInput = {
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutSalesmanInput
+    deals?: DealCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileCreateNestedOneWithoutUserInput
+    leads?: LeadCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    payrolls?: PayrollCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceCreateNestedManyWithoutUserInput
+    sales?: SaleCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
+    notes?: StickyNoteCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
+    verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    vouchers?: VoucherCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestCreateNestedManyWithoutRequestedByInput
+    receivedStockReceipts?: StockReceiptCreateNestedManyWithoutReceivedByInput
+    createdOnlineSales?: OnlineSaleCreateNestedManyWithoutCreatedByInput
+    approvedOnlineSales?: OnlineSaleCreateNestedManyWithoutApprovedByInput
+    receivedOnlineSales?: OnlineSaleCreateNestedManyWithoutReceivedByInput
+    onlineSaleReceives?: OnlineSaleReceiveCreateNestedManyWithoutReceivedByInput
+    receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
+    issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
+    receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+  }
+
+  export type UserUncheckedCreateWithoutBarcodeEditRequestsApprovedInput = {
+    id?: number
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    branchId?: number | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogUncheckedCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageUncheckedCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutSalesmanInput
+    deals?: DealUncheckedCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileUncheckedCreateNestedOneWithoutUserInput
+    leads?: LeadUncheckedCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestUncheckedCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestUncheckedCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    payrolls?: PayrollUncheckedCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueUncheckedCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemUncheckedCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutUserInput
+    sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
+    notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceUncheckedCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    receivedStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    createdOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutCreatedByInput
+    approvedOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutApprovedByInput
+    receivedOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutReceivedByInput
+    onlineSaleReceives?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutReceivedByInput
+    receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
+    issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
+    receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  }
+
+  export type UserCreateOrConnectWithoutBarcodeEditRequestsApprovedInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutBarcodeEditRequestsApprovedInput, UserUncheckedCreateWithoutBarcodeEditRequestsApprovedInput>
+  }
+
+  export type BarcodeMasterUpsertWithoutEditRequestsInput = {
+    update: XOR<BarcodeMasterUpdateWithoutEditRequestsInput, BarcodeMasterUncheckedUpdateWithoutEditRequestsInput>
+    create: XOR<BarcodeMasterCreateWithoutEditRequestsInput, BarcodeMasterUncheckedCreateWithoutEditRequestsInput>
+    where?: BarcodeMasterWhereInput
+  }
+
+  export type BarcodeMasterUpdateToOneWithWhereWithoutEditRequestsInput = {
+    where?: BarcodeMasterWhereInput
+    data: XOR<BarcodeMasterUpdateWithoutEditRequestsInput, BarcodeMasterUncheckedUpdateWithoutEditRequestsInput>
+  }
+
+  export type BarcodeMasterUpdateWithoutEditRequestsInput = {
+    barcodeNo?: StringFieldUpdateOperationsInput | string
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    huid?: NullableStringFieldUpdateOperationsInput | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    stoneWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    netWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    purchaseCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
+    tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    quantity?: IntFieldUpdateOperationsInput | number
+    isLocked?: BoolFieldUpdateOperationsInput | boolean
+    lockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    history?: BarcodeHistoryUpdateManyWithoutBarcodeNestedInput
+    branch?: BranchUpdateOneWithoutBarcodesNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
+    lockedBy?: UserUpdateOneWithoutLockedBarcodesNestedInput
+    product?: ProductUpdateOneWithoutBarcodesNestedInput
+    purchase?: PurchaseUpdateOneWithoutBarcodesNestedInput
+    purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
+    purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
+    sale?: SaleUpdateOneWithoutBarcodesNestedInput
+    stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
+    returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
+    stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+  }
+
+  export type BarcodeMasterUncheckedUpdateWithoutEditRequestsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeNo?: StringFieldUpdateOperationsInput | string
+    purchaseId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseItemId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseReturnId?: NullableIntFieldUpdateOperationsInput | number | null
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    designId?: NullableIntFieldUpdateOperationsInput | number | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    huid?: NullableStringFieldUpdateOperationsInput | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    stoneWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    netWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    purchaseCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
+    tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    saleId?: NullableIntFieldUpdateOperationsInput | number | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    isLocked?: BoolFieldUpdateOperationsInput | boolean
+    lockedById?: NullableIntFieldUpdateOperationsInput | number | null
+    lockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    history?: BarcodeHistoryUncheckedUpdateManyWithoutBarcodeNestedInput
+    stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
+    returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
+    stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+  }
+
+  export type UserUpsertWithoutBarcodeEditRequestsRequestedInput = {
+    update: XOR<UserUpdateWithoutBarcodeEditRequestsRequestedInput, UserUncheckedUpdateWithoutBarcodeEditRequestsRequestedInput>
+    create: XOR<UserCreateWithoutBarcodeEditRequestsRequestedInput, UserUncheckedCreateWithoutBarcodeEditRequestsRequestedInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutBarcodeEditRequestsRequestedInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutBarcodeEditRequestsRequestedInput, UserUncheckedUpdateWithoutBarcodeEditRequestsRequestedInput>
+  }
+
+  export type UserUpdateWithoutBarcodeEditRequestsRequestedInput = {
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUpdateOneWithoutUserNestedInput
+    leads?: LeadUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUpdateManyWithoutUserNestedInput
+    sales?: SaleUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
+    verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    vouchers?: VoucherUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUpdateManyWithoutRequestedByNestedInput
+    receivedStockReceipts?: StockReceiptUpdateManyWithoutReceivedByNestedInput
+    createdOnlineSales?: OnlineSaleUpdateManyWithoutCreatedByNestedInput
+    approvedOnlineSales?: OnlineSaleUpdateManyWithoutApprovedByNestedInput
+    receivedOnlineSales?: OnlineSaleUpdateManyWithoutReceivedByNestedInput
+    onlineSaleReceives?: OnlineSaleReceiveUpdateManyWithoutReceivedByNestedInput
+    receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
+    issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
+    receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutBarcodeEditRequestsRequestedInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUncheckedUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUncheckedUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUncheckedUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUncheckedUpdateOneWithoutUserNestedInput
+    leads?: LeadUncheckedUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUncheckedUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUncheckedUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUncheckedUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUncheckedUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUncheckedUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUncheckedUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutUserNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUncheckedUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    receivedStockReceipts?: StockReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    createdOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+    approvedOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutApprovedByNestedInput
+    receivedOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutReceivedByNestedInput
+    onlineSaleReceives?: OnlineSaleReceiveUncheckedUpdateManyWithoutReceivedByNestedInput
+    receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
+    issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
+    receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  }
+
+  export type UserUpsertWithoutBarcodeEditRequestsApprovedInput = {
+    update: XOR<UserUpdateWithoutBarcodeEditRequestsApprovedInput, UserUncheckedUpdateWithoutBarcodeEditRequestsApprovedInput>
+    create: XOR<UserCreateWithoutBarcodeEditRequestsApprovedInput, UserUncheckedCreateWithoutBarcodeEditRequestsApprovedInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutBarcodeEditRequestsApprovedInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutBarcodeEditRequestsApprovedInput, UserUncheckedUpdateWithoutBarcodeEditRequestsApprovedInput>
+  }
+
+  export type UserUpdateWithoutBarcodeEditRequestsApprovedInput = {
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUpdateOneWithoutUserNestedInput
+    leads?: LeadUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUpdateManyWithoutUserNestedInput
+    sales?: SaleUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
+    verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    vouchers?: VoucherUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUpdateManyWithoutRequestedByNestedInput
+    receivedStockReceipts?: StockReceiptUpdateManyWithoutReceivedByNestedInput
+    createdOnlineSales?: OnlineSaleUpdateManyWithoutCreatedByNestedInput
+    approvedOnlineSales?: OnlineSaleUpdateManyWithoutApprovedByNestedInput
+    receivedOnlineSales?: OnlineSaleUpdateManyWithoutReceivedByNestedInput
+    onlineSaleReceives?: OnlineSaleReceiveUpdateManyWithoutReceivedByNestedInput
+    receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
+    issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
+    receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutBarcodeEditRequestsApprovedInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUncheckedUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUncheckedUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUncheckedUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUncheckedUpdateOneWithoutUserNestedInput
+    leads?: LeadUncheckedUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUncheckedUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUncheckedUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUncheckedUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUncheckedUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUncheckedUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUncheckedUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutUserNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -270718,6 +276739,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -270738,6 +276760,7 @@ export namespace Prisma {
     sale?: SaleCreateNestedOneWithoutBarcodesInput
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutStockLedgerInput = {
@@ -270758,6 +276781,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -270773,6 +276797,7 @@ export namespace Prisma {
     history?: BarcodeHistoryUncheckedCreateNestedManyWithoutBarcodeInput
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutStockLedgerInput = {
@@ -270803,6 +276828,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -270823,6 +276849,7 @@ export namespace Prisma {
     sale?: SaleUpdateOneWithoutBarcodesNestedInput
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutStockLedgerInput = {
@@ -270843,6 +276870,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -270858,6 +276886,7 @@ export namespace Prisma {
     history?: BarcodeHistoryUncheckedUpdateManyWithoutBarcodeNestedInput
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type CategoryCreateWithoutLabelTemplateInput = {
@@ -271163,6 +277192,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -271235,6 +277265,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -271320,6 +277351,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -271392,6 +277424,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -271786,6 +277819,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -271806,6 +277840,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutPurchaseReturnInput = {
@@ -271825,6 +277860,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -271841,6 +277877,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutPurchaseReturnInput = {
@@ -271871,6 +277908,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -271943,6 +277981,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -272245,6 +278284,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -272317,6 +278357,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -272576,6 +278617,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -272596,6 +278638,7 @@ export namespace Prisma {
     sale?: SaleCreateNestedOneWithoutBarcodesInput
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutReturnItemInput = {
@@ -272616,6 +278659,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -272631,6 +278675,7 @@ export namespace Prisma {
     history?: BarcodeHistoryUncheckedCreateNestedManyWithoutBarcodeInput
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutReturnItemInput = {
@@ -272827,6 +278872,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -272847,6 +278893,7 @@ export namespace Prisma {
     sale?: SaleUpdateOneWithoutBarcodesNestedInput
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutReturnItemInput = {
@@ -272867,6 +278914,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -272882,6 +278930,7 @@ export namespace Prisma {
     history?: BarcodeHistoryUncheckedUpdateManyWithoutBarcodeNestedInput
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type ProductUpsertWithoutPurchaseReturnItemsInput = {
@@ -273934,6 +279983,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -273954,6 +280004,7 @@ export namespace Prisma {
     sale?: SaleCreateNestedOneWithoutBarcodesInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutStonesInput = {
@@ -273974,6 +280025,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -273989,6 +280041,7 @@ export namespace Prisma {
     history?: BarcodeHistoryUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutStonesInput = {
@@ -274059,6 +280112,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -274079,6 +280133,7 @@ export namespace Prisma {
     sale?: SaleUpdateOneWithoutBarcodesNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutStonesInput = {
@@ -274099,6 +280154,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -274114,6 +280170,7 @@ export namespace Prisma {
     history?: BarcodeHistoryUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type StoneMasterUpsertWithoutBarcodeStonesInput = {
@@ -274962,6 +281019,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
@@ -275034,6 +281093,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
@@ -275119,6 +281180,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
@@ -275191,6 +281254,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
@@ -275362,6 +281427,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
@@ -275434,6 +281501,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
@@ -275519,6 +281588,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
@@ -275591,6 +281662,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
@@ -275633,6 +281706,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -275705,6 +281779,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -275790,6 +281865,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -275862,6 +281938,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -276174,6 +282251,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -276246,6 +282324,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -276459,6 +282538,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -276531,6 +282612,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -276654,6 +282737,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -276726,6 +282810,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -276963,6 +283048,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -277035,6 +283122,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -277461,6 +283550,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -277533,6 +283623,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -277634,6 +283725,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -277706,6 +283799,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -277807,6 +283902,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -277879,6 +283975,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -277986,6 +284083,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -278058,6 +284157,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -278440,6 +284541,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
     barcodeSetting?: BarcodeSettingCreateNestedOneWithoutBranchInput
@@ -278512,6 +284614,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -278654,6 +284757,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
     barcodeSetting?: BarcodeSettingUpdateOneWithoutBranchNestedInput
@@ -278726,6 +284830,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -278839,6 +284944,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -278911,6 +285017,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -279071,6 +285178,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -279143,6 +285252,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -279281,6 +285392,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -279353,6 +285465,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -279525,6 +285638,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -279597,6 +285712,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -279656,6 +285773,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -279728,6 +285846,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -280174,6 +286293,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -280246,6 +286366,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -280505,6 +286626,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -280577,6 +286699,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -280741,6 +286864,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -280813,6 +286938,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -280942,6 +287069,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -281014,6 +287142,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -281196,6 +287325,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -281268,6 +287399,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -281745,6 +287878,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -281817,6 +287951,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -281997,6 +288132,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -282069,6 +288206,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -282157,6 +288296,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -282229,6 +288369,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -282427,6 +288568,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -282499,6 +288642,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -282878,6 +289023,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -282950,6 +289096,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -283096,6 +289243,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -283168,6 +289317,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -283252,6 +289403,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -283324,6 +289476,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -283482,6 +289635,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -283554,6 +289709,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -283933,6 +290090,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -284005,6 +290163,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -284152,6 +290311,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -284224,6 +290385,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -284282,6 +290445,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -284354,6 +290518,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -284513,6 +290678,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -284585,6 +290752,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -284627,6 +290796,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -284699,6 +290869,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -284845,6 +291016,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -284917,6 +291090,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -284976,6 +291151,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -285048,6 +291224,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -285206,6 +291383,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -285278,6 +291457,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -285321,6 +291502,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -285393,6 +291575,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -285547,6 +291730,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -285619,6 +291803,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -285745,6 +291930,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -285817,6 +292003,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -285978,6 +292165,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
@@ -286050,6 +292239,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
     receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
@@ -286172,6 +292363,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -286244,6 +292436,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -286417,6 +292610,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
@@ -286489,6 +292684,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
     receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
@@ -286879,6 +293076,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -286951,6 +293150,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -287025,6 +293226,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -287097,6 +293300,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -287218,6 +293423,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -287290,6 +293497,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -287370,6 +293579,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -287442,6 +293653,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -287731,6 +293944,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -287803,6 +294018,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -287877,6 +294094,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -287949,6 +294168,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -288224,6 +294445,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -288296,6 +294519,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -288376,6 +294601,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -288448,6 +294675,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -288490,6 +294719,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -288562,6 +294792,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -288636,6 +294867,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -288708,6 +294940,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -288855,6 +295088,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -288927,6 +295162,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -289096,6 +295333,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -289168,6 +295406,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -289248,6 +295487,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -289320,6 +295560,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -289479,6 +295720,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -289551,6 +295794,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -290362,6 +296607,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -290434,6 +296681,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -290508,6 +296757,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -290580,6 +296831,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -290627,6 +296880,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -290699,6 +296953,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -290800,6 +297055,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -290872,6 +297129,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -290919,6 +297178,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -290991,6 +297251,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -291158,6 +297419,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -291230,6 +297493,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -291310,6 +297575,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -291382,6 +297649,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -291435,6 +297704,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -291507,6 +297777,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -291614,6 +297885,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -291686,6 +297959,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -291739,6 +298014,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -291811,6 +298087,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -292244,6 +298521,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -292316,6 +298594,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -292390,6 +298669,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -292462,6 +298742,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -292609,6 +298890,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -292681,6 +298964,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -292850,6 +299135,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -292922,6 +299208,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -293002,6 +299289,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -293074,6 +299362,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -293233,6 +299522,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -293305,6 +299596,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -294149,6 +300442,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -294221,6 +300515,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -294322,6 +300617,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -294394,6 +300691,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -294557,6 +300856,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -294629,6 +300929,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -294736,6 +301037,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -294808,6 +301111,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -294885,6 +301190,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -294957,6 +301263,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -295106,6 +301413,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -295178,6 +301487,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -295334,6 +301645,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -295406,6 +301718,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -295567,6 +301880,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -295639,6 +301954,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -295911,6 +302228,7 @@ export namespace Prisma {
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: Date | string
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -295983,6 +302301,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -296174,6 +302493,8 @@ export namespace Prisma {
     sales?: SaleCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
     notes?: StickyNoteCreateNestedManyWithoutUserInput
@@ -296246,6 +302567,8 @@ export namespace Prisma {
     sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
     editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
     editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
     schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
     sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
     notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
@@ -296363,6 +302686,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -296435,6 +302759,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -296644,6 +302969,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -296716,6 +303043,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -297038,6 +303367,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -297069,6 +303399,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -297464,6 +303795,28 @@ export namespace Prisma {
   export type SaleEditRequestCreateManyRequestedByInput = {
     id?: number
     saleId: number
+    adminId: number
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BarcodeEditRequestCreateManyAdminInput = {
+    id?: number
+    barcodeId: number
+    requestedById: number
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BarcodeEditRequestCreateManyRequestedByInput = {
+    id?: number
+    barcodeId: number
     adminId: number
     status?: string
     reason?: string | null
@@ -297936,6 +304289,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -297956,6 +304310,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutCreatedByInput = {
@@ -297976,6 +304331,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -297991,6 +304347,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutCreatedByInput = {
@@ -298011,6 +304368,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -298036,6 +304394,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -298056,6 +304415,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutLockedByInput = {
@@ -298076,6 +304436,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -298091,6 +304452,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutLockedByInput = {
@@ -298111,6 +304473,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -299294,6 +305657,70 @@ export namespace Prisma {
   export type SaleEditRequestUncheckedUpdateManyWithoutRequestedByInput = {
     id?: IntFieldUpdateOperationsInput | number
     saleId?: IntFieldUpdateOperationsInput | number
+    adminId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BarcodeEditRequestUpdateWithoutAdminInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    barcode?: BarcodeMasterUpdateOneRequiredWithoutEditRequestsNestedInput
+    requestedBy?: UserUpdateOneRequiredWithoutBarcodeEditRequestsRequestedNestedInput
+  }
+
+  export type BarcodeEditRequestUncheckedUpdateWithoutAdminInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BarcodeEditRequestUncheckedUpdateManyWithoutAdminInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BarcodeEditRequestUpdateWithoutRequestedByInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    barcode?: BarcodeMasterUpdateOneRequiredWithoutEditRequestsNestedInput
+    admin?: UserUpdateOneRequiredWithoutBarcodeEditRequestsApprovedNestedInput
+  }
+
+  export type BarcodeEditRequestUncheckedUpdateWithoutRequestedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeId?: IntFieldUpdateOperationsInput | number
+    adminId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeId?: IntFieldUpdateOperationsInput | number
     adminId?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     reason?: NullableStringFieldUpdateOperationsInput | string | null
@@ -300584,6 +307011,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -301434,6 +307862,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -301454,6 +307883,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutBranchInput = {
@@ -301474,6 +307904,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -301489,6 +307920,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutBranchInput = {
@@ -301509,6 +307941,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -303232,6 +309665,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -303303,6 +309738,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -304224,6 +310661,226 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     categoryId?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
+  export type ModuleFormulaCreateManyProfileInput = {
+    id?: number
+    moduleName: string
+    formulas: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BranchCreateManyCalculationProfileInput = {
+    id?: number
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    defaultBankId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    currentFinancialYearId?: number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: Date | string
+  }
+
+  export type ModuleFormulaUpdateWithoutProfileInput = {
+    moduleName?: StringFieldUpdateOperationsInput | string
+    formulas?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModuleFormulaUncheckedUpdateWithoutProfileInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    moduleName?: StringFieldUpdateOperationsInput | string
+    formulas?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModuleFormulaUncheckedUpdateManyWithoutProfileInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    moduleName?: StringFieldUpdateOperationsInput | string
+    formulas?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BranchUpdateWithoutCalculationProfileInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
+    barcodeSetting?: BarcodeSettingUpdateOneWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
+    currentFinancialYear?: FinancialYearUpdateOneWithoutBranchesNestedInput
+    defaultBank?: BankUpdateOneWithoutBranchesNestedInput
+    ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    customers?: CustomerUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutBranchNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutBranchNestedInput
+    orders?: OrderUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUpdateManyWithoutTargetBranchNestedInput
+    payments?: PaymentUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUpdateManyWithoutBranchNestedInput
+    models?: ProductModelUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUpdateManyWithoutBranchNestedInput
+    sales?: SaleUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUpdateManyWithoutToBranchNestedInput
+    stockVerifications?: StockVerificationUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUpdateManyWithoutBranchNestedInput
+    users?: UserUpdateManyWithoutBranchNestedInput
+    vouchers?: VoucherUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUpdateOneWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUpdateManyWithoutAllowedBranchesNestedInput
+    destinationStockReceipts?: StockReceiptUpdateManyWithoutBranchNestedInput
+    sourceStockReceipts?: StockReceiptUpdateManyWithoutFromBranchNestedInput
+    outgoingOnlineSales?: OnlineSaleUpdateManyWithoutFromBranchNestedInput
+    incomingOnlineSales?: OnlineSaleUpdateManyWithoutToBranchNestedInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUpdateManyWithoutBranchNestedInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUpdateManyWithoutFromBranchNestedInput
+    customerRepairs?: CustomerRepairUpdateManyWithoutBranchNestedInput
+    hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
+    hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutCalculationProfileInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBankId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
+    barcodeSetting?: BarcodeSettingUncheckedUpdateOneWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    customers?: CustomerUncheckedUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutBranchNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    orders?: OrderUncheckedUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUncheckedUpdateManyWithoutTargetBranchNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    models?: ProductModelUncheckedUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUncheckedUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutBranchNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUncheckedUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUncheckedUpdateManyWithoutToBranchNestedInput
+    stockVerifications?: StockVerificationUncheckedUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutBranchNestedInput
+    users?: UserUncheckedUpdateManyWithoutBranchNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUncheckedUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedUpdateOneWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    destinationStockReceipts?: StockReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    sourceStockReceipts?: StockReceiptUncheckedUpdateManyWithoutFromBranchNestedInput
+    outgoingOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutFromBranchNestedInput
+    incomingOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutToBranchNestedInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUncheckedUpdateManyWithoutBranchNestedInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUncheckedUpdateManyWithoutFromBranchNestedInput
+    customerRepairs?: CustomerRepairUncheckedUpdateManyWithoutBranchNestedInput
+    hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
+    hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateManyWithoutCalculationProfileInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBankId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OrderItemCreateManyOrderInput = {
@@ -306354,6 +313011,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -306426,6 +313084,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -306497,6 +313156,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -306733,6 +313393,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -307041,6 +313702,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -307061,6 +313723,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutProductInput = {
@@ -307080,6 +313743,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -307096,6 +313760,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutProductInput = {
@@ -307115,6 +313780,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -308390,6 +315056,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -308463,6 +315130,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -308483,6 +315151,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutPurchaseInput = {
@@ -308502,6 +315171,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -308518,6 +315188,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutPurchaseInput = {
@@ -308537,6 +315208,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -308715,6 +315387,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -308754,6 +315427,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -308774,6 +315448,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutPurchaseItemInput = {
@@ -308793,6 +315468,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -308809,6 +315485,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutPurchaseItemInput = {
@@ -308828,6 +315505,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -308898,6 +315576,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -308993,6 +315672,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -309013,6 +315693,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutSaleInput = {
@@ -309033,6 +315714,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -309048,6 +315730,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutSaleInput = {
@@ -309068,6 +315751,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -310863,6 +317547,7 @@ export namespace Prisma {
     storeNumber?: string | null
     gstin?: string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
   }
 
@@ -310884,6 +317569,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -310955,6 +317641,7 @@ export namespace Prisma {
     storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -311026,6 +317713,7 @@ export namespace Prisma {
     storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -311079,6 +317767,7 @@ export namespace Prisma {
     gstin?: string | null
     currentFinancialYearId?: number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
     billDate?: Date | string
   }
 
@@ -311129,6 +317818,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -311200,6 +317890,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -311271,6 +317962,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -311622,6 +318314,8 @@ export namespace Prisma {
     sales?: SaleUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUpdateManyWithoutUserNestedInput
@@ -311694,6 +318388,8 @@ export namespace Prisma {
     sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
     editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
     editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
     schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
     sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
     notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
@@ -311755,6 +318451,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -311875,6 +318572,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -311895,6 +318593,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutDesignInput = {
@@ -311914,6 +318613,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -311930,6 +318630,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutDesignInput = {
@@ -311949,6 +318650,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -312118,6 +318820,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -312190,6 +318893,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -312261,6 +318965,7 @@ export namespace Prisma {
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
     currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
     invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
     billDate?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -313269,6 +319974,17 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type BarcodeEditRequestCreateManyBarcodeInput = {
+    id?: number
+    requestedById: number
+    adminId: number
+    status?: string
+    reason?: string | null
+    adminNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type BarcodeHistoryUpdateWithoutBarcodeInput = {
     action?: StringFieldUpdateOperationsInput | string
     details?: NullableStringFieldUpdateOperationsInput | string | null
@@ -313357,6 +320073,38 @@ export namespace Prisma {
     balanceWt?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     quantity?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BarcodeEditRequestUpdateWithoutBarcodeInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    requestedBy?: UserUpdateOneRequiredWithoutBarcodeEditRequestsRequestedNestedInput
+    admin?: UserUpdateOneRequiredWithoutBarcodeEditRequestsApprovedNestedInput
+  }
+
+  export type BarcodeEditRequestUncheckedUpdateWithoutBarcodeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    adminId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    adminId?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type CategoryCreateManyLabelTemplateInput = {
@@ -313860,6 +320608,7 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     status?: string
@@ -313904,6 +320653,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -313924,6 +320674,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutPurchaseReturnInput = {
@@ -313943,6 +320694,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -313959,6 +320711,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutPurchaseReturnInput = {
@@ -313978,6 +320731,7 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     status?: StringFieldUpdateOperationsInput | string
@@ -316682,6 +323436,10 @@ export namespace Prisma {
      */
     export type BranchCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = BranchCountOutputTypeDefaultArgs<ExtArgs>
     /**
+     * @deprecated Use CalculationProfileCountOutputTypeDefaultArgs instead
+     */
+    export type CalculationProfileCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = CalculationProfileCountOutputTypeDefaultArgs<ExtArgs>
+    /**
      * @deprecated Use OrderCountOutputTypeDefaultArgs instead
      */
     export type OrderCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = OrderCountOutputTypeDefaultArgs<ExtArgs>
@@ -316962,6 +323720,14 @@ export namespace Prisma {
      */
     export type BranchArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = BranchDefaultArgs<ExtArgs>
     /**
+     * @deprecated Use CalculationProfileDefaultArgs instead
+     */
+    export type CalculationProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = CalculationProfileDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ModuleFormulaDefaultArgs instead
+     */
+    export type ModuleFormulaArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ModuleFormulaDefaultArgs<ExtArgs>
+    /**
      * @deprecated Use OrderDefaultArgs instead
      */
     export type OrderArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = OrderDefaultArgs<ExtArgs>
@@ -317233,6 +323999,10 @@ export namespace Prisma {
      * @deprecated Use BarcodeHistoryDefaultArgs instead
      */
     export type BarcodeHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = BarcodeHistoryDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use BarcodeEditRequestDefaultArgs instead
+     */
+    export type BarcodeEditRequestArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = BarcodeEditRequestDefaultArgs<ExtArgs>
     /**
      * @deprecated Use StockLedgerDefaultArgs instead
      */

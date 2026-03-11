@@ -27,8 +27,13 @@ router.post('/reverse', barcodeController.reverseBarcode);
 router.get('/reversal/history', barcodeController.getReversalHistory);
 
 router.get('/scan/:code', barcodeController.getBarcodeByCode);
+router.get('/branch-admins', barcodeController.getBranchAdmins);
 router.get('/:id/history', barcodeController.getBarcodeHistory);
-router.get('/:id', barcodeController.getBarcode); // Added missing route
+router.get('/:id/edit-request/status', barcodeController.getBarcodeEditRequestStatus);
+router.get('/:id', barcodeController.getBarcode);
 router.put('/:id', barcodeController.updateBarcodeDetails);
+router.post('/:id/edit-request', barcodeController.createBarcodeEditRequest);
+router.post('/:id/edit-request/:reqId/approve', barcodeController.approveBarcodeEditRequest);
+router.post('/:id/edit-request/:reqId/reject', barcodeController.rejectBarcodeEditRequest);
 
 module.exports = router;

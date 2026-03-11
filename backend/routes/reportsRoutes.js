@@ -14,5 +14,6 @@ router.get('/current-stock', reportsController.getCurrentStockBalance);
 router.get('/stock-register', reportsController.getCategoryStockRegister);
 router.get('/stock-balance', stockReportController.getStockBalance);
 router.get('/stock-value', reportsController.getStockValueReport);
+router.get('/salesman-category-performance', reportsController.getSalesmanCategoryPerformance);
 
 module.exports = router;

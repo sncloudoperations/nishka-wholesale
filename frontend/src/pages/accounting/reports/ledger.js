@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
+import Head from 'next/head';
+import { useTheme } from '@/context/ThemeContext';
 import { useRouter } from 'next/router';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiDownload, FiPrinter, FiFilter, FiSearch } from 'react-icons/fi';
 
 export default function LedgerReport() {
+    const { theme } = useTheme();
     const router = useRouter();
     const [transactions, setTransactions] = useState([]);
     const [ledgerInfo, setLedgerInfo] = useState(null);
@@ -182,6 +185,9 @@ export default function LedgerReport() {
 
     return (
         <div id="printable-report" className="p-8 max-w-[1200px] mx-auto print:p-0 print:max-w-none bg-white min-h-screen">
+            <Head>
+                <title>Ledger Report | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             <style jsx global>{`
                 @media print {
                     @page { size: A4; margin: 10mm; }

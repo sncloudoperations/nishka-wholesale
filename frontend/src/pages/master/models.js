@@ -399,10 +399,16 @@ export default function ModelMaster() {
         data.append('maxTagWeight', formData.maxTagWeight || '0');
         data.append('size', formData.size || '');
         if (formData.brandId) data.append('brandId', formData.brandId);
-        if (formData.brandId) data.append('brandId', formData.brandId);
-        if (formData.productIds && formData.productIds.length > 0) {
-            data.append('productIds', JSON.stringify(formData.productIds));
+
+        // Only update productIds if they actually changed to prevent Prisma timeout on large relations
+        const initialProductIds = editingModel && editingModel.products ? editingModel.products.map(p => p.id) : [];
+        const productIdsStr = formData.productIds ? formData.productIds.map(String).sort().join(',') : '';
+        const initialProductIdsStr = initialProductIds.map(String).sort().join(',');
+
+        if (!editingModel || productIdsStr !== initialProductIdsStr) {
+            data.append('productIds', JSON.stringify(formData.productIds || []));
         }
+
         if (branchId) data.append('branchId', branchId);
 
         // Compress and append images
@@ -419,8 +425,13 @@ export default function ModelMaster() {
             data.append('image3', compressed);
         }
 
-        if (formData.allowedBranchIds && formData.allowedBranchIds.length > 0) {
-            data.append('allowedBranchIds', JSON.stringify(formData.allowedBranchIds));
+        // Only update allowedBranchIds if they actually changed
+        const initialAllowedBranches = editingModel && editingModel.allowedBranches ? editingModel.allowedBranches.map(b => b.id) : [];
+        const allowedBranchesStr = formData.allowedBranchIds ? formData.allowedBranchIds.map(String).sort().join(',') : '';
+        const initialAllowedBranchesStr = initialAllowedBranches.map(String).sort().join(',');
+
+        if (!editingModel || allowedBranchesStr !== initialAllowedBranchesStr) {
+            data.append('allowedBranchIds', JSON.stringify(formData.allowedBranchIds || []));
         }
 
         // New Fields

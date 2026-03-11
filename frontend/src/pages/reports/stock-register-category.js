@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Head from 'next/head';
 import api from '@/lib/api';
 import {
     FiBox, FiPrinter, FiDownload, FiCalendar, FiActivity, FiSearch, FiRefreshCw
@@ -91,73 +92,73 @@ export default function CategoryStockRegister() {
         });
         return acc;
     }, {
-        opening: {qty:0, gw:0, sw:0, nw:0},
-        inward: { purchase: {qty:0, gw:0, sw:0, nw:0}, saleReturn: {qty:0, gw:0, sw:0, nw:0}, transferIn: {qty:0, gw:0, sw:0, nw:0}, receipt: {qty:0, gw:0, sw:0, nw:0} },
-        outward: { sale: {qty:0, gw:0, sw:0, nw:0}, issue: {qty:0, gw:0, sw:0, nw:0}, transferOut: {qty:0, gw:0, sw:0, nw:0}, purchaseReturn: {qty:0, gw:0, sw:0, nw:0}, melting: {qty:0, gw:0, sw:0, nw:0} },
-        closing: {qty:0, gw:0, sw:0, nw:0}
+        opening: { qty: 0, gw: 0, sw: 0, nw: 0 },
+        inward: { purchase: { qty: 0, gw: 0, sw: 0, nw: 0 }, saleReturn: { qty: 0, gw: 0, sw: 0, nw: 0 }, transferIn: { qty: 0, gw: 0, sw: 0, nw: 0 }, receipt: { qty: 0, gw: 0, sw: 0, nw: 0 } },
+        outward: { sale: { qty: 0, gw: 0, sw: 0, nw: 0 }, issue: { qty: 0, gw: 0, sw: 0, nw: 0 }, transferOut: { qty: 0, gw: 0, sw: 0, nw: 0 }, purchaseReturn: { qty: 0, gw: 0, sw: 0, nw: 0 }, melting: { qty: 0, gw: 0, sw: 0, nw: 0 } },
+        closing: { qty: 0, gw: 0, sw: 0, nw: 0 }
     });
 
     const handleExport = () => {
         if (!reportData || reportData.length === 0) return;
         const csvContent = [
             // Row 1: Group Headers
-            ['Category', 
-             'Opening', '', '', '', 
-             'Purchases', '', '', '', 
-             'Sales Returns', '', '', '', 
-             'Transfers In', '', '', '', 
-             'Material Receipts', '', '', '', 
-             'Sales', '', '', '', 
-             'Material Issues', '', '', '', 
-             'Transfers Out', '', '', '', 
-             'Purchase Returns', '', '', '', 
-             'Melting Out', '', '', '', 
-             'Closing', '', '', ''],
+            ['Category',
+                'Opening', '', '', '',
+                'Purchases', '', '', '',
+                'Sales Returns', '', '', '',
+                'Transfers In', '', '', '',
+                'Material Receipts', '', '', '',
+                'Sales', '', '', '',
+                'Material Issues', '', '', '',
+                'Transfers Out', '', '', '',
+                'Purchase Returns', '', '', '',
+                'Melting Out', '', '', '',
+                'Closing', '', '', ''],
             // Row 2: Sub Headers
-            ['', 
-             'Qty', 'GW', 'SW', 'NW',
-             'Qty', 'GW', 'SW', 'NW',
-             'Qty', 'GW', 'SW', 'NW',
-             'Qty', 'GW', 'SW', 'NW',
-             'Qty', 'GW', 'SW', 'NW',
-             'Qty', 'GW', 'SW', 'NW',
-             'Qty', 'GW', 'SW', 'NW',
-             'Qty', 'GW', 'SW', 'NW',
-             'Qty', 'GW', 'SW', 'NW',
-             'Qty', 'GW', 'SW', 'NW',
-             'Qty', 'GW', 'SW', 'NW'],
+            ['',
+                'Qty', 'GW', 'SW', 'NW',
+                'Qty', 'GW', 'SW', 'NW',
+                'Qty', 'GW', 'SW', 'NW',
+                'Qty', 'GW', 'SW', 'NW',
+                'Qty', 'GW', 'SW', 'NW',
+                'Qty', 'GW', 'SW', 'NW',
+                'Qty', 'GW', 'SW', 'NW',
+                'Qty', 'GW', 'SW', 'NW',
+                'Qty', 'GW', 'SW', 'NW',
+                'Qty', 'GW', 'SW', 'NW',
+                'Qty', 'GW', 'SW', 'NW'],
             // Data Rows
             ...filteredData.map(c => [
                 c.categoryName,
-                
+
                 c.opening.qty, c.opening.gw.toFixed(3), c.opening.sw.toFixed(3), c.opening.nw.toFixed(3),
-                
+
                 c.inward.purchase.qty, c.inward.purchase.gw.toFixed(3), c.inward.purchase.sw.toFixed(3), c.inward.purchase.nw.toFixed(3),
                 c.inward.saleReturn.qty, c.inward.saleReturn.gw.toFixed(3), c.inward.saleReturn.sw.toFixed(3), c.inward.saleReturn.nw.toFixed(3),
                 c.inward.transferIn.qty, c.inward.transferIn.gw.toFixed(3), c.inward.transferIn.sw.toFixed(3), c.inward.transferIn.nw.toFixed(3),
                 c.inward.receipt.qty, c.inward.receipt.gw.toFixed(3), c.inward.receipt.sw.toFixed(3), c.inward.receipt.nw.toFixed(3),
-                
+
                 c.outward.sale.qty, c.outward.sale.gw.toFixed(3), c.outward.sale.sw.toFixed(3), c.outward.sale.nw.toFixed(3),
                 c.outward.issue.qty, c.outward.issue.gw.toFixed(3), c.outward.issue.sw.toFixed(3), c.outward.issue.nw.toFixed(3),
                 c.outward.transferOut.qty, c.outward.transferOut.gw.toFixed(3), c.outward.transferOut.sw.toFixed(3), c.outward.transferOut.nw.toFixed(3),
                 c.outward.purchaseReturn.qty, c.outward.purchaseReturn.gw.toFixed(3), c.outward.purchaseReturn.sw.toFixed(3), c.outward.purchaseReturn.nw.toFixed(3),
                 c.outward.melting.qty, c.outward.melting.gw.toFixed(3), c.outward.melting.sw.toFixed(3), c.outward.melting.nw.toFixed(3),
-                
+
                 c.closing.qty, c.closing.gw.toFixed(3), c.closing.sw.toFixed(3), c.closing.nw.toFixed(3)
             ]),
             // Footer Totals Row
             ['Summary Totals',
-             totals.opening.qty, totals.opening.gw.toFixed(3), totals.opening.sw.toFixed(3), totals.opening.nw.toFixed(3),
-             totals.inward.purchase.qty, totals.inward.purchase.gw.toFixed(3), totals.inward.purchase.sw.toFixed(3), totals.inward.purchase.nw.toFixed(3),
-             totals.inward.saleReturn.qty, totals.inward.saleReturn.gw.toFixed(3), totals.inward.saleReturn.sw.toFixed(3), totals.inward.saleReturn.nw.toFixed(3),
-             totals.inward.transferIn.qty, totals.inward.transferIn.gw.toFixed(3), totals.inward.transferIn.sw.toFixed(3), totals.inward.transferIn.nw.toFixed(3),
-             totals.inward.receipt.qty, totals.inward.receipt.gw.toFixed(3), totals.inward.receipt.sw.toFixed(3), totals.inward.receipt.nw.toFixed(3),
-             totals.outward.sale.qty, totals.outward.sale.gw.toFixed(3), totals.outward.sale.sw.toFixed(3), totals.outward.sale.nw.toFixed(3),
-             totals.outward.issue.qty, totals.outward.issue.gw.toFixed(3), totals.outward.issue.sw.toFixed(3), totals.outward.issue.nw.toFixed(3),
-             totals.outward.transferOut.qty, totals.outward.transferOut.gw.toFixed(3), totals.outward.transferOut.sw.toFixed(3), totals.outward.transferOut.nw.toFixed(3),
-             totals.outward.purchaseReturn.qty, totals.outward.purchaseReturn.gw.toFixed(3), totals.outward.purchaseReturn.sw.toFixed(3), totals.outward.purchaseReturn.nw.toFixed(3),
-             totals.outward.melting.qty, totals.outward.melting.gw.toFixed(3), totals.outward.melting.sw.toFixed(3), totals.outward.melting.nw.toFixed(3),
-             totals.closing.qty, totals.closing.gw.toFixed(3), totals.closing.sw.toFixed(3), totals.closing.nw.toFixed(3)
+                totals.opening.qty, totals.opening.gw.toFixed(3), totals.opening.sw.toFixed(3), totals.opening.nw.toFixed(3),
+                totals.inward.purchase.qty, totals.inward.purchase.gw.toFixed(3), totals.inward.purchase.sw.toFixed(3), totals.inward.purchase.nw.toFixed(3),
+                totals.inward.saleReturn.qty, totals.inward.saleReturn.gw.toFixed(3), totals.inward.saleReturn.sw.toFixed(3), totals.inward.saleReturn.nw.toFixed(3),
+                totals.inward.transferIn.qty, totals.inward.transferIn.gw.toFixed(3), totals.inward.transferIn.sw.toFixed(3), totals.inward.transferIn.nw.toFixed(3),
+                totals.inward.receipt.qty, totals.inward.receipt.gw.toFixed(3), totals.inward.receipt.sw.toFixed(3), totals.inward.receipt.nw.toFixed(3),
+                totals.outward.sale.qty, totals.outward.sale.gw.toFixed(3), totals.outward.sale.sw.toFixed(3), totals.outward.sale.nw.toFixed(3),
+                totals.outward.issue.qty, totals.outward.issue.gw.toFixed(3), totals.outward.issue.sw.toFixed(3), totals.outward.issue.nw.toFixed(3),
+                totals.outward.transferOut.qty, totals.outward.transferOut.gw.toFixed(3), totals.outward.transferOut.sw.toFixed(3), totals.outward.transferOut.nw.toFixed(3),
+                totals.outward.purchaseReturn.qty, totals.outward.purchaseReturn.gw.toFixed(3), totals.outward.purchaseReturn.sw.toFixed(3), totals.outward.purchaseReturn.nw.toFixed(3),
+                totals.outward.melting.qty, totals.outward.melting.gw.toFixed(3), totals.outward.melting.sw.toFixed(3), totals.outward.melting.nw.toFixed(3),
+                totals.closing.qty, totals.closing.gw.toFixed(3), totals.closing.sw.toFixed(3), totals.closing.nw.toFixed(3)
             ]
         ].map(row => row.join(',')).join('\n');
 
@@ -171,6 +172,9 @@ export default function CategoryStockRegister() {
 
     return (
         <div className="p-6 max-w-[100%] mx-auto overflow-x-hidden">
+            <Head>
+                <title>Category-Wise Stock Register | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800">Category-Wise Stock Register</h1>
@@ -229,14 +233,14 @@ export default function CategoryStockRegister() {
                             <thead className="sticky top-0 z-10">
                                 <tr className="text-sm">
                                     <th rowSpan="2" className="bg-slate-100 border-b border-r border-slate-200 sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] min-w-[200px]">Category</th>
-                                    
+
                                     <th colSpan="4" className="text-center bg-slate-50 border-b border-r border-slate-200 text-slate-700">Opening Balance</th>
-                                    
+
                                     <th colSpan="4" className="text-center bg-emerald-50 border-b border-r border-emerald-100 text-emerald-800">Purchases</th>
                                     <th colSpan="4" className="text-center bg-emerald-50 border-b border-r border-emerald-100 text-emerald-800">Sales Returns</th>
                                     <th colSpan="4" className="text-center bg-emerald-50 border-b border-r border-emerald-100 text-emerald-800">Transfers In</th>
                                     <th colSpan="4" className="text-center bg-emerald-50 border-b border-r border-emerald-200 text-emerald-800">Material Receipts</th>
-                                    
+
                                     <th colSpan="4" className="text-center bg-rose-50 border-b border-r border-rose-100 text-rose-800">Sales</th>
                                     <th colSpan="4" className="text-center bg-rose-50 border-b border-r border-rose-100 text-rose-800">Material Issues</th>
                                     <th colSpan="4" className="text-center bg-rose-50 border-b border-r border-rose-100 text-rose-800">Transfers Out</th>
@@ -251,24 +255,24 @@ export default function CategoryStockRegister() {
                                     <th className="text-center bg-slate-50/80 border-b border-slate-200">GW</th>
                                     <th className="text-center bg-slate-50/80 border-b border-slate-200">SW</th>
                                     <th className="text-center bg-slate-50/80 border-b border-r border-slate-200">NW</th>
-                                    
+
                                     {/* Inward x4 */}
-                                    {[...Array(4)].map((_,i) => (
-                                        <React.Fragment key={'in'+i}>
+                                    {[...Array(4)].map((_, i) => (
+                                        <React.Fragment key={'in' + i}>
                                             <th className="text-center bg-emerald-50/80 border-b border-emerald-100">Qty</th>
                                             <th className="text-center bg-emerald-50/80 border-b border-emerald-100">GW</th>
                                             <th className="text-center bg-emerald-50/80 border-b border-emerald-100">SW</th>
-                                            <th className={`text-center bg-emerald-50/80 border-b border-r ${i===3 ? 'border-emerald-200' : 'border-emerald-100'}`}>NW</th>
+                                            <th className={`text-center bg-emerald-50/80 border-b border-r ${i === 3 ? 'border-emerald-200' : 'border-emerald-100'}`}>NW</th>
                                         </React.Fragment>
                                     ))}
 
                                     {/* Outward x5 */}
-                                    {[...Array(5)].map((_,i) => (
-                                        <React.Fragment key={'out'+i}>
+                                    {[...Array(5)].map((_, i) => (
+                                        <React.Fragment key={'out' + i}>
                                             <th className="text-center bg-rose-50/80 border-b border-rose-100">Qty</th>
                                             <th className="text-center bg-rose-50/80 border-b border-rose-100">GW</th>
                                             <th className="text-center bg-rose-50/80 border-b border-rose-100">SW</th>
-                                            <th className={`text-center bg-rose-50/80 border-b border-r ${i===4 ? 'border-rose-200' : 'border-rose-100'}`}>NW</th>
+                                            <th className={`text-center bg-rose-50/80 border-b border-r ${i === 4 ? 'border-rose-200' : 'border-rose-100'}`}>NW</th>
                                         </React.Fragment>
                                     ))}
 
@@ -283,7 +287,7 @@ export default function CategoryStockRegister() {
                                 {filteredData.map((c, i) => (
                                     <tr key={c.categoryId} className="hover:bg-slate-50 border-b border-slate-100">
                                         <td className="text-slate-700 border-r border-slate-200 sticky left-0 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] z-10">{c.categoryName}</td>
-                                        
+
                                         {/* Opening */}
                                         <td className="text-center text-slate-600 tabular-nums">{c.opening.qty}</td>
                                         <td className="text-right pr-2 text-slate-600 tabular-nums">{c.opening.gw.toFixed(3)}</td>

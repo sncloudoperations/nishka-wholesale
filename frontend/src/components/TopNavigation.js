@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
 import { useTabs } from '@/context/TabContext';
-import { FiChevronDown, FiGrid, FiSearch, FiSettings } from 'react-icons/fi';
+import { FiChevronDown, FiGrid, FiSearch, FiSettings, FiChevronLeft, FiMoreHorizontal } from 'react-icons/fi';
 
 export default function TopNavigation({ isMobile = false, onClose = () => { } }) {
   const router = useRouter();
@@ -411,14 +411,13 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
             >
               <button
                 onClick={() => setActiveDropdown(activeDropdown === 'OVERFLOW_MORE' ? null : 'OVERFLOW_MORE')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs xl:text-sm font-black uppercase tracking-widest transition-all
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs xl:text-sm font-semibold capitalize tracking-normal transition-all
                         ${activeDropdown === 'OVERFLOW_MORE'
                     ? 'bg-white text-primary-dark shadow-sm'
                     : 'text-white/80 hover:bg-white/20 hover:text-white'}
                 `}
               >
-                <FiGrid className="text-lg" />
-                <span>More</span>
+                <FiMoreHorizontal size={24} />
               </button>
 
               {activeDropdown === 'OVERFLOW_MORE' && (

@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiDownload } from 'react-icons/fi';
 import Head from 'next/head';
 
 export default function GSTR2Report() {
+    const { theme } = useTheme();
     const [loading, setLoading] = useState(false);
     const [data, setData] = useState({ b2b: [], b2c: [], summary: {} });
     const [filters, setFilters] = useState({
@@ -51,7 +53,7 @@ export default function GSTR2Report() {
     return (
         <>
             <Head>
-                <title>GSTR-2 Report | POS</title>
+                <title>GSTR-2 Report | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
 
             <div className="max-w-7xl mx-auto">

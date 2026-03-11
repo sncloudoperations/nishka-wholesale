@@ -1,22 +1,22 @@
 const prisma = require('../utils/prismaClient');
 
 exports.getDashboardStats = async (req, res) => {
-    let branchId = req.query.branchId;
-
-    // Get user's branch for type check
-    const userWithBranch = await prisma.user.findFirst({
-        where: { id: req.user.id },
-        include: { branch: true }
-    });
-
-    const isHeadOffice = userWithBranch?.branch?.type === 'HEAD_OFFICE';
-    const isAdmin = req.user.role === 'admin';
-
-    if (!isAdmin && !isHeadOffice) {
-        branchId = req.user.branchId;
-    }
-
     try {
+        let branchId = req.query.branchId;
+
+        // Get user's branch for type check
+        const userWithBranch = await prisma.user.findFirst({
+            where: { id: req.user.id },
+            include: { branch: true }
+        });
+
+        const isHeadOffice = userWithBranch?.branch?.type === 'HEAD_OFFICE';
+        const isAdmin = req.user.role === 'admin';
+
+        if (!isAdmin && !isHeadOffice) {
+            branchId = req.user.branchId;
+        }
+
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
@@ -24,137 +24,79 @@ exports.getDashboardStats = async (req, res) => {
         const where = parsedBranchId ? { branchId: parsedBranchId } : {};
         const isStaff = !isAdmin && !isHeadOffice;
 
-        // 1. Sales Metrics
-        let totalSales = 0;
-        let todaySales = 0;
-        let totalOrders = 0;
-        let todaySalesCount = 0;
-
-        try {
-            const totalSalesAgg = await prisma.sale.aggregate({ where, _sum: { totalAmount: true } });
-            totalSales = Number(totalSalesAgg._sum.totalAmount) || 0;
-
-            const todaySalesAgg = await prisma.sale.aggregate({
-                where: { ...where, saleDate: { gte: today } },
-                _sum: { totalAmount: true }
-            });
-            todaySales = Number(todaySalesAgg._sum.totalAmount) || 0;
-
-            todaySalesCount = await prisma.sale.count({
-                where: { ...where, saleDate: { gte: today } }
-            });
-            totalOrders = await prisma.sale.count({ where });
-        } catch (e) {
-            console.error("Sales metrics error:", e);
+        const customerWhere = { ...where };
+        if (parsedBranchId) {
+            customerWhere.sales = { some: { branchId: parsedBranchId } };
+        } else {
+            customerWhere.sales = { some: {} };
         }
 
-        // 2. Inventory Metrics
-        let totalProducts = 0;
-        let inStockProducts = 0;
-        let stockBalance = [];
+        // Run independent queries in parallel
+        const [
+            totalSalesAgg, todaySalesAgg, todaySalesCount, totalOrders,
+            totalProducts, inStockProducts, stockBalanceRaw,
+            totalCustomers, activeCustomers,
+            receiptsAgg, expensesAgg, purchasesAgg,
+            recentSales, fastMovingRaw, usersWithDates, categoryDataRaw
+        ] = await Promise.all([
+            // 1. Sales Metrics
+            prisma.sale.aggregate({ where, _sum: { totalAmount: true } }).catch(() => ({ _sum: { totalAmount: 0 } })),
+            prisma.sale.aggregate({ where: { ...where, saleDate: { gte: today } }, _sum: { totalAmount: true } }).catch(() => ({ _sum: { totalAmount: 0 } })),
+            prisma.sale.count({ where: { ...where, saleDate: { gte: today } } }).catch(() => 0),
+            prisma.sale.count({ where }).catch(() => 0),
 
-        try {
-            totalProducts = await prisma.product.count();
-            inStockProducts = await prisma.productStock.count({
-                where: {
-                    branchId: parsedBranchId,
-                    quantity: { gt: 0 }
-                }
-            });
+            // 2. Inventory Metrics
+            prisma.product.count().catch(() => 0),
+            prisma.productStock.count({ where: { branchId: parsedBranchId, quantity: { gt: 0 } } }).catch(() => 0),
+            prisma.productStock.findMany({ where: { branchId: parsedBranchId }, orderBy: { quantity: 'asc' }, take: 5, include: { product: true } }).catch(() => []),
 
-            const stockBalanceRaw = await prisma.productStock.findMany({
-                where: { branchId: parsedBranchId },
-                orderBy: { quantity: 'asc' },
-                take: 5,
-                include: { product: true }
-            });
+            // 3. Customer Metrics
+            prisma.customer.count({ where }).catch(() => 0),
+            prisma.customer.count({ where: customerWhere }).catch(() => 0),
 
-            stockBalance = stockBalanceRaw.map(s => ({
-                name: s.product ? s.product.name : 'Unknown Product',
-                category: (s.product && s.product.categoryName) ? s.product.categoryName : 'Uncategorized',
-                stock: s.quantity,
-                price: s.product ? Number(s.product.price) : 0
-            }));
-        } catch (e) {
-            console.error("Inventory metrics error:", e);
-        }
+            // 4. Financial Summary
+            prisma.payment.aggregate({ where: { ...where, type: 'receipt' }, _sum: { amount: true } }).catch(() => ({ _sum: { amount: 0 } })),
+            prisma.expense.aggregate({ where, _sum: { amount: true } }).catch(() => ({ _sum: { amount: 0 } })),
+            prisma.purchase.aggregate({ where, _sum: { totalAmount: true } }).catch(() => ({ _sum: { totalAmount: 0 } })),
 
-        // 3. Customer Metrics
-        let totalCustomers = 0;
-        let activeCustomers = 0;
-        try {
-            totalCustomers = await prisma.customer.count({ where });
-            const customerWhere = { ...where };
-            if (parsedBranchId) {
-                customerWhere.sales = { some: { branchId: parsedBranchId } };
-            }
-            if (!parsedBranchId) {
-                customerWhere.sales = { some: {} };
-            }
+            // 5. Recent Sales
+            prisma.sale.findMany({ where, take: 5, orderBy: { saleDate: 'desc' }, include: { customer: true, items: { include: { product: true } } } }).catch(() => []),
 
-            activeCustomers = await prisma.customer.count({ where: customerWhere });
-        } catch (e) {
-            console.error("Customer metrics error:", e);
-        }
+            // 6. Fast Moving Products (Raw)
+            prisma.saleItem.groupBy({ by: ['productId'], _sum: { quantity: true }, where: { sale: where }, orderBy: { _sum: { quantity: 'desc' } }, take: 5 }).catch(() => []),
 
-        // 4. Financial Summary
-        let totalReceipts = 0;
-        let totalExpenses = 0;
-        let totalPurchases = 0;
+            // 7. Today's Celebrations (Raw Users)
+            prisma.user.findMany({ where: { employeeProfile: { isNot: null } }, select: { id: true, name: true, profileImage: true, branch: { select: { name: true } }, employeeProfile: { select: { dob: true, joiningDate: true, weddingDate: true, designation: { select: { name: true } } } } } }).catch(() => []),
 
-        try {
-            const receiptsAgg = await prisma.payment.aggregate({
-                where: { ...where, type: 'receipt' },
-                _sum: { amount: true }
-            });
-            totalReceipts = Number(receiptsAgg._sum.amount) || 0;
-        } catch (e) { console.error("Receipts error:", e); }
+            // 8. Category-wise Sales (Raw)
+            prisma.saleItem.groupBy({ by: ['productId'], where: { sale: where }, _sum: { total: true, quantity: true } }).catch(() => [])
+        ]);
 
-        try {
-            const expensesAgg = await prisma.expense.aggregate({ where, _sum: { amount: true } });
-            totalExpenses = Number(expensesAgg._sum.amount) || 0;
-        } catch (e) { console.error("Expenses error:", e); }
+        // Post-process metrics
+        const totalSales = Number(totalSalesAgg?._sum?.totalAmount) || 0;
+        const todaySales = Number(todaySalesAgg?._sum?.totalAmount) || 0;
+        const stockBalance = stockBalanceRaw.map(s => ({
+            name: s.product ? s.product.name : 'Unknown Product',
+            category: (s.product && s.product.categoryName) ? s.product.categoryName : 'Uncategorized',
+            stock: s.quantity,
+            price: s.product ? Number(s.product.price) : 0
+        }));
 
-        try {
-            const purchasesAgg = await prisma.purchase.aggregate({
-                where,
-                _sum: { totalAmount: true }
-            });
-            totalPurchases = Number(purchasesAgg._sum.totalAmount) || 0;
-        } catch (e) { console.error("Purchases error:", e); }
-
+        const totalReceipts = Number(receiptsAgg?._sum?.amount) || 0;
+        const totalExpenses = Number(expensesAgg?._sum?.amount) || 0;
+        const totalPurchases = Number(purchasesAgg?._sum?.totalAmount) || 0;
         const netProfit = totalSales - totalExpenses - totalPurchases;
 
-        // 5. Recent Sales
-        let recentSales = [];
-        try {
-            recentSales = await prisma.sale.findMany({
-                where,
-                take: 5,
-                orderBy: { saleDate: 'desc' },
-                include: {
-                    customer: true,
-                    items: {
-                        include: { product: true }
-                    }
-                }
-            });
-        } catch (e) { console.error("Recent sales error:", e); }
-
-        // 6. Fast Moving Products
+        // Process Fast Moving Products and Category Sales
         let fastMovingProducts = [];
+        let categorySales = [];
         try {
-            const fastMovingRaw = await prisma.saleItem.groupBy({
-                by: ['productId'],
-                _sum: { quantity: true },
-                where: { sale: where },
-                orderBy: { _sum: { quantity: 'desc' } },
-                take: 5
-            });
-
             const productIds = fastMovingRaw.map(r => r.productId);
+            const productIdsForCats = [...new Set(categoryDataRaw.map(item => item.productId))];
+            const allProductIds = [...new Set([...productIds, ...productIdsForCats])];
+
             const products = await prisma.product.findMany({
-                where: { id: { in: productIds } },
+                where: { id: { in: allProductIds } },
                 select: { id: true, name: true, categoryName: true, price: true }
             });
 
@@ -167,89 +109,8 @@ exports.getDashboardStats = async (req, res) => {
                     price: product ? Number(product.price) : 0
                 };
             });
-        } catch (e) { console.error("Fast moving products error:", e); }
 
-        // 7. Today's Celebrations
-        let todaysBirthdays = [];
-        let workAnniversaries = [];
-        let weddingAnniversaries = [];
-
-        try {
-            const usersWithDates = await prisma.user.findMany({
-                where: { employeeProfile: { isNot: null } },
-                select: {
-                    id: true,
-                    name: true,
-                    profileImage: true,
-                    branch: { select: { name: true } },
-                    employeeProfile: {
-                        select: {
-                            dob: true,
-                            joiningDate: true,
-                            weddingDate: true,
-                            designation: { select: { name: true } }
-                        }
-                    }
-                }
-            });
-
-            const isSameDate = (d1, d2Server) => {
-                if (!d1) return false;
-                const date = new Date(d1);
-                const matchLocal = date.getDate() === d2Server.getDate() && date.getMonth() === d2Server.getMonth();
-                const matchUTC = date.getUTCDate() === d2Server.getUTCDate() && date.getUTCMonth() === d2Server.getUTCMonth();
-                const dateIST = new Date(date.getTime() + (5.5 * 60 * 60 * 1000));
-                const matchIST = dateIST.getUTCDate() === d2Server.getUTCDate() && dateIST.getUTCMonth() === d2Server.getUTCMonth();
-                return matchLocal || matchUTC || matchIST;
-            };
-
-            usersWithDates.forEach(u => {
-                if (!u.employeeProfile) return;
-                if (u.employeeProfile.dob && isSameDate(u.employeeProfile.dob, today)) {
-                    todaysBirthdays.push({
-                        id: u.id, name: u.name, type: 'BIRTHDAY', imageUrl: u.profileImage, date: u.employeeProfile.dob,
-                        designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
-                        branch: u.branch ? u.branch.name : 'Main Branch'
-                    });
-                }
-                if (u.employeeProfile.joiningDate) {
-                    const joinDate = new Date(u.employeeProfile.joiningDate);
-                    if (isSameDate(joinDate, today) && joinDate.getFullYear() !== today.getFullYear()) {
-                        workAnniversaries.push({
-                            id: u.id, name: u.name, type: 'WORK_ANNIVERSARY', years: today.getFullYear() - joinDate.getFullYear(),
-                            imageUrl: u.profileImage, date: u.employeeProfile.joiningDate,
-                            designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
-                            branch: u.branch ? u.branch.name : 'Main Branch'
-                        });
-                    }
-                }
-                if (u.employeeProfile.weddingDate && isSameDate(u.employeeProfile.weddingDate, today)) {
-                    weddingAnniversaries.push({
-                        id: u.id, name: u.name, type: 'WEDDING_ANNIVERSARY', years: today.getFullYear() - new Date(u.employeeProfile.weddingDate).getFullYear(),
-                        imageUrl: u.profileImage, date: u.employeeProfile.weddingDate,
-                        designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
-                        branch: u.branch ? u.branch.name : 'Main Branch'
-                    });
-                }
-            });
-        } catch (e) { console.error("Celebration fetch error:", e); }
-
-        // 7. Category-wise Sales (for Graphical UI)
-        let categorySales = [];
-        try {
-            const categoryDataRaw = await prisma.saleItem.groupBy({
-                by: ['productId'],
-                where: { sale: where },
-                _sum: { total: true, quantity: true }
-            });
-
-            const productIdsForCats = [...new Set(categoryDataRaw.map(item => item.productId))];
-            const productCats = await prisma.product.findMany({
-                where: { id: { in: productIdsForCats } },
-                select: { id: true, categoryName: true }
-            });
-            const productCatMap = new Map(productCats.map(p => [p.id, p.categoryName || 'Uncategorized']));
-
+            const productCatMap = new Map(products.map(p => [p.id, p.categoryName || 'Uncategorized']));
             const catMap = {};
             for (const item of categoryDataRaw) {
                 const catName = productCatMap.get(item.productId) || 'Uncategorized';
@@ -258,9 +119,51 @@ exports.getDashboardStats = async (req, res) => {
                 catMap[catName].count += item._sum.quantity || 0;
             }
             categorySales = Object.values(catMap).sort((a, b) => b.value - a.value);
-        } catch (e) {
-            console.error("Category sales error:", e);
-        }
+        } catch (e) { console.error("Product mapping error:", e); }
+
+        // Process Celebrations
+        const todaysBirthdays = [];
+        const workAnniversaries = [];
+        const weddingAnniversaries = [];
+        const isSameDate = (d1, d2Server) => {
+            if (!d1) return false;
+            const date = new Date(d1);
+            const matchLocal = date.getDate() === d2Server.getDate() && date.getMonth() === d2Server.getMonth();
+            const matchUTC = date.getUTCDate() === d2Server.getUTCDate() && date.getUTCMonth() === d2Server.getUTCMonth();
+            const dateIST = new Date(date.getTime() + (5.5 * 60 * 60 * 1000));
+            const matchIST = dateIST.getUTCDate() === d2Server.getUTCDate() && dateIST.getUTCMonth() === d2Server.getUTCMonth();
+            return matchLocal || matchUTC || matchIST;
+        };
+
+        usersWithDates.forEach(u => {
+            if (!u.employeeProfile) return;
+            if (u.employeeProfile.dob && isSameDate(u.employeeProfile.dob, today)) {
+                todaysBirthdays.push({
+                    id: u.id, name: u.name, type: 'BIRTHDAY', imageUrl: u.profileImage, date: u.employeeProfile.dob,
+                    designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
+                    branch: u.branch ? u.branch.name : 'Main Branch'
+                });
+            }
+            if (u.employeeProfile.joiningDate) {
+                const joinDate = new Date(u.employeeProfile.joiningDate);
+                if (isSameDate(joinDate, today) && joinDate.getFullYear() !== today.getFullYear()) {
+                    workAnniversaries.push({
+                        id: u.id, name: u.name, type: 'WORK_ANNIVERSARY', years: today.getFullYear() - joinDate.getFullYear(),
+                        imageUrl: u.profileImage, date: u.employeeProfile.joiningDate,
+                        designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
+                        branch: u.branch ? u.branch.name : 'Main Branch'
+                    });
+                }
+            }
+            if (u.employeeProfile.weddingDate && isSameDate(u.employeeProfile.weddingDate, today)) {
+                weddingAnniversaries.push({
+                    id: u.id, name: u.name, type: 'WEDDING_ANNIVERSARY', years: today.getFullYear() - new Date(u.employeeProfile.weddingDate).getFullYear(),
+                    imageUrl: u.profileImage, date: u.employeeProfile.weddingDate,
+                    designation: u.employeeProfile.designation ? u.employeeProfile.designation.name : 'Staff',
+                    branch: u.branch ? u.branch.name : 'Main Branch'
+                });
+            }
+        });
 
         res.json({
             sales: { total: totalSales, today: todaySales, count: totalOrders, todayCount: todaySalesCount },
@@ -278,23 +181,22 @@ exports.getDashboardStats = async (req, res) => {
 
 // Sales Dashboard Statistics
 exports.getSalesDashboardStats = async (req, res) => {
-    let branchId = req.query.branchId;
-    const { startDate, endDate } = req.query;
-
-    // Get user's branch for type check
-    const userWithBranch = await prisma.user.findFirst({
-        where: { id: req.user.id },
-        include: { branch: true }
-    });
-
-    const isHeadOffice = userWithBranch?.branch?.type === 'HEAD_OFFICE';
-    const isAdmin = req.user.role === 'admin';
-
-    if (!isAdmin && !isHeadOffice) {
-        branchId = req.user.branchId;
-    }
-
     try {
+        let branchId = req.query.branchId;
+        const { startDate, endDate } = req.query;
+
+        // Get user's branch for type check
+        const userWithBranch = await prisma.user.findFirst({
+            where: { id: req.user.id },
+            include: { branch: true }
+        });
+
+        const isHeadOffice = userWithBranch?.branch?.type === 'HEAD_OFFICE';
+        const isAdmin = req.user.role === 'admin';
+
+        if (!isAdmin && !isHeadOffice) {
+            branchId = req.user.branchId;
+        }
         const parsedBranchId = branchId && !isNaN(parseInt(branchId)) && branchId !== 'all' ? parseInt(branchId) : undefined;
         const where = { status: { not: 'cancelled' } };
         if (parsedBranchId) where.branchId = parsedBranchId;
@@ -646,22 +548,21 @@ exports.debugDates = async (req, res) => {
 };
 
 exports.getSchemeDashboardStats = async (req, res) => {
-    let branchId = req.query.branchId;
-    const { startDate, endDate } = req.query;
-
-    const userWithBranch = await prisma.user.findFirst({
-        where: { id: req.user.id },
-        include: { branch: true }
-    });
-
-    const isHeadOffice = userWithBranch?.branch?.type === 'HEAD_OFFICE';
-    const isAdmin = req.user.role === 'admin';
-
-    if (!isAdmin && !isHeadOffice) {
-        branchId = req.user.branchId;
-    }
-
     try {
+        let branchId = req.query.branchId;
+        const { startDate, endDate } = req.query;
+
+        const userWithBranch = await prisma.user.findFirst({
+            where: { id: req.user.id },
+            include: { branch: true }
+        });
+
+        const isHeadOffice = userWithBranch?.branch?.type === 'HEAD_OFFICE';
+        const isAdmin = req.user.role === 'admin';
+
+        if (!isAdmin && !isHeadOffice) {
+            branchId = req.user.branchId;
+        }
         const parsedBranchId = branchId && !isNaN(parseInt(branchId)) && branchId !== 'all' ? parseInt(branchId) : undefined;
         const where = {};
         if (parsedBranchId) where.branchId = parsedBranchId;

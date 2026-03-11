@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import Head from 'next/head';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import {
     FiCalendar, FiUser, FiDownload, FiDollarSign, FiTrendingUp, FiActivity, FiAward, FiStar
@@ -9,6 +11,7 @@ import {
 } from 'recharts';
 
 export default function SalesmanReport() {
+    const { theme } = useTheme();
     const [reportData, setReportData] = useState([]);
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
@@ -81,6 +84,9 @@ export default function SalesmanReport() {
 
     return (
         <div className="min-h-screen bg-slate-50/50 p-4">
+            <Head>
+                <title>Salesman Report | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-6">
                 <div>
                     <h1 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">

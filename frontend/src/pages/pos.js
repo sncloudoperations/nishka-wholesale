@@ -6,7 +6,7 @@ import api, { getServerUrl } from '../lib/api';
 import SearchableSelect from '@/components/SearchableSelect';
 import CustomerModal from '@/components/CustomerModal';
 import InvoiceItemsModal from '@/components/pos/InvoiceItemsModal';
-import { calculateLineItem } from '../utils/posCalculator';
+import { calculateLineItem, calculateLineItemWithFormulas } from '../utils/posCalculator';
 import { useTheme } from '@/context/ThemeContext'; // Import Theme Hook
 import { useReactToPrint } from 'react-to-print';
 import EstimatePrint from '@/components/EstimatePrint';
@@ -503,21 +503,22 @@ export default function NewPOS() {
         const customerState = customers.find(c => c.id === parseInt(headerData.customerId))?.state;
 
         // Check if Recalc is needed (Deep check ideally, but for now just recalc)
-        // We only really need to recalc if isInterState logic changes, but simpler to just recalc.
-
+        // Check if Recalc is needed
         const isInterState = (branchState && customerState && branchState.trim().toLowerCase() !== customerState.trim().toLowerCase());
+        const branch = branches.find(b => b.id === parseInt(headerData.branchId));
+        const moduleFormulas = branch?.calculationProfile?.formulas?.find(f => f.moduleName === 'WHOLESALE')?.formulas || null;
 
         setItems(prevItems => prevItems.map(item => {
             if (item.isReturn) return item; // Skip recalculation for returns
 
             const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
 
-            const calc = calculateLineItem({
+            const calc = calculateLineItemWithFormulas({
                 ...item,
                 productTouch: item.productTouch,
                 boardRate: sanitizedBoardRate,
                 useTouchCalculation: item.useTouchCalculation
-            }, headerData.globalGstRate, isInterState, headerData.conv);
+            }, headerData.globalGstRate, isInterState, headerData.conv, moduleFormulas);
 
             return {
                 ...item,
@@ -1026,9 +1027,7 @@ export default function NewPOS() {
                 return;
             }
 
-            if (!headerData.boardRate && !headerData.isEstimate) {
-                return toast.warning("Please enter Board Rate first");
-            }
+            // Board rate check removed to allow purity-specific rates or mid-transaction updates
 
             try {
                 const res = await api.get(`/new-pos/sku/${code}`);
@@ -1164,9 +1163,9 @@ export default function NewPOS() {
     };
 
     return (
-        <div className="flex flex-col h-[calc(100vh-140px)] md:h-[calc(100vh-175px)] bg-white font-sans text-xs overflow-hidden rounded-lg shadow-sm border border-gray-200">
+        <div className="flex flex-col h-[calc(100vh-185px)] md:h-[calc(100vh-245px)] bg-white font-sans text-xs overflow-hidden rounded-lg shadow-sm border border-gray-200">
             <Head>
-                <title>POS Sale | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+                <title>Whole Sale Billing | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
 
             {/* --- HEADER SECTION --- */}

@@ -55,7 +55,7 @@ export default function GSTR3BReport() {
     return (
         <>
             <Head>
-                <title>GSTR-3B Report | {theme.companyProfile?.companyName || 'POS'}</title>
+                <title>GSTR-3B Report | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
 
             <div className="max-w-7xl mx-auto">

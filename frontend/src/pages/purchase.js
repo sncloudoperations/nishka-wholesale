@@ -418,6 +418,9 @@ export default function Purchase() {
     const stoneWt = parseFloat(entry.stoneWeight) || 0;
     const net = gross - stoneWt;
 
+    const activeBranch = branches.find(b => b.id.toString() === selectedBranch.toString());
+    const purchaseFormulas = activeBranch?.calculationProfile?.formulas?.find(f => f.moduleName === 'PURCHASE')?.formulas || null;
+
     // Use centralized calculation engine
     const results = JewelleryPurchaseCalculationEngine.calculateRow({
       netWeight: net,
@@ -427,7 +430,8 @@ export default function Purchase() {
       gstPercent: entry.taxPercent,
       tdsPercent: entry.tdsPercent,
       stoneAmount: entry.stoneValue, // Manual stone amount
-      otherCharges: entry.otherCharges // Line-level other charges
+      otherCharges: entry.otherCharges, // Line-level other charges
+      formulas: purchaseFormulas
     });
 
     setEntry(prev => ({

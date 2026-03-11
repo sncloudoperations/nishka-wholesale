@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
@@ -334,6 +335,9 @@ export default function PayablesReport() {
 
     return (
         <div className="p-4 bg-[#f8fafc] min-h-screen text-slate-700">
+            <Head>
+                <title>{REPORT_TITLE} | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             {/* Premium Gradient Header */}
             <header
                 className="rounded-xl p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg no-print"

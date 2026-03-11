@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Head from 'next/head';
 import api from '@/lib/api';
 import {
     FiBox, FiPrinter, FiDownload, FiSearch, FiAlertTriangle, FiCheckCircle, FiRefreshCw
@@ -97,6 +98,9 @@ export default function CurrentStockBalance() {
 
     return (
         <div className="p-6 max-w-[1600px] mx-auto">
+            <Head>
+                <title>Current Stock Balance | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
                 <div>

@@ -17,6 +17,7 @@ import { toast } from 'react-toastify';
 function EditRequestCard({ payload, currentUserId }) {
     const [status, setStatus] = useState('PENDING'); // local visual state
     const [loading, setLoading] = useState(null); // 'APPROVED' | 'REJECTED'
+    const { theme } = useTheme();
 
     const respond = async (decision) => {
         setLoading(decision);
@@ -46,10 +47,10 @@ function EditRequestCard({ payload, currentUserId }) {
     return (
         <div className="my-1 p-3.5 bg-white border border-slate-200 rounded-2xl min-w-[230px] shadow-sm">
             <div className="flex items-center gap-1.5 mb-2.5 pb-2 border-b border-slate-100">
-                <div className="w-5 h-5 bg-amber-100 rounded-md flex items-center justify-center">
-                    <MdEditNote className="text-amber-600 text-sm" />
+                <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ backgroundColor: `${theme.primaryColor}15` }}>
+                    <MdEditNote style={{ color: theme.primaryColor }} className="text-sm" />
                 </div>
-                <span className="text-[10px] font-extrabold text-amber-700 uppercase tracking-widest">Edit Request</span>
+                <span className="text-[10px] font-extrabold uppercase tracking-widest" style={{ color: theme.primaryColor }}>Edit Request</span>
             </div>
             <p className="text-xs font-bold text-slate-800 mb-1">Invoice: <span className="text-slate-600 font-semibold">{payload.invoiceNumber}</span></p>
             <p className="text-xs text-slate-500 mb-0.5">Customer: <span className="text-slate-700 font-medium">{payload.customerName}</span></p>
@@ -71,6 +72,89 @@ function EditRequestCard({ payload, currentUserId }) {
                         onClick={() => respond('REJECTED')}
                         disabled={!!loading}
                         className="flex-1 py-2 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white text-[11px] font-bold rounded-xl shadow-sm hover:shadow-md transition-all duration-150 disabled:opacity-50 flex items-center justify-center gap-1.5"
+                    >
+                        {loading === 'REJECTED'
+                            ? <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin inline-block" />
+                            : <IoCloseCircleSharp className="text-sm" />}
+                        Reject
+                    </button>
+                </div>
+            ) : (
+                <div className={`mt-3 py-2 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1.5 ${status === 'APPROVED'
+                    ? 'bg-green-50 text-green-700 border border-green-200'
+                    : 'bg-red-50 text-red-700 border border-red-200'
+                    }`}>
+                    {status === 'APPROVED' ? <IoCheckmarkCircleSharp className="text-sm" /> : <IoCloseCircleSharp className="text-sm" />}
+                    {status === 'APPROVED' ? 'Approved' : 'Rejected'}
+                </div>
+            )}
+        </div>
+    );
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// BarcodeEditRequestCard — shown to admins for BARCODE_EDIT_REQUEST chat messages
+// ──────────────────────────────────────────────────────────────────────
+function BarcodeEditRequestCard({ payload, currentUserId }) {
+    const [status, setStatus] = useState('PENDING'); // local visual state
+    const [loading, setLoading] = useState(null); // 'APPROVED' | 'REJECTED'
+    const { theme } = useTheme();
+
+    const respond = async (decision) => {
+        setLoading(decision);
+        try {
+            const endpoint = decision === 'APPROVED' ? 'approve' : 'reject';
+            await api.post(`/barcodes/${payload.barcodeId}/edit-request/${payload.requestId}/${endpoint}`);
+            setStatus(decision);
+            toast.success(`Barcode edit request ${decision.toLowerCase()} for ${payload.barcodeNo}`);
+        } catch (err) {
+            toast.error(err.response?.data?.error || `Failed to ${decision === 'APPROVED' ? 'approve' : 'reject'} request`);
+        } finally {
+            setLoading(null);
+        }
+    };
+
+    useEffect(() => {
+        const fetchStatus = async () => {
+            try {
+                const { data } = await api.get(`/barcodes/${payload.barcodeId}/edit-request/status`);
+                if (data.status) setStatus(data.status);
+            } catch (err) {
+                console.error("Failed to fetch barcode edit request status:", err);
+            }
+        };
+        fetchStatus();
+    }, [payload.requestId, payload.barcodeId]);
+
+    return (
+        <div className="my-1 p-3.5 bg-white border border-slate-200 rounded-2xl min-w-[230px] shadow-sm">
+            <div className="flex items-center gap-1.5 mb-2.5 pb-2 border-b border-slate-100">
+                <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ backgroundColor: `${theme.primaryColor}15` }}>
+                    <MdEditNote style={{ color: theme.primaryColor }} className="text-sm" />
+                </div>
+                <span className="text-[10px] font-extrabold uppercase tracking-widest" style={{ color: theme.primaryColor }}>Barcode Edit Request</span>
+            </div>
+            <p className="text-xs font-bold text-slate-800 mb-0.5">SKU: <span className="text-slate-600 font-semibold">{payload.barcodeNo || payload.barcodeId}</span></p>
+            <p className="text-[11px] text-slate-500 mb-1 border-b border-slate-50 pb-1">{payload.productName}</p>
+            <p className="text-xs text-slate-500 mb-0.5">By: <span className="text-slate-700 font-medium">{payload.requestedBy}</span></p>
+            {payload.reason && <p className="text-[10px] text-slate-400 italic mt-1 mb-2 bg-slate-50 rounded-lg px-2 py-1">&quot;{payload.reason}&quot;</p>}
+            {status === 'PENDING' ? (
+                <div className="flex gap-2 mt-3">
+                    <button
+                        onClick={() => respond('APPROVED')}
+                        disabled={!!loading}
+                        className="flex-1 py-2 text-white text-[11px] font-bold rounded-xl shadow-sm hover:shadow-md transition-all duration-150 disabled:opacity-50 flex items-center justify-center gap-1.5"
+                        style={{ backgroundColor: theme.primaryColor }}
+                    >
+                        {loading === 'APPROVED'
+                            ? <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin inline-block" />
+                            : <IoCheckmarkCircleSharp className="text-sm" />}
+                        Approve
+                    </button>
+                    <button
+                        onClick={() => respond('REJECTED')}
+                        disabled={!!loading}
+                        className="flex-1 py-2 bg-slate-600 hover:bg-slate-700 text-white text-[11px] font-bold rounded-xl shadow-sm transition-all duration-150 disabled:opacity-50 flex items-center justify-center gap-1.5"
                     >
                         {loading === 'REJECTED'
                             ? <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin inline-block" />
@@ -544,7 +628,7 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
                                                                 let parsed = null;
                                                                 try {
                                                                     const j = JSON.parse(msg.message);
-                                                                    if (j.__type === 'EDIT_REQUEST') parsed = j;
+                                                                    if (j.__type === 'EDIT_REQUEST' || j.__type === 'BARCODE_EDIT_REQUEST' || j.__type === 'SCHEME_CANCEL_REQUEST') parsed = j;
                                                                 } catch { /* plain text */ }
 
                                                                 if (parsed && user?.role === 'admin') {
@@ -552,6 +636,15 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
                                                                     if (parsed.__type === 'EDIT_REQUEST') {
                                                                         return (
                                                                             <EditRequestCard
+                                                                                key={msg.id}
+                                                                                payload={parsed}
+                                                                                currentUserId={user.id}
+                                                                            />
+                                                                        );
+                                                                    }
+                                                                    if (parsed.__type === 'BARCODE_EDIT_REQUEST') {
+                                                                        return (
+                                                                            <BarcodeEditRequestCard
                                                                                 key={msg.id}
                                                                                 payload={parsed}
                                                                                 currentUserId={user.id}
@@ -572,7 +665,9 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
                                                                 const displayText = parsed
                                                                     ? (parsed.__type === 'EDIT_REQUEST'
                                                                         ? `Edit request for Invoice ${parsed.invoiceNumber} — ${parsed.reason || ''}`
-                                                                        : `Cancellation request for Receipt ${parsed.receiptNumber} — ${parsed.reason || ''}`)
+                                                                        : parsed.__type === 'BARCODE_EDIT_REQUEST'
+                                                                            ? `Edit request for Barcode ${parsed.barcodeNo || parsed.barcodeId} — ${parsed.reason || ''}`
+                                                                            : `Cancellation request for Receipt ${parsed.receiptNumber} — ${parsed.reason || ''}`)
                                                                     : msg.message;
                                                                 return <p className="leading-5 whitespace-pre-wrap">{displayText}</p>;
                                                             })()}

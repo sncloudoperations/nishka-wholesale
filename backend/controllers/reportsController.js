@@ -538,7 +538,7 @@ exports.getStockSummary = async (req, res) => {
         const recIn = receipts._sum.quantity || 0;
         const recInWt = Number(receipts._sum.weight) || (recIn * productNetWeight);
 
-        const meltOutWt = Number(melting._sum.weight) || 0;
+        const meltOutWt = Number(meltingAgg._sum.weight) || 0;
         // Melting typically doesn't track piece count out, just weight
 
         return {
@@ -763,7 +763,7 @@ exports.getStockValueReport = async (req, res) => {
         const recInQty = receipts._sum.quantity || 0;
         const recInWt = Number(receipts._sum.weight) || (recInQty * defaultWt);
 
-        const meltOutWt = Number(melting._sum.weight) || 0;
+        const meltOutWt = Number(meltingAgg._sum.weight) || 0;
 
         return {
           inQty: pQty + tInQty + sRetQty + recInQty,
@@ -1055,5 +1055,151 @@ exports.getCategoryStockRegister = async (req, res) => {
   } catch (err) {
     console.error("CATEGORY STOCK REGISTER ERROR:", err);
     res.status(500).json({ error: err.message });
+  }
+};
+
+// Category Wise Salesman Performance Report
+exports.getSalesmanCategoryPerformance = async (req, res) => {
+  try {
+    const { startDate, endDate, empCode, branchId } = req.query;
+
+    const start = startDate ? new Date(startDate) : new Date(0);
+    const end = endDate ? new Date(endDate) : new Date();
+    end.setHours(23, 59, 59, 999);
+
+    let queryBranchId = branchId;
+
+    if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+      queryBranchId = req.user.branchId;
+    }
+
+    const bId = queryBranchId && queryBranchId !== 'all' ? parseInt(queryBranchId) : null;
+    const branchFilter = bId ? { branchId: bId } : {};
+
+    // Build user filter
+    const userFilter = {};
+    if (empCode && empCode.trim() !== '') {
+      userFilter.OR = [
+        { name: { contains: empCode.trim(), mode: 'insensitive' } },
+        { employeeProfile: { employeeCode: { contains: empCode.trim(), mode: 'insensitive' } } }
+      ];
+    }
+
+    // Get all matching salesmen
+    const users = await prisma.user.findMany({
+      where: userFilter,
+      select: { id: true, name: true, employeeProfile: { select: { employeeCode: true } } }
+    });
+
+    const categories = await prisma.category.findMany({
+      select: { id: true, name: true },
+      orderBy: { id: 'asc' }
+    });
+
+    const userIds = users.map(u => u.id);
+
+    // Get all sales within date range and matching users
+    const sales = await prisma.sale.findMany({
+      where: {
+        saleDate: { gte: start, lte: end },
+        status: { not: 'cancelled' },
+        salesmanId: { in: userIds },
+        ...branchFilter
+      },
+      select: {
+        id: true,
+        invoiceNumber: true,
+        isReturn: true,
+        salesmanId: true,
+        items: {
+          select: {
+            productId: true,
+            total: true,
+            netWeight: true,
+            product: { select: { categoryId: true } }
+          }
+        }
+      }
+    });
+
+    const reportMap = {};
+
+    users.forEach(u => {
+      reportMap[u.id] = {
+        salesmanId: u.id,
+        salesmanName: u.name,
+        empCode: u.employeeProfile?.employeeCode || '',
+        categories: {}
+      };
+      categories.forEach(c => {
+        reportMap[u.id].categories[c.id] = {
+          name: c.name,
+          salesWt: 0, returnWt: 0, netSaleWt: 0,
+          salesAmt: 0, returnAmt: 0, netSaleAmt: 0,
+          billSet: new Set()
+        };
+      });
+    });
+
+    sales.forEach(sale => {
+      const sId = sale.salesmanId;
+      const isReturn = sale.isReturn;
+
+      sale.items.forEach(item => {
+        const cId = item.product?.categoryId;
+        if (cId && reportMap[sId] && reportMap[sId].categories[cId]) {
+          const catData = reportMap[sId].categories[cId];
+
+          const wt = parseFloat(item.netWeight) || 0;
+          const amt = parseFloat(item.total) || 0;
+
+          if (!isReturn) {
+            catData.salesWt += wt;
+            catData.salesAmt += amt;
+            catData.billSet.add(`S-${sale.id}`);
+          } else {
+            catData.returnWt += wt;
+            catData.returnAmt += amt;
+            catData.billSet.add(`R-${sale.id}`);
+          }
+        }
+      });
+    });
+
+    // Format output
+    const finalReport = Object.values(reportMap).map(rm => {
+      const catsMap = {};
+      Object.keys(rm.categories).forEach(cId => {
+        const cd = rm.categories[cId];
+        catsMap[cId] = {
+          name: cd.name,
+          salesWt: cd.salesWt,
+          returnWt: cd.returnWt,
+          netSaleWt: cd.salesWt - cd.returnWt,
+          salesAmt: cd.salesAmt,
+          returnAmt: cd.returnAmt,
+          netSaleAmt: cd.salesAmt - cd.returnAmt,
+          bills: cd.billSet.size
+        };
+      });
+      return {
+        salesmanId: rm.salesmanId,
+        salesmanName: rm.salesmanName,
+        empCode: rm.empCode,
+        categories: catsMap
+      };
+    });
+
+    // Sort by name
+    finalReport.sort((a, b) => a.salesmanName.localeCompare(b.salesmanName));
+
+    res.json({
+      categories,
+      data: finalReport
+    });
+
+  } catch (error) {
+    console.error('API EXCEPTION: Salesman Category Performance Report', error.message);
+    res.status(500).json({ error: error.message });
   }
 };

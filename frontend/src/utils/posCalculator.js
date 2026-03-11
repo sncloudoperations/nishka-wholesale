@@ -2,8 +2,8 @@
  * Frontend POS Calculator Utility
  * Mirrors backend logic for preview.
  */
-
 import Decimal from 'decimal.js';
+import { evaluateFormula, applyModuleFormulas } from './formulaEvaluator';
 
 // Configure Decimal
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
@@ -31,8 +31,15 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
     // Formula 3: 995Rate = GSTLS / (Conv/100) -> Equivalent to (GSTLS / Conv) * 100
     const rate995 = gstLs.div(conv).times(100);
 
-    // Formula 4: MetalRate = 995Rate * (ProductTouch / 100)
-    const metalRate = rate995.times(productTouch).div(100);
+    // Formula 4: MetalRate
+    let metalRate;
+    if (item.specificMetalRate && parseFloat(item.specificMetalRate) > 0) {
+        // Direct Metal Rate from Purity Rate Master
+        metalRate = new Decimal(item.specificMetalRate);
+    } else {
+        // Derived from 995Rate * (ProductTouch / 100)
+        metalRate = rate995.times(productTouch).div(100);
+    }
 
     // Formula 5: MetalValue = MetalRate * NetWeight
     const metalValue = metalRate.times(netWeight);
@@ -142,4 +149,25 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
                     (parseFloat(item.makingChargePercent) > 0 ? `${item.makingChargePercent}% Percent` :
                         `₹${item.makingChargePerGram || item.makingCharge || 0}/g`))))
     };
+};
+
+/**
+ * Calculates a line item while applying custom formulas from a calculation profile.
+ */
+export const calculateLineItemWithFormulas = (item, globalGstRate, isInterState = false, convRate = 99.5, moduleFormulas = null) => {
+    // 1. Get base calculation
+    const baseCalc = calculateLineItem(item, globalGstRate, isInterState, convRate);
+
+    // 2. If no custom formulas, return base
+    if (!moduleFormulas || Object.keys(moduleFormulas).length === 0) {
+        return baseCalc;
+    }
+
+    // 3. Apply custom formulas on top of base calculation
+    // We pass the base calculation as globals so formulas can reference standard calculated fields
+    return applyModuleFormulas(baseCalc, moduleFormulas, {
+        globalGstRate: Number(globalGstRate) || 0,
+        convRate: Number(convRate) || 0,
+        isInterState: isInterState ? 1 : 0
+    });
 };

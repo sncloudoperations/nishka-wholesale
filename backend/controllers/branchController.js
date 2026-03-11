@@ -8,6 +8,9 @@ exports.getBranches = async (req, res) => {
 
     const branches = await prisma.branch.findMany({
       where,
+      include: {
+        calculationProfile: true
+      },
       orderBy: { createdAt: 'desc' }
     });
     res.json(branches);
@@ -34,7 +37,12 @@ exports.getBranchById = async (req, res) => {
 
     console.log('API: Fetching branch from DB...', branchId);
     const branch = await prisma.branch.findUnique({
-      where: { id: branchId }
+      where: { id: branchId },
+      include: {
+        calculationProfile: {
+          include: { formulas: true }
+        }
+      }
     });
     console.log('API: Branch found:', branch ? branch.name : 'NOT FOUND');
     if (!branch) return res.status(404).json({ message: 'Branch not found' });
@@ -68,7 +76,8 @@ exports.createBranch = async (req, res) => {
         defaultBankId: defaultBankId ? parseInt(defaultBankId) : null,
         gstin,
         billDate: billDate ? new Date(billDate) : new Date(),
-        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null
+        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null,
+        calculationProfileId: req.body.calculationProfileId ? parseInt(req.body.calculationProfileId) : null
       }
     });
     res.status(201).json(branch);
@@ -108,7 +117,8 @@ exports.updateBranch = async (req, res) => {
         defaultBankId: defaultBankId ? parseInt(defaultBankId) : null,
         gstin,
         billDate: billDate ? new Date(billDate) : new Date(),
-        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null
+        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null,
+        calculationProfileId: req.body.calculationProfileId ? parseInt(req.body.calculationProfileId) : null
       }
     });
     res.json(branch);

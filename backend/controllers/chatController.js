@@ -94,32 +94,44 @@ exports.getConversations = async (req, res) => {
     const userId = req.user.id;
 
     try {
-        // This is a simplified version. A professional one would use aggregation to get last message.
-        // For now, let's get all users except current user.
-        const users = await prisma.user.findMany({
-            where: { id: { not: userId } },
-            select: {
-                id: true,
-                username: true,
-                name: true,
-                role: true,
-                profileImage: true,
-                isOnline: true,
-                lastSeen: true,
-                branch: { select: { name: true } }
-            }
-        });
-
-        // Get last message for each conversation to sort by active activity
-        const lastMessages = await prisma.chatMessage.groupBy({
-            by: ['senderId', 'receiverId'],
-            where: {
-                OR: [{ senderId: userId }, { receiverId: userId }]
-            },
-            _max: {
-                createdAt: true
-            }
-        });
+        // Run essential queries in parallel for performance
+        const [users, lastMessages, unreadCounts] = await Promise.all([
+            // 1. Get all users (except current)
+            prisma.user.findMany({
+                where: { id: { not: userId }, isActive: true },
+                select: {
+                    id: true,
+                    username: true,
+                    name: true,
+                    role: true,
+                    profileImage: true,
+                    isOnline: true,
+                    lastSeen: true,
+                    branch: { select: { name: true } }
+                }
+            }),
+            // 2. Get last message timestamps for sorting
+            prisma.chatMessage.groupBy({
+                by: ['senderId', 'receiverId'],
+                where: {
+                    OR: [{ senderId: userId }, { receiverId: userId }]
+                },
+                _max: {
+                    createdAt: true
+                }
+            }),
+            // 3. Get unread counts
+            prisma.chatMessage.groupBy({
+                by: ['senderId'],
+                where: {
+                    receiverId: userId,
+                    isRead: false
+                },
+                _count: {
+                    id: true
+                }
+            })
+        ]);
 
         const lastMessageMap = {};
         lastMessages.forEach(m => {
@@ -128,18 +140,6 @@ exports.getConversations = async (req, res) => {
             const candidateMax = m._max.createdAt;
             if (!currentMax || candidateMax > currentMax) {
                 lastMessageMap[otherPeer] = candidateMax;
-            }
-        });
-
-        // Get unread counts for each conversation
-        const unreadCounts = await prisma.chatMessage.groupBy({
-            by: ['senderId'],
-            where: {
-                receiverId: userId,
-                isRead: false
-            },
-            _count: {
-                id: true
             }
         });
 
@@ -159,7 +159,6 @@ exports.getConversations = async (req, res) => {
             if (a.unreadCount > 0 && b.unreadCount === 0) return -1;
             if (a.unreadCount === 0 && b.unreadCount > 0) return 1;
 
-            // If both have unread or both don't, sort by time
             const timeA = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
             const timeB = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
             return timeB - timeA;
@@ -167,7 +166,8 @@ exports.getConversations = async (req, res) => {
 
         res.json(result);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.error('Chat Conversations Error:', error);
+        res.status(500).json({ error: 'Failed to load conversations', details: error.message });
     }
 };
 

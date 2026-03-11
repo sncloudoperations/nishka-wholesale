@@ -5,6 +5,8 @@
  * Follows the EXACT 11-step flow required for jewellery purchase logic.
  */
 
+import { evaluateFormula } from './formulaEvaluator';
+
 const JewelleryPurchaseCalculationEngine = {
     /**
      * Calculate all values for a single purchase item/row.
@@ -26,7 +28,8 @@ const JewelleryPurchaseCalculationEngine = {
         gstPercent = 3,
         tdsPercent = 0,
         stoneAmount = 0,
-        otherCharges = 0
+        otherCharges = 0,
+        formulas = null
     }) {
         // Validation
         const nWt = parseFloat(netWeight) || 0;
@@ -40,75 +43,103 @@ const JewelleryPurchaseCalculationEngine = {
         if (nWt <= 0) return this.getEmptyResult();
         if (t === 0 || isNaN(t)) t = bT;
 
+        // Base Scope Setup for Dynamic Formulas
+        const scope = {
+            netWeight: nWt,
+            baseTouch: bT,
+            touch: t,
+            productTouch: t, // Alias for pos compatibility
+            salesTouch: t,   // Alias
+            boardRate: bR,
+            gstRate: gP,
+            stoneCharge: sA, // Alias
+            stoneAmount: sA,
+            otherCharges: oC,
+            tdsPercent: tP
+        };
+
         // 1. Pure Weight
-        // PureWeight = NetWeight * (Touch / 100)
-        const pureWeight = this.round(nWt * (t / 100), 3);
+        if (formulas?.pureWeight) {
+            scope.pureWeight = evaluateFormula(formulas.pureWeight, scope);
+        } else {
+            scope.pureWeight = nWt * (t / 100);
+        }
 
         // 2. GST Inclusive Rate Conversion
-        // Board Rate is GST inclusive.
-        // GSTLessRate = (BoardRate / (100 + GST%)) * 100
-        const gstLessRate = this.round((bR / (100 + gP)) * 100, 2);
+        const gstLessRate = (bR / (100 + gP)) * 100;
 
         // 3. Conversion to 995 Rate
-        // ConversionFactor = 99.5%
-        // Rate995 = GSTLessRate / ConversionFactor
         const conversionFactor = 0.995;
-        const rate995 = this.round(parseFloat(gstLessRate) / conversionFactor, 2);
+        const rate995 = gstLessRate / conversionFactor;
 
         // 4. Final Metal Rate Based on Base Touch
-        // FinalRate = Rate995 * (BaseTouch / 100)
-        const finalRate = this.round(parseFloat(rate995) * (bT / 100), 2);
+        const finalRate = rate995 * (bT / 100);
 
         // 5. Metal Amount
-        // MetalAmount = FinalRate * NetWeight
-        const metalAmount = this.round(parseFloat(finalRate) * nWt, 2);
+        const metalAmount = finalRate * nWt;
 
         // 6. Touch Difference
-        // TouchDifference = Touch - BaseTouch (Do not allow negative)
-        const touchDifference = this.round(Math.max(0, t - bT), 3);
+        const touchDifference = Math.max(0, t - bT);
 
         // 7. Making Amount Calculation (Margin/Making)
-        // USER Formula: MakingRate = Rate995 * TouchDifference / 100
-        const makingPerGram = this.round(parseFloat(rate995) * (parseFloat(touchDifference) / 100), 2);
-        const makingAmount = this.round(parseFloat(makingPerGram) * nWt, 2);
+        if (formulas?.makingCharge) {
+            scope.makingPerGram = evaluateFormula(formulas.makingCharge, scope);
+            scope.makingAmount = scope.makingPerGram * nWt;
+        } else {
+            scope.makingPerGram = rate995 * (touchDifference / 100);
+            scope.makingAmount = scope.makingPerGram * nWt;
+        }
 
-        // 8. Stone Amount (Manual entry) - already in params
+        // 8. Stone Amount 
+        if (formulas?.stoneValue) {
+            scope.stoneAmount = evaluateFormula(formulas.stoneValue, scope);
+        } else {
+            scope.stoneAmount = sA;
+        }
 
         // 9. Taxable Amount
-        // TaxableAmount = MetalAmount + MakingAmount + StoneAmount + OtherCharges
-        const taxableAmount = this.round(parseFloat(metalAmount) + parseFloat(makingAmount) + sA + oC, 2);
+        if (formulas?.taxableAmount) {
+            scope.taxableAmount = evaluateFormula(formulas.taxableAmount, scope);
+        } else {
+            scope.taxableAmount = metalAmount + scope.makingAmount + scope.stoneAmount + oC;
+        }
 
         // 10. GST Amount
-        // GSTAmount = TaxableAmount * (GSTPercent / 100)
-        const gstAmount = this.round(parseFloat(taxableAmount) * (gP / 100), 2);
+        if (formulas?.taxAmount) {
+            scope.gstAmount = evaluateFormula(formulas.taxAmount, scope);
+        } else {
+            scope.gstAmount = scope.taxableAmount * (gP / 100);
+        }
 
         // 11. TDS Calculation
-        // tdsAmount = TaxableAmount * (tdsPercent / 100)
-        const tP = parseFloat(tdsPercent) || 0;
-        const tdsAmount = this.round(parseFloat(taxableAmount) * (tP / 100), 2);
+        scope.tdsAmount = scope.taxableAmount * (tP / 100);
 
         // 12. Grand Total & Payable
-        const grandTotal = this.round(parseFloat(taxableAmount) + parseFloat(gstAmount), 2);
-        const payableAmount = this.round(parseFloat(grandTotal) - parseFloat(tdsAmount), 2);
+        if (formulas?.totalAmount) {
+            scope.grandTotal = evaluateFormula(formulas.totalAmount, scope);
+        } else {
+            scope.grandTotal = scope.taxableAmount + scope.gstAmount;
+        }
+        const payableAmount = scope.grandTotal - scope.tdsAmount;
 
         return {
             netWeight: this.round(nWt, 3),
-            pureWeight: pureWeight,
-            gstLessRate: gstLessRate,
-            rate995: rate995,
-            finalRate: finalRate,
-            metalAmount: metalAmount,
-            touchDifference: touchDifference,
-            makingPerGram: makingPerGram,
-            makingAmount: makingAmount,
-            stoneAmount: this.round(sA, 2),
+            pureWeight: this.round(scope.pureWeight, 3),
+            gstLessRate: this.round(gstLessRate, 2),
+            rate995: this.round(rate995, 2),
+            finalRate: this.round(finalRate, 2),
+            metalAmount: this.round(metalAmount, 2),
+            touchDifference: this.round(touchDifference, 3),
+            makingPerGram: this.round(scope.makingPerGram, 2),
+            makingAmount: this.round(scope.makingAmount, 2),
+            stoneAmount: this.round(scope.stoneAmount, 2),
             otherCharges: this.round(oC, 2),
-            taxableAmount: taxableAmount,
-            gstAmount: gstAmount,
+            taxableAmount: this.round(scope.taxableAmount, 2),
+            gstAmount: this.round(scope.gstAmount, 2),
             tdsPercent: this.round(tP, 2),
-            tdsAmount: tdsAmount,
-            grandTotal: grandTotal,
-            payableAmount: payableAmount
+            tdsAmount: this.round(scope.tdsAmount, 2),
+            grandTotal: this.round(scope.grandTotal, 2),
+            payableAmount: this.round(payableAmount, 2)
         };
     },
 

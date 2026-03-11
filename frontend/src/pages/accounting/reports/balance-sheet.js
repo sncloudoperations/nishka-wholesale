@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Head from 'next/head';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiLayers, FiDownload, FiCheckCircle, FiAlertCircle, FiFileText, FiChevronDown, FiChevronRight, FiFolder, FiFile } from 'react-icons/fi';
@@ -227,6 +228,9 @@ export default function BalanceSheet() {
 
     return (
         <div className="p-4 bg-[#f8fafc] min-h-screen text-slate-700">
+            <Head>
+                <title>Balance Sheet | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             {/* Premium Gradient Header */}
             <header
                 className="rounded-xl p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg no-print"

@@ -227,6 +227,7 @@ const customerRepairRoutes = require('./routes/customerRepairRoutes');
 app.use('/api/repairs', customerRepairRoutes);
 app.use('/api/schemes/registrations', require('./routes/schemeRegistrationRoutes'));
 app.use('/api/hallmark', require('./routes/hallmarkRoutes'));
+app.use('/api/ai', require('./routes/aiRoutes'));
 
 // 5. Global Error Handler
 app.use((err, req, res, next) => {

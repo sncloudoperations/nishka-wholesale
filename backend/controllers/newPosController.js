@@ -54,13 +54,23 @@ exports.createSale = async (req, res) => {
         }
 
         // 2. Fetch Transaction Type to determine Stock/Ledger behavior
-        const transType = await prisma.transactionType.findUnique({
-            where: { id: parseInt(transactionTypeId) }
-        });
+        let transType;
+        if (transactionTypeId) {
+            transType = await prisma.transactionType.findUnique({
+                where: { id: parseInt(transactionTypeId) }
+            });
+        } else {
+            // Fallback for B2B sales that don't send transactionTypeId explicitly
+            transType = await prisma.transactionType.findFirst({
+                where: { name: 'SALE' }
+            });
+        }
 
         if (!transType) {
-            return res.status(400).json({ error: "Invalid Transaction Type" });
+            return res.status(400).json({ error: "Invalid Transaction Type or 'SALE' not found." });
         }
+
+        const finalTransactionTypeId = transType.id;
 
         // Validate Gold Rate (boardRate) for all items
         if (!boardRate && items.some(i => !i.boardRate)) {
@@ -77,6 +87,11 @@ exports.createSale = async (req, res) => {
             }
         }
 
+        // Fetch active metal rates for purity matching
+        const metalPrices = await prisma.metalPrice.findMany({
+            orderBy: { updatedAt: 'desc' }
+        });
+
         const result = await prisma.$transaction(async (tx) => {
             let totalAmount = 0;
             let totalTaxAmount = 0;
@@ -90,12 +105,16 @@ exports.createSale = async (req, res) => {
             // 3. Process Items & Calculate
             const processedItems = items.map(item => {
                 const itemRate = item.boardRate || boardRate;
-                // Validation moved outside map
+
+                // Find matching purity rate if available
+                const purityMatch = metalPrices.find(r => r.purity === item.purity);
+                const specificMetalRate = purityMatch ? purityMatch.rate : null;
 
                 const calc = posCalculator.calculateLineItem({
                     ...item,
                     boardRate: itemRate,
-                    useTouchCalculation: item.useTouchCalculation ?? useTouch
+                    useTouchCalculation: item.useTouchCalculation ?? useTouch,
+                    specificMetalRate: specificMetalRate
                 }, globalGstRate, isInterState, conv);
 
                 totalAmount = parseFloat((totalAmount + calc.grandTotal).toFixed(2));
@@ -170,7 +189,7 @@ exports.createSale = async (req, res) => {
                 branchId: parseInt(branchId),
                 otherCharges: parseFloat(req.body.otherCharges || 0) || 0,
                 otherChargeDetails: req.body.otherChargeDetails || [],
-                transactionTypeId: parseInt(transactionTypeId),
+                transactionTypeId: finalTransactionTypeId,
                 saleDate: new Date(billDate || Date.now()),
                 subTotal: (totalAmount - totalTaxAmount),
                 taxAmount: totalTaxAmount,
@@ -822,7 +841,17 @@ exports.getSkuDetails = async (req, res) => {
             mrpRate: parseFloat(model?.mrpRate || 0),
             isMrpTaxInclusive: model?.isMrpTaxInclusive !== false,
             useTouchCalculation: model?.useTouchCalculation !== false,
-            modelMakingSpec: modelMakingSpec
+            modelMakingSpec: modelMakingSpec,
+
+            // Fetch specific metal rate for this purity
+            specificMetalRate: (await prisma.metalPrice.findFirst({
+                where: {
+                    purity: barcode.purity || barcode.product?.purity || '100',
+                    metalType: barcode.product?.category?.metalType || 'GOLD' // Assuming category has metalType
+                },
+                orderBy: { updatedAt: 'desc' }
+            }))?.rate || null,
+            purity: barcode.purity || barcode.product?.purity || '100'
         };
 
         console.log("POS SKU Response Data:", { barcode: data.barcodeNo, category: data.categoryName, model: data.modelName, spec: data.modelMakingSpec });

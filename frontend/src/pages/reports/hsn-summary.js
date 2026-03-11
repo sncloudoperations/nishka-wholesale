@@ -53,7 +53,7 @@ export default function HSNSummaryReport() {
     return (
         <>
             <Head>
-                <title>HSN Summary | {theme.companyProfile?.companyName || 'POS'}</title>
+                <title>HSN Summary | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
 
             <div className="max-w-7xl mx-auto">

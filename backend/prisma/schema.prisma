@@ -56,6 +56,8 @@ model User {
   sales                      Sale[]                      @relation("Salesman")
   editRequestsApproved       SaleEditRequest[]           @relation("EditApprovedBy")
   editRequestsRequested      SaleEditRequest[]           @relation("EditRequestedBy")
+  barcodeEditRequestsApproved  BarcodeEditRequest[]      @relation("BarcodeEditApprovedBy")
+  barcodeEditRequestsRequested BarcodeEditRequest[]      @relation("BarcodeEditRequestedBy")
   schemeSales                SchemeRegistration[]
   sqlQueryLogs               SqlQueryLog[]
   notes                      StickyNote[]
@@ -102,7 +104,9 @@ model Branch {
   gstin                     String?
   currentFinancialYearId    Int?
   invoiceSettings           Json?
+  calculationProfileId      Int?
   billDate                  DateTime              @default(now())
+  calculationProfile        CalculationProfile?   @relation(fields: [calculationProfileId], references: [id])
   advancePlans              AdvancePlanMaster[]
   barcodes                  BarcodeMaster[]
   barcodeReversals          BarcodeReversal[]
@@ -154,6 +158,29 @@ model Branch {
   customerRepairs           CustomerRepair[]
   hallmarkIssues            HallmarkIssue[]
   hallmarkReceipts          HallmarkReceipt[]
+}
+
+model CalculationProfile {
+  id          Int             @id @default(autoincrement())
+  name        String          @unique
+  description String?
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  formulas    ModuleFormula[]
+  branches    Branch[]
+}
+
+model ModuleFormula {
+  id          Int                @id @default(autoincrement())
+  profileId   Int
+  moduleName  String
+  formulas    Json
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  profile     CalculationProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, moduleName])
 }
 
 model Order {
@@ -1443,6 +1470,7 @@ model BarcodeMaster {
   touch            Decimal?            @db.Decimal(10, 3)
   touchCode        String?
   stoneCharge      Decimal?            @default(0) @db.Decimal(10, 2)
+  priceSpec        String?
   tagWeight        Decimal?            @default(0) @db.Decimal(10, 3)
   isTagWeightSet   Boolean             @default(false)
   status           String              @default("Draft")
@@ -1468,6 +1496,7 @@ model BarcodeMaster {
   stones           BarcodeStone[]
   returnItem       PurchaseReturnItem? @relation("BarcodeReturnItem")
   stockLedger      StockLedger[]
+  editRequests     BarcodeEditRequest[]
 
   @@unique([barcodeNo, branchId])
   @@index([productId])
@@ -1512,6 +1541,24 @@ model BarcodeHistory {
   date      DateTime      @default(now())
   barcode   BarcodeMaster @relation(fields: [barcodeId], references: [id], onDelete: Cascade)
   user      User?         @relation(fields: [userId], references: [id])
+}
+
+model BarcodeEditRequest {
+  id            Int           @id @default(autoincrement())
+  barcodeId     Int
+  requestedById Int
+  adminId       Int
+  status        String        @default("PENDING")
+  reason        String?
+  adminNote     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  barcode       BarcodeMaster @relation(fields: [barcodeId], references: [id], onDelete: Cascade)
+  requestedBy   User          @relation("BarcodeEditRequestedBy", fields: [requestedById], references: [id])
+  admin         User          @relation("BarcodeEditApprovedBy", fields: [adminId], references: [id])
+
+  @@index([barcodeId])
+  @@index([status])
 }
 
 model StockLedger {

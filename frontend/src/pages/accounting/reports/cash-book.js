@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
+import Head from 'next/head';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiDownload, FiPrinter, FiFilter } from 'react-icons/fi';
 
 export default function CashBookReport() {
+    const { theme } = useTheme();
     const [transactions, setTransactions] = useState([]);
     const [ledgerInfo, setLedgerInfo] = useState(null);
     const [company, setCompany] = useState(null);
@@ -141,6 +144,9 @@ export default function CashBookReport() {
 
     return (
         <div id="printable-report" className="p-8 max-w-[1200px] mx-auto print:p-0 print:max-w-none bg-white min-h-screen">
+            <Head>
+                <title>Cash Book | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             <style jsx global>{`
                 @media print {
                     @page { size: A4; margin: 10mm; }

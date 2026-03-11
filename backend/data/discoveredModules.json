@@ -1,0 +1,717 @@
+[
+  {
+    "name": "ACCOUNTING",
+    "items": [
+      {
+        "name": "Vouchers",
+        "path": null
+      },
+      {
+        "name": "Advanced Note Console",
+        "path": "/accounting/vouchers/advanced-notes"
+      },
+      {
+        "name": "Contra Entry",
+        "path": "/accounting/vouchers/contra"
+      },
+      {
+        "name": "Journal Entry",
+        "path": "/accounting/vouchers/journal"
+      },
+      {
+        "name": "Payment Voucher",
+        "path": "/accounting/vouchers/payment"
+      },
+      {
+        "name": "Receipt Voucher",
+        "path": "/accounting/vouchers/receipt"
+      },
+      {
+        "name": "Vendor Invoicing",
+        "path": "/accounting/vouchers/vendor-invoice"
+      },
+      {
+        "name": "Reports",
+        "path": null
+      },
+      {
+        "name": "Balance Sheet",
+        "path": "/accounting/reports/balance-sheet"
+      },
+      {
+        "name": "Cash Book",
+        "path": "/accounting/reports/cash-book"
+      },
+      {
+        "name": "Ledger Report",
+        "path": "/accounting/reports/ledger"
+      },
+      {
+        "name": "MIS Report",
+        "path": "/accounting/reports/mis-report"
+      },
+      {
+        "name": "Payables",
+        "path": "/accounting/reports/payables"
+      },
+      {
+        "name": "Profit & Loss",
+        "path": "/accounting/reports/profit-loss"
+      },
+      {
+        "name": "Receivables",
+        "path": "/accounting/reports/receivables"
+      },
+      {
+        "name": "Trial Balance",
+        "path": "/accounting/reports/trial-balance"
+      },
+      {
+        "name": "Transactions",
+        "path": null
+      },
+      {
+        "name": "Bank Reconciliation",
+        "path": "/accounting/bank-reconciliation"
+      },
+      {
+        "name": "Bulk Posting Utility",
+        "path": "/accounting/bulk-posting"
+      },
+      {
+        "name": "Posted Entries",
+        "path": "/accounting/posted-entries"
+      },
+      {
+        "name": "Master",
+        "path": null
+      },
+      {
+        "name": "Chart of Accounts",
+        "path": "/accounting/chart-of-accounts"
+      },
+      {
+        "name": "Finance Ledger Posting Setup",
+        "path": "/accounting/posting-setup"
+      },
+      {
+        "name": "Financial Year Settings",
+        "path": "/accounting/financial-year"
+      }
+    ]
+  },
+  {
+    "name": "CRM",
+    "items": [
+      {
+        "name": "CRM Dashboard",
+        "path": "/crm"
+      },
+      {
+        "name": "Deals Pipeline",
+        "path": "/crm/deals"
+      },
+      {
+        "name": "Stage Master",
+        "path": "/crm/stages"
+      },
+      {
+        "name": "Leads",
+        "path": "/crm/leads"
+      },
+      {
+        "name": "Customer Feed",
+        "path": "/crm/feedback"
+      },
+      {
+        "name": "Tasks",
+        "path": "/crm/tasks"
+      }
+    ]
+  },
+  {
+    "name": "HRMS",
+    "items": [
+      {
+        "name": "Transactions",
+        "path": null
+      },
+      {
+        "name": "Attendance",
+        "path": "/hrms/attendance"
+      },
+      {
+        "name": "Leaves",
+        "path": "/hrms/leaves"
+      },
+      {
+        "name": "Miss Punch",
+        "path": "/hrms/miss-punch"
+      },
+      {
+        "name": "Salary Processing",
+        "path": "/hrms/salary-processing"
+      },
+      {
+        "name": "Reports",
+        "path": null
+      },
+      {
+        "name": "Attendance Sheet",
+        "path": "/hrms/attendance-sheet"
+      },
+      {
+        "name": "Bank Statement",
+        "path": "/hrms/bank-statement"
+      },
+      {
+        "name": "Payroll",
+        "path": "/hrms/payroll"
+      },
+      {
+        "name": "Punch History",
+        "path": "/hrms/punch-history"
+      },
+      {
+        "name": "Master",
+        "path": null
+      },
+      {
+        "name": "Biometric Machines",
+        "path": "/hrms/biometric-config"
+      },
+      {
+        "name": "Departments",
+        "path": "/hrms/departments"
+      },
+      {
+        "name": "Designations",
+        "path": "/hrms/designations"
+      },
+      {
+        "name": "Employee Master",
+        "path": "/hrms/employees"
+      },
+      {
+        "name": "Leave Types",
+        "path": "/hrms/leave-types"
+      },
+      {
+        "name": "Salary Advance",
+        "path": "/hrms/salary-advance"
+      },
+      {
+        "name": "HRMS Dashboard",
+        "path": "/hrms"
+      },
+      {
+        "name": "My Profile",
+        "path": "/hrms/profile"
+      }
+    ]
+  },
+  {
+    "name": "INVENTORY",
+    "items": [
+      {
+        "name": "Transactions",
+        "path": null
+      },
+      {
+        "name": "Purchase Entry",
+        "path": "/purchase"
+      },
+      {
+        "name": "Purchase Return",
+        "path": "/purchase-return"
+      },
+      {
+        "name": "Stock Receipt",
+        "path": "/stock-receipt"
+      },
+      {
+        "name": "Stock Transfer",
+        "path": "/stock-transfer"
+      },
+      {
+        "name": "Online Sale",
+        "path": "/inventory/online-sale"
+      },
+      {
+        "name": "Online Sale Receive",
+        "path": "/inventory/online-sale-receive"
+      },
+      {
+        "name": "Stock Verification",
+        "path": "/inventory/stock-verification"
+      },
+      {
+        "name": "Master",
+        "path": null
+      },
+      {
+        "name": "Suppliers",
+        "path": "/suppliers"
+      },
+      {
+        "name": "Tools",
+        "path": null
+      },
+      {
+        "name": "SKU Enquiry",
+        "path": "/sku-enquiry"
+      },
+      {
+        "name": "SKU Generation",
+        "path": "/barcode-generation"
+      },
+      {
+        "name": "SKU Reverse",
+        "path": "/inventory/sku-reverse"
+      },
+      {
+        "name": "Hallmarking",
+        "path": null
+      },
+      {
+        "name": "Hallmark Issue",
+        "path": "/inventory/hallmark-issue"
+      },
+      {
+        "name": "Hallmark Receipt",
+        "path": "/inventory/hallmark-receipt"
+      },
+      {
+        "name": "Tracking Register",
+        "path": "/inventory/hallmark-register"
+      },
+      {
+        "name": "Customer Repairs",
+        "path": null
+      },
+      {
+        "name": "Repair Inward",
+        "path": "/services/repair-inward"
+      },
+      {
+        "name": "Repair Tracking",
+        "path": "/services/repair-track"
+      },
+      {
+        "name": "Repair Outward",
+        "path": "/services/repair-outward"
+      }
+    ]
+  },
+  {
+    "name": "MASTER",
+    "items": [
+      {
+        "name": "Products & Items",
+        "path": null
+      },
+      {
+        "name": "Product Master",
+        "path": "/products"
+      },
+      {
+        "name": "Model Master",
+        "path": "/master/models"
+      },
+      {
+        "name": "Category Master",
+        "path": "/master/categories"
+      },
+      {
+        "name": "Sub-Category Master",
+        "path": "/master/sub-categories"
+      },
+      {
+        "name": "Brand Master",
+        "path": "/master/brands"
+      },
+      {
+        "name": "Stones & Materials",
+        "path": null
+      },
+      {
+        "name": "Stone Master",
+        "path": "/master/stones"
+      },
+      {
+        "name": "Stone Attributes",
+        "path": "/master/stone-attributes"
+      },
+      {
+        "name": "Finance & Rates",
+        "path": null
+      },
+      {
+        "name": "Metal Rates",
+        "path": "/master/metal-rates"
+      },
+      {
+        "name": "Bank Master",
+        "path": "/master/banks"
+      },
+      {
+        "name": "TDS Master",
+        "path": "/master/tds"
+      },
+      {
+        "name": "Advance Plan Master",
+        "path": "/master/advance-plan"
+      },
+      {
+        "name": "Other Charges Master",
+        "path": "/master/other-charges"
+      },
+      {
+        "name": "Organization",
+        "path": null
+      },
+      {
+        "name": "Company Profile",
+        "path": "/company"
+      },
+      {
+        "name": "Branches",
+        "path": "/branches"
+      },
+      {
+        "name": "Users",
+        "path": "/users"
+      },
+      {
+        "name": "State Master",
+        "path": "/master/states"
+      },
+      {
+        "name": "System Configuration",
+        "path": null
+      },
+      {
+        "name": "Invoice Settings",
+        "path": "/master/invoice_settings"
+      },
+      {
+        "name": "Label Designer",
+        "path": "/barcode-designer"
+      },
+      {
+        "name": "Transaction Type Master",
+        "path": "/master/transaction-type"
+      },
+      {
+        "name": "Purchase Type Master",
+        "path": "/master/purchase-type"
+      },
+      {
+        "name": "Process Type Master",
+        "path": "/master/process-types"
+      },
+      {
+        "name": "Weighing Scale",
+        "path": "/master/weighing-scale"
+      }
+    ]
+  },
+  {
+    "name": "OMS",
+    "items": [
+      {
+        "name": "OMS Dashboard",
+        "path": "/oms"
+      },
+      {
+        "name": "Order Processing",
+        "path": "/oms/orders"
+      },
+      {
+        "name": "Order History",
+        "path": "/oms/history"
+      }
+    ]
+  },
+  {
+    "name": "PRODUCTION",
+    "items": [
+      {
+        "name": "Vouchers",
+        "path": null
+      },
+      {
+        "name": "Material Issue",
+        "path": "/production/material-issue"
+      },
+      {
+        "name": "Material Receipt",
+        "path": "/production/material-receipt"
+      },
+      {
+        "name": "Melting Voucher",
+        "path": "/production/melting"
+      },
+      {
+        "name": "Reports",
+        "path": null
+      },
+      {
+        "name": "Worker Stock",
+        "path": "/production/worker-stock"
+      },
+      {
+        "name": "Transactions",
+        "path": null
+      },
+      {
+        "name": "Job Cards",
+        "path": "/production/job-cards"
+      },
+      {
+        "name": "Production Dashboard",
+        "path": "/production/dashboard"
+      }
+    ]
+  },
+  {
+    "name": "REPORTS",
+    "items": [
+      {
+        "name": "Stock Reports",
+        "path": null
+      },
+      {
+        "name": "Current Stock Balance (Simple)",
+        "path": "/reports/current-stock"
+      },
+      {
+        "name": "Stock Balance Report",
+        "path": "/reports/stock-balance"
+      },
+      {
+        "name": "Stock Movement Register",
+        "path": "/reports/stock-movement"
+      },
+      {
+        "name": "Stock Summary Report",
+        "path": "/reports/stock-summary"
+      },
+      {
+        "name": "Category Stock Register",
+        "path": "/reports/stock-register-category"
+      },
+      {
+        "name": "Stock Value Report",
+        "path": "/reports/stock-value"
+      },
+      {
+        "name": "Sales Reports",
+        "path": null
+      },
+      {
+        "name": "Category Wise Salesman Perf.",
+        "path": "/reports/category-wise-salesman-performance"
+      },
+      {
+        "name": "Sales Performance",
+        "path": "/reports/sales-performance"
+      },
+      {
+        "name": "Sales Report",
+        "path": "/reports/sales"
+      },
+      {
+        "name": "Statutory Reports",
+        "path": null
+      },
+      {
+        "name": "GSTR-1",
+        "path": "/reports/gstr-1"
+      },
+      {
+        "name": "GSTR-2",
+        "path": "/reports/gstr-2"
+      },
+      {
+        "name": "GSTR-3B",
+        "path": "/reports/gstr-3b"
+      },
+      {
+        "name": "HSN Summary",
+        "path": "/reports/hsn-summary"
+      },
+      {
+        "name": "TDS Report",
+        "path": "/reports/tds"
+      }
+    ]
+  },
+  {
+    "name": "SALES",
+    "items": [
+      {
+        "name": "Transactions",
+        "path": null
+      },
+      {
+        "name": "Cash Counter",
+        "path": "/cash-counter"
+      },
+      {
+        "name": "Retail POS",
+        "path": "/retail-pos"
+      },
+      {
+        "name": "Whole Sale Billing",
+        "path": "/pos"
+      },
+      {
+        "name": "Sale (Estimates)",
+        "path": "/sales"
+      },
+      {
+        "name": "Reports",
+        "path": null
+      },
+      {
+        "name": "Sales History",
+        "path": "/sales/history"
+      },
+      {
+        "name": "Master",
+        "path": null
+      },
+      {
+        "name": "Credit Management",
+        "path": "/credit"
+      },
+      {
+        "name": "Customer Advance",
+        "path": "/sales/customer-advance"
+      },
+      {
+        "name": "Customers",
+        "path": "/customers"
+      },
+      {
+        "name": "Sales Dashboard",
+        "path": "/sales/dashboard"
+      }
+    ]
+  },
+  {
+    "name": "SCHEMES",
+    "items": [
+      {
+        "name": "Transactions",
+        "path": null
+      },
+      {
+        "name": "Scheme Dashboard",
+        "path": "/schemes/dashboard"
+      },
+      {
+        "name": "New Enrollment",
+        "path": "/schemes/enrollment"
+      },
+      {
+        "name": "EMI Receipt",
+        "path": "/schemes/receipt"
+      },
+      {
+        "name": "Scheme Management",
+        "path": "/schemes/closing"
+      },
+      {
+        "name": "Master",
+        "path": null
+      },
+      {
+        "name": "Scheme Master",
+        "path": "/schemes/master"
+      },
+      {
+        "name": "Reports",
+        "path": null
+      },
+      {
+        "name": "Payment Due",
+        "path": "/schemes/payment-due"
+      },
+      {
+        "name": "Collection History",
+        "path": "/schemes/history"
+      }
+    ]
+  },
+  {
+    "name": "SETTINGS",
+    "items": [
+      {
+        "name": "Reports",
+        "path": null
+      },
+      {
+        "name": "Approval History",
+        "path": "/settings/approval-history"
+      },
+      {
+        "name": "Report Templates",
+        "path": "/settings/report-templates"
+      },
+      {
+        "name": "WhatsApp History",
+        "path": "/settings/whatsapp-history"
+      },
+      {
+        "name": "Transactions",
+        "path": null
+      },
+      {
+        "name": "Day Closing",
+        "path": "/settings/day-closing"
+      },
+      {
+        "name": "Master",
+        "path": null
+      },
+      {
+        "name": "Change Password",
+        "path": "/settings/change-password"
+      },
+      {
+        "name": "Database Integration",
+        "path": "/settings/database-integration"
+      },
+      {
+        "name": "GST Settings",
+        "path": "/settings/gst-settings"
+      },
+      {
+        "name": "Poster Designer",
+        "path": "/settings/poster-designer"
+      },
+      {
+        "name": "Screen Layout",
+        "path": "/settings/screen-layout"
+      },
+      {
+        "name": "SQL Editor",
+        "path": "/settings/sql-editor"
+      },
+      {
+        "name": "Terminal Master",
+        "path": "/settings/terminal-master"
+      },
+      {
+        "name": "Theme Settings",
+        "path": "/settings/theme"
+      },
+      {
+        "name": "WhatsApp Integration",
+        "path": "/settings/whatsapp"
+      }
+    ]
+  }
+]

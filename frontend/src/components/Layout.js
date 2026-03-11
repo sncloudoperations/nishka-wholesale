@@ -6,21 +6,22 @@ import { useTabs } from '@/context/TabContext';
 import Head from 'next/head';
 import TopNavigation from './TopNavigation';
 import TabBar from './TabBar';
-import { FiLogOut, FiMenu, FiX, FiMapPin, FiCalendar, FiTrendingUp, FiGift, FiHeart, FiAward } from 'react-icons/fi';
+import { FiLogOut, FiMenu, FiX, FiMapPin, FiCalendar, FiTrendingUp, FiGift, FiHeart, FiAward, FiChevronLeft } from 'react-icons/fi';
 import api, { getServerUrl } from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
 import NotificationBell from './NotificationBell';
 import ChatSidebar from './ChatSidebar';
 import { initSocket, disconnectSocket } from '@/utils/socket';
-import { IoChatbubbleEllipsesOutline } from 'react-icons/io5';
+import { IoChatbubbleEllipsesOutline, IoSparkles } from 'react-icons/io5';
 import { FiFileText } from 'react-icons/fi';
 import NotesContainer from './NotesContainer';
 import QuickAccess from './QuickAccess';
+import AIWidget from './AIWidget';
 
 export default function Layout({ children }) {
   const router = useRouter();
   const { theme } = useTheme();
-  const { closeAllTabs } = useTabs();
+  const { tabs, closeAllTabs } = useTabs();
   const noLauncher = ['/login', '/setup', '/_error'];
   const showNavigation = !noLauncher.includes(router.pathname);
   const [user, setUser] = useState(null);
@@ -35,6 +36,7 @@ export default function Layout({ children }) {
   const [targetChatUser, setTargetChatUser] = useState(null);
   const [showNotes, setShowNotes] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAIWidgetOpen, setIsAIWidgetOpen] = useState(false);
 
   useEffect(() => {
     const handleOpenChat = (e) => {
@@ -242,6 +244,17 @@ export default function Layout({ children }) {
               >
                 <FiMenu size={20} />
               </button>
+
+              {tabs.length > 0 && (
+                <button
+                  onClick={() => router.push('/dashboard')}
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 mr-2 bg-slate-100/50 hover:bg-slate-100 text-slate-600 hover:text-primary rounded-lg text-sm font-semibold transition-all border border-transparent hover:border-slate-200"
+                >
+                  <FiChevronLeft className="text-lg" />
+                  <span>Back</span>
+                </button>
+              )}
+
               <Link href="/dashboard" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                 {theme.companyProfile?.logoUrl ? (
                   <img
@@ -321,6 +334,14 @@ export default function Layout({ children }) {
                 </button>
 
                 <div className="flex items-center gap-1 md:gap-2 ml-2 md:ml-4">
+                  <button
+                    onClick={() => setIsAIWidgetOpen(!isAIWidgetOpen)}
+                    className={`p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors relative ${isAIWidgetOpen ? 'text-primary bg-primary/5' : 'text-gray-600 dark:text-gray-300'}`}
+                    title="AI Assistant"
+                  >
+                    <IoSparkles className={`text-2xl ${isAIWidgetOpen ? 'animate-pulse' : ''}`} />
+                  </button>
+
                   <button
                     onClick={() => setIsChatOpen(true)}
                     className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors relative"
@@ -429,6 +450,8 @@ export default function Layout({ children }) {
         onClose={() => { setIsChatOpen(false); setTargetChatUser(null); }}
         targetUserId={targetChatUser}
       />
+
+      <AIWidget isOpen={isAIWidgetOpen} onClose={() => setIsAIWidgetOpen(false)} />
 
       {showNavigation && <QuickAccess />}
 

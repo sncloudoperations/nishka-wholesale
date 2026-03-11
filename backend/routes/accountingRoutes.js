@@ -55,5 +55,7 @@ router.get('/reports/ledger-statement', accountingReportsController.getLedgerSta
 router.get('/reports/day-book', accountingReportsController.getDayBook);
 router.get('/reports/mis', accountingReportsController.getMISReport);
 router.get('/reports/group', accountingReportsController.getGroupReport);
+const cashBalanceController = require('../controllers/cashBalanceController');
+router.get('/reports/cash-balance', cashBalanceController.getCashBalanceReport);
 
 module.exports = router;

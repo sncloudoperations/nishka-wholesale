@@ -161,7 +161,7 @@ const SearchableSelect = ({
     };
 
     const baseStyles = "w-full h-full flex items-center justify-between cursor-pointer transition-all group";
-    const standardStyles = `min-h-[48px] bg-slate-50 border rounded-2xl px-5 ${isOpen ? 'border-primary ring-4 ring-primary/10 bg-white' : 'border-slate-200 hover:border-slate-300'}`;
+    const standardStyles = `min-h-[38px] bg-slate-50 border rounded-xl px-4 py-1 flex items-center ${isOpen ? 'border-primary ring-2 ring-primary/10 bg-white' : 'border-slate-200 hover:border-slate-300'}`;
     const gridStyles = `min-h-[24px] bg-transparent px-1 focus:bg-white ${isOpen ? 'bg-white' : ''} ${className.includes('text-right') ? 'justify-end' : ''}`;
     const compactStyles = `min-h-[32px] bg-white border rounded-lg px-3 ${isOpen ? 'border-primary ring-2 ring-primary/10' : 'border-slate-200 hover:border-slate-300'}`;
     const disabledStyles = "opacity-60 cursor-not-allowed bg-slate-50 border-slate-200";
@@ -174,32 +174,32 @@ const SearchableSelect = ({
                 onClick={() => !disabled && setIsOpen(!isOpen)}
                 className={`${baseStyles} ${containerStyle} ${disabled ? disabledStyles : ''} ${className}`}
             >
-                <span className={`text-sm truncate font-bold ${selectedOption ? 'text-slate-700' : 'text-slate-400'} ${variant === 'grid' ? 'w-full' : ''} ${className.includes('text-right') ? 'text-right' : ''} ${variant === 'compact' ? 'group-hover:text-primary transition-colors' : ''}`}>
+                <span className={`text-sm truncate font-medium ${selectedOption ? 'text-slate-700' : 'text-slate-400'} ${variant === 'grid' ? 'w-full text-xs font-bold' : ''} ${className.includes('text-right') ? 'text-right' : ''} ${variant === 'compact' ? 'group-hover:text-primary transition-colors text-xs font-bold' : ''}`}>
                     {displayLabel()}
                 </span>
-                {variant !== 'grid' && <FiChevronDown className={`text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} size={variant === 'compact' ? 14 : 16} />}
+                {variant !== 'grid' && <FiChevronDown className={`ml-2 flex-shrink-0 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} size={variant === 'compact' ? 14 : 16} />}
             </div>
 
             {isOpen && (
                 <div
-                    className={`${(variant === 'grid' || fixed) ? 'fixed' : 'absolute'} z-[9999] ${(variant === 'grid' || fixed) ? '' : 'top-full left-0'} w-full mt-2 bg-white border border-slate-200 shadow-2xl rounded-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-100`}
+                    className={`${(variant === 'grid' || fixed) ? 'fixed' : 'absolute'} z-[9999] ${(variant === 'grid' || fixed) ? '' : 'top-full left-0'} w-full mt-1 bg-white border border-slate-200 shadow-xl rounded-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100`}
                     style={(variant === 'grid' || fixed) ? {
                         top: `${dropdownPosition.top + 4}px`,
                         left: `${dropdownPosition.left}px`,
-                        width: `${Math.max(dropdownPosition.width, 280)}px`
+                        width: `${Math.max(dropdownPosition.width, 220)}px`
                     } : {}}
                 >
-                    <div className="p-3 border-b border-slate-100 bg-slate-50">
+                    <div className="p-2 border-b border-slate-100 bg-slate-50">
                         <div className="relative">
                             {loading ? (
-                                <FiLoader className="absolute left-3 top-1/2 -translate-y-1/2 text-primary animate-spin" size={14} />
+                                <FiLoader className="absolute left-3 top-1/2 -translate-y-1/2 text-primary animate-spin" size={12} />
                             ) : (
-                                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
+                                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={12} />
                             )}
                             <input
                                 ref={inputRef}
                                 type="text"
-                                className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all font-medium"
+                                className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50 transition-all font-medium"
                                 placeholder="Search..."
                                 value={searchTerm}
                                 onChange={handleSearchChange}
@@ -220,14 +220,14 @@ const SearchableSelect = ({
                                     <div
                                         key={getValue(opt)}
                                         onClick={() => handleSelect(opt)}
-                                        className={`px-4 py-3 text-sm cursor-pointer transition-all flex items-center justify-between gap-3 ${isSelected
-                                                ? 'font-black'
-                                                : 'hover:bg-slate-100 text-slate-800 font-semibold'
+                                        className={`px-3 py-2 text-xs sm:text-sm cursor-pointer transition-all flex items-center justify-between gap-3 ${isSelected
+                                            ? 'font-bold'
+                                            : 'hover:bg-slate-100 text-slate-700 font-medium'
                                             }`}
                                         style={isSelected ? { backgroundColor: `${theme.primaryColor}12`, color: theme.primaryColor } : {}}
                                     >
                                         <div className="flex flex-col truncate min-w-0">
-                                            <span className="truncate text-[13px]">{label}</span>
+                                            <span className="truncate text-xs sm:text-[13px]">{label}</span>
                                             {subLabel && <span className="text-[10px] text-slate-400 font-normal mt-0.5">{subLabel}</span>}
                                         </div>
                                         {isSelected && (

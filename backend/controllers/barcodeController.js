@@ -1,4 +1,5 @@
 const prisma = require('../utils/prismaClient');
+const { getIO } = require('../utils/socket');
 
 // Helper to record history
 const recordBarcodeHistory = async (tx, barcodeId, action, details, userId) => {
@@ -201,6 +202,7 @@ exports.createBarcodeDrafts = async (req, res) => {
                         touch: touch,
                         touchCode: touchCode,
                         stoneCharge: stoneCharge,
+                        priceSpec: b.priceSpec || null,
                         quantity: parseInt(b.quantity) || 1,
                         status: 'Draft',
                         createdById: req.user.id,
@@ -673,6 +675,10 @@ exports.getBarcodeHistory = async (req, res) => {
 exports.getBarcode = async (req, res) => {
     const { id } = req.params;
 
+    if (isNaN(parseInt(id))) {
+        return res.status(400).json({ error: 'Invalid barcode ID format' });
+    }
+
     try {
         const barcode = await prisma.barcodeMaster.findUnique({
             where: { id: parseInt(id) },
@@ -701,26 +707,278 @@ exports.getBarcode = async (req, res) => {
     }
 };
 
-// Scan Barcode by Code
-// Update Barcode Details (Touch, Stone Charge)
+// Update Barcode Details (Touch, Stone Charge, Price Spec, Stones)
 exports.updateBarcodeDetails = async (req, res) => {
     const { id } = req.params;
-    const { touch, stoneCharge } = req.body;
+    const { touch, stoneCharge, priceSpec, stones, requestId } = req.body;
 
     try {
-        const barcode = await prisma.barcodeMaster.update({
-            where: { id: parseInt(id) },
-            data: {
-                touch: touch !== undefined ? (touch === '' ? null : parseFloat(touch)) : undefined,
-                stoneCharge: stoneCharge !== undefined ? (stoneCharge === '' ? 0 : parseFloat(stoneCharge)) : undefined
+        await prisma.$transaction(async (tx) => {
+            // Build update payload
+            const updateData = {};
+            if (touch !== undefined) updateData.touch = touch === '' ? null : parseFloat(touch);
+            if (stoneCharge !== undefined) updateData.stoneCharge = stoneCharge === '' ? 0 : parseFloat(stoneCharge);
+            if (priceSpec !== undefined) updateData.priceSpec = priceSpec || null;
+
+            await tx.barcodeMaster.update({
+                where: { id: parseInt(id) },
+                data: updateData
+            });
+
+            // Replace stones if provided
+            if (Array.isArray(stones)) {
+                await tx.barcodeStone.deleteMany({ where: { barcodeId: parseInt(id) } });
+                if (stones.length > 0) {
+                    await tx.barcodeStone.createMany({
+                        data: stones.map(s => ({
+                            barcodeId: parseInt(id),
+                            stoneId: parseInt(s.stoneId),
+                            pieces: parseInt(s.pieces) || 0,
+                            weight: parseFloat(s.weight) || 0,
+                            unit: s.unit || 'ct',
+                            rate: parseFloat(s.rate) || 0,
+                            amount: parseFloat(s.amount) || 0,
+                            description: s.description || null
+                        }))
+                    });
+                }
             }
+
+            // Mark the edit request as CONSUMED if provided
+            if (requestId) {
+                await tx.barcodeEditRequest.updateMany({
+                    where: { id: parseInt(requestId), barcodeId: parseInt(id), status: 'APPROVED' },
+                    data: { status: 'CONSUMED' }
+                });
+            }
+
+            // Log history
+            await recordBarcodeHistory(tx, parseInt(id), 'Details Updated',
+                `Touch: ${touch ?? 'unchanged'}, StoneCharge: ${stoneCharge ?? 'unchanged'}${priceSpec ? `, PriceSpec: ${priceSpec}` : ''}`,
+                req.user?.id
+            );
         });
-        res.json(barcode);
+
+        const updated = await prisma.barcodeMaster.findUnique({
+            where: { id: parseInt(id) },
+            include: { stones: { include: { stone: true } } }
+        });
+        res.json(updated);
     } catch (error) {
         console.error('Error updating barcode:', error);
         res.status(500).json({ error: error.message });
     }
 };
+
+// ── Barcode Edit Request Handlers ─────────────────────────────────────────────
+
+// POST /barcodes/:id/edit-request
+exports.createBarcodeEditRequest = async (req, res) => {
+    const { id } = req.params;
+    const { reason, adminId } = req.body;
+    const requestedById = req.user.id;
+
+    try {
+        // Check for existing PENDING request
+        const existing = await prisma.barcodeEditRequest.findFirst({
+            where: { barcodeId: parseInt(id), status: 'PENDING' }
+        });
+        if (existing) {
+            return res.status(409).json({ error: 'An edit request is already pending for this barcode.', requestId: existing.id });
+        }
+
+        const barcode = await prisma.barcodeMaster.findUnique({
+            where: { id: parseInt(id) },
+            select: { barcodeNo: true, branchId: true, product: { select: { name: true } } }
+        });
+
+        // Resolve admin: use provided adminId or find a branch admin
+        let resolvedAdminId = adminId ? parseInt(adminId) : null;
+        if (!resolvedAdminId) {
+            const admin = await prisma.user.findFirst({
+                where: { role: 'admin', branchId: barcode?.branchId, isActive: true }
+            });
+            if (!admin) return res.status(400).json({ error: 'No admin found to send request to.' });
+            resolvedAdminId = admin.id;
+        }
+
+        const editReq = await prisma.barcodeEditRequest.create({
+            data: {
+                barcodeId: parseInt(id),
+                requestedById,
+                adminId: resolvedAdminId,
+                reason: reason || null,
+                status: 'PENDING'
+            },
+            include: { admin: { select: { id: true, name: true, username: true } } }
+        });
+
+        // Send chat message (so admin sees it in ChatSidebar as a special card)
+        const payload = JSON.stringify({
+            __type: 'BARCODE_EDIT_REQUEST',
+            requestId: editReq.id,
+            barcodeId: parseInt(id),
+            barcodeNo: barcode?.barcodeNo || 'N/A',
+            productName: barcode?.product?.name || 'Unknown Product',
+            requestedBy: req.user.name || req.user.username,
+            reason: reason || 'No reason provided'
+        });
+        const chatMsg = await prisma.chatMessage.create({
+            data: {
+                senderId: requestedById,
+                receiverId: resolvedAdminId,
+                message: payload,
+                isRead: false
+            },
+            include: { sender: { select: { id: true, name: true, username: true, profileImage: true } } }
+        });
+
+        // Emit via socket
+        try {
+            const io = getIO();
+            io.to(`user_${resolvedAdminId}`).emit('receive_message', { ...chatMsg, senderId: requestedById, receiverId: resolvedAdminId });
+            io.to(`user_${resolvedAdminId}`).emit('new_notification', {
+                type: 'BARCODE_EDIT_REQUEST',
+                title: '🏷️ Barcode Edit Request',
+                message: `${req.user.name || req.user.username} wants to edit barcode details`
+            });
+        } catch (socketErr) {
+            console.warn('Socket emit failed (non-fatal):', socketErr.message);
+        }
+
+        res.status(201).json({ requestId: editReq.id, adminName: editReq.admin?.name || editReq.admin?.username });
+    } catch (error) {
+        console.error('Error creating barcode edit request:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// GET /barcodes/:id/edit-request/status
+exports.getBarcodeEditRequestStatus = async (req, res) => {
+    const { id } = req.params;
+    try {
+        const latest = await prisma.barcodeEditRequest.findFirst({
+            where: { barcodeId: parseInt(id) },
+            orderBy: { createdAt: 'desc' },
+            include: { admin: { select: { name: true, username: true } } }
+        });
+        if (!latest) return res.json({ status: 'NONE' });
+        res.json({
+            id: latest.id,
+            status: latest.status,
+            adminNote: latest.adminNote,
+            admin: latest.admin
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// POST /barcodes/:id/edit-request/:reqId/approve
+exports.approveBarcodeEditRequest = async (req, res) => {
+    const { id, reqId } = req.params;
+    const { adminNote } = req.body;
+    console.log(`[BarcodeApproval] Approving request ${reqId} for barcode ${id}`);
+
+    try {
+        const editReq = await prisma.barcodeEditRequest.findUnique({
+            where: { id: parseInt(reqId) },
+            include: { requestedBy: { select: { id: true } } }
+        });
+
+        if (!editReq) {
+            console.error(`[BarcodeApproval] Request ${reqId} not found`);
+            return res.status(404).json({ error: 'Edit request not found' });
+        }
+
+        const updated = await prisma.barcodeEditRequest.update({
+            where: { id: parseInt(reqId) },
+            data: { status: 'APPROVED', adminNote: adminNote || null }
+        });
+
+        console.log(`[BarcodeApproval] Success: Request ${reqId} status -> ${updated.status}`);
+
+        // Notify the requester via socket
+        try {
+            const io = getIO();
+            const requesterRoom = `user_${editReq.requestedBy.id}`;
+            console.log(`[BarcodeApproval] Emitting to room: ${requesterRoom}`);
+            io.to(requesterRoom).emit('barcode_edit_request_response', {
+                requestId: updated.id,
+                barcodeId: parseInt(id),
+                status: 'APPROVED'
+            });
+        } catch (socketErr) {
+            console.warn('[BarcodeApproval] Socket notification failed:', socketErr.message);
+        }
+
+        res.json({ message: 'Approved', requestId: updated.id });
+    } catch (error) {
+        console.error('[BarcodeApproval] CRITICAL ERROR:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// POST /barcodes/:id/edit-request/:reqId/reject
+exports.rejectBarcodeEditRequest = async (req, res) => {
+    const { id, reqId } = req.params;
+    const { adminNote } = req.body;
+    console.log(`[BarcodeRejection] Rejecting request ${reqId} for barcode ${id}`);
+
+    try {
+        const editReq = await prisma.barcodeEditRequest.findUnique({
+            where: { id: parseInt(reqId) },
+            include: { requestedBy: { select: { id: true } } }
+        });
+
+        if (!editReq) {
+            console.error(`[BarcodeRejection] Request ${reqId} not found`);
+            return res.status(404).json({ error: 'Edit request not found' });
+        }
+
+        const updated = await prisma.barcodeEditRequest.update({
+            where: { id: parseInt(reqId) },
+            data: { status: 'REJECTED', adminNote: adminNote || null }
+        });
+
+        console.log(`[BarcodeRejection] Success: Request ${reqId} status -> ${updated.status}`);
+
+        try {
+            const io = getIO();
+            const requesterRoom = `user_${editReq.requestedBy.id}`;
+            console.log(`[BarcodeRejection] Emitting to room: ${requesterRoom}`);
+            io.to(requesterRoom).emit('barcode_edit_request_response', {
+                requestId: updated.id,
+                barcodeId: parseInt(id),
+                status: 'REJECTED',
+                adminNote: adminNote || ''
+            });
+        } catch (socketErr) {
+            console.warn('[BarcodeRejection] Socket notification failed:', socketErr.message);
+        }
+
+        res.json({ message: 'Rejected', requestId: updated.id });
+    } catch (error) {
+        console.error('[BarcodeRejection] CRITICAL ERROR:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// GET /barcodes/branch-admins
+exports.getBranchAdmins = async (req, res) => {
+    try {
+        const storedUser = req.user;
+        const admins = await prisma.user.findMany({
+            where: { role: 'admin', branchId: storedUser.branchId, isActive: true },
+            select: { id: true, name: true, username: true }
+        });
+        res.json(admins);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+
 
 // Scan Barcode by Code
 exports.getBarcodeByCode = async (req, res) => {

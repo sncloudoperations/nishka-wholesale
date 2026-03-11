@@ -147,7 +147,26 @@ exports.Prisma.BranchScalarFieldEnum = {
   gstin: 'gstin',
   currentFinancialYearId: 'currentFinancialYearId',
   invoiceSettings: 'invoiceSettings',
+  calculationProfileId: 'calculationProfileId',
   billDate: 'billDate'
+};
+
+exports.Prisma.CalculationProfileScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ModuleFormulaScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  moduleName: 'moduleName',
+  formulas: 'formulas',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.OrderScalarFieldEnum = {
@@ -1185,6 +1204,7 @@ exports.Prisma.BarcodeMasterScalarFieldEnum = {
   touch: 'touch',
   touchCode: 'touchCode',
   stoneCharge: 'stoneCharge',
+  priceSpec: 'priceSpec',
   tagWeight: 'tagWeight',
   isTagWeightSet: 'isTagWeightSet',
   status: 'status',
@@ -1228,6 +1248,18 @@ exports.Prisma.BarcodeHistoryScalarFieldEnum = {
   details: 'details',
   userId: 'userId',
   date: 'date'
+};
+
+exports.Prisma.BarcodeEditRequestScalarFieldEnum = {
+  id: 'id',
+  barcodeId: 'barcodeId',
+  requestedById: 'requestedById',
+  adminId: 'adminId',
+  status: 'status',
+  reason: 'reason',
+  adminNote: 'adminNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.StockLedgerScalarFieldEnum = {
@@ -2519,6 +2551,8 @@ exports.SchemeBonusType = exports.$Enums.SchemeBonusType = {
 exports.Prisma.ModelName = {
   User: 'User',
   Branch: 'Branch',
+  CalculationProfile: 'CalculationProfile',
+  ModuleFormula: 'ModuleFormula',
   Order: 'Order',
   OrderItem: 'OrderItem',
   CompanyProfile: 'CompanyProfile',
@@ -2587,6 +2621,7 @@ exports.Prisma.ModelName = {
   BarcodeMaster: 'BarcodeMaster',
   BarcodeReversal: 'BarcodeReversal',
   BarcodeHistory: 'BarcodeHistory',
+  BarcodeEditRequest: 'BarcodeEditRequest',
   StockLedger: 'StockLedger',
   LabelTemplate: 'LabelTemplate',
   LabelElement: 'LabelElement',

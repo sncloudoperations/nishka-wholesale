@@ -47,7 +47,8 @@ export default function BarcodeGeneration() {
         unitQuantity: 1,
         hasBarcode: true,
         isManual: false,
-        stones: []
+        stones: [],
+        priceSpec: ''
     });
     const [editingId, setEditingId] = useState(null);
     const [viewingStones, setViewingStones] = useState(null);
@@ -296,7 +297,8 @@ export default function BarcodeGeneration() {
                 pieces: Math.round((s.pieces || 0) / line.quantity), // Distribute pieces
                 weight: (parseFloat(s.weight) || 0) / line.quantity, // Distribute weight
                 amount: (parseFloat(s.amount) || 0) / line.quantity, // Distribute amount
-            }))
+            })),
+            priceSpec: line.priceSpec || ''
         });
         // Auto-generate barcode if not manual
         if (!entry.isManual && !isRestoring) { // Don't regen on restore to avoid overwriting typed draft? calling it is safe though
@@ -450,7 +452,8 @@ export default function BarcodeGeneration() {
             touchCode: entry.touchCode,
             templateId: entry.labelTemplateId, // Store template ID
             quantity: entry.quantity,
-            stones: entry.stones
+            stones: entry.stones,
+            priceSpec: entry.priceSpec
         };
 
         let updatedList;
@@ -480,7 +483,8 @@ export default function BarcodeGeneration() {
                 pieces: Math.round((s.pieces || 0) / selectedLine.quantity),
                 weight: (parseFloat(s.weight) || 0) / selectedLine.quantity,
                 amount: (parseFloat(s.amount) || 0) / selectedLine.quantity,
-            }))
+            })),
+            priceSpec: selectedLine?.priceSpec || ''
         }));
 
         // Generate next barcode number
@@ -519,7 +523,8 @@ export default function BarcodeGeneration() {
             touchCode: b.touchCode,
             isManual: true, // Force manual during edit so user can't accidentally regen? Or keep sequence? Let's keep it manual.
             stones: [...(b.stones || [])],
-            labelTemplateId: b.templateId
+            labelTemplateId: b.templateId,
+            priceSpec: b.priceSpec || ''
         });
         toast.info(`Editing barcode ${b.barcodeNo}`);
     };
@@ -543,7 +548,8 @@ export default function BarcodeGeneration() {
                     pieces: Math.round((s.pieces || 0) / selectedLine.quantity),
                     weight: (parseFloat(s.weight) || 0) / selectedLine.quantity,
                     amount: (parseFloat(s.amount) || 0) / selectedLine.quantity,
-                }))
+                })),
+                priceSpec: selectedLine.priceSpec || ''
             }));
             generateBarcodeNumber(selectedLine.product?.barcode || '', selectedLine.category, selectedLine.purity);
         }
@@ -571,7 +577,8 @@ export default function BarcodeGeneration() {
                     stoneCharge: b.stoneCharge,
                     templateId: b.templateId,
                     quantity: b.quantity,
-                    stones: b.stones
+                    stones: b.stones,
+                    priceSpec: b.priceSpec
                 }))
             });
 
@@ -907,6 +914,16 @@ export default function BarcodeGeneration() {
                                             )}
                                         </div>
                                     </div>
+                                    <div className="col-span-1">
+                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Price Spec</label>
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. 91.6%"
+                                            className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                            value={entry.priceSpec}
+                                            onChange={e => setEntry({ ...entry, priceSpec: e.target.value })}
+                                        />
+                                    </div>
                                 </div>
                                 <div className="flex items-center gap-1">
                                     <button
@@ -1117,6 +1134,7 @@ export default function BarcodeGeneration() {
                                         <th className="px-3 py-2 text-right">STONE CHG</th>
                                         <th className="px-3 py-2 text-right">NET WT</th>
                                         <th className="px-3 py-2 text-right">TOUCH</th>
+                                        <th className="px-3 py-2 text-right">PRC SPEC</th>
                                         <th className="px-3 py-2 text-right">PURE WT</th>
                                         <th className="px-3 py-2 text-right">PRCH COST</th>
                                         <th className="px-3 py-2 text-center">STATUS</th>
@@ -1148,6 +1166,9 @@ export default function BarcodeGeneration() {
                                             <td className="px-3 py-2 text-right font-bold text-rose-600">{parseFloat(b.netWeight).toFixed(3)}</td>
                                             <td className="px-3 py-2 text-right">
                                                 <div className="text-[10px] font-bold text-slate-700">{parseFloat(b.touch || 0).toFixed(2)}%</div>
+                                            </td>
+                                            <td className="px-3 py-2 text-right">
+                                                <div className="text-[10px] font-bold text-slate-500 truncate max-w-[80px]" title={b.priceSpec}>{b.priceSpec || '-'}</div>
                                             </td>
                                             <td className="px-3 py-2 text-right font-medium text-slate-500 text-[10px]">{((parseFloat(b.netWeight) * parseFloat(b.touch || 0)) / 100).toFixed(3)}</td>
                                             <td className="px-3 py-2 text-right font-black text-primary text-[10px]">₹{parseFloat(b.purchaseCost).toLocaleString()}</td>

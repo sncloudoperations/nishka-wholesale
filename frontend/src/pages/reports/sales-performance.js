@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Head from 'next/head';
 import api from '@/lib/api';
 import {
     FiDownload, FiTrendingUp, FiTrendingDown, FiDollarSign, FiPercent, FiActivity, FiPieChart, FiBarChart2, FiBox, FiCalendar, FiRefreshCw
@@ -123,6 +124,9 @@ export default function SalesPerformance() {
 
     return (
         <div className="p-6 max-w-[1600px] mx-auto">
+            <Head>
+                <title>Sales Performance | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+            </Head>
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
                 <div>
