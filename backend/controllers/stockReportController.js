@@ -16,7 +16,6 @@ exports.getStockBalance = async (req, res) => {
         // Removed: if (!bId) return res.status(400).json({ error: "Branch ID is required" });
         // Allow bId to be null for 'all' branches support
 
-        console.log(`REPORT REQUEST: StockBalance. Branch: ${bId}`);
 
         // Get unified stock data from Service
         const stockBalance = await StockService.getBranchStockBalance(bId);

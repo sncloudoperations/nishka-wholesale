@@ -92,7 +92,6 @@ exports.verifyGSTIN = async (req, res) => {
         };
       }
     } catch (apiError) {
-      console.log('API 1 failed:', apiError.message);
     }
 
     // Method 2: Try alternate free API
@@ -118,7 +117,6 @@ exports.verifyGSTIN = async (req, res) => {
           };
         }
       } catch (apiError) {
-        console.log('API 2 failed:', apiError.message);
       }
     }
 

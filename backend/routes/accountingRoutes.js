@@ -10,7 +10,6 @@ const checkFinancialYear = require('../middleware/checkFinancialYear');
 router.use(authMiddleware);
 
 // ==================== POSTING SETUP ====================
-console.log('Registering Posting Setup Routes...');
 router.get('/posting-setup/metadata', postingSetupController.getSchemaMetadata);
 router.get('/posting-setup', postingSetupController.getAllPostings);
 router.post('/posting-setup/bulk', postingSetupController.bulkUpsertPostings);

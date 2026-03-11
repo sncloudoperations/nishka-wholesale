@@ -19,7 +19,6 @@ exports.getCompanyProfile = async (req, res) => {
 
     // If no company profile exists, create a default one
     if (!company) {
-      console.log('No company profile found, creating default...');
       company = await prisma.companyProfile.create({
         data: {
           companyName: 'Jewellery Store',
@@ -39,14 +38,12 @@ exports.getCompanyProfile = async (req, res) => {
           showOnlyLogoOnDashboard: true,
         }
       });
-      console.log('Default company profile created.');
     }
 
     cachedCompany = company;
     lastCompanyFetch = now;
     res.json(company);
   } catch (error) {
-    console.error('Company profile fetch error:', error);
     res.status(500).json({ error: error.message });
   }
 };
@@ -94,7 +91,6 @@ exports.updateCompanyProfile = async (req, res) => {
       await prisma.companyProfile.deleteMany({
         where: { id: { in: idsToDelete } }
       });
-      console.log(`Cleaned up ${idsToDelete.length} duplicate company profiles.`);
     }
 
     // Dynamically build data object to allow partial updates
@@ -165,7 +161,6 @@ exports.updateCompanyProfile = async (req, res) => {
     lastCompanyFetch = Date.now();
     res.json(result);
   } catch (error) {
-    console.error("Company profile update failed:", error);
     res.status(500).json({ error: error.message });
   }
 };
@@ -178,7 +173,6 @@ exports.getInvoiceSettings = async (req, res) => {
     });
     res.json(company?.invoiceSettings || {});
   } catch (error) {
-    console.error('Invoice settings fetch error:', error);
     res.status(500).json({ error: error.message });
   }
 };

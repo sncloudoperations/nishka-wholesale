@@ -8,28 +8,24 @@ const FinanceCorrectionService = {
      * @param {string} newSupplierState 
      */
     repostSupplierPurchases: async function (supplierId, newSupplierState) {
-        console.log(`[FinanceCorrection] Starting Tax Repost for Supplier ${supplierId} -> New State: ${newSupplierState}`);
 
         try {
             await prisma.$transaction(async (tx) => {
                 // 1. Get Company Profile for State
                 const company = await tx.companyProfile.findFirst();
                 if (!company?.state) {
-                    console.warn('[FinanceCorrection] Company state not found, skipping repost.');
                     return;
                 }
 
                 const companyState = company.state;
                 const isInterState = await FinancePostingEngine.isInterState(tx, companyState, newSupplierState);
 
-                console.log(`[FinanceCorrection] GST Mode: ${isInterState ? 'INTER-STATE (IGST)' : 'INTRA-STATE (CGST+SGST)'}`);
 
                 // 2. Get all Purchases for this Supplier
                 const purchases = await tx.purchase.findMany({
                     where: { supplierId: parseInt(supplierId) }
                 });
 
-                console.log(`[FinanceCorrection] Found ${purchases.length} purchases to process.`);
 
                 // 3. Resolve Target Tax Ledgers
                 let targetLedgers = [];
@@ -58,7 +54,6 @@ const FinanceCorrectionService = {
                     });
 
                     if (!voucher) {
-                        console.warn(`[FinanceCorrection] Voucher not found for Purchase #${purchase.id} (Ref: ${ref}). Skipping.`);
                         continue;
                     }
                     const originalEntries = voucher.entries;
@@ -88,13 +83,11 @@ const FinanceCorrectionService = {
 
                     // Validation: Does voucher tax match purchase tax?
                     if (Math.abs(totalTaxInVoucher - Number(purchase.taxAmount)) > 1.0) {
-                        console.warn(`[FinanceCorrection] Voucher ${voucher.voucherNumber} tax total (${totalTaxInVoucher}) mismatches Purchase tax (${purchase.taxAmount}). Skipping safe update.`);
                         continue;
                     }
 
                     if (totalTaxInVoucher <= 0) continue; // No tax to re-allocate
 
-                    console.log(`[FinanceCorrection] Updating Voucher ${voucher.voucherNumber}. Tax: ${totalTaxInVoucher}`);
 
                     // Delete Old Tax Entries
                     const entryIds = taxEntries.map(e => e.id);
@@ -134,9 +127,7 @@ const FinanceCorrectionService = {
                     await tx.journalEntry.createMany({ data: newEntriesData });
                 }
             });
-            console.log('[FinanceCorrection] Reposting Complete.');
         } catch (e) {
-            console.error('[FinanceCorrection] Error reposting taxes:', e);
             throw e; // Propagate error to controller
         }
     }

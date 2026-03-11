@@ -3,7 +3,6 @@ const router = express.Router();
 const barcodeController = require('../controllers/barcodeController');
 const authMiddleware = require('../middleware/authMiddleware');
 
-console.log("--> LOADING BARCODE ROUTES (Refreshed)"); // Debug Log
 
 
 router.use(authMiddleware);

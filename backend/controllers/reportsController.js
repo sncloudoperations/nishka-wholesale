@@ -456,124 +456,106 @@ exports.getStockSummary = async (req, res) => {
     });
 
     const report = [];
+    const productIds = products.map(p => p.id);
+    const prodNetWts = products.reduce((acc, p) => {
+      acc[p.id] = parseFloat(p.netWeight || 0);
+      return acc;
+    }, {});
 
+    const commonWhere = bId ? { branchId: bId } : {};
+
+    // 2. Fetch Movements (Transactions WITHIN and BEFORE date range) in Batch
+    const [pItems, sItems, transIn, transOut, prItems, challans, issueItems, recItems, meltItems] = await Promise.all([
+      prisma.purchaseItem.findMany({
+        where: { productId: { in: productIds }, purchase: { purchaseDate: { lte: end }, ...commonWhere } },
+        include: { purchase: { select: { purchaseDate: true } } }
+      }),
+      prisma.saleItem.findMany({
+        where: { productId: { in: productIds }, sale: { saleDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        include: { sale: { select: { saleDate: true, isReturn: true } } }
+      }),
+      prisma.stockTransferItem.findMany({
+        where: { productId: { in: productIds }, transfer: { transferDate: { lte: end }, status: 'RECEIVED', ...(bId ? { toBranchId: bId } : {}) } },
+        include: { transfer: { select: { transferDate: true } } }
+      }),
+      prisma.stockTransferItem.findMany({
+        where: { productId: { in: productIds }, transfer: { transferDate: { lte: end }, status: { not: 'CANCELLED' }, ...(bId ? { fromBranchId: bId } : {}) } },
+        include: { transfer: { select: { transferDate: true } } }
+      }),
+      prisma.purchaseReturnItem.findMany({
+        where: { productId: { in: productIds }, purchaseReturn: { returnDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        include: { purchaseReturn: { select: { returnDate: true } } }
+      }),
+      prisma.deliveryChallanItem.findMany({
+        where: { productId: { in: productIds }, challan: { challanDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        include: { challan: { select: { challanDate: true } } }
+      }),
+      prisma.productionIssueItem.findMany({
+        where: { productId: { in: productIds }, issue: { date: { lte: end }, status: { not: 'CANCELLED' }, ...commonWhere } },
+        include: { issue: { select: { date: true } } }
+      }),
+      prisma.productionReceiptItem.findMany({
+        where: { productId: { in: productIds }, receipt: { date: { lte: end }, status: { not: 'CANCELLED' }, ...commonWhere } },
+        include: { receipt: { select: { date: true } } }
+      }),
+      prisma.meltingVoucherItem.findMany({
+        where: { productId: { in: productIds }, melting: { date: { lte: end }, ...commonWhere } },
+        include: { melting: { select: { date: true } } }
+      })
+    ]);
+
+    // 3. Initialize Aggregate Map
+    const aggregates = productIds.reduce((acc, id) => {
+      acc[id] = { opening: { in: 0, inWt: 0, out: 0, outWt: 0 }, period: { in: 0, inWt: 0, out: 0, outWt: 0 } };
+      return acc;
+    }, {});
+
+    const processMovement = (pId, date, qty, wt, isInward) => {
+      const agg = aggregates[pId];
+      if (!agg) return;
+      const bucket = date < start ? agg.opening : agg.period;
+      if (isInward) {
+        bucket.in += qty;
+        bucket.inWt += wt;
+      } else {
+        bucket.out += qty;
+        bucket.outWt += wt;
+      }
+    };
+
+    pItems.forEach(i => processMovement(i.productId, i.purchase.purchaseDate, i.quantity, parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]), true));
+    sItems.forEach(i => {
+      const isRet = i.sale.isReturn;
+      const wt = parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]);
+      processMovement(i.productId, i.sale.saleDate, i.quantity, wt, isRet);
+    });
+    transIn.forEach(i => processMovement(i.productId, i.transfer.transferDate, i.quantity, i.quantity * prodNetWts[i.productId], true));
+    transOut.forEach(i => processMovement(i.productId, i.transfer.transferDate, i.quantity, i.quantity * prodNetWts[i.productId], false));
+    prItems.forEach(i => processMovement(i.productId, i.purchaseReturn.returnDate, i.quantity, parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]), false));
+    challans.forEach(i => processMovement(i.productId, i.challan.challanDate, i.quantity, i.quantity * prodNetWts[i.productId], false));
+    issueItems.forEach(i => processMovement(i.productId, i.issue.date, i.quantity || 0, parseFloat(i.weight) || ((i.quantity || 0) * prodNetWts[i.productId]), false));
+    recItems.forEach(i => processMovement(i.productId, i.receipt.date, i.quantity || 0, parseFloat(i.weight) || ((i.quantity || 0) * prodNetWts[i.productId]), true));
+    meltItems.forEach(i => processMovement(i.productId, i.melting.date, 0, parseFloat(i.weight) || 0, false));
+
+    // 4. Build Final Report
     for (const prod of products) {
-      const pId = prod.id;
-      const productNetWeight = parseFloat(prod.netWeight || 0);
-
-      // Helper to aggregate based on date range
-      const getPeriodAggregation = async (sDate, eDate) => {
-        const dateFilter = eDate ? { gte: sDate, lte: eDate } : { lt: sDate };
-
-        const [purchases, sales, transIn, transOut, challans, purchaseReturns, issues, receipts, melting] = await Promise.all([
-          prisma.purchaseItem.findMany({
-            where: { productId: pId, purchase: { purchaseDate: dateFilter, ...(bId ? { branchId: bId } : {}) } },
-            select: { quantity: true, netWeight: true }
-          }),
-          prisma.saleItem.findMany({
-            where: { productId: pId, sale: { saleDate: dateFilter, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
-            include: { sale: { select: { isReturn: true } } }
-          }),
-          prisma.stockTransferItem.aggregate({
-            where: { productId: pId, transfer: { transferDate: dateFilter, status: 'RECEIVED', ...(bId ? { toBranchId: bId } : {}) } },
-            _sum: { quantity: true }
-          }),
-          prisma.stockTransferItem.aggregate({
-            where: { productId: pId, transfer: { transferDate: dateFilter, status: { not: 'CANCELLED' }, ...(bId ? { fromBranchId: bId } : {}) } },
-            _sum: { quantity: true }
-          }),
-          prisma.deliveryChallanItem.aggregate({
-            where: { productId: pId, challan: { challanDate: dateFilter, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
-            _sum: { quantity: true }
-          }),
-          prisma.purchaseReturnItem.findMany({
-            where: { productId: pId, purchaseReturn: { returnDate: dateFilter, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
-            select: { quantity: true, netWeight: true }
-          }),
-          prisma.productionIssueItem.aggregate({
-            where: { productId: pId, issue: { date: dateFilter, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
-            _sum: { quantity: true, weight: true }
-          }),
-          prisma.productionReceiptItem.aggregate({
-            where: { productId: pId, receipt: { date: dateFilter, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
-            _sum: { quantity: true, weight: true }
-          }),
-          prisma.meltingVoucherItem.aggregate({
-            where: { productId: pId, melting: { date: dateFilter, ...(bId ? { branchId: bId } : {}) } },
-            _sum: { weight: true }
-          })
-        ]);
-
-        // Purchase Calculation
-        const pIn = purchases.reduce((sum, i) => sum + i.quantity, 0);
-        const pWt = purchases.reduce((sum, i) => sum + (parseFloat(i.netWeight) || (i.quantity * productNetWeight)), 0);
-
-        // Purchase Return Calculation (Outward)
-        const prOut = purchaseReturns.reduce((sum, i) => sum + i.quantity, 0);
-        const prOutWt = purchaseReturns.reduce((sum, i) => sum + (parseFloat(i.netWeight) || (i.quantity * productNetWeight)), 0);
-
-        // Sales Calculation
-        const sOut = sales.reduce((sum, i) => sum + (i.sale.isReturn ? 0 : i.quantity), 0);
-        const sOutWt = sales.reduce((sum, i) => sum + (i.sale.isReturn ? 0 : (parseFloat(i.netWeight) || (i.quantity * productNetWeight))), 0);
-
-        const sReturnIn = sales.reduce((sum, i) => sum + (i.sale.isReturn ? i.quantity : 0), 0);
-        const sReturnInWt = sales.reduce((sum, i) => sum + (i.sale.isReturn ? (parseFloat(i.netWeight) || (i.quantity * productNetWeight)) : 0), 0);
-
-        // Transfer In
-        const tIn = transIn._sum.quantity || 0;
-        const tInWt = tIn * productNetWeight;
-
-        // Transfer Out
-        const tOut = transOut._sum.quantity || 0;
-        const tOutWt = tOut * productNetWeight;
-
-        // Challan Out
-        const cOut = challans._sum.quantity || 0;
-        const cOutWt = cOut * productNetWeight;
-
-        // Production Tracking
-        const issOut = issues._sum.quantity || 0;
-        const issOutWt = Number(issues._sum.weight) || (issOut * productNetWeight);
-
-        const recIn = receipts._sum.quantity || 0;
-        const recInWt = Number(receipts._sum.weight) || (recIn * productNetWeight);
-
-        const meltOutWt = Number(meltingAgg._sum.weight) || 0;
-        // Melting typically doesn't track piece count out, just weight
-
-        return {
-          in: pIn + tIn + sReturnIn + recIn,
-          inWt: pWt + tInWt + sReturnInWt + recInWt,
-          out: sOut + tOut + cOut + prOut + issOut, // Melting doesn't decrement piece count
-          outWt: sOutWt + tOutWt + cOutWt + prOutWt + issOutWt + meltOutWt
-        };
-      };
-
-      // Calculate Opening
-      const opening = await getPeriodAggregation(start, null);
-      const openingStock = opening.in - opening.out;
-      const openingWeight = opening.inWt - opening.outWt;
-
-      // Calculate Period Movement
-      const period = await getPeriodAggregation(start, end);
+      const agg = aggregates[prod.id];
+      const openingStock = agg.opening.in - agg.opening.out;
+      const openingWeight = agg.opening.inWt - agg.opening.outWt;
 
       report.push({
-        productId: pId,
+        productId: prod.id,
         productName: prod.name,
         barcode: prod.barcode,
         category: prod.category?.name || 'Uncategorized',
-
         openingStock,
         openingWeight,
-
-        periodIn: period.in,
-        periodInWeight: period.inWt,
-
-        periodOut: period.out,
-        periodOutWeight: period.outWt,
-
-        closingStock: openingStock + period.in - period.out,
-        closingWeight: openingWeight + period.inWt - period.outWt
+        periodIn: agg.period.in,
+        periodInWeight: agg.period.inWt,
+        periodOut: agg.period.out,
+        periodOutWeight: agg.period.outWt,
+        closingStock: openingStock + agg.period.in - agg.period.out,
+        closingWeight: openingWeight + agg.period.inWt - agg.period.outWt
       });
     }
 
@@ -631,190 +613,116 @@ exports.getStockValueReport = async (req, res) => {
     });
 
     const report = [];
+    const productIds = products.map(p => p.id);
+    const prodNetWts = products.reduce((acc, p) => {
+      acc[p.id] = parseFloat(p.netWeight || 0);
+      return acc;
+    }, {});
 
-    // Optimize: Fetch all relevant transactions in ONE go (grouped by productId) instead of per-product loop?
-    // Given the previous pattern in this file, per-product loop is used.
-    // However, for "Report", performance might be an issue if we have 1000s of products.
-    // But let's stick to the established pattern or a slightly better one.
-    // Let's loop but maybe we can optimize the queries inside.
-    // Actually, `getStockMovementRegister` logic is per product.
-    // Let's try to be a BIT more efficient by pre-fetching transactions if possible,
-    // BUT for now, to ensure correctness and reuse logic, I will implement a loop logic similar to stockSummary but with VALUE.
+    const commonWhere = bId ? { branchId: bId } : {};
 
+    // 2. Fetch Movements in Batch
+    const [pItems, sItems, transIn, transOut, prItems, challans, issueItems, recItems, meltItems] = await Promise.all([
+      prisma.purchaseItem.findMany({
+        where: { productId: { in: productIds }, purchase: { purchaseDate: { lte: end }, ...commonWhere } },
+        include: { purchase: { select: { purchaseDate: true } } }
+      }),
+      prisma.saleItem.findMany({
+        where: { productId: { in: productIds }, sale: { saleDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        include: { sale: { select: { saleDate: true, isReturn: true } } }
+      }),
+      prisma.stockTransferItem.findMany({
+        where: { productId: { in: productIds }, transfer: { transferDate: { lte: end }, status: 'RECEIVED', ...(bId ? { toBranchId: bId } : {}) } },
+        include: { transfer: { select: { transferDate: true } } }
+      }),
+      prisma.stockTransferItem.findMany({
+        where: { productId: { in: productIds }, transfer: { transferDate: { lte: end }, status: { not: 'CANCELLED' }, ...(bId ? { fromBranchId: bId } : {}) } },
+        include: { transfer: { select: { transferDate: true } } }
+      }),
+      prisma.purchaseReturnItem.findMany({
+        where: { productId: { in: productIds }, purchaseReturn: { returnDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        include: { purchaseReturn: { select: { returnDate: true } } }
+      }),
+      prisma.deliveryChallanItem.findMany({
+        where: { productId: { in: productIds }, challan: { challanDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        include: { challan: { select: { challanDate: true } } }
+      }),
+      prisma.productionIssueItem.findMany({
+        where: { productId: { in: productIds }, issue: { date: { lte: end }, status: { not: 'CANCELLED' }, ...commonWhere } },
+        include: { issue: { select: { date: true } } }
+      }),
+      prisma.productionReceiptItem.findMany({
+        where: { productId: { in: productIds }, receipt: { date: { lte: end }, status: { not: 'CANCELLED' }, ...commonWhere } },
+        include: { receipt: { select: { date: true } } }
+      }),
+      prisma.meltingVoucherItem.findMany({
+        where: { productId: { in: productIds }, melting: { date: { lte: end }, ...commonWhere } },
+        include: { melting: { select: { date: true } } }
+      })
+    ]);
+
+    // 3. Initialize Aggregate Map
+    const aggregates = productIds.reduce((acc, id) => {
+      acc[id] = { opening: { in: 0, inWt: 0, out: 0, outWt: 0 }, period: { in: 0, inWt: 0, out: 0, outWt: 0 } };
+      return acc;
+    }, {});
+
+    const processMovement = (pId, date, qty, wt, isInward) => {
+      const agg = aggregates[pId];
+      if (!agg) return;
+      const bucket = date < start ? agg.opening : agg.period;
+      if (isInward) {
+        bucket.in += qty;
+        bucket.inWt += wt;
+      } else {
+        bucket.out += qty;
+        bucket.outWt += wt;
+      }
+    };
+
+    pItems.forEach(i => processMovement(i.productId, i.purchase.purchaseDate, i.quantity, parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]), true));
+    sItems.forEach(i => {
+      const isRet = i.sale.isReturn;
+      const wt = parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]);
+      processMovement(i.productId, i.sale.saleDate, i.quantity, wt, isRet);
+    });
+    transIn.forEach(i => processMovement(i.productId, i.transfer.transferDate, i.quantity, i.quantity * prodNetWts[i.productId], true));
+    transOut.forEach(i => processMovement(i.productId, i.transfer.transferDate, i.quantity, i.quantity * prodNetWts[i.productId], false));
+    prItems.forEach(i => processMovement(i.productId, i.purchaseReturn.returnDate, i.quantity, parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]), false));
+    challans.forEach(i => processMovement(i.productId, i.challan.challanDate, i.quantity, i.quantity * prodNetWts[i.productId], false));
+    issueItems.forEach(i => processMovement(i.productId, i.issue.date, i.quantity || 0, parseFloat(i.weight) || ((i.quantity || 0) * prodNetWts[i.productId]), false));
+    recItems.forEach(i => processMovement(i.productId, i.receipt.date, i.quantity || 0, parseFloat(i.weight) || ((i.quantity || 0) * prodNetWts[i.productId]), true));
+    meltItems.forEach(i => processMovement(i.productId, i.melting.date, 0, parseFloat(i.weight) || 0, false));
+
+    // 4. Build Final Report
     for (const prod of products) {
-      const pId = prod.id;
+      const agg = aggregates[prod.id];
+      const openingStock = agg.opening.in - agg.opening.out;
+      const openingWeight = agg.opening.inWt - agg.opening.outWt;
+      const closingQty = openingStock + agg.period.in - agg.period.out;
+      const closingWt = openingWeight + agg.period.inWt - agg.period.outWt;
       const costRate = Number(prod.costPrice) || 0;
-      const defaultWt = parseFloat(prod.netWeight || 0);
-      const taxRate = Number(prod.taxRate) || 0;
 
-      // Helper to aggregate Weight & Qty for a date range (Exclusive of end date for Opening, Inclusive for Period)
-      // Actually simpler:
-      // Opening = Transactions < StartDate
-      // Period In = Transactions >= StartDate AND <= EndDate (Inward types)
-      // Period Out = Transactions >= StartDate AND <= EndDate (Outward types)
-
-      const getAggregates = async (dateFilter) => {
-        const whereBase = { productId: pId };
-
-        // Purchases (In)
-        const purchases = await prisma.purchaseItem.findMany({
-          where: {
-            productId: pId,
-            purchase: {
-              purchaseDate: dateFilter,
-              ...(bId ? { branchId: bId } : {})
-            }
-          },
-          select: { quantity: true, netWeight: true }
-        });
-        const pQty = purchases.reduce((s, i) => s + i.quantity, 0);
-        const pWt = purchases.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0);
-
-        // Sales (Out, Returns In)
-        const sales = await prisma.saleItem.findMany({
-          where: {
-            productId: pId,
-            sale: {
-              saleDate: dateFilter,
-              status: { not: 'cancelled' },
-              ...(bId ? { branchId: bId } : {})
-            }
-          },
-          include: { sale: { select: { isReturn: true } } }
-        });
-
-        const sOutQty = sales.reduce((s, i) => s + (i.sale.isReturn ? 0 : i.quantity), 0);
-        const sOutWt = sales.reduce((s, i) => s + (i.sale.isReturn ? 0 : (parseFloat(i.netWeight) || 0)), 0);
-
-        const sRetQty = sales.reduce((s, i) => s + (i.sale.isReturn ? i.quantity : 0), 0);
-        const sRetWt = sales.reduce((s, i) => s + (i.sale.isReturn ? (parseFloat(i.netWeight) || 0) : 0), 0);
-
-        // Transfers In
-        const transIn = await prisma.stockTransferItem.findMany({
-          where: {
-            productId: pId,
-            transfer: {
-              transferDate: dateFilter,
-              status: 'RECEIVED',
-              ...(bId ? { toBranchId: bId } : {})
-            }
-          },
-          select: { quantity: true }
-        });
-        // Estimate Weight for transfers
-        const tInQty = transIn.reduce((s, i) => s + i.quantity, 0);
-        const tInWt = tInQty * defaultWt;
-
-        // Transfers Out
-        const transOut = await prisma.stockTransferItem.findMany({
-          where: {
-            productId: pId,
-            transfer: {
-              transferDate: dateFilter,
-              status: { not: 'CANCELLED' },
-              ...(bId ? { fromBranchId: bId } : {})
-            }
-          },
-          select: { quantity: true }
-        });
-        const tOutQty = transOut.reduce((s, i) => s + i.quantity, 0);
-        const tOutWt = tOutQty * defaultWt;
-
-        // Challans (Out)
-        const challans = await prisma.deliveryChallanItem.findMany({
-          where: {
-            productId: pId,
-            challan: {
-              challanDate: dateFilter,
-              status: { not: 'cancelled' },
-              ...(bId ? { branchId: bId } : {})
-            }
-          },
-          select: { quantity: true } // Challan items schema usually doesn't have per-item weight? Let's check. 
-          // Assuming estimate for now or 0 if typically not weight impacting in this context? 
-          // Use defaultWt for estimation.
-        });
-        const cOutQty = challans.reduce((s, i) => s + i.quantity, 0);
-        const cOutWt = cOutQty * defaultWt;
-
-        // Production Actions (Issues, Receipts, Melting)
-        const issues = await prisma.productionIssueItem.aggregate({
-          where: { productId: pId, issue: { date: dateFilter, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
-          _sum: { quantity: true, weight: true }
-        });
-        const receipts = await prisma.productionReceiptItem.aggregate({
-          where: { productId: pId, receipt: { date: dateFilter, status: { not: 'CANCELLED' }, ...(bId ? { branchId: bId } : {}) } },
-          _sum: { quantity: true, weight: true }
-        });
-        const meltingAgg = await prisma.meltingVoucherItem.aggregate({
-          where: {
-            productId: pId,
-            melting: {
-              date: dateFilter,
-              ...(bId ? { branchId: bId } : {})
-            }
-          },
-          _sum: { weight: true }
-        });
-
-        const issOutQty = issues._sum.quantity || 0;
-        const issOutWt = Number(issues._sum.weight) || (issOutQty * defaultWt);
-
-        const recInQty = receipts._sum.quantity || 0;
-        const recInWt = Number(receipts._sum.weight) || (recInQty * defaultWt);
-
-        const meltOutWt = Number(meltingAgg._sum.weight) || 0;
-
-        return {
-          inQty: pQty + tInQty + sRetQty + recInQty,
-          inWt: pWt + tInWt + sRetWt + recInWt,
-          outQty: sOutQty + tOutQty + cOutQty + issOutQty,
-          outWt: sOutWt + tOutWt + cOutWt + issOutWt + meltOutWt
-        };
-      };
-
-      // 1. Calculate Opening (All transactions BEFORE start date)
-      const openingAgg = await getAggregates({ lt: start });
-      const openingQty = openingAgg.inQty - openingAgg.outQty;
-      const openingWt = openingAgg.inWt - openingAgg.outWt;
-
-      // 2. Calculate Period Movement (Transactions WITHIN range)
-      const periodAgg = await getAggregates({ gte: start, lte: end });
-
-      // 3. Closing
-      const closingQty = openingQty + periodAgg.inQty - periodAgg.outQty;
-      const closingWt = openingWt + periodAgg.inWt - periodAgg.outWt;
-
-      // Only add to report if there is ANY activity or stock
-      if (openingQty !== 0 || periodAgg.inQty !== 0 || periodAgg.outQty !== 0 || closingQty !== 0) {
+      if (openingStock !== 0 || agg.period.in !== 0 || agg.period.out !== 0 || closingQty !== 0) {
         report.push({
-          productId: pId,
+          productId: prod.id,
           productName: prod.name,
           category: prod.category?.name || 'Uncategorized',
           hsnCode: prod.hsnCode || '',
-          taxRate,
-          // Opening
-          openingQty,
-          openingWeight: openingWt,
-          openingValue: openingWt * costRate, // Valuation based on Weight & Cost Rate? Or Qty? 
-          // Jewellery usually valued by Weight.
-
-          // In
-          inQty: periodAgg.inQty,
-          inWeight: periodAgg.inWt,
-          inValue: periodAgg.inWt * costRate,
-
-          // Out
-          outQty: periodAgg.outQty,
-          outWeight: periodAgg.outWt,
-          outValue: periodAgg.outWt * costRate,
-
-          // Closing
+          taxRate: Number(prod.taxRate) || 0,
+          openingQty: openingStock,
+          openingWeight: openingWeight,
+          openingValue: openingWeight * costRate,
+          inQty: agg.period.in,
+          inWeight: agg.period.inWt,
+          inValue: agg.period.inWt * costRate,
+          outQty: agg.period.out,
+          outWeight: agg.period.outWt,
+          outValue: agg.period.outWt * costRate,
           closingQty,
           closingWeight: closingWt,
           closingValue: closingWt * costRate,
-
-          costRate // Include rate for reference
+          costRate
         });
       }
     }

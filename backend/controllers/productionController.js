@@ -23,7 +23,6 @@ exports.getJobCards = async (req, res) => {
 };
 
 exports.getNextJobCardNumber = async (req, res) => {
-    console.log('DEBUG: getNextJobCardNumber called with query:', req.query);
     try {
         // Support passing branchId as a query param (for admins)
         const queryBranchId = req.query.branchId ? parseInt(req.query.branchId) : null;
@@ -69,28 +68,17 @@ exports.getNextJobCardNumber = async (req, res) => {
     }
 };
 
-
-
-
-
-
-
 exports.createJobCard = async (req, res) => {
     const { jobCardNumber, date, targetDate, modelId, quantity, expectedWeight, remarks, branchId } = req.body;
-    console.log('DEBUG: createJobCard called with body:', req.body);
-    console.log('DEBUG: User branchId:', req.user?.branchId);
 
     try {
         const finalBranchId = branchId ? parseInt(branchId) : req.user.branchId;
-        console.log('DEBUG: Calculated finalBranchId:', finalBranchId);
 
         if (!finalBranchId) {
-            console.error('DEBUG: Branch ID is missing');
             return res.status(400).json({ error: 'Branch ID is required (please select a branch)' });
         }
 
         if (!jobCardNumber || jobCardNumber.trim() === '') {
-            console.error('DEBUG: jobCardNumber is missing');
             return res.status(400).json({ error: 'Job Card Number is not generated. Please select a branch first.' });
         }
 
@@ -108,7 +96,6 @@ exports.createJobCard = async (req, res) => {
                 status: 'PENDING'
             },
         });
-        console.log('DEBUG: Job Card created successfully:', jobCard.id);
         res.status(201).json(jobCard);
     } catch (error) {
         console.error('createJobCard Error Logged:', error);
@@ -150,7 +137,6 @@ exports.getProductionIssues = async (req, res) => {
         });
         res.json(issues);
     } catch (error) {
-        console.error('getProductionIssues Error Logged:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -223,7 +209,6 @@ exports.createProductionIssue = async (req, res) => {
 
         res.status(201).json(result);
     } catch (error) {
-        console.error('createProductionIssue Error:', error);
         require('fs').writeFileSync('crash_report.txt', JSON.stringify({ body: req.body, error: error.message, stack: error.stack }, null, 2));
         if (error.message.includes('Insufficient')) {
             return res.status(400).json({ error: error.message });
@@ -266,7 +251,6 @@ exports.updateProductionIssue = async (req, res) => {
         });
         res.json(result);
     } catch (error) {
-        console.error('updateProductionIssue Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -294,7 +278,6 @@ exports.deleteProductionIssue = async (req, res) => {
         });
         res.json({ message: 'Issue cancelled successfully' });
     } catch (error) {
-        console.error('deleteProductionIssue Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -332,7 +315,6 @@ exports.getProductionReceipts = async (req, res) => {
         });
         res.json(receipts);
     } catch (error) {
-        console.error('getProductionReceipts Error Logged:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -387,7 +369,6 @@ exports.createProductionReceipt = async (req, res) => {
 
         res.status(201).json(receipt);
     } catch (error) {
-        console.error('createProductionReceipt Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -428,7 +409,6 @@ exports.updateProductionReceipt = async (req, res) => {
         });
         res.json(result);
     } catch (error) {
-        console.error('updateProductionReceipt Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -456,7 +436,6 @@ exports.deleteProductionReceipt = async (req, res) => {
         });
         res.json({ message: 'Receipt cancelled successfully' });
     } catch (error) {
-        console.error('deleteProductionReceipt Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -481,7 +460,6 @@ exports.getMeltingVouchers = async (req, res) => {
         });
         res.json(vouchers);
     } catch (error) {
-        console.error('getMeltingVouchers Error Logged:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -529,7 +507,6 @@ exports.createMeltingVoucher = async (req, res) => {
         });
         res.status(201).json(result);
     } catch (error) {
-        console.error('createMeltingVoucher Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -591,7 +568,6 @@ exports.updateMeltingVoucher = async (req, res) => {
         });
         res.json(result);
     } catch (error) {
-        console.error('updateMeltingVoucher Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -602,7 +578,6 @@ exports.deleteMeltingVoucher = async (req, res) => {
         await prisma.meltingVoucher.delete({ where: { id: parseInt(id) } });
         res.json({ message: 'Melting voucher deleted successfully' });
     } catch (error) {
-        console.error('deleteMeltingVoucher Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -681,7 +656,6 @@ exports.getWorkerStockSummary = async (req, res) => {
 
         res.json(summaries);
     } catch (error) {
-        console.error('getWorkerStockSummary Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -723,7 +697,6 @@ exports.getWorkerLedger = async (req, res) => {
 
         res.json({ worker, ledger });
     } catch (error) {
-        console.error('getWorkerLedger Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -778,7 +751,6 @@ exports.getBulkStock = async (req, res) => {
             stones: stoneStock.filter(s => Number(s.availableWeight) > 0 || s.availablePieces > 0)
         });
     } catch (error) {
-        console.error('getBulkStock Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -927,7 +899,6 @@ exports.getProductionDashboardStats = async (req, res) => {
             workerSummaries: workerSummaries.sort((a, b) => b.currentStock - a.currentStock)
         });
     } catch (error) {
-        console.error('getProductionDashboardStats Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -1002,7 +973,6 @@ async function getSingleItemBulkStock(tx, branchId, type, itemId, purity = null)
             };
         }
     } catch (error) {
-        console.error('getSingleItemBulkStock Error:', error);
         return type === 'PRODUCT' ? 0 : { pieces: 0, weight: 0 };
     }
 }
@@ -1039,7 +1009,6 @@ exports.getPendingIssues = async (req, res) => {
 
         res.json(pendingIssues);
     } catch (error) {
-        console.error('getPendingIssues Error:', error);
         res.status(500).json({ error: error.message });
     }
 };

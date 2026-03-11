@@ -17,7 +17,6 @@ const recordBarcodeHistory = async (tx, barcodeId, action, details, userId) => {
             }
         });
     } catch (err) {
-        console.error('Error logging history:', err);
     }
 };
 
@@ -43,7 +42,6 @@ exports.createSale = async (req, res) => {
         const saleStatus = (status || 'COMPLETED').toUpperCase();
         const useTouch = useTouchCalculation !== false; // Default to true
 
-        console.log(`[POS] Creating sale with status: ${saleStatus}, useTouch: ${useTouch}`);
 
         // 1. Basic Validation
         if (!items || items.length === 0) {
@@ -219,7 +217,6 @@ exports.createSale = async (req, res) => {
 
                 // If editing a COMPLETED sale, we must REVERT previous impacts (Stock & Accounts)
                 if (existingSale.status === 'COMPLETED') {
-                    console.log(`[POS] Reverting impacts for COMPLETED sale update: ${existingSale.invoiceNumber}`);
 
                     // 1. Revert Stock
                     const oldIsReturn = existingSale.transactionType?.name === 'Sales Return';
@@ -364,7 +361,6 @@ exports.createSale = async (req, res) => {
 
         res.json(result);
     } catch (error) {
-        console.error("POS Sale Error:", error);
         res.status(500).json({
             error: error.message,
             stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
@@ -651,7 +647,6 @@ exports.finalizeSale = async (req, res) => {
 
         res.json(result);
     } catch (error) {
-        console.error("Finalize Sale Error:", error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -659,7 +654,6 @@ exports.finalizeSale = async (req, res) => {
 exports.getDrafts = async (req, res) => {
     try {
         const { branchId } = req.query;
-        console.log(`[POS] Fetching drafts for branchId: ${branchId}`);
 
         const isAdmin = req.user.role === 'admin';
         const isHO = req.user.branchType === 'HEAD_OFFICE';
@@ -854,11 +848,9 @@ exports.getSkuDetails = async (req, res) => {
             purity: barcode.purity || barcode.product?.purity || '100'
         };
 
-        console.log("POS SKU Response Data:", { barcode: data.barcodeNo, category: data.categoryName, model: data.modelName, spec: data.modelMakingSpec });
         res.json(data);
 
     } catch (error) {
-        console.error("SKU Fetch Error:", error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -914,7 +906,6 @@ exports.getNonBarcodeStock = async (req, res) => {
 
         res.json(result);
     } catch (error) {
-        console.error("Stock Summary Fetch Error:", error);
         res.status(500).json({
             error: error.message,
             stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
@@ -961,7 +952,6 @@ exports.deleteDraft = async (req, res) => {
 
         res.json({ message: "Draft deleted and SKUs unlocked" });
     } catch (error) {
-        console.error("Delete Draft Error:", error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -1062,7 +1052,6 @@ exports.getInvoiceByNumber = async (req, res) => {
 
         res.json(sale);
     } catch (error) {
-        console.error("Fetch Invoice Error:", error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -1096,7 +1085,6 @@ exports.getSaleById = async (req, res) => {
 
         res.json(sale);
     } catch (error) {
-        console.error("Fetch Sale Error:", error);
         res.status(500).json({ error: error.message });
     }
 };

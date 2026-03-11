@@ -32,7 +32,6 @@ exports.createPurchaseReturn = async (req, res) => {
 
     if (!items || items.length === 0) return res.status(400).json({ error: 'Return must have at least one item' });
 
-    console.log(`API: Purchase Return Creation [${status}]`, { supplierId, itemCount: items.length });
 
     try {
         const result = await prisma.$transaction(async (tx) => {
@@ -243,7 +242,6 @@ exports.updatePurchaseReturn = async (req, res) => {
     // If item removed from draft -> Revert barcode status.
     // If item added -> Lock barcode.
 
-    console.log(`API: Update Return ${id}`, req.body);
 
     try {
         const result = await prisma.$transaction(async (tx) => {
@@ -425,7 +423,6 @@ exports.updatePurchaseReturn = async (req, res) => {
 
         res.json(result);
     } catch (error) {
-        console.error('API EXCEPTION: Update Return Failed', error);
         res.status(500).json({ error: error.message });
     }
 };

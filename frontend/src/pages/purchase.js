@@ -1783,66 +1783,71 @@ export default function Purchase() {
                 )}
               </div>
 
-              {/* Bottom Transaction Summary (Common & Standard) */}
-              <div className="shrink-0 flex flex-col bg-white border-t divide-y divide-slate-100 shadow-[0_-20px_50px_rgba(0,0,0,0.1)]">
-                {/* Physical Totals Bar */}
-                <div className="px-6 py-4 bg-slate-50/50 flex items-center justify-between">
-                  <div className="flex items-center gap-8">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Total Quantity</span>
-                      <span className="text-sm font-black text-slate-800">{selectedPurchase.items?.reduce((s, i) => s + i.quantity, 0)} Pcs</span>
+              {/* Bottom Transaction Summary (Unified Standard Layout) */}
+              <div className="shrink-0 flex flex-col shadow-[0_-20px_50px_rgba(0,0,0,0.1)]">
+                {/* Global Brand Bar Summary (Matches POS Style) */}
+                <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-6 py-4 overflow-hidden" style={{ backgroundColor: theme.primaryColor, color: 'white' }}>
+                  <div className="flex flex-wrap gap-2 items-center mb-3 lg:mb-0">
+                    {/* Units */}
+                    <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                      <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">Qty</div>
+                      <div className="bg-white/5 px-4 flex items-center text-[13px] font-black text-white font-mono">{selectedPurchase.items?.reduce((s, i) => s + i.quantity, 0)}</div>
                     </div>
-                    <div className="h-8 w-px bg-slate-200"></div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Gross Weight</span>
-                      <span className="text-sm font-black text-slate-800">{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0).toFixed(3)}g</span>
+                    
+                    {/* Weights */}
+                    <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                      <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">Gross</div>
+                      <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0).toFixed(3)}g</div>
                     </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Stone Weight</span>
-                      <span className="text-sm font-black text-slate-800">{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.stoneWeight) || 0), 0) || 0).toFixed(3)}g</span>
+                    
+                    <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                      <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">Stone</div>
+                      <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.stoneWeight) || 0), 0) || 0).toFixed(3)}g</div>
                     </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5 border-b-2 border-primary pb-1">Total Net weight</span>
-                      <span className="text-base font-black text-slate-900 mt-0.5">{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0).toFixed(3)}g</span>
+                    
+                    <div className="flex border border-white/40 rounded overflow-hidden h-9 shadow-lg ring-1 ring-white/20">
+                      <div className="bg-white/20 px-3 flex items-center border-r border-white/20 text-[9px] font-black text-white uppercase tracking-widest">Net Payable Wt</div>
+                      <div className="bg-white px-4 flex items-center text-[14px] font-black font-mono" style={{ color: theme.primaryColor }}>
+                        {(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0).toFixed(3)}g
+                      </div>
                     </div>
+
+                    <div className="w-px h-6 bg-white/10 mx-2 hidden lg:block"></div>
+
+                    {/* Monetary Totals */}
+                    <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                      <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">Taxable</div>
+                      <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">₹{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                    </div>
+                    
+                    <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                      <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">GST Total</div>
+                      <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">₹{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                    </div>
+
+                    {parseFloat(selectedPurchase.roundOffAmount) !== 0 && (
+                      <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                        <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">R-Off</div>
+                        <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">{parseFloat(selectedPurchase.roundOffAmount).toFixed(2)}</div>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="flex items-center gap-6 text-right">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">Taxable Value</span>
-                      <span className="text-sm font-black text-slate-800">₹{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1.5">GST Total</span>
-                      <span className="text-sm font-black text-slate-800">₹{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  <div className="text-right flex flex-col sm:flex-row items-end sm:items-center gap-6 border-t border-white/10 pt-4 lg:pt-0 lg:border-t-0">
+                    <div className="flex flex-col text-right">
+                      <span className="text-[10px] text-white/50 font-black uppercase tracking-[3px] leading-none mb-1.5">Maturity Value [INR]</span>
+                      <div className="text-3xl font-black font-mono tracking-tighter text-white drop-shadow-md">
+                        ₹ {(() => {
+                          const taxable = selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0) || 0;
+                          const tax = selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
+                          const roundOff = parseFloat(selectedPurchase.roundOffAmount) || 0;
+                          return (taxable + tax + roundOff).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+                        })()}
+                      </div>
                     </div>
                   </div>
                 </div>
-
-                {/* Final Transaction Bar */}
-                <div className="p-6 bg-primary flex justify-between items-center">
-                  <div className="flex gap-8">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-[2.5px] items-center flex gap-2"><FiActivity size={10} /> Account Context</span>
-                      <span className="text-sm font-black text-white mt-1 uppercase tracking-tight">{selectedPurchase.paymentMethod || 'Corporate Credit'} Ledger</span>
-                    </div>
-                    <div className="flex flex-col border-l border-slate-700 pl-8">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-[2.5px]">Adjustments</span>
-                      <span className="text-sm font-black text-slate-300 mt-1">₹{(parseFloat(selectedPurchase.roundOffAmount) || 0).toFixed(2)} [Rounded]</span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-[10px] text-slate-400 font-black uppercase tracking-[3px] mb-1">Final Invoice Maturity Value</div>
-                    <div className="text-4xl font-black text-white tracking-tighter drop-shadow-sm flex items-end justify-end gap-2 leading-none">
-                      <span className="text-sm font-black text-primary border-b-2 border-primary mb-1">INR</span> {(() => {
-                        // totalCost in items is taxable amount. Sum taxable + tax for true total.
-                        const trueItemSum = selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0) + (parseFloat(i.taxAmount) || 0), 0) || 0;
-                        const roundOff = parseFloat(selectedPurchase.roundOffAmount) || 0;
-                        return (trueItemSum + roundOff).toLocaleString(undefined, { minimumFractionDigits: 2 });
-                      })()}
-                    </div>
-                  </div>
-                </div>
+              </div>
               </div>
             </div>
           </div>

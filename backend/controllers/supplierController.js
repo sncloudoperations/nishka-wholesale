@@ -70,7 +70,6 @@ exports.updateSupplier = async (req, res) => {
 
     // 3. Retroactive Correction: If state changed, update purchase taxes
     if (currentSupplier && currentSupplier.state !== state) {
-      console.log(`Supplier State Changed (${currentSupplier.state} -> ${state}). Triggering retroactive tax update.`);
       // Run asynchronously to avoid blocking the response
       FinanceCorrectionService.repostSupplierPurchases(supplier.id, state)
         .catch(err => console.error('Background Tax Repost Failed:', err));

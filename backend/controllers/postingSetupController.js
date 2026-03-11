@@ -33,7 +33,6 @@ exports.getAllPostings = async (req, res) => {
 
 // Get schema metadata (Models and Fields)
 exports.getSchemaMetadata = async (req, res) => {
-    console.log('API: GET /posting-setup/metadata called');
     try {
         // Comprehensive list of transaction-relevant models and their fields based on schema
         const metadata = [

@@ -33,7 +33,6 @@ ZKLib.prototype.setUser = async function (uid, userid, name, password, role = 0,
             }
         );
     } catch (err) {
-        console.error(`[Biometric Patch] setUser failed for ${name}:`, err.message);
         throw err;
     }
 };
@@ -53,7 +52,6 @@ ZKLib.prototype.deleteUser = async function (uid) {
             }
         );
     } catch (err) {
-        console.error(`[Biometric Patch] deleteUser failed:`, err.message);
         throw err;
     }
 };
@@ -100,7 +98,6 @@ exports.createMachine = async (req, res) => {
         });
         res.json(machine);
     } catch (error) {
-        console.error('Create Machine Error:', error);
         res.status(500).json({ error: getErrorMessage(error) });
     }
 };
@@ -126,7 +123,6 @@ exports.updateMachine = async (req, res) => {
         });
         res.json(machine);
     } catch (error) {
-        console.error('Update Machine Error:', error);
         res.status(500).json({ error: getErrorMessage(error) });
     }
 };
@@ -139,7 +135,6 @@ exports.deleteMachine = async (req, res) => {
         });
         res.json({ success: true, message: 'Machine deleted successfully' });
     } catch (error) {
-        console.error('Delete Machine Error:', error);
         res.status(500).json({ error: getErrorMessage(error) });
     }
 };
@@ -192,7 +187,6 @@ exports.getUsersFromDevice = async (req, res) => {
 
         res.json(detailedUsers);
     } catch (error) {
-        console.error('Get Users From Device Error:', error);
         const errMsg = getErrorMessage(error);
         if (errMsg.includes('TIMEOUT')) {
             return res.status(504).json({ error: 'Device response timed out. The machine might be offline or busy.' });
@@ -222,7 +216,6 @@ exports.testConnection = async (req, res) => {
 
         res.json({ success: true, message: 'Connected successfully' });
     } catch (error) {
-        console.error('Test Connection Error:', error);
         if (id) {
             await prisma.biometricMachine.update({
                 where: { id: parseInt(id) },
@@ -317,7 +310,6 @@ exports.syncUsersToMachine = async (req, res) => {
                     });
                 }
             } catch (e) {
-                console.error(`Failed to sync user ${emp.user.name}: ${e.message}`);
                 failCount++;
             }
         }
@@ -326,7 +318,6 @@ exports.syncUsersToMachine = async (req, res) => {
         try {
             await zkInstance.executeCmd(1013, '');
         } catch (refreshErr) {
-            console.warn('Failed to refresh data on machine:', refreshErr.message);
         }
 
         res.json({
@@ -358,7 +349,6 @@ exports.syncUsersFromMachine = async (req, res) => {
         await zkInstance.createSocket();
 
         const machineUsers = await zkInstance.getUsers();
-        console.log(`Fetched ${machineUsers.data.length} users from machine`);
 
         let updatedCount = 0;
         let foundEmployees = [];
@@ -406,7 +396,6 @@ exports.syncUsersFromMachine = async (req, res) => {
             details: foundEmployees
         });
     } catch (error) {
-        console.error('Pull Users Error:', error);
         const errMsg = getErrorMessage(error);
         if (errMsg.includes('TIMEOUT')) {
             return res.status(504).json({ error: 'Device response timed out. The machine might be slow or offline.' });
@@ -442,7 +431,6 @@ exports.syncLogsFromMachine = async (req, res) => {
             data: { isOnline: true }
         });
         const logsData = logs.data || [];
-        console.log(`Fetched ${logsData.length} logs from machine`);
 
         if (logsData.length === 0) {
             await zkInstance.disconnect();
@@ -539,7 +527,6 @@ exports.syncLogsFromMachine = async (req, res) => {
         await zkInstance.disconnect();
         res.json({ message: `Synced ${newLogsCount} new logs successfully` });
     } catch (error) {
-        console.error('Sync Logs Error:', error);
         const errMsg = getErrorMessage(error);
         if (errMsg.includes('TIMEOUT')) {
             return res.status(504).json({ error: 'Sync timed out. Try again or check machine connection.' });
@@ -630,7 +617,6 @@ exports.syncSingleUserToMachine = async (req, res) => {
                 await zkInstance.executeCmd(1013, '');
                 results.push({ machine: machine.name, status: 'Success' });
             } catch (e) {
-                console.error(`Failed to push to machine ${machine.name}:`, e);
                 results.push({ machine: machine.name, status: 'Failed', error: getErrorMessage(e) });
             } finally {
                 if (zkInstance) {
@@ -645,20 +631,17 @@ exports.syncSingleUserToMachine = async (req, res) => {
             results
         });
     } catch (error) {
-        console.error('Push Single User Error:', error);
         res.status(500).json({ error: getErrorMessage(error) });
     }
 };
 
 exports.fullSyncMachine = async (req, res) => {
-    console.log('🚀 DEBUG: fullSyncMachine endpoint hit for ID:', req.params.id);
     const { id } = req.params;
     let zkInstance = null;
     try {
         const machine = await prisma.biometricMachine.findUnique({ where: { id: parseInt(id) } });
         if (!machine) return res.status(404).json({ error: 'Machine not found' });
 
-        console.log(`[Full Sync] Starting for machine: ${machine.name} (${machine.ip})`);
 
         zkInstance = new ZKLib(machine.ip, machine.port || 4370, 5200, 4000);
         try {
@@ -678,7 +661,6 @@ exports.fullSyncMachine = async (req, res) => {
         });
 
         // 1. PUSH USERS - Push ALL valid employees regardless of branch
-        console.log(`[Full Sync] Step 1: Pushing Users...`);
         const employees = await prisma.employeeProfile.findMany({
             where: { employeeCode: { not: null, notIn: ['', '-'] } },
             include: { user: true }
@@ -688,7 +670,9 @@ exports.fullSyncMachine = async (req, res) => {
         try {
             const usersResp = await zkInstance.getUsers();
             machineUsers = usersResp.data || [];
-        } catch (e) { console.warn(`[Full Sync] Could not fetch machine users for diff: ${e.message}`); }
+        } catch (e) {
+            // Non-fatal if we can't get machine users for diff
+        }
 
         const existingUserIds = new Map(machineUsers.map(u => [u.userId?.toString(), u.name]));
         let pushCount = 0;
@@ -713,7 +697,6 @@ exports.fullSyncMachine = async (req, res) => {
         await zkInstance.executeCmd(1013, '');
 
         // 2. PULL LOGS
-        console.log(`[Full Sync] Step 2: Pulling Logs...`);
         const logs = await zkInstance.getAttendances();
         const logsData = logs.data || [];
         const empMap = new Map(employees.map(e => [e.employeeCode, e.userId]));
@@ -795,7 +778,6 @@ exports.fullSyncMachine = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('[Full Sync] Error:', error);
         res.status(500).json({ error: getErrorMessage(error) });
     } finally {
         if (zkInstance) {

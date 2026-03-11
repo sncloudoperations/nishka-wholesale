@@ -15,13 +15,6 @@ exports.createPurchase = async (req, res) => {
     ? (bodyBranchId ? parseInt(bodyBranchId) : user?.branchId)
     : user?.branchId;
 
-  console.log('API: Purchase branch resolution', {
-    userId: user?.id,
-    role: user?.role,
-    userBranch: user?.branchId,
-    bodyBranchId,
-    resolvedBranchId: branchId
-  });
 
   if (!branchId || isNaN(parseInt(branchId))) {
     return res.status(403).json({ error: 'Unauthorized: No valid branch assigned or selected.' });
@@ -30,7 +23,6 @@ exports.createPurchase = async (req, res) => {
 
   if (!items || items.length === 0) return res.status(400).json({ error: 'Purchase must have at least one item' });
 
-  console.log('API: Purchase Creation Started', { supplierName, paymentMethod, itemCount: items?.length });
 
   try {
     // 0. Pre-verification: Check if Posting Rules are configured
@@ -43,16 +35,10 @@ exports.createPurchase = async (req, res) => {
     });
 
     const skipFinancePosting = rules.length < requiredRoles.length;
-    if (skipFinancePosting) {
-      const foundRoles = rules.map(r => r.role);
-      const missingRoles = requiredRoles.filter(r => !foundRoles.includes(r));
-      console.warn('⚠️  FINANCE POSTING will be SKIPPED - missing rules:', missingRoles.join(', '));
-    }
 
     const result = await prisma.$transaction(async (tx) => {
       // 1. Resolve Company and effective date
       const company = await tx.companyProfile.findFirst();
-      console.log('TX START: Resolving company and effective date', company?.companyName);
 
       // Fetch Branch Settings for Bill Date
       const branch = await tx.branch.findUnique({ where: { id: branchId } });
@@ -60,7 +46,6 @@ exports.createPurchase = async (req, res) => {
 
 
       // 2. Resolve Supplier
-      console.log('TX: Resolving Supplier Ledgers');
       let supplier = null;
       if (supplierId) {
         supplier = await tx.supplier.findUnique({
@@ -75,7 +60,6 @@ exports.createPurchase = async (req, res) => {
       }
 
       if (!supplier && supplierName) {
-        console.log('TX: Creating new supplier:', supplierName);
         supplier = await tx.supplier.create({
           data: { name: supplierName, phone: req.body.supplierContact, state: req.body.supplierState }
         });
@@ -86,7 +70,6 @@ exports.createPurchase = async (req, res) => {
       }
 
       // 3. Process Items with Valuation Engine
-      console.log('TX: Processing Item Valuations');
       let totals = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, pureWt: 0, itemOtherCharges: 0 };
       const categoryTotals = {}; // { categoryId: { metal: 0, making: 0, stone: 0 } }
 
@@ -190,7 +173,6 @@ exports.createPurchase = async (req, res) => {
       const payableAmount = parseFloat((grandTotal - tdsAmount).toFixed(2));
 
       // 4. Create Purchase Record
-      console.log('TX: Saving Purchase Header and Items', { grandTotal });
 
       let autoVoucherNumber = null;
       if (!req.body.invoiceNumber) {
@@ -222,7 +204,6 @@ exports.createPurchase = async (req, res) => {
       });
 
       // 5. Update Inventory & Unit Cost
-      console.log('TX: Updating Inventory Levels');
       for (const item of processedItems) {
         const productId = parseInt(item.productId);
         await tx.productStock.upsert({
@@ -236,12 +217,10 @@ exports.createPurchase = async (req, res) => {
           data: { costPrice: item.unitCost }
         });
       }
-      console.log('TX: Inventory Sync Success');
 
 
       // 6. FINANCIAL POSTING (only if posting rules are configured)
       if (!skipFinancePosting) {
-        console.log('TX: Delegating to Centralized Purchase Posting Engine...');
         await processPurchasePosting(tx, purchase, user.id);
 
         // Re-fetch the voucher to return its number
@@ -251,20 +230,17 @@ exports.createPurchase = async (req, res) => {
           select: { voucherNumber: true }
         });
 
-        console.log('TX: Finance Posted Successfully');
         return {
           ...purchase,
           voucherNumber: mainVoucher ? mainVoucher.voucherNumber : null
         };
       }
 
-      console.log('TX COMMIT: Purchase Workflow Successful (Finance Skipped)');
       return { ...purchase, voucherNumber: null };
     });
 
     res.status(201).json(result);
   } catch (error) {
-    console.error('API EXCEPTION: Purchase Creation Failed -> ROLLBACK', error.message);
     res.status(500).json({ error: error.message });
   }
 };
@@ -450,7 +426,6 @@ exports.deletePurchase = async (req, res) => {
       const referencesToCheck = [purchase.invoiceNumber, `PUR-${purchase.id}`].filter(Boolean);
 
       if (referencesToCheck.length > 0) {
-        console.log(`TX: Auto-deleting vouchers for references: ${referencesToCheck.join(', ')}`);
         await tx.voucher.deleteMany({
           where: {
             reference: { in: referencesToCheck }

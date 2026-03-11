@@ -398,8 +398,6 @@ exports.uploadProfileImage = async (req, res) => {
   }
 
   try {
-    console.log('Upload Request - ID:', id);
-    console.log('Upload Request - File:', req.file);
 
     const imageUrl = `/uploads/${req.file.filename}`;
 

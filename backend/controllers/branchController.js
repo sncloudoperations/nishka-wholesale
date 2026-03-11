@@ -22,9 +22,7 @@ exports.getBranches = async (req, res) => {
 exports.getBranchById = async (req, res) => {
   const { id } = req.params;
   const branchId = parseInt(id);
-  console.log('API: getBranchById hit', { id, branchId });
   if (isNaN(branchId)) {
-    console.warn('API: Invalid Branch ID received:', id);
     return res.status(400).json({ message: 'Invalid Branch ID' });
   }
 
@@ -35,7 +33,6 @@ exports.getBranchById = async (req, res) => {
       return res.status(403).json({ message: 'Access denied. You can only view your own branch.' });
     }
 
-    console.log('API: Fetching branch from DB...', branchId);
     const branch = await prisma.branch.findUnique({
       where: { id: branchId },
       include: {
@@ -44,7 +41,6 @@ exports.getBranchById = async (req, res) => {
         }
       }
     });
-    console.log('API: Branch found:', branch ? branch.name : 'NOT FOUND');
     if (!branch) return res.status(404).json({ message: 'Branch not found' });
     res.json(branch);
   } catch (error) {
@@ -198,7 +194,6 @@ exports.performBranchDayClosing = async (req, res) => {
     const endOfDay = new Date(currentBillDate);
     endOfDay.setHours(23, 59, 59, 999);
 
-    console.log(`Checking Day Closing for Branch ${branchId} (${branch.name}): ${startOfDay.toISOString()} to ${endOfDay.toISOString()}`);
 
     // 1. Check for Pending Sales
     const pendingSales = await prisma.sale.count({

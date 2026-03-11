@@ -9,8 +9,11 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "db:migrate": "npx prisma migrate deploy",
     "db:generate": "npx prisma generate",
-    "seed:all": "node prisma/seedAccounts.js && node prisma/seedJewelleryAccounts.js && node prisma/seedUsers.js && node prisma/seedSettings.js",
+    "seed:all": "node prisma/seed.js",
     "db:reset": "npx prisma migrate reset --force --skip-seed && npm run seed:all"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
   },
   "keywords": [],
   "author": "",
@@ -36,6 +39,10 @@
     "zkteco-js": "^1.7.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^25.4.0",
+    "nodemon": "^3.1.11",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   }
 }

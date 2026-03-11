@@ -14,7 +14,6 @@ const recordBarcodeHistory = async (tx, barcodeId, action, details, userId) => {
             }
         });
     } catch (err) {
-        console.error('Error logging history:', err);
         // We don't throw here to avoid failing the main transaction for a log error
         // unless it's a critical audit requirement. In this case, we just log it.
     }
@@ -110,7 +109,6 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
             lines: barcodableLines
         });
     } catch (error) {
-        console.error('Error fetching barcodable lines:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -229,7 +227,6 @@ exports.createBarcodeDrafts = async (req, res) => {
 
         res.status(201).json(result);
     } catch (error) {
-        console.error('Error creating barcode drafts:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -313,7 +310,6 @@ exports.addToStock = async (req, res) => {
 
         res.json(result);
     } catch (error) {
-        console.error('Error adding to stock:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -376,7 +372,6 @@ exports.lockPurchaseLine = async (req, res) => {
 
         res.json({ message: 'Line locked successfully' });
     } catch (error) {
-        console.error('Error locking line:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -412,7 +407,6 @@ exports.unlockPurchaseLine = async (req, res) => {
 
         res.json({ message: 'Line unlocked successfully' });
     } catch (error) {
-        console.error('Error unlocking line:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -494,7 +488,6 @@ exports.searchBarcodes = async (req, res) => {
 
     if (barcode) where.barcodeNo = { contains: barcode, mode: 'insensitive' };
 
-    console.log('SKU SEARCH Query:', JSON.stringify(where));
 
     try {
         // 1. Fetch Barcoded Items
@@ -584,7 +577,6 @@ exports.searchBarcodes = async (req, res) => {
 
         res.json([...barcodedResults, ...bulkResults]);
     } catch (error) {
-        console.error('Error searching barcodes:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -666,7 +658,6 @@ exports.getBarcodeHistory = async (req, res) => {
 
         res.json(history);
     } catch (error) {
-        console.error('Error fetching history:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -702,7 +693,6 @@ exports.getBarcode = async (req, res) => {
 
         res.json(barcode);
     } catch (error) {
-        console.error('Error fetching barcode details:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -765,7 +755,6 @@ exports.updateBarcodeDetails = async (req, res) => {
         });
         res.json(updated);
     } catch (error) {
-        console.error('Error updating barcode:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -843,12 +832,10 @@ exports.createBarcodeEditRequest = async (req, res) => {
                 message: `${req.user.name || req.user.username} wants to edit barcode details`
             });
         } catch (socketErr) {
-            console.warn('Socket emit failed (non-fatal):', socketErr.message);
         }
 
         res.status(201).json({ requestId: editReq.id, adminName: editReq.admin?.name || editReq.admin?.username });
     } catch (error) {
-        console.error('Error creating barcode edit request:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -878,7 +865,6 @@ exports.getBarcodeEditRequestStatus = async (req, res) => {
 exports.approveBarcodeEditRequest = async (req, res) => {
     const { id, reqId } = req.params;
     const { adminNote } = req.body;
-    console.log(`[BarcodeApproval] Approving request ${reqId} for barcode ${id}`);
 
     try {
         const editReq = await prisma.barcodeEditRequest.findUnique({
@@ -887,7 +873,6 @@ exports.approveBarcodeEditRequest = async (req, res) => {
         });
 
         if (!editReq) {
-            console.error(`[BarcodeApproval] Request ${reqId} not found`);
             return res.status(404).json({ error: 'Edit request not found' });
         }
 
@@ -896,25 +881,21 @@ exports.approveBarcodeEditRequest = async (req, res) => {
             data: { status: 'APPROVED', adminNote: adminNote || null }
         });
 
-        console.log(`[BarcodeApproval] Success: Request ${reqId} status -> ${updated.status}`);
 
         // Notify the requester via socket
         try {
             const io = getIO();
             const requesterRoom = `user_${editReq.requestedBy.id}`;
-            console.log(`[BarcodeApproval] Emitting to room: ${requesterRoom}`);
             io.to(requesterRoom).emit('barcode_edit_request_response', {
                 requestId: updated.id,
                 barcodeId: parseInt(id),
                 status: 'APPROVED'
             });
         } catch (socketErr) {
-            console.warn('[BarcodeApproval] Socket notification failed:', socketErr.message);
         }
 
         res.json({ message: 'Approved', requestId: updated.id });
     } catch (error) {
-        console.error('[BarcodeApproval] CRITICAL ERROR:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -923,7 +904,6 @@ exports.approveBarcodeEditRequest = async (req, res) => {
 exports.rejectBarcodeEditRequest = async (req, res) => {
     const { id, reqId } = req.params;
     const { adminNote } = req.body;
-    console.log(`[BarcodeRejection] Rejecting request ${reqId} for barcode ${id}`);
 
     try {
         const editReq = await prisma.barcodeEditRequest.findUnique({
@@ -932,7 +912,6 @@ exports.rejectBarcodeEditRequest = async (req, res) => {
         });
 
         if (!editReq) {
-            console.error(`[BarcodeRejection] Request ${reqId} not found`);
             return res.status(404).json({ error: 'Edit request not found' });
         }
 
@@ -941,12 +920,10 @@ exports.rejectBarcodeEditRequest = async (req, res) => {
             data: { status: 'REJECTED', adminNote: adminNote || null }
         });
 
-        console.log(`[BarcodeRejection] Success: Request ${reqId} status -> ${updated.status}`);
 
         try {
             const io = getIO();
             const requesterRoom = `user_${editReq.requestedBy.id}`;
-            console.log(`[BarcodeRejection] Emitting to room: ${requesterRoom}`);
             io.to(requesterRoom).emit('barcode_edit_request_response', {
                 requestId: updated.id,
                 barcodeId: parseInt(id),
@@ -954,12 +931,10 @@ exports.rejectBarcodeEditRequest = async (req, res) => {
                 adminNote: adminNote || ''
             });
         } catch (socketErr) {
-            console.warn('[BarcodeRejection] Socket notification failed:', socketErr.message);
         }
 
         res.json({ message: 'Rejected', requestId: updated.id });
     } catch (error) {
-        console.error('[BarcodeRejection] CRITICAL ERROR:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -1029,7 +1004,6 @@ exports.getBarcodeByCode = async (req, res) => {
 
         res.json(barcodes[0]);
     } catch (error) {
-        console.error('Error scanning barcode:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -1098,7 +1072,6 @@ exports.lockBarcode = async (req, res) => {
         res.json({ message: 'Barcode locked successfully' });
 
     } catch (error) {
-        console.error('Error locking barcode:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -1135,7 +1108,6 @@ exports.unlockBarcode = async (req, res) => {
 
         res.json({ message: 'Barcode unlocked' });
     } catch (error) {
-        console.error('Error unlocking barcode:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -1175,7 +1147,6 @@ exports.unlockBatch = async (req, res) => {
 
         res.json({ message: `${barcodes.length} barcodes unlocked` });
     } catch (error) {
-        console.error('Error in batch unlock:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -1275,7 +1246,6 @@ exports.reverseBarcode = async (req, res) => {
 
         res.json(result);
     } catch (error) {
-        console.error('Error reversing barcode:', error);
         res.status(500).json({ error: error.message });
     }
 };
@@ -1315,7 +1285,6 @@ exports.getReversalHistory = async (req, res) => {
 
         res.json(history);
     } catch (error) {
-        console.error('Error fetching reversal history:', error);
         res.status(500).json({ error: error.message });
     }
 };

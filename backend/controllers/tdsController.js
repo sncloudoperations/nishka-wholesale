@@ -39,12 +39,10 @@ exports.getTDSReport = async (req, res) => {
 
 exports.getTDS = async (req, res) => {
     try {
-        console.log('[TDS] Fetching rules...');
         const tds = await prisma.tDS.findMany({
             orderBy: { sectionCode: 'asc' },
             include: { ledger: true }
         });
-        console.log(`[TDS] Found ${tds.length} rules.`);
         res.json(tds);
     } catch (error) {
         console.error('[TDS Error]:', error);
