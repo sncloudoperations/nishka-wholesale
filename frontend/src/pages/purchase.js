@@ -1848,7 +1848,6 @@ export default function Purchase() {
                   </div>
                 </div>
               </div>
-              </div>
             </div>
           </div>
         )
