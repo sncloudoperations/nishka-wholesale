@@ -18,7 +18,8 @@ import {
     FaSave, FaEdit, FaTrash, FaBarcode, FaCalendarAlt, FaSync, FaTimes,
     FaPlus, FaPrint, FaCalculator, FaCog, FaLayerGroup, FaSearch,
     FaChevronDown, FaChevronUp, FaMapMarkerAlt, FaChartLine, FaUserTie,
-    FaUserCircle, FaWallet, FaPhone, FaUser, FaTag, FaEye, FaSearchPlus, FaCheckCircle, FaUndo, FaExclamationTriangle
+    FaUserCircle, FaWallet, FaPhone, FaUser, FaTag, FaEye, FaSearchPlus, FaCheckCircle, FaUndo, FaExclamationTriangle,
+    FaGem
 } from 'react-icons/fa';
 
 export default function NewPOS() {
@@ -1472,6 +1473,18 @@ export default function NewPOS() {
                         <FaLayerGroup size={11} /> CHARGES
                     </button>
                     <button
+                        onClick={() => setShowOldGoldModal(true)}
+                        className="px-4 h-7 rounded font-bold flex items-center gap-2 text-xs transition-all border"
+                        style={
+                            oldGoldItems.length > 0
+                                ? { backgroundColor: theme.primaryColor, color: 'white', borderColor: theme.primaryColor }
+                                : { backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor, borderColor: `${theme.primaryColor}40` }
+                        }
+                        title="Customer Old Gold Exchange"
+                    >
+                        <FaGem size={11} /> OLD GOLD{oldGoldItems.length > 0 ? ` (₹${oldGoldItems.reduce((s, o) => s + parseFloat(o.amount || 0), 0).toFixed(0)})` : ''}
+                    </button>
+                    <button
                         onClick={handleReset}
                         className="bg-red-50 text-red-600 px-4 h-7 rounded hover:bg-red-100 font-bold flex items-center gap-2 text-xs transition-colors border border-red-200"
                     >
@@ -1498,16 +1511,6 @@ export default function NewPOS() {
                             <FaCheckCircle size={11} /> APPROVE
                         </button>
                     )}
-                    <button
-                        onClick={() => {
-                            setOldGoldMode('EXCHANGE');
-                            setShowOldGoldModal(true);
-                        }}
-                        className="bg-yellow-400 text-amber-950 px-4 h-7 rounded hover:bg-yellow-500 font-bold flex items-center gap-2 text-xs transition-colors border border-yellow-500 shadow-sm"
-                        title="Add Old Gold / Exchange"
-                    >
-                        <FaLayerGroup size={11} /> OLD GOLD
-                    </button>
                     <button
                         onClick={() => {
                             setConfirmModal({
@@ -1541,12 +1544,12 @@ export default function NewPOS() {
                             <th className="px-2 border-r border-gray-200 w-24 font-semibold text-[11px]">Barcode</th>
                             <th className="px-2 border-r border-gray-200 w-12 text-center font-semibold text-[11px]">Qty</th>
                             <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">G.Wt</th>
-                            <th className="px-2 border-r border-gray-200 w-14 text-right font-semibold text-[11px]">Base T</th>
-                            <th className="px-2 border-r border-gray-200 w-14 text-right font-semibold text-[11px]">SKU T</th>
+                            <th className="px-2 border-r border-gray-200 w-16 text-right font-semibold text-[11px]">Touch</th>
                             <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">N.Wt</th>
+                            <th className="px-2 border-r border-gray-200 w-18 text-right font-semibold text-[11px]">Rate</th>
                             <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">Taxable</th>
                             <th className="px-2 border-r border-gray-200 w-16 text-right font-semibold text-[11px]">GST</th>
-                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">MRP</th>
+                            <th className="px-2 border-r border-gray-200 w-18 text-right font-semibold text-[11px]">MRP</th>
                             <th className="px-2 w-28 text-right font-bold text-gray-800 text-[11px]">Total Amount</th>
                         </tr>
                     </thead>
@@ -1557,7 +1560,7 @@ export default function NewPOS() {
                             style={{ backgroundColor: `${theme.primaryColor}10`, borderColor: `${theme.primaryColor}20` }}
                             onClick={() => setShowBulkItemModal(true)}
                         >
-                            <td colSpan={13} className="py-2.5 px-4 font-bold">
+                            <td colSpan={13} className="py-2 px-4 font-bold">
                                 <div className="flex items-center gap-2" style={{ color: theme.primaryColor }}>
                                     <span className="text-lg">+</span>
                                     <span className="text-[11px] font-black uppercase tracking-widest">Add Item / From Stock</span>
@@ -1677,37 +1680,41 @@ export default function NewPOS() {
                             <td className="p-0"><input disabled placeholder="Scan" className="w-full h-full bg-transparent outline-none px-2 text-xs text-gray-400 placeholder-gray-300" /></td>
                             <td className="p-0"><input name="quantity" value={currentItem.quantity} onChange={handleCurrentItemChange} type="number" className="w-full h-full text-center bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 text-xs font-semibold" /></td>
                             <td className="p-0"><input name="grossWeight" value={currentItem.grossWeight} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs font-bold" placeholder="0.000" /></td>
-                            <td className="p-0"><input name="productTouch" value={currentItem.productTouch} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs" placeholder="Base" /></td>
                             <td className="p-0">
                                 <div className="flex flex-col items-center justify-center h-full">
-                                    <input
-                                        name="salesTouch"
-                                        value={currentItem.salesTouch}
-                                        onChange={handleCurrentItemChange}
-                                        disabled={!currentItem.useTouchCalculation}
-                                        className={`w-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs transition-all ${!currentItem.useTouchCalculation ? 'bg-gray-100/50 cursor-not-allowed opacity-30 h-4' : 'font-bold text-primary h-full'}`}
-                                        placeholder={currentItem.useTouchCalculation ? "SKU" : "N/A"}
-                                    />
-                                    {!currentItem.id && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setCurrentItem(prev => ({ ...prev, useTouchCalculation: !prev.useTouchCalculation }))}
-                                            className={`text-[7px] font-black uppercase px-1 rounded transition-all ${currentItem.useTouchCalculation ? 'text-primary bg-primary/10' : 'text-gray-400 bg-gray-100'}`}
-                                        >
-                                            {currentItem.useTouchCalculation ? 'Touch' : 'Manual'}
-                                        </button>
-                                    )}
+                                    <span className="text-gray-400 text-[9px]">{currentItem.productTouch || '-'}</span>
+                                    <div className="flex items-center gap-1">
+                                        <input
+                                            name="salesTouch"
+                                            value={currentItem.salesTouch}
+                                            onChange={handleCurrentItemChange}
+                                            disabled={!currentItem.useTouchCalculation}
+                                            className={`w-10 text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-1 text-xs transition-all ${!currentItem.useTouchCalculation ? 'opacity-30' : 'font-bold text-primary'}`}
+                                            placeholder={currentItem.useTouchCalculation ? "SKU" : "N/A"}
+                                        />
+                                        {!currentItem.id && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setCurrentItem(prev => ({ ...prev, useTouchCalculation: !prev.useTouchCalculation }))}
+                                                className={`text-[7px] font-black uppercase px-0.5 rounded transition-all ${currentItem.useTouchCalculation ? 'text-primary bg-primary/10' : 'text-gray-400 bg-gray-100'}`}
+                                            >
+                                                {currentItem.useTouchCalculation ? 'TCH' : 'MAN'}
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                             </td>
                             <td className="p-0 px-2 text-right font-bold text-gray-700 align-middle text-xs">{liveItem.netWeight ? Number(liveItem.netWeight).toFixed(3) : ''}</td>
+                            <td className="p-0 px-2 text-right font-mono text-orange-600 font-bold text-[11px] align-middle">{liveItem.metalRate ? Number(liveItem.metalRate).toFixed(0) : ''}</td>
+                            <td className="p-0 px-2 text-right font-mono text-gray-800 text-[11px] font-semibold align-middle">{liveItem.finalAmount ? Number(liveItem.finalAmount).toFixed(0) : ''}</td>
+                            <td className="p-0 px-2 text-right font-mono text-gray-500 text-[10px] align-middle">{liveItem.gstAmount ? Number(liveItem.gstAmount).toFixed(0) : ''}</td>
                             <td className="p-0"><input name="mrpRate" value={currentItem.mrpRate} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs" placeholder="MRP" /></td>
                             <td
                                 className={`p-0 px-2 text-right font-bold align-middle text-xs transition-all ${stockShortage && stockShortage.type === 'WT' ? 'bg-red-50 text-red-300 cursor-not-allowed' : 'text-yellow-700 cursor-pointer hover:bg-yellow-100'}`}
                                 onClick={stockShortage && stockShortage.type === 'WT' ? null : handleAddItem}
                             >
-                                {liveItem.grandTotal ? Number(liveItem.grandTotal).toFixed(2) : <span className="text-gray-400 text-[10px] uppercase font-bold">Add</span>}
+                                {liveItem.grandTotal ? Number(liveItem.grandTotal).toFixed(0) : <span className="text-gray-400 text-[10px] uppercase font-bold">Add</span>}
                             </td>
-
                         </tr>
                         {/* Input Row - Details (Always Visible for Entry) */}
                         <tr className="bg-yellow-50/20 border-b border-gray-200">
@@ -1886,7 +1893,7 @@ export default function NewPOS() {
                                     <td className="px-2 text-right font-mono text-gray-500 text-[10px]">
                                         {parseSafe(item.gstAmount).toFixed(0)}
                                     </td>
-                                    <td className="px-2 text-right font-mono text-gray-500 text-[10px]">
+                                    <td className="px-2 text-right font-mono text-gray-700 text-xs">
                                         {parseSafe(item.mrpRate).toFixed(0)}
                                     </td>
                                     <td className="px-2 text-right font-black text-xs text-gray-950 bg-slate-50 border-l border-white/50">
@@ -2127,9 +2134,17 @@ export default function NewPOS() {
 
                         {/* Other Charges Rows */}
                         {otherCharges.map((charge, cIndex) => (
-                            <tr key={`charge-${cIndex}`} className="bg-indigo-50/20 hover:bg-indigo-50 group border-b border-indigo-100 min-h-[32px] transition-colors italic">
-                                <td className="px-2 text-center text-indigo-400">
-                                    <FaCog size={10} className="animate-spin-slow" />
+                            <tr key={`charge-${cIndex}`} className="bg-indigo-50/20 hover:bg-indigo-50 group border-b border-indigo-100 min-h-[32px] transition-colors italic text-[11px]">
+                                <td className="px-2 text-center text-indigo-400 relative">
+                                    <button
+                                        onClick={() => handleRemoveOtherCharge(cIndex)}
+                                        className="hidden group-hover:flex items-center justify-center text-red-500 bg-white shadow-md border border-red-100 w-5 h-5 rounded-full hover:scale-110 transition-transform mx-auto"
+                                    >
+                                        <FaTrash size={9} />
+                                    </button>
+                                    <span className="group-hover:hidden">
+                                        <FaCog size={10} className="animate-spin-slow" />
+                                    </span>
                                 </td>
                                 <td className="px-2 text-center text-indigo-300 text-[10px] uppercase font-bold">Chg</td>
                                 <td className="px-2 py-1">
@@ -2141,23 +2156,18 @@ export default function NewPOS() {
                                 <td className="px-2 text-indigo-400 font-mono text-[10px]">{charge.hsn || '--'}</td>
                                 <td className="px-2 text-center text-xs font-bold text-gray-700">{charge.quantity}</td>
                                 <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
                                 <td className="px-2 text-right font-mono text-indigo-600 font-bold text-[11px]">{Number(charge.rate).toFixed(0)}</td>
-                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
-                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
                                 <td className="px-2 text-right font-mono text-gray-700 font-bold text-[11px]">
                                     {Number(charge.amount).toFixed(0)}
                                 </td>
                                 <td className="px-2 text-right font-mono text-indigo-500 font-bold text-[10px]">
                                     {Number(charge.gstAmount).toFixed(0)}
                                 </td>
+                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
                                 <td className="px-2 text-right font-black relative group text-xs text-indigo-900 bg-indigo-50/40">
                                     <span>{Number(charge.total).toFixed(0)}</span>
-                                    <button
-                                        onClick={() => handleRemoveOtherCharge(cIndex)}
-                                        className="absolute right-0 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center justify-center text-red-500 bg-white shadow-md border border-red-100 w-5 h-5 rounded-full z-10 hover:scale-110 transition-transform"
-                                    >
-                                        <FaTrash size={9} />
-                                    </button>
                                 </td>
                             </tr>
                         ))}

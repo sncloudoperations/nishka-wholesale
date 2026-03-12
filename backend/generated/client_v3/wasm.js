@@ -318,6 +318,10 @@ exports.Prisma.ProductScalarFieldEnum = {
   netWeight: 'netWeight',
   stoneWeight: 'stoneWeight',
   purity: 'purity',
+  karat: 'karat',
+  sku: 'sku',
+  salePrice: 'salePrice',
+  branchId: 'branchId',
   baseTouch: 'baseTouch',
   unitQuantity: 'unitQuantity',
   makingCharge: 'makingCharge',
@@ -467,6 +471,8 @@ exports.Prisma.SaleItemScalarFieldEnum = {
   netWeight: 'netWeight',
   stoneWeight: 'stoneWeight',
   purity: 'purity',
+  karat: 'karat',
+  sku: 'sku',
   makingCharge: 'makingCharge',
   makingChargeType: 'makingChargeType',
   stoneCharges: 'stoneCharges',
@@ -480,7 +486,8 @@ exports.Prisma.SaleItemScalarFieldEnum = {
   makingChargeFixed: 'makingChargeFixed',
   mrpRate: 'mrpRate',
   isMrpTaxInclusive: 'isMrpTaxInclusive',
-  useTouchCalculation: 'useTouchCalculation'
+  useTouchCalculation: 'useTouchCalculation',
+  barcodeId: 'barcodeId'
 };
 
 exports.Prisma.SaleEditRequestScalarFieldEnum = {
@@ -1676,6 +1683,7 @@ exports.Prisma.WholesaleInvoiceItemScalarFieldEnum = {
   taxPercent: 'taxPercent',
   taxAmount: 'taxAmount',
   finalAmount: 'finalAmount',
+  sku: 'sku',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

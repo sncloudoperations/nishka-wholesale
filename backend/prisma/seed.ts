@@ -96,30 +96,36 @@ async function main() {
             { name: 'Current Assets', children: [
                 { name: 'Bank Accounts', ledgers: ['Main Bank A/c'] },
                 { name: 'Cash-in-Hand', ledgers: ['Cash Account'] },
-                { name: 'Stock-in-Hand', ledgers: ['Gold Stock A/c', 'Silver Stock A/c'] },
-                { name: 'Sundry Debtors', ledgers: ['Walk-in Customer'] }
+                { name: 'Stock-in-Hand', ledgers: ['Gold Stock A/c', 'Silver Stock A/c', 'Stone Stock A/c'] },
+                { name: 'Sundry Debtors', ledgers: ['Walk-in Customer'] },
+                { name: 'Loans & Advances (Asset)', ledgers: ['Staff Advance'] }
             ]},
-            { name: 'Fixed Assets', ledgers: ['Furniture & Fixtures', 'Office Equipment'] }
+            { name: 'Fixed Assets', ledgers: ['Furniture & Fixtures', 'Office Equipment', 'Building', 'Land'] }
         ]},
         { name: 'Liabilities', type: 'LIABILITIES', children: [
             { name: 'Current Liabilities', children: [
                 { name: 'Sundry Creditors', ledgers: [] },
-                { name: 'Duties & Taxes', ledgers: ['Input CGST', 'Output CGST', 'Input SGST', 'Output SGST', 'Input IGST', 'Output IGST'] },
-                { name: 'Customer Advances', ledgers: ['Customer Advance'] }
+                { name: 'Duties & Taxes', ledgers: ['Input CGST', 'Output CGST', 'Input SGST', 'Output SGST', 'Input IGST', 'Output IGST', 'Cess Account'] },
+                { name: 'Customer Advances', ledgers: ['Customer Advance'] },
+                { name: 'Provisions', ledgers: ['Salary Payable', 'Rent Payable'] }
             ]},
-            { name: 'Loans (Liability)', ledgers: ['Bank OD A/c'] }
+            { name: 'Loans (Liability)', children: [
+                { name: 'Bank OD A/c', ledgers: [] },
+                { name: 'Secure Loans', ledgers: [] },
+                { name: 'Unsecure Loans', ledgers: [] }
+            ]}
         ]},
         { name: 'Income', type: 'INCOME', children: [
-            { name: 'Sales Accounts', ledgers: ['Gold Sales', 'Silver Sales', 'Diamond Sales'] },
-            { name: 'Direct Incomes', ledgers: ['Making Charges Collected', 'Hallmarking Collected'] },
-            { name: 'Indirect Incomes', ledgers: ['Discount Received'] }
+            { name: 'Sales Accounts', ledgers: ['Gold Sales', 'Silver Sales', 'Diamond Sales', 'Old Gold Sales'] },
+            { name: 'Direct Incomes', ledgers: ['Making Charges Collected', 'Hallmarking Collected', 'HUID Collected', 'Certification Charges Collected'] },
+            { name: 'Indirect Incomes', ledgers: ['Discount Received', 'Interest Received'] }
         ]},
         { name: 'Expenses', type: 'EXPENSES', children: [
-            { name: 'Purchase Accounts', ledgers: ['Gold Purchase', 'Silver Purchase', 'Diamond Purchase'] },
-            { name: 'Direct Expenses', ledgers: ['Making Charges Paid', 'Wages'] },
-            { name: 'Indirect Expenses', ledgers: ['Rent', 'Salaries', 'Round Off Expense'] }
+            { name: 'Purchase Accounts', ledgers: ['Gold Purchase', 'Silver Purchase', 'Diamond Purchase', 'Old Gold Purchase'] },
+            { name: 'Direct Expenses', ledgers: ['Making Charges Paid', 'Wages', 'Hallmarking Paid', 'HUID Paid'] },
+            { name: 'Indirect Expenses', ledgers: ['Rent', 'Salaries', 'Round Off Expense', 'Discount Allowed', 'Ad Expenses', 'Electricity Charges'] }
         ]},
-        { name: 'Equity', type: 'EQUITY', ledgers: ["Capital Account"] }
+        { name: 'Equity', type: 'EQUITY', ledgers: ["Capital Account", "Reserves & Surplus"] }
     ];
 
     const groupMap = new Map();
@@ -160,14 +166,18 @@ async function main() {
         await seedGroups(root);
     }
 
-    // 6. Transaction Types & POS Types
-    console.log('Seeding Transaction & POS Types...');
+    // 6. Transaction Types
+    console.log('Seeding Transaction Types...');
     const transTypes = [
         { name: 'Sales', linkedType: 'Sales' },
         { name: 'Sales Return', linkedType: 'SalesReturn' },
         { name: 'Purchase', linkedType: 'Purchase' },
         { name: 'Purchase Return', linkedType: 'PurchaseReturn' },
-        { name: 'Old Gold', linkedType: 'OldGold' }
+        { name: 'Old Gold', linkedType: 'OldGold' },
+        { name: 'Receipt', linkedType: 'Receipt' },
+        { name: 'Payment', linkedType: 'Payment' },
+        { name: 'Journal', linkedType: 'Journal' },
+        { name: 'Contra', linkedType: 'Contra' }
     ];
     for (const t of transTypes) {
         await prisma.transactionType.upsert({
@@ -177,35 +187,39 @@ async function main() {
         });
     }
 
-    // 7. Transaction Posting Rules (Consolidated)
+    // 7. Transaction Posting Rules (Consolidated from seed_postings.js)
     console.log('Seeding Posting Rules...');
-    const postingLedgerMap = {
-        'METAL_SALES': 'Gold Sales',
-        'MAKING_COLLECTED': 'Making Charges Collected',
-        'TAX_CGST': 'Output CGST',
-        'TAX_SGST': 'Output SGST',
-        'TAX_IGST': 'Output IGST',
-        'METAL_PURCHASE': 'Gold Purchase',
-        'MAKING_CHARGE': 'Making Charges Paid',
-        'TAX_INPUT_CGST': 'Input CGST',
-        'TAX_INPUT_SGST': 'Input SGST',
-        'TAX_INPUT_IGST': 'Input IGST',
-        'ROUND_OFF': 'Round Off Expense',
-        'CUSTOMER_ADVANCE_ACCOUNT': 'Customer Advance'
-    };
-
     const rules = [
+        // Sales Side
+        { type: 'SALES', role: 'MAIN_ACCOUNT', side: 'DEBIT', ledger: 'Walk-in Customer' },
         { type: 'SALES', role: 'METAL_SALES', side: 'CREDIT', ledger: 'Gold Sales' },
         { type: 'SALES', role: 'MAKING_COLLECTED', side: 'CREDIT', ledger: 'Making Charges Collected' },
         { type: 'SALES', role: 'TAX_CGST', side: 'CREDIT', ledger: 'Output CGST' },
         { type: 'SALES', role: 'TAX_SGST', side: 'CREDIT', ledger: 'Output SGST' },
         { type: 'SALES', role: 'TAX_IGST', side: 'CREDIT', ledger: 'Output IGST' },
+        { type: 'SALES', role: 'CESS', side: 'CREDIT', ledger: 'Cess Account' },
+        { type: 'SALES', role: 'HALLMARK', side: 'CREDIT', ledger: 'Hallmarking Collected' },
+        { type: 'SALES', role: 'HUID', side: 'CREDIT', ledger: 'HUID Collected' },
+        { type: 'SALES', role: 'DISCOUNT', side: 'DEBIT', ledger: 'Discount Allowed' },
+        { type: 'SALES', role: 'OLD_GOLD', side: 'DEBIT', ledger: 'Old Gold Sales' },
+        
+        // Purchase Side
+        { type: 'PURCHASE', role: 'MAIN_ACCOUNT', side: 'CREDIT', ledger: 'Sundry Creditors' }, // Generic placeholder
         { type: 'PURCHASE', role: 'METAL_PURCHASE', side: 'DEBIT', ledger: 'Gold Purchase' },
+        { name: 'Purchase', transactionType: 'PURCHASE', role: 'MAIN_ACCOUNT', side: 'DEBIT', ledger: 'Gold Purchase' },
         { type: 'PURCHASE', role: 'MAKING_CHARGE', side: 'DEBIT', ledger: 'Making Charges Paid' },
         { type: 'PURCHASE', role: 'TAX_CGST', side: 'DEBIT', ledger: 'Input CGST' },
         { type: 'PURCHASE', role: 'TAX_SGST', side: 'DEBIT', ledger: 'Input SGST' },
         { type: 'PURCHASE', role: 'TAX_IGST', side: 'DEBIT', ledger: 'Input IGST' },
-        { type: 'CUSTOMER_ADVANCE', role: 'CUSTOMER_ADVANCE_ACCOUNT', side: 'CREDIT', ledger: 'Customer Advance' }
+        { type: 'PURCHASE', role: 'HUID', side: 'DEBIT', ledger: 'HUID Paid' },
+        { type: 'PURCHASE', role: 'OLD_GOLD', side: 'CREDIT', ledger: 'Old Gold Purchase' },
+        
+        // Advances & Others
+        { type: 'RECEIPT', role: 'ADVANCE', side: 'CREDIT', ledger: 'Customer Advance' },
+        { type: 'RECEIPT', role: 'CREDIT_SETTLE', side: 'CREDIT', ledger: 'Walk-in Customer' },
+        { type: 'RECEIPT', role: 'DISCOUNT', side: 'DEBIT', ledger: 'Discount Allowed' },
+        { type: 'CONTRA', role: 'CASH', side: 'DEBIT', ledger: 'Cash Account' },
+        { type: 'CONTRA', role: 'BANK', side: 'DEBIT', ledger: 'Main Bank A/c' }
     ];
 
     for (const r of rules) {
@@ -217,7 +231,7 @@ async function main() {
             if (existing) {
                 await prisma.transactionPosting.update({
                     where: { id: existing.id },
-                    data: { ledgerId: ledger.id }
+                    data: { ledgerId: ledger.id, side: r.side as any }
                 });
             } else {
                 await prisma.transactionPosting.create({
@@ -226,7 +240,8 @@ async function main() {
                         role: r.role,
                         ledgerId: ledger.id,
                         side: r.side as any,
-                        isSystem: true
+                        isSystem: true,
+                        label: r.role.replace(/_/g, ' ')
                     }
                 });
             }

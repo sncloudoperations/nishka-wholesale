@@ -12649,6 +12649,7 @@ export namespace Prisma {
     hallmarkIssues: number
     hallmarkReceipts: number
     approvalVouchers: number
+    products: number
   }
 
   export type BranchCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -12700,6 +12701,7 @@ export namespace Prisma {
     hallmarkIssues?: boolean | BranchCountOutputTypeCountHallmarkIssuesArgs
     hallmarkReceipts?: boolean | BranchCountOutputTypeCountHallmarkReceiptsArgs
     approvalVouchers?: boolean | BranchCountOutputTypeCountApprovalVouchersArgs
+    products?: boolean | BranchCountOutputTypeCountProductsArgs
   }
 
   // Custom InputTypes
@@ -13096,6 +13098,14 @@ export namespace Prisma {
    */
   export type BranchCountOutputTypeCountApprovalVouchersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ApprovalVoucherWhereInput
+  }
+
+
+  /**
+   * BranchCountOutputType without action
+   */
+  export type BranchCountOutputTypeCountProductsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProductWhereInput
   }
 
 
@@ -15127,6 +15137,7 @@ export namespace Prisma {
     stones: number
     stockLedger: number
     editRequests: number
+    saleItems: number
   }
 
   export type BarcodeMasterCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15134,6 +15145,7 @@ export namespace Prisma {
     stones?: boolean | BarcodeMasterCountOutputTypeCountStonesArgs
     stockLedger?: boolean | BarcodeMasterCountOutputTypeCountStockLedgerArgs
     editRequests?: boolean | BarcodeMasterCountOutputTypeCountEditRequestsArgs
+    saleItems?: boolean | BarcodeMasterCountOutputTypeCountSaleItemsArgs
   }
 
   // Custom InputTypes
@@ -15178,6 +15190,14 @@ export namespace Prisma {
    */
   export type BarcodeMasterCountOutputTypeCountEditRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: BarcodeEditRequestWhereInput
+  }
+
+
+  /**
+   * BarcodeMasterCountOutputType without action
+   */
+  export type BarcodeMasterCountOutputTypeCountSaleItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SaleItemWhereInput
   }
 
 
@@ -19412,6 +19432,7 @@ export namespace Prisma {
     hallmarkIssues?: boolean | Branch$hallmarkIssuesArgs<ExtArgs>
     hallmarkReceipts?: boolean | Branch$hallmarkReceiptsArgs<ExtArgs>
     approvalVouchers?: boolean | Branch$approvalVouchersArgs<ExtArgs>
+    products?: boolean | Branch$productsArgs<ExtArgs>
     _count?: boolean | BranchCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["branch"]>
 
@@ -19499,6 +19520,7 @@ export namespace Prisma {
     hallmarkIssues?: boolean | Branch$hallmarkIssuesArgs<ExtArgs>
     hallmarkReceipts?: boolean | Branch$hallmarkReceiptsArgs<ExtArgs>
     approvalVouchers?: boolean | Branch$approvalVouchersArgs<ExtArgs>
+    products?: boolean | Branch$productsArgs<ExtArgs>
     _count?: boolean | BranchCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -19559,6 +19581,7 @@ export namespace Prisma {
       hallmarkIssues: Prisma.$HallmarkIssuePayload<ExtArgs>[]
       hallmarkReceipts: Prisma.$HallmarkReceiptPayload<ExtArgs>[]
       approvalVouchers: Prisma.$ApprovalVoucherPayload<ExtArgs>[]
+      products: Prisma.$ProductPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -20058,6 +20081,8 @@ export namespace Prisma {
     hallmarkReceipts<T extends Branch$hallmarkReceiptsArgs<ExtArgs> = {}>(args?: Subset<T, Branch$hallmarkReceiptsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HallmarkReceiptPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     approvalVouchers<T extends Branch$approvalVouchersArgs<ExtArgs> = {}>(args?: Subset<T, Branch$approvalVouchersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ApprovalVoucherPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    products<T extends Branch$productsArgs<ExtArgs> = {}>(args?: Subset<T, Branch$productsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -21510,6 +21535,27 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ApprovalVoucherScalarFieldEnum | ApprovalVoucherScalarFieldEnum[]
+  }
+
+
+  /**
+   * Branch.products
+   */
+  export type Branch$productsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Product
+     */
+    select?: ProductSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: ProductInclude<ExtArgs> | null
+    where?: ProductWhereInput
+    orderBy?: ProductOrderByWithRelationInput | ProductOrderByWithRelationInput[]
+    cursor?: ProductWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProductScalarFieldEnum | ProductScalarFieldEnum[]
   }
 
 
@@ -33569,6 +33615,8 @@ export namespace Prisma {
     grossWeight: Decimal | null
     netWeight: Decimal | null
     stoneWeight: Decimal | null
+    salePrice: Decimal | null
+    branchId: number | null
     baseTouch: Decimal | null
     unitQuantity: number | null
     makingCharge: Decimal | null
@@ -33593,6 +33641,8 @@ export namespace Prisma {
     grossWeight: Decimal | null
     netWeight: Decimal | null
     stoneWeight: Decimal | null
+    salePrice: Decimal | null
+    branchId: number | null
     baseTouch: Decimal | null
     unitQuantity: number | null
     makingCharge: Decimal | null
@@ -33630,6 +33680,10 @@ export namespace Prisma {
     netWeight: Decimal | null
     stoneWeight: Decimal | null
     purity: string | null
+    karat: string | null
+    sku: string | null
+    salePrice: Decimal | null
+    branchId: number | null
     baseTouch: Decimal | null
     unitQuantity: number | null
     makingCharge: Decimal | null
@@ -33671,6 +33725,10 @@ export namespace Prisma {
     netWeight: Decimal | null
     stoneWeight: Decimal | null
     purity: string | null
+    karat: string | null
+    sku: string | null
+    salePrice: Decimal | null
+    branchId: number | null
     baseTouch: Decimal | null
     unitQuantity: number | null
     makingCharge: Decimal | null
@@ -33712,6 +33770,10 @@ export namespace Prisma {
     netWeight: number
     stoneWeight: number
     purity: number
+    karat: number
+    sku: number
+    salePrice: number
+    branchId: number
     baseTouch: number
     unitQuantity: number
     makingCharge: number
@@ -33742,6 +33804,8 @@ export namespace Prisma {
     grossWeight?: true
     netWeight?: true
     stoneWeight?: true
+    salePrice?: true
+    branchId?: true
     baseTouch?: true
     unitQuantity?: true
     makingCharge?: true
@@ -33766,6 +33830,8 @@ export namespace Prisma {
     grossWeight?: true
     netWeight?: true
     stoneWeight?: true
+    salePrice?: true
+    branchId?: true
     baseTouch?: true
     unitQuantity?: true
     makingCharge?: true
@@ -33803,6 +33869,10 @@ export namespace Prisma {
     netWeight?: true
     stoneWeight?: true
     purity?: true
+    karat?: true
+    sku?: true
+    salePrice?: true
+    branchId?: true
     baseTouch?: true
     unitQuantity?: true
     makingCharge?: true
@@ -33844,6 +33914,10 @@ export namespace Prisma {
     netWeight?: true
     stoneWeight?: true
     purity?: true
+    karat?: true
+    sku?: true
+    salePrice?: true
+    branchId?: true
     baseTouch?: true
     unitQuantity?: true
     makingCharge?: true
@@ -33885,6 +33959,10 @@ export namespace Prisma {
     netWeight?: true
     stoneWeight?: true
     purity?: true
+    karat?: true
+    sku?: true
+    salePrice?: true
+    branchId?: true
     baseTouch?: true
     unitQuantity?: true
     makingCharge?: true
@@ -34013,6 +34091,10 @@ export namespace Prisma {
     netWeight: Decimal | null
     stoneWeight: Decimal | null
     purity: string | null
+    karat: string | null
+    sku: string | null
+    salePrice: Decimal | null
+    branchId: number | null
     baseTouch: Decimal | null
     unitQuantity: number
     makingCharge: Decimal | null
@@ -34073,6 +34155,10 @@ export namespace Prisma {
     netWeight?: boolean
     stoneWeight?: boolean
     purity?: boolean
+    karat?: boolean
+    sku?: boolean
+    salePrice?: boolean
+    branchId?: boolean
     baseTouch?: boolean
     unitQuantity?: boolean
     makingCharge?: boolean
@@ -34085,6 +34171,7 @@ export namespace Prisma {
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
     brandId?: boolean
+    branch?: boolean | Product$branchArgs<ExtArgs>
     barcodes?: boolean | Product$barcodesArgs<ExtArgs>
     challanItems?: boolean | Product$challanItemsArgs<ExtArgs>
     meltingItems?: boolean | Product$meltingItemsArgs<ExtArgs>
@@ -34135,6 +34222,10 @@ export namespace Prisma {
     netWeight?: boolean
     stoneWeight?: boolean
     purity?: boolean
+    karat?: boolean
+    sku?: boolean
+    salePrice?: boolean
+    branchId?: boolean
     baseTouch?: boolean
     unitQuantity?: boolean
     makingCharge?: boolean
@@ -34150,6 +34241,7 @@ export namespace Prisma {
   }
 
   export type ProductInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    branch?: boolean | Product$branchArgs<ExtArgs>
     barcodes?: boolean | Product$barcodesArgs<ExtArgs>
     challanItems?: boolean | Product$challanItemsArgs<ExtArgs>
     meltingItems?: boolean | Product$meltingItemsArgs<ExtArgs>
@@ -34177,6 +34269,7 @@ export namespace Prisma {
   export type $ProductPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Product"
     objects: {
+      branch: Prisma.$BranchPayload<ExtArgs> | null
       barcodes: Prisma.$BarcodeMasterPayload<ExtArgs>[]
       challanItems: Prisma.$DeliveryChallanItemPayload<ExtArgs>[]
       meltingItems: Prisma.$MeltingVoucherItemPayload<ExtArgs>[]
@@ -34225,6 +34318,10 @@ export namespace Prisma {
       netWeight: Prisma.Decimal | null
       stoneWeight: Prisma.Decimal | null
       purity: string | null
+      karat: string | null
+      sku: string | null
+      salePrice: Prisma.Decimal | null
+      branchId: number | null
       baseTouch: Prisma.Decimal | null
       unitQuantity: number
       makingCharge: Prisma.Decimal | null
@@ -34602,6 +34699,8 @@ export namespace Prisma {
   export interface Prisma__ProductClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: 'PrismaPromise';
 
+    branch<T extends Product$branchArgs<ExtArgs> = {}>(args?: Subset<T, Product$branchArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
     barcodes<T extends Product$barcodesArgs<ExtArgs> = {}>(args?: Subset<T, Product$barcodesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BarcodeMasterPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     challanItems<T extends Product$challanItemsArgs<ExtArgs> = {}>(args?: Subset<T, Product$challanItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeliveryChallanItemPayload<ExtArgs>, T, 'findMany'> | Null>;
@@ -34696,6 +34795,10 @@ export namespace Prisma {
     readonly netWeight: FieldRef<"Product", 'Decimal'>
     readonly stoneWeight: FieldRef<"Product", 'Decimal'>
     readonly purity: FieldRef<"Product", 'String'>
+    readonly karat: FieldRef<"Product", 'String'>
+    readonly sku: FieldRef<"Product", 'String'>
+    readonly salePrice: FieldRef<"Product", 'Decimal'>
+    readonly branchId: FieldRef<"Product", 'Int'>
     readonly baseTouch: FieldRef<"Product", 'Decimal'>
     readonly unitQuantity: FieldRef<"Product", 'Int'>
     readonly makingCharge: FieldRef<"Product", 'Decimal'>
@@ -35016,6 +35119,22 @@ export namespace Prisma {
      * Filter which Products to delete
      */
     where?: ProductWhereInput
+  }
+
+
+  /**
+   * Product.branch
+   */
+  export type Product$branchArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Branch
+     */
+    select?: BranchSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BranchInclude<ExtArgs> | null
+    where?: BranchWhereInput
   }
 
 
@@ -41863,6 +41982,7 @@ export namespace Prisma {
     makingChargePercent: Decimal | null
     makingChargeFixed: Decimal | null
     mrpRate: Decimal | null
+    barcodeId: number | null
   }
 
   export type SaleItemSumAggregateOutputType = {
@@ -41890,6 +42010,7 @@ export namespace Prisma {
     makingChargePercent: Decimal | null
     makingChargeFixed: Decimal | null
     mrpRate: Decimal | null
+    barcodeId: number | null
   }
 
   export type SaleItemMinAggregateOutputType = {
@@ -41907,6 +42028,8 @@ export namespace Prisma {
     netWeight: Decimal | null
     stoneWeight: Decimal | null
     purity: string | null
+    karat: string | null
+    sku: string | null
     makingCharge: Decimal | null
     makingChargeType: string | null
     stoneCharges: Decimal | null
@@ -41921,6 +42044,7 @@ export namespace Prisma {
     mrpRate: Decimal | null
     isMrpTaxInclusive: boolean | null
     useTouchCalculation: boolean | null
+    barcodeId: number | null
   }
 
   export type SaleItemMaxAggregateOutputType = {
@@ -41938,6 +42062,8 @@ export namespace Prisma {
     netWeight: Decimal | null
     stoneWeight: Decimal | null
     purity: string | null
+    karat: string | null
+    sku: string | null
     makingCharge: Decimal | null
     makingChargeType: string | null
     stoneCharges: Decimal | null
@@ -41952,6 +42078,7 @@ export namespace Prisma {
     mrpRate: Decimal | null
     isMrpTaxInclusive: boolean | null
     useTouchCalculation: boolean | null
+    barcodeId: number | null
   }
 
   export type SaleItemCountAggregateOutputType = {
@@ -41969,6 +42096,8 @@ export namespace Prisma {
     netWeight: number
     stoneWeight: number
     purity: number
+    karat: number
+    sku: number
     makingCharge: number
     makingChargeType: number
     stoneCharges: number
@@ -41983,6 +42112,7 @@ export namespace Prisma {
     mrpRate: number
     isMrpTaxInclusive: number
     useTouchCalculation: number
+    barcodeId: number
     _all: number
   }
 
@@ -42012,6 +42142,7 @@ export namespace Prisma {
     makingChargePercent?: true
     makingChargeFixed?: true
     mrpRate?: true
+    barcodeId?: true
   }
 
   export type SaleItemSumAggregateInputType = {
@@ -42039,6 +42170,7 @@ export namespace Prisma {
     makingChargePercent?: true
     makingChargeFixed?: true
     mrpRate?: true
+    barcodeId?: true
   }
 
   export type SaleItemMinAggregateInputType = {
@@ -42056,6 +42188,8 @@ export namespace Prisma {
     netWeight?: true
     stoneWeight?: true
     purity?: true
+    karat?: true
+    sku?: true
     makingCharge?: true
     makingChargeType?: true
     stoneCharges?: true
@@ -42070,6 +42204,7 @@ export namespace Prisma {
     mrpRate?: true
     isMrpTaxInclusive?: true
     useTouchCalculation?: true
+    barcodeId?: true
   }
 
   export type SaleItemMaxAggregateInputType = {
@@ -42087,6 +42222,8 @@ export namespace Prisma {
     netWeight?: true
     stoneWeight?: true
     purity?: true
+    karat?: true
+    sku?: true
     makingCharge?: true
     makingChargeType?: true
     stoneCharges?: true
@@ -42101,6 +42238,7 @@ export namespace Prisma {
     mrpRate?: true
     isMrpTaxInclusive?: true
     useTouchCalculation?: true
+    barcodeId?: true
   }
 
   export type SaleItemCountAggregateInputType = {
@@ -42118,6 +42256,8 @@ export namespace Prisma {
     netWeight?: true
     stoneWeight?: true
     purity?: true
+    karat?: true
+    sku?: true
     makingCharge?: true
     makingChargeType?: true
     stoneCharges?: true
@@ -42132,6 +42272,7 @@ export namespace Prisma {
     mrpRate?: true
     isMrpTaxInclusive?: true
     useTouchCalculation?: true
+    barcodeId?: true
     _all?: true
   }
 
@@ -42236,6 +42377,8 @@ export namespace Prisma {
     netWeight: Decimal | null
     stoneWeight: Decimal | null
     purity: string | null
+    karat: string | null
+    sku: string | null
     makingCharge: Decimal | null
     makingChargeType: string | null
     stoneCharges: Decimal | null
@@ -42250,6 +42393,7 @@ export namespace Prisma {
     mrpRate: Decimal | null
     isMrpTaxInclusive: boolean
     useTouchCalculation: boolean
+    barcodeId: number | null
     _count: SaleItemCountAggregateOutputType | null
     _avg: SaleItemAvgAggregateOutputType | null
     _sum: SaleItemSumAggregateOutputType | null
@@ -42286,6 +42430,8 @@ export namespace Prisma {
     netWeight?: boolean
     stoneWeight?: boolean
     purity?: boolean
+    karat?: boolean
+    sku?: boolean
     makingCharge?: boolean
     makingChargeType?: boolean
     stoneCharges?: boolean
@@ -42300,8 +42446,10 @@ export namespace Prisma {
     mrpRate?: boolean
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
+    barcodeId?: boolean
     product?: boolean | ProductDefaultArgs<ExtArgs>
     sale?: boolean | SaleDefaultArgs<ExtArgs>
+    barcode?: boolean | SaleItem$barcodeArgs<ExtArgs>
     stones?: boolean | SaleItem$stonesArgs<ExtArgs>
     _count?: boolean | SaleItemCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["saleItem"]>
@@ -42321,6 +42469,8 @@ export namespace Prisma {
     netWeight?: boolean
     stoneWeight?: boolean
     purity?: boolean
+    karat?: boolean
+    sku?: boolean
     makingCharge?: boolean
     makingChargeType?: boolean
     stoneCharges?: boolean
@@ -42335,11 +42485,13 @@ export namespace Prisma {
     mrpRate?: boolean
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
+    barcodeId?: boolean
   }
 
   export type SaleItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     product?: boolean | ProductDefaultArgs<ExtArgs>
     sale?: boolean | SaleDefaultArgs<ExtArgs>
+    barcode?: boolean | SaleItem$barcodeArgs<ExtArgs>
     stones?: boolean | SaleItem$stonesArgs<ExtArgs>
     _count?: boolean | SaleItemCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -42350,6 +42502,7 @@ export namespace Prisma {
     objects: {
       product: Prisma.$ProductPayload<ExtArgs>
       sale: Prisma.$SalePayload<ExtArgs>
+      barcode: Prisma.$BarcodeMasterPayload<ExtArgs> | null
       stones: Prisma.$SaleItemStonePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -42367,6 +42520,8 @@ export namespace Prisma {
       netWeight: Prisma.Decimal | null
       stoneWeight: Prisma.Decimal | null
       purity: string | null
+      karat: string | null
+      sku: string | null
       makingCharge: Prisma.Decimal | null
       makingChargeType: string | null
       stoneCharges: Prisma.Decimal | null
@@ -42381,6 +42536,7 @@ export namespace Prisma {
       mrpRate: Prisma.Decimal | null
       isMrpTaxInclusive: boolean
       useTouchCalculation: boolean
+      barcodeId: number | null
     }, ExtArgs["result"]["saleItem"]>
     composites: {}
   }
@@ -42750,6 +42906,8 @@ export namespace Prisma {
 
     sale<T extends SaleDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SaleDefaultArgs<ExtArgs>>): Prisma__SaleClient<$Result.GetResult<Prisma.$SalePayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
 
+    barcode<T extends SaleItem$barcodeArgs<ExtArgs> = {}>(args?: Subset<T, SaleItem$barcodeArgs<ExtArgs>>): Prisma__BarcodeMasterClient<$Result.GetResult<Prisma.$BarcodeMasterPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
     stones<T extends SaleItem$stonesArgs<ExtArgs> = {}>(args?: Subset<T, SaleItem$stonesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SaleItemStonePayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
@@ -42794,6 +42952,8 @@ export namespace Prisma {
     readonly netWeight: FieldRef<"SaleItem", 'Decimal'>
     readonly stoneWeight: FieldRef<"SaleItem", 'Decimal'>
     readonly purity: FieldRef<"SaleItem", 'String'>
+    readonly karat: FieldRef<"SaleItem", 'String'>
+    readonly sku: FieldRef<"SaleItem", 'String'>
     readonly makingCharge: FieldRef<"SaleItem", 'Decimal'>
     readonly makingChargeType: FieldRef<"SaleItem", 'String'>
     readonly stoneCharges: FieldRef<"SaleItem", 'Decimal'>
@@ -42808,6 +42968,7 @@ export namespace Prisma {
     readonly mrpRate: FieldRef<"SaleItem", 'Decimal'>
     readonly isMrpTaxInclusive: FieldRef<"SaleItem", 'Boolean'>
     readonly useTouchCalculation: FieldRef<"SaleItem", 'Boolean'>
+    readonly barcodeId: FieldRef<"SaleItem", 'Int'>
   }
     
 
@@ -43116,6 +43277,22 @@ export namespace Prisma {
      * Filter which SaleItems to delete
      */
     where?: SaleItemWhereInput
+  }
+
+
+  /**
+   * SaleItem.barcode
+   */
+  export type SaleItem$barcodeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BarcodeMaster
+     */
+    select?: BarcodeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BarcodeMasterInclude<ExtArgs> | null
+    where?: BarcodeMasterWhereInput
   }
 
 
@@ -98632,6 +98809,7 @@ export namespace Prisma {
     returnItem?: boolean | BarcodeMaster$returnItemArgs<ExtArgs>
     stockLedger?: boolean | BarcodeMaster$stockLedgerArgs<ExtArgs>
     editRequests?: boolean | BarcodeMaster$editRequestsArgs<ExtArgs>
+    saleItems?: boolean | BarcodeMaster$saleItemsArgs<ExtArgs>
     _count?: boolean | BarcodeMasterCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["barcodeMaster"]>
 
@@ -98683,6 +98861,7 @@ export namespace Prisma {
     returnItem?: boolean | BarcodeMaster$returnItemArgs<ExtArgs>
     stockLedger?: boolean | BarcodeMaster$stockLedgerArgs<ExtArgs>
     editRequests?: boolean | BarcodeMaster$editRequestsArgs<ExtArgs>
+    saleItems?: boolean | BarcodeMaster$saleItemsArgs<ExtArgs>
     _count?: boolean | BarcodeMasterCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -98704,6 +98883,7 @@ export namespace Prisma {
       returnItem: Prisma.$PurchaseReturnItemPayload<ExtArgs> | null
       stockLedger: Prisma.$StockLedgerPayload<ExtArgs>[]
       editRequests: Prisma.$BarcodeEditRequestPayload<ExtArgs>[]
+      saleItems: Prisma.$SaleItemPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -99128,6 +99308,8 @@ export namespace Prisma {
     stockLedger<T extends BarcodeMaster$stockLedgerArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeMaster$stockLedgerArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StockLedgerPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     editRequests<T extends BarcodeMaster$editRequestsArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeMaster$editRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BarcodeEditRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    saleItems<T extends BarcodeMaster$saleItemsArgs<ExtArgs> = {}>(args?: Subset<T, BarcodeMaster$saleItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SaleItemPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -99739,6 +99921,27 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: BarcodeEditRequestScalarFieldEnum | BarcodeEditRequestScalarFieldEnum[]
+  }
+
+
+  /**
+   * BarcodeMaster.saleItems
+   */
+  export type BarcodeMaster$saleItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SaleItem
+     */
+    select?: SaleItemSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SaleItemInclude<ExtArgs> | null
+    where?: SaleItemWhereInput
+    orderBy?: SaleItemOrderByWithRelationInput | SaleItemOrderByWithRelationInput[]
+    cursor?: SaleItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SaleItemScalarFieldEnum | SaleItemScalarFieldEnum[]
   }
 
 
@@ -129807,6 +130010,7 @@ export namespace Prisma {
     taxPercent: Decimal | null
     taxAmount: Decimal | null
     finalAmount: Decimal | null
+    sku: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -129836,6 +130040,7 @@ export namespace Prisma {
     taxPercent: Decimal | null
     taxAmount: Decimal | null
     finalAmount: Decimal | null
+    sku: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -129865,6 +130070,7 @@ export namespace Prisma {
     taxPercent: number
     taxAmount: number
     finalAmount: number
+    sku: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -129942,6 +130148,7 @@ export namespace Prisma {
     taxPercent?: true
     taxAmount?: true
     finalAmount?: true
+    sku?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -129971,6 +130178,7 @@ export namespace Prisma {
     taxPercent?: true
     taxAmount?: true
     finalAmount?: true
+    sku?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -130000,6 +130208,7 @@ export namespace Prisma {
     taxPercent?: true
     taxAmount?: true
     finalAmount?: true
+    sku?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -130116,6 +130325,7 @@ export namespace Prisma {
     taxPercent: Decimal
     taxAmount: Decimal
     finalAmount: Decimal
+    sku: string | null
     createdAt: Date
     updatedAt: Date
     _count: WholesaleInvoiceItemCountAggregateOutputType | null
@@ -130164,6 +130374,7 @@ export namespace Prisma {
     taxPercent?: boolean
     taxAmount?: boolean
     finalAmount?: boolean
+    sku?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     invoice?: boolean | WholesaleInvoiceDefaultArgs<ExtArgs>
@@ -130195,6 +130406,7 @@ export namespace Prisma {
     taxPercent?: boolean
     taxAmount?: boolean
     finalAmount?: boolean
+    sku?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
@@ -130236,6 +130448,7 @@ export namespace Prisma {
       taxPercent: Prisma.Decimal
       taxAmount: Prisma.Decimal
       finalAmount: Prisma.Decimal
+      sku: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["wholesaleInvoiceItem"]>
@@ -130659,6 +130872,7 @@ export namespace Prisma {
     readonly taxPercent: FieldRef<"WholesaleInvoiceItem", 'Decimal'>
     readonly taxAmount: FieldRef<"WholesaleInvoiceItem", 'Decimal'>
     readonly finalAmount: FieldRef<"WholesaleInvoiceItem", 'Decimal'>
+    readonly sku: FieldRef<"WholesaleInvoiceItem", 'String'>
     readonly createdAt: FieldRef<"WholesaleInvoiceItem", 'DateTime'>
     readonly updatedAt: FieldRef<"WholesaleInvoiceItem", 'DateTime'>
   }
@@ -174944,6 +175158,10 @@ export namespace Prisma {
     netWeight: 'netWeight',
     stoneWeight: 'stoneWeight',
     purity: 'purity',
+    karat: 'karat',
+    sku: 'sku',
+    salePrice: 'salePrice',
+    branchId: 'branchId',
     baseTouch: 'baseTouch',
     unitQuantity: 'unitQuantity',
     makingCharge: 'makingCharge',
@@ -175111,6 +175329,8 @@ export namespace Prisma {
     netWeight: 'netWeight',
     stoneWeight: 'stoneWeight',
     purity: 'purity',
+    karat: 'karat',
+    sku: 'sku',
     makingCharge: 'makingCharge',
     makingChargeType: 'makingChargeType',
     stoneCharges: 'stoneCharges',
@@ -175124,7 +175344,8 @@ export namespace Prisma {
     makingChargeFixed: 'makingChargeFixed',
     mrpRate: 'mrpRate',
     isMrpTaxInclusive: 'isMrpTaxInclusive',
-    useTouchCalculation: 'useTouchCalculation'
+    useTouchCalculation: 'useTouchCalculation',
+    barcodeId: 'barcodeId'
   };
 
   export type SaleItemScalarFieldEnum = (typeof SaleItemScalarFieldEnum)[keyof typeof SaleItemScalarFieldEnum]
@@ -176563,6 +176784,7 @@ export namespace Prisma {
     taxPercent: 'taxPercent',
     taxAmount: 'taxAmount',
     finalAmount: 'finalAmount',
+    sku: 'sku',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -178087,6 +178309,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueListRelationFilter
     hallmarkReceipts?: HallmarkReceiptListRelationFilter
     approvalVouchers?: ApprovalVoucherListRelationFilter
+    products?: ProductListRelationFilter
   }
 
   export type BranchOrderByWithRelationInput = {
@@ -178170,6 +178393,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueOrderByRelationAggregateInput
     hallmarkReceipts?: HallmarkReceiptOrderByRelationAggregateInput
     approvalVouchers?: ApprovalVoucherOrderByRelationAggregateInput
+    products?: ProductOrderByRelationAggregateInput
   }
 
   export type BranchWhereUniqueInput = Prisma.AtLeast<{
@@ -178256,6 +178480,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueListRelationFilter
     hallmarkReceipts?: HallmarkReceiptListRelationFilter
     approvalVouchers?: ApprovalVoucherListRelationFilter
+    products?: ProductListRelationFilter
   }, "id">
 
   export type BranchOrderByWithAggregationInput = {
@@ -179320,6 +179545,10 @@ export namespace Prisma {
     netWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     purity?: StringNullableFilter<"Product"> | string | null
+    karat?: StringNullableFilter<"Product"> | string | null
+    sku?: StringNullableFilter<"Product"> | string | null
+    salePrice?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    branchId?: IntNullableFilter<"Product"> | number | null
     baseTouch?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFilter<"Product"> | number
     makingCharge?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
@@ -179332,6 +179561,7 @@ export namespace Prisma {
     isTagWeightSet?: BoolFilter<"Product"> | boolean
     isTagWeightMandatory?: BoolFilter<"Product"> | boolean
     brandId?: IntNullableFilter<"Product"> | number | null
+    branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
     barcodes?: BarcodeMasterListRelationFilter
     challanItems?: DeliveryChallanItemListRelationFilter
     meltingItems?: MeltingVoucherItemListRelationFilter
@@ -179381,6 +179611,10 @@ export namespace Prisma {
     netWeight?: SortOrderInput | SortOrder
     stoneWeight?: SortOrderInput | SortOrder
     purity?: SortOrderInput | SortOrder
+    karat?: SortOrderInput | SortOrder
+    sku?: SortOrderInput | SortOrder
+    salePrice?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
     baseTouch?: SortOrderInput | SortOrder
     unitQuantity?: SortOrder
     makingCharge?: SortOrderInput | SortOrder
@@ -179393,6 +179627,7 @@ export namespace Prisma {
     isTagWeightSet?: SortOrder
     isTagWeightMandatory?: SortOrder
     brandId?: SortOrderInput | SortOrder
+    branch?: BranchOrderByWithRelationInput
     barcodes?: BarcodeMasterOrderByRelationAggregateInput
     challanItems?: DeliveryChallanItemOrderByRelationAggregateInput
     meltingItems?: MeltingVoucherItemOrderByRelationAggregateInput
@@ -179418,6 +179653,7 @@ export namespace Prisma {
   export type ProductWhereUniqueInput = Prisma.AtLeast<{
     id?: number
     barcode?: string
+    sku?: string
     AND?: ProductWhereInput | ProductWhereInput[]
     OR?: ProductWhereInput[]
     NOT?: ProductWhereInput | ProductWhereInput[]
@@ -179445,6 +179681,9 @@ export namespace Prisma {
     netWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     purity?: StringNullableFilter<"Product"> | string | null
+    karat?: StringNullableFilter<"Product"> | string | null
+    salePrice?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    branchId?: IntNullableFilter<"Product"> | number | null
     baseTouch?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFilter<"Product"> | number
     makingCharge?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
@@ -179457,6 +179696,7 @@ export namespace Prisma {
     isTagWeightSet?: BoolFilter<"Product"> | boolean
     isTagWeightMandatory?: BoolFilter<"Product"> | boolean
     brandId?: IntNullableFilter<"Product"> | number | null
+    branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
     barcodes?: BarcodeMasterListRelationFilter
     challanItems?: DeliveryChallanItemListRelationFilter
     meltingItems?: MeltingVoucherItemListRelationFilter
@@ -179477,7 +179717,7 @@ export namespace Prisma {
     stockReceiptItems?: StockReceiptItemListRelationFilter
     onlineSaleItems?: OnlineSaleItemListRelationFilter
     onlineReceiptItems?: OnlineSaleReceiveItemListRelationFilter
-  }, "id" | "barcode">
+  }, "id" | "barcode" | "sku">
 
   export type ProductOrderByWithAggregationInput = {
     id?: SortOrder
@@ -179506,6 +179746,10 @@ export namespace Prisma {
     netWeight?: SortOrderInput | SortOrder
     stoneWeight?: SortOrderInput | SortOrder
     purity?: SortOrderInput | SortOrder
+    karat?: SortOrderInput | SortOrder
+    sku?: SortOrderInput | SortOrder
+    salePrice?: SortOrderInput | SortOrder
+    branchId?: SortOrderInput | SortOrder
     baseTouch?: SortOrderInput | SortOrder
     unitQuantity?: SortOrder
     makingCharge?: SortOrderInput | SortOrder
@@ -179555,6 +179799,10 @@ export namespace Prisma {
     netWeight?: DecimalNullableWithAggregatesFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: DecimalNullableWithAggregatesFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     purity?: StringNullableWithAggregatesFilter<"Product"> | string | null
+    karat?: StringNullableWithAggregatesFilter<"Product"> | string | null
+    sku?: StringNullableWithAggregatesFilter<"Product"> | string | null
+    salePrice?: DecimalNullableWithAggregatesFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    branchId?: IntNullableWithAggregatesFilter<"Product"> | number | null
     baseTouch?: DecimalNullableWithAggregatesFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntWithAggregatesFilter<"Product"> | number
     makingCharge?: DecimalNullableWithAggregatesFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
@@ -180336,6 +180584,8 @@ export namespace Prisma {
     netWeight?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     purity?: StringNullableFilter<"SaleItem"> | string | null
+    karat?: StringNullableFilter<"SaleItem"> | string | null
+    sku?: StringNullableFilter<"SaleItem"> | string | null
     makingCharge?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: StringNullableFilter<"SaleItem"> | string | null
     stoneCharges?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
@@ -180350,8 +180600,10 @@ export namespace Prisma {
     mrpRate?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolFilter<"SaleItem"> | boolean
     useTouchCalculation?: BoolFilter<"SaleItem"> | boolean
+    barcodeId?: IntNullableFilter<"SaleItem"> | number | null
     product?: XOR<ProductRelationFilter, ProductWhereInput>
     sale?: XOR<SaleRelationFilter, SaleWhereInput>
+    barcode?: XOR<BarcodeMasterNullableRelationFilter, BarcodeMasterWhereInput> | null
     stones?: SaleItemStoneListRelationFilter
   }
 
@@ -180370,6 +180622,8 @@ export namespace Prisma {
     netWeight?: SortOrderInput | SortOrder
     stoneWeight?: SortOrderInput | SortOrder
     purity?: SortOrderInput | SortOrder
+    karat?: SortOrderInput | SortOrder
+    sku?: SortOrderInput | SortOrder
     makingCharge?: SortOrderInput | SortOrder
     makingChargeType?: SortOrderInput | SortOrder
     stoneCharges?: SortOrderInput | SortOrder
@@ -180384,8 +180638,10 @@ export namespace Prisma {
     mrpRate?: SortOrderInput | SortOrder
     isMrpTaxInclusive?: SortOrder
     useTouchCalculation?: SortOrder
+    barcodeId?: SortOrderInput | SortOrder
     product?: ProductOrderByWithRelationInput
     sale?: SaleOrderByWithRelationInput
+    barcode?: BarcodeMasterOrderByWithRelationInput
     stones?: SaleItemStoneOrderByRelationAggregateInput
   }
 
@@ -180407,6 +180663,8 @@ export namespace Prisma {
     netWeight?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     purity?: StringNullableFilter<"SaleItem"> | string | null
+    karat?: StringNullableFilter<"SaleItem"> | string | null
+    sku?: StringNullableFilter<"SaleItem"> | string | null
     makingCharge?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: StringNullableFilter<"SaleItem"> | string | null
     stoneCharges?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
@@ -180421,8 +180679,10 @@ export namespace Prisma {
     mrpRate?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolFilter<"SaleItem"> | boolean
     useTouchCalculation?: BoolFilter<"SaleItem"> | boolean
+    barcodeId?: IntNullableFilter<"SaleItem"> | number | null
     product?: XOR<ProductRelationFilter, ProductWhereInput>
     sale?: XOR<SaleRelationFilter, SaleWhereInput>
+    barcode?: XOR<BarcodeMasterNullableRelationFilter, BarcodeMasterWhereInput> | null
     stones?: SaleItemStoneListRelationFilter
   }, "id">
 
@@ -180441,6 +180701,8 @@ export namespace Prisma {
     netWeight?: SortOrderInput | SortOrder
     stoneWeight?: SortOrderInput | SortOrder
     purity?: SortOrderInput | SortOrder
+    karat?: SortOrderInput | SortOrder
+    sku?: SortOrderInput | SortOrder
     makingCharge?: SortOrderInput | SortOrder
     makingChargeType?: SortOrderInput | SortOrder
     stoneCharges?: SortOrderInput | SortOrder
@@ -180455,6 +180717,7 @@ export namespace Prisma {
     mrpRate?: SortOrderInput | SortOrder
     isMrpTaxInclusive?: SortOrder
     useTouchCalculation?: SortOrder
+    barcodeId?: SortOrderInput | SortOrder
     _count?: SaleItemCountOrderByAggregateInput
     _avg?: SaleItemAvgOrderByAggregateInput
     _max?: SaleItemMaxOrderByAggregateInput
@@ -180480,6 +180743,8 @@ export namespace Prisma {
     netWeight?: DecimalNullableWithAggregatesFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: DecimalNullableWithAggregatesFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     purity?: StringNullableWithAggregatesFilter<"SaleItem"> | string | null
+    karat?: StringNullableWithAggregatesFilter<"SaleItem"> | string | null
+    sku?: StringNullableWithAggregatesFilter<"SaleItem"> | string | null
     makingCharge?: DecimalNullableWithAggregatesFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: StringNullableWithAggregatesFilter<"SaleItem"> | string | null
     stoneCharges?: DecimalNullableWithAggregatesFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
@@ -180494,6 +180759,7 @@ export namespace Prisma {
     mrpRate?: DecimalNullableWithAggregatesFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolWithAggregatesFilter<"SaleItem"> | boolean
     useTouchCalculation?: BoolWithAggregatesFilter<"SaleItem"> | boolean
+    barcodeId?: IntNullableWithAggregatesFilter<"SaleItem"> | number | null
   }
 
   export type SaleEditRequestWhereInput = {
@@ -185411,6 +185677,7 @@ export namespace Prisma {
     returnItem?: XOR<PurchaseReturnItemNullableRelationFilter, PurchaseReturnItemWhereInput> | null
     stockLedger?: StockLedgerListRelationFilter
     editRequests?: BarcodeEditRequestListRelationFilter
+    saleItems?: SaleItemListRelationFilter
   }
 
   export type BarcodeMasterOrderByWithRelationInput = {
@@ -185458,6 +185725,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemOrderByWithRelationInput
     stockLedger?: StockLedgerOrderByRelationAggregateInput
     editRequests?: BarcodeEditRequestOrderByRelationAggregateInput
+    saleItems?: SaleItemOrderByRelationAggregateInput
   }
 
   export type BarcodeMasterWhereUniqueInput = Prisma.AtLeast<{
@@ -185509,6 +185777,7 @@ export namespace Prisma {
     returnItem?: XOR<PurchaseReturnItemNullableRelationFilter, PurchaseReturnItemWhereInput> | null
     stockLedger?: StockLedgerListRelationFilter
     editRequests?: BarcodeEditRequestListRelationFilter
+    saleItems?: SaleItemListRelationFilter
   }, "id" | "barcodeNo_branchId">
 
   export type BarcodeMasterOrderByWithAggregationInput = {
@@ -188124,6 +188393,7 @@ export namespace Prisma {
     taxPercent?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
+    sku?: StringNullableFilter<"WholesaleInvoiceItem"> | string | null
     createdAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
     updatedAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
     invoice?: XOR<WholesaleInvoiceRelationFilter, WholesaleInvoiceWhereInput>
@@ -188155,6 +188425,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    sku?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     invoice?: WholesaleInvoiceOrderByWithRelationInput
@@ -188189,6 +188460,7 @@ export namespace Prisma {
     taxPercent?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
+    sku?: StringNullableFilter<"WholesaleInvoiceItem"> | string | null
     createdAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
     updatedAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
     invoice?: XOR<WholesaleInvoiceRelationFilter, WholesaleInvoiceWhereInput>
@@ -188220,6 +188492,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    sku?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: WholesaleInvoiceItemCountOrderByAggregateInput
@@ -188257,6 +188530,7 @@ export namespace Prisma {
     taxPercent?: DecimalWithAggregatesFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalWithAggregatesFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalWithAggregatesFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
+    sku?: StringNullableWithAggregatesFilter<"WholesaleInvoiceItem"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"WholesaleInvoiceItem"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"WholesaleInvoiceItem"> | Date | string
   }
@@ -193936,6 +194210,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateInput = {
@@ -194016,6 +194291,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUpdateInput = {
@@ -194095,6 +194371,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateInput = {
@@ -194175,6 +194452,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchCreateManyInput = {
@@ -195317,6 +195595,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -195328,6 +195609,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -195377,6 +195659,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -195434,6 +195720,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -195445,6 +195734,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -195494,6 +195784,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -195553,6 +195847,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -195592,6 +195890,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -195632,6 +195933,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -196517,6 +196822,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -196533,6 +196840,7 @@ export namespace Prisma {
     useTouchCalculation?: boolean
     product: ProductCreateNestedOneWithoutSaleItemsInput
     sale: SaleCreateNestedOneWithoutItemsInput
+    barcode?: BarcodeMasterCreateNestedOneWithoutSaleItemsInput
     stones?: SaleItemStoneCreateNestedManyWithoutSaleItemInput
   }
 
@@ -196551,6 +196859,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -196565,6 +196875,7 @@ export namespace Prisma {
     mrpRate?: Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
+    barcodeId?: number | null
     stones?: SaleItemStoneUncheckedCreateNestedManyWithoutSaleItemInput
   }
 
@@ -196580,6 +196891,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -196596,6 +196909,7 @@ export namespace Prisma {
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
     product?: ProductUpdateOneRequiredWithoutSaleItemsNestedInput
     sale?: SaleUpdateOneRequiredWithoutItemsNestedInput
+    barcode?: BarcodeMasterUpdateOneWithoutSaleItemsNestedInput
     stones?: SaleItemStoneUpdateManyWithoutSaleItemNestedInput
   }
 
@@ -196614,6 +196928,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -196628,6 +196944,7 @@ export namespace Prisma {
     mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
     stones?: SaleItemStoneUncheckedUpdateManyWithoutSaleItemNestedInput
   }
 
@@ -196646,6 +196963,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -196660,6 +196979,7 @@ export namespace Prisma {
     mrpRate?: Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
+    barcodeId?: number | null
   }
 
   export type SaleItemUpdateManyMutationInput = {
@@ -196674,6 +196994,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -196705,6 +197027,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -196719,6 +197043,7 @@ export namespace Prisma {
     mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type SaleEditRequestCreateInput = {
@@ -201968,6 +202293,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateInput = {
@@ -202006,6 +202332,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUpdateInput = {
@@ -202043,6 +202370,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateInput = {
@@ -202081,6 +202409,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterCreateManyInput = {
@@ -204842,6 +205171,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     invoice: WholesaleInvoiceCreateNestedOneWithoutItemsInput
@@ -204873,6 +205203,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -204899,6 +205230,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoice?: WholesaleInvoiceUpdateOneRequiredWithoutItemsNestedInput
@@ -204930,6 +205262,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -204959,6 +205292,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -204985,6 +205319,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -205014,6 +205349,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -211989,6 +212325,12 @@ export namespace Prisma {
     none?: ApprovalVoucherWhereInput
   }
 
+  export type ProductListRelationFilter = {
+    every?: ProductWhereInput
+    some?: ProductWhereInput
+    none?: ProductWhereInput
+  }
+
   export type AdvancePlanMasterOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -212070,6 +212412,10 @@ export namespace Prisma {
   }
 
   export type ApprovalVoucherOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ProductOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -212777,12 +213123,6 @@ export namespace Prisma {
     tdsId?: SortOrder
   }
 
-  export type ProductListRelationFilter = {
-    every?: ProductWhereInput
-    some?: ProductWhereInput
-    none?: ProductWhereInput
-  }
-
   export type SubCategoryListRelationFilter = {
     every?: SubCategoryWhereInput
     some?: SubCategoryWhereInput
@@ -212799,10 +213139,6 @@ export namespace Prisma {
     every?: ApprovalVoucherItemWhereInput
     some?: ApprovalVoucherItemWhereInput
     none?: ApprovalVoucherItemWhereInput
-  }
-
-  export type ProductOrderByRelationAggregateInput = {
-    _count?: SortOrder
   }
 
   export type SubCategoryOrderByRelationAggregateInput = {
@@ -213069,6 +213405,10 @@ export namespace Prisma {
     netWeight?: SortOrder
     stoneWeight?: SortOrder
     purity?: SortOrder
+    karat?: SortOrder
+    sku?: SortOrder
+    salePrice?: SortOrder
+    branchId?: SortOrder
     baseTouch?: SortOrder
     unitQuantity?: SortOrder
     makingCharge?: SortOrder
@@ -213097,6 +213437,8 @@ export namespace Prisma {
     grossWeight?: SortOrder
     netWeight?: SortOrder
     stoneWeight?: SortOrder
+    salePrice?: SortOrder
+    branchId?: SortOrder
     baseTouch?: SortOrder
     unitQuantity?: SortOrder
     makingCharge?: SortOrder
@@ -213134,6 +213476,10 @@ export namespace Prisma {
     netWeight?: SortOrder
     stoneWeight?: SortOrder
     purity?: SortOrder
+    karat?: SortOrder
+    sku?: SortOrder
+    salePrice?: SortOrder
+    branchId?: SortOrder
     baseTouch?: SortOrder
     unitQuantity?: SortOrder
     makingCharge?: SortOrder
@@ -213175,6 +213521,10 @@ export namespace Prisma {
     netWeight?: SortOrder
     stoneWeight?: SortOrder
     purity?: SortOrder
+    karat?: SortOrder
+    sku?: SortOrder
+    salePrice?: SortOrder
+    branchId?: SortOrder
     baseTouch?: SortOrder
     unitQuantity?: SortOrder
     makingCharge?: SortOrder
@@ -213203,6 +213553,8 @@ export namespace Prisma {
     grossWeight?: SortOrder
     netWeight?: SortOrder
     stoneWeight?: SortOrder
+    salePrice?: SortOrder
+    branchId?: SortOrder
     baseTouch?: SortOrder
     unitQuantity?: SortOrder
     makingCharge?: SortOrder
@@ -213797,6 +214149,11 @@ export namespace Prisma {
     isNot?: SaleWhereInput
   }
 
+  export type BarcodeMasterNullableRelationFilter = {
+    is?: BarcodeMasterWhereInput | null
+    isNot?: BarcodeMasterWhereInput | null
+  }
+
   export type SaleItemStoneListRelationFilter = {
     every?: SaleItemStoneWhereInput
     some?: SaleItemStoneWhereInput
@@ -213822,6 +214179,8 @@ export namespace Prisma {
     netWeight?: SortOrder
     stoneWeight?: SortOrder
     purity?: SortOrder
+    karat?: SortOrder
+    sku?: SortOrder
     makingCharge?: SortOrder
     makingChargeType?: SortOrder
     stoneCharges?: SortOrder
@@ -213836,6 +214195,7 @@ export namespace Prisma {
     mrpRate?: SortOrder
     isMrpTaxInclusive?: SortOrder
     useTouchCalculation?: SortOrder
+    barcodeId?: SortOrder
   }
 
   export type SaleItemAvgOrderByAggregateInput = {
@@ -213863,6 +214223,7 @@ export namespace Prisma {
     makingChargePercent?: SortOrder
     makingChargeFixed?: SortOrder
     mrpRate?: SortOrder
+    barcodeId?: SortOrder
   }
 
   export type SaleItemMaxOrderByAggregateInput = {
@@ -213880,6 +214241,8 @@ export namespace Prisma {
     netWeight?: SortOrder
     stoneWeight?: SortOrder
     purity?: SortOrder
+    karat?: SortOrder
+    sku?: SortOrder
     makingCharge?: SortOrder
     makingChargeType?: SortOrder
     stoneCharges?: SortOrder
@@ -213894,6 +214257,7 @@ export namespace Prisma {
     mrpRate?: SortOrder
     isMrpTaxInclusive?: SortOrder
     useTouchCalculation?: SortOrder
+    barcodeId?: SortOrder
   }
 
   export type SaleItemMinOrderByAggregateInput = {
@@ -213911,6 +214275,8 @@ export namespace Prisma {
     netWeight?: SortOrder
     stoneWeight?: SortOrder
     purity?: SortOrder
+    karat?: SortOrder
+    sku?: SortOrder
     makingCharge?: SortOrder
     makingChargeType?: SortOrder
     stoneCharges?: SortOrder
@@ -213925,6 +214291,7 @@ export namespace Prisma {
     mrpRate?: SortOrder
     isMrpTaxInclusive?: SortOrder
     useTouchCalculation?: SortOrder
+    barcodeId?: SortOrder
   }
 
   export type SaleItemSumOrderByAggregateInput = {
@@ -213952,6 +214319,7 @@ export namespace Prisma {
     makingChargePercent?: SortOrder
     makingChargeFixed?: SortOrder
     mrpRate?: SortOrder
+    barcodeId?: SortOrder
   }
 
   export type UserRelationFilter = {
@@ -218119,11 +218487,6 @@ export namespace Prisma {
     transactionTypeId?: SortOrder
   }
 
-  export type BarcodeMasterNullableRelationFilter = {
-    is?: BarcodeMasterWhereInput | null
-    isNot?: BarcodeMasterWhereInput | null
-  }
-
   export type PurchaseReturnRelationFilter = {
     is?: PurchaseReturnWhereInput
     isNot?: PurchaseReturnWhereInput
@@ -219282,6 +219645,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    sku?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -219334,6 +219698,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    sku?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -219363,6 +219728,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    sku?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -225928,6 +226294,13 @@ export namespace Prisma {
     connect?: ApprovalVoucherWhereUniqueInput | ApprovalVoucherWhereUniqueInput[]
   }
 
+  export type ProductCreateNestedManyWithoutBranchInput = {
+    create?: XOR<ProductCreateWithoutBranchInput, ProductUncheckedCreateWithoutBranchInput> | ProductCreateWithoutBranchInput[] | ProductUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: ProductCreateOrConnectWithoutBranchInput | ProductCreateOrConnectWithoutBranchInput[]
+    createMany?: ProductCreateManyBranchInputEnvelope
+    connect?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
+  }
+
   export type AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput = {
     create?: XOR<AdvancePlanMasterCreateWithoutBranchInput, AdvancePlanMasterUncheckedCreateWithoutBranchInput> | AdvancePlanMasterCreateWithoutBranchInput[] | AdvancePlanMasterUncheckedCreateWithoutBranchInput[]
     connectOrCreate?: AdvancePlanMasterCreateOrConnectWithoutBranchInput | AdvancePlanMasterCreateOrConnectWithoutBranchInput[]
@@ -226272,6 +226645,13 @@ export namespace Prisma {
     connectOrCreate?: ApprovalVoucherCreateOrConnectWithoutBranchInput | ApprovalVoucherCreateOrConnectWithoutBranchInput[]
     createMany?: ApprovalVoucherCreateManyBranchInputEnvelope
     connect?: ApprovalVoucherWhereUniqueInput | ApprovalVoucherWhereUniqueInput[]
+  }
+
+  export type ProductUncheckedCreateNestedManyWithoutBranchInput = {
+    create?: XOR<ProductCreateWithoutBranchInput, ProductUncheckedCreateWithoutBranchInput> | ProductCreateWithoutBranchInput[] | ProductUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: ProductCreateOrConnectWithoutBranchInput | ProductCreateOrConnectWithoutBranchInput[]
+    createMany?: ProductCreateManyBranchInputEnvelope
+    connect?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
   }
 
   export type NullableDecimalFieldUpdateOperationsInput = {
@@ -227002,6 +227382,20 @@ export namespace Prisma {
     deleteMany?: ApprovalVoucherScalarWhereInput | ApprovalVoucherScalarWhereInput[]
   }
 
+  export type ProductUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<ProductCreateWithoutBranchInput, ProductUncheckedCreateWithoutBranchInput> | ProductCreateWithoutBranchInput[] | ProductUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: ProductCreateOrConnectWithoutBranchInput | ProductCreateOrConnectWithoutBranchInput[]
+    upsert?: ProductUpsertWithWhereUniqueWithoutBranchInput | ProductUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: ProductCreateManyBranchInputEnvelope
+    set?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
+    disconnect?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
+    delete?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
+    connect?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
+    update?: ProductUpdateWithWhereUniqueWithoutBranchInput | ProductUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: ProductUpdateManyWithWhereWithoutBranchInput | ProductUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: ProductScalarWhereInput | ProductScalarWhereInput[]
+  }
+
   export type AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput = {
     create?: XOR<AdvancePlanMasterCreateWithoutBranchInput, AdvancePlanMasterUncheckedCreateWithoutBranchInput> | AdvancePlanMasterCreateWithoutBranchInput[] | AdvancePlanMasterUncheckedCreateWithoutBranchInput[]
     connectOrCreate?: AdvancePlanMasterCreateOrConnectWithoutBranchInput | AdvancePlanMasterCreateOrConnectWithoutBranchInput[]
@@ -227690,6 +228084,20 @@ export namespace Prisma {
     update?: ApprovalVoucherUpdateWithWhereUniqueWithoutBranchInput | ApprovalVoucherUpdateWithWhereUniqueWithoutBranchInput[]
     updateMany?: ApprovalVoucherUpdateManyWithWhereWithoutBranchInput | ApprovalVoucherUpdateManyWithWhereWithoutBranchInput[]
     deleteMany?: ApprovalVoucherScalarWhereInput | ApprovalVoucherScalarWhereInput[]
+  }
+
+  export type ProductUncheckedUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<ProductCreateWithoutBranchInput, ProductUncheckedCreateWithoutBranchInput> | ProductCreateWithoutBranchInput[] | ProductUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: ProductCreateOrConnectWithoutBranchInput | ProductCreateOrConnectWithoutBranchInput[]
+    upsert?: ProductUpsertWithWhereUniqueWithoutBranchInput | ProductUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: ProductCreateManyBranchInputEnvelope
+    set?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
+    disconnect?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
+    delete?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
+    connect?: ProductWhereUniqueInput | ProductWhereUniqueInput[]
+    update?: ProductUpdateWithWhereUniqueWithoutBranchInput | ProductUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: ProductUpdateManyWithWhereWithoutBranchInput | ProductUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: ProductScalarWhereInput | ProductScalarWhereInput[]
   }
 
   export type ModuleFormulaCreateNestedManyWithoutProfileInput = {
@@ -229298,6 +229706,12 @@ export namespace Prisma {
     deleteMany?: ProductModelScalarWhereInput | ProductModelScalarWhereInput[]
   }
 
+  export type BranchCreateNestedOneWithoutProductsInput = {
+    create?: XOR<BranchCreateWithoutProductsInput, BranchUncheckedCreateWithoutProductsInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutProductsInput
+    connect?: BranchWhereUniqueInput
+  }
+
   export type BarcodeMasterCreateNestedManyWithoutProductInput = {
     create?: XOR<BarcodeMasterCreateWithoutProductInput, BarcodeMasterUncheckedCreateWithoutProductInput> | BarcodeMasterCreateWithoutProductInput[] | BarcodeMasterUncheckedCreateWithoutProductInput[]
     connectOrCreate?: BarcodeMasterCreateOrConnectWithoutProductInput | BarcodeMasterCreateOrConnectWithoutProductInput[]
@@ -229558,6 +229972,16 @@ export namespace Prisma {
     connectOrCreate?: OnlineSaleReceiveItemCreateOrConnectWithoutProductInput | OnlineSaleReceiveItemCreateOrConnectWithoutProductInput[]
     createMany?: OnlineSaleReceiveItemCreateManyProductInputEnvelope
     connect?: OnlineSaleReceiveItemWhereUniqueInput | OnlineSaleReceiveItemWhereUniqueInput[]
+  }
+
+  export type BranchUpdateOneWithoutProductsNestedInput = {
+    create?: XOR<BranchCreateWithoutProductsInput, BranchUncheckedCreateWithoutProductsInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutProductsInput
+    upsert?: BranchUpsertWithoutProductsInput
+    disconnect?: BranchWhereInput | boolean
+    delete?: BranchWhereInput | boolean
+    connect?: BranchWhereUniqueInput
+    update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutProductsInput, BranchUpdateWithoutProductsInput>, BranchUncheckedUpdateWithoutProductsInput>
   }
 
   export type BarcodeMasterUpdateManyWithoutProductNestedInput = {
@@ -230810,6 +231234,12 @@ export namespace Prisma {
     connect?: SaleWhereUniqueInput
   }
 
+  export type BarcodeMasterCreateNestedOneWithoutSaleItemsInput = {
+    create?: XOR<BarcodeMasterCreateWithoutSaleItemsInput, BarcodeMasterUncheckedCreateWithoutSaleItemsInput>
+    connectOrCreate?: BarcodeMasterCreateOrConnectWithoutSaleItemsInput
+    connect?: BarcodeMasterWhereUniqueInput
+  }
+
   export type SaleItemStoneCreateNestedManyWithoutSaleItemInput = {
     create?: XOR<SaleItemStoneCreateWithoutSaleItemInput, SaleItemStoneUncheckedCreateWithoutSaleItemInput> | SaleItemStoneCreateWithoutSaleItemInput[] | SaleItemStoneUncheckedCreateWithoutSaleItemInput[]
     connectOrCreate?: SaleItemStoneCreateOrConnectWithoutSaleItemInput | SaleItemStoneCreateOrConnectWithoutSaleItemInput[]
@@ -230838,6 +231268,16 @@ export namespace Prisma {
     upsert?: SaleUpsertWithoutItemsInput
     connect?: SaleWhereUniqueInput
     update?: XOR<XOR<SaleUpdateToOneWithWhereWithoutItemsInput, SaleUpdateWithoutItemsInput>, SaleUncheckedUpdateWithoutItemsInput>
+  }
+
+  export type BarcodeMasterUpdateOneWithoutSaleItemsNestedInput = {
+    create?: XOR<BarcodeMasterCreateWithoutSaleItemsInput, BarcodeMasterUncheckedCreateWithoutSaleItemsInput>
+    connectOrCreate?: BarcodeMasterCreateOrConnectWithoutSaleItemsInput
+    upsert?: BarcodeMasterUpsertWithoutSaleItemsInput
+    disconnect?: BarcodeMasterWhereInput | boolean
+    delete?: BarcodeMasterWhereInput | boolean
+    connect?: BarcodeMasterWhereUniqueInput
+    update?: XOR<XOR<BarcodeMasterUpdateToOneWithWhereWithoutSaleItemsInput, BarcodeMasterUpdateWithoutSaleItemsInput>, BarcodeMasterUncheckedUpdateWithoutSaleItemsInput>
   }
 
   export type SaleItemStoneUpdateManyWithoutSaleItemNestedInput = {
@@ -234238,6 +234678,13 @@ export namespace Prisma {
     connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
   }
 
+  export type SaleItemCreateNestedManyWithoutBarcodeInput = {
+    create?: XOR<SaleItemCreateWithoutBarcodeInput, SaleItemUncheckedCreateWithoutBarcodeInput> | SaleItemCreateWithoutBarcodeInput[] | SaleItemUncheckedCreateWithoutBarcodeInput[]
+    connectOrCreate?: SaleItemCreateOrConnectWithoutBarcodeInput | SaleItemCreateOrConnectWithoutBarcodeInput[]
+    createMany?: SaleItemCreateManyBarcodeInputEnvelope
+    connect?: SaleItemWhereUniqueInput | SaleItemWhereUniqueInput[]
+  }
+
   export type BarcodeHistoryUncheckedCreateNestedManyWithoutBarcodeInput = {
     create?: XOR<BarcodeHistoryCreateWithoutBarcodeInput, BarcodeHistoryUncheckedCreateWithoutBarcodeInput> | BarcodeHistoryCreateWithoutBarcodeInput[] | BarcodeHistoryUncheckedCreateWithoutBarcodeInput[]
     connectOrCreate?: BarcodeHistoryCreateOrConnectWithoutBarcodeInput | BarcodeHistoryCreateOrConnectWithoutBarcodeInput[]
@@ -234270,6 +234717,13 @@ export namespace Prisma {
     connectOrCreate?: BarcodeEditRequestCreateOrConnectWithoutBarcodeInput | BarcodeEditRequestCreateOrConnectWithoutBarcodeInput[]
     createMany?: BarcodeEditRequestCreateManyBarcodeInputEnvelope
     connect?: BarcodeEditRequestWhereUniqueInput | BarcodeEditRequestWhereUniqueInput[]
+  }
+
+  export type SaleItemUncheckedCreateNestedManyWithoutBarcodeInput = {
+    create?: XOR<SaleItemCreateWithoutBarcodeInput, SaleItemUncheckedCreateWithoutBarcodeInput> | SaleItemCreateWithoutBarcodeInput[] | SaleItemUncheckedCreateWithoutBarcodeInput[]
+    connectOrCreate?: SaleItemCreateOrConnectWithoutBarcodeInput | SaleItemCreateOrConnectWithoutBarcodeInput[]
+    createMany?: SaleItemCreateManyBarcodeInputEnvelope
+    connect?: SaleItemWhereUniqueInput | SaleItemWhereUniqueInput[]
   }
 
   export type BarcodeHistoryUpdateManyWithoutBarcodeNestedInput = {
@@ -234428,6 +234882,20 @@ export namespace Prisma {
     deleteMany?: BarcodeEditRequestScalarWhereInput | BarcodeEditRequestScalarWhereInput[]
   }
 
+  export type SaleItemUpdateManyWithoutBarcodeNestedInput = {
+    create?: XOR<SaleItemCreateWithoutBarcodeInput, SaleItemUncheckedCreateWithoutBarcodeInput> | SaleItemCreateWithoutBarcodeInput[] | SaleItemUncheckedCreateWithoutBarcodeInput[]
+    connectOrCreate?: SaleItemCreateOrConnectWithoutBarcodeInput | SaleItemCreateOrConnectWithoutBarcodeInput[]
+    upsert?: SaleItemUpsertWithWhereUniqueWithoutBarcodeInput | SaleItemUpsertWithWhereUniqueWithoutBarcodeInput[]
+    createMany?: SaleItemCreateManyBarcodeInputEnvelope
+    set?: SaleItemWhereUniqueInput | SaleItemWhereUniqueInput[]
+    disconnect?: SaleItemWhereUniqueInput | SaleItemWhereUniqueInput[]
+    delete?: SaleItemWhereUniqueInput | SaleItemWhereUniqueInput[]
+    connect?: SaleItemWhereUniqueInput | SaleItemWhereUniqueInput[]
+    update?: SaleItemUpdateWithWhereUniqueWithoutBarcodeInput | SaleItemUpdateWithWhereUniqueWithoutBarcodeInput[]
+    updateMany?: SaleItemUpdateManyWithWhereWithoutBarcodeInput | SaleItemUpdateManyWithWhereWithoutBarcodeInput[]
+    deleteMany?: SaleItemScalarWhereInput | SaleItemScalarWhereInput[]
+  }
+
   export type BarcodeHistoryUncheckedUpdateManyWithoutBarcodeNestedInput = {
     create?: XOR<BarcodeHistoryCreateWithoutBarcodeInput, BarcodeHistoryUncheckedCreateWithoutBarcodeInput> | BarcodeHistoryCreateWithoutBarcodeInput[] | BarcodeHistoryUncheckedCreateWithoutBarcodeInput[]
     connectOrCreate?: BarcodeHistoryCreateOrConnectWithoutBarcodeInput | BarcodeHistoryCreateOrConnectWithoutBarcodeInput[]
@@ -234492,6 +234960,20 @@ export namespace Prisma {
     update?: BarcodeEditRequestUpdateWithWhereUniqueWithoutBarcodeInput | BarcodeEditRequestUpdateWithWhereUniqueWithoutBarcodeInput[]
     updateMany?: BarcodeEditRequestUpdateManyWithWhereWithoutBarcodeInput | BarcodeEditRequestUpdateManyWithWhereWithoutBarcodeInput[]
     deleteMany?: BarcodeEditRequestScalarWhereInput | BarcodeEditRequestScalarWhereInput[]
+  }
+
+  export type SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput = {
+    create?: XOR<SaleItemCreateWithoutBarcodeInput, SaleItemUncheckedCreateWithoutBarcodeInput> | SaleItemCreateWithoutBarcodeInput[] | SaleItemUncheckedCreateWithoutBarcodeInput[]
+    connectOrCreate?: SaleItemCreateOrConnectWithoutBarcodeInput | SaleItemCreateOrConnectWithoutBarcodeInput[]
+    upsert?: SaleItemUpsertWithWhereUniqueWithoutBarcodeInput | SaleItemUpsertWithWhereUniqueWithoutBarcodeInput[]
+    createMany?: SaleItemCreateManyBarcodeInputEnvelope
+    set?: SaleItemWhereUniqueInput | SaleItemWhereUniqueInput[]
+    disconnect?: SaleItemWhereUniqueInput | SaleItemWhereUniqueInput[]
+    delete?: SaleItemWhereUniqueInput | SaleItemWhereUniqueInput[]
+    connect?: SaleItemWhereUniqueInput | SaleItemWhereUniqueInput[]
+    update?: SaleItemUpdateWithWhereUniqueWithoutBarcodeInput | SaleItemUpdateWithWhereUniqueWithoutBarcodeInput[]
+    updateMany?: SaleItemUpdateManyWithWhereWithoutBarcodeInput | SaleItemUpdateManyWithWhereWithoutBarcodeInput[]
+    deleteMany?: SaleItemScalarWhereInput | SaleItemScalarWhereInput[]
   }
 
   export type BranchCreateNestedOneWithoutBarcodeReversalsInput = {
@@ -239058,6 +239540,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutCreatedByInput = {
@@ -239095,6 +239578,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutCreatedByInput = {
@@ -239141,6 +239625,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutLockedByInput = {
@@ -239178,6 +239663,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutLockedByInput = {
@@ -240776,6 +241262,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutUsersInput = {
@@ -240855,6 +241342,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutUsersInput = {
@@ -242920,6 +243408,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutUsersInput = {
@@ -242999,6 +243488,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type VoucherUpsertWithWhereUniqueWithoutCreatorInput = {
@@ -243579,6 +244069,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutBranchInput = {
@@ -243616,6 +244107,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutBranchInput = {
@@ -246160,6 +246652,139 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ProductCreateWithoutBranchInput = {
+    name: string
+    categoryName?: string | null
+    price: Decimal | DecimalJsLike | number | string
+    costPrice?: Decimal | DecimalJsLike | number | string | null
+    taxRate?: Decimal | DecimalJsLike | number | string
+    taxPercent?: Decimal | DecimalJsLike | number | string | null
+    taxType?: string | null
+    isTaxInclusive?: boolean
+    hsnCode?: string | null
+    warranty?: number | null
+    description?: string | null
+    barcode?: string | null
+    hasBarcode?: boolean
+    isOldStock?: boolean
+    minStockLevel?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    maxDiscount?: Decimal | DecimalJsLike | number | string | null
+    minDiscount?: Decimal | DecimalJsLike | number | string | null
+    imageUrl?: string | null
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    baseTouch?: Decimal | DecimalJsLike | number | string | null
+    unitQuantity?: number
+    makingCharge?: Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: string | null
+    stoneCharges?: Decimal | DecimalJsLike | number | string | null
+    huid?: string | null
+    minTagWeight?: Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: Decimal | DecimalJsLike | number | string | null
+    tagWeight?: Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: boolean
+    isTagWeightMandatory?: boolean
+    barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
+    challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
+    meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
+    brand?: BrandCreateNestedOneWithoutProductsInput
+    category?: CategoryCreateNestedOneWithoutProductsInput
+    stocks?: ProductStockCreateNestedManyWithoutProductInput
+    productionIssues?: ProductionIssueItemCreateNestedManyWithoutProductInput
+    productionReceipts?: ProductionReceiptItemCreateNestedManyWithoutProductInput
+    purchaseItems?: PurchaseItemCreateNestedManyWithoutProductInput
+    purchaseReturnItems?: PurchaseReturnItemCreateNestedManyWithoutProductInput
+    quotationItems?: QuotationItemCreateNestedManyWithoutProductInput
+    saleItems?: SaleItemCreateNestedManyWithoutProductInput
+    approvalItems?: StockApprovalItemCreateNestedManyWithoutProductInput
+    transferItems?: StockTransferItemCreateNestedManyWithoutProductInput
+    stockVerificationItems?: StockVerificationItemCreateNestedManyWithoutProductInput
+    wholesaleItems?: WholesaleInvoiceItemCreateNestedManyWithoutProductInput
+    productModels?: ProductModelCreateNestedManyWithoutProductsInput
+    stockReceiptItems?: StockReceiptItemCreateNestedManyWithoutProductInput
+    onlineSaleItems?: OnlineSaleItemCreateNestedManyWithoutProductInput
+    onlineReceiptItems?: OnlineSaleReceiveItemCreateNestedManyWithoutProductInput
+  }
+
+  export type ProductUncheckedCreateWithoutBranchInput = {
+    id?: number
+    name: string
+    categoryId?: number | null
+    categoryName?: string | null
+    price: Decimal | DecimalJsLike | number | string
+    costPrice?: Decimal | DecimalJsLike | number | string | null
+    taxRate?: Decimal | DecimalJsLike | number | string
+    taxPercent?: Decimal | DecimalJsLike | number | string | null
+    taxType?: string | null
+    isTaxInclusive?: boolean
+    hsnCode?: string | null
+    warranty?: number | null
+    description?: string | null
+    barcode?: string | null
+    hasBarcode?: boolean
+    isOldStock?: boolean
+    minStockLevel?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    maxDiscount?: Decimal | DecimalJsLike | number | string | null
+    minDiscount?: Decimal | DecimalJsLike | number | string | null
+    imageUrl?: string | null
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    baseTouch?: Decimal | DecimalJsLike | number | string | null
+    unitQuantity?: number
+    makingCharge?: Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: string | null
+    stoneCharges?: Decimal | DecimalJsLike | number | string | null
+    huid?: string | null
+    minTagWeight?: Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: Decimal | DecimalJsLike | number | string | null
+    tagWeight?: Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: boolean
+    isTagWeightMandatory?: boolean
+    brandId?: number | null
+    barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutProductInput
+    challanItems?: DeliveryChallanItemUncheckedCreateNestedManyWithoutProductInput
+    meltingItems?: MeltingVoucherItemUncheckedCreateNestedManyWithoutProductInput
+    stocks?: ProductStockUncheckedCreateNestedManyWithoutProductInput
+    productionIssues?: ProductionIssueItemUncheckedCreateNestedManyWithoutProductInput
+    productionReceipts?: ProductionReceiptItemUncheckedCreateNestedManyWithoutProductInput
+    purchaseItems?: PurchaseItemUncheckedCreateNestedManyWithoutProductInput
+    purchaseReturnItems?: PurchaseReturnItemUncheckedCreateNestedManyWithoutProductInput
+    quotationItems?: QuotationItemUncheckedCreateNestedManyWithoutProductInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutProductInput
+    approvalItems?: StockApprovalItemUncheckedCreateNestedManyWithoutProductInput
+    transferItems?: StockTransferItemUncheckedCreateNestedManyWithoutProductInput
+    stockVerificationItems?: StockVerificationItemUncheckedCreateNestedManyWithoutProductInput
+    wholesaleItems?: WholesaleInvoiceItemUncheckedCreateNestedManyWithoutProductInput
+    productModels?: ProductModelUncheckedCreateNestedManyWithoutProductsInput
+    stockReceiptItems?: StockReceiptItemUncheckedCreateNestedManyWithoutProductInput
+    onlineSaleItems?: OnlineSaleItemUncheckedCreateNestedManyWithoutProductInput
+    onlineReceiptItems?: OnlineSaleReceiveItemUncheckedCreateNestedManyWithoutProductInput
+  }
+
+  export type ProductCreateOrConnectWithoutBranchInput = {
+    where: ProductWhereUniqueInput
+    create: XOR<ProductCreateWithoutBranchInput, ProductUncheckedCreateWithoutBranchInput>
+  }
+
+  export type ProductCreateManyBranchInputEnvelope = {
+    data: ProductCreateManyBranchInput | ProductCreateManyBranchInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CalculationProfileUpsertWithoutBranchesInput = {
     update: XOR<CalculationProfileUpdateWithoutBranchesInput, CalculationProfileUncheckedUpdateWithoutBranchesInput>
     create: XOR<CalculationProfileCreateWithoutBranchesInput, CalculationProfileUncheckedCreateWithoutBranchesInput>
@@ -247539,6 +248164,70 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ApprovalVoucher"> | Date | string
   }
 
+  export type ProductUpsertWithWhereUniqueWithoutBranchInput = {
+    where: ProductWhereUniqueInput
+    update: XOR<ProductUpdateWithoutBranchInput, ProductUncheckedUpdateWithoutBranchInput>
+    create: XOR<ProductCreateWithoutBranchInput, ProductUncheckedCreateWithoutBranchInput>
+  }
+
+  export type ProductUpdateWithWhereUniqueWithoutBranchInput = {
+    where: ProductWhereUniqueInput
+    data: XOR<ProductUpdateWithoutBranchInput, ProductUncheckedUpdateWithoutBranchInput>
+  }
+
+  export type ProductUpdateManyWithWhereWithoutBranchInput = {
+    where: ProductScalarWhereInput
+    data: XOR<ProductUpdateManyMutationInput, ProductUncheckedUpdateManyWithoutBranchInput>
+  }
+
+  export type ProductScalarWhereInput = {
+    AND?: ProductScalarWhereInput | ProductScalarWhereInput[]
+    OR?: ProductScalarWhereInput[]
+    NOT?: ProductScalarWhereInput | ProductScalarWhereInput[]
+    id?: IntFilter<"Product"> | number
+    name?: StringFilter<"Product"> | string
+    categoryId?: IntNullableFilter<"Product"> | number | null
+    categoryName?: StringNullableFilter<"Product"> | string | null
+    price?: DecimalFilter<"Product"> | Decimal | DecimalJsLike | number | string
+    costPrice?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    taxRate?: DecimalFilter<"Product"> | Decimal | DecimalJsLike | number | string
+    taxPercent?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    taxType?: StringNullableFilter<"Product"> | string | null
+    isTaxInclusive?: BoolFilter<"Product"> | boolean
+    hsnCode?: StringNullableFilter<"Product"> | string | null
+    warranty?: IntNullableFilter<"Product"> | number | null
+    description?: StringNullableFilter<"Product"> | string | null
+    barcode?: StringNullableFilter<"Product"> | string | null
+    hasBarcode?: BoolFilter<"Product"> | boolean
+    isOldStock?: BoolFilter<"Product"> | boolean
+    minStockLevel?: IntFilter<"Product"> | number
+    createdAt?: DateTimeFilter<"Product"> | Date | string
+    updatedAt?: DateTimeFilter<"Product"> | Date | string
+    maxDiscount?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    minDiscount?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    imageUrl?: StringNullableFilter<"Product"> | string | null
+    grossWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    netWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    purity?: StringNullableFilter<"Product"> | string | null
+    karat?: StringNullableFilter<"Product"> | string | null
+    sku?: StringNullableFilter<"Product"> | string | null
+    salePrice?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    branchId?: IntNullableFilter<"Product"> | number | null
+    baseTouch?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    unitQuantity?: IntFilter<"Product"> | number
+    makingCharge?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: StringNullableFilter<"Product"> | string | null
+    stoneCharges?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    huid?: StringNullableFilter<"Product"> | string | null
+    minTagWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    tagWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFilter<"Product"> | boolean
+    isTagWeightMandatory?: BoolFilter<"Product"> | boolean
+    brandId?: IntNullableFilter<"Product"> | number | null
+  }
+
   export type ModuleFormulaCreateWithoutProfileInput = {
     moduleName: string
     formulas: JsonNullValueInput | InputJsonValue
@@ -247640,6 +248329,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCalculationProfileInput = {
@@ -247719,6 +248409,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCalculationProfileInput = {
@@ -247938,6 +248629,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutOrdersInput = {
@@ -248017,6 +248709,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutOrdersInput = {
@@ -248100,6 +248793,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutReceivedOrdersInput = {
@@ -248179,6 +248873,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutReceivedOrdersInput = {
@@ -248296,6 +248991,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutOrdersInput = {
@@ -248375,6 +249071,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUpsertWithoutReceivedOrdersInput = {
@@ -248464,6 +249161,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutReceivedOrdersInput = {
@@ -248543,6 +249241,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type OrderItemUpsertWithWhereUniqueWithoutOrderInput = {
@@ -249063,6 +249762,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCustomersInput = {
@@ -249142,6 +249842,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCustomersInput = {
@@ -249926,6 +250627,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCustomersInput = {
@@ -250005,6 +250707,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type WholesalePriceLevelUpsertWithoutCustomersInput = {
@@ -250949,6 +251652,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -250960,6 +251666,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -251007,6 +251714,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -251270,6 +251981,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutAllowedCategoriesInput = {
@@ -251349,6 +252061,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutAllowedCategoriesInput = {
@@ -251539,50 +252252,6 @@ export namespace Prisma {
   export type ProductUpdateManyWithWhereWithoutCategoryInput = {
     where: ProductScalarWhereInput
     data: XOR<ProductUpdateManyMutationInput, ProductUncheckedUpdateManyWithoutCategoryInput>
-  }
-
-  export type ProductScalarWhereInput = {
-    AND?: ProductScalarWhereInput | ProductScalarWhereInput[]
-    OR?: ProductScalarWhereInput[]
-    NOT?: ProductScalarWhereInput | ProductScalarWhereInput[]
-    id?: IntFilter<"Product"> | number
-    name?: StringFilter<"Product"> | string
-    categoryId?: IntNullableFilter<"Product"> | number | null
-    categoryName?: StringNullableFilter<"Product"> | string | null
-    price?: DecimalFilter<"Product"> | Decimal | DecimalJsLike | number | string
-    costPrice?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    taxRate?: DecimalFilter<"Product"> | Decimal | DecimalJsLike | number | string
-    taxPercent?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    taxType?: StringNullableFilter<"Product"> | string | null
-    isTaxInclusive?: BoolFilter<"Product"> | boolean
-    hsnCode?: StringNullableFilter<"Product"> | string | null
-    warranty?: IntNullableFilter<"Product"> | number | null
-    description?: StringNullableFilter<"Product"> | string | null
-    barcode?: StringNullableFilter<"Product"> | string | null
-    hasBarcode?: BoolFilter<"Product"> | boolean
-    isOldStock?: BoolFilter<"Product"> | boolean
-    minStockLevel?: IntFilter<"Product"> | number
-    createdAt?: DateTimeFilter<"Product"> | Date | string
-    updatedAt?: DateTimeFilter<"Product"> | Date | string
-    maxDiscount?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    minDiscount?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    imageUrl?: StringNullableFilter<"Product"> | string | null
-    grossWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    netWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    stoneWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    purity?: StringNullableFilter<"Product"> | string | null
-    baseTouch?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    unitQuantity?: IntFilter<"Product"> | number
-    makingCharge?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    makingChargeType?: StringNullableFilter<"Product"> | string | null
-    stoneCharges?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    huid?: StringNullableFilter<"Product"> | string | null
-    minTagWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    maxTagWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    tagWeight?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
-    isTagWeightSet?: BoolFilter<"Product"> | boolean
-    isTagWeightMandatory?: BoolFilter<"Product"> | boolean
-    brandId?: IntNullableFilter<"Product"> | number | null
   }
 
   export type ProductModelUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -251913,6 +252582,170 @@ export namespace Prisma {
     approvalItems?: ApprovalVoucherItemUncheckedUpdateManyWithoutCategoryNestedInput
   }
 
+  export type BranchCreateWithoutProductsInput = {
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: Date | string
+    ownGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: string | null
+    insuranceLogoUrl?: string | null
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
+    advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
+    barcodeSetting?: BarcodeSettingCreateNestedOneWithoutBranchInput
+    biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
+    currentFinancialYear?: FinancialYearCreateNestedOneWithoutBranchesInput
+    defaultBank?: BankCreateNestedOneWithoutBranchesInput
+    ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    customers?: CustomerCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutBranchInput
+    challans?: DeliveryChallanCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutBranchInput
+    orders?: OrderCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderCreateNestedManyWithoutTargetBranchInput
+    payments?: PaymentCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherCreateNestedManyWithoutBranchInput
+    models?: ProductModelCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnCreateNestedManyWithoutBranchInput
+    quotations?: QuotationCreateNestedManyWithoutBranchInput
+    sales?: SaleCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferCreateNestedManyWithoutToBranchInput
+    stockVerifications?: StockVerificationCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherCreateNestedManyWithoutBranchInput
+    terminals?: TerminalCreateNestedManyWithoutBranchInput
+    users?: UserCreateNestedManyWithoutBranchInput
+    vouchers?: VoucherCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingCreateNestedOneWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelCreateNestedManyWithoutAllowedBranchesInput
+    destinationStockReceipts?: StockReceiptCreateNestedManyWithoutBranchInput
+    sourceStockReceipts?: StockReceiptCreateNestedManyWithoutFromBranchInput
+    outgoingOnlineSales?: OnlineSaleCreateNestedManyWithoutFromBranchInput
+    incomingOnlineSales?: OnlineSaleCreateNestedManyWithoutToBranchInput
+    destinationOnlineReceipts?: OnlineSaleReceiveCreateNestedManyWithoutBranchInput
+    sourceOnlineReceipts?: OnlineSaleReceiveCreateNestedManyWithoutFromBranchInput
+    customerRepairs?: CustomerRepairCreateNestedManyWithoutBranchInput
+    hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
+    hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
+    approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutProductsInput = {
+    id?: number
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    defaultBankId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    currentFinancialYearId?: number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
+    billDate?: Date | string
+    ownGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: string | null
+    insuranceLogoUrl?: string | null
+    advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
+    barcodeSetting?: BarcodeSettingUncheckedCreateNestedOneWithoutBranchInput
+    biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    customers?: CustomerUncheckedCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutBranchInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutBranchInput
+    orders?: OrderUncheckedCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderUncheckedCreateNestedManyWithoutTargetBranchInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    models?: ProductModelUncheckedCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockUncheckedCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseUncheckedCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutBranchInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutBranchInput
+    sales?: SaleUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferUncheckedCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferUncheckedCreateNestedManyWithoutToBranchInput
+    stockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutBranchInput
+    users?: UserUncheckedCreateNestedManyWithoutBranchInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceUncheckedCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedCreateNestedOneWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    destinationStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutBranchInput
+    sourceStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutFromBranchInput
+    outgoingOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutFromBranchInput
+    incomingOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutToBranchInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutBranchInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutFromBranchInput
+    customerRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutBranchInput
+    hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
+    hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
+    approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutProductsInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutProductsInput, BranchUncheckedCreateWithoutProductsInput>
+  }
+
   export type BarcodeMasterCreateWithoutProductInput = {
     barcodeNo: string
     designCode?: string | null
@@ -251947,6 +252780,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutProductInput = {
@@ -251984,6 +252818,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutProductInput = {
@@ -252334,6 +253169,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -252349,6 +253186,7 @@ export namespace Prisma {
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
     sale: SaleCreateNestedOneWithoutItemsInput
+    barcode?: BarcodeMasterCreateNestedOneWithoutSaleItemsInput
     stones?: SaleItemStoneCreateNestedManyWithoutSaleItemInput
   }
 
@@ -252366,6 +253204,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -252380,6 +253220,7 @@ export namespace Prisma {
     mrpRate?: Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
+    barcodeId?: number | null
     stones?: SaleItemStoneUncheckedCreateNestedManyWithoutSaleItemInput
   }
 
@@ -252542,6 +253383,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     invoice: WholesaleInvoiceCreateNestedOneWithoutItemsInput
@@ -252571,6 +253413,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -252836,6 +253679,176 @@ export namespace Prisma {
   export type OnlineSaleReceiveItemCreateManyProductInputEnvelope = {
     data: OnlineSaleReceiveItemCreateManyProductInput | OnlineSaleReceiveItemCreateManyProductInput[]
     skipDuplicates?: boolean
+  }
+
+  export type BranchUpsertWithoutProductsInput = {
+    update: XOR<BranchUpdateWithoutProductsInput, BranchUncheckedUpdateWithoutProductsInput>
+    create: XOR<BranchCreateWithoutProductsInput, BranchUncheckedCreateWithoutProductsInput>
+    where?: BranchWhereInput
+  }
+
+  export type BranchUpdateToOneWithWhereWithoutProductsInput = {
+    where?: BranchWhereInput
+    data: XOR<BranchUpdateWithoutProductsInput, BranchUncheckedUpdateWithoutProductsInput>
+  }
+
+  export type BranchUpdateWithoutProductsInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    ownGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
+    insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
+    advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
+    barcodeSetting?: BarcodeSettingUpdateOneWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
+    currentFinancialYear?: FinancialYearUpdateOneWithoutBranchesNestedInput
+    defaultBank?: BankUpdateOneWithoutBranchesNestedInput
+    ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    customers?: CustomerUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutBranchNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutBranchNestedInput
+    orders?: OrderUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUpdateManyWithoutTargetBranchNestedInput
+    payments?: PaymentUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUpdateManyWithoutBranchNestedInput
+    models?: ProductModelUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUpdateManyWithoutBranchNestedInput
+    sales?: SaleUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUpdateManyWithoutToBranchNestedInput
+    stockVerifications?: StockVerificationUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUpdateManyWithoutBranchNestedInput
+    users?: UserUpdateManyWithoutBranchNestedInput
+    vouchers?: VoucherUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUpdateOneWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUpdateManyWithoutAllowedBranchesNestedInput
+    destinationStockReceipts?: StockReceiptUpdateManyWithoutBranchNestedInput
+    sourceStockReceipts?: StockReceiptUpdateManyWithoutFromBranchNestedInput
+    outgoingOnlineSales?: OnlineSaleUpdateManyWithoutFromBranchNestedInput
+    incomingOnlineSales?: OnlineSaleUpdateManyWithoutToBranchNestedInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUpdateManyWithoutBranchNestedInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUpdateManyWithoutFromBranchNestedInput
+    customerRepairs?: CustomerRepairUpdateManyWithoutBranchNestedInput
+    hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
+    hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
+    approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutProductsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBankId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    ownGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
+    insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
+    barcodeSetting?: BarcodeSettingUncheckedUpdateOneWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    customers?: CustomerUncheckedUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutBranchNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    orders?: OrderUncheckedUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUncheckedUpdateManyWithoutTargetBranchNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    models?: ProductModelUncheckedUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUncheckedUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutBranchNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUncheckedUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUncheckedUpdateManyWithoutToBranchNestedInput
+    stockVerifications?: StockVerificationUncheckedUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutBranchNestedInput
+    users?: UserUncheckedUpdateManyWithoutBranchNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUncheckedUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedUpdateOneWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    destinationStockReceipts?: StockReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    sourceStockReceipts?: StockReceiptUncheckedUpdateManyWithoutFromBranchNestedInput
+    outgoingOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutFromBranchNestedInput
+    incomingOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutToBranchNestedInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUncheckedUpdateManyWithoutBranchNestedInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUncheckedUpdateManyWithoutFromBranchNestedInput
+    customerRepairs?: CustomerRepairUncheckedUpdateManyWithoutBranchNestedInput
+    hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
+    hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BarcodeMasterUpsertWithWhereUniqueWithoutProductInput = {
@@ -253170,6 +254183,8 @@ export namespace Prisma {
     netWeight?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     purity?: StringNullableFilter<"SaleItem"> | string | null
+    karat?: StringNullableFilter<"SaleItem"> | string | null
+    sku?: StringNullableFilter<"SaleItem"> | string | null
     makingCharge?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: StringNullableFilter<"SaleItem"> | string | null
     stoneCharges?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
@@ -253184,6 +254199,7 @@ export namespace Prisma {
     mrpRate?: DecimalNullableFilter<"SaleItem"> | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolFilter<"SaleItem"> | boolean
     useTouchCalculation?: BoolFilter<"SaleItem"> | boolean
+    barcodeId?: IntNullableFilter<"SaleItem"> | number | null
   }
 
   export type StockApprovalItemUpsertWithWhereUniqueWithoutProductInput = {
@@ -253340,6 +254356,7 @@ export namespace Prisma {
     taxPercent?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
+    sku?: StringNullableFilter<"WholesaleInvoiceItem"> | string | null
     createdAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
     updatedAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
   }
@@ -253520,6 +254537,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -253531,6 +254551,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -253579,6 +254600,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -253805,6 +254830,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutProductStocksInput = {
@@ -253884,6 +254910,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutProductStocksInput = {
@@ -253916,6 +254943,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -253927,6 +254957,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -253975,6 +255006,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -254098,6 +255133,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutProductStocksInput = {
@@ -254177,6 +255213,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type ProductUpsertWithoutStocksInput = {
@@ -254215,6 +255252,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -254226,6 +255266,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -254274,6 +255315,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -254339,6 +255384,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutPurchaseInput = {
@@ -254376,6 +255422,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutPurchaseInput = {
@@ -254464,6 +255511,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutPurchasesInput = {
@@ -254543,6 +255591,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutPurchasesInput = {
@@ -254875,6 +255924,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutPurchasesInput = {
@@ -254954,6 +256004,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type PurchaseTypeUpsertWithoutPurchasesInput = {
@@ -255142,6 +256193,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutPurchaseItemInput = {
@@ -255179,6 +256231,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutPurchaseItemInput = {
@@ -255366,6 +256419,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -255377,6 +256433,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -255425,6 +256482,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -255760,6 +256821,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -255771,6 +256835,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -255819,6 +256884,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -255979,6 +257048,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutSaleInput = {
@@ -256016,6 +257086,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutSaleInput = {
@@ -256149,6 +257220,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSalesInput = {
@@ -256228,6 +257300,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSalesInput = {
@@ -256546,6 +257619,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -256561,6 +257636,7 @@ export namespace Prisma {
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
     product: ProductCreateNestedOneWithoutSaleItemsInput
+    barcode?: BarcodeMasterCreateNestedOneWithoutSaleItemsInput
     stones?: SaleItemStoneCreateNestedManyWithoutSaleItemInput
   }
 
@@ -256578,6 +257654,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -256592,6 +257670,7 @@ export namespace Prisma {
     mrpRate?: Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
+    barcodeId?: number | null
     stones?: SaleItemStoneUncheckedCreateNestedManyWithoutSaleItemInput
   }
 
@@ -256757,6 +257836,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSalesInput = {
@@ -256836,6 +257916,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutSalesInput = {
@@ -257203,6 +258284,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -257214,6 +258298,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -257262,6 +258347,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -257418,6 +258507,86 @@ export namespace Prisma {
     create: XOR<SaleCreateWithoutItemsInput, SaleUncheckedCreateWithoutItemsInput>
   }
 
+  export type BarcodeMasterCreateWithoutSaleItemsInput = {
+    barcodeNo: string
+    designCode?: string | null
+    huid?: string | null
+    purity?: string | null
+    grossWeight: Decimal | DecimalJsLike | number | string
+    stoneWeight?: Decimal | DecimalJsLike | number | string
+    netWeight: Decimal | DecimalJsLike | number | string
+    purchaseCost?: Decimal | DecimalJsLike | number | string | null
+    touch?: Decimal | DecimalJsLike | number | string | null
+    touchCode?: string | null
+    stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
+    tagWeight?: Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    quantity?: number
+    isLocked?: boolean
+    lockedAt?: Date | string | null
+    history?: BarcodeHistoryCreateNestedManyWithoutBarcodeInput
+    branch?: BranchCreateNestedOneWithoutBarcodesInput
+    createdBy?: UserCreateNestedOneWithoutCreatedBarcodesInput
+    design?: ProductModelCreateNestedOneWithoutBarcodeMastersInput
+    lockedBy?: UserCreateNestedOneWithoutLockedBarcodesInput
+    product?: ProductCreateNestedOneWithoutBarcodesInput
+    purchase?: PurchaseCreateNestedOneWithoutBarcodesInput
+    purchaseItem?: PurchaseItemCreateNestedOneWithoutBarcodesInput
+    purchaseReturn?: PurchaseReturnCreateNestedOneWithoutBarcodesInput
+    sale?: SaleCreateNestedOneWithoutBarcodesInput
+    stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
+    returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
+    stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+  }
+
+  export type BarcodeMasterUncheckedCreateWithoutSaleItemsInput = {
+    id?: number
+    barcodeNo: string
+    purchaseId?: number | null
+    purchaseItemId?: number | null
+    purchaseReturnId?: number | null
+    productId?: number | null
+    designId?: number | null
+    designCode?: string | null
+    huid?: string | null
+    purity?: string | null
+    grossWeight: Decimal | DecimalJsLike | number | string
+    stoneWeight?: Decimal | DecimalJsLike | number | string
+    netWeight: Decimal | DecimalJsLike | number | string
+    purchaseCost?: Decimal | DecimalJsLike | number | string | null
+    touch?: Decimal | DecimalJsLike | number | string | null
+    touchCode?: string | null
+    stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    priceSpec?: string | null
+    tagWeight?: Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: boolean
+    status?: string
+    createdById?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchId?: number | null
+    saleId?: number | null
+    quantity?: number
+    isLocked?: boolean
+    lockedById?: number | null
+    lockedAt?: Date | string | null
+    history?: BarcodeHistoryUncheckedCreateNestedManyWithoutBarcodeInput
+    stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
+    returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
+    stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+  }
+
+  export type BarcodeMasterCreateOrConnectWithoutSaleItemsInput = {
+    where: BarcodeMasterWhereUniqueInput
+    create: XOR<BarcodeMasterCreateWithoutSaleItemsInput, BarcodeMasterUncheckedCreateWithoutSaleItemsInput>
+  }
+
   export type SaleItemStoneCreateWithoutSaleItemInput = {
     pieces?: number
     weight?: Decimal | DecimalJsLike | number | string
@@ -257489,6 +258658,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -257500,6 +258672,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -257548,6 +258721,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -257703,6 +258880,92 @@ export namespace Prisma {
     payments?: PaymentUncheckedUpdateManyWithoutSaleNestedInput
     editRequests?: SaleEditRequestUncheckedUpdateManyWithoutSaleNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutSaleNestedInput
+  }
+
+  export type BarcodeMasterUpsertWithoutSaleItemsInput = {
+    update: XOR<BarcodeMasterUpdateWithoutSaleItemsInput, BarcodeMasterUncheckedUpdateWithoutSaleItemsInput>
+    create: XOR<BarcodeMasterCreateWithoutSaleItemsInput, BarcodeMasterUncheckedCreateWithoutSaleItemsInput>
+    where?: BarcodeMasterWhereInput
+  }
+
+  export type BarcodeMasterUpdateToOneWithWhereWithoutSaleItemsInput = {
+    where?: BarcodeMasterWhereInput
+    data: XOR<BarcodeMasterUpdateWithoutSaleItemsInput, BarcodeMasterUncheckedUpdateWithoutSaleItemsInput>
+  }
+
+  export type BarcodeMasterUpdateWithoutSaleItemsInput = {
+    barcodeNo?: StringFieldUpdateOperationsInput | string
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    huid?: NullableStringFieldUpdateOperationsInput | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    stoneWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    netWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    purchaseCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
+    tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    quantity?: IntFieldUpdateOperationsInput | number
+    isLocked?: BoolFieldUpdateOperationsInput | boolean
+    lockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    history?: BarcodeHistoryUpdateManyWithoutBarcodeNestedInput
+    branch?: BranchUpdateOneWithoutBarcodesNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedBarcodesNestedInput
+    design?: ProductModelUpdateOneWithoutBarcodeMastersNestedInput
+    lockedBy?: UserUpdateOneWithoutLockedBarcodesNestedInput
+    product?: ProductUpdateOneWithoutBarcodesNestedInput
+    purchase?: PurchaseUpdateOneWithoutBarcodesNestedInput
+    purchaseItem?: PurchaseItemUpdateOneWithoutBarcodesNestedInput
+    purchaseReturn?: PurchaseReturnUpdateOneWithoutBarcodesNestedInput
+    sale?: SaleUpdateOneWithoutBarcodesNestedInput
+    stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
+    returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
+    stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+  }
+
+  export type BarcodeMasterUncheckedUpdateWithoutSaleItemsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    barcodeNo?: StringFieldUpdateOperationsInput | string
+    purchaseId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseItemId?: NullableIntFieldUpdateOperationsInput | number | null
+    purchaseReturnId?: NullableIntFieldUpdateOperationsInput | number | null
+    productId?: NullableIntFieldUpdateOperationsInput | number | null
+    designId?: NullableIntFieldUpdateOperationsInput | number | null
+    designCode?: NullableStringFieldUpdateOperationsInput | string | null
+    huid?: NullableStringFieldUpdateOperationsInput | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    stoneWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    netWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    purchaseCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    touchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
+    tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    saleId?: NullableIntFieldUpdateOperationsInput | number | null
+    quantity?: IntFieldUpdateOperationsInput | number
+    isLocked?: BoolFieldUpdateOperationsInput | boolean
+    lockedById?: NullableIntFieldUpdateOperationsInput | number | null
+    lockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    history?: BarcodeHistoryUncheckedUpdateManyWithoutBarcodeNestedInput
+    stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
+    returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
+    stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type SaleItemStoneUpsertWithWhereUniqueWithoutSaleItemInput = {
@@ -258672,6 +259935,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutExpensesInput = {
@@ -258751,6 +260015,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutExpensesInput = {
@@ -258845,6 +260110,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutExpensesInput = {
@@ -258924,6 +260190,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchCreateWithoutPaymentsInput = {
@@ -259002,6 +260269,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutPaymentsInput = {
@@ -259081,6 +260349,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutPaymentsInput = {
@@ -259544,6 +260813,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutPaymentsInput = {
@@ -259623,6 +260893,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerAdvanceUpsertWithoutPaymentsInput = {
@@ -260139,6 +261410,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutQuotationsInput = {
@@ -260218,6 +261490,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutQuotationsInput = {
@@ -260423,6 +261696,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutQuotationsInput = {
@@ -260502,6 +261776,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutQuotationsInput = {
@@ -260613,6 +261888,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -260624,6 +261902,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -260672,6 +261951,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -260788,6 +262071,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -260799,6 +262085,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -260847,6 +262134,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -261304,6 +262595,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutOutgoingTransfersInput = {
@@ -261383,6 +262675,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutOutgoingTransfersInput = {
@@ -261616,6 +262909,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutIncomingTransfersInput = {
@@ -261695,6 +262989,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutIncomingTransfersInput = {
@@ -262156,6 +263451,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutOutgoingTransfersInput = {
@@ -262235,6 +263531,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutReceivedTransfersInput = {
@@ -262480,6 +263777,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutIncomingTransfersInput = {
@@ -262559,6 +263857,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type StockTransferItemUpsertWithWhereUniqueWithoutTransferInput = {
@@ -262602,6 +263901,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -262613,6 +263915,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -262661,6 +263964,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -262783,6 +264090,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -262794,6 +264104,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -262842,6 +264153,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -263005,6 +264320,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutBarcodeSettingInput = {
@@ -263084,6 +264400,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutBarcodeSettingInput = {
@@ -263178,6 +264495,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutBarcodeSettingInput = {
@@ -263257,6 +264575,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type DepartmentCreateWithoutEmployeesInput = {
@@ -263754,6 +265073,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutBiometricMachinesInput = {
@@ -263833,6 +265153,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutBiometricMachinesInput = {
@@ -263943,6 +265264,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutBiometricMachinesInput = {
@@ -264022,6 +265344,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BiometricMachineCreateWithoutLogsInput = {
@@ -269822,6 +271145,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutLedgerBalancesInput = {
@@ -269901,6 +271225,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutLedgerBalancesInput = {
@@ -270037,6 +271362,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutLedgerBalancesInput = {
@@ -270116,6 +271442,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type LedgerUpsertWithoutBranchBalancesInput = {
@@ -270562,6 +271889,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutVouchersInput = {
@@ -270641,6 +271969,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutVouchersInput = {
@@ -270985,6 +272314,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutVouchersInput = {
@@ -271064,6 +272394,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutVouchersInput = {
@@ -271670,6 +273001,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCurrentFinancialYearInput = {
@@ -271749,6 +273081,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCurrentFinancialYearInput = {
@@ -271853,6 +273186,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutChallansInput = {
@@ -271932,6 +273266,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutChallansInput = {
@@ -272113,6 +273448,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutChallansInput = {
@@ -272192,6 +273528,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutChallansInput = {
@@ -272349,6 +273686,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -272360,6 +273700,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
     brand?: BrandCreateNestedOneWithoutProductsInput
@@ -272408,6 +273749,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -272532,6 +273877,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -272543,6 +273891,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
     brand?: BrandUpdateOneWithoutProductsNestedInput
@@ -272591,6 +273940,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -272698,6 +274051,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutDefaultBankInput = {
@@ -272777,6 +274131,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutDefaultBankInput = {
@@ -273122,6 +274477,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutTerminalsInput = {
@@ -273201,6 +274557,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutTerminalsInput = {
@@ -273461,6 +274818,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutTerminalsInput = {
@@ -273540,6 +274898,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithWhereUniqueWithoutTerminalsInput = {
@@ -274510,6 +275869,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutDesignInput = {
@@ -274547,6 +275907,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutDesignInput = {
@@ -274760,6 +276121,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutModelsInput = {
@@ -274839,6 +276201,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutModelsInput = {
@@ -274994,6 +276357,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutAllowedModelsInput = {
@@ -275073,6 +276437,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutAllowedModelsInput = {
@@ -275105,6 +276470,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -275116,6 +276484,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -275164,6 +276533,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -275477,6 +276850,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutModelsInput = {
@@ -275556,6 +276930,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BrandUpsertWithoutModelsInput = {
@@ -276254,6 +277629,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutOldGoldPurchasesInput = {
@@ -276333,6 +277709,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutOldGoldPurchasesInput = {
@@ -276521,6 +277898,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutOldGoldPurchasesInput = {
@@ -276600,6 +277978,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutOldGoldPurchasesInput = {
@@ -276820,6 +278199,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutStockApprovalsInput = {
@@ -276899,6 +278279,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutStockApprovalsInput = {
@@ -277134,6 +278515,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutStockApprovalsInput = {
@@ -277213,6 +278595,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutStockApprovalsInput = {
@@ -277414,6 +278797,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -277425,6 +278811,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -277473,6 +278860,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -277585,6 +278976,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -277596,6 +278990,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -277644,6 +279039,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -277751,6 +279150,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairCreateNestedManyWithoutBranchInput
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutApprovalVouchersInput = {
@@ -277830,6 +279230,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutBranchInput
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutApprovalVouchersInput = {
@@ -278079,6 +279480,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairUpdateManyWithoutBranchNestedInput
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutApprovalVouchersInput = {
@@ -278158,6 +279560,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutApprovalVouchersInput = {
@@ -278565,6 +279968,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutBarcodesInput = {
@@ -278644,6 +280048,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutBarcodesInput = {
@@ -279048,6 +280453,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -279059,6 +280467,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
     brand?: BrandCreateNestedOneWithoutProductsInput
@@ -279107,6 +280516,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -279564,6 +280977,83 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type SaleItemCreateWithoutBarcodeInput = {
+    quantity: number
+    unitPrice: Decimal | DecimalJsLike | number | string
+    total: Decimal | DecimalJsLike | number | string
+    discountAmount?: Decimal | DecimalJsLike | number | string
+    discountPercent?: Decimal | DecimalJsLike | number | string
+    taxAmount?: Decimal | DecimalJsLike | number | string
+    taxRate?: Decimal | DecimalJsLike | number | string
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    makingCharge?: Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: string | null
+    stoneCharges?: Decimal | DecimalJsLike | number | string | null
+    pureWeight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    productTouch?: Decimal | DecimalJsLike | number | string | null
+    salesTouch?: Decimal | DecimalJsLike | number | string | null
+    mcPerGramValue?: Decimal | DecimalJsLike | number | string | null
+    boardRate?: Decimal | DecimalJsLike | number | string | null
+    makingChargePercent?: Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: Decimal | DecimalJsLike | number | string | null
+    mrpRate?: Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: boolean
+    useTouchCalculation?: boolean
+    product: ProductCreateNestedOneWithoutSaleItemsInput
+    sale: SaleCreateNestedOneWithoutItemsInput
+    stones?: SaleItemStoneCreateNestedManyWithoutSaleItemInput
+  }
+
+  export type SaleItemUncheckedCreateWithoutBarcodeInput = {
+    id?: number
+    saleId: number
+    productId: number
+    quantity: number
+    unitPrice: Decimal | DecimalJsLike | number | string
+    total: Decimal | DecimalJsLike | number | string
+    discountAmount?: Decimal | DecimalJsLike | number | string
+    discountPercent?: Decimal | DecimalJsLike | number | string
+    taxAmount?: Decimal | DecimalJsLike | number | string
+    taxRate?: Decimal | DecimalJsLike | number | string
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    makingCharge?: Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: string | null
+    stoneCharges?: Decimal | DecimalJsLike | number | string | null
+    pureWeight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    productTouch?: Decimal | DecimalJsLike | number | string | null
+    salesTouch?: Decimal | DecimalJsLike | number | string | null
+    mcPerGramValue?: Decimal | DecimalJsLike | number | string | null
+    boardRate?: Decimal | DecimalJsLike | number | string | null
+    makingChargePercent?: Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: Decimal | DecimalJsLike | number | string | null
+    mrpRate?: Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: boolean
+    useTouchCalculation?: boolean
+    stones?: SaleItemStoneUncheckedCreateNestedManyWithoutSaleItemInput
+  }
+
+  export type SaleItemCreateOrConnectWithoutBarcodeInput = {
+    where: SaleItemWhereUniqueInput
+    create: XOR<SaleItemCreateWithoutBarcodeInput, SaleItemUncheckedCreateWithoutBarcodeInput>
+  }
+
+  export type SaleItemCreateManyBarcodeInputEnvelope = {
+    data: SaleItemCreateManyBarcodeInput | SaleItemCreateManyBarcodeInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BarcodeHistoryUpsertWithWhereUniqueWithoutBarcodeInput = {
     where: BarcodeHistoryWhereUniqueInput
     update: XOR<BarcodeHistoryUpdateWithoutBarcodeInput, BarcodeHistoryUncheckedUpdateWithoutBarcodeInput>
@@ -279667,6 +281157,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutBarcodesInput = {
@@ -279746,6 +281237,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutCreatedBarcodesInput = {
@@ -280174,6 +281666,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -280185,6 +281680,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
     brand?: BrandUpdateOneWithoutProductsNestedInput
@@ -280233,6 +281729,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -280699,6 +282199,22 @@ export namespace Prisma {
     data: XOR<BarcodeEditRequestUpdateManyMutationInput, BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeInput>
   }
 
+  export type SaleItemUpsertWithWhereUniqueWithoutBarcodeInput = {
+    where: SaleItemWhereUniqueInput
+    update: XOR<SaleItemUpdateWithoutBarcodeInput, SaleItemUncheckedUpdateWithoutBarcodeInput>
+    create: XOR<SaleItemCreateWithoutBarcodeInput, SaleItemUncheckedCreateWithoutBarcodeInput>
+  }
+
+  export type SaleItemUpdateWithWhereUniqueWithoutBarcodeInput = {
+    where: SaleItemWhereUniqueInput
+    data: XOR<SaleItemUpdateWithoutBarcodeInput, SaleItemUncheckedUpdateWithoutBarcodeInput>
+  }
+
+  export type SaleItemUpdateManyWithWhereWithoutBarcodeInput = {
+    where: SaleItemScalarWhereInput
+    data: XOR<SaleItemUpdateManyMutationInput, SaleItemUncheckedUpdateManyWithoutBarcodeInput>
+  }
+
   export type BranchCreateWithoutBarcodeReversalsInput = {
     name: string
     type?: string
@@ -280775,6 +282291,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutBarcodeReversalsInput = {
@@ -280854,6 +282371,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutBarcodeReversalsInput = {
@@ -281170,6 +282688,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutBarcodeReversalsInput = {
@@ -281249,6 +282768,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type ProductModelUpsertWithoutBarcodeReversalsInput = {
@@ -281519,6 +283039,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutHistoryInput = {
@@ -281556,6 +283077,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutHistoryInput = {
@@ -281758,6 +283280,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutHistoryInput = {
@@ -281795,6 +283318,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type UserUpsertWithoutBarcodeHistoryInput = {
@@ -281987,6 +283511,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutEditRequestsInput = {
@@ -282024,6 +283549,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutEditRequestsInput = {
@@ -282376,6 +283902,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutEditRequestsInput = {
@@ -282413,6 +283940,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type UserUpsertWithoutBarcodeEditRequestsRequestedInput = {
@@ -282761,6 +284289,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutStockLedgerInput = {
@@ -282798,6 +284327,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutStockLedgerInput = {
@@ -282850,6 +284380,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutStockLedgerInput = {
@@ -282887,6 +284418,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type CategoryCreateWithoutLabelTemplateInput = {
@@ -283252,6 +284784,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutWeighingScaleSettingInput = {
@@ -283331,6 +284864,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutWeighingScaleSettingInput = {
@@ -283425,6 +284959,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutWeighingScaleSettingInput = {
@@ -283504,6 +285039,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type NoteItemCreateWithoutTdsRuleInput = {
@@ -283873,6 +285409,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutPurchaseReturnInput = {
@@ -283910,6 +285447,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutPurchaseReturnInput = {
@@ -283998,6 +285536,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutPurchaseReturnsInput = {
@@ -284077,6 +285616,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutPurchaseReturnsInput = {
@@ -284390,6 +285930,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutPurchaseReturnsInput = {
@@ -284469,6 +286010,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type PurchaseUpsertWithoutPurchaseReturnsInput = {
@@ -284703,6 +286245,7 @@ export namespace Prisma {
     stones?: BarcodeStoneCreateNestedManyWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutReturnItemInput = {
@@ -284740,6 +286283,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedCreateNestedManyWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutReturnItemInput = {
@@ -284772,6 +286316,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -284783,6 +286330,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -284831,6 +286379,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -284960,6 +286512,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUpdateManyWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutReturnItemInput = {
@@ -284997,6 +286550,7 @@ export namespace Prisma {
     stones?: BarcodeStoneUncheckedUpdateManyWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type ProductUpsertWithoutPurchaseReturnItemsInput = {
@@ -285035,6 +286589,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -285046,6 +286603,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -285094,6 +286652,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -286073,6 +287635,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterUncheckedCreateWithoutStonesInput = {
@@ -286110,6 +287673,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedCreateNestedOneWithoutBarcodeInput
     stockLedger?: StockLedgerUncheckedCreateNestedManyWithoutBarcodeInput
     editRequests?: BarcodeEditRequestUncheckedCreateNestedManyWithoutBarcodeInput
+    saleItems?: SaleItemUncheckedCreateNestedManyWithoutBarcodeInput
   }
 
   export type BarcodeMasterCreateOrConnectWithoutStonesInput = {
@@ -286202,6 +287766,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutStonesInput = {
@@ -286239,6 +287804,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type StoneMasterUpsertWithoutBarcodeStonesInput = {
@@ -286299,6 +287865,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -286315,6 +287883,7 @@ export namespace Prisma {
     useTouchCalculation?: boolean
     product: ProductCreateNestedOneWithoutSaleItemsInput
     sale: SaleCreateNestedOneWithoutItemsInput
+    barcode?: BarcodeMasterCreateNestedOneWithoutSaleItemsInput
   }
 
   export type SaleItemUncheckedCreateWithoutStonesInput = {
@@ -286332,6 +287901,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -286346,6 +287917,7 @@ export namespace Prisma {
     mrpRate?: Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
+    barcodeId?: number | null
   }
 
   export type SaleItemCreateOrConnectWithoutStonesInput = {
@@ -286416,6 +287988,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -286432,6 +288006,7 @@ export namespace Prisma {
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
     product?: ProductUpdateOneRequiredWithoutSaleItemsNestedInput
     sale?: SaleUpdateOneRequiredWithoutItemsNestedInput
+    barcode?: BarcodeMasterUpdateOneWithoutSaleItemsNestedInput
   }
 
   export type SaleItemUncheckedUpdateWithoutStonesInput = {
@@ -286449,6 +288024,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -286463,6 +288040,7 @@ export namespace Prisma {
     mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type StoneMasterUpsertWithoutSaleStonesInput = {
@@ -287832,6 +289410,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSequencesInput = {
@@ -287911,6 +289490,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSequencesInput = {
@@ -288005,6 +289585,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSequencesInput = {
@@ -288084,6 +289665,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerCreateWithoutPriceLevelInput = {
@@ -288411,6 +289993,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutWholesaleInvoicesInput = {
@@ -288490,6 +290073,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutWholesaleInvoicesInput = {
@@ -288783,6 +290367,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     product?: ProductCreateNestedOneWithoutWholesaleItemsInput
@@ -288812,6 +290397,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -288913,6 +290499,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutWholesaleInvoicesInput = {
@@ -288992,6 +290579,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutWholesaleInvoicesInput = {
@@ -289385,6 +290973,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -289396,6 +290987,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -289444,6 +291036,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -289584,6 +291180,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -289595,6 +291194,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -289643,6 +291243,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -289750,6 +291354,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutStockVerificationsInput = {
@@ -289829,6 +291434,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutStockVerificationsInput = {
@@ -290116,6 +291722,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutStockVerificationsInput = {
@@ -290195,6 +291802,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutVerifiedStockVerificationsInput = {
@@ -290394,6 +292002,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -290405,6 +292016,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -290453,6 +292065,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -290563,6 +292179,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -290574,6 +292193,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -290622,6 +292242,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -290773,6 +292397,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutAdvancePlansInput = {
@@ -290852,6 +292477,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutAdvancePlansInput = {
@@ -291003,6 +292629,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutAdvancePlansInput = {
@@ -291082,6 +292709,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerAdvanceUpsertWithWhereUniqueWithoutAdvancePlanInput = {
@@ -291204,6 +292832,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCustomerAdvancesInput = {
@@ -291283,6 +292912,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCustomerAdvancesInput = {
@@ -291668,6 +293298,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCustomerAdvancesInput = {
@@ -291747,6 +293378,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutCustomerAdvancesInput = {
@@ -292065,6 +293697,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutJobCardsInput = {
@@ -292144,6 +293777,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutJobCardsInput = {
@@ -292599,6 +294233,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutJobCardsInput = {
@@ -292678,6 +294313,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type ProductModelUpsertWithoutJobCardsInput = {
@@ -292946,6 +294582,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutProductionIssuesInput = {
@@ -293025,6 +294662,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutProductionIssuesInput = {
@@ -293403,6 +295041,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutProductionIssuesInput = {
@@ -293482,6 +295121,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutIssuesInput = {
@@ -293807,6 +295447,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -293818,6 +295461,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -293866,6 +295510,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -294018,6 +295666,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -294029,6 +295680,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -294077,6 +295729,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -294230,6 +295886,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutProductionReceiptsInput = {
@@ -294309,6 +295966,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutProductionReceiptsInput = {
@@ -294662,6 +296320,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutProductionReceiptsInput = {
@@ -294741,6 +296400,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type ProductionIssueUpsertWithoutReceiptsInput = {
@@ -295032,6 +296692,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -295043,6 +296706,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -295091,6 +296755,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -295199,6 +296867,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -295210,6 +296881,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -295258,6 +296930,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -295407,6 +297083,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutMeltingVouchersInput = {
@@ -295486,6 +297163,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutMeltingVouchersInput = {
@@ -295801,6 +297479,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutMeltingVouchersInput = {
@@ -295880,6 +297559,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutMeltingEntriesInput = {
@@ -296167,6 +297847,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -296178,6 +297861,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     brand?: BrandCreateNestedOneWithoutProductsInput
@@ -296226,6 +297910,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -296340,6 +298028,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -296351,6 +298042,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     brand?: BrandUpdateOneWithoutProductsNestedInput
@@ -296399,6 +298091,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -296506,6 +298202,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutStoneSettingVouchersInput = {
@@ -296585,6 +298282,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutStoneSettingVouchersInput = {
@@ -296875,6 +298573,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutStoneSettingVouchersInput = {
@@ -296954,6 +298653,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutSettingEntriesInput = {
@@ -297240,6 +298940,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutPolishingVouchersInput = {
@@ -297319,6 +299020,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutPolishingVouchersInput = {
@@ -297609,6 +299311,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutPolishingVouchersInput = {
@@ -297688,6 +299391,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutPolishingEntriesInput = {
@@ -297974,6 +299678,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSchemesInput = {
@@ -298053,6 +299758,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSchemesInput = {
@@ -298216,6 +299922,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSchemesInput = {
@@ -298295,6 +300002,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type SchemeRegistrationUpsertWithWhereUniqueWithoutSchemeInput = {
@@ -298430,6 +300138,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSchemeRegistrationsInput = {
@@ -298509,6 +300218,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSchemeRegistrationsInput = {
@@ -298879,6 +300589,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSchemeRegistrationsInput = {
@@ -298958,6 +300669,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutSchemeRegistrationsInput = {
@@ -301259,6 +302971,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutDestinationStockReceiptsInput = {
@@ -301338,6 +303051,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutDestinationStockReceiptsInput = {
@@ -301421,6 +303135,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSourceStockReceiptsInput = {
@@ -301500,6 +303215,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSourceStockReceiptsInput = {
@@ -301903,6 +303619,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutDestinationStockReceiptsInput = {
@@ -301982,6 +303699,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUpsertWithoutSourceStockReceiptsInput = {
@@ -302071,6 +303789,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSourceStockReceiptsInput = {
@@ -302150,6 +303869,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutStockReceiptsInput = {
@@ -302505,6 +304225,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -302516,6 +304239,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -302564,6 +304288,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -302789,6 +304517,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -302800,6 +304531,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -302848,6 +304580,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -303484,6 +305220,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutOutgoingOnlineSalesInput = {
@@ -303563,6 +305300,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutOutgoingOnlineSalesInput = {
@@ -303796,6 +305534,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutIncomingOnlineSalesInput = {
@@ -303875,6 +305614,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutIncomingOnlineSalesInput = {
@@ -304336,6 +306076,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutOutgoingOnlineSalesInput = {
@@ -304415,6 +306156,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutReceivedOnlineSalesInput = {
@@ -304660,6 +306402,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutIncomingOnlineSalesInput = {
@@ -304739,6 +306482,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type OnlineSaleItemUpsertWithWhereUniqueWithoutTransferInput = {
@@ -304782,6 +306526,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -304793,6 +306540,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -304841,6 +306589,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -304963,6 +306715,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -304974,6 +306729,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -305022,6 +306778,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -305185,6 +306945,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutDestinationOnlineReceiptsInput = {
@@ -305264,6 +307025,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutDestinationOnlineReceiptsInput = {
@@ -305347,6 +307109,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSourceOnlineReceiptsInput = {
@@ -305426,6 +307189,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSourceOnlineReceiptsInput = {
@@ -305829,6 +307593,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutDestinationOnlineReceiptsInput = {
@@ -305908,6 +307673,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUpsertWithoutSourceOnlineReceiptsInput = {
@@ -305997,6 +307763,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSourceOnlineReceiptsInput = {
@@ -306076,6 +307843,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutOnlineReceiptsInput = {
@@ -306431,6 +308199,9 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -306442,6 +308213,7 @@ export namespace Prisma {
     tagWeight?: Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: boolean
     isTagWeightMandatory?: boolean
+    branch?: BranchCreateNestedOneWithoutProductsInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutProductInput
     challanItems?: DeliveryChallanItemCreateNestedManyWithoutProductInput
     meltingItems?: MeltingVoucherItemCreateNestedManyWithoutProductInput
@@ -306490,6 +308262,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -306715,6 +308491,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -306726,6 +308505,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -306774,6 +308554,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -307172,6 +308956,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCustomerRepairsInput = {
@@ -307251,6 +309036,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCustomerRepairsInput = {
@@ -307602,6 +309388,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCustomerRepairsInput = {
@@ -307681,6 +309468,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutReceivedRepairsInput = {
@@ -307950,6 +309738,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutHallmarkIssuesInput = {
@@ -308029,6 +309818,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutBranchInput
     hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutHallmarkIssuesInput = {
@@ -308423,6 +310213,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutHallmarkIssuesInput = {
@@ -308502,6 +310293,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type SupplierUpsertWithoutHallmarkIssueInput = {
@@ -309024,6 +310816,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairCreateNestedManyWithoutBranchInput
     hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutHallmarkReceiptsInput = {
@@ -309103,6 +310896,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutBranchInput
     hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutHallmarkReceiptsInput = {
@@ -309500,6 +311294,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairUpdateManyWithoutBranchNestedInput
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutHallmarkReceiptsInput = {
@@ -309579,6 +311374,7 @@ export namespace Prisma {
     customerRepairs?: CustomerRepairUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type SupplierUpsertWithoutHallmarkReceiptInput = {
@@ -311087,6 +312883,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutCreatedByInput = {
@@ -311124,6 +312921,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutCreatedByInput = {
@@ -311192,6 +312990,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutLockedByInput = {
@@ -311229,6 +313028,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutLockedByInput = {
@@ -314619,6 +316419,50 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type ProductCreateManyBranchInput = {
+    id?: number
+    name: string
+    categoryId?: number | null
+    categoryName?: string | null
+    price: Decimal | DecimalJsLike | number | string
+    costPrice?: Decimal | DecimalJsLike | number | string | null
+    taxRate?: Decimal | DecimalJsLike | number | string
+    taxPercent?: Decimal | DecimalJsLike | number | string | null
+    taxType?: string | null
+    isTaxInclusive?: boolean
+    hsnCode?: string | null
+    warranty?: number | null
+    description?: string | null
+    barcode?: string | null
+    hasBarcode?: boolean
+    isOldStock?: boolean
+    minStockLevel?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    maxDiscount?: Decimal | DecimalJsLike | number | string | null
+    minDiscount?: Decimal | DecimalJsLike | number | string | null
+    imageUrl?: string | null
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    baseTouch?: Decimal | DecimalJsLike | number | string | null
+    unitQuantity?: number
+    makingCharge?: Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: string | null
+    stoneCharges?: Decimal | DecimalJsLike | number | string | null
+    huid?: string | null
+    minTagWeight?: Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: Decimal | DecimalJsLike | number | string | null
+    tagWeight?: Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: boolean
+    isTagWeightMandatory?: boolean
+    brandId?: number | null
+  }
+
   export type AdvancePlanMasterUpdateWithoutBranchInput = {
     planName?: StringFieldUpdateOperationsInput | string
     advanceFrom?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -314687,6 +316531,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutBranchInput = {
@@ -314724,6 +316569,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutBranchInput = {
@@ -317534,6 +319380,173 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ProductUpdateWithoutBranchInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    costPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    taxRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    taxPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    taxType?: NullableStringFieldUpdateOperationsInput | string | null
+    isTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
+    hsnCode?: NullableStringFieldUpdateOperationsInput | string | null
+    warranty?: NullableIntFieldUpdateOperationsInput | number | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    barcode?: NullableStringFieldUpdateOperationsInput | string | null
+    hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
+    minStockLevel?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    maxDiscount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    minDiscount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    unitQuantity?: IntFieldUpdateOperationsInput | number
+    makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    huid?: NullableStringFieldUpdateOperationsInput | string | null
+    minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
+    isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
+    challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
+    meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
+    brand?: BrandUpdateOneWithoutProductsNestedInput
+    category?: CategoryUpdateOneWithoutProductsNestedInput
+    stocks?: ProductStockUpdateManyWithoutProductNestedInput
+    productionIssues?: ProductionIssueItemUpdateManyWithoutProductNestedInput
+    productionReceipts?: ProductionReceiptItemUpdateManyWithoutProductNestedInput
+    purchaseItems?: PurchaseItemUpdateManyWithoutProductNestedInput
+    purchaseReturnItems?: PurchaseReturnItemUpdateManyWithoutProductNestedInput
+    quotationItems?: QuotationItemUpdateManyWithoutProductNestedInput
+    saleItems?: SaleItemUpdateManyWithoutProductNestedInput
+    approvalItems?: StockApprovalItemUpdateManyWithoutProductNestedInput
+    transferItems?: StockTransferItemUpdateManyWithoutProductNestedInput
+    stockVerificationItems?: StockVerificationItemUpdateManyWithoutProductNestedInput
+    wholesaleItems?: WholesaleInvoiceItemUpdateManyWithoutProductNestedInput
+    productModels?: ProductModelUpdateManyWithoutProductsNestedInput
+    stockReceiptItems?: StockReceiptItemUpdateManyWithoutProductNestedInput
+    onlineSaleItems?: OnlineSaleItemUpdateManyWithoutProductNestedInput
+    onlineReceiptItems?: OnlineSaleReceiveItemUpdateManyWithoutProductNestedInput
+  }
+
+  export type ProductUncheckedUpdateWithoutBranchInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableIntFieldUpdateOperationsInput | number | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    costPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    taxRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    taxPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    taxType?: NullableStringFieldUpdateOperationsInput | string | null
+    isTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
+    hsnCode?: NullableStringFieldUpdateOperationsInput | string | null
+    warranty?: NullableIntFieldUpdateOperationsInput | number | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    barcode?: NullableStringFieldUpdateOperationsInput | string | null
+    hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
+    minStockLevel?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    maxDiscount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    minDiscount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    unitQuantity?: IntFieldUpdateOperationsInput | number
+    makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    huid?: NullableStringFieldUpdateOperationsInput | string | null
+    minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
+    isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    brandId?: NullableIntFieldUpdateOperationsInput | number | null
+    barcodes?: BarcodeMasterUncheckedUpdateManyWithoutProductNestedInput
+    challanItems?: DeliveryChallanItemUncheckedUpdateManyWithoutProductNestedInput
+    meltingItems?: MeltingVoucherItemUncheckedUpdateManyWithoutProductNestedInput
+    stocks?: ProductStockUncheckedUpdateManyWithoutProductNestedInput
+    productionIssues?: ProductionIssueItemUncheckedUpdateManyWithoutProductNestedInput
+    productionReceipts?: ProductionReceiptItemUncheckedUpdateManyWithoutProductNestedInput
+    purchaseItems?: PurchaseItemUncheckedUpdateManyWithoutProductNestedInput
+    purchaseReturnItems?: PurchaseReturnItemUncheckedUpdateManyWithoutProductNestedInput
+    quotationItems?: QuotationItemUncheckedUpdateManyWithoutProductNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutProductNestedInput
+    approvalItems?: StockApprovalItemUncheckedUpdateManyWithoutProductNestedInput
+    transferItems?: StockTransferItemUncheckedUpdateManyWithoutProductNestedInput
+    stockVerificationItems?: StockVerificationItemUncheckedUpdateManyWithoutProductNestedInput
+    wholesaleItems?: WholesaleInvoiceItemUncheckedUpdateManyWithoutProductNestedInput
+    productModels?: ProductModelUncheckedUpdateManyWithoutProductsNestedInput
+    stockReceiptItems?: StockReceiptItemUncheckedUpdateManyWithoutProductNestedInput
+    onlineSaleItems?: OnlineSaleItemUncheckedUpdateManyWithoutProductNestedInput
+    onlineReceiptItems?: OnlineSaleReceiveItemUncheckedUpdateManyWithoutProductNestedInput
+  }
+
+  export type ProductUncheckedUpdateManyWithoutBranchInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    categoryId?: NullableIntFieldUpdateOperationsInput | number | null
+    categoryName?: NullableStringFieldUpdateOperationsInput | string | null
+    price?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    costPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    taxRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    taxPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    taxType?: NullableStringFieldUpdateOperationsInput | string | null
+    isTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
+    hsnCode?: NullableStringFieldUpdateOperationsInput | string | null
+    warranty?: NullableIntFieldUpdateOperationsInput | number | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    barcode?: NullableStringFieldUpdateOperationsInput | string | null
+    hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
+    minStockLevel?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    maxDiscount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    minDiscount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    unitQuantity?: IntFieldUpdateOperationsInput | number
+    makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    huid?: NullableStringFieldUpdateOperationsInput | string | null
+    minTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    maxTagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
+    isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    brandId?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
   export type ModuleFormulaCreateManyProfileInput = {
     id?: number
     moduleName: string
@@ -317670,6 +319683,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCalculationProfileInput = {
@@ -317749,6 +319763,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutCalculationProfileInput = {
@@ -319641,6 +321656,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -319778,6 +321797,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -319789,6 +321811,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -319836,6 +321859,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -319894,6 +321921,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -320149,6 +322180,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutAllowedCategoriesInput = {
@@ -320228,6 +322260,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutAllowedCategoriesInput = {
@@ -320671,6 +322704,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -320685,6 +322720,7 @@ export namespace Prisma {
     mrpRate?: Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
+    barcodeId?: number | null
   }
 
   export type StockApprovalItemCreateManyProductInput = {
@@ -320761,6 +322797,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -320874,6 +322911,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutProductInput = {
@@ -320911,6 +322949,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutProductInput = {
@@ -321250,6 +323289,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -321265,6 +323306,7 @@ export namespace Prisma {
     isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
     sale?: SaleUpdateOneRequiredWithoutItemsNestedInput
+    barcode?: BarcodeMasterUpdateOneWithoutSaleItemsNestedInput
     stones?: SaleItemStoneUpdateManyWithoutSaleItemNestedInput
   }
 
@@ -321282,6 +323324,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -321296,6 +323340,7 @@ export namespace Prisma {
     mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
     stones?: SaleItemStoneUncheckedUpdateManyWithoutSaleItemNestedInput
   }
 
@@ -321313,6 +323358,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -321327,6 +323374,7 @@ export namespace Prisma {
     mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type StockApprovalItemUpdateWithoutProductInput = {
@@ -321498,6 +323546,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     invoice?: WholesaleInvoiceUpdateOneRequiredWithoutItemsNestedInput
@@ -321527,6 +323576,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -321555,6 +323605,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -321906,6 +323957,10 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    salePrice?: Decimal | DecimalJsLike | number | string | null
+    branchId?: number | null
     baseTouch?: Decimal | DecimalJsLike | number | string | null
     unitQuantity?: number
     makingCharge?: Decimal | DecimalJsLike | number | string | null
@@ -321970,6 +324025,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -321981,6 +324039,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -322029,6 +324088,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -322087,6 +324150,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -322306,6 +324373,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutPurchaseInput = {
@@ -322343,6 +324411,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutPurchaseInput = {
@@ -322603,6 +324672,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutPurchaseItemInput = {
@@ -322640,6 +324710,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutPurchaseItemInput = {
@@ -322786,6 +324857,8 @@ export namespace Prisma {
     netWeight?: Decimal | DecimalJsLike | number | string | null
     stoneWeight?: Decimal | DecimalJsLike | number | string | null
     purity?: string | null
+    karat?: string | null
+    sku?: string | null
     makingCharge?: Decimal | DecimalJsLike | number | string | null
     makingChargeType?: string | null
     stoneCharges?: Decimal | DecimalJsLike | number | string | null
@@ -322800,6 +324873,7 @@ export namespace Prisma {
     mrpRate?: Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: boolean
     useTouchCalculation?: boolean
+    barcodeId?: number | null
   }
 
   export type CustomerFeedbackCreateManySaleInput = {
@@ -322848,6 +324922,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutSaleInput = {
@@ -322885,6 +324960,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutSaleInput = {
@@ -323015,6 +325091,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -323030,6 +325108,7 @@ export namespace Prisma {
     isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
     product?: ProductUpdateOneRequiredWithoutSaleItemsNestedInput
+    barcode?: BarcodeMasterUpdateOneWithoutSaleItemsNestedInput
     stones?: SaleItemStoneUpdateManyWithoutSaleItemNestedInput
   }
 
@@ -323047,6 +325126,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -323061,6 +325142,7 @@ export namespace Prisma {
     mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
     stones?: SaleItemStoneUncheckedUpdateManyWithoutSaleItemNestedInput
   }
 
@@ -323078,6 +325160,8 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -323092,6 +325176,7 @@ export namespace Prisma {
     mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
     useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    barcodeId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type CustomerFeedbackUpdateWithoutSaleInput = {
@@ -324803,6 +326888,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCurrentFinancialYearInput = {
@@ -324882,6 +326968,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutCurrentFinancialYearInput = {
@@ -325078,6 +327165,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutDefaultBankInput = {
@@ -325157,6 +327245,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutDefaultBankInput = {
@@ -325820,6 +327909,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutDesignInput = {
@@ -325857,6 +327947,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutDesignInput = {
@@ -326104,6 +328195,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutAllowedModelsInput = {
@@ -326183,6 +328275,7 @@ export namespace Prisma {
     hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
     hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutAllowedModelsInput = {
@@ -326240,6 +328333,9 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -326251,6 +328347,7 @@ export namespace Prisma {
     tagWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     isTagWeightSet?: BoolFieldUpdateOperationsInput | boolean
     isTagWeightMandatory?: BoolFieldUpdateOperationsInput | boolean
+    branch?: BranchUpdateOneWithoutProductsNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutProductNestedInput
     challanItems?: DeliveryChallanItemUpdateManyWithoutProductNestedInput
     meltingItems?: MeltingVoucherItemUpdateManyWithoutProductNestedInput
@@ -326299,6 +328396,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -326357,6 +328458,10 @@ export namespace Prisma {
     netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    salePrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
     baseTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitQuantity?: IntFieldUpdateOperationsInput | number
     makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -327305,6 +329410,39 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type SaleItemCreateManyBarcodeInput = {
+    id?: number
+    saleId: number
+    productId: number
+    quantity: number
+    unitPrice: Decimal | DecimalJsLike | number | string
+    total: Decimal | DecimalJsLike | number | string
+    discountAmount?: Decimal | DecimalJsLike | number | string
+    discountPercent?: Decimal | DecimalJsLike | number | string
+    taxAmount?: Decimal | DecimalJsLike | number | string
+    taxRate?: Decimal | DecimalJsLike | number | string
+    grossWeight?: Decimal | DecimalJsLike | number | string | null
+    netWeight?: Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: Decimal | DecimalJsLike | number | string | null
+    purity?: string | null
+    karat?: string | null
+    sku?: string | null
+    makingCharge?: Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: string | null
+    stoneCharges?: Decimal | DecimalJsLike | number | string | null
+    pureWeight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    productTouch?: Decimal | DecimalJsLike | number | string | null
+    salesTouch?: Decimal | DecimalJsLike | number | string | null
+    mcPerGramValue?: Decimal | DecimalJsLike | number | string | null
+    boardRate?: Decimal | DecimalJsLike | number | string | null
+    makingChargePercent?: Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: Decimal | DecimalJsLike | number | string | null
+    mrpRate?: Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: boolean
+    useTouchCalculation?: boolean
+  }
+
   export type BarcodeHistoryUpdateWithoutBarcodeInput = {
     action?: StringFieldUpdateOperationsInput | string
     details?: NullableStringFieldUpdateOperationsInput | string | null
@@ -327425,6 +329563,106 @@ export namespace Prisma {
     adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SaleItemUpdateWithoutBarcodeInput = {
+    quantity?: IntFieldUpdateOperationsInput | number
+    unitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discountAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discountPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    taxRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    pureWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    productTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salesTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    mcPerGramValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    boardRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
+    useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    product?: ProductUpdateOneRequiredWithoutSaleItemsNestedInput
+    sale?: SaleUpdateOneRequiredWithoutItemsNestedInput
+    stones?: SaleItemStoneUpdateManyWithoutSaleItemNestedInput
+  }
+
+  export type SaleItemUncheckedUpdateWithoutBarcodeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    saleId?: IntFieldUpdateOperationsInput | number
+    productId?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    unitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discountAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discountPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    taxRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    pureWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    productTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salesTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    mcPerGramValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    boardRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
+    useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
+    stones?: SaleItemStoneUncheckedUpdateManyWithoutSaleItemNestedInput
+  }
+
+  export type SaleItemUncheckedUpdateManyWithoutBarcodeInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    saleId?: IntFieldUpdateOperationsInput | number
+    productId?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    unitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    total?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discountAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    discountPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    taxRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    grossWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    netWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    purity?: NullableStringFieldUpdateOperationsInput | string | null
+    karat?: NullableStringFieldUpdateOperationsInput | string | null
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
+    makingCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeType?: NullableStringFieldUpdateOperationsInput | string | null
+    stoneCharges?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    pureWeight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    productTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    salesTouch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    mcPerGramValue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    boardRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargePercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingChargeFixed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    mrpRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    isMrpTaxInclusive?: BoolFieldUpdateOperationsInput | boolean
+    useTouchCalculation?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type CategoryCreateManyLabelTemplateInput = {
@@ -327999,6 +330237,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateWithoutPurchaseReturnInput = {
@@ -328036,6 +330275,7 @@ export namespace Prisma {
     returnItem?: PurchaseReturnItemUncheckedUpdateOneWithoutBarcodeNestedInput
     stockLedger?: StockLedgerUncheckedUpdateManyWithoutBarcodeNestedInput
     editRequests?: BarcodeEditRequestUncheckedUpdateManyWithoutBarcodeNestedInput
+    saleItems?: SaleItemUncheckedUpdateManyWithoutBarcodeNestedInput
   }
 
   export type BarcodeMasterUncheckedUpdateManyWithoutPurchaseReturnInput = {
@@ -329014,6 +331254,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -329040,6 +331281,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     product?: ProductUpdateOneWithoutWholesaleItemsNestedInput
@@ -329069,6 +331311,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -329097,6 +331340,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

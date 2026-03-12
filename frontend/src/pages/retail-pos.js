@@ -1838,8 +1838,16 @@ export default function NewPOS() {
                         {/* Other Charges Rows */}
                         {otherCharges.map((charge, cIndex) => (
                             <tr key={`charge-${cIndex}`} className="bg-indigo-50/20 hover:bg-indigo-50 group border-b border-indigo-100 min-h-[32px] transition-colors italic">
-                                <td className="px-2 text-center text-indigo-400">
-                                    <FaCog size={10} className="animate-spin-slow" />
+                                <td className="px-2 text-center text-indigo-400 relative">
+                                    <button
+                                        onClick={() => handleRemoveOtherCharge(cIndex)}
+                                        className="hidden group-hover:flex items-center justify-center text-red-500 bg-white shadow-md border border-red-100 w-5 h-5 rounded-full hover:scale-110 transition-transform mx-auto"
+                                    >
+                                        <FaTrash size={9} />
+                                    </button>
+                                    <span className="group-hover:hidden">
+                                        <FaCog size={10} className="animate-spin-slow" />
+                                    </span>
                                 </td>
                                 <td className="px-2 text-center text-indigo-300 text-[10px] uppercase font-bold">Chg</td>
                                 <td className="px-2 py-1">
@@ -1862,12 +1870,6 @@ export default function NewPOS() {
                                 </td>
                                 <td className="px-2 text-right font-black relative group text-xs text-indigo-900 bg-indigo-50/40">
                                     <span>{Number(charge.total).toFixed(0)}</span>
-                                    <button
-                                        onClick={() => handleRemoveOtherCharge(cIndex)}
-                                        className="absolute right-0 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center justify-center text-red-500 bg-white shadow-md border border-red-100 w-5 h-5 rounded-full z-10 hover:scale-110 transition-transform"
-                                    >
-                                        <FaTrash size={9} />
-                                    </button>
                                 </td>
                             </tr>
                         ))}

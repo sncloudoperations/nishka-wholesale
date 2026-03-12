@@ -170,6 +170,7 @@ model Branch {
   hallmarkIssues            HallmarkIssue[]
   hallmarkReceipts          HallmarkReceipt[]
   approvalVouchers          ApprovalVoucher[]
+  products                  Product[]
 }
 
 model CalculationProfile {
@@ -385,6 +386,10 @@ model Product {
   netWeight              Decimal?                @db.Decimal(10, 3)
   stoneWeight            Decimal?                @db.Decimal(10, 3)
   purity                 String?
+  karat                  String?
+  sku                    String?                 @unique
+  salePrice              Decimal?                @db.Decimal(10, 2)
+  branchId               Int?
   baseTouch              Decimal?                @default(0) @db.Decimal(5, 2)
   unitQuantity           Int                     @default(1)
   makingCharge           Decimal?                @db.Decimal(10, 2)
@@ -397,6 +402,7 @@ model Product {
   isTagWeightSet         Boolean                 @default(false)
   isTagWeightMandatory   Boolean                 @default(false)
   brandId                Int?
+  branch                 Branch?                 @relation(fields: [branchId], references: [id])
   barcodes               BarcodeMaster[]
   challanItems           DeliveryChallanItem[]
   meltingItems           MeltingVoucherItem[]
@@ -597,6 +603,8 @@ model SaleItem {
   netWeight           Decimal?        @db.Decimal(10, 3)
   stoneWeight         Decimal?        @db.Decimal(10, 3)
   purity              String?
+  karat               String?
+  sku                 String?
   makingCharge        Decimal?        @db.Decimal(10, 2)
   makingChargeType    String?
   stoneCharges        Decimal?        @db.Decimal(10, 2)
@@ -611,8 +619,10 @@ model SaleItem {
   mrpRate             Decimal?        @default(0) @db.Decimal(10, 2)
   isMrpTaxInclusive   Boolean         @default(true)
   useTouchCalculation Boolean         @default(true)
+  barcodeId           Int?
   product             Product         @relation(fields: [productId], references: [id])
   sale                Sale            @relation(fields: [saleId], references: [id])
+  barcode             BarcodeMaster?  @relation(fields: [barcodeId], references: [id])
   stones              SaleItemStone[]
 
   @@index([saleId])
@@ -1563,6 +1573,7 @@ model BarcodeMaster {
   returnItem       PurchaseReturnItem? @relation("BarcodeReturnItem")
   stockLedger      StockLedger[]
   editRequests     BarcodeEditRequest[]
+  saleItems        SaleItem[]
 
   @@unique([barcodeNo, branchId])
   @@index([productId])
@@ -2053,6 +2064,7 @@ model WholesaleInvoiceItem {
   taxPercent         Decimal          @default(0) @db.Decimal(5, 2)
   taxAmount          Decimal          @default(0) @db.Decimal(15, 2)
   finalAmount        Decimal          @default(0) @db.Decimal(15, 2)
+  sku                String?
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
   invoice            WholesaleInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
