@@ -1,10 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/router';
-import api from '@/lib/api';
 import { toast } from 'react-toastify';
+import api from '@/lib/api';
+import { FaSave, FaArrowLeft, FaHistory, FaLayerGroup, FaPlus } from 'react-icons/fa';
+import { useTheme } from '@/context/ThemeContext';
+import OldGoldModal from '@/components/pos/OldGoldModal';
+import BulkItemModal from '@/components/pos/BulkItemModal';
 import WholesaleBillingGrid from '@/components/wholesale/WholesaleBillingGrid';
 import SearchableSelect from '@/components/SearchableSelect';
-import { FaSave, FaArrowLeft } from 'react-icons/fa';
+import { calculateLineItemWithFormulas } from '@/utils/posCalculator';
 
 export default function CreateWholesaleInvoice() {
     const router = useRouter();
@@ -46,6 +50,17 @@ export default function CreateWholesaleInvoice() {
     });
     const [billDiscount, setBillDiscount] = useState(0);
     const [roundOff, setRoundOff] = useState(0);
+    const [company, setCompany] = useState(null);
+
+    // Bulk Item Modal State
+    const [showBulkItemModal, setShowBulkItemModal] = useState(false);
+    const [currentItem, setCurrentItem] = useState({
+        productId: '', productName: '', quantity: 1, grossWeight: '', stoneWeight: '',
+        netWeight: '', productTouch: '', salesTouch: '', makingCharge: '', stoneCharge: '',
+        gstRate: '', metalRate: '', barcodeNo: '', makingChargePercent: '', makingChargePerGram: '',
+        makingChargeFixed: '', mrpRate: '', isMrpTaxInclusive: true, useTouchCalculation: true,
+    });
+    const [nonBarcodeStock, setNonBarcodeStock] = useState([]);
 
     // Fetch Masters
     useEffect(() => {
@@ -72,40 +87,93 @@ export default function CreateWholesaleInvoice() {
                     setInvoiceDate(new Date(branch.billDate).toISOString().split('T')[0]);
                 }
             }
+            const compRes = await api.get('/company');
+            setCompany(compRes.data);
+
+            if (storedUser?.branchId) fetchNonBarcodeStock(storedUser.branchId);
         } catch (error) {
             console.error("Failed to fetch masters", error);
         }
     };
 
-    // Calculation Logic
-    const handleCalculate = async (currentItems) => {
-        // Debounce? Or just call on every blur?
-        // Ideally backend calculation
+    const fetchNonBarcodeStock = async (bId) => {
         try {
-            const payload = {
-                items: currentItems || items,
-                billDiscount,
-                roundOff
-            };
-            const res = await api.post('/wholesale/preview', payload);
-            setTotals(res.data.totals);
-            // Optionally update items with calculated values if backend normalizes them
-            if (res.data.items) {
-                // Merge carefully to not lose focus or cursor?
-                // For preview, we mostly care about totals. 
-                // Grid inputs are source of truth for user interaction.
-                // But backend gives 'taxAmount', 'finalAmount' etc.
-                const newItems = (currentItems || items).map((item, idx) => ({
-                    ...item,
-                    ...res.data.items[idx]
-                }));
-                // Only set if triggered by user action, calling setItems here might cause re-render loop if not careful.
-                // Passed 'currentItems' implies we came from Grid change.
-                if (currentItems) setItems(newItems);
-            }
+            const res = await api.get(`/new-pos/non-barcode-stock?branchId=${bId}`);
+            setNonBarcodeStock(res.data);
         } catch (error) {
-            console.error("Calculation Error", error);
+            console.error("Stock Fetch Error", error);
         }
+    };
+
+    // Live Calc for Modal (Mirroring Retail POS)
+    const liveItem = useMemo(() => {
+        if (!company) return currentItem;
+        const branch = branches.find(b => b.id === parseInt(branchId));
+        const moduleFormulas = branch?.calculationProfile?.formulas?.find(f => f.moduleName === 'WHOLESALE')?.formulas || null;
+        
+        return calculateLineItemWithFormulas({
+            ...currentItem,
+            boardRate: company.dailyRate || 0,
+            useTouchCalculation: currentItem.useTouchCalculation
+        }, 3, false, 99.5, moduleFormulas);
+    }, [currentItem, company, branchId, branches]);
+
+    const aggregatedStock = useMemo(() => {
+        const groups = {};
+        nonBarcodeStock.forEach(s => {
+            const key = s.productName;
+            if (!groups[key]) groups[key] = { ...s, quantity: 0, grossWeight: 0, stoneWeight: 0, netWeight: 0 };
+            groups[key].quantity += (s.quantity || 1);
+            groups[key].grossWeight += (s.grossWeight || 0);
+        });
+        items.forEach(item => {
+            if (groups[item.productName]) {
+                groups[item.productName].quantity -= (parseFloat(item.qty) || 0);
+                groups[item.productName].grossWeight -= (parseFloat(item.grossWeight) || 0);
+            }
+        });
+        return Object.values(groups).filter(g => g.quantity > 0 || g.grossWeight > 0.001);
+    }, [nonBarcodeStock, items]);
+
+    const stockShortage = useMemo(() => {
+        if (!currentItem.productName) return null;
+        const stock = aggregatedStock.find(s => s.productName === currentItem.productName);
+        if (!stock) return { type: 'WT', available: 0, unit: 'g' };
+        if ((parseFloat(currentItem.quantity) || 0) > stock.quantity) return { type: 'QTY', available: stock.quantity, unit: 'Pcs' };
+        if ((parseFloat(currentItem.grossWeight) || 0) > stock.grossWeight + 0.001) return { type: 'WT', available: stock.grossWeight, unit: 'g' };
+        return null;
+    }, [currentItem, aggregatedStock]);
+
+    const productOptions = useMemo(() => {
+        return aggregatedStock.map(s => ({ value: s.productName, label: `${s.productName} | ${s.grossWeight.toFixed(3)}g`, type: 'stock', data: s }));
+    }, [aggregatedStock]);
+
+    const handleCurrentItemChange = (e) => {
+        const { name, value } = e.target;
+        setCurrentItem(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleAddItem = () => {
+        if (!currentItem.productName) return toast.warning("Select Product");
+        const newItem = {
+            barcode: currentItem.barcodeNo || 'SKU',
+            qty: parseFloat(currentItem.quantity) || 1,
+            grossWeight: parseFloat(currentItem.grossWeight) || 0,
+            stoneWeightPS: parseFloat(currentItem.stoneWeight) || 0,
+            netWeight: parseFloat(liveItem.netWeight) || 0,
+            purity: currentItem.purity || '916',
+            metalRate: parseFloat(liveItem.metalRate) || 0,
+            wastagePercent: 0,
+            makingChargeRate: parseFloat(liveItem.mcPerGramValue) || 0,
+            makingChargeType: 'PER_GRAM',
+            taxPercent: 3,
+            productName: currentItem.productName,
+            taxableAmount: parseFloat(liveItem.finalAmount) || 0,
+            finalAmount: (parseFloat(liveItem.finalAmount) || 0) * 1.03
+        };
+        setItems(prev => [...prev, newItem]);
+        setShowBulkItemModal(false);
+        handleCalculate([...items, newItem]);
     };
 
     // Effect to recalculate when bill totals change
@@ -129,7 +197,9 @@ export default function CreateWholesaleInvoice() {
                 items,
                 billDiscount,
                 roundOff,
-                branchId: parseInt(branchId) // Ensure integer
+                branchId: parseInt(branchId), // Ensure integer
+                oldGoldData: oldGoldItems.length > 0 ? oldGoldItems : null,
+                oldGoldAmount: oldGoldItems.reduce((sum, i) => sum + (parseFloat(i.amount) || 0), 0)
             };
 
             await api.post('/wholesale/invoices', payload);
@@ -216,12 +286,33 @@ export default function CreateWholesaleInvoice() {
                         </div>
                     </div>
 
+                    {/* Action Bar */}
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => setShowBulkItemModal(true)}
+                            className="bg-white border border-blue-200 text-blue-700 px-4 py-2 rounded-xl shadow-sm hover:bg-blue-50 transition-all flex items-center gap-2 text-xs font-black uppercase tracking-wider"
+                        >
+                            <FaLayerGroup /> Add From Stock
+                        </button>
+                        <button
+                            onClick={() => setShowOldGoldModal(true)}
+                            className={`px-4 py-2 rounded-xl border shadow-sm flex items-center gap-2 transition-all text-xs font-black uppercase tracking-wider ${
+                                oldGoldItems.length > 0 
+                                    ? 'bg-amber-100 border-amber-300 text-amber-700 hover:bg-amber-200' 
+                                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                            }`}
+                        >
+                            <FaHistory /> {oldGoldItems.length > 0 ? `Old Gold: ₹${oldGoldItems.reduce((sum, i) => sum + (parseFloat(i.amount) || 0), 0).toFixed(0)}` : 'Add Old Gold'}
+                        </button>
+                    </div>
+
                     {/* Grid */}
                     <div className="flex-1">
                         <WholesaleBillingGrid
                             items={items}
                             setItems={setItems}
                             onCalculate={handleCalculate}
+                            onOpenBulkModal={() => setShowBulkItemModal(true)}
                         />
                     </div>
                 </div>
@@ -270,9 +361,20 @@ export default function CreateWholesaleInvoice() {
                             />
                         </div>
                         <hr className="border-t-2" />
-                        <div className="flex justify-between text-xl font-bold text-blue-800">
-                            <span>Grand Total</span>
+                        <div className="flex justify-between text-xl font-bold text-blue-800 border-t pt-2">
+                            <span>Total Payable</span>
                             <span>{totals.grandTotal.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}</span>
+                        </div>
+                        {oldGoldItems.length > 0 && (
+                            <div className="flex justify-between text-amber-600 font-bold">
+                                <span>Old Gold Deduction</span>
+                                <span>- ₹{oldGoldItems.reduce((sum, i) => sum + (parseFloat(i.amount) || 0), 0).toFixed(2)}</span>
+                            </div>
+                        )}
+                        <hr className="border-t-2 border-blue-100" />
+                        <div className="flex justify-between text-2xl font-black text-primary">
+                            <span>Net Payable</span>
+                            <span>₹{(totals.grandTotal - oldGoldItems.reduce((sum, i) => sum + (parseFloat(i.amount) || 0), 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                         </div>
                     </div>
 
@@ -287,6 +389,37 @@ export default function CreateWholesaleInvoice() {
                     </div>
                 </div>
             </div>
+
+            {showOldGoldModal && (
+                <OldGoldModal
+                    isOpen={showOldGoldModal}
+                    onClose={() => setShowOldGoldModal(false)}
+                    initialItems={oldGoldItems}
+                    initialMode={oldGoldMode}
+                    boardRate={company?.dailyRate}
+                    onSave={(items, mode) => {
+                        setOldGoldItems(items);
+                        setOldGoldMode(mode || 'EXCHANGE');
+                        setShowOldGoldModal(false);
+                    }}
+                />
+            )}
+
+            {showBulkItemModal && (
+                <BulkItemModal
+                    isOpen={showBulkItemModal}
+                    onClose={() => setShowBulkItemModal(false)}
+                    onAdd={handleAddItem}
+                    currentItem={currentItem}
+                    setCurrentItem={setCurrentItem}
+                    handleCurrentItemChange={handleCurrentItemChange}
+                    liveItem={liveItem}
+                    stockShortage={stockShortage}
+                    productOptions={productOptions}
+                    aggregatedStock={aggregatedStock}
+                    headerData={{ boardRate: company?.dailyRate }}
+                />
+            )}
         </div>
     );
 }

@@ -2,6 +2,7 @@ const prisma = require('../utils/prismaClient');
 const WholesaleBillingCalculator = require('../services/wholesaleBillingCalculator');
 const { ensureLedger, postVoucher } = require('../utils/accountingHelper');
 const FinancePostingEngine = require('../utils/financePostingEngine');
+const sequenceUtils = require('../utils/sequenceUtils');
 
 // Helper to generate Invoice Number
 async function generateInvoiceNumber(tx) {
@@ -42,7 +43,9 @@ exports.createInvoice = async (req, res) => {
             items, // Array of raw items
             billDiscount,
             roundOff,
-            branchId
+            branchId,
+            oldGoldData,
+            oldGoldAmount
         } = req.body;
 
         const userId = req.user.id;
@@ -96,6 +99,7 @@ exports.createInvoice = async (req, res) => {
                     totalTax: totals.totalTax,
                     roundOff: parseFloat(roundOff || 0),
                     grandTotal: totals.grandTotal,
+                    oldGoldAmount: oldGoldAmount ? parseFloat(oldGoldAmount) : 0,
                     status: 'SAVED'
                 },
                 include: { party: true }
@@ -187,7 +191,7 @@ exports.createInvoice = async (req, res) => {
             entries.push({
                 ledgerId: partyLedger.id,
                 type: 'DEBIT',
-                amount: totals.grandTotal
+                amount: totals.grandTotal - (oldGoldAmount ? parseFloat(oldGoldAmount) : 0)
             });
 
             // Credit Sales (Taxable Amount aka SubTotal in this context)
@@ -248,11 +252,54 @@ exports.createInvoice = async (req, res) => {
             await postVoucher(tx, {
                 type: 'SALES',
                 date: effectiveDate,
-                amount: totals.grandTotal,
-                narration: `Wholesale Invoice #${invoiceNo}`,
+                amount: totals.grandTotal - (oldGoldAmount ? parseFloat(oldGoldAmount) : 0),
+                narration: `Wholesale Invoice #${invoiceNo}${oldGoldAmount ? ` (Net of Old Gold Exchange: ₹${oldGoldAmount})` : ''}`,
                 reference: invoiceNo,
                 createdBy: userId
             }, entries);
+
+            // 8. Create Old Gold Purchase record if old gold data was provided
+            if (oldGoldData && Array.isArray(oldGoldData) && oldGoldData.length > 0) {
+                const branch = await tx.branch.findUnique({ where: { id: effectiveBranchId } });
+                const effectiveDateOg = branch?.billDate || new Date();
+
+                const processedOgItems = oldGoldData
+                    .filter(i => parseFloat(i.amount) > 0)
+                    .map(item => {
+                        const nWt = parseFloat(item.netWeight || 0);
+                        const touch = parseFloat(item.touch || 0);
+                        const pureWt = (nWt * touch) / 100;
+                        return {
+                            description: item.description || 'Old Gold Item (Wholesale)',
+                            grossWeight: parseFloat(item.grossWeight || 0),
+                            stoneWeight: parseFloat(item.stoneWeight || 0),
+                            netWeight: nWt,
+                            touch,
+                            pureWeight: parseFloat(pureWt.toFixed(3)),
+                            rate: parseFloat(item.rate || 0),
+                            amount: parseFloat(item.amount || 0)
+                        };
+                    });
+
+                if (processedOgItems.length > 0) {
+                    const ogTotalAmount = processedOgItems.reduce((s, i) => s + i.amount, 0);
+                    const ogTotalPureWt = processedOgItems.reduce((s, i) => s + i.pureWeight, 0);
+
+                    const ogInvoiceNumber = await sequenceUtils.getNextVoucherNumber(tx, effectiveBranchId, 'OLDGOLD', effectiveDateOg);
+                    await tx.oldGoldPurchase.create({
+                        data: {
+                            invoiceNumber: ogInvoiceNumber,
+                            customerId: parseInt(partyId),
+                            purchaseDate: effectiveDateOg,
+                            totalAmount: ogTotalAmount,
+                            pureWeight: parseFloat(ogTotalPureWt.toFixed(3)),
+                            remarks: `Exchange against Wholesale Invoice #${invoice.invoiceNo}`,
+                            branchId: effectiveBranchId,
+                            items: { create: processedOgItems }
+                        }
+                    });
+                }
+            }
 
             return invoice;
         });

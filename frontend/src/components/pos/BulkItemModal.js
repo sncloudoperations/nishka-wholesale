@@ -37,7 +37,7 @@ export default function BulkItemModal({
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl border border-slate-100 overflow-hidden flex flex-col"
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl border border-slate-100 overflow-hidden flex flex-col"
                 style={{ maxHeight: '92vh' }}>
 
                 {/* Header */}
@@ -222,6 +222,8 @@ export default function BulkItemModal({
                                     disabled={currentItem.useTouchCalculation}
                                     className={`${inputCls} ${currentItem.useTouchCalculation ? 'opacity-30 cursor-not-allowed' : ''}`}
                                     placeholder="0"
+                                    onFocus={e => { if (!currentItem.useTouchCalculation) { e.target.style.borderColor = primary; e.target.style.boxShadow = `0 0 0 2px ${primary}20`; } }}
+                                    onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; }}
                                 />
                             </Field>
                             <Field label="MC %">
@@ -229,6 +231,8 @@ export default function BulkItemModal({
                                     disabled={currentItem.useTouchCalculation}
                                     className={`${inputCls} ${currentItem.useTouchCalculation ? 'opacity-30 cursor-not-allowed' : ''}`}
                                     placeholder="0%"
+                                    onFocus={e => { if (!currentItem.useTouchCalculation) { e.target.style.borderColor = primary; e.target.style.boxShadow = `0 0 0 2px ${primary}20`; } }}
+                                    onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; }}
                                 />
                             </Field>
                             <Field label="Piece Fixed">
@@ -236,23 +240,33 @@ export default function BulkItemModal({
                                     disabled={currentItem.useTouchCalculation}
                                     className={`${inputCls} ${currentItem.useTouchCalculation ? 'opacity-30 cursor-not-allowed' : ''}`}
                                     placeholder="Fixed"
+                                    onFocus={e => { if (!currentItem.useTouchCalculation) { e.target.style.borderColor = primary; e.target.style.boxShadow = `0 0 0 2px ${primary}20`; } }}
+                                    onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; }}
                                 />
                             </Field>
-                            <Field label="MRP">
-                                <div className="flex gap-1">
-                                    <input name="mrpRate" value={currentItem.mrpRate} onChange={handleCurrentItemChange}
-                                        disabled={currentItem.useTouchCalculation}
-                                        className={`flex-1 h-9 border border-slate-200 rounded-lg px-3 text-right text-xs font-mono font-bold outline-none ${currentItem.useTouchCalculation ? 'opacity-30 cursor-not-allowed' : 'bg-white'}`}
-                                        placeholder="0.00"
-                                    />
-                                    <button type="button"
+                            <Field label={
+                                <span className="flex items-center gap-1">
+                                    MRP
+                                    <button
+                                        type="button"
                                         disabled={currentItem.useTouchCalculation}
                                         onClick={() => setCurrentItem(prev => ({ ...prev, isMrpTaxInclusive: !prev.isMrpTaxInclusive }))}
-                                        className="px-2 h-9 rounded-lg text-[8px] font-black uppercase border border-slate-200 bg-slate-100 text-slate-600 disabled:opacity-30 shrink-0"
+                                        className="px-1.5 py-0.5 rounded text-[8px] font-black uppercase transition-all"
+                                        style={currentItem.isMrpTaxInclusive
+                                            ? { backgroundColor: primary, color: 'white' }
+                                            : { backgroundColor: '#e2e8f0', color: '#64748b' }}
                                     >
                                         {currentItem.isMrpTaxInclusive ? 'Incl' : 'Excl'}
                                     </button>
-                                </div>
+                                </span>
+                            }>
+                                <input name="mrpRate" value={currentItem.mrpRate} onChange={handleCurrentItemChange}
+                                    disabled={currentItem.useTouchCalculation}
+                                    className={`${inputCls} ${currentItem.useTouchCalculation ? 'opacity-30 cursor-not-allowed' : ''}`}
+                                    placeholder="0.00"
+                                    onFocus={e => { if (!currentItem.useTouchCalculation) { e.target.style.borderColor = primary; e.target.style.boxShadow = `0 0 0 2px ${primary}20`; } }}
+                                    onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; }}
+                                />
                             </Field>
                         </div>
                     </div>

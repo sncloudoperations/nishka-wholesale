@@ -374,6 +374,7 @@ model Product {
   description            String?
   barcode                String?                 @unique
   hasBarcode             Boolean                 @default(false)
+  isOldStock             Boolean                 @default(false)
   minStockLevel          Int                     @default(5)
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
@@ -2013,6 +2014,7 @@ model WholesaleInvoice {
   totalTax         Decimal                @default(0) @db.Decimal(15, 2)
   roundOff         Decimal                @default(0) @db.Decimal(15, 2)
   grandTotal       Decimal                @default(0) @db.Decimal(15, 2)
+  oldGoldAmount    Decimal                @default(0) @db.Decimal(15, 2)
   status           String                 @default("DRAFT")
   branchId         Int
   createdById      Int?

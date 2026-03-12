@@ -44,7 +44,7 @@ exports.createProduct = async (req, res) => {
       name, price, taxRate, taxType, taxPercent, hsnCode, warranty, description, barcode, hasBarcode,
       categoryName, categoryId, minDiscount, maxDiscount, isTaxInclusive, grossWeight, netWeight,
       stoneWeight, purity, makingCharge, makingChargeType, stoneCharges, huid, baseTouch, unitQuantity,
-      minTagWeight, maxTagWeight, isTagWeightMandatory
+      minTagWeight, maxTagWeight, isTagWeightMandatory, isOldStock
     } = req.body;
 
     // Handle Image Upload
@@ -78,6 +78,7 @@ exports.createProduct = async (req, res) => {
         minDiscount: minDiscount ? parseFloat(minDiscount) : null,
         maxDiscount: maxDiscount ? parseFloat(maxDiscount) : null,
         isTaxInclusive: (isTaxInclusive === 'true' || isTaxInclusive === true) || false,
+        isOldStock: (isOldStock === 'true' || isOldStock === true) || false,
         imageUrl: imageUrl,
         categoryId: categoryId ? parseInt(categoryId) : null,
 
@@ -113,7 +114,7 @@ exports.updateProduct = async (req, res) => {
     name, price, taxRate, taxPercent, taxType, hsnCode, warranty, description, barcode,
     categoryName, categoryId, minDiscount, maxDiscount, isTaxInclusive, grossWeight, netWeight,
     stoneWeight, purity, makingCharge, makingChargeType, stoneCharges, huid, baseTouch,
-    unitQuantity, minTagWeight, maxTagWeight, isTagWeightMandatory
+    unitQuantity, minTagWeight, maxTagWeight, isTagWeightMandatory, isOldStock
   } = req.body;
 
   try {
@@ -132,6 +133,7 @@ exports.updateProduct = async (req, res) => {
       minDiscount: minDiscount ? parseFloat(minDiscount) : null,
       maxDiscount: maxDiscount ? parseFloat(maxDiscount) : null,
       isTaxInclusive: (isTaxInclusive === 'true' || isTaxInclusive === true) || false,
+      isOldStock: isOldStock !== undefined ? (isOldStock === 'true' || isOldStock === true) : undefined,
 
       // Jewellery Specific Fields
       grossWeight: grossWeight ? parseFloat(grossWeight) : null,

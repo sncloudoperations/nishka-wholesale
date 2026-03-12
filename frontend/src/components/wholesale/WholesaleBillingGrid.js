@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FaTrash, FaPlus } from 'react-icons/fa';
 
-const WholesaleBillingGrid = ({ items, setItems, onCalculate }) => {
+const WholesaleBillingGrid = ({ items, setItems, onCalculate, onOpenBulkModal }) => {
     // Refs for keyboard navigation
     const gridRef = useRef(null);
 
@@ -90,6 +90,19 @@ const WholesaleBillingGrid = ({ items, setItems, onCalculate }) => {
                     </tr>
                 </thead>
                 <tbody>
+                    {/* Trigger Row */}
+                    <tr 
+                        className="bg-blue-50/50 hover:bg-blue-50 cursor-pointer transition-colors border-b"
+                        onClick={onOpenBulkModal}
+                    >
+                        <td colSpan={14} className="p-2 px-4">
+                            <div className="flex items-center gap-2 text-blue-600">
+                                <FaPlus size={10} />
+                                <span className="text-[10px] font-black uppercase tracking-widest">Add Item / From Stock</span>
+                                <span className="ml-auto text-[9px] font-bold opacity-50 italic">Click to open entry modal</span>
+                            </div>
+                        </td>
+                    </tr>
                     {items.map((item, index) => (
                         <tr key={index} className="hover:bg-gray-50 h-8">
                             <td className="p-0 border text-center text-gray-500 text-xs">{index + 1}</td>

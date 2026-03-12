@@ -33619,6 +33619,7 @@ export namespace Prisma {
     description: string | null
     barcode: string | null
     hasBarcode: boolean | null
+    isOldStock: boolean | null
     minStockLevel: number | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -33659,6 +33660,7 @@ export namespace Prisma {
     description: string | null
     barcode: string | null
     hasBarcode: boolean | null
+    isOldStock: boolean | null
     minStockLevel: number | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -33699,6 +33701,7 @@ export namespace Prisma {
     description: number
     barcode: number
     hasBarcode: number
+    isOldStock: number
     minStockLevel: number
     createdAt: number
     updatedAt: number
@@ -33789,6 +33792,7 @@ export namespace Prisma {
     description?: true
     barcode?: true
     hasBarcode?: true
+    isOldStock?: true
     minStockLevel?: true
     createdAt?: true
     updatedAt?: true
@@ -33829,6 +33833,7 @@ export namespace Prisma {
     description?: true
     barcode?: true
     hasBarcode?: true
+    isOldStock?: true
     minStockLevel?: true
     createdAt?: true
     updatedAt?: true
@@ -33869,6 +33874,7 @@ export namespace Prisma {
     description?: true
     barcode?: true
     hasBarcode?: true
+    isOldStock?: true
     minStockLevel?: true
     createdAt?: true
     updatedAt?: true
@@ -33996,6 +34002,7 @@ export namespace Prisma {
     description: string | null
     barcode: string | null
     hasBarcode: boolean
+    isOldStock: boolean
     minStockLevel: number
     createdAt: Date
     updatedAt: Date
@@ -34055,6 +34062,7 @@ export namespace Prisma {
     description?: boolean
     barcode?: boolean
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -34116,6 +34124,7 @@ export namespace Prisma {
     description?: boolean
     barcode?: boolean
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -34205,6 +34214,7 @@ export namespace Prisma {
       description: string | null
       barcode: string | null
       hasBarcode: boolean
+      isOldStock: boolean
       minStockLevel: number
       createdAt: Date
       updatedAt: Date
@@ -34675,6 +34685,7 @@ export namespace Prisma {
     readonly description: FieldRef<"Product", 'String'>
     readonly barcode: FieldRef<"Product", 'String'>
     readonly hasBarcode: FieldRef<"Product", 'Boolean'>
+    readonly isOldStock: FieldRef<"Product", 'Boolean'>
     readonly minStockLevel: FieldRef<"Product", 'Int'>
     readonly createdAt: FieldRef<"Product", 'DateTime'>
     readonly updatedAt: FieldRef<"Product", 'DateTime'>
@@ -128397,6 +128408,7 @@ export namespace Prisma {
     totalTax: Decimal | null
     roundOff: Decimal | null
     grandTotal: Decimal | null
+    oldGoldAmount: Decimal | null
     branchId: number | null
     createdById: number | null
   }
@@ -128416,6 +128428,7 @@ export namespace Prisma {
     totalTax: Decimal | null
     roundOff: Decimal | null
     grandTotal: Decimal | null
+    oldGoldAmount: Decimal | null
     branchId: number | null
     createdById: number | null
   }
@@ -128441,6 +128454,7 @@ export namespace Prisma {
     totalTax: Decimal | null
     roundOff: Decimal | null
     grandTotal: Decimal | null
+    oldGoldAmount: Decimal | null
     status: string | null
     branchId: number | null
     createdById: number | null
@@ -128469,6 +128483,7 @@ export namespace Prisma {
     totalTax: Decimal | null
     roundOff: Decimal | null
     grandTotal: Decimal | null
+    oldGoldAmount: Decimal | null
     status: string | null
     branchId: number | null
     createdById: number | null
@@ -128497,6 +128512,7 @@ export namespace Prisma {
     totalTax: number
     roundOff: number
     grandTotal: number
+    oldGoldAmount: number
     status: number
     branchId: number
     createdById: number
@@ -128521,6 +128537,7 @@ export namespace Prisma {
     totalTax?: true
     roundOff?: true
     grandTotal?: true
+    oldGoldAmount?: true
     branchId?: true
     createdById?: true
   }
@@ -128540,6 +128557,7 @@ export namespace Prisma {
     totalTax?: true
     roundOff?: true
     grandTotal?: true
+    oldGoldAmount?: true
     branchId?: true
     createdById?: true
   }
@@ -128565,6 +128583,7 @@ export namespace Prisma {
     totalTax?: true
     roundOff?: true
     grandTotal?: true
+    oldGoldAmount?: true
     status?: true
     branchId?: true
     createdById?: true
@@ -128593,6 +128612,7 @@ export namespace Prisma {
     totalTax?: true
     roundOff?: true
     grandTotal?: true
+    oldGoldAmount?: true
     status?: true
     branchId?: true
     createdById?: true
@@ -128621,6 +128641,7 @@ export namespace Prisma {
     totalTax?: true
     roundOff?: true
     grandTotal?: true
+    oldGoldAmount?: true
     status?: true
     branchId?: true
     createdById?: true
@@ -128736,6 +128757,7 @@ export namespace Prisma {
     totalTax: Decimal
     roundOff: Decimal
     grandTotal: Decimal
+    oldGoldAmount: Decimal
     status: string
     branchId: number
     createdById: number | null
@@ -128783,6 +128805,7 @@ export namespace Prisma {
     totalTax?: boolean
     roundOff?: boolean
     grandTotal?: boolean
+    oldGoldAmount?: boolean
     status?: boolean
     branchId?: boolean
     createdById?: boolean
@@ -128818,6 +128841,7 @@ export namespace Prisma {
     totalTax?: boolean
     roundOff?: boolean
     grandTotal?: boolean
+    oldGoldAmount?: boolean
     status?: boolean
     branchId?: boolean
     createdById?: boolean
@@ -128867,6 +128891,7 @@ export namespace Prisma {
       totalTax: Prisma.Decimal
       roundOff: Prisma.Decimal
       grandTotal: Prisma.Decimal
+      oldGoldAmount: Prisma.Decimal
       status: string
       branchId: number
       createdById: number | null
@@ -129297,6 +129322,7 @@ export namespace Prisma {
     readonly totalTax: FieldRef<"WholesaleInvoice", 'Decimal'>
     readonly roundOff: FieldRef<"WholesaleInvoice", 'Decimal'>
     readonly grandTotal: FieldRef<"WholesaleInvoice", 'Decimal'>
+    readonly oldGoldAmount: FieldRef<"WholesaleInvoice", 'Decimal'>
     readonly status: FieldRef<"WholesaleInvoice", 'String'>
     readonly branchId: FieldRef<"WholesaleInvoice", 'Int'>
     readonly createdById: FieldRef<"WholesaleInvoice", 'Int'>
@@ -174907,6 +174933,7 @@ export namespace Prisma {
     description: 'description',
     barcode: 'barcode',
     hasBarcode: 'hasBarcode',
+    isOldStock: 'isOldStock',
     minStockLevel: 'minStockLevel',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
@@ -176500,6 +176527,7 @@ export namespace Prisma {
     totalTax: 'totalTax',
     roundOff: 'roundOff',
     grandTotal: 'grandTotal',
+    oldGoldAmount: 'oldGoldAmount',
     status: 'status',
     branchId: 'branchId',
     createdById: 'createdById',
@@ -179281,6 +179309,7 @@ export namespace Prisma {
     description?: StringNullableFilter<"Product"> | string | null
     barcode?: StringNullableFilter<"Product"> | string | null
     hasBarcode?: BoolFilter<"Product"> | boolean
+    isOldStock?: BoolFilter<"Product"> | boolean
     minStockLevel?: IntFilter<"Product"> | number
     createdAt?: DateTimeFilter<"Product"> | Date | string
     updatedAt?: DateTimeFilter<"Product"> | Date | string
@@ -179341,6 +179370,7 @@ export namespace Prisma {
     description?: SortOrderInput | SortOrder
     barcode?: SortOrderInput | SortOrder
     hasBarcode?: SortOrder
+    isOldStock?: SortOrder
     minStockLevel?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -179404,6 +179434,7 @@ export namespace Prisma {
     warranty?: IntNullableFilter<"Product"> | number | null
     description?: StringNullableFilter<"Product"> | string | null
     hasBarcode?: BoolFilter<"Product"> | boolean
+    isOldStock?: BoolFilter<"Product"> | boolean
     minStockLevel?: IntFilter<"Product"> | number
     createdAt?: DateTimeFilter<"Product"> | Date | string
     updatedAt?: DateTimeFilter<"Product"> | Date | string
@@ -179464,6 +179495,7 @@ export namespace Prisma {
     description?: SortOrderInput | SortOrder
     barcode?: SortOrderInput | SortOrder
     hasBarcode?: SortOrder
+    isOldStock?: SortOrder
     minStockLevel?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -179512,6 +179544,7 @@ export namespace Prisma {
     description?: StringNullableWithAggregatesFilter<"Product"> | string | null
     barcode?: StringNullableWithAggregatesFilter<"Product"> | string | null
     hasBarcode?: BoolWithAggregatesFilter<"Product"> | boolean
+    isOldStock?: BoolWithAggregatesFilter<"Product"> | boolean
     minStockLevel?: IntWithAggregatesFilter<"Product"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Product"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Product"> | Date | string
@@ -187910,6 +187943,7 @@ export namespace Prisma {
     totalTax?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     status?: StringFilter<"WholesaleInvoice"> | string
     branchId?: IntFilter<"WholesaleInvoice"> | number
     createdById?: IntNullableFilter<"WholesaleInvoice"> | number | null
@@ -187944,6 +187978,7 @@ export namespace Prisma {
     totalTax?: SortOrder
     roundOff?: SortOrder
     grandTotal?: SortOrder
+    oldGoldAmount?: SortOrder
     status?: SortOrder
     branchId?: SortOrder
     createdById?: SortOrderInput | SortOrder
@@ -187981,6 +188016,7 @@ export namespace Prisma {
     totalTax?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     status?: StringFilter<"WholesaleInvoice"> | string
     branchId?: IntFilter<"WholesaleInvoice"> | number
     createdById?: IntNullableFilter<"WholesaleInvoice"> | number | null
@@ -188015,6 +188051,7 @@ export namespace Prisma {
     totalTax?: SortOrder
     roundOff?: SortOrder
     grandTotal?: SortOrder
+    oldGoldAmount?: SortOrder
     status?: SortOrder
     branchId?: SortOrder
     createdById?: SortOrderInput | SortOrder
@@ -188051,6 +188088,7 @@ export namespace Prisma {
     totalTax?: DecimalWithAggregatesFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalWithAggregatesFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalWithAggregatesFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalWithAggregatesFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     status?: StringWithAggregatesFilter<"WholesaleInvoice"> | string
     branchId?: IntWithAggregatesFilter<"WholesaleInvoice"> | number
     createdById?: IntNullableWithAggregatesFilter<"WholesaleInvoice"> | number | null
@@ -195268,6 +195306,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -195327,6 +195366,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -195383,6 +195423,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -195442,6 +195483,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -195500,6 +195542,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -195538,6 +195581,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -195577,6 +195621,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -204592,6 +204637,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     createdById?: number | null
     createdAt?: Date | string
@@ -204625,6 +204671,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -204649,6 +204696,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -204682,6 +204730,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
@@ -204711,6 +204760,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -204734,6 +204784,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -204761,6 +204812,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
@@ -213006,6 +213058,7 @@ export namespace Prisma {
     description?: SortOrder
     barcode?: SortOrder
     hasBarcode?: SortOrder
+    isOldStock?: SortOrder
     minStockLevel?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -213070,6 +213123,7 @@ export namespace Prisma {
     description?: SortOrder
     barcode?: SortOrder
     hasBarcode?: SortOrder
+    isOldStock?: SortOrder
     minStockLevel?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -213110,6 +213164,7 @@ export namespace Prisma {
     description?: SortOrder
     barcode?: SortOrder
     hasBarcode?: SortOrder
+    isOldStock?: SortOrder
     minStockLevel?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -219091,6 +219146,7 @@ export namespace Prisma {
     totalTax?: SortOrder
     roundOff?: SortOrder
     grandTotal?: SortOrder
+    oldGoldAmount?: SortOrder
     status?: SortOrder
     branchId?: SortOrder
     createdById?: SortOrder
@@ -219113,6 +219169,7 @@ export namespace Prisma {
     totalTax?: SortOrder
     roundOff?: SortOrder
     grandTotal?: SortOrder
+    oldGoldAmount?: SortOrder
     branchId?: SortOrder
     createdById?: SortOrder
   }
@@ -219138,6 +219195,7 @@ export namespace Prisma {
     totalTax?: SortOrder
     roundOff?: SortOrder
     grandTotal?: SortOrder
+    oldGoldAmount?: SortOrder
     status?: SortOrder
     branchId?: SortOrder
     createdById?: SortOrder
@@ -219166,6 +219224,7 @@ export namespace Prisma {
     totalTax?: SortOrder
     roundOff?: SortOrder
     grandTotal?: SortOrder
+    oldGoldAmount?: SortOrder
     status?: SortOrder
     branchId?: SortOrder
     createdById?: SortOrder
@@ -219188,6 +219247,7 @@ export namespace Prisma {
     totalTax?: SortOrder
     roundOff?: SortOrder
     grandTotal?: SortOrder
+    oldGoldAmount?: SortOrder
     branchId?: SortOrder
     createdById?: SortOrder
   }
@@ -240895,6 +240955,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     createdById?: number | null
     createdAt?: Date | string
@@ -240926,6 +240987,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -243029,6 +243091,7 @@ export namespace Prisma {
     totalTax?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     status?: StringFilter<"WholesaleInvoice"> | string
     branchId?: IntFilter<"WholesaleInvoice"> | number
     createdById?: IntNullableFilter<"WholesaleInvoice"> | number | null
@@ -245442,6 +245505,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     createdById?: number | null
     createdAt?: Date | string
@@ -245474,6 +245538,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     createdById?: number | null
     createdAt?: Date | string
@@ -249598,6 +249663,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     createdById?: number | null
     createdAt?: Date | string
@@ -249629,6 +249695,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -250871,6 +250938,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -250928,6 +250996,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -251491,6 +251560,7 @@ export namespace Prisma {
     description?: StringNullableFilter<"Product"> | string | null
     barcode?: StringNullableFilter<"Product"> | string | null
     hasBarcode?: BoolFilter<"Product"> | boolean
+    isOldStock?: BoolFilter<"Product"> | boolean
     minStockLevel?: IntFilter<"Product"> | number
     createdAt?: DateTimeFilter<"Product"> | Date | string
     updatedAt?: DateTimeFilter<"Product"> | Date | string
@@ -253439,6 +253509,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -253497,6 +253568,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -253833,6 +253905,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -253891,6 +253964,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -254130,6 +254204,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -254188,6 +254263,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -255279,6 +255355,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -255337,6 +255414,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -255671,6 +255749,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -255729,6 +255808,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -257112,6 +257192,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -257170,6 +257251,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -257396,6 +257478,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -257454,6 +257537,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -260518,6 +260602,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -260576,6 +260661,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -260691,6 +260777,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -260749,6 +260836,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -262503,6 +262591,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -262561,6 +262650,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -262682,6 +262772,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -262740,6 +262831,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -272246,6 +272338,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -272304,6 +272397,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -272427,6 +272521,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -272485,6 +272580,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -274998,6 +275094,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -275056,6 +275153,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -277305,6 +277403,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -277363,6 +277462,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -277474,6 +277574,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -277532,6 +277633,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -278935,6 +279037,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -278993,6 +279096,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -280059,6 +280163,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -280117,6 +280222,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -284655,6 +284761,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -284713,6 +284820,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -284916,6 +285024,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -284974,6 +285083,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -288059,6 +288169,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     createdById?: number | null
     createdAt?: Date | string
@@ -288090,6 +288201,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -288156,6 +288268,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     createdById?: number | null
     createdAt?: Date | string
@@ -288187,6 +288300,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -289200,6 +289314,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     createdById?: number | null
     createdAt?: Date | string
@@ -289232,6 +289347,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -289258,6 +289374,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -289316,6 +289433,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -289389,6 +289507,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -289421,6 +289540,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
@@ -289453,6 +289573,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -289511,6 +289632,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -290261,6 +290383,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -290319,6 +290442,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -290428,6 +290552,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -290486,6 +290611,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -293670,6 +293796,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -293728,6 +293855,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -293879,6 +294007,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -293937,6 +294066,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -294891,6 +295021,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -294949,6 +295080,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -295056,6 +295188,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -295114,6 +295247,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -296022,6 +296156,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -296080,6 +296215,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -296193,6 +296329,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -296251,6 +296388,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -302356,6 +302494,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -302414,6 +302553,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -302638,6 +302778,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -302696,6 +302837,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -304629,6 +304771,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -304687,6 +304830,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -304808,6 +304952,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -304866,6 +305011,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -306274,6 +306420,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -306332,6 +306479,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -306556,6 +306704,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -306614,6 +306763,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -310642,6 +310792,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -312898,6 +313049,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -312929,6 +313081,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
@@ -312957,6 +313110,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
@@ -314264,6 +314418,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     createdById?: number | null
     createdAt?: Date | string
@@ -316588,6 +316743,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -316620,6 +316776,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -316648,6 +316805,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -317912,6 +318070,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -318564,6 +318723,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -318595,6 +318755,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
@@ -318623,6 +318784,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
@@ -319468,6 +319630,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -319604,6 +319767,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -319661,6 +319825,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -319718,6 +319883,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -321729,6 +321895,7 @@ export namespace Prisma {
     description?: string | null
     barcode?: string | null
     hasBarcode?: boolean
+    isOldStock?: boolean
     minStockLevel?: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -321792,6 +321959,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -321850,6 +322018,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -321907,6 +322076,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -326059,6 +326229,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -326117,6 +326288,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -326174,6 +326346,7 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     barcode?: NullableStringFieldUpdateOperationsInput | string | null
     hasBarcode?: BoolFieldUpdateOperationsInput | boolean
+    isOldStock?: BoolFieldUpdateOperationsInput | boolean
     minStockLevel?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -328537,6 +328710,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -328634,6 +328808,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -328665,6 +328840,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
@@ -328693,6 +328869,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
@@ -328720,6 +328897,7 @@ export namespace Prisma {
     totalTax?: Decimal | DecimalJsLike | number | string
     roundOff?: Decimal | DecimalJsLike | number | string
     grandTotal?: Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: Decimal | DecimalJsLike | number | string
     status?: string
     branchId: number
     createdById?: number | null
@@ -328743,6 +328921,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -328774,6 +328953,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null
@@ -328802,6 +328982,7 @@ export namespace Prisma {
     totalTax?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     roundOff?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     grandTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     status?: StringFieldUpdateOperationsInput | string
     branchId?: IntFieldUpdateOperationsInput | number
     createdById?: NullableIntFieldUpdateOperationsInput | number | null

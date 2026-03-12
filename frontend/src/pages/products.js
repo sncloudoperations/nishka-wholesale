@@ -26,7 +26,7 @@ export default function Products() {
     barcode: '', hasBarcode: true,
     baseTouch: '0', unitQuantity: '1',
     minTagWeight: '0', maxTagWeight: '0',
-    purity: ''
+    purity: '', isOldStock: false
   });
   const [file, setFile] = useState(null); // For Image Upload
   const [imagePreview, setImagePreview] = useState(null);
@@ -86,6 +86,7 @@ export default function Products() {
       purity: product.purity || '',
       minTagWeight: product.minTagWeight || 0,
       maxTagWeight: product.maxTagWeight || 0,
+      isOldStock: product.isOldStock || false,
       allowedBranchIds: product.allowedBranches ? product.allowedBranches.map(b => b.id) : [] // Load allowed branches
     });
     setActiveTab('general');
@@ -190,7 +191,7 @@ export default function Products() {
                 name: '', category: '', categoryId: '', price: '0', costPrice: '0',
                 taxRate: '0', taxType: 'none', hsnCode: '',
                 barcode: '', hasBarcode: true,
-                baseTouch: '0', unitQuantity: '1', purity: ''
+                baseTouch: '0', unitQuantity: '1', purity: '', isOldStock: false
               });
               setActiveTab('general');
               setShowModal(true);
@@ -343,9 +344,15 @@ export default function Products() {
                   </td>
                   <td className="text-slate-500 text-sm">{product.hsnCode || '-'}</td>
                   <td>
-                    <span className={`px-2 py-1 rounded text-[10px] font-bold ${product.hasBarcode ? 'bg-blue-50 text-blue-600' : 'bg-orange-50 text-orange-600'}`}>
-                      {product.hasBarcode ? 'BARCODE' : 'NON-BARCODE'}
-                    </span>
+                    {product.isOldStock ? (
+                      <span className="px-2 py-1 bg-amber-100 text-amber-700 rounded text-[10px] font-bold border border-amber-200">
+                        OLD STOCK
+                      </span>
+                    ) : (
+                      <span className={`px-2 py-1 rounded text-[10px] font-bold ${product.hasBarcode ? 'bg-blue-50 text-blue-600' : 'bg-orange-50 text-orange-600'}`}>
+                        {product.hasBarcode ? 'BARCODE' : 'NON-BARCODE'}
+                      </span>
+                    )}
                   </td>
                   <td className="text-slate-500 text-sm">
                     {product.taxRate}%
@@ -637,6 +644,17 @@ export default function Products() {
                         <div>
                           <label className="text-sm font-bold text-slate-800 cursor-pointer block">Non-Barcode Stock</label>
                           <p className="text-xs text-slate-500">Enable this for items sold without unique barcodes (e.g. loose stones)</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 py-2 bg-white p-3 rounded-lg border border-slate-200 shadow-sm cursor-pointer mt-4" onClick={() => setFormData({ ...formData, isOldStock: !formData.isOldStock })}>
+                        <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${!formData.isOldStock ? 'border-transparent' : 'border-slate-300'}`} style={!formData.isOldStock ? { backgroundColor: theme.primaryColor } : {}}>
+                          {!formData.isOldStock ? <FiCheckCircle className="text-white text-xs" /> : null}
+                          {formData.isOldStock && <FiCheckCircle className="text-white text-xs" />}
+                        </div>
+                        <div>
+                          <label className="text-sm font-bold text-slate-800 cursor-pointer block">Old Stock Item</label>
+                          <p className="text-xs text-slate-500">Mark this item as old inventory for better categorization</p>
                         </div>
                       </div>
                     </div>

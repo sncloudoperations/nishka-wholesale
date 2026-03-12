@@ -12,6 +12,8 @@ import { useReactToPrint } from 'react-to-print';
 import EstimatePrint from '@/components/EstimatePrint';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import OtherChargesModal from '@/components/OtherChargesModal';
+import OldGoldModal from '@/components/pos/OldGoldModal';
+import BulkItemModal from '@/components/pos/BulkItemModal';
 import {
     FaSave, FaEdit, FaTrash, FaBarcode, FaCalendarAlt, FaSync, FaTimes,
     FaPlus, FaPrint, FaCalculator, FaCog, FaLayerGroup, FaSearch,
@@ -96,6 +98,13 @@ export default function NewPOS() {
 
     // Row Expansion State
     const [expandedRows, setExpandedRows] = useState(new Set());
+
+    // Modal & Other States
+    const [showBulkItemModal, setShowBulkItemModal] = useState(false);
+    const [oldGoldItems, setOldGoldItems] = useState([]);
+    const [oldGoldMode, setOldGoldMode] = useState('EXCHANGE'); // 'EXCHANGE' | 'CASH'
+    const [showOldGoldModal, setShowOldGoldModal] = useState(false);
+    const [isOldGoldSubmitting, setIsOldGoldSubmitting] = useState(false);
 
     const toggleRow = (index) => {
         const newSet = new Set(expandedRows);
@@ -612,8 +621,13 @@ export default function NewPOS() {
         newTotals.totalTax += otherTotals.tax;
         newTotals.grandTotal += otherTotals.total;
 
+        // Old Gold deduction
+        const oldGoldTotal = (oldGoldItems || []).reduce((sum, item) => sum + parseSafe(item.calculatedAmount), 0);
+        newTotals.oldGoldAmount = oldGoldTotal;
+        newTotals.netBalance = newTotals.grandTotal - oldGoldTotal;
+
         setTotals(newTotals);
-    }, [items, otherCharges]);
+    }, [items, otherCharges, oldGoldItems]);
 
 
     // --- Handlers ---
@@ -887,7 +901,9 @@ export default function NewPOS() {
                 id: headerData.id, // Include ID for updates
                 requestId: activeRequestId, // Mark approval as consumed
                 otherCharges: otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0),
-                otherChargeDetails: otherCharges
+                otherChargeDetails: otherCharges,
+                oldGoldData: oldGoldItems,
+                oldGoldAmount: totals.oldGoldAmount
             };
 
             const res = await api.post('/new-pos/sales', payload);
@@ -1484,6 +1500,16 @@ export default function NewPOS() {
                     )}
                     <button
                         onClick={() => {
+                            setOldGoldMode('EXCHANGE');
+                            setShowOldGoldModal(true);
+                        }}
+                        className="bg-yellow-400 text-amber-950 px-4 h-7 rounded hover:bg-yellow-500 font-bold flex items-center gap-2 text-xs transition-colors border border-yellow-500 shadow-sm"
+                        title="Add Old Gold / Exchange"
+                    >
+                        <FaLayerGroup size={11} /> OLD GOLD
+                    </button>
+                    <button
+                        onClick={() => {
                             setConfirmModal({
                                 isOpen: true,
                                 title: 'Save Draft Sale?',
@@ -1520,10 +1546,25 @@ export default function NewPOS() {
                             <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">N.Wt</th>
                             <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">Taxable</th>
                             <th className="px-2 border-r border-gray-200 w-16 text-right font-semibold text-[11px]">GST</th>
+                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">MRP</th>
                             <th className="px-2 w-28 text-right font-bold text-gray-800 text-[11px]">Total Amount</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
+                        {/* Add Item Trigger Row */}
+                        <tr
+                            className="border-b cursor-pointer transition-all hover:opacity-90"
+                            style={{ backgroundColor: `${theme.primaryColor}10`, borderColor: `${theme.primaryColor}20` }}
+                            onClick={() => setShowBulkItemModal(true)}
+                        >
+                            <td colSpan={13} className="py-2.5 px-4 font-bold">
+                                <div className="flex items-center gap-2" style={{ color: theme.primaryColor }}>
+                                    <span className="text-lg">+</span>
+                                    <span className="text-[11px] font-black uppercase tracking-widest">Add Item / From Stock</span>
+                                    <span className="ml-auto text-[10px] font-bold opacity-60">Click to enter items in bulk modal</span>
+                                </div>
+                            </td>
+                        </tr>
                         {/* Input Row */}
                         {/* Input Row - Main */}
                         <tr className="bg-yellow-50/40 min-h-[32px] border-b border-gray-100 font-bold">
@@ -1659,6 +1700,7 @@ export default function NewPOS() {
                                 </div>
                             </td>
                             <td className="p-0 px-2 text-right font-bold text-gray-700 align-middle text-xs">{liveItem.netWeight ? Number(liveItem.netWeight).toFixed(3) : ''}</td>
+                            <td className="p-0"><input name="mrpRate" value={currentItem.mrpRate} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs" placeholder="MRP" /></td>
                             <td
                                 className={`p-0 px-2 text-right font-bold align-middle text-xs transition-all ${stockShortage && stockShortage.type === 'WT' ? 'bg-red-50 text-red-300 cursor-not-allowed' : 'text-yellow-700 cursor-pointer hover:bg-yellow-100'}`}
                                 onClick={stockShortage && stockShortage.type === 'WT' ? null : handleAddItem}
@@ -1843,6 +1885,9 @@ export default function NewPOS() {
                                     </td>
                                     <td className="px-2 text-right font-mono text-gray-500 text-[10px]">
                                         {parseSafe(item.gstAmount).toFixed(0)}
+                                    </td>
+                                    <td className="px-2 text-right font-mono text-gray-500 text-[10px]">
+                                        {parseSafe(item.mrpRate).toFixed(0)}
                                     </td>
                                     <td className="px-2 text-right font-black text-xs text-gray-950 bg-slate-50 border-l border-white/50">
                                         <span>{Number(parseSafe(item.finalAmount) + parseSafe(item.gstAmount)).toFixed(0)}</span>
@@ -2179,7 +2224,7 @@ export default function NewPOS() {
                     <div className="text-right flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-5 border-t border-white/10 pt-2 lg:pt-0 lg:border-t-0">
                         <div className="text-[10px] sm:text-[11px] text-white/60 font-bold uppercase tracking-widest whitespace-nowrap">Net Balance Due</div>
                         <div className="text-xl sm:text-2xl font-bold font-mono leading-none tracking-tight text-white drop-shadow-sm">
-                            ₹{totals.grandTotal?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            ₹{totals.netBalance?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </div>
                     </div>
                 </div>
@@ -2321,6 +2366,37 @@ export default function NewPOS() {
                     />
                 )
             }
+
+            {showOldGoldModal && (
+                <OldGoldModal
+                    isOpen={showOldGoldModal}
+                    onClose={() => setShowOldGoldModal(false)}
+                    initialItems={oldGoldItems}
+                    initialMode={oldGoldMode}
+                    boardRate={headerData.boardRate}
+                    onSave={(items, mode) => {
+                        setOldGoldItems(items);
+                        setOldGoldMode(mode || 'EXCHANGE');
+                        setShowOldGoldModal(false);
+                    }}
+                />
+            )}
+
+            {showBulkItemModal && (
+                <BulkItemModal
+                    isOpen={showBulkItemModal}
+                    onClose={() => setShowBulkItemModal(false)}
+                    onAdd={handleAddItem}
+                    currentItem={currentItem}
+                    setCurrentItem={setCurrentItem}
+                    handleCurrentItemChange={handleCurrentItemChange}
+                    liveItem={liveItem}
+                    stockShortage={stockShortage}
+                    productOptions={productOptions}
+                    aggregatedStock={aggregatedStock}
+                    headerData={headerData}
+                />
+            )}
         </div >
     );
 }
