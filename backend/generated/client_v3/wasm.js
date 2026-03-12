@@ -148,7 +148,13 @@ exports.Prisma.BranchScalarFieldEnum = {
   currentFinancialYearId: 'currentFinancialYearId',
   invoiceSettings: 'invoiceSettings',
   calculationProfileId: 'calculationProfileId',
-  billDate: 'billDate'
+  billDate: 'billDate',
+  ownGoldCashPercent: 'ownGoldCashPercent',
+  otherGoldCashPercent: 'otherGoldCashPercent',
+  finessDeductPercent: 'finessDeductPercent',
+  insuranceLimit: 'insuranceLimit',
+  barcodePrinter: 'barcodePrinter',
+  insuranceLogoUrl: 'insuranceLogoUrl'
 };
 
 exports.Prisma.CalculationProfileScalarFieldEnum = {
@@ -415,6 +421,7 @@ exports.Prisma.SaleScalarFieldEnum = {
   branchId: 'branchId',
   salesmanId: 'salesmanId',
   incentiveAmount: 'incentiveAmount',
+  oldGoldAmount: 'oldGoldAmount',
   transactionTypeId: 'transactionTypeId',
   taxableAmount: 'taxableAmount',
   cgstAmount: 'cgstAmount',
@@ -644,6 +651,8 @@ exports.Prisma.EmployeeProfileScalarFieldEnum = {
   accountNumber: 'accountNumber',
   ifscCode: 'ifscCode',
   branchName: 'branchName',
+  address: 'address',
+  email: 'email',
   dob: 'dob',
   weddingDate: 'weddingDate',
   biometricId: 'biometricId',
@@ -1184,6 +1193,44 @@ exports.Prisma.StockApprovalItemScalarFieldEnum = {
   netWeight: 'netWeight',
   pureWeight: 'pureWeight',
   status: 'status'
+};
+
+exports.Prisma.ApprovalVoucherScalarFieldEnum = {
+  id: 'id',
+  voucherNumber: 'voucherNumber',
+  date: 'date',
+  type: 'type',
+  branchId: 'branchId',
+  customerId: 'customerId',
+  supplierId: 'supplierId',
+  subTotal: 'subTotal',
+  taxAmount: 'taxAmount',
+  grandTotal: 'grandTotal',
+  otherCharges: 'otherCharges',
+  roundOffAmount: 'roundOffAmount',
+  boardRate: 'boardRate',
+  remarks: 'remarks',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ApprovalVoucherItemScalarFieldEnum = {
+  id: 'id',
+  voucherId: 'voucherId',
+  categoryId: 'categoryId',
+  productName: 'productName',
+  quantity: 'quantity',
+  grossWeight: 'grossWeight',
+  stoneWeight: 'stoneWeight',
+  netWeight: 'netWeight',
+  purity: 'purity',
+  metalRate: 'metalRate',
+  metalValue: 'metalValue',
+  taxPercent: 'taxPercent',
+  taxAmount: 'taxAmount',
+  otherCharges: 'otherCharges',
+  totalAmount: 'totalAmount'
 };
 
 exports.Prisma.BarcodeMasterScalarFieldEnum = {
@@ -2618,6 +2665,8 @@ exports.Prisma.ModelName = {
   OldGoldItem: 'OldGoldItem',
   StockApproval: 'StockApproval',
   StockApprovalItem: 'StockApprovalItem',
+  ApprovalVoucher: 'ApprovalVoucher',
+  ApprovalVoucherItem: 'ApprovalVoucherItem',
   BarcodeMaster: 'BarcodeMaster',
   BarcodeReversal: 'BarcodeReversal',
   BarcodeHistory: 'BarcodeHistory',

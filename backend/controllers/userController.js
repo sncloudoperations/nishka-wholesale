@@ -16,6 +16,15 @@ exports.getMe = async (req, res) => {
             designation: true,
             department: true
           }
+        },
+        biometricLogs: {
+          take: 10,
+          orderBy: { timestamp: 'desc' },
+          include: {
+            machine: {
+              select: { name: true }
+            }
+          }
         }
       }
     });
@@ -93,7 +102,7 @@ exports.createUser = async (req, res) => {
     username, password, name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
-    themeColor, weekOffDay, biometricId, familyDetails, documents
+    themeColor, weekOffDay, biometricId, familyDetails, documents, address, email
   } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { username } });
@@ -178,7 +187,9 @@ exports.createUser = async (req, res) => {
             dob: dob ? new Date(dob) : null,
             weddingDate: weddingDate ? new Date(weddingDate) : null,
             familyDetails: familyDetails || [],
-            documents: documents || []
+            documents: documents || [],
+            address: address || null,
+            email: email || null
           }
         }
       }
@@ -281,7 +292,7 @@ exports.updateUser = async (req, res) => {
     name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
-    weekOffDay, biometricId, familyDetails, documents
+    weekOffDay, biometricId, familyDetails, documents, address, email
     // themeColor is already extracted above
   } = req.body;
 
@@ -341,7 +352,9 @@ exports.updateUser = async (req, res) => {
             dob: dob ? new Date(dob) : null,
             weddingDate: weddingDate ? new Date(weddingDate) : null,
             familyDetails: familyDetails !== undefined ? familyDetails : undefined,
-            documents: documents !== undefined ? documents : undefined
+            documents: documents !== undefined ? documents : undefined,
+            address: address !== undefined ? address : undefined,
+            email: email !== undefined ? email : undefined
           },
           update: {
             designationId,
@@ -359,7 +372,9 @@ exports.updateUser = async (req, res) => {
             dob: dob ? new Date(dob) : null,
             weddingDate: weddingDate ? new Date(weddingDate) : null,
             familyDetails: familyDetails !== undefined ? familyDetails : undefined,
-            documents: documents !== undefined ? documents : undefined
+            documents: documents !== undefined ? documents : undefined,
+            address: address !== undefined ? address : undefined,
+            email: email !== undefined ? email : undefined
           }
         }
       }

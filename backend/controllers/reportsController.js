@@ -934,6 +934,28 @@ exports.getCategoryStockRegister = async (req, res) => {
       else if (dbIso <= endIso) addData(cId, 'outward', 'melting', 0, nw, 0, nw);
     });
 
+    // Approvals (Inward/Outward)
+    const approvals = await prisma.approvalVoucherItem.findMany({
+      where: { voucher: { status: 'COMPLETED', ...bWhere } },
+      select: { categoryId: true, quantity: true, grossWeight: true, stoneWeight: true, netWeight: true, voucher: { select: { date: true, type: true } } }
+    });
+    approvals.forEach(i => {
+      const cId = i.categoryId;
+      const nw = parseFloat(i.netWeight) || 0;
+      const gw = parseFloat(i.grossWeight) || nw;
+      const sw = parseFloat(i.stoneWeight) || 0;
+      const type = i.voucher.type; // "ISSUE" or "RECEIPT"
+      const dbIso = new Date(i.voucher.date).toISOString().split('T')[0];
+
+      if (dbIso < startIso) {
+        if (type === 'RECEIPT') addData(cId, 'opening', null, i.quantity, gw, sw, nw);
+        else addData(cId, 'opening', null, -i.quantity, -gw, -sw, -nw);
+      } else if (dbIso <= endIso) {
+        if (type === 'RECEIPT') addData(cId, 'inward', 'receipt', i.quantity, gw, sw, nw);
+        else addData(cId, 'outward', 'issue', i.quantity, gw, sw, nw);
+      }
+    });
+
     // Calculate Closings
     const result = Object.values(catMap).map(cat => {
       const In = cat.inward;

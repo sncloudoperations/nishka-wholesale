@@ -26,6 +26,7 @@ const SearchableSelect = ({
     const [loading, setLoading] = useState(false);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
     const wrapperRef = useRef(null);
+    const dropdownRef = useRef(null);
     const inputRef = useRef(null);
     const debounceTimer = useRef(null);
 
@@ -117,7 +118,9 @@ const SearchableSelect = ({
 
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
+            const inWrapper = wrapperRef.current && wrapperRef.current.contains(event.target);
+            const inDropdown = dropdownRef.current && dropdownRef.current.contains(event.target);
+            if (!inWrapper && !inDropdown) {
                 setIsOpen(false);
             }
         };
@@ -182,6 +185,7 @@ const SearchableSelect = ({
 
             {isOpen && (
                 <div
+                    ref={dropdownRef}
                     className={`${(variant === 'grid' || fixed) ? 'fixed' : 'absolute'} z-[9999] ${(variant === 'grid' || fixed) ? '' : 'top-full left-0'} w-full mt-1 bg-white border border-slate-200 shadow-xl rounded-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100`}
                     style={(variant === 'grid' || fixed) ? {
                         top: `${dropdownPosition.top + 4}px`,

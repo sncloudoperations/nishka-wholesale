@@ -6,7 +6,7 @@ import { getSocket } from '@/utils/socket';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
 
-export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
+export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId, directEdit = false }) {
     const { theme } = useTheme();
     const [details, setDetails] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -82,10 +82,14 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
     useEffect(() => {
         if (isOpen && barcodeId) {
             fetchDetails();
-            setIsEditing(false);
+            if (directEdit) {
+                setIsEditing(true);
+            } else {
+                setIsEditing(false);
+            }
             setCollapsed({ header: false, stock: false, pricing: false, tracking: false, stones: false });
         }
-    }, [isOpen, barcodeId]);
+    }, [isOpen, barcodeId, directEdit]);
 
     const fetchDetails = async () => {
         setLoading(true);
@@ -107,10 +111,12 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
                 }))
             });
 
-            // Fetch edit request status
-            const { data: reqData } = await api.get(`/barcodes/${barcodeId}/edit-request/status`);
-            setEditRequest(reqData.status === 'NONE' ? null : reqData);
-            if (reqData.status === 'PENDING') startPolling(barcodeId);
+            // Fetch edit request status only if not directEdit
+            if (!directEdit) {
+                const { data: reqData } = await api.get(`/barcodes/${barcodeId}/edit-request/status`);
+                setEditRequest(reqData.status === 'NONE' ? null : reqData);
+                if (reqData.status === 'PENDING') startPolling(barcodeId);
+            }
 
         } catch (err) {
             console.error(err);
@@ -155,12 +161,16 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
         try {
             const payload = {
                 ...editForm,
-                requestId: editRequest?.status === 'APPROVED' ? editRequest.id : undefined
+                ...(directEdit ? {} : { requestId: editRequest?.status === 'APPROVED' ? editRequest.id : undefined })
             };
             await api.put(`/barcodes/${barcodeId}`, payload);
-            setIsEditing(false);
+            if (!directEdit) {
+                setIsEditing(false);
+            } else {
+                 onClose();
+            }
             toast.success('Details updated successfully');
-            fetchDetails();
+            if(!directEdit) fetchDetails();
         } catch (err) {
             console.error(err);
             toast.error(err.response?.data?.error || 'Failed to update details');
@@ -196,7 +206,7 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
                     <div className="flex items-center gap-2">
                         {isEditing ? (
                             <>
-                                <button onClick={() => setIsEditing(false)} className="text-xs font-bold text-slate-500 hover:text-slate-700 px-3 py-1.5 rounded hover:bg-slate-100 transition-colors">
+                                <button onClick={() => directEdit ? onClose() : setIsEditing(false)} className="text-xs font-bold text-slate-500 hover:text-slate-700 px-3 py-1.5 rounded hover:bg-slate-100 transition-colors">
                                     Cancel
                                 </button>
                                 <button onClick={handleUpdate} className="text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-3 py-1.5 rounded flex items-center gap-1 transition-colors shadow-sm">
@@ -212,12 +222,12 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId }) {
                                 <FiClock size={14} className="animate-spin" />
                                 <span className="text-[10px] font-black uppercase tracking-widest">Pending</span>
                             </div>
-                        ) : (
+                        ) : !directEdit ? (
                             <button onClick={initiateRequest} className="group flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 text-slate-500 rounded-lg shadow-sm transition-all" style={{ borderColor: `${theme.primaryColor}30` }}>
                                 <FiLock size={14} style={{ color: theme.primaryColor }} />
                                 <span className="text-[10px] font-black uppercase tracking-widest">Request Edit</span>
                             </button>
-                        )}
+                        ) : null}
                         <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2 hover:bg-slate-100 rounded-full transition-colors ml-1">
                             <FiX size={20} />
                         </button>

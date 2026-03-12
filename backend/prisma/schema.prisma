@@ -106,6 +106,17 @@ model Branch {
   invoiceSettings           Json?
   calculationProfileId      Int?
   billDate                  DateTime              @default(now())
+  
+  // Percentages for various calculations
+  ownGoldCashPercent        Decimal?              @default(0) @db.Decimal(5, 2)
+  otherGoldCashPercent      Decimal?              @default(0) @db.Decimal(5, 2)
+  finessDeductPercent       Decimal?              @default(0) @db.Decimal(5, 2)
+  
+  // Additional configuration fields
+  insuranceLimit            Decimal?              @default(0) @db.Decimal(15, 2)
+  barcodePrinter            String?
+  insuranceLogoUrl          String?
+  
   calculationProfile        CalculationProfile?   @relation(fields: [calculationProfileId], references: [id])
   advancePlans              AdvancePlanMaster[]
   barcodes                  BarcodeMaster[]
@@ -158,6 +169,7 @@ model Branch {
   customerRepairs           CustomerRepair[]
   hallmarkIssues            HallmarkIssue[]
   hallmarkReceipts          HallmarkReceipt[]
+  approvalVouchers          ApprovalVoucher[]
 }
 
 model CalculationProfile {
@@ -288,6 +300,7 @@ model Customer {
   wholesaleInvoices   WholesaleInvoice[]
   customerFeedback    CustomerFeedback[]
   repairs             CustomerRepair[]
+  approvalVouchers    ApprovalVoucher[]
 
   @@index([branchId])
 }
@@ -314,6 +327,7 @@ model Supplier {
   onlineReceipts  OnlineSaleReceive[]
   HallmarkIssue   HallmarkIssue[]
   HallmarkReceipt HallmarkReceipt[]
+  approvalVouchers ApprovalVoucher[]
 }
 
 model Category {
@@ -329,6 +343,7 @@ model Category {
   allowedBranches  Branch[]             @relation("CategoryAllowedBranches")
   hallmarkIssues   HallmarkIssue[]
   hallmarkReceipts HallmarkReceipt[]
+  approvalItems    ApprovalVoucherItem[]
 }
 
 model SubCategory {
@@ -521,6 +536,7 @@ model Sale {
   branchId            Int
   salesmanId          Int?
   incentiveAmount     Decimal            @default(0) @db.Decimal(10, 2)
+  oldGoldAmount       Decimal            @default(0) @db.Decimal(15, 2)
   transactionTypeId   Int?
   taxableAmount       Decimal            @default(0) @db.Decimal(10, 2)
   cgstAmount          Decimal            @default(0) @db.Decimal(10, 2)
@@ -802,6 +818,8 @@ model EmployeeProfile {
   accountNumber String?
   ifscCode      String?
   branchName    String?
+  address       String?
+  email         String?
   dob           DateTime?
   weddingDate   DateTime?
   biometricId   String?      @unique
@@ -1450,6 +1468,53 @@ model StockApprovalItem {
   status      String        @default("PENDING")
   approval    StockApproval @relation(fields: [approvalId], references: [id], onDelete: Cascade)
   product     Product       @relation(fields: [productId], references: [id])
+}
+
+model ApprovalVoucher {
+  id                 Int                   @id @default(autoincrement())
+  voucherNumber      String                @unique
+  date               DateTime              @default(now())
+  type               String                // "ISSUE" or "RECEIPT"
+  branchId           Int
+  customerId         Int?
+  supplierId         Int?
+  subTotal           Decimal               @default(0) @db.Decimal(15, 2)
+  taxAmount          Decimal               @default(0) @db.Decimal(15, 2)
+  grandTotal         Decimal               @default(0) @db.Decimal(15, 2)
+  otherCharges       Decimal               @default(0) @db.Decimal(15, 2)
+  roundOffAmount     Decimal               @default(0) @db.Decimal(10, 2)
+  boardRate          Decimal               @default(0) @db.Decimal(10, 2)
+  remarks            String?
+  status             String                @default("COMPLETED")
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  branch             Branch                @relation(fields: [branchId], references: [id])
+  customer           Customer?             @relation(fields: [customerId], references: [id])
+  supplier           Supplier?             @relation(fields: [supplierId], references: [id])
+  items              ApprovalVoucherItem[]
+
+  @@index([branchId])
+  @@index([date])
+}
+
+model ApprovalVoucherItem {
+  id               Int             @id @default(autoincrement())
+  voucherId        Int
+  categoryId       Int?
+  productName      String?
+  quantity         Int             @default(1)
+  grossWeight      Decimal         @db.Decimal(10, 3)
+  stoneWeight      Decimal         @default(0) @db.Decimal(10, 3)
+  netWeight        Decimal         @db.Decimal(10, 3)
+  purity           String?
+  metalRate        Decimal         @db.Decimal(10, 2)
+  metalValue       Decimal         @db.Decimal(15, 2)
+  taxPercent       Decimal         @default(0) @db.Decimal(5, 2)
+  taxAmount        Decimal         @default(0) @db.Decimal(15, 2)
+  otherCharges     Decimal         @default(0) @db.Decimal(15, 2)
+  totalAmount      Decimal         @db.Decimal(15, 2)
+  category         Category?       @relation(fields: [categoryId], references: [id])
+  voucher          ApprovalVoucher @relation(fields: [voucherId], references: [id], onDelete: Cascade)
 }
 
 model BarcodeMaster {

@@ -600,13 +600,13 @@ export default function SkuEnquiry() {
             {/* Summary Footer */}
             {
                 barcodes.length > 0 && (
-                    <div className="fixed bottom-0 left-0 right-0 bg-slate-900 text-white p-4 shadow-2xl border-t border-slate-800 z-50">
+                    <div className="fixed bottom-0 left-0 right-0 text-white p-4 shadow-2xl border-t z-50" style={{ backgroundColor: theme.primaryColor || '#0f172a', borderColor: theme.secondaryColor || '#1e293b' }}>
                         <div className="max-w-[1920px] mx-auto px-6 flex justify-between items-center">
                             <div className="flex flex-col">
-                                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1">Enquiry Summary</span>
+                                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-white/50 mb-1">Enquiry Summary</span>
                                 <div className="flex items-center gap-3">
-                                    <span className="text-[11px] font-bold text-slate-300 uppercase tracking-widest">Active Stock Results</span>
-                                    <span className="text-[10px] text-slate-500 font-medium italic">(Excludes Reversed & Sold)</span>
+                                    <span className="text-[11px] font-bold text-white/80 uppercase tracking-widest">Active Stock Results</span>
+                                    <span className="text-[10px] text-white/50 font-medium italic">(Excludes Reversed & Sold)</span>
                                 </div>
                             </div>
                             <div className="flex gap-12">

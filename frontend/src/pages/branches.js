@@ -1,15 +1,32 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import { FiPlus, FiEdit2, FiMapPin, FiPhone, FiMail, FiCalendar, FiDollarSign, FiClock, FiHash, FiCreditCard } from 'react-icons/fi';
+import { 
+  FiPlus, FiEdit2, FiMapPin, FiPhone, FiMail, FiCalendar, FiDollarSign, FiClock, FiHash, FiCreditCard,
+  FiShoppingBag, FiTruck, FiArrowDownLeft, FiArrowUpRight, FiRefreshCw, FiFileText, 
+  FiTrendingDown, FiTrendingUp, FiClipboard, FiList, FiCheck, FiInfo, FiSave, FiChevronDown, FiChevronUp, FiArrowRight, FiArrowLeft
+} from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
-const VOUCHER_TYPES = [
-  'SALES', 'PURCHASE', 'RECEIPT', 'PAYMENT', 'CONTRA', 'JOURNAL', 'DEBIT_NOTE', 'CREDIT_NOTE'
-];
+const VOUCHER_CONFIG = {
+  SALES: { icon: FiShoppingBag, color: 'text-blue-500', bg: 'bg-blue-50' },
+  PURCHASE: { icon: FiTruck, color: 'text-orange-500', bg: 'bg-orange-50' },
+  RECEIPT: { icon: FiArrowDownLeft, color: 'text-green-500', bg: 'bg-green-50' },
+  PAYMENT: { icon: FiArrowUpRight, color: 'text-red-500', bg: 'bg-red-50' },
+  CONTRA: { icon: FiRefreshCw, color: 'text-purple-500', bg: 'bg-purple-50' },
+  JOURNAL: { icon: FiFileText, color: 'text-slate-500', bg: 'bg-slate-50' },
+  DEBIT_NOTE: { icon: FiTrendingDown, color: 'text-amber-500', bg: 'bg-amber-50' },
+  CREDIT_NOTE: { icon: FiTrendingUp, color: 'text-cyan-500', bg: 'bg-cyan-50' },
+  APPROVAL_ISSUE: { icon: FiClipboard, color: 'text-indigo-500', bg: 'bg-indigo-50' },
+  APPROVAL_RECEIPT: { icon: FiList, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+};
+
+const VOUCHER_TYPES = Object.keys(VOUCHER_CONFIG);
 
 function VoucherSequences({ branchId }) {
   const [sequences, setSequences] = useState({});
   const [loading, setLoading] = useState(true);
+  const [expandedTypes, setExpandedTypes] = useState([]);
+  const [isSectionVisible, setIsSectionVisible] = useState(true);
 
   useEffect(() => {
     fetchSequences();
@@ -18,7 +35,6 @@ function VoucherSequences({ branchId }) {
   const fetchSequences = async () => {
     try {
       const { data } = await api.get(`/voucher-sequences/${branchId}`);
-      // Convert array to object for easier access
       const seqMap = {};
       data.forEach(seq => {
         seqMap[seq.type] = seq;
@@ -31,51 +47,95 @@ function VoucherSequences({ branchId }) {
     }
   };
 
+  const handleToggle = (type) => {
+    setExpandedTypes(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
+  };
+
+  const handleExpandAll = () => setExpandedTypes(VOUCHER_TYPES);
+  const handleCollapseAll = () => setExpandedTypes([]);
+
   const handleUpdate = async (type, data) => {
     try {
       await api.put(`/voucher-sequences/${branchId}`, { type, ...data });
-      toast.success(`${type} sequence updated`);
+      toast.success(`${type.replace('_', ' ')} updated successfully`);
       fetchSequences();
     } catch (err) {
       toast.error('Failed to update sequence');
     }
   };
 
-  if (loading) return <div className="text-center py-4">Loading sequences...</div>;
+  if (loading) return (
+    <div className="flex flex-col items-center justify-center py-20 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
+      <p className="text-slate-500 font-medium">Loading configuration...</p>
+    </div>
+  );
 
   return (
-    <div className="card shadow-md border border-slate-200 animate-in fade-in slide-in-from-bottom-4 duration-300">
-      <div className="table-container">
-        <table className="table-modern w-full">
-          <thead>
-            <tr>
-              <th style={{ width: '15%' }}>Type</th>
-              <th style={{ width: '12%' }}>Prefix</th>
-              <th style={{ width: '8%' }} className="text-center">Sep</th>
-              <th style={{ width: '12%' }}>Start No.</th>
-              <th style={{ width: '8%' }} className="text-center">Pad</th>
-              <th style={{ width: '10%' }} className="text-center">Incl. Year</th>
-              <th style={{ width: '20%' }}>Preview</th>
-              <th style={{ width: '15%' }} className="text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {VOUCHER_TYPES.map(type => (
+    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
+      <div className="flex items-center justify-between gap-3 mb-2 px-2 hover:bg-slate-50 transition-all rounded-xl p-2 cursor-pointer group" onClick={() => setIsSectionVisible(!isSectionVisible)}>
+        <div className="flex items-center gap-3">
+          <div className={`h-8 w-1 rounded-full transition-all duration-300 ${isSectionVisible ? 'bg-primary' : 'bg-slate-300'}`}></div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-black text-slate-800 uppercase tracking-tighter">Voucher Numbering</h3>
+              {isSectionVisible ? <FiChevronUp className="text-primary" /> : <FiChevronDown className="text-slate-400" />}
+            </div>
+            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+              {isSectionVisible ? 'Click to hide all document types' : 'Click to show available types'}
+            </p>
+          </div>
+        </div>
+        {isSectionVisible && (
+          <div className="flex gap-2" onClick={e => e.stopPropagation()}>
+            <button 
+              type="button" 
+              onClick={handleExpandAll}
+              className="text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg bg-white text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-slate-100 shadow-sm"
+            >
+              Expand All
+            </button>
+            <button 
+              type="button" 
+              onClick={handleCollapseAll}
+              className="text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg bg-white text-slate-400 hover:bg-red-50 hover:text-red-500 transition-all border border-slate-100 shadow-sm"
+            >
+              Collapse All
+            </button>
+          </div>
+        )}
+      </div>
+
+      {isSectionVisible && (
+        <>
+          <div className="space-y-2 animate-in fade-in zoom-in-95 duration-300">
+            {VOUCHER_TYPES.map((type, idx) => (
               <SequenceRow
                 key={type}
                 type={type}
+                index={idx}
+                config={VOUCHER_CONFIG[type] || { icon: FiFileText, color: 'text-slate-400', bg: 'bg-slate-50' }}
                 data={sequences[type] || {}}
+                isExpanded={expandedTypes.includes(type)}
+                onToggle={() => handleToggle(type)}
                 onSave={(data) => handleUpdate(type, data)}
               />
             ))}
-          </tbody>
-        </table>
-      </div>
+          </div>
+          
+          <div className="flex items-center gap-2 p-3 bg-blue-50 rounded-xl border border-blue-100">
+            <FiInfo className="text-blue-500" />
+            <p className="text-[10px] text-blue-700 font-medium leading-relaxed">
+              <strong>Tip:</strong> Prefixes are automatically capitalized. You can toggle the inclusion of the Financial Year and set the starting sequence number for each branch.
+            </p>
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
-function SequenceRow({ type, data, onSave }) {
+function SequenceRow({ type, data, onSave, config, index, isExpanded, onToggle }) {
   const [localData, setLocalData] = useState({
     prefix: '',
     separator: '/',
@@ -86,78 +146,122 @@ function SequenceRow({ type, data, onSave }) {
     ...data
   });
 
+  const [isChanged, setIsChanged] = useState(false);
+
   useEffect(() => {
     if (data.id) setLocalData({ ...localData, ...data });
   }, [data]);
 
   const handleChange = (field, value) => {
     setLocalData(prev => ({ ...prev, [field]: value }));
+    setIsChanged(true);
   };
 
+  const Icon = config.icon;
+
   return (
-    <tr className="group hover:bg-slate-50 transition-colors">
-      <td className="font-semibold text-slate-800 text-xs py-3">
-        {type.replace('_', ' ')}
-      </td>
-      <td className="py-2">
-        <input
-          className="w-full px-2 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary font-mono uppercase text-center bg-slate-50 focus:bg-white transition-colors"
-          value={localData.prefix}
-          placeholder={type.substring(0, 3)}
-          onChange={(e) => handleChange('prefix', e.target.value.toUpperCase())}
-        />
-      </td>
-      <td className="py-2">
-        <input
-          className="w-full px-2 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-center font-mono bg-slate-50 focus:bg-white transition-colors"
-          value={localData.separator}
-          onChange={(e) => handleChange('separator', e.target.value)}
-          maxLength={1}
-        />
-      </td>
-      <td className="py-2">
-        <input
-          type="number"
-          className="w-full px-2 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary font-mono text-center bg-slate-50 focus:bg-white transition-colors"
-          value={localData.currentSequence}
-          onChange={(e) => handleChange('currentSequence', e.target.value)}
-        />
-      </td>
-      <td className="py-2">
-        <input
-          type="number"
-          className="w-full px-2 py-1.5 border border-slate-200 rounded text-xs focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-center font-mono bg-slate-50 focus:bg-white transition-colors"
-          value={localData.padding}
-          onChange={(e) => handleChange('padding', e.target.value)}
-          min={1} max={10}
-        />
-      </td>
-      <td className="text-center py-2">
-        <label className="inline-flex items-center justify-center cursor-pointer">
-          <input
-            type="checkbox"
-            className="w-4 h-4 text-primary rounded focus:ring-primary border-slate-300 cursor-pointer"
-            checked={localData.includeFiscalYear}
-            onChange={(e) => handleChange('includeFiscalYear', e.target.checked)}
-          />
-        </label>
-      </td>
-      <td className="py-2">
-        <div className="bg-slate-100 px-2 py-1.5 rounded border border-slate-200 text-slate-600 font-mono text-xs text-center font-medium whitespace-nowrap overflow-hidden text-ellipsis">
-          {localData.prefix}{localData.separator}{localData.includeFiscalYear ? '24-25' + localData.separator : ''}{'1'.padStart(localData.padding, '0')}{localData.suffix ? localData.separator + localData.suffix : ''}
+    <div className={`bg-white rounded-xl border border-slate-200 overflow-hidden transition-all duration-300 ${isExpanded ? 'ring-2 ring-primary/20 shadow-lg' : 'hover:border-slate-300'}`}>
+      <div 
+        onClick={onToggle}
+        className="px-4 py-2.5 flex items-center justify-between cursor-pointer group"
+      >
+        <div className="flex items-center gap-4">
+          <div className={`p-2 rounded-xl ${config.bg} ${config.color} shadow-sm group-hover:scale-110 transition-transform`}>
+            <Icon className="text-sm" />
+          </div>
+          <div>
+            <span className="text-xs font-black text-slate-700 uppercase tracking-tighter block">{type.replace('_', ' ')}</span>
+            <span className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">Document Sequence</span>
+          </div>
         </div>
-      </td>
-      <td className="text-right py-2 pl-2 pr-4">
-        <button
-          type="button"
-          onClick={() => onSave(localData)}
-          className="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded transition-all shadow-sm active:scale-95 whitespace-nowrap opacity-0 group-hover:opacity-100 focus:opacity-100"
-          title="Save Sequence"
-        >
-          Save
-        </button>
-      </td>
-    </tr>
+
+        <div className="flex items-center gap-6">
+          <div className="hidden md:block">
+            <div className="bg-slate-50 border border-slate-100 px-3 py-1.5 rounded-lg text-slate-500 font-mono text-[10px] font-bold tracking-tight flex items-center gap-1">
+              <span className="text-primary/60">{localData.prefix || '---'}</span>
+              <span className="text-slate-300">{localData.separator}</span>
+              {localData.includeFiscalYear && <><span className="text-slate-400">24-25</span><span className="text-slate-300">{localData.separator}</span></>}
+              <span className="text-slate-800">{'1'.padStart(localData.padding, '0')}</span>
+            </div>
+          </div>
+          <div className="text-slate-400 group-hover:text-primary transition-colors">
+            {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
+          </div>
+        </div>
+      </div>
+
+      <div className={`px-4 overflow-hidden transition-all duration-500 ease-in-out ${isExpanded ? 'max-h-[300px] border-t border-slate-100 pb-4 pt-6' : 'max-h-0'}`}>
+        <div className="flex flex-wrap items-end gap-3 md:gap-4">
+          {/* Prefix */}
+          <div className="flex flex-col gap-1 flex-1 min-w-[100px]">
+            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">Prefix</label>
+            <input
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black focus:ring-2 focus:ring-primary/20 focus:bg-white focus:border-primary outline-none transition-all font-mono uppercase"
+              value={localData.prefix}
+              placeholder={type.substring(0, 3)}
+              onChange={(e) => handleChange('prefix', e.target.value.toUpperCase())}
+            />
+          </div>
+          {/* Separator */}
+          <div className="flex flex-col gap-1 w-12">
+            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest text-center">Sep</label>
+            <input
+              className="w-full px-1 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:ring-2 focus:ring-primary/20 focus:bg-white focus:border-primary outline-none transition-all font-mono"
+              value={localData.separator}
+              onChange={(e) => handleChange('separator', e.target.value)}
+              maxLength={1}
+            />
+          </div>
+          {/* Start No */}
+          <div className="flex flex-col gap-1 w-20">
+            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest text-center">Start At</label>
+            <input
+              type="number"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:ring-2 focus:ring-primary/20 focus:bg-white focus:border-primary outline-none transition-all font-mono"
+              value={localData.currentSequence}
+              onChange={(e) => handleChange('currentSequence', e.target.value)}
+            />
+          </div>
+          {/* Padding */}
+          <div className="flex flex-col gap-1 w-16">
+            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest text-center">Padding</label>
+            <input
+              type="number"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:ring-2 focus:ring-primary/20 focus:bg-white focus:border-primary outline-none transition-all font-mono"
+              value={localData.padding}
+              onChange={(e) => handleChange('padding', e.target.value)}
+              min={1} max={10}
+            />
+          </div>
+          {/* Incl Year */}
+          <div className="flex flex-col gap-1 items-center pb-0.5">
+            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest text-center">Fiscal Yr</label>
+            <button
+              type="button"
+              onClick={() => handleChange('includeFiscalYear', !localData.includeFiscalYear)}
+              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all ${localData.includeFiscalYear ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-slate-100 border-slate-200 text-slate-400'}`}
+            >
+              <FiCheck className={localData.includeFiscalYear ? 'opacity-100' : 'opacity-0'} />
+            </button>
+          </div>
+
+          <div className="flex-1 min-w-[150px] flex items-end">
+            <button
+              type="button"
+              disabled={!isChanged}
+              onClick={() => {
+                onSave(localData);
+                setIsChanged(false);
+              }}
+              className={`w-full py-2 px-4 rounded-lg text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${isChanged ? 'bg-slate-900 text-white shadow-xl hover:scale-[1.02] active:scale-95' : 'bg-slate-100 text-slate-400 opacity-50'}`}
+            >
+              <FiSave className={isChanged ? 'animate-pulse' : ''} />
+              {isChanged ? 'Save Changes' : 'All Set'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -170,12 +274,16 @@ export default function Branches() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [activeTab, setActiveTab] = useState('basic');
+  const [currentStep, setCurrentStep] = useState(0); // 0: Basic, 1: Config, 2: Sequences
   const [formData, setFormData] = useState({
-    cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0]
+    cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0],
+    ownGoldCashPercent: '', otherGoldCashPercent: '', finessDeductPercent: '',
+    insuranceLimit: '', barcodePrinter: '', insuranceLogo: null, insuranceLogoUrl: ''
   });
   const [editingId, setEditingId] = useState(null);
   const [expandedBranches, setExpandedBranches] = useState({});
   const [user, setUser] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -203,6 +311,20 @@ export default function Branches() {
     }
   };
 
+  const toggleBranchCollapse = (id) => {
+    setExpandedBranches(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleExpandAllBranches = () => {
+    const allExpanded = {};
+    branches.forEach(b => allExpanded[b.id] = true);
+    setExpandedBranches(allExpanded);
+  };
+
+  const handleCollapseAllBranches = () => {
+    setExpandedBranches({});
+  };
+
   const fetchBranches = async () => {
     try {
       const { data } = await api.get('/branches');
@@ -214,32 +336,64 @@ export default function Branches() {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e, shouldClose = null) => {
+    if (e) e.preventDefault();
+    
+    // Default closing behavior: only on the last step if not explicitly told otherwise
+    const actualShouldClose = shouldClose !== null ? shouldClose : currentStep === 2;
+    
+    setIsSaving(true);
     try {
+      const payload = new FormData();
+      Object.keys(formData).forEach(key => {
+        if (key === 'insuranceLogo' && formData.insuranceLogo) {
+          payload.append('insuranceLogo', formData.insuranceLogo);
+        } else if (key !== 'insuranceLogoUrl' && key !== 'insuranceLogo' && formData[key] !== null && formData[key] !== undefined) {
+          payload.append(key, formData[key]);
+        }
+      });
+
+      let savedBranch;
       if (editingId) {
-        await api.put(`/branches/${editingId}`, formData);
+        await api.put(`/branches/${editingId}`, payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
         toast.success('Branch updated');
+        savedBranch = { ...formData, id: editingId };
       } else {
-        await api.post('/branches', formData);
-        toast.success('Branch created');
+        const { data } = await api.post('/branches', payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        savedBranch = data;
+        setEditingId(data.id);
+        toast.success('Branch details saved');
       }
-      setShowModal(false);
-      setEditingId(null);
-      resetForm();
+
+      if (actualShouldClose) {
+        setShowModal(false);
+        setEditingId(null);
+        resetForm();
+      }
       fetchBranches();
+      return savedBranch;
     } catch (err) {
       console.error(err);
       toast.error(err.response?.data?.error || err.response?.data?.message || 'Failed to save branch');
+      return null;
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const resetForm = () => {
     setFormData({
       name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH', storeNumber: '',
-      cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0]
+      cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0],
+      ownGoldCashPercent: '', otherGoldCashPercent: '', finessDeductPercent: '',
+      insuranceLimit: '', barcodePrinter: '', insuranceLogo: null, insuranceLogoUrl: ''
     });
     setActiveTab('basic');
+    setCurrentStep(0);
   };
 
   const toggleExpand = (id) => {
@@ -265,11 +419,25 @@ export default function Branches() {
       gstin: branch.gstin || '',
       currentFinancialYearId: branch.currentFinancialYearId || '',
       calculationProfileId: branch.calculationProfileId || '',
-      billDate: branch.billDate ? new Date(branch.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
+      billDate: branch.billDate ? new Date(branch.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+      ownGoldCashPercent: branch.ownGoldCashPercent || '',
+      otherGoldCashPercent: branch.otherGoldCashPercent || '',
+      finessDeductPercent: branch.finessDeductPercent || '',
+      insuranceLimit: branch.insuranceLimit || '',
+      barcodePrinter: branch.barcodePrinter || '',
+      insuranceLogoUrl: branch.insuranceLogoUrl || '',
+      insuranceLogo: null
     });
     setActiveTab('basic');
+    setCurrentStep(0);
     setShowModal(true);
   };
+
+  const STEPS = [
+    { id: 'basic', label: 'Basic Details', icon: FiMapPin },
+    { id: 'config', label: 'Configuration', icon: FiCreditCard },
+    { id: 'sequences', label: 'Voucher Numbering', icon: FiHash },
+  ];
 
 
 
@@ -280,11 +448,27 @@ export default function Branches() {
           <h1 className="text-2xl font-bold text-slate-800">Branches</h1>
           <p className="text-slate-500 text-sm mt-1">Manage multiple business locations</p>
         </div>
-        {user?.role === 'admin' && (
-          <button className="btn btn-primary" onClick={() => { resetForm(); setShowModal(true); }}>
-            <FiPlus className="text-lg" /> Add Branch
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button 
+              onClick={handleExpandAllBranches}
+              className="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-primary hover:bg-white rounded-lg transition-all"
+            >
+              Expand All
+            </button>
+            <button 
+              onClick={handleCollapseAllBranches}
+              className="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-red-500 hover:bg-white rounded-lg transition-all"
+            >
+              Collapse All
+            </button>
+          </div>
+          {user?.role === 'admin' && (
+            <button className="btn btn-primary shadow-lg shadow-primary/20" onClick={() => { resetForm(); setShowModal(true); }}>
+              <FiPlus className="text-lg" /> Add Branch
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -303,6 +487,12 @@ export default function Branches() {
                     <div className="flex gap-2">
                       <button onClick={() => openEditModal(branch)} className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light/10 rounded-lg transition-colors">
                         <FiEdit2 size={16} />
+                      </button>
+                      <button 
+                        onClick={() => toggleBranchCollapse(branch.id)} 
+                        className={`p-2 rounded-lg transition-all ${isExpanded ? 'bg-primary text-white shadow-lg shadow-primary/20 rotate-180' : 'text-slate-400 hover:bg-slate-100'}`}
+                      >
+                        <FiChevronDown size={18} />
                       </button>
                     </div>
                   )}
@@ -386,7 +576,50 @@ export default function Branches() {
                           <FiDollarSign className="text-primary/60" size={12} />
                           <span className="font-bold">Ref. Lmt:</span> ₹{parseFloat(branch.refundLimit || 0).toLocaleString()}
                         </div>
+                        <div className="flex items-center gap-2 text-slate-500">
+                          <FiTrendingUp className="text-primary/60" size={12} />
+                          <span className="font-bold truncate" title="Own Gold Cash %">
+                            Own Cash: {parseFloat(branch.ownGoldCashPercent || 0).toFixed(2)}%
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-slate-500">
+                          <FiTrendingDown className="text-primary/60" size={12} />
+                          <span className="font-bold truncate" title="Other Gold Cash %">
+                            Oth Cash: {parseFloat(branch.otherGoldCashPercent || 0).toFixed(2)}%
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-slate-500 col-span-2 md:col-span-1">
+                          <FiRefreshCw className="text-primary/60" size={12} />
+                          <span className="font-bold truncate" title="Finess Deduct %">
+                            Finess Deduct: {parseFloat(branch.finessDeductPercent || 0).toFixed(2)}%
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-slate-500">
+                          <FiDollarSign className="text-primary/60" size={12} />
+                          <span className="font-bold truncate" title="Insurance Limit">
+                            Ins Lmt: ₹{parseFloat(branch.insuranceLimit || 0).toLocaleString()}
+                          </span>
+                        </div>
+                        {branch.barcodePrinter && (
+                          <div className="flex items-center gap-2 text-slate-500 col-span-2 md:col-span-1">
+                            <FiList className="text-primary/60" size={12} />
+                            <span className="font-bold truncate" title="Barcode Printer">
+                              Printer: {branch.barcodePrinter}
+                            </span>
+                          </div>
+                        )}
                       </div>
+                      
+                      {branch.insuranceLogoUrl && (
+                        <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-3">
+                           <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Insurance Logo:</span>
+                           <img 
+                            src={process.env.NEXT_PUBLIC_BASE_URL ? `${process.env.NEXT_PUBLIC_BASE_URL}${branch.insuranceLogoUrl}` : branch.insuranceLogoUrl} 
+                            alt="Insurance Logo" 
+                            className="h-10 object-contain rounded bg-white shadow-sm border border-slate-100 p-1" 
+                           />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -419,47 +652,66 @@ export default function Branches() {
 
       {showModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-8">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10 rounded-t-2xl">
-              <h2 className="text-xl font-bold text-slate-800">{editingId ? 'Edit Branch' : 'Add New Branch'}</h2>
-              <button onClick={() => { setShowModal(false); setEditingId(null); }} className="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
+            <div className="px-8 pt-8 flex justify-between items-center group">
+              <div>
+                <h2 className="text-xl font-black text-slate-800 tracking-tighter uppercase">{editingId ? 'Modify Branch' : 'New Setup'}</h2>
+                <div className="flex items-center gap-1 mt-1">
+                  <span className="w-4 h-1 bg-primary rounded-full"></span>
+                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Master Data Control</span>
+                </div>
+              </div>
+              <button 
+                onClick={() => { setShowModal(false); setEditingId(null); resetForm(); }} 
+                className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-all active:scale-95"
+              >
+                <FiPlus className="rotate-45 text-2xl" />
+              </button>
             </div>
 
-            <div className="px-6 pt-4 border-b border-slate-100">
-              <div className="flex gap-4">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('basic')}
-                  className={`pb-3 text-sm font-semibold transition-all border-b-2 ${activeTab === 'basic' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
-                >
-                  Basic Details
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('config')}
-                  className={`pb-3 text-sm font-semibold transition-all border-b-2 ${activeTab === 'config' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
-                >
-                  Configuration
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('sequences')}
-                  className={`pb-3 text-sm font-semibold transition-all border-b-2 ${activeTab === 'sequences' ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
-                >
-                  Voucher Sequences
-                </button>
+            <div className="px-8 pt-6 pb-4 border-b border-slate-50 bg-slate-50/30">
+              <div className="flex items-center justify-between relative px-2">
+                {/* Connector Line */}
+                <div className="absolute top-1/2 left-0 w-full h-0.5 bg-slate-100 -translate-y-1/2 z-0"></div>
+                <div 
+                  className="absolute top-1/2 left-0 h-0.5 bg-primary -translate-y-1/2 z-0 transition-all duration-500"
+                  style={{ width: `${(currentStep / (STEPS.length - 1)) * 100}%` }}
+                ></div>
+
+                {STEPS.map((step, idx) => {
+                  const Icon = step.icon;
+                  const isActive = idx === currentStep;
+                  const isCompleted = idx < currentStep;
+
+                  return (
+                    <div key={step.id} className="relative z-10 flex flex-col items-center">
+                      <div 
+                        className={`w-9 h-9 rounded-2xl flex items-center justify-center transition-all duration-500 border-4 ${isActive ? 'bg-primary text-white border-white shadow-xl shadow-primary/30 scale-110' : isCompleted ? 'bg-emerald-500 text-white border-white' : 'bg-white text-slate-300 border-slate-100'}`}
+                      >
+                        {isCompleted ? <FiCheck className="text-sm font-black" /> : <Icon className="text-sm" />}
+                      </div>
+                      <span className={`mt-2 text-[8px] font-black uppercase tracking-widest ${isActive ? 'text-primary' : 'text-slate-400'}`}>
+                        {step.label}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
-              {activeTab === 'basic' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
-                  {/* Basic Details Fields */}
+            <div className="max-h-[60vh] overflow-y-auto px-8 py-6 custom-scrollbar scroll-smooth">
+              <form 
+                id="branch-setup-form" 
+                onSubmit={(e) => e.preventDefault()} 
+                className="space-y-6"
+              >
+              {currentStep === 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-right-4 duration-500">
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Branch Name</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 shadow-sm block">Branch Name</label>
                     <input
                       required
-                      className="input w-full"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white"
                       placeholder="e.g. Downtown Branch"
                       value={formData.name}
                       onChange={e => setFormData({ ...formData, name: e.target.value })}
@@ -467,68 +719,55 @@ export default function Branches() {
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Store Number (Required for SKU)</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Store Number</label>
                     <input
-                      className="input w-full"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-mono uppercase"
                       placeholder="e.g. CHN01"
                       value={formData.storeNumber}
                       onChange={e => setFormData({ ...formData, storeNumber: e.target.value })}
                     />
-                    <p className="text-[10px] text-slate-400 mt-1">This code will be used as prefix for generated SKUs</p>
                   </div>
 
-                  <div className="col-span-2 space-y-3">
-                    <label className="block text-sm font-medium text-slate-700">Branch Type</label>
-                    <div className="flex gap-4">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="branchType"
-                          value="BRANCH"
-                          checked={formData.type === 'BRANCH'}
-                          onChange={() => setFormData({ ...formData, type: 'BRANCH' })}
-                          className="w-4 h-4 text-primary border-slate-300 focus:ring-primary"
-                        />
-                        <span className="text-sm text-slate-700">Regular Branch</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="branchType"
-                          value="HEAD_OFFICE"
-                          checked={formData.type === 'HEAD_OFFICE'}
-                          onChange={() => setFormData({ ...formData, type: 'HEAD_OFFICE' })}
-                          className="w-4 h-4 text-primary border-slate-300 focus:ring-primary"
-                        />
-                        <span className="text-sm text-slate-700">Head Office</span>
-                      </label>
+                  <div className="col-span-2">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Branch Type</label>
+                    <div className="flex gap-3">
+                      {['BRANCH', 'HEAD_OFFICE'].map(t => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, type: t })}
+                          className={`flex-1 py-3 px-4 rounded-xl border-2 transition-all font-bold text-xs ${formData.type === t ? 'border-primary bg-primary/5 text-primary' : 'border-slate-100 bg-slate-50 text-slate-400 hover:border-slate-200'}`}
+                        >
+                          {t === 'HEAD_OFFICE' ? 'Head Office' : 'Regular Branch'}
+                        </button>
+                      ))}
                     </div>
                   </div>
 
                   <div className="col-span-2">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Address</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Full Address</label>
                     <textarea
-                      className="input w-full min-h-[80px]"
+                      className="input w-full min-h-[80px] bg-slate-50 border-slate-200 focus:bg-white"
                       placeholder="Full address of the branch"
                       value={formData.address}
                       onChange={e => setFormData({ ...formData, address: e.target.value })}
                     />
                   </div>
-
+                  
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">GSTIN</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">GSTIN</label>
                     <input
-                      className="input w-full"
-                      placeholder="e.g. 33AAAAA0000A1Z5"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-mono uppercase"
+                      placeholder="33AAAAA0000A1Z5"
                       value={formData.gstin}
                       onChange={e => setFormData({ ...formData, gstin: e.target.value })}
                     />
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Phone</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Phone Number</label>
                     <input
-                      className="input w-full"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white"
                       placeholder="+91..."
                       value={formData.phone}
                       onChange={e => setFormData({ ...formData, phone: e.target.value })}
@@ -536,10 +775,10 @@ export default function Branches() {
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Email Address</label>
                     <input
                       type="email"
-                      className="input w-full"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white"
                       placeholder="branch@example.com"
                       value={formData.email}
                       onChange={e => setFormData({ ...formData, email: e.target.value })}
@@ -548,55 +787,36 @@ export default function Branches() {
                 </div>
               )}
 
-              {activeTab === 'config' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
-                  {/* Configuration Fields */}
+              {currentStep === 1 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-right-4 duration-500">
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Current Financial Year</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Financial Year</label>
                     <select
-                      className="input w-full"
+                      className="input w-full bg-slate-50 border-slate-200"
                       value={formData.currentFinancialYearId}
                       onChange={e => setFormData({ ...formData, currentFinancialYearId: e.target.value })}
                     >
-                      <option value="">Select Financial Year</option>
-                      {financialYears.map(fy => (
-                        <option key={fy.id} value={fy.id}>{fy.name}</option>
-                      ))}
+                      <option value="">Select Year</option>
+                      {financialYears.map(fy => <option key={fy.id} value={fy.id}>{fy.name}</option>)}
                     </select>
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">State</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">State</label>
                     <select
-                      className="input w-full"
+                      className="input w-full bg-slate-50 border-slate-200"
                       value={formData.state}
                       onChange={e => setFormData({ ...formData, state: e.target.value })}
                     >
                       <option value="">Select State</option>
-                      {states.map(state => (
-                        <option key={state.id} value={state.name}>{state.name}</option>
-                      ))}
+                      {states.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
                     </select>
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Calculation Profile</label>
-                    <select
-                      className="input w-full"
-                      value={formData.calculationProfileId}
-                      onChange={e => setFormData({ ...formData, calculationProfileId: e.target.value })}
-                    >
-                      <option value="">Select Formula Group</option>
-                      {calculationProfiles.map(profile => (
-                        <option key={profile.id} value={profile.id}>{profile.name}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Country</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Country</label>
                     <input
-                      className="input w-full"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white"
                       placeholder="e.g. India"
                       value={formData.country}
                       onChange={e => setFormData({ ...formData, country: e.target.value })}
@@ -604,34 +824,54 @@ export default function Branches() {
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Currency Symbol</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Currency Symbol</label>
                     <input
-                      className="input w-full"
-                      placeholder="e.g. ₹ or $"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-bold"
+                      placeholder="e.g. ₹"
                       value={formData.currencySymbol}
                       onChange={e => setFormData({ ...formData, currencySymbol: e.target.value })}
                     />
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Default Bank</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Default Bank</label>
                     <select
-                      className="input w-full"
+                      className="input w-full bg-slate-50 border-slate-200"
                       value={formData.defaultBankId}
                       onChange={e => setFormData({ ...formData, defaultBankId: e.target.value })}
                     >
-                      <option value="">Select Default Bank</option>
-                      {banks.map(bank => (
-                        <option key={bank.id} value={bank.id}>{bank.name} - {bank.accountNumber}</option>
-                      ))}
+                      <option value="">Select Bank</option>
+                      {banks.map(b => <option key={b.id} value={b.id}>{b.name} ({b.accountNumber.slice(-4)})</option>)}
                     </select>
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Cash Limit (₹)</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Bill Date</label>
+                    <input
+                      type="date"
+                      className="input w-full bg-primary/5 border-primary/20 font-bold"
+                      value={formData.billDate}
+                      onChange={e => setFormData({ ...formData, billDate: e.target.value })}
+                    />
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Calculation Profile</label>
+                    <select
+                      className="input w-full bg-slate-50 border-slate-200"
+                      value={formData.calculationProfileId}
+                      onChange={e => setFormData({ ...formData, calculationProfileId: e.target.value })}
+                    >
+                      <option value="">Select Profile</option>
+                      {calculationProfiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Cash Limit (₹)</label>
                     <input
                       type="number"
-                      className="input w-full"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white"
                       placeholder="0.00"
                       value={formData.cashLimit}
                       onChange={e => setFormData({ ...formData, cashLimit: e.target.value })}
@@ -639,10 +879,10 @@ export default function Branches() {
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Cash Refund Limit (₹)</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Refund Limit (₹)</label>
                     <input
                       type="number"
-                      className="input w-full"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white"
                       placeholder="0.00"
                       value={formData.refundLimit}
                       onChange={e => setFormData({ ...formData, refundLimit: e.target.value })}
@@ -650,46 +890,168 @@ export default function Branches() {
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Current Bill Date</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Own Gold Cash %</label>
                     <input
-                      type="date"
-                      className="input w-full"
-                      value={formData.billDate}
-                      onChange={e => setFormData({ ...formData, billDate: e.target.value })}
+                      type="number"
+                      step="0.01"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-bold text-blue-700 placeholder-blue-300"
+                      placeholder="e.g. 2.00"
+                      value={formData.ownGoldCashPercent}
+                      onChange={e => setFormData({ ...formData, ownGoldCashPercent: e.target.value })}
                     />
-                    <p className="text-[10px] text-slate-400 mt-1 italic">Default transaction date for this branch.</p>
                   </div>
 
-                  <div className="col-span-2 flex items-center gap-2 py-2 mt-2">
-                    <label className="relative inline-flex items-center cursor-pointer">
+                  <div className="col-span-2 md:col-span-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Other Gold Cash %</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-bold text-blue-700 placeholder-blue-300"
+                      placeholder="e.g. 5.00"
+                      value={formData.otherGoldCashPercent}
+                      onChange={e => setFormData({ ...formData, otherGoldCashPercent: e.target.value })}
+                    />
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Finess Deduct %</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-bold text-blue-700 placeholder-blue-300"
+                      placeholder="e.g. 3.00"
+                      value={formData.finessDeductPercent}
+                      onChange={e => setFormData({ ...formData, finessDeductPercent: e.target.value })}
+                    />
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Insurance Limit (₹)</label>
+                    <input
+                      type="number"
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-bold"
+                      placeholder="e.g. 50000.00"
+                      value={formData.insuranceLimit}
+                      onChange={e => setFormData({ ...formData, insuranceLimit: e.target.value })}
+                    />
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Barcode Printer</label>
+                    <input
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-bold"
+                      placeholder="e.g. Generic / Text Only"
+                      value={formData.barcodePrinter}
+                      onChange={e => setFormData({ ...formData, barcodePrinter: e.target.value })}
+                    />
+                  </div>
+                  
+                  <div className="col-span-2">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Insurance Company Logo</label>
+                    <div className="flex items-center gap-4">
+                      {formData.insuranceLogoUrl && !formData.insuranceLogo && (
+                        <img 
+                          src={process.env.NEXT_PUBLIC_BASE_URL ? `${process.env.NEXT_PUBLIC_BASE_URL}${formData.insuranceLogoUrl}` : formData.insuranceLogoUrl} 
+                          alt="Current Logo" 
+                          className="w-16 h-16 object-contain border border-slate-200 rounded-lg p-1 bg-white" 
+                        />
+                      )}
+                      {formData.insuranceLogo && (
+                        <div className="w-16 h-16 border border-primary/30 rounded-lg p-1 bg-primary/5 flex items-center justify-center">
+                          <FiCheck className="text-primary text-xl" />
+                        </div>
+                      )}
                       <input
-                        type="checkbox"
-                        id="isActive"
-                        checked={formData.isActive}
-                        onChange={e => setFormData({ ...formData, isActive: e.target.checked })}
-                        className="sr-only peer"
+                        type="file"
+                        accept="image/*"
+                        className="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:uppercase file:tracking-widest file:bg-primary file:text-white hover:file:bg-primary-dark transition-all file:cursor-pointer"
+                        onChange={e => setFormData({ ...formData, insuranceLogo: e.target.files[0] })}
                       />
-                      <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-primary"></div>
-                      <span className="ml-3 text-sm font-medium text-slate-700">Active Status</span>
+                    </div>
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1 flex items-center pt-5">
+                    <label className="flex items-center gap-3 cursor-pointer group">
+                      <div className={`w-12 h-6 rounded-full transition-all relative ${formData.isActive ? 'bg-primary shadow-lg shadow-primary/30' : 'bg-slate-200'}`}>
+                        <div 
+                          className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform duration-300 ${formData.isActive ? 'translate-x-6' : ''}`}
+                        ></div>
+                        <input
+                          type="checkbox"
+                          className="sr-only"
+                          checked={formData.isActive}
+                          onChange={e => setFormData({ ...formData, isActive: e.target.checked })}
+                        />
+                      </div>
+                      <span className="text-xs font-black text-slate-700 uppercase tracking-tighter">Active Status</span>
                     </label>
                   </div>
                 </div>
               )}
 
-              {activeTab === 'sequences' && editingId && (
-                <VoucherSequences branchId={editingId} />
-              )}
-              {activeTab === 'sequences' && !editingId && (
-                <div className="text-center py-10 text-slate-500">
-                  <p>Please save the branch first to configure voucher sequences.</p>
+              {currentStep === 2 && editingId && (
+                <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                  <VoucherSequences branchId={editingId} />
                 </div>
               )}
-
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-                <button type="button" className="btn btn-secondary" onClick={() => { setShowModal(false); setEditingId(null); resetForm(); }}>Cancel</button>
-                <button type="submit" className="btn btn-primary">{editingId ? 'Update Branch' : 'Create Branch'}</button>
-              </div>
+              {currentStep === 2 && !editingId && (
+                <div className="py-20 text-center space-y-4">
+                  <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto border border-amber-100">
+                    <FiInfo className="text-amber-500 text-2xl" />
+                  </div>
+                  <h3 className="font-bold text-slate-800">Save required</h3>
+                  <p className="text-xs text-slate-500">Please save basic details before configuring voucher sequences.</p>
+                </div>
+              )}
             </form>
+          </div>
+
+            <div className="px-8 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0">
+              <button 
+                type="button" 
+                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${currentStep === 0 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-500 hover:bg-slate-200 hover:text-slate-800 bg-white border border-slate-200 shadow-sm'}`}
+                onClick={() => currentStep > 0 && setCurrentStep(currentStep - 1)}
+                disabled={currentStep === 0}
+              >
+                <FiArrowLeft /> Back
+              </button>
+              
+              <div className="flex gap-3">
+                <button 
+                  type="button"
+                  onClick={() => { setShowModal(false); setEditingId(null); resetForm(); }}
+                  className="px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-all"
+                >
+                  Cancel
+                </button>
+                {currentStep < 2 ? (
+                  <button 
+                    type="button" 
+                    disabled={isSaving}
+                    className={`flex items-center gap-2 px-8 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl transition-all ${isSaving ? 'opacity-70 cursor-wait' : (!editingId && currentStep === 1) ? 'bg-emerald-600 text-white shadow-emerald-900/20' : 'bg-slate-900 text-white shadow-slate-900/20'} hover:scale-[1.02] active:scale-95`}
+                    onClick={async () => {
+                      if (currentStep === 1 && !editingId) {
+                        const saved = await handleSubmit(null, false);
+                        if (saved) setCurrentStep(2);
+                      } else {
+                        setCurrentStep(currentStep + 1);
+                      }
+                    }}
+                  >
+                    {isSaving ? <><div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> Saving...</> : (!editingId && currentStep === 1) ? 'Save & Configure Sequences' : 'Next Step'} <FiArrowRight />
+                  </button>
+                ) : (
+                  <button 
+                    type="button" 
+                    onClick={() => handleSubmit(null, true)}
+                    disabled={isSaving}
+                    className={`flex items-center gap-2 px-10 py-2.5 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all ${isSaving ? 'opacity-70 cursor-wait' : ''}`}
+                  >
+                    {isSaving ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> Saving...</> : <><FiCheck /> Complete Setup</>}
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}

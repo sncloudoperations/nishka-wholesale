@@ -732,7 +732,7 @@ export default function NewPOS() {
 
         // 1. Add items from Stock
         aggregatedStock.forEach(s => {
-            if (!seenNames.has(s.productName)) {
+            if (!s.hasBarcode && !seenNames.has(s.productName)) {
                 opts.push({
                     value: s.productName,
                     label: `${s.productName} | Bal: ${s.quantity} ${s.quantity > 1 ? 'Pcs' : 'Pc'} | ${s.grossWeight.toFixed(3)}g`,
@@ -745,7 +745,7 @@ export default function NewPOS() {
 
         // 2. Add remaining items from Products
         products.forEach(p => {
-            if (!seenNames.has(p.name)) {
+            if (!p.hasBarcode && !seenNames.has(p.name)) {
                 opts.push({
                     value: p.name,
                     label: `${p.name} (No Stock)`,

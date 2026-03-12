@@ -55,7 +55,16 @@ exports.createBranch = async (req, res) => {
     return res.status(403).json({ error: 'Only administrators can create branches' });
   }
   try {
-    const { name, address, phone, email, type, storeNumber, cashLimit, refundLimit, state, country, currencySymbol, defaultBankId, gstin, billDate } = req.body;
+    const { 
+      name, address, phone, email, type, storeNumber, cashLimit, refundLimit, 
+      state, country, currencySymbol, defaultBankId, gstin, billDate,
+      ownGoldCashPercent, otherGoldCashPercent, finessDeductPercent,
+      insuranceLimit, barcodePrinter
+    } = req.body;
+    
+    // Handle file upload
+    const insuranceLogoUrl = req.file ? `/uploads/${req.file.filename}` : null;
+    
     const branch = await prisma.branch.create({
       data: {
         name,
@@ -73,7 +82,13 @@ exports.createBranch = async (req, res) => {
         gstin,
         billDate: billDate ? new Date(billDate) : new Date(),
         currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null,
-        calculationProfileId: req.body.calculationProfileId ? parseInt(req.body.calculationProfileId) : null
+        calculationProfileId: req.body.calculationProfileId ? parseInt(req.body.calculationProfileId) : null,
+        ownGoldCashPercent: ownGoldCashPercent ? parseFloat(ownGoldCashPercent) : 0,
+        otherGoldCashPercent: otherGoldCashPercent ? parseFloat(otherGoldCashPercent) : 0,
+        finessDeductPercent: finessDeductPercent ? parseFloat(finessDeductPercent) : 0,
+        insuranceLimit: insuranceLimit ? parseFloat(insuranceLimit) : 0,
+        barcodePrinter: barcodePrinter || null,
+        insuranceLogoUrl: insuranceLogoUrl
       }
     });
     res.status(201).json(branch);
@@ -88,34 +103,50 @@ exports.updateBranch = async (req, res) => {
   const branchId = parseInt(id);
   if (isNaN(branchId)) return res.status(400).json({ message: 'Invalid Branch ID' });
 
-  const { name, address, phone, email, isActive, type, storeNumber, cashLimit, refundLimit, state, country, currencySymbol, defaultBankId, gstin, billDate } = req.body;
+  const { 
+    name, address, phone, email, isActive, type, storeNumber, cashLimit, refundLimit, 
+    state, country, currencySymbol, defaultBankId, gstin, billDate,
+    ownGoldCashPercent, otherGoldCashPercent, finessDeductPercent,
+    insuranceLimit, barcodePrinter
+  } = req.body;
 
   if (req.user.role !== 'admin') {
     return res.status(403).json({ error: 'Only administrators can update branches' });
   }
 
   try {
+    const updateData = {
+      name,
+      address,
+      phone,
+      email,
+      isActive: isActive === 'true' || isActive === true,
+      type,
+      storeNumber,
+      cashLimit: cashLimit ? parseFloat(cashLimit) : 0,
+      refundLimit: refundLimit ? parseFloat(refundLimit) : 0,
+      state,
+      country,
+      currencySymbol,
+      defaultBankId: defaultBankId ? parseInt(defaultBankId) : null,
+      gstin,
+      billDate: billDate ? new Date(billDate) : new Date(),
+      currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null,
+      calculationProfileId: req.body.calculationProfileId ? parseInt(req.body.calculationProfileId) : null,
+      ownGoldCashPercent: ownGoldCashPercent ? parseFloat(ownGoldCashPercent) : 0,
+      otherGoldCashPercent: otherGoldCashPercent ? parseFloat(otherGoldCashPercent) : 0,
+      finessDeductPercent: finessDeductPercent ? parseFloat(finessDeductPercent) : 0,
+      insuranceLimit: insuranceLimit ? parseFloat(insuranceLimit) : 0,
+      barcodePrinter: barcodePrinter || null
+    };
+
+    if (req.file) {
+      updateData.insuranceLogoUrl = `/uploads/${req.file.filename}`;
+    }
+
     const branch = await prisma.branch.update({
       where: { id: branchId },
-      data: {
-        name,
-        address,
-        phone,
-        email,
-        isActive,
-        type,
-        storeNumber,
-        cashLimit: cashLimit ? parseFloat(cashLimit) : 0,
-        refundLimit: refundLimit ? parseFloat(refundLimit) : 0,
-        state,
-        country,
-        currencySymbol,
-        defaultBankId: defaultBankId ? parseInt(defaultBankId) : null,
-        gstin,
-        billDate: billDate ? new Date(billDate) : new Date(),
-        currentFinancialYearId: req.body.currentFinancialYearId ? parseInt(req.body.currentFinancialYearId) : null,
-        calculationProfileId: req.body.calculationProfileId ? parseInt(req.body.calculationProfileId) : null
-      }
+      data: updateData
     });
     res.json(branch);
   } catch (error) {

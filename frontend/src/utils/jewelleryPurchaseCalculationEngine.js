@@ -37,6 +37,7 @@ const JewelleryPurchaseCalculationEngine = {
         let t = parseFloat(touch) || 0;
         const bR = parseFloat(boardRate) || 0;
         const gP = parseFloat(gstPercent) || 0;
+        const tP = parseFloat(tdsPercent) || 0;
         const sA = parseFloat(stoneAmount) || 0;
         const oC = parseFloat(otherCharges) || 0;
 

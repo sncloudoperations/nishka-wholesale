@@ -27,6 +27,7 @@ export default function AttendanceCalendar() {
         try {
             const month = date.getMonth() + 1;
             const year = date.getFullYear();
+            const res = await api.get(`/hrms/attendance/history?month=${month}&year=${year}&userId=${user.id}`);
             setAttendanceData(res.data.attendance || []);
             setLeaveData(res.data.leaves || []);
             setWeekOffDay(res.data.weekOffDay || 0);
@@ -168,13 +169,17 @@ export default function AttendanceCalendar() {
                                 </div>
                             )}
                         </div>
-                    ) : (
-                        !isWeekOff && !leave && currentDayDate < today && (
-                            <div className="mt-4 flex justify-center">
-                                <span className="text-[10px] text-red-500 font-black tracking-widest bg-red-100 px-2 py-0.5 rounded-full">ABSENT</span>
-                            </div>
-                        )
-                    )}
+                    ) : leave ? (
+                        null
+                    ) : isWeekOff ? (
+                        <div className="mt-4 flex justify-center">
+                            <span className="text-[10px] text-slate-400 font-black tracking-widest bg-slate-100 px-2 py-0.5 rounded-full">WEEK OFF</span>
+                        </div>
+                    ) : currentDayDate < today ? (
+                        <div className="mt-4 flex justify-center">
+                            <span className="text-[10px] text-red-500 font-black tracking-widest bg-red-100 px-2 py-0.5 rounded-full">ABSENT</span>
+                        </div>
+                    ) : null}
                 </div>
             );
         }

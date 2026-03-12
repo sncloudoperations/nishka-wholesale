@@ -127,7 +127,7 @@ export default function Purchase() {
 
   const [supplier, setSupplier] = useState('');
   const [date, setDate] = useState(theme.companyProfile?.billDate ? new Date(theme.companyProfile.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]);
-  const [paymentMethod, setPaymentMethod] = useState('Cash');
+  const [paymentMethod, setPaymentMethod] = useState('Credit');
 
   // New Header Fields
   const [invoiceNo, setInvoiceNo] = useState(''); // Purchase Invoice Number
@@ -317,6 +317,12 @@ export default function Purchase() {
       setBranches(branchRes.data || []);
       setCategories(catRes.data || []);
 
+      // Auto-populate Board Rate from 'Including Tax Rate' (TAX_INCLUSIVE) in Metal Rate Master
+      const inclusiveRateEntry = (rateRes.data || []).find(r => r.purity === 'TAX_INCLUSIVE');
+      if (inclusiveRateEntry) {
+        setBoardRate(parseFloat(inclusiveRateEntry.rate) || 0);
+      }
+
       // Fetch states for supplier creation
       const { data: stateData } = await api.get('/states');
       setStates(stateData);
@@ -370,6 +376,7 @@ export default function Purchase() {
   const filteredPurchases = purchases.filter(p => {
     const matchSearch = (p.supplier?.name || "").toLowerCase().includes(histSearch.toLowerCase()) ||
       (p.voucherNumber || "").toLowerCase().includes(histSearch.toLowerCase()) ||
+      (p.invoiceNumber || "").toLowerCase().includes(histSearch.toLowerCase()) ||
       p.id.toString().includes(histSearch);
 
     const pDate = new Date(p.purchaseDate);
@@ -630,7 +637,7 @@ export default function Purchase() {
 
       const response = await api.post('/purchases', payload);
 
-      toast.success(`Purchase Saved! Voucher: ${response.data.voucherNumber || 'N/A'}`);
+      toast.success(`Purchase Saved! Number: ${response.data.invoiceNumber || response.data.voucherNumber || 'N/A'}`);
 
       // Reset
       setRows([]);
@@ -746,8 +753,8 @@ export default function Purchase() {
   const grandTotal = rows.reduce((acc, row) => acc + (parseFloat(row.totalAmount) || 0), 0);
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-8">
+    <div className="flex flex-col h-[calc(100vh-64px)] overflow-hidden bg-slate-50 p-4 sm:p-6">
+      <div className="flex-none flex justify-between items-center mb-6 px-1">
         <div>
           <h1 className="text-xl font-semibold tracking-tighter text-primary uppercase">Purchase Entry</h1>
           <p className="text-slate-500 text-[11px] mt-1 font-semibold tracking-wide uppercase opacity-70">Inventory Management System</p>
@@ -765,7 +772,7 @@ export default function Purchase() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-6 mb-6 border-b border-slate-200">
+      <div className="flex-none flex gap-6 mb-4 border-b border-slate-200 px-1">
         <button
           onClick={() => setActiveTab('entry')}
           className={`pb-2 px-1 font-semibold uppercase tracking-widest flex items-center gap-2 transition-all border-b-2 ${activeTab === 'entry' ? 'border-primary text-primary text-[11px]' : 'border-transparent text-slate-400 hover:text-slate-600 text-[11px]'}`}
@@ -781,7 +788,7 @@ export default function Purchase() {
       </div>
 
       {activeTab === 'entry' ? (
-        <div className="flex flex-col h-[calc(100vh-140px)] overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-hidden">
           {/* Top Toolbar */}
           <div className="bg-white p-2 rounded-xl border-slate-200 border shadow-sm mb-3 flex items-center justify-between">
             <div className="flex gap-2">
@@ -804,7 +811,7 @@ export default function Purchase() {
             </div>
             <div className="flex gap-4 items-center">
               <div className="flex flex-col items-end mr-4">
-                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-0.5">Global Rate (24K)</span>
+                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-0.5">Global Rate (Inc. Tax)</span>
                 <div className="flex items-center gap-1">
                   <span className="text-primary font-semibold text-[11px]">₹</span>
                   <input
@@ -914,7 +921,6 @@ export default function Purchase() {
                     value={paymentMethod}
                     onChange={e => setPaymentMethod(e.target.value)}
                   >
-                    <option value="Cash">Cash Transaction</option>
                     <option value="Credit">Credit Transaction</option>
                   </select>
                 </div>
@@ -1188,7 +1194,7 @@ export default function Purchase() {
           </div>
 
           {/* Horizontal Footer Summary Bar - Aligned with POS */}
-          <div className="bg-white border-t border-slate-300 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+          <div className="flex-none bg-white border-t border-slate-300 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-4 py-3 gap-4" style={{ backgroundColor: theme.primaryColor, color: 'white' }}>
               
               <div className="flex flex-wrap gap-3 items-center">
@@ -1247,10 +1253,10 @@ export default function Purchase() {
 
               {/* Net Total & Actions */}
               <div className="flex items-center gap-4 border-t lg:border-t-0 border-white/10 pt-3 lg:pt-0">
-                <div className="flex flex-col items-end mr-2">
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/60 leading-none mb-1">Net Balance Due</span>
-                  <span className="text-3xl font-black tracking-tighter font-mono leading-none drop-shadow-md">
-                    ₹ {(() => {
+                <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4 mr-2">
+                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-white/60 whitespace-nowrap">Net Balance Due</span>
+                  <span className="text-xl sm:text-2xl font-bold tracking-tight font-mono leading-none drop-shadow-sm">
+                    ₹{(() => {
                       const baseTotal = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0);
                       const tdsTotal = rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0);
                       const rOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(baseTotal - tdsTotal) - (baseTotal - tdsTotal));
@@ -1277,17 +1283,15 @@ export default function Purchase() {
                         ? 'bg-white text-slate-900 hover:bg-slate-100 active:scale-95'
                         : 'bg-white/10 text-white/40 cursor-not-allowed border border-white/5'}`}
                   >
-                    <FiSave size={14} />
-                    Complete Save
+                                    Complete Save
                   </button>
                 </div>
               </div>
-
             </div>
           </div>
         </div>
       ) : (
-        <div>
+        <div className="flex-1 flex flex-col overflow-hidden">
           {/* Filters */}
           <div className="card mb-4 border-0 shadow-sm bg-white p-4 rounded-xl flex flex-wrap gap-4 items-end">
             <div className="min-w-[150px]">
@@ -1344,7 +1348,8 @@ export default function Purchase() {
             </button>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <div className="flex-1 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div className="overflow-auto flex-1">
             <table className="w-full text-sm text-left table-auto min-w-[1200px]">
               <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
                 <tr>
@@ -1427,7 +1432,10 @@ export default function Purchase() {
                           )}
                         </td>
                         <td className="p-3 font-semibold text-[11px] whitespace-nowrap">{new Date(p.purchaseDate).toLocaleDateString()}</td>
-                        <td className="p-3 font-black text-primary text-[11px] whitespace-nowrap">{p.voucherNumber || `PUR-${p.id}`}</td>
+                        <td className="p-3 font-black text-primary text-[11px] whitespace-nowrap">
+                          {p.invoiceNumber || `PUR-${p.id}`}
+                          {p.voucherNumber && <span className="block text-[9px] text-slate-400 font-bold opacity-70 leading-none mt-0.5">FIN: {p.voucherNumber}</span>}
+                        </td>
                         <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{p.branch?.name || "-"}</td>
                         <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{p.supplier?.name || "Unknown"}</td>
                         <td className="p-3 text-right font-semibold text-slate-600 text-[11px]">{grossWt.toFixed(3)}</td>
@@ -1470,8 +1478,8 @@ export default function Purchase() {
             </table>
           </div>
         </div>
-      )
-      }
+      </div>
+    )}
 
       {/* Details Modal */}
       {

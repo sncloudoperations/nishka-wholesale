@@ -288,6 +288,41 @@ export default function MyProfile() {
 
                     <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100">
                         <h3 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-3 mb-8">
+                            <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center text-orange-500">
+                                <FiClock size={20} />
+                            </div>
+                            Recent Punching Details
+                        </h3>
+                        <div className="space-y-4">
+                            {(!profile.biometricLogs || profile.biometricLogs.length === 0) ? (
+                                <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">No punches recorded recently</p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {profile.biometricLogs.map((log, idx) => (
+                                        <div key={log.id} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100 transition-colors">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-lg bg-white shadow-xs flex items-center justify-center">
+                                                    <FiActivity size={14} className="text-orange-400" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs font-bold text-slate-700">{new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
+                                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{formatDate(log.timestamp)}</p>
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <span className="text-[9px] font-black px-2 py-0.5 bg-white border border-slate-200 rounded-full text-slate-500 uppercase tracking-tighter">
+                                                    {log.machine?.name || 'Device'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100">
+                        <h3 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-3 mb-8">
                             <div className="w-10 h-10 rounded-xl bg-pink-50 flex items-center justify-center text-pink-500">
                                 <FiHeart size={20} />
                             </div>

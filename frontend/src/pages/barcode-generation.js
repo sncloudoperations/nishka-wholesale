@@ -1193,12 +1193,12 @@ export default function BarcodeGeneration() {
                             </table>
                         </div>
                         {generatedBarcodes.length > 0 && (
-                            <div className="bg-slate-900 text-white p-5 flex justify-between items-center px-10 border-t border-slate-800">
+                            <div className="text-white p-5 flex justify-between items-center px-10 border-t" style={{ backgroundColor: theme.primaryColor || '#0f172a', borderColor: theme.secondaryColor || '#1e293b' }}>
                                 <div className="flex flex-col">
-                                    <span className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500 mb-1">Session Summary</span>
+                                    <span className="text-[10px] font-black uppercase tracking-[0.25em] text-white/50 mb-1">Session Summary</span>
                                     <div className="flex items-center gap-3">
-                                        <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-                                        <span className="text-[11px] font-bold text-slate-300 uppercase tracking-widest">Active Barcoding Session</span>
+                                        <div className="h-2 w-2 rounded-full bg-white animate-pulse" />
+                                        <span className="text-[11px] font-bold text-white/80 uppercase tracking-widest">Active Barcoding Session</span>
                                     </div>
                                 </div>
                                 <div className="flex gap-12">

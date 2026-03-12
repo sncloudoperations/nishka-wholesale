@@ -101,7 +101,7 @@ export default function AttendanceSheet() {
         if (leave) return leave.leaveType?.name || 'LEAVE';
 
         const isWeekOff = currentDate.getDay() === (user.weekOffDay ?? 0);
-        if (isWeekOff) return 'WEEKEND';
+        if (isWeekOff) return 'WEEK OFF';
 
         return 'ABSENT';
     };
@@ -111,7 +111,7 @@ export default function AttendanceSheet() {
             case 'PRESENT': return 'text-primary bg-primary-light/10';
             case 'HALF_DAY': return 'text-amber-500 bg-amber-50';
             case 'ABSENT': return 'text-red-500 bg-red-50';
-            case 'WEEKEND': return 'text-slate-400 bg-slate-50';
+            case 'WEEK OFF': return 'text-slate-400 bg-slate-50';
             default: return 'text-blue-500 bg-blue-50'; // Leaves
         }
     };
@@ -188,7 +188,7 @@ export default function AttendanceSheet() {
                                                     {status === 'PRESENT' ? <FiCheck size={12} /> :
                                                         status === 'ABSENT' ? <FiX size={12} /> :
                                                             status === 'HALF_DAY' ? <FiMinus size={12} /> :
-                                                                status === 'WEEKEND' ? '' : status.charAt(0)}
+                                                                status === 'WEEK OFF' ? '' : status.charAt(0)}
                                                 </div>
                                             </td>
                                         );

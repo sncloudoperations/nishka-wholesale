@@ -137,7 +137,7 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
         if (!hasAccessibleItems) return;
 
         allItems.forEach(item => {
-          const hasAccess = hasFullGroupAccess || allowedModules.includes(`${group.title}:${item.name}`);
+          const hasAccess = user.role === 'admin' || hasFullGroupAccess || allowedModules.includes(`${group.title}:${item.name}`);
           if (hasAccess && item.name.toLowerCase().includes(searchTerm.toLowerCase())) {
             results.push({ ...item, group: group.title });
           }
@@ -154,7 +154,7 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
     const hasFullGroupAccess = allowedModules.includes(group.title);
 
     const filterItems = (items) => items?.filter(item => {
-      if (hasFullGroupAccess) return true;
+      if (user.role === 'admin' || hasFullGroupAccess) return true;
       if (allowedModules.includes(`${group.title}:${item.name}`)) return true;
       return false;
     }) || [];

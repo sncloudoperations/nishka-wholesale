@@ -20,7 +20,7 @@ export default function Employees() {
         username: '', name: '', password: '', role: 'staff', branchId: '', allowedModules: [], incentivePercentage: 0,
         designation: '', department: '', joiningDate: '', basicSalary: 0, labourRule: '', nationalId: '',
         employeeCode: '', bankName: '', accountNumber: '', ifscCode: '', branchName: '',
-        terminalIds: [], dob: '', weddingDate: '',
+        terminalIds: [], dob: '', weddingDate: '', address: '', email: '',
         weekOffDay: 0,
         biometricId: '',
         familyDetails: [],
@@ -187,7 +187,7 @@ export default function Employees() {
             username: '', name: '', password: '', role: 'staff', branchId: u?.branchId || '', allowedModules: [], incentivePercentage: 0,
             designation: '', department: '', joiningDate: '', basicSalary: 0, labourRule: '', nationalId: '',
             employeeCode: '', bankName: '', accountNumber: '', ifscCode: '', branchName: '',
-            terminalIds: [], dob: '', weddingDate: '',
+            terminalIds: [], dob: '', weddingDate: '', address: '', email: '',
             weekOffDay: 0,
             biometricId: '',
             familyDetails: [],
@@ -286,6 +286,8 @@ export default function Employees() {
             terminalIds: user.terminals?.map(t => t.id) || [],
             dob: user.employeeProfile?.dob ? user.employeeProfile.dob.split('T')[0] : '',
             weddingDate: user.employeeProfile?.weddingDate ? user.employeeProfile.weddingDate.split('T')[0] : '',
+            address: user.employeeProfile?.address || '',
+            email: user.employeeProfile?.email || '',
             weekOffDay: user.weekOffDay ?? 0,
             biometricId: user.employeeProfile?.biometricId || '',
             familyDetails: user.employeeProfile?.familyDetails || [],
@@ -515,6 +517,18 @@ export default function Employees() {
                                             </div>
                                         )}
 
+                                        {user.employeeProfile?.email && (
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center text-slate-400">
+                                                    <span className="font-serif italic text-[14px] leading-none">@</span>
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Email</p>
+                                                    <p className="text-[11px] font-bold text-slate-700 truncate">{user.employeeProfile.email}</p>
+                                                </div>
+                                            </div>
+                                        )}
+
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center text-slate-400">
                                                 <FiCalendar size={14} />
@@ -572,6 +586,7 @@ export default function Employees() {
                                     <th>Role</th>
                                     <th>Designation</th>
                                     <th>Department</th>
+                                    <th>Email</th>
                                     <th>Terminals</th>
                                     <th>Joined Date</th>
                                     <th>DOB</th>
@@ -630,6 +645,13 @@ export default function Employees() {
                                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-100">
                                                     {user.employeeProfile.department.name}
                                                 </span>
+                                            ) : (
+                                                <span className="text-slate-400 text-xs">-</span>
+                                            )}
+                                        </td>
+                                        <td className="text-slate-600">
+                                            {user.employeeProfile?.email ? (
+                                                <span className="text-xs">{user.employeeProfile.email}</span>
                                             ) : (
                                                 <span className="text-slate-400 text-xs">-</span>
                                             )}
@@ -813,6 +835,25 @@ export default function Employees() {
                                                 />
                                             </div>
                                         )}
+                                        <div className="md:col-span-2">
+                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Email Address</label>
+                                            <input
+                                                type="email"
+                                                className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm"
+                                                placeholder="e.g. employee@company.com"
+                                                value={formData.email}
+                                                onChange={e => setFormData({ ...formData, email: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className="md:col-span-2">
+                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Residential Address</label>
+                                            <textarea
+                                                className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm min-h-[80px]"
+                                                placeholder="Enter full address"
+                                                value={formData.address}
+                                                onChange={e => setFormData({ ...formData, address: e.target.value })}
+                                            />
+                                        </div>
                                     </div>
 
                                     <div className="space-y-4">
@@ -999,6 +1040,18 @@ export default function Employees() {
                                             value={formData.basicSalary}
                                             onChange={e => setFormData({ ...formData, basicSalary: e.target.value })}
                                         />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Weekly Off Day</label>
+                                        <select
+                                            className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                                            value={formData.weekOffDay}
+                                            onChange={e => setFormData({ ...formData, weekOffDay: parseInt(e.target.value) })}
+                                        >
+                                            {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((day, i) => (
+                                                <option key={i} value={i}>{day}</option>
+                                            ))}
+                                        </select>
                                     </div>
                                     <div>
                                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">National ID</label>

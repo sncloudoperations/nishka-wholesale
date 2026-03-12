@@ -12,11 +12,13 @@ import { useReactToPrint } from 'react-to-print';
 import EstimatePrint from '@/components/EstimatePrint';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import OtherChargesModal from '@/components/OtherChargesModal';
+import OldGoldModal from '@/components/pos/OldGoldModal';
+import BulkItemModal from '@/components/pos/BulkItemModal';
 import {
     FaSave, FaEdit, FaTrash, FaBarcode, FaCalendarAlt, FaSync, FaTimes,
     FaPlus, FaPrint, FaCalculator, FaCog, FaLayerGroup, FaSearch,
     FaChevronDown, FaChevronUp, FaMapMarkerAlt, FaChartLine, FaUserTie,
-    FaUserCircle, FaWallet, FaPhone, FaUser, FaTag, FaEye, FaSearchPlus, FaCheckCircle, FaUndo, FaExclamationTriangle
+    FaUserCircle, FaWallet, FaPhone, FaUser, FaTag, FaEye, FaSearchPlus, FaCheckCircle, FaUndo, FaExclamationTriangle, FaGem
 } from 'react-icons/fa';
 
 export default function NewPOS() {
@@ -130,6 +132,10 @@ export default function NewPOS() {
 
     const [otherCharges, setOtherCharges] = useState([]);
     const [showOtherChargesModal, setShowOtherChargesModal] = useState(false);
+    const [showBulkItemModal, setShowBulkItemModal] = useState(false);
+    const [oldGoldItems, setOldGoldItems] = useState([]);
+    const [oldGoldMode, setOldGoldMode] = useState('EXCHANGE'); // 'EXCHANGE' | 'CASH'
+    const [showOldGoldModal, setShowOldGoldModal] = useState(false);
 
     const [company, setCompany] = useState(null);
     const [printData, setPrintData] = useState(null);
@@ -747,7 +753,7 @@ export default function NewPOS() {
 
         // 1. Add items from Stock
         aggregatedStock.forEach(s => {
-            if (!seenNames.has(s.productName)) {
+            if (!s.hasBarcode && !seenNames.has(s.productName)) {
                 opts.push({
                     value: s.productName,
                     label: `${s.productName} | Bal: ${s.quantity} ${s.quantity > 1 ? 'Pcs' : 'Pc'} | ${s.grossWeight.toFixed(3)}g`,
@@ -760,7 +766,7 @@ export default function NewPOS() {
 
         // 2. Add remaining items from Products
         products.forEach(p => {
-            if (!seenNames.has(p.name)) {
+            if (!p.hasBarcode && !seenNames.has(p.name)) {
                 opts.push({
                     value: p.name,
                     label: `${p.name} (No Stock)`,
@@ -889,12 +895,13 @@ export default function NewPOS() {
             if (!headerData.customerId) return toast.error("Select Customer");
             if (!headerData.salesmanId) return toast.error("Select Salesman");
             if (items.length === 0) return toast.error("No Items");
-            if (!headerData.boardRate || parseFloat(headerData.boardRate) <= 0) {
-                return toast.error("Gold Rate (99.5) is required for calculation");
-            }
+
 
             const finalStatus = overrideStatus || (headerData.isEstimate ? 'ESTIMATE' : 'DRAFT');
 
+            const oldGoldAmount = oldGoldMode === 'EXCHANGE'
+                ? oldGoldItems.reduce((sum, o) => sum + (parseFloat(o.amount) || 0), 0)
+                : 0;
             const payload = {
                 ...headerData,
                 items: items,
@@ -902,7 +909,10 @@ export default function NewPOS() {
                 id: headerData.id, // Include ID for updates
                 requestId: activeRequestId, // Mark approval as consumed
                 otherCharges: otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0),
-                otherChargeDetails: otherCharges
+                otherChargeDetails: otherCharges,
+                oldGoldAmount,
+                oldGoldMode,
+                oldGoldData: oldGoldItems.length > 0 ? oldGoldItems : null
             };
 
             const res = await api.post('/new-pos/sales', payload);
@@ -919,6 +929,8 @@ export default function NewPOS() {
             setPrintData({ sale: res.data, company });
 
             // Clear Draft
+            setOldGoldItems([]);
+            setOldGoldMode('EXCHANGE');
             localStorage.removeItem('pos_header_draft');
             localStorage.removeItem('pos_items_draft');
             localStorage.removeItem('pos_other_charges_draft');
@@ -938,8 +950,9 @@ export default function NewPOS() {
             }));
             lastLoadedId.current = null;
         } catch (error) {
-            console.error(error);
-            toast.error(error.response?.data?.error || "Save Failed");
+            console.error('POS Save Error:', error.response?.data || error.message);
+            const errMsg = error.response?.data?.error || error.response?.data?.message || error.message || "Save Failed";
+            toast.error(errMsg);
         }
     };
 
@@ -1416,6 +1429,18 @@ export default function NewPOS() {
                         <FaLayerGroup size={11} /> CHARGES
                     </button>
                     <button
+                        onClick={() => setShowOldGoldModal(true)}
+                        className="px-4 h-7 rounded font-bold flex items-center gap-2 text-xs transition-all border"
+                        style={
+                            oldGoldItems.length > 0
+                                ? { backgroundColor: theme.primaryColor, color: 'white', borderColor: theme.primaryColor }
+                                : { backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor, borderColor: `${theme.primaryColor}40` }
+                        }
+                        title="Customer Old Gold Exchange"
+                    >
+                        <FaGem size={11} /> OLD GOLD{oldGoldItems.length > 0 ? ` (₹${oldGoldItems.reduce((s,o) => s + parseFloat(o.amount||0),0).toFixed(0)})` : ''}
+                    </button>
+                    <button
                         onClick={handleReset}
                         className="bg-red-50 text-red-600 px-4 h-7 rounded hover:bg-red-100 font-bold flex items-center gap-2 text-xs transition-colors border border-red-200"
                     >
@@ -1484,247 +1509,17 @@ export default function NewPOS() {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                        {/* Input Row */}
-                        {/* Input Row - Main */}
-                        <tr className="bg-yellow-50/40 min-h-[32px] border-b border-gray-100 font-bold">
-                            <td className="p-0 text-center font-bold text-yellow-600 align-middle">+</td>
-                            <td className="p-0 text-center text-gray-400 align-middle text-[10px]">New</td>
-                            <td className="p-0 py-1">
-                                <div className="flex flex-col gap-1 px-1">
-                                    <div className="flex items-center gap-1 h-[28px]">
-                                        <SearchableSelect
-                                            variant="grid"
-                                            options={productOptions}
-                                            value={currentItem.productName}
-                                            onChange={(val, opt) => {
-                                                if (opt.type === 'stock') {
-                                                    const s = opt.data;
-                                                    setCurrentItem(prev => ({
-                                                        ...prev,
-                                                        productId: s.productId,
-                                                        productName: s.productName,
-                                                        barcodeNo: s.hasBarcode ? s.barcodeNo : '',
-                                                        categoryName: s.categoryName,
-                                                        modelName: s.modelName,
-                                                        gstRate: s.gstRate,
-                                                        productImageUrl: s.productImageUrl,
-                                                        modelImageUrl: s.modelImageUrl,
-                                                        grossWeight: s.hasBarcode ? s.grossWeight : '',
-                                                        netWeight: s.hasBarcode ? s.netWeight : '',
-                                                        stoneWeight: s.hasBarcode ? s.stoneWeight : '',
-                                                        productTouch: s.baseTouch || s.touch,
-                                                        salesTouch: s.touch,
-                                                        stoneCharge: s.hasBarcode ? s.stoneCharge : '',
-                                                        makingCharge: s.makingCharge || s.productModels?.[0]?.makingChargePerGram || s.makingChargePerGram || '',
-                                                        quantity: 1,
-
-                                                        // Advanced Pricing
-                                                        makingChargePercent: s.productModels?.[0]?.makingChargePercent || s.product?.productModels?.[0]?.makingChargePercent || s.makingChargePercent || '',
-                                                        makingChargePerGram: s.productModels?.[0]?.makingChargePerGram || s.product?.productModels?.[0]?.makingChargePerGram || s.makingChargePerGram || s.makingCharge || '',
-                                                        makingChargeFixed: s.productModels?.[0]?.makingChargeFixed || s.product?.productModels?.[0]?.makingChargeFixed || s.makingChargeFixed || '',
-                                                        mrpRate: s.productModels?.[0]?.mrpRate || s.product?.productModels?.[0]?.mrpRate || s.mrpRate || '',
-                                                        isMrpTaxInclusive: s.productModels?.[0]?.isMrpTaxInclusive ?? s.product?.productModels?.[0]?.isMrpTaxInclusive ?? s.isMrpTaxInclusive ?? true,
-                                                        useTouchCalculation: s.productModels?.[0]?.useTouchCalculation ?? s.product?.productModels?.[0]?.useTouchCalculation ?? s.useTouchCalculation ?? true,
-                                                        modelMakingSpec: (s.productModels?.[0]?.mrpRate || s.product?.productModels?.[0]?.mrpRate) ? `₹${s.productModels?.[0]?.mrpRate || s.product?.productModels?.[0]?.mrpRate} MRP` :
-                                                            ((s.productModels?.[0]?.makingChargeFixed || s.product?.productModels?.[0]?.makingChargeFixed) ? `₹${s.productModels?.[0]?.makingChargeFixed || s.product?.productModels?.[0]?.makingChargeFixed} Fixed` :
-                                                                ((s.productModels?.[0]?.makingChargePercent || s.product?.productModels?.[0]?.makingChargePercent) ? `${s.productModels?.[0]?.makingChargePercent || s.product?.productModels?.[0]?.makingChargePercent}% Percent` :
-                                                                    ((s.productModels?.[0]?.makingChargePerGram || s.product?.productModels?.[0]?.makingChargePerGram) ? `₹${s.productModels?.[0]?.makingChargePerGram || s.product?.productModels?.[0]?.makingChargePerGram}/g` :
-                                                                        (s.productModels?.[0]?.useTouchCalculation || s.product?.productModels?.[0]?.useTouchCalculation ? 'Touch Based' : '')))),
-                                                    }));
-                                                } else {
-                                                    const prod = opt.data;
-                                                    setCurrentItem(prev => ({
-                                                        ...prev,
-                                                        productId: prod?.id || '',
-                                                        productName: val,
-                                                        barcodeNo: '',
-                                                        categoryName: prod?.category?.name || prod?.categoryName,
-                                                        modelName: prod?.productModels?.[0]?.name,
-                                                        gstRate: prod?.taxRate || prod?.taxPercent || 0,
-                                                        productImageUrl: prod?.imageUrl,
-                                                        modelImageUrl: prod?.productModels?.[0]?.imageUrl,
-                                                        grossWeight: '',
-                                                        netWeight: '',
-                                                        stoneWeight: '',
-                                                        makingCharge: prod?.productModels?.[0]?.makingChargePerGram || '',
-                                                        quantity: 1,
-
-                                                        // Advanced Pricing
-                                                        makingChargePercent: prod?.productModels?.[0]?.makingChargePercent || '',
-                                                        makingChargePerGram: prod?.productModels?.[0]?.makingChargePerGram || '',
-                                                        makingChargeFixed: prod?.productModels?.[0]?.makingChargeFixed || '',
-                                                        mrpRate: prod?.productModels?.[0]?.mrpRate || '',
-                                                        isMrpTaxInclusive: prod?.productModels?.[0]?.isMrpTaxInclusive ?? true,
-                                                        useTouchCalculation: prod?.productModels?.[0]?.useTouchCalculation ?? true,
-                                                        modelMakingSpec: prod?.productModels?.[0]?.mrpRate ? `₹${prod.productModels[0].mrpRate} MRP` :
-                                                            (prod?.productModels?.[0]?.makingChargeFixed ? `₹${prod.productModels[0].makingChargeFixed} Fixed` :
-                                                                (prod?.productModels?.[0]?.makingChargePercent ? `${prod.productModels[0].makingChargePercent}% Percent` :
-                                                                    (prod?.productModels?.[0]?.makingChargePerGram ? `₹${prod.productModels[0].makingChargePerGram}/g` :
-                                                                        (prod?.productModels?.[0]?.useTouchCalculation ? 'Touch Based' : '')))),
-                                                    }));
-                                                }
-                                            }}
-                                            placeholder="Search Product / Stock..."
-                                            className="flex-1 text-xs"
-                                        />
-                                        {(currentItem.modelImageUrl || currentItem.productImageUrl) && (
-                                            <button
-                                                onClick={() => setViewingImage(currentItem.modelImageUrl || currentItem.productImageUrl)}
-                                                className="p-1 text-primary hover:opacity-80 hover:bg-primary-light rounded-full transition-all"
-                                                title="View Product Image"
-                                            >
-                                                <FaEye size={14} />
-                                            </button>
-                                        )}
-                                    </div>
-                                    {(currentItem.categoryName || currentItem.modelName) && (
-                                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                                            {currentItem.categoryName && (
-                                                <span className="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border border-slate-300">
-                                                    {currentItem.categoryName}
-                                                </span>
-                                            )}
-                                            {currentItem.modelName && (
-                                                <span className="bg-primary-light text-primary px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border border-primary/20">
-                                                    {currentItem.modelName}
-                                                </span>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                            </td>
-                            <td className="p-0"><input disabled placeholder="Scan" className="w-full h-full bg-transparent outline-none px-2 text-xs text-gray-400 placeholder-gray-300" /></td>
-                            <td className="p-0"><input name="quantity" value={currentItem.quantity} onChange={handleCurrentItemChange} type="number" className="w-full h-full text-center bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 text-xs font-semibold" /></td>
-                            <td className="p-0"><input name="grossWeight" value={currentItem.grossWeight} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs font-bold" placeholder="0.000" /></td>
-                            <td className="p-0"><input name="productTouch" value={currentItem.productTouch} onChange={handleCurrentItemChange} className="w-full h-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs" placeholder="Base" /></td>
-                            <td className="p-0">
-                                <div className="flex flex-col items-center justify-center h-full">
-                                    <input
-                                        name="salesTouch"
-                                        value={currentItem.salesTouch}
-                                        onChange={handleCurrentItemChange}
-                                        disabled={!currentItem.useTouchCalculation}
-                                        className={`w-full text-right bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-yellow-400 px-2 text-xs transition-all ${!currentItem.useTouchCalculation ? 'bg-gray-100/50 cursor-not-allowed opacity-30 h-4' : 'font-bold text-primary h-full'}`}
-                                        placeholder={currentItem.useTouchCalculation ? "SKU" : "N/A"}
-                                    />
-                                    {!currentItem.id && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setCurrentItem(prev => ({ ...prev, useTouchCalculation: !prev.useTouchCalculation }))}
-                                            className={`text-[7px] font-black uppercase px-1 rounded transition-all ${currentItem.useTouchCalculation ? 'text-primary bg-primary/10' : 'text-gray-400 bg-gray-100'}`}
-                                        >
-                                            {currentItem.useTouchCalculation ? 'Touch' : 'Manual'}
-                                        </button>
-                                    )}
-                                </div>
-                            </td>
-                            <td className="p-0 px-2 text-right font-bold text-gray-700 align-middle text-xs">{liveItem.netWeight ? Number(liveItem.netWeight).toFixed(3) : ''}</td>
-                            <td
-                                className={`p-0 px-2 text-right font-bold align-middle text-xs transition-all ${stockShortage && stockShortage.type === 'WT' ? 'bg-red-50 text-red-300 cursor-not-allowed' : 'text-yellow-700 cursor-pointer hover:bg-yellow-100'}`}
-                                onClick={stockShortage && stockShortage.type === 'WT' ? null : handleAddItem}
-                            >
-                                {liveItem.grandTotal ? Number(liveItem.grandTotal).toFixed(2) : <span className="text-gray-400 text-[10px] uppercase font-bold">Add</span>}
-                            </td>
-
-                        </tr>
-                        {/* Input Row - Details (Always Visible for Entry) */}
-                        <tr className="bg-yellow-50/20 border-b border-gray-200">
-                            <td colSpan="12" className="px-8 py-1.5">
-                                <div className="flex items-center gap-6 text-[11px] text-gray-600">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-bold text-gray-400 uppercase text-[9px]">Rate:</span>
-                                        <span className="font-mono font-bold text-gray-800 bg-white px-2 py-0.5 rounded border">{headerData.boardRate}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-bold text-gray-400 uppercase text-[9px]">St.Wt:</span>
-                                        <input name="stoneWeight" value={currentItem.stoneWeight} onChange={handleCurrentItemChange} className="w-16 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0.00" />
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-bold text-gray-400 uppercase text-[9px]">St.Amt:</span>
-                                        <input name="stoneCharge" value={currentItem.stoneCharge} onChange={handleCurrentItemChange} className="w-16 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0" />
-                                    </div>
-                                    <div className={`flex items-center gap-2 px-2 py-0.5 rounded transition-all ${!currentItem.useTouchCalculation ? 'bg-primary-light ring-1 ring-primary/30' : ''}`}>
-                                        <span className={`font-bold uppercase text-[9px] ${!currentItem.useTouchCalculation ? 'text-primary' : 'text-gray-400'}`}>MC /g:</span>
-                                        <input
-                                            name="makingCharge"
-                                            value={currentItem.makingCharge}
-                                            onChange={handleCurrentItemChange}
-                                            disabled={currentItem.useTouchCalculation}
-                                            className={`w-14 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono transition-all ${!currentItem.useTouchCalculation ? 'border-primary ring-1 ring-primary/20 font-black text-primary' : ''}`}
-                                            placeholder="0"
-                                        />
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                        <span className="font-bold text-gray-400 uppercase text-[9px]">MC %:</span>
-                                        <input name="makingChargePercent" value={currentItem.makingChargePercent} onChange={handleCurrentItemChange} disabled={currentItem.useTouchCalculation} className="w-12 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0%" />
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                        <span className="font-bold text-gray-400 uppercase text-[9px]">Piece:</span>
-                                        <input name="makingChargeFixed" value={currentItem.makingChargeFixed} onChange={handleCurrentItemChange} disabled={currentItem.useTouchCalculation} className="w-16 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="Fixed" />
-                                    </div>
-                                    <div className="flex items-center gap-1.5 border-l pl-2">
-                                        <span className="font-bold text-gray-400 uppercase text-[9px]">MRP:</span>
-                                        <input name="mrpRate" value={currentItem.mrpRate} onChange={handleCurrentItemChange} disabled={currentItem.useTouchCalculation} className="w-20 h-6 border rounded px-1 text-right bg-white focus:ring-1 focus:ring-yellow-400 font-mono" placeholder="0.00" />
-                                        <button
-                                            type="button"
-                                            disabled={currentItem.useTouchCalculation}
-                                            onClick={() => setCurrentItem(prev => ({ ...prev, isMrpTaxInclusive: !prev.isMrpTaxInclusive }))}
-                                            className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase transition-all ${currentItem.isMrpTaxInclusive ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-600'} ${currentItem.useTouchCalculation ? 'opacity-30' : ''}`}
-                                        >
-                                            {currentItem.isMrpTaxInclusive ? 'Incl' : 'Excl'}
-                                        </button>
-                                    </div>
-                                    <div className="flex items-center gap-2 border-l border-gray-200 pl-4">
-                                        <span className="text-[9px] text-gray-400 uppercase font-bold">GSTLS:</span>
-                                        <span className="font-mono font-bold text-gray-700">{liveItem.gstLs ? Number(liveItem.gstLs).toFixed(2) : '0.00'}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 border-l border-gray-200 pl-4">
-                                        <span className="text-[9px] text-gray-400 uppercase font-bold">995:</span>
-                                        <span className="font-mono font-bold text-gray-700">{liveItem.rate995 ? Number(liveItem.rate995).toFixed(2) : '0.00'}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 border-l border-gray-200 pl-4">
-                                        <span className="text-[9px] text-gray-400 uppercase font-bold">Rate:</span>
-                                        <span className="font-mono font-bold text-green-700">{liveItem.metalRate ? Number(liveItem.metalRate).toFixed(2) : '0.00'}</span>
-                                    </div>
-
-                                    <div className="flex items-center gap-4 flex-1">
-                                        {currentItem.productName && (
-                                            <div className="flex flex-wrap gap-2 items-center">
-                                                {aggregatedStock.find(s => s.productName === currentItem.productName) ? (
-                                                    <div className="flex items-center gap-2 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 shadow-sm transition-all hover:bg-blue-100">
-                                                        <span className="text-[10px] font-bold text-blue-600 uppercase tracking-tight">In Stock:</span>
-                                                        <span className="text-[11px] font-medium text-blue-800">
-                                                            {aggregatedStock.find(s => s.productName === currentItem.productName).quantity} Pcs
-                                                        </span>
-                                                        <span className="text-blue-300">|</span>
-                                                        <span className="text-[11px] font-semibold text-blue-900">
-                                                            {aggregatedStock.find(s => s.productName === currentItem.productName).grossWeight.toFixed(3)}g
-                                                        </span>
-                                                    </div>
-                                                ) : (
-                                                    <span className="text-[10px] text-red-500 font-medium italic">No available stock in this branch</span>
-                                                )}
-
-                                                {stockShortage && (
-                                                    <div className={`flex items-center gap-2 px-3 py-1 rounded-lg shadow-sm border animate-pulse ${stockShortage.type === 'WT' ? 'bg-red-600 text-white border-red-700' : 'bg-orange-500 text-white border-orange-600'}`}>
-                                                        <FaExclamationTriangle size={12} className="flex-shrink-0" />
-                                                        <div className="flex flex-col leading-tight">
-                                                            <span className="font-black text-[9px] uppercase tracking-tighter opacity-90">
-                                                                {stockShortage.type === 'WT' ? 'Weight Limit Exceeded!' : 'Insufficient Quantity'}
-                                                            </span>
-                                                            <span className="font-bold text-[11px] whitespace-nowrap">
-                                                                Available: {Number(stockShortage.available).toFixed(stockShortage.type === 'WT' ? 3 : 0)} {stockShortage.unit}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="flex items-center gap-2 ml-auto text-gray-400 font-mono">
-                                        <span className="text-[9px] text-gray-400 uppercase font-bold">Metal Value:</span>
-                                        <span className="text-primary font-bold text-sm">₹{liveItem.metalValue ? Number(liveItem.metalValue).toLocaleString(undefined, { minimumFractionDigits: 2 }) : '0.00'}</span>
-                                    </div>
+                        {/* Add Item Trigger Row */}
+                        <tr
+                            className="border-b cursor-pointer transition-all hover:opacity-90"
+                            style={{ backgroundColor: `${theme.primaryColor}10`, borderColor: `${theme.primaryColor}20` }}
+                            onClick={() => setShowBulkItemModal(true)}
+                        >
+                            <td colSpan={12} className="py-2 px-4">
+                                <div className="flex items-center gap-2" style={{ color: theme.primaryColor }}>
+                                    <span className="text-lg font-black">+</span>
+                                    <span className="text-[11px] font-black uppercase tracking-widest">Add Item</span>
+                                    <span className="ml-auto text-[10px] font-bold opacity-60">Click to open item entry</span>
                                 </div>
                             </td>
                         </tr>
@@ -2077,6 +1872,56 @@ export default function NewPOS() {
                             </tr>
                         ))}
 
+                        {/* Old Gold Rows - shown like return lines */}
+                        {oldGoldItems.length > 0 && oldGoldItems.map((og, ogIndex) => (
+                            <tr key={`og-${ogIndex}`}
+                                className="group border-b min-h-[32px] transition-colors italic"
+                                style={{ backgroundColor: `${theme.primaryColor}08`, borderColor: `${theme.primaryColor}20` }}
+                            >
+                                {/* Delete on LEFT side */}
+                                <td className="px-2 text-center relative">
+                                    <button
+                                        onClick={() => setOldGoldItems(prev => prev.filter((_, i) => i !== ogIndex))}
+                                        className="hidden group-hover:flex items-center justify-center text-red-500 bg-white shadow-md border border-red-100 w-5 h-5 rounded-full hover:scale-110 transition-transform mx-auto"
+                                    >
+                                        <FaTrash size={9} />
+                                    </button>
+                                    <span className="group-hover:hidden" style={{ color: theme.primaryColor }}>
+                                        <FaGem size={10} />
+                                    </span>
+                                </td>
+                                <td className="px-2 text-center text-[10px] uppercase font-bold" style={{ color: `${theme.primaryColor}90` }}>
+                                    {oldGoldMode === 'EXCHANGE' ? 'Exch' : 'Cash'}
+                                </td>
+                                <td className="px-2 py-1" colSpan={2}>
+                                    <div className="flex flex-col gap-0.5">
+                                        <span className="font-bold text-xs tracking-tight" style={{ color: theme.primaryColor }}>
+                                            {og.description || 'Old Gold Item'}
+                                        </span>
+                                        <span className="text-[9px] font-bold uppercase tracking-tighter" style={{ color: `${theme.primaryColor}80` }}>
+                                            OLD GOLD — {oldGoldMode === 'EXCHANGE' ? 'Exchange (Bill Deduction)' : 'Cash Purchase'}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td className="px-2 text-center text-xs font-bold text-gray-500">1</td>
+                                <td className="px-2 text-right font-mono text-gray-600 font-bold text-[11px]">
+                                    {Number(og.grossWeight || 0).toFixed(3)}
+                                </td>
+                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+                                <td className="px-2 text-right font-mono text-gray-600 font-bold text-[11px]">
+                                    {Number(og.netWeight || 0).toFixed(3)}
+                                </td>
+                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+                                <td className="px-2 text-right font-mono font-bold text-[11px]" style={{ color: theme.primaryColor }}>
+                                    -{Number(og.amount || 0).toFixed(0)}
+                                </td>
+                                <td className="px-2 text-right font-black text-xs" style={{ backgroundColor: `${theme.primaryColor}10`, color: theme.primaryColor }}>
+                                    <span className="font-mono">-{Number(og.amount || 0).toFixed(0)}</span>
+                                </td>
+                            </tr>
+                        ))}
+
                     </tbody >
                 </table >
             </div >
@@ -2134,13 +1979,37 @@ export default function NewPOS() {
                                 ₹{totals.grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </div>
                         </div>
+
+                        {/* Old Gold Deduction Display - only in EXCHANGE mode */}
+                        {oldGoldItems.length > 0 && oldGoldMode === 'EXCHANGE' && (() => {
+                            const ogAmt = oldGoldItems.reduce((s,o) => s + parseFloat(o.amount||0), 0);
+                            return (
+                                <div className="flex border border-yellow-300 rounded overflow-hidden h-8">
+                                    <div className="bg-yellow-400/30 px-2 flex items-center border-r border-yellow-300/30 text-[9px] sm:text-[10px] font-bold text-yellow-100 uppercase">Old Gold</div>
+                                    <div className="bg-yellow-300/10 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[70px] sm:min-w-[80px] justify-end font-mono">-₹{ogAmt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                </div>
+                            );
+                        })()}
                     </div>
 
                     <div className="text-right flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-5 border-t border-white/10 pt-2 lg:pt-0 lg:border-t-0">
-                        <div className="text-[10px] sm:text-[11px] text-white/60 font-bold uppercase tracking-widest whitespace-nowrap">Net Balance Due</div>
-                        <div className="text-xl sm:text-2xl font-bold font-mono leading-none tracking-tight text-white drop-shadow-sm">
-                            ₹{totals.grandTotal?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </div>
+                        {(() => {
+                            const ogDeduction = oldGoldMode === 'EXCHANGE'
+                                ? oldGoldItems.reduce((s, o) => s + parseFloat(o.amount || 0), 0)
+                                : 0;
+                            const netBalance = totals.grandTotal - ogDeduction;
+                            const isRefund = netBalance < 0;
+                            return (
+                                <>
+                                    <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest whitespace-nowrap text-white/60">
+                                        {isRefund ? 'Refund Due to Customer' : 'Net Balance Due'}
+                                    </div>
+                                    <div className="text-xl sm:text-2xl font-bold font-mono leading-none tracking-tight text-white drop-shadow-sm">
+                                        {isRefund ? '-' : ''}₹{Math.abs(netBalance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                    </div>
+                                </>
+                            );
+                        })()}
                     </div>
                 </div>
             </div>
@@ -2278,6 +2147,41 @@ export default function NewPOS() {
                             setShowOtherChargesModal(false);
                         }}
                         initialCharges={otherCharges}
+                    />
+                )
+            }
+            {
+                showOldGoldModal && (
+                    <OldGoldModal
+                        isOpen={showOldGoldModal}
+                        onClose={() => setShowOldGoldModal(false)}
+                        onSave={(items, mode) => {
+                            setOldGoldItems(items);
+                            setOldGoldMode(mode || 'EXCHANGE');
+                            setShowOldGoldModal(false);
+                        }}
+                        initialItems={oldGoldItems}
+                        initialMode={oldGoldMode}
+                        boardRate={headerData.boardRate}
+                    />
+                )
+            }
+            {
+                showBulkItemModal && (
+                    <BulkItemModal
+                        isOpen={showBulkItemModal}
+                        onClose={() => setShowBulkItemModal(false)}
+                        onAdd={() => {
+                            handleAddItem();
+                        }}
+                        currentItem={currentItem}
+                        setCurrentItem={setCurrentItem}
+                        handleCurrentItemChange={handleCurrentItemChange}
+                        liveItem={liveItem}
+                        stockShortage={stockShortage}
+                        productOptions={productOptions}
+                        aggregatedStock={aggregatedStock}
+                        headerData={headerData}
                     />
                 )
             }

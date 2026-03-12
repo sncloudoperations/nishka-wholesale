@@ -3,6 +3,9 @@ const posCalculator = require('../services/posCalculatorService');
 const { processSalePosting } = require('../utils/accountingHelper');
 const sequenceUtils = require('../utils/sequenceUtils');
 const StockService = require('../services/stockService');
+const JewelleryValuationEngine = require('../utils/jewelleryValuationEngine');
+const FinancePostingEngine = require('../utils/financePostingEngine');
+const VoucherPostingService = require('../services/voucherPostingService');
 
 // Helper to record history
 const recordBarcodeHistory = async (tx, barcodeId, action, details, userId) => {
@@ -36,7 +39,9 @@ exports.createSale = async (req, res) => {
             paidAmount,
             gstRule, // IGST, CGST_SGST
             status, // DRAFT (Hold) or COMPLETED
-            useTouchCalculation
+            useTouchCalculation,
+            oldGoldData, // Array of old gold items from customer
+            oldGoldAmount // Pre-calculated total old gold value
         } = req.body;
 
         const saleStatus = (status || 'COMPLETED').toUpperCase();
@@ -58,22 +63,19 @@ exports.createSale = async (req, res) => {
                 where: { id: parseInt(transactionTypeId) }
             });
         } else {
-            // Fallback for B2B sales that don't send transactionTypeId explicitly
+            // Fallback: find any 'Sale' type (case-insensitive)
             transType = await prisma.transactionType.findFirst({
-                where: { name: 'SALE' }
+                where: { name: { contains: 'sale', mode: 'insensitive' } }
             });
         }
 
         if (!transType) {
-            return res.status(400).json({ error: "Invalid Transaction Type or 'SALE' not found." });
+            return res.status(400).json({ error: "Invalid Transaction Type or 'SALE' not found in database." });
         }
 
         const finalTransactionTypeId = transType.id;
 
-        // Validate Gold Rate (boardRate) for all items
-        if (!boardRate && items.some(i => !i.boardRate)) {
-            return res.status(400).json({ error: "Gold Rate (99.5) is required for calculation. Please set it in Company Profile or enter manually." });
-        }
+
 
         // 3. Determine Tax Type (Inter/Intra)
         let isInterState = false;
@@ -203,7 +205,8 @@ exports.createSale = async (req, res) => {
                 gstRule,
                 boardRate: parseFloat(boardRate || 0) || 0,
                 roundOffAmount: rOff,
-                useTouchCalculation: useTouch
+                useTouchCalculation: useTouch,
+                oldGoldAmount: oldGoldAmount ? parseFloat(oldGoldAmount) : 0
             };
 
             if (req.body.id) {
@@ -356,11 +359,55 @@ exports.createSale = async (req, res) => {
                 await processStockAndLedger(tx, sale, processedItems, transType, req.user?.id || 1);
             }
 
+            // 6. Create Old Gold Purchase record if old gold data was provided
+            if (oldGoldData && Array.isArray(oldGoldData) && oldGoldData.length > 0 && saleStatus !== 'DRAFT') {
+                const branch = await tx.branch.findUnique({ where: { id: parseInt(branchId) } });
+                const effectiveDate = branch?.billDate || new Date(billDate || Date.now());
+
+                const processedOgItems = oldGoldData
+                    .filter(i => parseFloat(i.amount) > 0)
+                    .map(item => {
+                        const nWt = parseFloat(item.netWeight || 0);
+                        const touch = parseFloat(item.touch || 0);
+                        const pureWt = (nWt * touch) / 100;
+                        return {
+                            description: item.description || 'Old Gold Item',
+                            grossWeight: parseFloat(item.grossWeight || 0),
+                            stoneWeight: parseFloat(item.stoneWeight || 0),
+                            netWeight: nWt,
+                            touch,
+                            pureWeight: parseFloat(pureWt.toFixed(3)),
+                            rate: parseFloat(item.rate || 0),
+                            amount: parseFloat(item.amount || 0)
+                        };
+                    });
+
+                if (processedOgItems.length > 0) {
+                    const ogTotalAmount = processedOgItems.reduce((s, i) => s + i.amount, 0);
+                    const ogTotalPureWt = processedOgItems.reduce((s, i) => s + i.pureWeight, 0);
+
+                    const ogInvoiceNumber = await sequenceUtils.getNextVoucherNumber(tx, parseInt(branchId), 'OLDGOLD', effectiveDate);
+                    await tx.oldGoldPurchase.create({
+                        data: {
+                            invoiceNumber: ogInvoiceNumber,
+                            customerId: customerId ? parseInt(customerId) : null,
+                            purchaseDate: effectiveDate,
+                            totalAmount: ogTotalAmount,
+                            pureWeight: parseFloat(ogTotalPureWt.toFixed(3)),
+                            remarks: `Exchange against Sale #${sale.invoiceNumber}`,
+                            branchId: parseInt(branchId),
+                            items: { create: processedOgItems }
+                        }
+                    });
+                }
+            }
+
             return sale;
         });
 
         res.json(result);
     } catch (error) {
+        console.error('[newPosController] createSale ERROR:', error.message, error.stack);
         res.status(500).json({
             error: error.message,
             stack: process.env.NODE_ENV === 'development' ? error.stack : undefined

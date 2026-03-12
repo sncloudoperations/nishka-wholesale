@@ -119,6 +119,8 @@ export const MENU_STRUCTURE = [
           { name: 'Purchase Return', icon: FiTruck, path: '/purchase-return' },
           { name: 'Stock Receipt', icon: FiPackage, path: '/stock-receipt' },
           { name: 'Stock Transfer', icon: FiTruck, path: '/stock-transfer' },
+          { name: 'Approval Issue', icon: FiArrowUpRight, path: '/inventory/approval-issue' },
+          { name: 'Approval Receipt', icon: FiArrowDownLeft, path: '/inventory/approval-receipt' },
           { name: 'Online Sale', icon: FiShoppingBag, path: '/inventory/online-sale' },
           { name: 'Online Sale Receive', icon: FiPackage, path: '/inventory/online-sale-receive' },
           { name: 'Stock Verification', icon: FiCheckCircle, path: '/inventory/stock-verification' },

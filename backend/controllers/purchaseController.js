@@ -26,7 +26,7 @@ exports.createPurchase = async (req, res) => {
 
   try {
     // 0. Pre-verification: Check if Posting Rules are configured
-    const requiredRoles = ['METAL_PURCHASE', 'MAKING_CHARGE', 'STONE_PURCHASE', 'ROUND_OFF'];
+    const requiredRoles = ['METAL_PURCHASE', 'SUPPLIER'];
     const rules = await prisma.transactionPosting.findMany({
       where: {
         transactionType: 'PURCHASE',
@@ -221,7 +221,13 @@ exports.createPurchase = async (req, res) => {
 
       // 6. FINANCIAL POSTING (only if posting rules are configured)
       if (!skipFinancePosting) {
-        await processPurchasePosting(tx, purchase, user.id);
+        await processPurchasePosting(tx, { 
+          ...purchase, 
+          metalAmt: totals.metal, 
+          makingAmt: totals.making, 
+          stoneAmt: totals.stone,
+          taxAmt: totals.tax 
+        }, user.id);
 
         // Re-fetch the voucher to return its number
         const ref = purchase.invoiceNumber || `PUR-${purchase.id}`;
