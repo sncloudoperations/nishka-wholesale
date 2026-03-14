@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import api from '@/lib/api';
-import { FiPlus, FiTrash2, FiLayers, FiHexagon, FiDisc, FiTrendingUp, FiActivity } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiLayers, FiHexagon, FiDisc, FiTrendingUp, FiActivity, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
+import { useFullScreen } from '@/hooks/useFullScreen';
 
 function AttributeManager({ title, endpoint, icon: Icon }) {
     const { theme } = useTheme();
@@ -104,23 +105,34 @@ function AttributeManager({ title, endpoint, icon: Icon }) {
 
 export default function StoneAttributes() {
     const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
 
     return (
-        <div className="min-h-screen bg-slate-50 pb-20">
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
             <Head>
                 <title>Stone Attributes | Jewellery ERP</title>
             </Head>
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div className="mb-8">
-                    <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                        <FiLayers style={{ color: theme.primaryColor }} />
-                        Stone Attributes
-                    </h1>
-                    <p className="text-slate-500 text-sm mt-1">Manage standard attributes for stones</p>
+            <main className="max-w-7xl mx-auto px-4 md:px-8 w-full">
+                <div className="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <FiLayers style={{ color: theme.primaryColor }} />
+                            Stone Attributes
+                        </h1>
+                        <p className="text-slate-500 text-sm mt-1">Manage standard attributes for stones</p>
+                    </div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group h-[42px] flex items-center"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                    </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-20">
                     <AttributeManager
                         title="Stone Types"
                         endpoint="/stone-attributes/types"

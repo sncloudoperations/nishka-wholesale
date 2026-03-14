@@ -96,6 +96,7 @@ const StockService = {
                     grossWeight: 0,
                     netWeight: 0,
                     stoneWeight: 0,
+                    platinumWeight: 0,
                     pureWeight: 0,
                     touch: parseFloat(b.touch || p.purity || 91.6) || 0,
                     makingCharge: parseFloat(p.makingCharge || 0) || 0,
@@ -118,6 +119,7 @@ const StockService = {
             row.grossWeight += parseFloat(b.grossWeight || 0) || 0;
             row.netWeight += parseFloat(b.netWeight || 0) || 0;
             row.stoneWeight += parseFloat(b.stoneWeight || 0) || 0;
+            row.platinumWeight += parseFloat(b.platinumWeight || 0) || 0;
         });
 
         // Grouping non-barcoded stocks
@@ -143,6 +145,7 @@ const StockService = {
                     grossWeight: 0,
                     netWeight: 0,
                     stoneWeight: 0,
+                    platinumWeight: 0,
                     pureWeight: 0,
                     touch: parseFloat(p.purity || 91.6) || 0,
                     makingCharge: parseFloat(p.makingCharge || 0) || 0,
@@ -166,6 +169,7 @@ const StockService = {
             row.grossWeight += (parseFloat(p.grossWeight || 0) || 0) * qty;
             row.netWeight += (parseFloat(p.netWeight || 0) || 0) * qty;
             row.stoneWeight += (parseFloat(p.stoneWeight || 0) || 0) * qty;
+            row.platinumWeight += (parseFloat(p.platinumWeight || 0) || 0) * qty;
         });
 
         // Apply Adjustments (Issue - Receipt + Melting)
@@ -229,6 +233,7 @@ const StockService = {
                 p.grossWeight -= (parseFloat(item.grossWeight || 0) || 0);
                 p.netWeight -= (parseFloat(item.netWeight || 0) || 0);
                 p.stoneWeight -= (parseFloat(item.stoneWeight || 0) || 0);
+                p.platinumWeight -= (parseFloat(item.platinumWeight || 0) || 0);
                 // Pure weight reduction based on the net weight being subtracted
                 const purityVal = parseFloat(purity) || 91.6;
                 p.pureWeight -= ((parseFloat(item.netWeight || 0) || 0) * (purityVal / 100));

@@ -253,6 +253,84 @@ function SchemeCancelCard({ payload, currentUserId }) {
     );
 }
 
+// ──────────────────────────────────────────────────────────────────────
+// PosEditRequestCard — shown to admins for POS_EDIT_REQUEST chat messages
+// ──────────────────────────────────────────────────────────────────────
+function PosEditRequestCard({ payload, currentUserId }) {
+    const [status, setStatus] = useState('PENDING');
+    const [loading, setLoading] = useState(null);
+    const { theme } = useTheme();
+
+    const respond = async (decision) => {
+        setLoading(decision);
+        try {
+            await api.post(`/pos/edit-request/${payload.requestId}/respond`, { decision });
+            setStatus(decision);
+            toast.success(`POS edit request ${decision.toLowerCase()} for ${payload.barcodeNo}`);
+        } catch (err) {
+            toast.error(err.response?.data?.error || `Failed to ${decision.toLowerCase()} request`);
+        } finally {
+            setLoading(null);
+        }
+    };
+
+    useEffect(() => {
+        const fetchStatus = async () => {
+            try {
+                const { data } = await api.get(`/pos/edit-request/status/${payload.barcodeNo}`);
+                if (data.status) setStatus(data.status);
+            } catch (err) {
+                console.error("Failed to fetch POS edit request status:", err);
+            }
+        };
+        fetchStatus();
+    }, [payload.requestId, payload.barcodeNo]);
+
+    return (
+        <div className="my-1 p-3.5 bg-white border border-slate-200 rounded-2xl min-w-[230px] shadow-sm">
+            <div className="flex items-center gap-1.5 mb-2.5 pb-2 border-b border-slate-100">
+                <div className="w-5 h-5 rounded-md flex items-center justify-center" style={{ backgroundColor: `${theme.primaryColor}15` }}>
+                    <MdEditNote style={{ color: theme.primaryColor }} className="text-sm" />
+                </div>
+                <span className="text-[10px] font-extrabold uppercase tracking-widest" style={{ color: theme.primaryColor }}>POS Edit Request</span>
+            </div>
+            <p className="text-xs font-bold text-slate-800 mb-0.5">Barcode: <span className="text-slate-600 font-semibold">{payload.barcodeNo}</span></p>
+            {payload.proposedRate && <p className="text-xs text-slate-500 mb-0.5">Proposed Rate: <span className="text-slate-900 font-bold">₹{payload.proposedRate}</span></p>}
+            <p className="text-xs text-slate-500 mb-0.5">By: <span className="text-slate-700 font-medium">{payload.requestedBy}</span></p>
+            {payload.reason && <p className="text-[10px] text-slate-400 italic mt-1 mb-2 bg-slate-50 rounded-lg px-2 py-1">&quot;{payload.reason}&quot;</p>}
+
+            {status === 'PENDING' ? (
+                <div className="flex gap-2 mt-3">
+                    <button
+                        onClick={() => respond('APPROVED')}
+                        disabled={!!loading}
+                        className="flex-1 py-2 bg-green-600 hover:bg-green-700 active:bg-green-800 text-white text-[11px] font-bold rounded-xl shadow-sm hover:shadow-md transition-all duration-150 disabled:opacity-50 flex items-center justify-center gap-1.5"
+                    >
+                        {loading === 'APPROVED' ? <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin inline-block" /> : <IoCheckmarkCircleSharp className="text-sm" />}
+                        Approve
+                    </button>
+                    <button
+                        onClick={() => respond('REJECTED')}
+                        disabled={!!loading}
+                        className="flex-1 py-2 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white text-[11px] font-bold rounded-xl shadow-sm hover:shadow-md transition-all duration-150 disabled:opacity-50 flex items-center justify-center gap-1.5"
+                    >
+                        {loading === 'REJECTED' ? <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin inline-block" /> : <IoCloseCircleSharp className="text-sm" />}
+                        Reject
+                    </button>
+                </div>
+            ) : (
+                <div className={`mt-3 py-2 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1.5 ${status === 'APPROVED'
+                    ? 'bg-green-50 text-green-700 border border-green-200'
+                    : 'bg-red-50 text-red-700 border border-red-200'
+                    }`}>
+                    {status === 'APPROVED' ? <IoCheckmarkCircleSharp className="text-sm" /> : <IoCloseCircleSharp className="text-sm" />}
+                    {status === 'APPROVED' ? 'Approved' : 'Rejected'}
+                </div>
+            )}
+        </div>
+    );
+}
+
 const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
     const [conversations, setConversations] = useState([]);
     const [selectedUser, setSelectedUser] = useState(null);
@@ -628,7 +706,7 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
                                                                 let parsed = null;
                                                                 try {
                                                                     const j = JSON.parse(msg.message);
-                                                                    if (j.__type === 'EDIT_REQUEST' || j.__type === 'BARCODE_EDIT_REQUEST' || j.__type === 'SCHEME_CANCEL_REQUEST') parsed = j;
+                                                                    if (j.__type === 'EDIT_REQUEST' || j.__type === 'BARCODE_EDIT_REQUEST' || j.__type === 'SCHEME_CANCEL_REQUEST' || j.__type === 'POS_EDIT_REQUEST') parsed = j;
                                                                 } catch { /* plain text */ }
 
                                                                 if (parsed && user?.role === 'admin') {
@@ -660,6 +738,15 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
                                                                             />
                                                                         );
                                                                     }
+                                                                    if (parsed.__type === 'POS_EDIT_REQUEST') {
+                                                                        return (
+                                                                            <PosEditRequestCard
+                                                                                key={msg.id}
+                                                                                payload={parsed}
+                                                                                currentUserId={user.id}
+                                                                            />
+                                                                        );
+                                                                    }
                                                                 }
                                                                 // Regular user or non-edit message
                                                                 const displayText = parsed
@@ -667,7 +754,9 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
                                                                         ? `Edit request for Invoice ${parsed.invoiceNumber} — ${parsed.reason || ''}`
                                                                         : parsed.__type === 'BARCODE_EDIT_REQUEST'
                                                                             ? `Edit request for Barcode ${parsed.barcodeNo || parsed.barcodeId} — ${parsed.reason || ''}`
-                                                                            : `Cancellation request for Receipt ${parsed.receiptNumber} — ${parsed.reason || ''}`)
+                                                                            : parsed.__type === 'POS_EDIT_REQUEST'
+                                                                                ? `Edit request for POS Item ${parsed.barcodeNo} — ${parsed.reason || ''}`
+                                                                                : `Cancellation request for Receipt ${parsed.receiptNumber} — ${parsed.reason || ''}`)
                                                                     : msg.message;
                                                                 return <p className="leading-5 whitespace-pre-wrap">{displayText}</p>;
                                                             })()}

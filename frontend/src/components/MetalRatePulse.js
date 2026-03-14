@@ -5,8 +5,8 @@ export default function MetalRatePulse({ rates }) {
     if (!rates || rates.length === 0) return null;
 
     return (
-        <div className="flex items-center gap-4 bg-slate-900/5 backdrop-blur-md px-4 py-1.5 rounded-full border border-slate-200/50">
-            <div className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-tighter">
+        <div className="flex items-center gap-4 bg-transparent px-4 py-1.5 rounded-full">
+            <div className="flex items-center gap-2">
                 <motion.div
                     animate={{ scale: [1, 1.2, 1] }}
                     transition={{ duration: 2, repeat: Infinity }}

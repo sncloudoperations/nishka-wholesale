@@ -220,7 +220,17 @@ exports.createPurchaseReturn = async (req, res) => {
             return purchaseReturn;
         });
 
-        res.status(201).json(result);
+        // --- AML COMPLIANCE CHECK ---
+        const AMLService = require('../utils/amlService');
+        const amlCheck = await AMLService.runCheck({
+            transactionId: result.id,
+            transactionType: 'Purchase_Return',
+            amount: result.totalAmount,
+            branchId: result.branchId,
+            userId: user.id
+        });
+
+        res.status(201).json({ ...result, amlFlagged: amlCheck.flagged });
     } catch (error) {
         console.error('API EXCEPTION: Purchase Return Failed', error);
         res.status(500).json({ error: error.message });

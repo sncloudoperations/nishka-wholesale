@@ -19,6 +19,11 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
 
     const stoneCharge = new Decimal(item.stoneCharge || 0);
 
+    // Platinum Inputs
+    const platinumWeight = new Decimal(item.platinumWeight || 0);
+    const platinumRate = new Decimal(item.platinumRate || 0);
+    const platinumValue = platinumWeight.times(platinumRate);
+
     // Formula 1: NetWeight = GrossWeight - StoneWeight
     const netWeight = grossWeight.minus(stoneWeight);
 
@@ -64,8 +69,8 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
             currentFinalAmount = mrp;
         }
         // In MRP mode, Making Charge is derived if needed as a residual.
-        // It should never be negative. If metalValue + stoneCharge > MRP, we cap MC at 0.
-        const residual = currentFinalAmount.minus(metalValue).minus(stoneCharge);
+        // It should never be negative. If metalValue + stoneCharge + platinumValue > MRP, we cap MC at 0.
+        const residual = currentFinalAmount.minus(metalValue).minus(stoneCharge).minus(platinumValue);
         if (residual.isNegative()) {
             mcPerGramValue = new Decimal(0);
             currentFinalAmount = metalValue.plus(stoneCharge);
@@ -81,7 +86,7 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
 
         // Formula 6.3: MCPERGRAMVALUE = 995Rate * MCPURE
         mcPerGramValue = rate995.times(mcPure);
-        currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge);
+        currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
     } else {
         // Manual Making Charge logic
         if (item.makingChargeFixed && parseFloat(item.makingChargeFixed) > 0) {
@@ -95,7 +100,7 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
             const mcManual = new Decimal(item.makingChargePerGram || item.makingCharge || 0);
             mcPerGramValue = mcManual.times(netWeight);
         }
-        currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge);
+        currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
     }
 
     // Formula 10: FinalAmount (Tax Excl)
@@ -130,6 +135,9 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
         gstLs: gstLs.toDecimalPlaces(2).toNumber(),
         rate995: rate995.toDecimalPlaces(2).toNumber(),
         metalValue: metalValue.toDecimalPlaces(2).toNumber(),
+        platinumValue: platinumValue.toDecimalPlaces(2).toNumber(),
+        platinumWeight: platinumWeight.toDecimalPlaces(3).toNumber(),
+        platinumRate: platinumRate.toDecimalPlaces(2).toNumber(),
 
         // Making Charge Steps
         mcPr: mcPr.toNumber(),

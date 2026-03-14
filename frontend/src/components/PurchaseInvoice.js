@@ -126,7 +126,6 @@ export default function PurchaseInvoice({ purchase, onClose }) {
                             alt="Logo"
                             className="h-12 object-contain mb-1"
                         />
-                        <div className="text-[12px] font-bold text-slate-400 uppercase tracking-widest leading-none">GOLD & DIAMONDS</div>
                     </div>
 
                     <div className="text-right flex flex-col items-end">
@@ -202,19 +201,20 @@ export default function PurchaseInvoice({ purchase, onClose }) {
                 <table className="w-full border-collapse mb-1 mt-4 text-[11px]">
                     <thead className="bg-slate-100/80 border-y border-slate-200">
                         <tr>
-                            <th className="py-2 text-left font-black uppercase text-slate-500 tracking-wider w-6">SL</th>
-                            <th className="py-2 text-left font-black uppercase text-slate-500 tracking-wider">Item Details</th>
-                            <th className="py-2 text-center font-black uppercase text-slate-500 tracking-wider w-8">Qty</th>
-                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Gross</th>
-                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Stone</th>
-                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Net Wt</th>
-                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider w-12">Touch</th>
-                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Pure Wt</th>
-                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Final Rate</th>
-                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Making</th>
-                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Stone</th>
-                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Other Chg</th>
-                            <th className="py-2 text-right font-black uppercase text-slate-500 tracking-wider">Amount</th>
+                            <th className="py-2 px-1 text-left font-bold text-slate-600 tracking-wider w-6">Sl.</th>
+                            <th className="py-2 px-1 text-left font-bold text-slate-600 tracking-wider">Item</th>
+                            <th className="py-2 px-1 text-center font-bold text-slate-600 tracking-wider w-8">Qty</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider">Gross</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider">Stone</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider text-[9px]">Plt Wt</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider">Net Wt</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider w-12">Purity</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider">Pure Wt</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider">Rate</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider">Making</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider">Stn Val</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider">Other</th>
+                            <th className="py-2 px-1 text-right font-bold text-slate-600 tracking-wider">Amount</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -240,37 +240,39 @@ export default function PurchaseInvoice({ purchase, onClose }) {
 
                             return (
                                 <tr key={idx} className="font-bold border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors">
-                                    <td className="py-1.5 text-slate-400">{idx + 1}</td>
-                                    <td className="py-1.5 text-slate-900 uppercase font-black">{item.product?.name}</td>
-                                    <td className="py-1.5 text-center text-slate-900">{item.quantity}</td>
-                                    <td className="py-1.5 text-right text-slate-600">{(parseFloat(item.grossWeight) || 0).toFixed(3)}</td>
-                                    <td className="py-1.5 text-right text-slate-600">{(parseFloat(item.stoneWeight) || 0).toFixed(3)}</td>
-                                    <td className="py-1.5 text-right text-slate-900">{(parseFloat(item.netWeight) || 0).toFixed(3)}</td>
-                                    <td className="py-1.5 text-right text-slate-600">{(parseFloat(item.purity) || 0).toFixed(2)}%</td>
-                                    <td className="py-1.5 text-right text-slate-900 font-black">{pureWt.toFixed(3)}</td>
-                                    <td className="py-1.5 text-right text-primary-dark font-black">{finalRate.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                    <td className="py-1.5 text-right text-slate-600">{(parseFloat(item.makingCharges) || 0).toLocaleString()}</td>
-                                    <td className="py-1.5 text-right text-slate-600">{(parseFloat(item.stoneValue) || 0).toLocaleString()}</td>
-                                    <td className="py-1.5 text-right text-slate-400">{(parseFloat(item.otherCharges) || 0).toLocaleString()}</td>
-                                    <td className="py-1.5 text-right text-slate-900">₹{totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                    <td className="py-1.5 px-1 text-slate-500">{idx + 1}</td>
+                                    <td className="py-1.5 px-1 text-slate-900 capitalize font-black">{item.product?.name?.toLowerCase()}</td>
+                                    <td className="py-1.5 px-1 text-center text-slate-900">{item.quantity}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.grossWeight) || 0).toFixed(3)}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.stoneWeight) || 0).toFixed(3)}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.platinumWeight || 0) || 0).toFixed(3)}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-900">{(parseFloat(item.netWeight) || 0).toFixed(3)}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.purity) || 0).toFixed(2)}%</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-900 font-bold">{pureWt.toFixed(3)}</td>
+                                    <td className="py-1.5 px-1 text-right text-primary-dark font-bold">{finalRate.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.makingCharges) || 0).toLocaleString()}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.stoneValue) || 0).toLocaleString()}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-400">{(parseFloat(item.otherCharges) || 0).toLocaleString()}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-900">₹{totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                 </tr>
                             );
                         })}
                     </tbody>
                     <tfoot className="border-y border-slate-200 bg-slate-50/50">
-                        <tr className="font-black text-[12px]">
-                            <td colSpan="2" className="py-2 uppercase tracking-widest text-slate-500">Item Total</td>
-                            <td className="py-2 text-center text-slate-900">: {purchase.items?.reduce((s, i) => s + i.quantity, 0)} Pcs</td>
-                            <td className="py-2 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0).toFixed(3)}</td>
-                            <td className="py-2 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.stoneWeight) || 0), 0) || 0).toFixed(3)}</td>
-                            <td className="py-2 text-right text-slate-900">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0).toFixed(3)}</td>
-                            <td className="py-2"></td>
-                            <td className="py-2 text-right text-slate-900">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.netWeight) * parseFloat(i.purity) / 100), 0) || 0).toFixed(3)}</td>
-                            <td className="py-2"></td>
-                            <td className="py-2 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0).toLocaleString()}</td>
-                            <td className="py-2 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0).toLocaleString()}</td>
-                            <td className="py-2 text-right text-slate-400">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.otherCharges) || 0), 0) || 0).toLocaleString()}</td>
-                            <td className="py-2 text-right text-slate-900 font-black">₹{displayItems.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <tr className="font-bold text-[12px]">
+                            <td colSpan="2" className="py-2 px-1 text-slate-600 capitalize">Item Total</td>
+                            <td className="py-2 px-1 text-center text-slate-900">{purchase.items?.reduce((s, i) => s + i.quantity, 0)} Pcs</td>
+                            <td className="py-2 px-1 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0).toFixed(3)}</td>
+                            <td className="py-2 px-1 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.stoneWeight) || 0), 0) || 0).toFixed(3)}</td>
+                            <td className="py-2 px-1 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.platinumWeight) || 0), 0) || 0).toFixed(3)}</td>
+                            <td className="py-2 px-1 text-right text-slate-900">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0).toFixed(3)}</td>
+                            <td className="py-2 px-1"></td>
+                            <td className="py-2 px-1 text-right text-slate-900">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.netWeight) * parseFloat(i.purity) / 100), 0) || 0).toFixed(3)}</td>
+                            <td className="py-2 px-1"></td>
+                            <td className="py-2 px-1 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0).toLocaleString()}</td>
+                            <td className="py-2 px-1 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0).toLocaleString()}</td>
+                            <td className="py-2 px-1 text-right text-slate-400">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.otherCharges) || 0), 0) || 0).toLocaleString()}</td>
+                            <td className="py-2 px-1 text-right text-slate-900 font-bold">₹{displayItems.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         </tr>
                     </tfoot>
                 </table>

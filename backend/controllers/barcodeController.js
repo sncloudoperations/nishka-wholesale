@@ -36,7 +36,8 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
                         lockedBy: { // Include user who locked it
                             select: { id: true, name: true, username: true }
                         },
-                        stones: { include: { stone: true } }
+                        stones: { include: { stone: true } },
+                        platinum: true
                     },
                     orderBy: { id: 'asc' }
                 }
@@ -98,7 +99,12 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
                     labelTemplateId: item.product.category?.labelTemplateId,
                     purity: item.product.purity || '-',
                     lockedBy: item.lockedBy,
-                    stones: stonesWithBalance
+                    stones: stonesWithBalance,
+                    metalAmount: parseFloat(item.unitCost || 0) * parseFloat(item.netWeight || 0),
+                    makingCharges: parseFloat(item.makingCharges || 0),
+                    stoneValue: parseFloat(item.stoneValue || 0),
+                    otherCharges: parseFloat(item.otherCharges || 0),
+                    taxableAmount: parseFloat(item.totalCost || 0)
                 };
             }));
 
@@ -196,11 +202,22 @@ exports.createBarcodeDrafts = async (req, res) => {
                         grossWeight: parseFloat(b.grossWeight) || 0,
                         stoneWeight: parseFloat(b.stoneWeight) || 0,
                         netWeight: parseFloat(b.netWeight) || 0,
+                        platinumWeight: b.platinumWeight !== undefined && b.platinumWeight !== null && b.platinumWeight !== '' ? parseFloat(b.platinumWeight) : 0,
                         purchaseCost: b.purchaseCost ? parseFloat(b.purchaseCost) : null,
+                        metalCost: b.metalCost ? parseFloat(b.metalCost) : 0,
+                        makingCost: b.makingCost ? parseFloat(b.makingCost) : 0,
+                        stoneCost: b.stoneCost ? parseFloat(b.stoneCost) : 0,
+                        platinumCost: b.platinumCost ? parseFloat(b.platinumCost) : 0,
+                        otherCost: b.otherCost ? parseFloat(b.otherCost) : 0,
                         touch: touch,
                         touchCode: touchCode,
                         stoneCharge: stoneCharge,
                         priceSpec: b.priceSpec || null,
+                        mcPercent: b.mcPercent !== undefined && b.mcPercent !== null && b.mcPercent !== '' ? parseFloat(b.mcPercent) : 0,
+                        mcPerGram: b.mcPerGram !== undefined && b.mcPerGram !== null && b.mcPerGram !== '' ? parseFloat(b.mcPerGram) : 0,
+                        pieceRate: b.pieceRate !== undefined && b.pieceRate !== null && b.pieceRate !== '' ? parseFloat(b.pieceRate) : 0,
+                        mrp: b.mrp !== undefined && b.mrp !== null && b.mrp !== '' ? parseFloat(b.mrp) : 0,
+                        isMrpTaxInclusive: b.isMrpTaxInclusive !== undefined ? b.isMrpTaxInclusive : true,
                         quantity: parseInt(b.quantity) || 1,
                         status: 'Draft',
                         createdById: req.user.id,
@@ -213,6 +230,16 @@ exports.createBarcodeDrafts = async (req, res) => {
                                 rate: parseFloat(s.rate) || 0,
                                 amount: parseFloat(s.amount) || 0,
                                 description: s.description
+                            }))
+                        },
+                        platinum: {
+                            create: (b.platinum || []).map(p => ({
+                                pieces: parseInt(p.pieces) || 0,
+                                weight: parseFloat(p.weight) || 0,
+                                purity: p.purity || 'PT950',
+                                rate: parseFloat(p.rate) || 0,
+                                amount: parseFloat(p.amount) || 0,
+                                description: p.description
                             }))
                         }
                     }

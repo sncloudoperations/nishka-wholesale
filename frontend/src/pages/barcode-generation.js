@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import api from '@/lib/api';
-import { FiPlus, FiTrash, FiEdit3, FiSave, FiRefreshCw, FiPrinter, FiCheckCircle, FiSearch, FiHash, FiLock, FiActivity, FiHexagon, FiInfo } from 'react-icons/fi';
-import { TbBarcode } from 'react-icons/tb';
+import { FiPlus, FiTrash, FiEdit3, FiSave, FiRefreshCw, FiPrinter, FiCheckCircle, FiSearch, FiHash, FiLock, FiActivity, FiHexagon, FiInfo, FiMaximize, FiMinimize, FiEye, FiEyeOff, FiDollarSign, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { TbBarcode, TbReceiptTax, TbMoneybag } from 'react-icons/tb';
 import { toast } from 'react-toastify';
 import SearchableSelect from '@/components/SearchableSelect';
 import BatchPrintModal from '@/components/label-designer/BatchPrintModal';
@@ -10,9 +10,14 @@ import useWeighingScale from '@/hooks/useWeighingScale';
 import StoneSplitupModal from '@/components/StoneSplitupModal';
 import ModelCard from '@/components/ModelCard';
 import ScaleConnectionModal from '@/components/ScaleConnectionModal';
+import PlatinumSplitupModal from '@/components/PlatinumSplitupModal';
+import useFullScreen from '@/hooks/useFullScreen';
 
 export default function BarcodeGeneration() {
     const { theme } = useTheme();
+    const { isFullscreen, toggleFullScreen } = useFullScreen();
+    const moduleRef = useRef(null);
+    const isModuleFullscreen = isFullscreen && !!document.fullscreenElement && document.fullscreenElement === moduleRef.current;
 
     // Selection States
     const [purchases, setPurchases] = useState([]);
@@ -20,6 +25,7 @@ export default function BarcodeGeneration() {
     const [purchaseDetails, setPurchaseDetails] = useState(null);
     const [purchaseLines, setPurchaseLines] = useState([]);
     const [selectedLine, setSelectedLine] = useState(null);
+    const [selectedBarcodeIds, setSelectedBarcodeIds] = useState([]);
     const [isBatchPrintOpen, setIsBatchPrintOpen] = useState(false);
     const [showScaleModal, setShowScaleModal] = useState(false);
     const [scaleSettings, setScaleSettings] = useState(null);
@@ -28,6 +34,7 @@ export default function BarcodeGeneration() {
     const [masterProducts, setMasterProducts] = useState([]);
     const [designs, setDesigns] = useState([]);
     const [generatedBarcodes, setGeneratedBarcodes] = useState([]);
+    const [metalPrices, setMetalPrices] = useState([]);
     const [entry, setEntry] = useState({
         barcodeNo: '',
         productId: '',
@@ -48,11 +55,23 @@ export default function BarcodeGeneration() {
         hasBarcode: true,
         isManual: false,
         stones: [],
-        priceSpec: ''
+        platinumWeight: 0,
+        platinum: [],
+        priceSpec: '',
+        mcPercent: 0,
+        mcPerGram: 0,
+        pieceRate: 0,
+        mrp: 0,
+        isMrpTaxInclusive: true
     });
+    const [showPricingSection, setShowPricingSection] = useState(false);
+    const [showModelCard, setShowModelCard] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [viewingStones, setViewingStones] = useState(null);
     const [showStoneModal, setShowStoneModal] = useState(false);
+    const [viewingPlatinum, setViewingPlatinum] = useState(null);
+    const [showPlatinumModal, setShowPlatinumModal] = useState(false);
+    const grossWeightRef = useRef(null);
 
     const isInitialMount = useRef(true);
 
@@ -83,7 +102,17 @@ export default function BarcodeGeneration() {
         fetchPurchases();
         fetchDesigns();
         fetchMasterProducts();
+        fetchMetalPrices();
     }, []);
+
+    const fetchMetalPrices = async () => {
+        try {
+            const { data } = await api.get('/metal-prices');
+            setMetalPrices(data || []);
+        } catch (err) {
+            console.error("Failed to load metal prices");
+        }
+    };
 
     const [user, setUser] = useState(null);
     const [branches, setBranches] = useState([]);
@@ -163,6 +192,7 @@ export default function BarcodeGeneration() {
         const sessionDrafts = generatedBarcodes.filter(b => b.tempLineId === line.id);
         const usedGross = sessionDrafts.reduce((sum, b) => sum + (parseFloat(b.grossWeight) || 0), 0);
         const usedStone = sessionDrafts.reduce((sum, b) => sum + (parseFloat(b.stoneWeight) || 0), 0);
+        const usedPlatinum = sessionDrafts.reduce((sum, b) => sum + (parseFloat(b.platinumWeight) || 0), 0);
         const usedNet = sessionDrafts.reduce((sum, b) => sum + (parseFloat(b.netWeight) || 0), 0);
         const usedQty = sessionDrafts.length;
 
@@ -170,6 +200,7 @@ export default function BarcodeGeneration() {
             ...line,
             effectiveGrossBal: parseFloat(line.balanceGrossWeight) - usedGross,
             effectiveStoneBal: parseFloat(line.balanceStoneWeight) - usedStone,
+            effectivePlatinumBal: (parseFloat(line.platinumWeight) || 0) - usedPlatinum,
             effectiveNetBal: parseFloat(line.balanceNetWeight) - usedNet,
             effectiveQtyBal: line.balanceQty - usedQty,
             hasBarcode: line.hasBarcode,
@@ -285,26 +316,28 @@ export default function BarcodeGeneration() {
             categoryId: line.categoryId,
             labelTemplateId: line.labelTemplateId, // Capture template ID
             purity: line.purity,
-            grossWeight: eff.effectiveQtyBal > 0 ? eff.effectiveGrossBal / eff.effectiveQtyBal : 0,
-            stoneWeight: eff.effectiveQtyBal > 0 ? eff.effectiveStoneBal / eff.effectiveQtyBal : 0,
+            grossWeight: eff.effectiveGrossBal > 0 ? eff.effectiveGrossBal.toFixed(3) : 0,
+            stoneWeight: 0, // Default to 0 stone weight initially
             otherWeight: 0,
-            netWeight: eff.effectiveQtyBal > 0 ? eff.effectiveNetBal / eff.effectiveQtyBal : 0,
-            quantity: line.unitQuantity || 1,
+            netWeight: eff.effectiveNetBal > 0 ? eff.effectiveNetBal.toFixed(3) : 0,
+            quantity: 1, // Default quantity to 1 for the current piece
             unitQuantity: line.unitQuantity || 1,
             hasBarcode: line.hasBarcode !== false, // Default to true if not explicitly false
             stones: (line.stones || []).map(s => ({
                 ...s,
-                pieces: Math.round((s.pieces || 0) / line.quantity), // Distribute pieces
-                weight: (parseFloat(s.weight) || 0) / line.quantity, // Distribute weight
-                amount: (parseFloat(s.amount) || 0) / line.quantity, // Distribute amount
+                pieces: 0, // Reset piece weight for current piece
+                weight: 0,
+                amount: 0,
             })),
+            platinumWeight: 0,
+            platinum: [],
             priceSpec: line.priceSpec || ''
         });
         // Auto-generate barcode if not manual
         if (!entry.isManual && !isRestoring) { // Don't regen on restore to avoid overwriting typed draft? calling it is safe though
-            generateBarcodeNumber(line.product?.barcode || '', line.category, line.purity);
+            generateBarcodeNumber(line.category, line.purity);
         } else if (!entry.isManual && isRestoring) {
-            generateBarcodeNumber(line.product?.barcode || '', line.category, line.purity);
+            generateBarcodeNumber(line.category, line.purity);
         }
     };
 
@@ -324,7 +357,7 @@ export default function BarcodeGeneration() {
     const selectedLineRef = useRef(null);
     useEffect(() => { selectedLineRef.current = selectedLine; }, [selectedLine]);
 
-    const generateBarcodeNumber = async (productCode, category, purity, currentList = null) => {
+    const generateBarcodeNumber = async (category, purity, currentList = null) => {
         try {
             const now = new Date();
             const MM = String(now.getMonth() + 1).padStart(2, '0');
@@ -332,23 +365,17 @@ export default function BarcodeGeneration() {
 
             let prefix = '';
 
-            // NEW LOGIC: Use Store Number from selected branch
-            // We need to find the store number for the currently selected branch
-            // If admin selected "All Branches" (value=""), we might need a default or error?
-            // Assuming for generation, a branch must be selected or user belongs to a branch.
-
             let currentBranchId = selectedBranchId;
             if (!currentBranchId && user?.branchId) currentBranchId = user.branchId;
 
             const currentBranch = branches.find(b => b.id === parseInt(currentBranchId));
 
             if (currentBranch && currentBranch.storeNumber) {
+                // If store number is present, put it at the start
                 prefix = `${currentBranch.storeNumber}${MM}${YY}`;
             } else {
-                // Fallback to old logic if no store number
-                prefix = productCode
-                    ? `${productCode}${MM}${YY}`
-                    : `${category?.substring(0, 1) || 'B'}${purity?.substring(0, 2) || '92'}`;
+                // FALLBACK: Use category initial if no store number found
+                prefix = `${category?.substring(0, 1) || 'B'}${MM}${YY}`;
             }
 
             const res = await api.get(`/barcodes/next-number?prefix=${prefix}`);
@@ -374,7 +401,6 @@ export default function BarcodeGeneration() {
                 }
                 counter++;
             }
-
             setEntry(prev => ({ ...prev, barcodeNo: nextBarcode }));
         } catch (err) {
             console.error(err);
@@ -385,17 +411,19 @@ export default function BarcodeGeneration() {
         const gross = parseFloat(entry.grossWeight) || 0;
         const stone = parseFloat(entry.stoneWeight) || 0;
         const other = parseFloat(entry.otherWeight) || 0;
-        const net = gross - stone - other;
+        const platinum = parseFloat(entry.platinumWeight) || 0;
+        const net = gross - stone - other - platinum;
         setEntry(prev => ({ ...prev, netWeight: net }));
     };
 
     useEffect(() => {
         calculateNetWeight();
-    }, [entry.grossWeight, entry.stoneWeight, entry.otherWeight]);
+    }, [entry.grossWeight, entry.stoneWeight, entry.otherWeight, entry.platinumWeight]);
 
     const addBarcodeDraft = async () => {
         if (!selectedLine) return toast.error("Select a purchase line first");
         if (!entry.barcodeNo) return toast.error("Barcode number is required");
+        
 
         // Validation: Net Weight must be greater than 0
         const weightInput = parseFloat(entry.netWeight) || 0;
@@ -404,22 +432,20 @@ export default function BarcodeGeneration() {
         }
 
         // 1. Check Local Session Duplicates
-        if (generatedBarcodes.some(b => b.barcodeNo === entry.barcodeNo)) {
+        if (generatedBarcodes.some(b => b.barcodeNo === entry.barcodeNo && b.id !== editingId)) {
             return toast.error("This barcode is already in your current session list!");
         }
 
         // 2. Check Database Duplicates (Async)
         try {
             const res = await api.get(`/barcodes/search?barcode=${entry.barcodeNo}`);
-            // Search returns partial matches, so exact check is needed
-            const existsInDb = res.data.some(b => b.barcode.toLowerCase() === entry.barcodeNo.toLowerCase());
+            const results = Array.isArray(res.data) ? res.data : [];
+            const existsInDb = results.some(b => (b.barcode || '').toLowerCase() === (entry.barcodeNo || '').toLowerCase());
             if (existsInDb) {
                 return toast.error("This barcode already exists in the system!");
             }
         } catch (err) {
             console.error("Error checking check barcode existence", err);
-            // Optional: block or warn? Let's warn but maybe allow if it's network error? 
-            // Safer to block if we want strict uniqueness.
             return toast.error("Failed to verify barcode uniqueness. Try again.");
         }
 
@@ -440,20 +466,44 @@ export default function BarcodeGeneration() {
         const availableStone = parseFloat(selectedLine.balanceStoneWeight) - usedStoneOthers;
         if (currentStone > availableStone + 0.001) return toast.error("Insufficient Balance Stone Weight");
 
-        const costPerGram = parseFloat(selectedLine.totalCost) / parseFloat(selectedLine.netWeight);
-        const skuPurchaseCost = parseFloat(entry.netWeight) * costPerGram;
+        // Cost Breakdown Calculation
+        const lineNetWeight = parseFloat(selectedLine.netWeight) || 1;
+        const lineMetalAmount = parseFloat(selectedLine.metalAmount) || (parseFloat(selectedLine.unitCost || 0) * lineNetWeight);
+        
+        const skuNetWeight = parseFloat(entry.netWeight) || 0;
+        const weightRatio = skuNetWeight / lineNetWeight;
+
+        const metalCost = lineMetalAmount * weightRatio;
+        const makingCost = (parseFloat(selectedLine.makingCharges) || 0) * weightRatio;
+        const otherCost = (parseFloat(selectedLine.otherCharges) || 0) * weightRatio;
+        const stoneCost = parseFloat(entry.stoneCharge) || 0;
+        const platinumCost = (entry.platinum || []).reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+
+        const skuPurchaseCost = metalCost + makingCost + otherCost + stoneCost + platinumCost;
 
         const newBarcode = {
             ...entry,
             id: editingId || Date.now(), // Use existing ID if editing
             tempLineId: selectedLine.id,
             purchaseCost: skuPurchaseCost.toFixed(2),
+            metalCost: metalCost.toFixed(2),
+            makingCost: makingCost.toFixed(2),
+            otherCost: otherCost.toFixed(2),
+            stoneCost: stoneCost.toFixed(2),
+            platinumCost: platinumCost.toFixed(2),
             touch: entry.touch,
             touchCode: entry.touchCode,
             templateId: entry.labelTemplateId, // Store template ID
             quantity: entry.quantity,
             stones: entry.stones,
-            priceSpec: entry.priceSpec
+            platinumWeight: parseFloat(entry.platinumWeight) || 0,
+            platinum: entry.platinum,
+            priceSpec: entry.priceSpec,
+            mcPercent: parseFloat(entry.mcPercent) || 0,
+            mcPerGram: parseFloat(entry.mcPerGram) || 0,
+            pieceRate: parseFloat(entry.pieceRate) || 0,
+            mrp: parseFloat(entry.mrp) || 0,
+            isMrpTaxInclusive: entry.isMrpTaxInclusive
         };
 
         let updatedList;
@@ -463,32 +513,58 @@ export default function BarcodeGeneration() {
             setEditingId(null);
         } else {
             updatedList = [...generatedBarcodes, newBarcode];
-            toast.success(`Barcode ${entry.barcodeNo} added (Cost: ₹${skuPurchaseCost.toFixed(2)})`);
+            toast.success(`Barcode ${entry.barcodeNo} added (Total: ₹${skuPurchaseCost.toFixed(2)})`);
         }
 
         setGeneratedBarcodes(updatedList);
 
         // Reset weight fields for next SKU, keep product/design selection
+        // Use NEW balance for defaults
+        const nextEff = getEffectiveLine(selectedLine);
+        const updatedNextList = [...(updatedList || generatedBarcodes)]; // Use latest list
+        
+        // Re-calculate effective based on the list that was JUST updated
+        const getLatestEff = (line, list) => {
+            const drafts = list.filter(b => b.tempLineId === line.id);
+            const usedGross = drafts.reduce((sum, b) => sum + (parseFloat(b.grossWeight) || 0), 0);
+            const usedNet = drafts.reduce((sum, b) => sum + (parseFloat(b.netWeight) || 0), 0);
+            return {
+                gross: Math.max(0, parseFloat(line.balanceGrossWeight) - usedGross),
+                net: Math.max(0, parseFloat(line.balanceNetWeight) - usedNet)
+            };
+        };
+        const latestEff = getLatestEff(selectedLine, updatedList || generatedBarcodes);
+
         setEntry(prev => ({
             ...prev,
-            grossWeight: 0,
+            grossWeight: latestEff.gross > 0 ? latestEff.gross.toFixed(3) : 0,
             stoneWeight: 0,
             otherWeight: 0,
-            netWeight: 0,
+            netWeight: latestEff.net > 0 ? latestEff.net.toFixed(3) : 0,
             stoneCharge: 0,
-            quantity: selectedLine?.unitQuantity || 1,
+            quantity: 1,
             isManual: false,
             stones: (selectedLine?.stones || []).map(s => ({
                 ...s,
-                pieces: Math.round((s.pieces || 0) / selectedLine.quantity),
-                weight: (parseFloat(s.weight) || 0) / selectedLine.quantity,
-                amount: (parseFloat(s.amount) || 0) / selectedLine.quantity,
+                pieces: 0,
+                weight: 0,
+                amount: 0,
             })),
+            platinumWeight: 0,
+            platinum: [],
             priceSpec: selectedLine?.priceSpec || ''
+            // Keep mcPercent, mcPerGram, pieceRate, mrp from previous entry
         }));
 
-        // Generate next barcode number
-        generateBarcodeNumber(entry.productCode, entry.category, entry.purity, updatedList);
+        if (entry.isManual) {
+            setEntry(prev => ({ ...prev, barcodeNo: '' }));
+        } else {
+            // Auto-generate next barcode for the next entry
+            generateBarcodeNumber(selectedLine.category, selectedLine.purity, updatedList);
+        }
+
+        // Focus Gross Weight input for next entry
+        setTimeout(() => grossWeightRef.current?.focus(), 100);
     };
 
     const clearSession = async () => {
@@ -523,8 +599,16 @@ export default function BarcodeGeneration() {
             touchCode: b.touchCode,
             isManual: true, // Force manual during edit so user can't accidentally regen? Or keep sequence? Let's keep it manual.
             stones: [...(b.stones || [])],
+            platinumWeight: b.platinumWeight || 0,
+            platinum: [...(b.platinum || [])],
             labelTemplateId: b.templateId,
-            priceSpec: b.priceSpec || ''
+            priceSpec: b.priceSpec || '',
+            mcPercent: b.mcPercent || 0,
+            mcPerGram: b.mcPerGram || 0,
+            pieceRate: b.pieceRate || 0,
+            mrp: b.mrp || 0,
+            stoneCharge: b.stoneCharge || 0,
+            isMrpTaxInclusive: b.isMrpTaxInclusive !== undefined ? b.isMrpTaxInclusive : true
         });
         toast.info(`Editing barcode ${b.barcodeNo}`);
     };
@@ -557,6 +641,7 @@ export default function BarcodeGeneration() {
 
     const addToStock = async () => {
         if (generatedBarcodes.length === 0) return toast.error("No barcodes to add");
+        
 
         try {
             // 1. Create Drafts on Server first
@@ -569,6 +654,7 @@ export default function BarcodeGeneration() {
                     grossWeight: b.grossWeight,
                     stoneWeight: b.stoneWeight,
                     netWeight: b.netWeight,
+                    platinumWeight: b.platinumWeight,
                     purchaseCost: b.purchaseCost,
                     touch: b.touch,
                     touchCode: b.touchCode,
@@ -578,7 +664,13 @@ export default function BarcodeGeneration() {
                     templateId: b.templateId,
                     quantity: b.quantity,
                     stones: b.stones,
-                    priceSpec: b.priceSpec
+                    platinum: b.platinum,
+                    priceSpec: b.priceSpec,
+                    mcPercent: parseFloat(b.mcPercent) || 0,
+                    mcPerGram: parseFloat(b.mcPerGram) || 0,
+                    pieceRate: parseFloat(b.pieceRate) || 0,
+                    mrp: parseFloat(b.mrp) || 0,
+                    isMrpTaxInclusive: b.isMrpTaxInclusive
                 }))
             });
 
@@ -606,13 +698,32 @@ export default function BarcodeGeneration() {
     };
 
     return (
-        <div className="p-4 bg-slate-50 min-h-screen">
-            <div className="flex justify-between items-center mb-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2 tracking-tight">
-                        <TbBarcode className="text-primary" /> SKU Generation & Barcoding
-                    </h1>
-                    <p className="text-xs text-slate-500 font-medium uppercase tracking-wider mt-1 opacity-70">Piece Tracking & Inventory Management</p>
+        <div
+            ref={moduleRef}
+            className={`${isModuleFullscreen ? 'p-4 bg-slate-50' : 'p-4 bg-slate-50'} min-h-screen`}
+        >
+            <div className="flex justify-between items-center mb-4">
+                <div className="flex items-center gap-3">
+                    <div>
+                        <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2 tracking-tight">
+                            <TbBarcode style={{ color: theme.primaryColor }} /> SKU Generation & Barcoding
+                        </h1>
+                        <p className="text-xs text-slate-500 font-medium uppercase tracking-wider mt-1 opacity-70">Piece Tracking & Inventory Management</p>
+                    </div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-slate-800 transition-all shadow-sm"
+                        title={isModuleFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+                    >
+                        {isModuleFullscreen ? <FiMinimize size={12} className="animate-pulse text-amber-500" /> : <FiMaximize size={12} />}
+                        {isModuleFullscreen ? 'Exit' : 'Focus Mode'}
+                    </button>
+                    {generatedBarcodes.length > 0 && (
+                        <div className="flex items-center gap-2 px-3 py-1 rounded-full border" style={{ backgroundColor: `${theme.primaryColor}10`, borderColor: `${theme.primaryColor}20` }}>
+                            <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: theme.primaryColor }} />
+                            <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: theme.primaryColor }}>Session: {generatedBarcodes.length} Tags</span>
+                        </div>
+                    )}
                 </div>
                 {generatedBarcodes.length > 0 && (
                     <button
@@ -624,76 +735,66 @@ export default function BarcodeGeneration() {
                 )}
             </div>
 
-            <div className="bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-6">
-                <div className="relative z-10">
-                    <div className="flex justify-between items-center mb-4">
-                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Purchase Selection & Active Balance</label>
-                        {selectedLine && (
-                            <div className="flex items-center gap-4 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Selected Item</span>
-                                <span className="text-xs font-bold text-slate-900">{selectedLine.productName}</span>
-                                <span className="text-[10px] font-bold text-primary bg-primary/5 px-2 py-0.5 rounded-full uppercase">{selectedLine.purity}</span>
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 mb-2 shrink-0">
+                <div className="p-3 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div className="md:col-span-4 flex gap-3 items-center">
+                        <div className="flex-[2] min-w-[150px]">
+                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1 ml-1">Purchase Invoice</label>
+                            <SearchableSelect
+                                options={purchases.map(p => ({
+                                    value: p.id,
+                                    label: `${p.voucherNumber ? '[' + p.voucherNumber + '] ' : ''}${p.invoiceNumber && p.invoiceNumber !== p.voucherNumber ? p.invoiceNumber + ' - ' : ''}${p.supplier?.name || 'Walk-in'}`
+                                }))}
+                                value={selectedPurchaseId}
+                                onChange={handlePurchaseSelect}
+                                placeholder="Search Purchase Number"
+                                className="h-9 border-slate-200 font-bold shadow-sm rounded-lg text-xs"
+                            />
+                        </div>
+                        {user?.role === 'admin' && (
+                            <div className="flex-1 min-w-[120px]">
+                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1 ml-1">Branch</label>
+                                <SearchableSelect
+                                    options={[
+                                        { value: '', label: 'All Branches' },
+                                        ...branches.map(b => ({ value: b.id, label: b.name }))
+                                    ]}
+                                    value={selectedBranchId}
+                                    onChange={(val) => setSelectedBranchId(val)}
+                                    placeholder="Branch"
+                                    className="h-9 border-slate-200 font-bold shadow-sm rounded-lg text-xs"
+                                />
                             </div>
                         )}
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
-                        <div className="md:col-span-5 lg:col-span-4 space-y-5">
-                            {user?.role === 'admin' && (
-                                <div>
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-2 pl-1">Branch</label>
-                                    <SearchableSelect
-                                        options={[
-                                            { value: '', label: 'All Branches' },
-                                            ...branches.map(b => ({ value: b.id, label: b.name }))
-                                        ]}
-                                        value={selectedBranchId}
-                                        onChange={(val) => setSelectedBranchId(val)}
-                                        placeholder="Select Branch"
-                                        className="border-slate-200 font-bold shadow-sm rounded-xl"
-                                    />
-                                </div>
-                            )}
-                            <div>
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em] block mb-2 pl-1">Purchase Invoice</label>
-                                <SearchableSelect
-                                    options={purchases.map(p => ({
-                                        value: p.id,
-                                        label: `${p.voucherNumber ? '[' + p.voucherNumber + '] ' : ''}${p.invoiceNumber && p.invoiceNumber !== p.voucherNumber ? p.invoiceNumber + ' - ' : ''}${p.supplier?.name || 'Walk-in'}`
-                                    }))}
-                                    value={selectedPurchaseId}
-                                    onChange={handlePurchaseSelect}
-                                    placeholder="Search Purchase Number"
-                                    className="border-slate-200 font-bold shadow-sm rounded-xl"
-                                />
-                            </div>
-                        </div>
 
-                        {effectiveLine && (
-                            <div className="md:col-span-7 lg:col-span-8 flex flex-wrap gap-3">
-                                <div className="flex-1 min-w-[120px] p-2.5 bg-blue-50 border border-blue-100 rounded-xl">
-                                    <span className="text-[9px] font-black text-blue-400 uppercase tracking-widest block mb-0.5">Gross balance</span>
-                                    <div className="text-sm font-black text-blue-700">{effectiveLine.effectiveGrossBal.toFixed(3)} <span className="text-[9px] opacity-40">G</span></div>
+                    <div className="md:col-span-8 flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                        {effectiveLine ? (
+                            <>
+                                <div className="flex-1 min-w-[100px] p-2 rounded-lg border bg-slate-50/50 flex flex-col justify-center">
+                                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Gross Bal</span>
+                                    <div className="text-xs font-black text-slate-700">{effectiveLine.effectiveGrossBal.toFixed(3)}g</div>
                                 </div>
-                                <div className="flex-1 min-w-[120px] p-2.5 bg-amber-50 border border-amber-100 rounded-xl">
-                                    <span className="text-[9px] font-black text-amber-400 uppercase tracking-widest block mb-0.5">Stone balance</span>
-                                    <div className="text-sm font-black text-amber-700">{effectiveLine.effectiveStoneBal.toFixed(3)} <span className="text-[9px] opacity-40">G</span></div>
+                                <div className="flex-1 min-w-[100px] p-2 rounded-lg border bg-slate-50/50 flex flex-col justify-center">
+                                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Stone Bal</span>
+                                    <div className="text-xs font-black text-slate-700">{effectiveLine.effectiveStoneBal.toFixed(3)}g</div>
                                 </div>
-                                <div className="flex-1 min-w-[120px] p-2.5 bg-rose-50 border border-rose-100 rounded-xl">
-                                    <span className="text-[9px] font-black text-rose-400 uppercase tracking-widest block mb-0.5">Net balance</span>
-                                    <div className="text-sm font-black text-rose-700">{effectiveLine.effectiveNetBal.toFixed(3)} <span className="text-[9px] opacity-40">G</span></div>
+                                <div className="flex-1 min-w-[100px] p-2 rounded-lg border bg-slate-50/50 flex flex-col justify-center">
+                                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Plt Bal</span>
+                                    <div className="text-xs font-black text-slate-700">{(effectiveLine.effectivePlatinumBal || 0).toFixed(3)}g</div>
                                 </div>
-                                <div className="flex-1 min-w-[120px] p-2.5 bg-primary/5 border border-primary/10 rounded-xl flex flex-col justify-center items-center">
-                                    <span className="text-[9px] font-black text-primary/40 uppercase tracking-widest block mb-0.5">Remaining</span>
-                                    <div className="text-sm font-black text-primary">{effectiveLine.effectiveQtyBal} <span className="text-[10px] opacity-50">PCS</span></div>
+                                <div className="flex-1 min-w-[100px] p-2 rounded-lg flex flex-col justify-center" style={{ backgroundColor: `${theme.primaryColor}08`, borderColor: `${theme.primaryColor}25`, border: '1px solid' }}>
+                                    <span className="text-[8px] font-black uppercase tracking-widest" style={{ color: theme.primaryColor, opacity: 0.7 }}>Net Bal</span>
+                                    <div className="text-xs font-black" style={{ color: theme.primaryColor }}>{effectiveLine.effectiveNetBal.toFixed(3)}g</div>
                                 </div>
-                            </div>
-                        )}
-
-                        {!effectiveLine && (
-                            <div className="md:col-span-7 lg:col-span-8 p-3 border border-dashed border-slate-200 rounded-xl flex items-center justify-center bg-slate-25/50">
-                                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest italic flex items-center gap-2">
-                                    <FiHash size={14} className="opacity-50" /> Select a purchase line below to see real-time balances
-                                </span>
+                                <div className="flex-1 min-w-[80px] p-2 rounded-lg flex flex-col justify-center items-center" style={{ backgroundColor: `${theme.secondaryColor || theme.primaryColor}12`, borderColor: `${theme.secondaryColor || theme.primaryColor}30`, border: '1px solid' }}>
+                                    <span className="text-[8px] font-black uppercase tracking-widest" style={{ color: theme.secondaryColor || theme.primaryColor, opacity: 0.6 }}>LEFT</span>
+                                    <div className="text-xs font-black" style={{ color: theme.secondaryColor || theme.primaryColor }}>{effectiveLine.effectiveQtyBal} PCS</div>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="flex-1 text-center py-2 border border-dashed border-slate-200 rounded-lg">
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest italic">Select a line item below to see stock balances</span>
                             </div>
                         )}
                     </div>
@@ -703,7 +804,7 @@ export default function BarcodeGeneration() {
             <div className="grid grid-cols-12 gap-6">
 
                 {/* Entry Section (Left Panel) */}
-                <div className="col-span-12 lg:col-span-4 space-y-4">
+                <div className={`col-span-12 lg:col-span-4 space-y-4 ${isModuleFullscreen ? 'max-h-[calc(100vh-160px)] overflow-y-auto pr-2 thin-scrollbar pb-20' : ''}`}>
                     <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
                         <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-6 border-b pb-3 flex items-center gap-2">
                             <FiPlus className="text-primary" /> Product Information
@@ -717,8 +818,14 @@ export default function BarcodeGeneration() {
                                 <SearchableSelect
                                     options={masterProducts
                                         .filter(p => {
-                                            if (entry.categoryId) return p.categoryId === entry.categoryId;
-                                            if (entry.category) return p.category?.name === entry.category;
+                                            // Handle case where category might be linked by name or ID
+                                            const categoryIdMatch = entry.categoryId && (p.categoryId == entry.categoryId);
+                                            const categoryNameMatch = entry.category && (p.category?.name === entry.category);
+                                            
+                                            // If we have any category filter from the purchase line, apply it strictly
+                                            if (entry.categoryId || entry.category) {
+                                                return categoryIdMatch || categoryNameMatch;
+                                            }
                                             return true;
                                         })
                                         .map(p => ({
@@ -731,9 +838,16 @@ export default function BarcodeGeneration() {
                                             const category = p.category?.name || 'Uncategorized';
                                             const purity = p.purity || '-';
                                             setEntry({
-                                                ...entry, productName: p.name, productId: p.id, productCode: p.barcode || '', category, purity
+                                                ...entry,
+                                                productName: p.name,
+                                                productId: p.id,
+                                                productCode: p.barcode || '',
+                                                category,
+                                                categoryId: p.categoryId,
+                                                labelTemplateId: p.category?.labelTemplateId || entry.labelTemplateId,
+                                                purity
                                             });
-                                            generateBarcodeNumber(p.barcode || '', category, purity);
+                                            generateBarcodeNumber(category, purity);
                                         }
                                     }}
                                     placeholder="Select Product"
@@ -743,9 +857,32 @@ export default function BarcodeGeneration() {
 
                             <div className="grid grid-cols-1 gap-3">
                                 <div>
-                                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Design Code</label>
+                                    <div className="flex justify-between items-center mb-1 pl-1">
+                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block">Design Code</label>
+                                        {entry.designId && (
+                                            <button
+                                                onClick={() => setShowModelCard(!showModelCard)}
+                                                className={`flex items-center gap-1 text-[9px] font-bold uppercase tracking-tighter transition-colors ${showModelCard ? 'text-primary' : 'text-slate-400'}`}
+                                            >
+                                                {showModelCard ? <FiEyeOff size={10} /> : <FiEye size={10} />}
+                                                {showModelCard ? 'Hide Details' : 'Show Details'}
+                                            </button>
+                                        )}
+                                    </div>
                                     <SearchableSelect
-                                        options={designs.map(d => ({ value: d.id, label: d.name }))}
+                                    options={designs
+                                        .filter(d => {
+                                            // Handle case where category might be linked by name or ID
+                                            const categoryIdMatch = entry.categoryId && (d.categoryId == entry.categoryId);
+                                            const categoryNameMatch = entry.category && (d.category?.name === entry.category);
+                                            
+                                            // If we have any category filter from the purchase line, apply it strictly
+                                            if (entry.categoryId || entry.category) {
+                                                return categoryIdMatch || categoryNameMatch;
+                                            }
+                                            return true;
+                                        })
+                                        .map(d => ({ value: d.id, label: d.name }))}
                                         value={entry.designId}
                                         onChange={(val) => {
                                             const d = designs.find(x => x.id === val);
@@ -754,12 +891,20 @@ export default function BarcodeGeneration() {
                                                 designId: val,
                                                 designCode: d?.name || '',
                                                 touch: d?.touchPercent || '',
-                                                touchCode: d?.touchCode || ''
+                                                touchCode: d?.touchCode || '',
+                                                mcPercent: d?.makingChargePercent || 0,
+                                                mcPerGram: d?.makingChargePerGram || 0,
+                                                pieceRate: d?.makingChargeFixed || 0,
+                                                mrp: d?.mrpRate || 0,
+                                                isMrpTaxInclusive: d?.isMrpTaxInclusive !== undefined ? d?.isMrpTaxInclusive : true,
+                                                categoryId: d?.categoryId || entry.categoryId,
+                                                category: d?.category?.name || entry.category,
+                                                labelTemplateId: d?.category?.labelTemplateId || entry.labelTemplateId
                                             });
                                         }}
                                         className="h-10 text-sm font-bold shadow-sm rounded-xl"
                                     />
-                                    {entry.designId && (
+                                    {entry.designId && showModelCard && (
                                         <ModelCard
                                             model={designs.find(d => d.id === entry.designId)}
                                             onClear={() => setEntry({ ...entry, designId: '', designCode: '', touch: '', touchCode: '' })}
@@ -805,26 +950,129 @@ export default function BarcodeGeneration() {
                             </div>
 
                             <div className="p-3.5 bg-slate-50/50 rounded-xl border border-slate-100 space-y-3 mt-2 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]">
-                                <div className="flex justify-between items-center mb-0.5">
-                                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Weight Data Entry</span>
-                                    <div className="flex gap-1.5 items-center">
+                                <div className="flex justify-between items-center mb-1">
+                                    <h3 className="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                                        <TbMoneybag style={{ color: theme.primaryColor }} size={12} /> Pricing Details
+                                    </h3>
+                                    <button
+                                        onClick={() => setShowPricingSection(!showPricingSection)}
+                                        className="p-1 hover:bg-slate-200/50 rounded transition-colors text-slate-400"
+                                    >
+                                        {showPricingSection ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
+                                    </button>
+                                </div>
+                                {showPricingSection && (
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="text-[9px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">MC %</label>
+                                            <div className="relative">
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    placeholder="0.00"
+                                                    className="w-full h-9 pl-3 pr-6 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                    value={entry.mcPercent}
+                                                    onChange={e => setEntry({ ...entry, mcPercent: e.target.value, mcPerGram: 0, pieceRate: 0 })}
+                                                />
+                                                <div className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-300">%</div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="text-[9px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">MC / Gram</label>
+                                            <div className="relative">
+                                                <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    placeholder="0.00"
+                                                    className="w-full h-9 pl-3 pr-6 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                    value={entry.mcPerGram}
+                                                    onChange={e => setEntry({ ...entry, mcPerGram: e.target.value, mcPercent: 0, pieceRate: 0 })}
+                                                />
+                                                <div className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-300">/g</div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="text-[9px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Piece Rate</label>
+                                            <div className="relative">
+                                                <input
+                                                    type="number"
+                                                    placeholder="0.00"
+                                                    className="w-full h-9 pl-6 pr-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                    value={entry.pieceRate}
+                                                    onChange={e => setEntry({ ...entry, pieceRate: e.target.value, mcPercent: 0, mcPerGram: 0 })}
+                                                />
+                                                <div className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-300">₹</div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div className="flex justify-between items-center mb-1 pl-1">
+                                                <label className="text-[9px] text-slate-400 font-bold uppercase tracking-widest block">MRP Details</label>
+                                                <div className="flex items-center gap-1 bg-slate-200/50 p-0.5 rounded-lg border border-slate-200 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]">
+                                                    <button
+                                                        onClick={() => setEntry({ ...entry, isMrpTaxInclusive: true })}
+                                                        className={`px-1.5 py-0.5 rounded-md text-[7px] font-black uppercase transition-all ${entry.isMrpTaxInclusive ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                                                    >
+                                                        INC
+                                                    </button>
+                                                    <button
+                                                        onClick={() => setEntry({ ...entry, isMrpTaxInclusive: false })}
+                                                        className={`px-1.5 py-0.5 rounded-md text-[7px] font-black uppercase transition-all ${!entry.isMrpTaxInclusive ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                                                    >
+                                                        EXC
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div className="relative">
+                                                <input
+                                                    type="number"
+                                                    placeholder="0.00"
+                                                    className="w-full h-9 pl-6 pr-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                    value={entry.mrp}
+                                                    onChange={e => setEntry({ ...entry, mrp: e.target.value })}
+                                                />
+                                                <div className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-300">₹</div>
+                                            </div>
+                                        </div>
+                                        <div className="col-span-2">
+                                            <label className="text-[9px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Price Spec</label>
+                                            <input
+                                                type="text"
+                                                placeholder="Price Specification (e.g. Special Offer)"
+                                                className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                value={entry.priceSpec}
+                                                onChange={e => setEntry({ ...entry, priceSpec: e.target.value })}
+                                            />
+                                        </div>
+
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="p-3.5 bg-slate-50/50 rounded-xl border border-slate-100 space-y-3 mt-2 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]">
+                                <div className="flex justify-between items-center mb-2">
+                                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Weight Data Entry</span>
+                                    <div className="flex gap-2 items-center">
                                         {effectiveLine && (
-                                            <>
-                                                <span className="text-[9px] font-bold text-blue-500 bg-blue-50/50 px-1.5 py-0.5 rounded border border-blue-100/50">Bal G: {effectiveLine.effectiveGrossBal.toFixed(3)}</span>
-                                                <span className="text-[9px] font-bold text-amber-500 bg-amber-50/50 px-1.5 py-0.5 rounded border border-amber-100/50">Bal S: {effectiveLine.effectiveStoneBal.toFixed(3)}</span>
-                                            </>
+                                            <div className="flex gap-1.5">
+                                                <span className="text-[8px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100 shadow-sm flex items-center gap-1 whitespace-nowrap">
+                                                    <div className="w-1 h-1 rounded-full bg-blue-400" />
+                                                    BAL G: {effectiveLine.effectiveGrossBal.toFixed(3)}
+                                                </span>
+                                                <span className="text-[8px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-100 shadow-sm flex items-center gap-1 whitespace-nowrap">
+                                                    <div className="w-1 h-1 rounded-full bg-amber-400" />
+                                                    BAL S: {effectiveLine.effectiveStoneBal.toFixed(3)}
+                                                </span>
+                                            </div>
                                         )}
                                         {scaleSettings && scale.isSupported && (
                                             <button
                                                 onClick={() => setShowScaleModal(true)}
-                                                className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold transition-all ${scale.isConnected
-                                                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100'
-                                                    : 'bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20'
-                                                    }`}
+                                                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[9px] font-bold uppercase tracking-widest transition-all active:scale-95 shadow-sm ${scale.isConnected ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'hover:shadow-md'}`}
+                                                style={scale.isConnected ? {} : { backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor, borderColor: `${theme.primaryColor}33` }}
                                                 title={scale.isConnected ? 'Manage Scale Connection' : 'Connect Weighing Scale'}
                                             >
-                                                <FiActivity size={10} />
-                                                <div className={`w-1.5 h-1.5 rounded-full ${scale.isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
+                                                <FiActivity size={10} className={scale.isConnected && !scale.isStable ? 'animate-pulse' : ''} />
+                                                <div className={`w-1 h-1 rounded-full ${scale.isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
                                                 {scale.isConnected ? 'Scale On' : 'Connect Scale'}
                                             </button>
                                         )}
@@ -866,12 +1114,14 @@ export default function BarcodeGeneration() {
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Gross Wt</label>
                                         <input
+                                            ref={grossWeightRef}
                                             type="number"
                                             step="0.001"
                                             placeholder="0.000"
                                             className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'grossWeight' ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'}`}
                                             value={entry.grossWeight}
                                             onChange={e => setEntry({ ...entry, grossWeight: e.target.value })}
+                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
                                             onBlur={e => {
                                                 const val = parseFloat(e.target.value);
                                                 if (!isNaN(val)) setEntry({ ...entry, grossWeight: val.toFixed(3) });
@@ -887,6 +1137,7 @@ export default function BarcodeGeneration() {
                                             className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'stoneWeight' ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'}`}
                                             value={entry.stoneWeight}
                                             onChange={e => setEntry({ ...entry, stoneWeight: e.target.value })}
+                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
                                             onBlur={e => {
                                                 const val = parseFloat(e.target.value);
                                                 if (!isNaN(val)) setEntry({ ...entry, stoneWeight: val.toFixed(3) });
@@ -895,65 +1146,98 @@ export default function BarcodeGeneration() {
                                     </div>
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Stone Chg</label>
-                                        <input type="number" step="0.01" placeholder="0.00" className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all" value={entry.stoneCharge} onChange={e => setEntry({ ...entry, stoneCharge: e.target.value })} />
+                                        <input 
+                                            type="number" 
+                                            step="0.01" 
+                                            placeholder="0.00" 
+                                            className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all" 
+                                            value={entry.stoneCharge} 
+                                            onChange={e => setEntry({ ...entry, stoneCharge: e.target.value })} 
+                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
+                                        />
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Quantity</label>
+                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Plt Wt</label>
+                                        <input
+                                            type="number"
+                                            step="0.001"
+                                            placeholder="0.000"
+                                            className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                            value={entry.platinumWeight}
+                                            onChange={e => setEntry({ ...entry, platinumWeight: e.target.value })}
+                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
+                                            onBlur={e => {
+                                                const val = parseFloat(e.target.value);
+                                                if (!isNaN(val)) setEntry({ ...entry, platinumWeight: val.toFixed(3) });
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-1.5 pt-1">
+                                    <div className="w-20 shrink-0">
+                                        <label className="text-[8px] text-slate-400 font-black uppercase tracking-widest block mb-0.5 ml-1">Quantity</label>
                                         <div className="relative">
                                             <input
                                                 type="number"
-                                                className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${!entry.hasBarcode ? 'border-primary/30 bg-white' : 'border-slate-100 bg-slate-50 text-slate-400'}`}
+                                                className={`w-full h-10 px-2.5 border rounded-xl text-xs font-black focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${!entry.hasBarcode ? 'border-primary/30 bg-white' : 'border-slate-100 bg-slate-50 text-slate-400'}`}
                                                 value={entry.quantity}
                                                 onChange={e => setEntry({ ...entry, quantity: parseInt(e.target.value) || 0 })}
                                                 disabled={entry.hasBarcode}
                                             />
                                             {entry.hasBarcode && (
                                                 <div className="absolute right-2 top-1/2 -translate-y-1/2">
-                                                    <FiLock size={10} className="text-slate-300" />
+                                                    <FiLock size={8} className="text-slate-300" />
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-                                    <div className="col-span-1">
-                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Price Spec</label>
-                                        <input
-                                            type="text"
-                                            placeholder="e.g. 91.6%"
-                                            className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
-                                            value={entry.priceSpec}
-                                            onChange={e => setEntry({ ...entry, priceSpec: e.target.value })}
-                                        />
+
+                                    <div className="flex items-end h-10 gap-1.5 flex-1">
+                                        <button
+                                            onClick={() => setShowStoneModal(true)}
+                                            className="h-10 px-3 bg-slate-50 text-slate-600 rounded-xl hover:bg-slate-100 transition-all font-bold text-xs flex items-center justify-center gap-2 border border-slate-200 shadow-sm shrink-0"
+                                            title="Manage Stones"
+                                        >
+                                            <FiHexagon size={14} className="text-slate-400" /> <span className="text-[11px]">{entry.stones?.length || 0}</span>
+                                        </button>
+                                        <button
+                                            onClick={() => setShowPlatinumModal(true)}
+                                            className="h-10 px-3 bg-slate-50 text-slate-600 rounded-xl hover:bg-slate-100 transition-all font-bold text-xs flex items-center justify-center gap-2 border border-slate-200 shadow-sm shrink-0"
+                                            title="Manage Platinum"
+                                        >
+                                            <div className="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center text-[8px] font-black text-slate-400">P</div> <span className="text-[11px]">{entry.platinum?.length || 0}</span>
+                                        </button>
+                                        <div className="flex-1 px-4 h-10 flex items-center justify-between text-white font-black rounded-xl text-sm shadow-md transition-all hover:brightness-110" style={{ backgroundColor: theme.primaryColor, boxShadow: `0 4px 12px ${theme.primaryColor}30` }}>
+                                            <span className="text-[9px] opacity-70 uppercase tracking-widest font-black">Net</span>
+                                            <div className="flex items-baseline gap-1">
+                                                <span className="text-base tracking-tight">{parseFloat(entry.netWeight || 0).toFixed(3)}</span>
+                                                <span className="text-[8px] opacity-60 font-black">G</span>
+                                            </div>
+                                        </div>
+                                        <button 
+                                            onClick={addBarcodeDraft} 
+                                            className="h-10 w-12 bg-slate-900 text-white rounded-xl hover:bg-black transition-all shadow-lg active:scale-95 flex items-center justify-center shrink-0"
+                                            title="Add Barcode"
+                                        >
+                                            <FiPlus size={22} />
+                                        </button>
                                     </div>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                    <button
-                                        onClick={() => setShowStoneModal(true)}
-                                        className="h-10 px-3 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition-all font-bold text-xs flex items-center justify-center gap-2 border border-slate-200"
-                                        title="Manage Stones"
-                                    >
-                                        <FiHexagon /> {entry.stones?.length || 0}
-                                    </button>
-                                    <div className="flex-1 px-3 h-10 flex items-center bg-primary text-white font-black rounded-lg text-sm shadow-md shadow-primary/20">
-                                        <span className="text-[10px] opacity-60 mr-2 font-bold">NET</span> {parseFloat(entry.netWeight || 0).toFixed(3)} <span className="text-[10px] ml-1.5 opacity-60">GRAMS</span>
-                                    </div>
-                                    <button onClick={addBarcodeDraft} className="h-10 px-4 bg-slate-900 text-white rounded-lg hover:bg-black transition-all shadow-lg active:scale-95 flex items-center justify-center">
-                                        <FiPlus size={20} />
-                                    </button>
                                 </div>
                             </div>
+
 
                             <div className="pt-3 border-t border-dashed border-slate-200 space-y-3 mt-1">
                                 <div className="flex items-center justify-between">
                                     <label className="flex items-center h-4 cursor-pointer">
                                         <input type="checkbox" className="hidden" checked={entry.isManual} onChange={e => setEntry({ ...entry, isManual: e.target.checked })} />
-                                        <div className={`w-8 h-4 rounded-full relative transition-all ${entry.isManual ? 'bg-primary' : 'bg-slate-200'}`}>
+                                        <div className="w-8 h-4 rounded-full relative transition-all" style={{ backgroundColor: entry.isManual ? theme.primaryColor : '#e2e8f0' }}>
                                             <div className={`absolute top-1 w-2 h-2 bg-white rounded-full transition-all ${entry.isManual ? 'left-5' : 'left-1'}`} />
                                         </div>
                                         <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest ml-2">Manual SKU Number</span>
                                     </label>
                                     {!entry.isManual && (
                                         <span onClick={() => generateBarcodeNumber(entry.productCode, entry.category, entry.purity)}
-                                            className="text-[9px] font-bold text-primary cursor-pointer hover:underline uppercase tracking-wider">Regenerate Sequence</span>
+                                            className="text-[9px] font-bold cursor-pointer hover:underline uppercase tracking-wider" style={{ color: theme.primaryColor }}>Regenerate Sequence</span>
                                     )}
                                 </div>
                                 <div className="relative group">
@@ -974,8 +1258,9 @@ export default function BarcodeGeneration() {
 
                             <div className="flex gap-2 mt-6">
                                 <button
-                                    className={`flex-1 py-3.5 bg-primary text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 ${editingId ? 'bg-emerald-600 shadow-emerald-200' : 'shadow-primary/25 hover:bg-primary-dark'}`}
+                                    className={`flex-1 py-3.5 text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 ${editingId ? 'bg-emerald-600 shadow-emerald-200' : 'shadow-primary/25 hover:opacity-90'}`}
                                     onClick={addBarcodeDraft}
+                                    style={!editingId ? { backgroundColor: theme.primaryColor } : {}}
                                 >
                                     {editingId ? <FiSave size={16} /> : <FiPlus size={16} />}
                                     {editingId ? 'Update Piece Data' : 'Generate Piece Barcode'}
@@ -1030,6 +1315,31 @@ export default function BarcodeGeneration() {
                                 />
                             );
                         })()}
+                        {/* Platinum Modal */}
+                        <PlatinumSplitupModal
+                            isOpen={showPlatinumModal || !!viewingPlatinum}
+                            isReadOnly={!!viewingPlatinum}
+                            onClose={() => {
+                                setShowPlatinumModal(false);
+                                setViewingPlatinum(null);
+                            }}
+                            initialPlatinum={viewingPlatinum || entry.platinum}
+                            defaultRate={metalPrices.find(m => m.purity?.toUpperCase().includes('PLATINUM') || m.purity?.toUpperCase() === 'PT950')?.rate || 0}
+                            onSave={(plt, totalWt, totalVal) => {
+                                setEntry(prev => {
+                                    const gross = parseFloat(prev.grossWeight) || 0;
+                                    const stone = parseFloat(prev.stoneWeight) || 0;
+                                    const other = parseFloat(prev.otherWeight) || 0;
+                                    const net = gross - stone - other - totalWt;
+                                    return {
+                                        ...prev,
+                                        platinum: plt,
+                                        platinumWeight: totalWt,
+                                        netWeight: net
+                                    };
+                                });
+                            }}
+                        />
                     </div>
                 </div>
 
@@ -1051,6 +1361,7 @@ export default function BarcodeGeneration() {
                                         <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider">Item</th>
                                         <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Gross</th>
                                         <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Stone</th>
+                                        <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Plt</th>
                                         <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Net</th>
                                         <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Bal Net</th>
                                         <th className="px-3 py-2 text-[9px] font-bold text-slate-500 uppercase tracking-wider text-right">Qty</th>
@@ -1073,7 +1384,8 @@ export default function BarcodeGeneration() {
                                             return (
                                                 <tr key={line.id}
                                                     onClick={() => !isSelected && selectLine(line)}
-                                                    className={`transition-colors ${isSelected ? 'bg-primary/5 border-l-2 border-l-primary' : 'hover:bg-slate-50/80 cursor-pointer'} ${isLocked && !isSelected ? 'opacity-50' : ''}`}>
+                                                    className={`transition-colors cursor-pointer ${isSelected ? 'border-l-2' : 'hover:bg-slate-50/80'} ${isLocked && !isSelected ? 'opacity-50' : ''}`}
+                                                    style={{ backgroundColor: isSelected ? `${theme.primaryColor}08` : 'transparent', borderLeftColor: isSelected ? theme.primaryColor : 'transparent' }}>
                                                     <td className="px-3 py-1.5">
                                                         <div className="flex items-center gap-1.5">
                                                             <span className="font-semibold text-slate-800 text-[12px] truncate max-w-[180px]">{line.productName}</span>
@@ -1083,13 +1395,17 @@ export default function BarcodeGeneration() {
                                                     </td>
                                                     <td className="px-3 py-1.5 text-right text-[11px] font-medium text-slate-500 tabular-nums">{parseFloat(line.grossWeight || 0).toFixed(3)}</td>
                                                     <td className="px-3 py-1.5 text-right text-[11px] font-medium text-slate-400 tabular-nums">{parseFloat(line.stoneWeight || 0).toFixed(3)}</td>
+                                                    <td className="px-3 py-1.5 text-right text-[11px] font-medium text-slate-400 tabular-nums">{parseFloat(line.platinumWeight || 0).toFixed(3)}</td>
                                                     <td className="px-3 py-1.5 text-right text-[11px] font-semibold text-slate-700 tabular-nums">{parseFloat(line.netWeight || 0).toFixed(3)}</td>
-                                                    <td className="px-3 py-1.5 text-right text-[11px] font-bold text-emerald-600 tabular-nums">{eff.effectiveNetBal.toFixed(3)}</td>
+                                                    <td className="px-3 py-1.5 text-right text-[11px] font-bold tabular-nums" style={{ color: theme.primaryColor }}>{eff.effectiveNetBal.toFixed(3)}</td>
                                                     <td className={`px-3 py-1.5 text-right text-[11px] font-semibold tabular-nums ${eff.effectiveQtyBal === 0 ? 'text-slate-300' : 'text-slate-700'}`}>{eff.effectiveQtyBal}</td>
                                                     <td className="px-3 py-1.5 text-center">
                                                         <button
                                                             disabled={isLocked && !isSelected}
-                                                            className={`px-3 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider transition-all ${isSelected ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'} ${(isLocked && !isSelected) ? 'opacity-40 cursor-not-allowed' : ''}`}>
+                                                            className={`h-6 w-14 rounded-full text-[9px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1 ${isSelected ? 'text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'} ${(isLocked && !isSelected) ? 'opacity-40 cursor-not-allowed' : ''}`}
+                                                            style={isSelected ? { backgroundColor: theme.primaryColor } : {}}
+                                                        >
+                                                            {isSelected ? <FiCheckCircle size={10} /> : null}
                                                             {isSelected ? 'Active' : (isLocked ? 'Locked' : 'Select')}
                                                         </button>
                                                     </td>
@@ -1108,42 +1424,78 @@ export default function BarcodeGeneration() {
                     <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                         <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/30">
                             <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                                <FiCheckCircle className="text-primary" /> Generated Pieces
+                                <FiCheckCircle style={{ color: theme.primaryColor }} /> Generated Pieces
                             </h2>
                             <div className="flex gap-2.5">
-                                <button className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl hover:bg-primary-dark shadow-lg shadow-primary/10 transition-all font-bold text-xs uppercase tracking-widest" onClick={addToStock}>
+                                <button 
+                                    className="flex items-center gap-2 px-5 py-2.5 text-white rounded-xl hover:opacity-90 shadow-lg transition-all font-bold text-xs uppercase tracking-widest" 
+                                    onClick={addToStock}
+                                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 8px 20px ${theme.primaryColor}25` }}
+                                >
                                     <FiSave size={16} /> Add to Stock
                                 </button>
                                 <button
-                                    className="flex items-center gap-2 px-5 py-2.5 bg-white text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50 transition-all font-bold text-xs uppercase tracking-widest"
-                                    onClick={() => setIsBatchPrintOpen(true)}
+                                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all font-bold text-xs uppercase tracking-widest ${selectedBarcodeIds.length > 0 ? 'text-white shadow-lg' : 'bg-white text-slate-400 border border-slate-200 cursor-not-allowed'}`}
+                                    onClick={() => selectedBarcodeIds.length > 0 && setIsBatchPrintOpen(true)}
+                                    disabled={selectedBarcodeIds.length === 0}
+                                    style={selectedBarcodeIds.length > 0 ? { backgroundColor: theme.primaryColor, boxShadow: `0 8px 20px ${theme.primaryColor}25` } : {}}
                                 >
-                                    <FiPrinter size={16} /> Batch Print
+                                    <FiPrinter size={16} /> Batch Print ({selectedBarcodeIds.length})
                                 </button>
                             </div>
                         </div>
-                        <div className="overflow-x-auto min-h-[350px]">
+                        <div className={`overflow-x-auto ${isModuleFullscreen ? 'max-h-[calc(100vh-520px)] overflow-y-auto thin-scrollbar' : 'min-h-[350px]'}`}>
                             <table className="w-full text-left text-xs">
                                 <thead className="bg-slate-50 sticky top-0 text-[10px] font-bold text-slate-500 border-b border-slate-100 whitespace-nowrap">
                                     <tr>
-                                        <th className="px-3 py-2 ml-1">BARCODE No</th>
+                                        <th className="px-3 py-2 w-10">
+                                            <input
+                                                type="checkbox"
+                                                className="rounded-full border-slate-300 h-3.5 w-3.5 cursor-pointer"
+                                                style={{ accentColor: theme.primaryColor, borderRadius: '50%' }}
+                                                checked={generatedBarcodes.length > 0 && selectedBarcodeIds.length === generatedBarcodes.length}
+                                                onChange={() => {
+                                                    if (selectedBarcodeIds.length === generatedBarcodes.length) {
+                                                        setSelectedBarcodeIds([]);
+                                                    } else {
+                                                        setSelectedBarcodeIds(generatedBarcodes.map(b => b.id));
+                                                    }
+                                                }}
+                                            />
+                                        </th>
+                                        <th className="px-3 py-2">BARCODE No</th>
                                         <th className="px-3 py-2">PRODUCT</th>
                                         <th className="px-3 py-2 text-center">QTY</th>
                                         <th className="px-3 py-2 text-right">GROSS WT</th>
                                         <th className="px-3 py-2 text-right">STONE WT</th>
+                                        <th className="px-3 py-2 text-right">PLT WT</th>
                                         <th className="px-3 py-2 text-right">STONE CHG</th>
                                         <th className="px-3 py-2 text-right">NET WT</th>
                                         <th className="px-3 py-2 text-right">TOUCH</th>
-                                        <th className="px-3 py-2 text-right">PRC SPEC</th>
-                                        <th className="px-3 py-2 text-right">PURE WT</th>
-                                        <th className="px-3 py-2 text-right">PRCH COST</th>
+                                        <th className="px-3 py-2 text-right">COST BREAKDOWN</th>
+                                        <th className="px-3 py-2 text-right">TOTAL COST</th>
                                         <th className="px-3 py-2 text-center">STATUS</th>
                                         <th className="px-3 py-2 text-center">ACTION</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
-                                    {generatedBarcodes.length > 0 ? generatedBarcodes.map((b) => (
-                                        <tr key={b.id} className={`transition-all ${editingId === b.id ? 'bg-primary/5 ring-1 ring-inset ring-primary' : 'hover:bg-slate-50'}`}>
+                                    {generatedBarcodes.length > 0 ? [...generatedBarcodes].reverse().map((b) => (
+                                        <tr key={b.id} className="transition-all" style={{ backgroundColor: editingId === b.id ? `${theme.primaryColor}08` : (selectedBarcodeIds.includes(b.id) ? '#fffbeb' : 'transparent'), borderLeft: editingId === b.id ? `2px solid ${theme.primaryColor}` : 'none' }}>
+                                            <td className="px-3 py-2">
+                                                <input
+                                                    type="checkbox"
+                                                    className="rounded-full border-slate-300 h-3.5 w-3.5 cursor-pointer appearance-none checked:bg-primary border-2"
+                                                    style={{ accentColor: theme.primaryColor, borderRadius: '50%' }}
+                                                    checked={selectedBarcodeIds.includes(b.id)}
+                                                    onChange={() => {
+                                                        if (selectedBarcodeIds.includes(b.id)) {
+                                                            setSelectedBarcodeIds(selectedBarcodeIds.filter(id => id !== b.id));
+                                                        } else {
+                                                            setSelectedBarcodeIds([...selectedBarcodeIds, b.id]);
+                                                        }
+                                                    }}
+                                                />
+                                            </td>
                                             <td className="px-3 py-2 font-bold text-slate-900 tracking-wider font-mono text-[10px]">{b.barcodeNo}</td>
                                             <td className="px-3 py-2 font-semibold text-slate-700 max-w-[200px] truncate leading-tight" title={b.productName}>{b.productName}</td>
                                             <td className="px-3 py-2 text-center font-bold text-slate-800">{b.quantity}</td>
@@ -1162,16 +1514,50 @@ export default function BarcodeGeneration() {
                                                     )}
                                                 </div>
                                             </td>
+                                            <td className="px-3 py-2 text-right font-medium text-slate-600">
+                                                <div className="flex items-center justify-end gap-1.5 group/wt">
+                                                    {parseFloat(b.platinumWeight || 0).toFixed(3)}
+                                                    {b.platinum && b.platinum.length > 0 && (
+                                                        <button
+                                                            onClick={() => setViewingPlatinum(b.platinum)}
+                                                            className="text-slate-300 hover:text-primary transition-colors"
+                                                            title="View Platinum Breakdown"
+                                                        >
+                                                            <FiInfo size={11} />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </td>
                                             <td className="px-3 py-2 text-right font-bold text-slate-600">{parseFloat(b.stoneCharge || 0).toFixed(2)}</td>
                                             <td className="px-3 py-2 text-right font-bold text-rose-600">{parseFloat(b.netWeight).toFixed(3)}</td>
                                             <td className="px-3 py-2 text-right">
-                                                <div className="text-[10px] font-bold text-slate-700">{parseFloat(b.touch || 0).toFixed(2)}%</div>
+                                                <div className="text-[10px] font-bold text-slate-700">
+                                                    {(() => {
+                                                        const t = parseFloat(b.touch || 0);
+                                                        return t > 100 ? (t / 10).toFixed(2) : t.toFixed(2);
+                                                    })()}%
+                                                </div>
                                             </td>
                                             <td className="px-3 py-2 text-right">
-                                                <div className="text-[10px] font-bold text-slate-500 truncate max-w-[80px]" title={b.priceSpec}>{b.priceSpec || '-'}</div>
+                                                <div className="text-[8px] font-medium text-slate-400 leading-tight">
+                                                    <div className="flex justify-between gap-2"><span>Metal:</span> <span className="font-bold text-slate-600">₹{parseFloat(b.metalCost || 0).toLocaleString()}</span></div>
+                                                    <div className="flex justify-between gap-2"><span>Making:</span> <span className="font-bold text-slate-600">₹{parseFloat(b.makingCost || 0).toLocaleString()}</span></div>
+                                                    {parseFloat(b.stoneCost || 0) > 0 && <div className="flex justify-between gap-2"><span>Stones:</span> <span className="font-bold text-slate-600">₹{parseFloat(b.stoneCost).toLocaleString()}</span></div>}
+                                                    {parseFloat(b.platinumCost || 0) > 0 && <div className="flex justify-between gap-2"><span>Plt:</span> <span className="font-bold text-slate-600">₹{parseFloat(b.platinumCost).toLocaleString()}</span></div>}
+                                                    {parseFloat(b.otherCost || 0) > 0 && <div className="flex justify-between gap-2"><span>Other:</span> <span className="font-bold text-slate-600">₹{parseFloat(b.otherCost).toLocaleString()}</span></div>}
+                                                </div>
                                             </td>
-                                            <td className="px-3 py-2 text-right font-medium text-slate-500 text-[10px]">{((parseFloat(b.netWeight) * parseFloat(b.touch || 0)) / 100).toFixed(3)}</td>
-                                            <td className="px-3 py-2 text-right font-black text-primary text-[10px]">₹{parseFloat(b.purchaseCost).toLocaleString()}</td>
+                                            <td className="px-3 py-2 text-right">
+                                                <div className="text-[11px] font-black text-primary">₹{parseFloat(b.purchaseCost).toLocaleString()}</div>
+                                                <div className="text-[8px] text-slate-400 font-bold">
+                                                    ({(() => {
+                                                        const nw = parseFloat(b.netWeight || 0);
+                                                        const t = parseFloat(b.touch || 0);
+                                                        const pure = t > 100 ? (nw * (t / 1000)) : (nw * (t / 100));
+                                                        return pure.toFixed(3);
+                                                    })()}g Pure)
+                                                </div>
+                                            </td>
                                             <td className="px-3 py-2 text-center">
                                                 <span className="px-1.5 py-0.5 bg-amber-50 text-amber-600 border border-amber-100 rounded text-[9px] font-bold uppercase tracking-wider">Draft</span>
                                             </td>
@@ -1193,39 +1579,43 @@ export default function BarcodeGeneration() {
                             </table>
                         </div>
                         {generatedBarcodes.length > 0 && (
-                            <div className="text-white p-5 flex justify-between items-center px-10 border-t" style={{ backgroundColor: theme.primaryColor || '#0f172a', borderColor: theme.secondaryColor || '#1e293b' }}>
-                                <div className="flex flex-col">
-                                    <span className="text-[10px] font-black uppercase tracking-[0.25em] text-white/50 mb-1">Session Summary</span>
-                                    <div className="flex items-center gap-3">
-                                        <div className="h-2 w-2 rounded-full bg-white animate-pulse" />
-                                        <span className="text-[11px] font-bold text-white/80 uppercase tracking-widest">Active Barcoding Session</span>
+                            <div className="flex-none bg-white border-t border-slate-300 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+                                <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-6 py-3 gap-6" style={{ backgroundColor: theme.primaryColor, color: 'white' }}>
+                                    
+                                    <div className="flex flex-wrap gap-3 items-center">
+                                        {/* Physical Totals Group */}
+                                        <div className="flex border border-white/20 rounded overflow-hidden h-10 shadow-inner bg-black/5">
+                                            <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">Qty</div>
+                                            <div className="px-4 flex items-center text-sm font-black font-mono">{generatedBarcodes.length}</div>
+                                        </div>
+
+                                        <div className="flex border border-white/20 rounded overflow-hidden h-10 shadow-inner bg-black/5">
+                                            <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">Gross</div>
+                                            <div className="px-4 flex items-center text-sm font-black font-mono">{generatedBarcodes.reduce((sum, b) => sum + (parseFloat(b.grossWeight) || 0), 0).toFixed(3)}g</div>
+                                        </div>
+
+                                        <div className="flex border border-white/20 rounded overflow-hidden h-10 shadow-inner bg-black/5">
+                                            <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">Stone</div>
+                                            <div className="px-4 flex items-center text-sm font-black font-mono">{generatedBarcodes.reduce((sum, b) => sum + (parseFloat(b.stoneWeight) || 0), 0).toFixed(3)}g</div>
+                                        </div>
+
+                                        <div className="flex border border-white/20 rounded overflow-hidden h-10 shadow-inner bg-black/5">
+                                            <div className="bg-white/20 px-3 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white">Net</div>
+                                            <div className="px-4 flex items-center text-sm font-black font-mono">{generatedBarcodes.reduce((sum, b) => sum + (parseFloat(b.netWeight) || 0), 0).toFixed(3)}g</div>
+                                        </div>
+
+
                                     </div>
-                                </div>
-                                <div className="flex gap-12">
+
+                                    {/* Maturity Value Display (Standard ERP Element) */}
                                     <div className="flex flex-col items-end">
-                                        <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1">Total Pieces</span>
-                                        <span className="text-xl font-black text-white">{generatedBarcodes.length} <span className="text-[10px] opacity-40 font-bold">PCS</span></span>
-                                    </div>
-                                    <div className="flex flex-col items-end">
-                                        <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1 text-blue-400">Total Gross</span>
-                                        <span className="text-xl font-black text-blue-100">{generatedBarcodes.reduce((sum, b) => sum + parseFloat(b.grossWeight), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
-                                    </div>
-                                    <div className="flex flex-col items-end">
-                                        <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1 text-amber-400">Total Stone</span>
-                                        <span className="text-xl font-black text-amber-100">{generatedBarcodes.reduce((sum, b) => sum + parseFloat(b.stoneWeight), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
-                                    </div>
-                                    <div className="flex flex-col items-end">
-                                        <span className="text-[9px] font-black uppercase tracking-widest mb-1 text-emerald-400/80">Total session cost</span>
-                                        <span className="text-2xl font-black text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.3)]">
-                                            ₹{generatedBarcodes.reduce((sum, b) => sum + parseFloat(b.purchaseCost), 0).toLocaleString()}
-                                        </span>
-                                    </div>
-                                    <div className="flex flex-col items-end">
-                                        <span className="text-[9px] font-black uppercase tracking-widest mb-1 text-rose-400">Total Net weight</span>
-                                        <span className="text-2xl font-black text-rose-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.3)]">
-                                            {generatedBarcodes.reduce((sum, b) => sum + parseFloat(b.netWeight), 0).toFixed(3)}
-                                            <span className="text-[10px] ml-1 opacity-50 font-bold">GRAMS</span>
-                                        </span>
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">Maturity Value [INR]</span>
+                                        <div className="flex items-baseline gap-2">
+                                            <span className="text-[14px] font-bold text-white/60">₹</span>
+                                            <span className="text-3xl font-black text-white tabular-nums">
+                                                {generatedBarcodes.reduce((sum, b) => sum + (parseFloat(b.purchaseCost) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1238,7 +1628,7 @@ export default function BarcodeGeneration() {
             <BatchPrintModal
                 isOpen={isBatchPrintOpen}
                 onClose={() => setIsBatchPrintOpen(false)}
-                batchData={generatedBarcodes}
+                batchData={generatedBarcodes.filter(b => selectedBarcodeIds.includes(b.id))}
             />
 
             <ScaleConnectionModal

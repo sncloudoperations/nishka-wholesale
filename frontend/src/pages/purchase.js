@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { Resizable } from 'react-resizable';
-import api from '@/lib/api';
-import { FiPlus, FiTrash, FiTrash2, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle, FiHexagon, FiChevronDown, FiChevronUp, FiSearch, FiTag, FiActivity, FiList, FiClock, FiUser, FiCalendar, FiUploadCloud } from 'react-icons/fi';
+import api, { getServerUrl } from '@/lib/api';
+import { FiPlus, FiTrash, FiTrash2, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle, FiHexagon, FiChevronDown, FiChevronUp, FiSearch, FiTag, FiActivity, FiList, FiClock, FiUser, FiCalendar, FiUploadCloud, FiMaximize, FiMinimize, FiLayers, FiImage } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { showDeleteConfirm, showSuccess, showError, showConfirm } from '@/utils/sweetAlert';
 import SearchableSelect from '@/components/SearchableSelect';
+import TableSearchableSelect from '@/components/TableSearchableSelect';
+import useFullScreen from '@/hooks/useFullScreen';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import OtherChargesModal from '@/components/OtherChargesModal';
@@ -13,16 +15,24 @@ import JewelleryPurchaseCalculationEngine from '../utils/jewelleryPurchaseCalcul
 import StoneSplitupModal from '@/components/StoneSplitupModal';
 import PurchaseInvoice from '@/components/PurchaseInvoice';
 import DynamicInvoice from '@/components/DynamicInvoice';
+import PlatinumSplitupModal from '@/components/PlatinumSplitupModal';
 import { useReactToPrint } from 'react-to-print';
 import { useRef } from 'react';
 
 
 export default function Purchase() {
   const { theme } = useTheme();
+  const { isFullscreen, toggleFullScreen } = useFullScreen();
+  const moduleRef = useRef(null);
+  const isModuleFullscreen = isFullscreen;
 
   // Stone Splitup State
   const [showStoneModal, setShowStoneModal] = useState(false);
   const [currentStones, setCurrentStones] = useState([]);
+
+  // Platinum Splitup State
+  const [showPlatinumModal, setShowPlatinumModal] = useState(false);
+  const [currentPlatinum, setCurrentPlatinum] = useState([]);
 
   // Resizable Grid State
   const [rowHeight, setRowHeight] = useState('compact'); // 'compact' | 'standard' | 'comfortable'
@@ -33,6 +43,7 @@ export default function Purchase() {
     qty: 70,
     gross: 100,
     stone: 100,
+    platinum: 100,
     net: 100,
     base: 90,
     touch: 90,
@@ -151,6 +162,7 @@ export default function Purchase() {
     quantity: 1,
     grossWeight: 0,
     stoneWeight: 0,
+    platinumWeight: 0,
     netWeight: 0,
     baseTouch: 0,
     purity: '92.000',
@@ -170,8 +182,10 @@ export default function Purchase() {
     taxableAmount: 0,
     metalAmount: 0,
     tdsPercent: 0,
+    platinumAmount: 0,
     totalAmount: 0,
-    stones: [] // Array of stone details
+    stones: [], // Array of stone details
+    platinum: [] // Array of platinum details
   });
 
   // Details Modal
@@ -181,6 +195,17 @@ export default function Purchase() {
   const [activeDetailsTab, setActiveDetailsTab] = useState('items'); // 'items' or 'skus'
   const [skuSearch, setSkuSearch] = useState('');
   const [expandedBarcodes, setExpandedBarcodes] = useState([]); // For full detail view of a barcode
+  const [zoom, setZoom] = useState(null); // id of barcode being zoomed
+  const [lensPos, setLensPos] = useState({ x: 0, y: 0 });
+  const zoomImgRef = useRef(null);
+
+  const handleZoomMouseMove = (e) => {
+    if (!zoomImgRef.current) return;
+    const { left, top, width, height } = zoomImgRef.current.getBoundingClientRect();
+    const x = ((e.pageX - left - window.scrollX) / width) * 100;
+    const y = ((e.pageY - top - window.scrollY) / height) * 100;
+    setLensPos({ x, y });
+  };
 
   // Audit Trail State
   const [showAuditModal, setShowAuditModal] = useState(false);
@@ -200,6 +225,15 @@ export default function Purchase() {
   const [branches, setBranches] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selectedBranch, setSelectedBranch] = useState('');
+  const purityOptions = [
+    { value: '91.600', label: '22K (916)' },
+    { value: '99.900', label: '24K (999)' },
+    { value: '75.000', label: '18K (750)' },
+    { value: '58.500', label: '14K (585)' },
+    { value: '95.000', label: 'PT950 (Platinum)' },
+    { value: '92.500', label: '925 (Silver)' },
+    { value: '100.000', label: 'Pure (100)' }
+  ];
   const [user, setUser] = useState(null);
 
 
@@ -207,6 +241,8 @@ export default function Purchase() {
 
   const [purchaseTypes, setPurchaseTypes] = useState([]);
   const [purchaseTypeId, setPurchaseTypeId] = useState('');
+  const [showPuritySuggestions, setShowPuritySuggestions] = useState(false);
+  const purityRef = useRef(null);
 
   // Quick Add Supplier State
   const [showSupplierModal, setShowSupplierModal] = useState(false);
@@ -288,6 +324,16 @@ export default function Purchase() {
     };
     localStorage.setItem('purchaseEntryState', JSON.stringify(stateToSave));
   }, [supplier, date, rows, paymentMethod, invoiceNo, invoiceDate, costCenter, selectedBranch, purchaseTypeId, transactionType, boardRate, manualRoundOff, isLoaded]);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (purityRef.current && !purityRef.current.contains(event.target)) {
+        setShowPuritySuggestions(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [purityRef]);
 
   useEffect(() => {
     fetchData();
@@ -395,10 +441,12 @@ export default function Purchase() {
   const historyTotals = filteredPurchases.reduce((acc, p) => {
     const pGross = p.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0;
     const pStoneWt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneWeight) || 0), 0) || 0;
+    const pPlatinumWt = p.items?.reduce((s, i) => s + (parseFloat(i.platinumWeight || 0) || 0), 0) || 0;
     const pNet = p.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0;
     const pMetalVal = p.items?.reduce((s, i) => s + (parseFloat(i.unitCost) * parseFloat(i.netWeight) || 0), 0) || 0;
     const pMaking = p.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0;
     const pStoneAmt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0;
+    const pPlatinumAmt = p.items?.reduce((s, i) => s + (parseFloat(i.platinumAmount || 0) || 0), 0) || 0;
     const pOtherChg = parseFloat(p.otherCharges) || 0;
     const pTds = p.items?.reduce((s, i) => s + (parseFloat(i.tdsAmount) || 0), 0) || 0;
     const pTax = p.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
@@ -407,23 +455,26 @@ export default function Purchase() {
     return {
       gross: acc.gross + pGross,
       stoneWt: acc.stoneWt + pStoneWt,
+      platinumWt: acc.platinumWt + pPlatinumWt,
       net: acc.net + pNet,
       metalVal: acc.metalVal + pMetalVal,
       making: acc.making + pMaking,
       stoneAmt: acc.stoneAmt + pStoneAmt,
+      platinumAmt: acc.platinumAmt + pPlatinumAmt,
       otherChg: acc.otherChg + pOtherChg,
       tds: acc.tds + pTds,
       tax: acc.tax + pTax,
       total: acc.total + pTotal
     };
-  }, { gross: 0, stoneWt: 0, net: 0, metalVal: 0, making: 0, stoneAmt: 0, otherChg: 0, tds: 0, tax: 0, total: 0 });
+  }, { gross: 0, stoneWt: 0, platinumWt: 0, net: 0, metalVal: 0, making: 0, stoneAmt: 0, platinumAmt: 0, otherChg: 0, tds: 0, tax: 0, total: 0 });
 
   // Calculation Logic
   useEffect(() => {
     // Basic weight calculation
     const gross = parseFloat(entry.grossWeight) || 0;
     const stoneWt = parseFloat(entry.stoneWeight) || 0;
-    const net = gross - stoneWt;
+    const platinumWt = parseFloat(entry.platinumWeight) || 0;
+    const net = gross - stoneWt - platinumWt;
 
     const activeBranch = branches.find(b => b.id.toString() === selectedBranch.toString());
     const purchaseFormulas = activeBranch?.calculationProfile?.formulas?.find(f => f.moduleName === 'PURCHASE')?.formulas || null;
@@ -437,6 +488,8 @@ export default function Purchase() {
       gstPercent: entry.taxPercent,
       tdsPercent: entry.tdsPercent,
       stoneAmount: entry.stoneValue, // Manual stone amount
+      platinumAmount: entry.platinumAmount, // Manual platinum amount
+      platinumWeight: entry.platinumWeight,
       otherCharges: entry.otherCharges, // Line-level other charges
       formulas: purchaseFormulas
     });
@@ -505,10 +558,10 @@ export default function Purchase() {
     setEntry(prev => ({
       ...prev,
       productId: '', productName: '', productCode: '',
-      quantity: 1, grossWeight: 0, stoneWeight: 0, netWeight: 0, pureWeight: 0,
+      quantity: 1, grossWeight: 0, stoneWeight: 0, platinumWeight: 0, netWeight: 0, pureWeight: 0,
       metalRate: 0, rate995: 0, metalAmount: 0,
-      makingChargePerGram: 0, makingTotal: 0, stoneValue: 0,
-      taxAmount: 0, taxableAmount: 0, totalAmount: 0, stones: []
+      makingChargePerGram: 0, makingTotal: 0, stoneValue: 0, platinumAmount: 0,
+      taxAmount: 0, taxableAmount: 0, totalAmount: 0, stones: [], platinum: []
     }));
   };
 
@@ -753,22 +806,32 @@ export default function Purchase() {
   const grandTotal = rows.reduce((acc, row) => acc + (parseFloat(row.totalAmount) || 0), 0);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)] overflow-hidden bg-slate-50 p-4 sm:p-6">
+    <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
       <div className="flex-none flex justify-between items-center mb-6 px-1">
         <div>
           <h1 className="text-xl font-semibold tracking-tighter text-primary uppercase">Purchase Entry</h1>
           <p className="text-slate-500 text-[11px] mt-1 font-semibold tracking-wide uppercase opacity-70">Inventory Management System</p>
         </div>
 
-        {activeTab === 'entry' && (
-          <div className="flex items-center gap-3 bg-primary-light px-4 py-2 rounded-xl border border-primary/20">
-            <div className="text-right">
-              <p className="text-xs text-primary font-medium uppercase tracking-wider">Estimate Total</p>
-              <p className="text-2xl font-bold text-primary-dark">₹ {grandTotal.toFixed(2)}</p>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => toggleFullScreen(moduleRef.current)}
+            className="p-2.5 text-slate-500 hover:text-primary hover:bg-white border border-slate-200 rounded-xl transition-all shadow-sm"
+            title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+          >
+            {isModuleFullscreen ? <FiMinimize className="text-xl" /> : <FiMaximize className="text-xl" />}
+          </button>
+
+          {activeTab === 'entry' && (
+            <div className="flex items-center gap-3 bg-primary-light px-4 py-2 rounded-xl border border-primary/20">
+              <div className="text-right">
+                <p className="text-xs text-primary font-medium uppercase tracking-wider">Estimate Total</p>
+                <p className="text-2xl font-bold text-primary-dark">₹ {grandTotal.toFixed(2)}</p>
+              </div>
+              <FiTruck className="text-2xl text-primary" />
             </div>
-            <FiTruck className="text-2xl text-primary" />
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Tabs */}
@@ -788,7 +851,7 @@ export default function Purchase() {
       </div>
 
       {activeTab === 'entry' ? (
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className={`flex-1 flex flex-col overflow-hidden ${isFullscreen ? 'min-h-[calc(100vh-200px)]' : ''}`}>
           {/* Top Toolbar */}
           <div className="bg-white p-2 rounded-xl border-slate-200 border shadow-sm mb-3 flex items-center justify-between">
             <div className="flex gap-2">
@@ -870,11 +933,17 @@ export default function Purchase() {
                   <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Supplier</label>
                   <div className="flex gap-2">
                     <div className="flex-1">
-                      <SearchableSelect
-                        options={suppliers.map(s => ({ value: s.id, label: s.name }))}
+                      <TableSearchableSelect
+                        options={suppliers}
                         value={supplier}
                         onChange={val => setSupplier(val)}
                         placeholder="Select Supplier"
+                        labelField="name"
+                        valueField="id"
+                        columns={[
+                          { label: 'Name', key: 'name' },
+                          { label: 'Contact', key: 'phone' }
+                        ]}
                         className="h-8 text-[11px] border-slate-200 rounded-lg bg-slate-50 focus:bg-white transition-all font-semibold"
                       />
                     </div>
@@ -979,8 +1048,8 @@ export default function Purchase() {
 
 
           {/* Professional Data Grid (Screenshot Style) */}
-          <div className="flex-1 bg-white border border-slate-200 rounded-lg shadow-sm min-h-[150px] relative flex flex-col overflow-hidden">
-            <div className="flex-1 overflow-auto relative">
+          <div className="flex-1 bg-white border border-slate-200 rounded-lg shadow-sm min-h-0 relative flex flex-col overflow-hidden">
+            <div className="flex-1 overflow-auto relative thin-scrollbar">
               <table className="table-fixed w-max min-w-full" style={{ width: Object.values(colWidths).reduce((a, b) => a + b, 0) }}>
                 <thead className="sticky top-0 z-20">
                   <tr>
@@ -990,6 +1059,7 @@ export default function Purchase() {
                     <ResizableHeader colKey="qty" title="QTY" align="right" />
                     <ResizableHeader colKey="gross" title="GROSS" align="right" />
                     <ResizableHeader colKey="stone" title="STONE" align="right" />
+                    <ResizableHeader colKey="platinum" title="PLATINUM" align="right" />
                     <ResizableHeader colKey="net" title="NET" align="right" />
                     <ResizableHeader colKey="base" title="BASE T" align="right" />
                     <ResizableHeader colKey="touch" title="TOUCH" align="right" />
@@ -1068,9 +1138,63 @@ export default function Purchase() {
                         </button>
                       </div>
                     </td>
+                    <td className="border-r border-slate-100 p-0 bg-white shadow-inner">
+                      <div className="flex items-center justify-between px-1">
+                        <input
+                          type="number"
+                          className="w-full h-7 px-1 text-right text-[11px] border-0 focus:ring-0 bg-transparent font-semibold"
+                          placeholder="0.000"
+                          value={entry.platinumWeight || 0}
+                          onChange={e => handleEntryChange('platinumWeight', e.target.value)}
+                        />
+                        <button
+                          onClick={() => setShowPlatinumModal(true)}
+                          className="ml-1 p-0.5 text-primary hover:bg-primary-light rounded transition-colors"
+                          title="Manage Platinum"
+                        >
+                          <FiHexagon size={12} />
+                        </button>
+                      </div>
+                    </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-800 font-semibold cursor-not-allowed" value={entry.netWeight || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={entry.baseTouch || 0} disabled /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-primary" placeholder="0.00" value={entry.purity || ''} onChange={e => handleEntryChange('purity', e.target.value)} /></td>
+                     <td className="border-r border-slate-100 p-0 shadow-sm relative" ref={purityRef}>
+                      <div className="flex items-center h-full">
+                        <input
+                          type="number"
+                          step="0.001"
+                          className="w-full h-7 px-2 text-right text-[11px] font-bold text-primary border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white"
+                          value={entry.purity || ''}
+                          onChange={e => handleEntryChange('purity', e.target.value)}
+                          onFocus={() => setShowPuritySuggestions(true)}
+                          placeholder="0.000"
+                        />
+                        <button 
+                          className="px-1 text-slate-400 hover:text-primary transition-colors"
+                          onClick={() => setShowPuritySuggestions(!showPuritySuggestions)}
+                        >
+                          <FiChevronDown size={12} className={`transition-transform ${showPuritySuggestions ? 'rotate-180' : ''}`} />
+                        </button>
+                      </div>
+
+                      {showPuritySuggestions && (
+                        <div className="absolute top-full left-0 w-48 bg-white border border-slate-200 shadow-xl rounded-lg z-[100] mt-1 py-1 max-h-60 overflow-y-auto">
+                          {purityOptions.map((opt) => (
+                            <button
+                              key={opt.value}
+                              className="w-full text-left px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-primary-light hover:text-primary transition-colors flex justify-between items-center"
+                              onClick={() => {
+                                handleEntryChange('purity', opt.value);
+                                setShowPuritySuggestions(false);
+                              }}
+                            >
+                              <span>{opt.label}</span>
+                              <span className="text-[10px] text-slate-400">{opt.value}%</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.pureWeight || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0">
                       <input
@@ -1154,6 +1278,16 @@ export default function Purchase() {
                               )}
                             </div>
                           </td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">
+                            <div className="flex items-center justify-end gap-1">
+                              {(parseFloat(row.platinumWeight) || 0).toFixed(3)}
+                              {row.platinum?.length > 0 && (
+                                <span className="text-[9px] bg-slate-100 px-1 rounded text-slate-500 font-bold" title={`${row.platinum.length} platinum details`}>
+                                  {row.platinum.length}
+                                </span>
+                              )}
+                            </div>
+                          </td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.netWeight) || 0).toFixed(3)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{row.baseTouch}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.purity) || 0).toFixed(3)}%</td>
@@ -1207,6 +1341,11 @@ export default function Purchase() {
                 <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/5">
                   <div className="bg-white/10 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">Stone</div>
                   <div className="px-3 flex items-center text-sm font-black font-mono">{rows.reduce((sum, r) => sum + (parseFloat(r.stoneWeight) || 0), 0).toFixed(3)}</div>
+                </div>
+
+                <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/5">
+                  <div className="bg-white/10 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">Platinum</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono">{rows.reduce((sum, r) => sum + (parseFloat(r.platinumWeight || 0) || 0), 0).toFixed(3)}</div>
                 </div>
 
                 <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/10 ring-1 ring-white/10">
@@ -1348,8 +1487,8 @@ export default function Purchase() {
             </button>
           </div>
 
-          <div className="flex-1 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-            <div className="overflow-auto flex-1">
+          <div className="flex-1 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col min-h-0">
+            <div className="overflow-auto flex-1 thin-scrollbar">
             <table className="w-full text-sm text-left table-auto min-w-[1200px]">
               <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
                 <tr>
@@ -1360,6 +1499,7 @@ export default function Purchase() {
                   <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Supplier</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Gross Wt</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Stone Wt</th>
+                  <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Plt Wt</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Net Wt</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Metal Value</th>
                   <th className="p-3 text-right text-[10px] font-bold uppercase whitespace-nowrap">Making</th>
@@ -1440,6 +1580,7 @@ export default function Purchase() {
                         <td className="p-3 text-[11px] font-semibold text-slate-700 whitespace-nowrap">{p.supplier?.name || "Unknown"}</td>
                         <td className="p-3 text-right font-semibold text-slate-600 text-[11px]">{grossWt.toFixed(3)}</td>
                         <td className="p-3 text-right font-semibold text-slate-600 text-[11px] text-red-400">{stoneWt.toFixed(3)}</td>
+                        <td className="p-3 text-right font-semibold text-slate-600 text-[11px] text-slate-400">{(p.items?.reduce((s, i) => s + (parseFloat(i.platinumWeight || 0) || 0), 0) || 0).toFixed(3)}</td>
                         <td className="p-3 text-right font-black text-slate-800 text-[11px]">{netWt.toFixed(3)}</td>
                         <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{metalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         <td className="p-3 text-right font-semibold text-slate-700 text-[11px]">₹{making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
@@ -1464,6 +1605,7 @@ export default function Purchase() {
                   <td className="p-4 border-t border-slate-800" colSpan="5">TOTALS ({filteredPurchases.length} Records)</td>
                   <td className="p-3 text-right border-t border-slate-800">{historyTotals.gross.toFixed(3)}</td>
                   <td className="p-3 text-right border-t border-slate-800 text-red-200">{historyTotals.stoneWt.toFixed(3)}</td>
+                  <td className="p-3 text-right border-t border-slate-800 text-slate-300">{historyTotals.platinumWt.toFixed(3)}</td>
                   <td className="p-3 text-right border-t border-slate-800">{historyTotals.net.toFixed(3)}</td>
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.metalVal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-3 text-right border-t border-slate-800 whitespace-nowrap">₹{historyTotals.making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
@@ -1487,26 +1629,24 @@ export default function Purchase() {
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setSelectedPurchase(null)}>
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-7xl overflow-hidden flex flex-col h-[85vh]" onClick={e => e.stopPropagation()}>
               {/* Header */}
-              <div className="p-5 border-b flex justify-between items-center bg-slate-50 shrink-0">
-                <div>
+              <div className="px-6 py-4 border-b bg-slate-50 shrink-0 relative">
+                <button onClick={() => setSelectedPurchase(null)} className="absolute right-4 top-4 p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-400 hover:text-slate-600 font-black text-lg">✕</button>
+                <div className="flex justify-between items-center pr-12">
                   <h3 className="text-xl font-bold text-slate-800 uppercase tracking-tight flex items-center gap-2">
                     <FiList className="text-primary" /> Purchase Record #{selectedPurchase.id}
                   </h3>
-                  <div className="flex items-center gap-3 mt-1">
-                    <span className="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded uppercase tracking-wider">{new Date(selectedPurchase.purchaseDate).toLocaleDateString()}</span>
-                    <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded uppercase tracking-wider">{selectedPurchase.supplier?.name}</span>
-                    <span className="text-[10px] font-bold bg-primary text-white px-2 py-0.5 rounded uppercase tracking-wider">INV: {selectedPurchase.invoiceNumber}</span>
-                    <span className="text-[10px] font-bold bg-primary text-white px-2 py-0.5 rounded uppercase tracking-wider">24k Rate: ₹{(parseFloat(selectedPurchase.boardRate) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
                   <button
                     onClick={() => setShowPrintInvoice(true)}
                     className="flex items-center gap-2 px-4 py-2 bg-primary text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:opacity-90 transition-all shadow-md active:scale-95"
                   >
                     <FiPrinter size={14} /> Print Invoice
                   </button>
-                  <button onClick={() => setSelectedPurchase(null)} className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-400 hover:text-slate-600 font-black text-lg">✕</button>
+                </div>
+                <div className="flex items-center gap-3 mt-3">
+                  <span className="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded uppercase tracking-wider">{new Date(selectedPurchase.purchaseDate).toLocaleDateString()}</span>
+                  <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded uppercase tracking-wider">{selectedPurchase.supplier?.name}</span>
+                  <span className="text-[10px] font-bold bg-primary text-white px-2 py-0.5 rounded uppercase tracking-wider">INV: {selectedPurchase.invoiceNumber}</span>
+                  <span className="text-[10px] font-bold bg-primary text-white px-2 py-0.5 rounded uppercase tracking-wider">24k Rate: ₹{(parseFloat(selectedPurchase.boardRate) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                 </div>
               </div>
 
@@ -1555,6 +1695,7 @@ export default function Purchase() {
                         <th className="p-4 text-center text-[10px]">Qty</th>
                         <th className="p-4 text-right text-[10px]">Gross Wt</th>
                         <th className="p-4 text-right text-[10px]">Stone Wt</th>
+                        <th className="p-4 text-right text-[10px]">Plt Wt</th>
                         <th className="p-4 text-right text-[10px]">Net Wt</th>
                         <th className="p-4 text-right text-[10px]">Purity</th>
                         <th className="p-4 text-right text-[10px]">Making</th>
@@ -1600,6 +1741,7 @@ export default function Purchase() {
                               <td className="p-4 text-center text-[12px] font-black text-slate-600">{item.quantity}</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-600">{(parseFloat(item.grossWeight) || 0).toFixed(3)}g</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-600">{(parseFloat(item.stoneWeight) || 0).toFixed(3)}g</td>
+                              <td className="p-4 text-right text-[11px] font-bold text-slate-600">{(parseFloat(item.platinumWeight) || 0).toFixed(3)}g</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-800 bg-slate-50/50">{(parseFloat(item.netWeight) || 0).toFixed(3)}g</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-600">{(parseFloat(item.purity) || 0).toFixed(3)}%</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-600">₹{(parseFloat(item.makingCharges) || 0).toLocaleString()}</td>
@@ -1652,16 +1794,55 @@ export default function Purchase() {
                             <div
                               className={`p-4 flex items-center justify-between cursor-pointer rounded-t-2xl ${isBarcodeExpanded ? '' : 'bg-white hover:bg-slate-50'}`}
                               style={{ backgroundColor: isBarcodeExpanded ? `${theme.primaryColor}10` : 'transparent' }}
-                              onClick={() => setExpandedBarcodes(prev => isBarcodeExpanded ? prev.filter(id => id !== barcode.id) : [...prev, barcode.id])}
-                            >
-                              <div className="flex items-center gap-6">
-                                <div className="p-3 rounded-xl text-white" style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}40` }}>
-                                  <FiTag size={20} />
-                                </div>
-                                <div className="flex flex-col">
-                                  <span className="text-[14px] font-black text-slate-900 tracking-tight">{barcode.barcodeNo}</span>
-                                  <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">{barcode.product?.name || 'Unknown Product'}</span>
-                                </div>
+                               onClick={() => setExpandedBarcodes(prev => isBarcodeExpanded ? prev.filter(id => id !== barcode.id) : [...prev, barcode.id])}
+                             >
+                               <div className="flex items-center gap-6">
+                                 <div className="flex items-center gap-4">
+                                   <div 
+                                      className="relative group cursor-crosshair"
+                                      onMouseEnter={() => setZoom(barcode.id)}
+                                      onMouseLeave={() => setZoom(null)}
+                                      onMouseMove={handleZoomMouseMove}
+                                   >
+                                     <div className="w-16 h-16 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center text-slate-300 shadow-inner shrink-0">
+                                       {(barcode.design?.imageUrl || barcode.product?.imageUrl) ? (
+                                         <img
+                                           ref={zoom === barcode.id ? zoomImgRef : null}
+                                           src={`${getServerUrl()}${barcode.design?.imageUrl || barcode.product?.imageUrl}`}
+                                           alt={barcode.barcodeNo}
+                                           className="w-full h-full object-cover"
+                                         />
+                                       ) : (
+                                         <div className="p-3 rounded-xl text-white w-full h-full flex items-center justify-center" style={{ backgroundColor: theme.primaryColor }}>
+                                           <FiTag size={24} />
+                                         </div>
+                                       )}
+                                     </div>
+
+                                     {/* Lens Zoom Overlay */}
+                                     {zoom === barcode.id && (barcode.design?.imageUrl || barcode.product?.imageUrl) && (
+                                       <div
+                                         className="absolute left-full ml-4 top-0 w-64 h-64 z-[10000] bg-white rounded-2xl border border-slate-200 shadow-[0_20px_50px_rgba(0,0,0,0.2)] overflow-hidden pointer-events-none"
+                                         style={{
+                                           backgroundImage: `url(${getServerUrl()}${barcode.design?.imageUrl || barcode.product?.imageUrl})`,
+                                           backgroundPosition: `${lensPos.x}% ${lensPos.y}%`,
+                                           backgroundSize: '400%',
+                                           backgroundRepeat: 'no-repeat'
+                                         }}
+                                       >
+                                         <div className="absolute inset-0 border-[6px] border-white/20 pointer-events-none rounded-2xl" />
+                                       </div>
+                                     )}
+                                   </div>
+
+                                   <div className="flex flex-col">
+                                     <span className="text-[14px] font-black text-slate-900 tracking-tight">{barcode.barcodeNo}</span>
+                                     <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">{barcode.product?.name || 'Unknown Product'}</span>
+                                     {barcode.designCode && (
+                                       <span className="text-[9px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 mt-0.5 rounded w-fit tracking-wider">CODE: {barcode.designCode}</span>
+                                     )}
+                                   </div>
+                                 </div>
                                 <div className="h-8 w-px bg-slate-100 hidden lg:block"></div>
                                 <div className="hidden lg:flex flex-col">
                                   <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Gross / Stone</span>
@@ -1723,21 +1904,25 @@ export default function Purchase() {
                                       <div className="space-y-2">
                                         <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-500 uppercase">Gross Wt</span><span className="text-slate-900">{(parseFloat(barcode.grossWeight) || 0).toFixed(3)}g</span></div>
                                         <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-500 uppercase">Stone Wt</span><span className="text-slate-900">{(parseFloat(barcode.stoneWeight) || 0).toFixed(3)}g</span></div>
+                                        <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-500 uppercase">Plt Wt</span><span className="text-slate-900">{(parseFloat(barcode.platinumWeight || 0) || 0).toFixed(3)}g</span></div>
                                         <div className="flex justify-between text-[11px] font-black border-t pt-2 mt-2"><span className="text-slate-500 uppercase">Net Wt</span><span className="font-black" style={{ color: theme.primaryColor }}>{(parseFloat(barcode.netWeight) || 0).toFixed(3)}g</span></div>
                                       </div>
                                     </div>
                                   </div>
 
-                                  <div className="space-y-4">
-                                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
-                                      <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2">Quality & Cost</span>
-                                      <div className="space-y-2">
-                                        <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-500 uppercase">Purity (916)</span><span className="text-slate-900">{(parseFloat(barcode.touch) || 0).toFixed(3)}%</span></div>
-                                        <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-500 uppercase">Touch Code</span><span className="text-slate-900">{barcode.touchCode || 'N/A'}</span></div>
-                                        <div className="flex justify-between text-[11px] font-black border-t pt-2 mt-2"><span className="text-slate-500 uppercase">Purchase Cost</span><span className="text-primary">₹{(parseFloat(barcode.purchaseCost) || 0).toLocaleString()}</span></div>
-                                      </div>
-                                    </div>
-                                  </div>
+                                   <div className="space-y-4">
+                                     <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                       <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2">Cost Breakdown</span>
+                                       <div className="space-y-1.5">
+                                         <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Metal</span><span className="text-slate-700">₹{(parseFloat(barcode.metalCost || 0)).toLocaleString()}</span></div>
+                                         <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Making</span><span className="text-slate-700">₹{(parseFloat(barcode.makingCost || 0)).toLocaleString()}</span></div>
+                                         {parseFloat(barcode.stoneCost || 0) > 0 && <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Stone</span><span className="text-slate-700">₹{(parseFloat(barcode.stoneCost || 0)).toLocaleString()}</span></div>}
+                                         {parseFloat(barcode.platinumCost || 0) > 0 && <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Platinum</span><span className="text-slate-700">₹{(parseFloat(barcode.platinumCost || 0)).toLocaleString()}</span></div>}
+                                         {parseFloat(barcode.otherCost || 0) > 0 && <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Other</span><span className="text-slate-700">₹{(parseFloat(barcode.otherCost || 0)).toLocaleString()}</span></div>}
+                                         <div className="flex justify-between text-[11px] font-black border-t pt-2 mt-1"><span className="text-slate-500 uppercase">Total Purchase</span><span className="text-primary">₹{(parseFloat(barcode.purchaseCost) || 0).toLocaleString()}</span></div>
+                                       </div>
+                                     </div>
+                                   </div>
 
                                   <div className="md:col-span-2 space-y-4">
                                     <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
@@ -1820,31 +2005,53 @@ export default function Purchase() {
                       </div>
                     </div>
 
-                    <div className="w-px h-6 bg-white/10 mx-2 hidden lg:block"></div>
+                   </div>
 
-                    {/* Monetary Totals */}
-                    <div className="flex border border-white/20 rounded overflow-hidden h-9">
-                      <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">Taxable</div>
-                      <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">₹{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-                    </div>
-                    
-                    <div className="flex border border-white/20 rounded overflow-hidden h-9">
-                      <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">GST Total</div>
-                      <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">₹{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-                    </div>
+                   <div className="text-right flex flex-col items-end sm:items-center gap-6 border-t border-white/10 pt-4 lg:pt-0 lg:border-t-0 ml-auto lg:flex-row flex-wrap justify-end">
+                     {/* Monetary Totals */}
+                     <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                       <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">Taxable</div>
+                       <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">₹{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                     </div>
+                     
+                     <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                       <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">GST Total</div>
+                       <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">₹{(selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                     </div>
 
-                    {parseFloat(selectedPurchase.roundOffAmount) !== 0 && (
-                      <div className="flex border border-white/20 rounded overflow-hidden h-9">
-                        <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">R-Off</div>
-                        <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">{parseFloat(selectedPurchase.roundOffAmount).toFixed(2)}</div>
-                      </div>
-                    )}
-                  </div>
+                      {parseFloat(selectedPurchase.roundOffAmount) !== 0 && (
+                        <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                          <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">R-Off</div>
+                          <div className="bg-white/5 px-4 flex items-center text-[13px] font-bold text-white font-mono">{parseFloat(selectedPurchase.roundOffAmount).toFixed(2)}</div>
+                        </div>
+                      )}
 
-                  <div className="text-right flex flex-col sm:flex-row items-end sm:items-center gap-6 border-t border-white/10 pt-4 lg:pt-0 lg:border-t-0">
+
+                     {activeDetailsTab === 'skus' && (
+                       <>
+                         <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                           <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest whitespace-nowrap">Taxable (SKU)</div>
+                           <div className="bg-emerald-500/20 px-4 flex items-center text-[13px] font-black text-white font-mono">
+                             ₹{(selectedPurchase.barcodes?.reduce((s, b) => s + (parseFloat(b.purchaseCost) || 0), 0) || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                           </div>
+                         </div>
+
+                         <div className="flex border border-white/20 rounded overflow-hidden h-9">
+                           <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-bold text-white/80 uppercase tracking-widest">Difference</div>
+                           <div className="bg-white/5 px-4 flex items-center text-[13px] font-black text-amber-300 font-mono">
+                             ₹{(
+                               (selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0) || 0) - 
+                               (selectedPurchase.barcodes?.reduce((s, b) => s + (parseFloat(b.purchaseCost) || 0), 0) || 0)
+                             ).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                           </div>
+                         </div>
+                         
+                         <div className="w-px h-6 bg-white/20 hidden lg:block"></div>
+                       </>
+                     )}
                     <div className="flex flex-col text-right">
-                      <span className="text-[10px] text-white/50 font-black uppercase tracking-[3px] leading-none mb-1.5">Maturity Value [INR]</span>
-                      <div className="text-3xl font-black font-mono tracking-tighter text-white drop-shadow-md">
+                      <span className="text-[9px] text-white/50 font-black uppercase tracking-[3px] leading-none mb-1.5">Maturity Value [INR]</span>
+                      <div className="text-xl font-black font-mono tracking-tighter text-white drop-shadow-md">
                         ₹ {(() => {
                           const taxable = selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0) || 0;
                           const tax = selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
@@ -1871,6 +2078,20 @@ export default function Purchase() {
             stones: updatedStones,
             stoneWeight: totalWt,
             stoneValue: totalVal
+          }));
+        }}
+      />
+
+      <PlatinumSplitupModal
+        isOpen={showPlatinumModal}
+        onClose={() => setShowPlatinumModal(false)}
+        initialPlatinum={entry.platinum}
+        onSave={(updatedPlatinum, totalWt, totalVal) => {
+          setEntry(prev => ({
+            ...prev,
+            platinum: updatedPlatinum,
+            platinumWeight: totalWt,
+            platinumAmount: totalVal
           }));
         }}
       />

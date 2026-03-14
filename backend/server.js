@@ -198,6 +198,7 @@ app.use('/api/model-masters', require('./routes/productModelRoutes'));
 app.use('/api/purchase-types', require('./routes/purchaseTypeRoutes'));
 app.use('/api/transaction-types', require('./routes/transactionTypeRoutes'));
 app.use('/api/old-gold', require('./routes/oldGoldRoutes'));
+app.use('/api/old-gold-sale', require('./routes/oldGoldSaleRoutes'));
 app.use('/api/stock-approvals', require('./routes/stockApprovalRoutes'));
 app.use('/api/approvals', require('./routes/approvalRoutes'));
 app.use('/api/barcodes', require('./routes/barcodeRoutes'));
@@ -229,7 +230,10 @@ const customerRepairRoutes = require('./routes/customerRepairRoutes');
 app.use('/api/repairs', customerRepairRoutes);
 app.use('/api/schemes/registrations', require('./routes/schemeRegistrationRoutes'));
 app.use('/api/hallmark', require('./routes/hallmarkRoutes'));
+app.use('/api/external-integrations', require('./routes/externalIntegrationRoutes'));
+app.use('/api/aml', require('./routes/amlRoutes'));
 app.use('/api/ai', require('./routes/aiRoutes'));
+app.use('/api/planet', require('./routes/planetRoutes'));
 
 // 5. Global Error Handler
 app.use((err, req, res, next) => {

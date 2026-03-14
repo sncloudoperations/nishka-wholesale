@@ -132,6 +132,7 @@ exports.createPurchase = async (req, res) => {
 
           grossWeight: item.grossWeight,
           stoneWeight: item.stoneWeight,
+          platinumWeight: item.platinumWeight || 0,
           netWeight: item.netWeight,
           purity: item.purity,
           pureWeight: row.pureWeight,
@@ -152,6 +153,16 @@ exports.createPurchase = async (req, res) => {
               rate: parseFloat(s.rate) || 0,
               amount: parseFloat(s.amount) || 0,
               description: s.description
+            }))
+          },
+          platinum: {
+            create: (item.platinum || []).map(p => ({
+              pieces: parseInt(p.pieces) || 0,
+              weight: parseFloat(p.weight) || 0,
+              purity: p.purity || 'PT950',
+              rate: parseFloat(p.rate) || 0,
+              amount: parseFloat(p.amount) || 0,
+              description: p.description
             }))
           }
         };
@@ -203,31 +214,45 @@ exports.createPurchase = async (req, res) => {
         include: { supplier: true }
       });
 
-      // 5. Update Inventory & Unit Cost
+      // 5. Update Inventory & Unit Cost (Optimized)
+      const stockUpdates = {};
+      const productCostUpdates = {};
+
       for (const item of processedItems) {
         const productId = parseInt(item.productId);
-        await tx.productStock.upsert({
-          where: { branchId_productId: { branchId, productId } },
-          update: { quantity: { increment: item.quantity } },
-          create: { branchId, productId, quantity: item.quantity }
-        });
+        stockUpdates[productId] = (stockUpdates[productId] || 0) + item.quantity;
+        productCostUpdates[productId] = item.unitCost;
+      }
 
+      // Grouped Stock Upserts
+      for (const [productId, quantity] of Object.entries(stockUpdates)) {
+        const pid = parseInt(productId);
+        await tx.productStock.upsert({
+          where: { branchId_productId: { branchId, productId: pid } },
+          update: { quantity: { increment: quantity } },
+          create: { branchId, productId: pid, quantity: quantity }
+        });
+      }
+
+      // Grouped Product Cost Updates
+      for (const [productId, unitCost] of Object.entries(productCostUpdates)) {
         await tx.product.update({
-          where: { id: productId },
-          data: { costPrice: item.unitCost }
+          where: { id: parseInt(productId) },
+          data: { costPrice: unitCost }
         });
       }
 
 
       // 6. FINANCIAL POSTING (only if posting rules are configured)
       if (!skipFinancePosting) {
+        const postingCache = {}; // Local cache for ledger lookups
         await processPurchasePosting(tx, { 
           ...purchase, 
           metalAmt: totals.metal, 
           makingAmt: totals.making, 
           stoneAmt: totals.stone,
           taxAmt: totals.tax 
-        }, user.id);
+        }, user.id, postingCache);
 
         // Re-fetch the voucher to return its number
         const ref = purchase.invoiceNumber || `PUR-${purchase.id}`;
@@ -287,7 +312,8 @@ exports.getPurchases = async (req, res) => {
         items: {
           include: {
             product: true,
-            stones: { include: { stone: true } }
+            stones: { include: { stone: true } },
+            platinum: true
           }
         },
         barcodes: {
@@ -349,12 +375,14 @@ exports.getPurchaseById = async (req, res) => {
         items: {
           include: {
             product: true,
-            stones: { include: { stone: true } }
+            stones: { include: { stone: true } },
+            platinum: true
           }
         },
         barcodes: {
           include: {
             product: true,
+            design: true,
             stones: { include: { stone: true } },
             createdBy: true
           }

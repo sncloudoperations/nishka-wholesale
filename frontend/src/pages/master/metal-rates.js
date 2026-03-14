@@ -1,89 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
 import api from '@/lib/api';
-import { FiSave, FiTrendingUp, FiActivity, FiClock, FiChevronDown, FiSearch } from 'react-icons/fi';
+import { FiSave, FiTrendingUp, FiActivity, FiClock, FiChevronDown, FiSearch, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { toast } from 'react-hot-toast';
 import { useTheme } from '@/context/ThemeContext';
+import SearchablePuritySelect from '@/components/SearchablePuritySelect';
 
-const PURITY_OPTIONS = [
-    { value: '24K', label: '24K (Pure)' },
-    { value: '22K', label: '22K (916)' },
-    { value: '18K', label: '18K' },
-    { value: '14K', label: '14K' },
-    { value: '999', label: 'Silver 999' },
-    { value: '925', label: 'Silver 925' },
-    { value: 'TAX_INCLUSIVE', label: 'Including Tax Rate' },
-];
-
-function SearchablePuritySelect({ value, onChange }) {
-    const [open, setOpen] = useState(false);
-    const [search, setSearch] = useState('');
-    const containerRef = useRef(null);
-    const { theme } = useTheme();
-
-    const filtered = PURITY_OPTIONS.filter(o =>
-        o.label.toLowerCase().includes(search.toLowerCase())
-    );
-    const selected = PURITY_OPTIONS.find(o => o.value === value);
-
-    useEffect(() => {
-        const handleClick = (e) => {
-            if (containerRef.current && !containerRef.current.contains(e.target)) setOpen(false);
-        };
-        document.addEventListener('mousedown', handleClick);
-        return () => document.removeEventListener('mousedown', handleClick);
-    }, []);
-
-    return (
-        <div ref={containerRef} className="relative">
-            <button
-                type="button"
-                onClick={() => { setOpen(!open); setSearch(''); }}
-                className="input bg-slate-50 border-transparent text-sm w-full flex items-center justify-between gap-2"
-            >
-                <span>{selected ? selected.label : 'Select Purity'}</span>
-                <FiChevronDown className={`transition-transform ${open ? 'rotate-180' : ''}`} />
-            </button>
-            {open && (
-                <div className="absolute z-50 mt-1 w-full bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden">
-                    <div className="p-2 border-b border-slate-100">
-                        <div className="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-1.5">
-                            <FiSearch className="text-slate-400 text-xs" />
-                            <input
-                                autoFocus
-                                type="text"
-                                placeholder="Search purity..."
-                                className="bg-transparent text-xs outline-none flex-1 text-slate-700"
-                                value={search}
-                                onChange={e => setSearch(e.target.value)}
-                            />
-                        </div>
-                    </div>
-                    <div className="max-h-48 overflow-y-auto">
-                        {filtered.length === 0 && (
-                            <div className="p-3 text-xs text-slate-400 text-center">No results</div>
-                        )}
-                        {filtered.map(opt => (
-                            <button
-                                key={opt.value}
-                                type="button"
-                                onClick={() => { onChange(opt.value); setOpen(false); }}
-                                className="w-full text-left px-4 py-2.5 text-sm hover:text-white transition-colors"
-                                style={value === opt.value
-                                    ? { backgroundColor: theme.primaryColor, color: 'white' }
-                                    : {}}
-                            >
-                                {opt.label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            )}
-        </div>
-    );
-}
 
 export default function MetalRates() {
     const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [rates, setRates] = useState([]);
     const [loading, setLoading] = useState(true);
     const [newRate, setNewRate] = useState({ metalType: 'GOLD', purity: '22K', rate: '' });
@@ -144,7 +71,8 @@ export default function MetalRates() {
     };
 
     return (
-        <div className="max-w-5xl mx-auto space-y-12 pb-20">
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
+            <div className="max-w-5xl mx-auto space-y-12 pb-20 w-full">
             <div>
                 <div className="mb-8 flex justify-between items-end">
                     <div>
@@ -168,6 +96,15 @@ export default function MetalRates() {
                             Grid View
                         </button>
                     </div>
+
+                    <div className="w-px h-8 bg-slate-200 mx-2"></div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                    </button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -413,5 +350,6 @@ export default function MetalRates() {
                 </div>
             </div>
         </div>
+    </div>
     );
 }

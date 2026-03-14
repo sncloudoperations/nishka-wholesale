@@ -1,13 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
-import { FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiSearch } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiSearch, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
 import SearchableSelect from '@/components/SearchableSelect';
+import { useFullScreen } from '@/hooks/useFullScreen';
 
 export default function SubCategories() {
     const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [subCategories, setSubCategories] = useState([]);
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -89,19 +92,29 @@ export default function SubCategories() {
     );
 
     return (
-        <div className="space-y-6">
-            <div className="flex justify-between items-center">
+        <div ref={moduleRef} className={`flex flex-col bg-white overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
+            <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Sub-Category Master</h1>
-                    <p className="text-slate-500 text-sm">Manage product sub-categories</p>
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight italic">Sub-Category Master</h1>
+                    <p className="text-slate-500 text-sm font-medium">Manage product sub-categories</p>
                 </div>
-                <button
-                    onClick={() => { resetForm(); setIsModalOpen(true); }}
-                    className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors shadow-sm"
-                    style={{ backgroundColor: theme.primaryColor }}
-                >
-                    <FiPlus /> Add Sub-Category
-                </button>
+                <div className="flex items-center gap-3">
+                    <button
+                        onClick={() => { resetForm(); setIsModalOpen(true); }}
+                        className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary to-primary-dark text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 transition-all active:scale-95"
+                        style={{ backgroundColor: theme.primaryColor }}
+                    >
+                        <FiPlus className="text-lg" /> Add Sub-Category
+                    </button>
+                    <div className="w-px h-8 bg-slate-200 mx-1"></div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                    </button>
+                </div>
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -118,9 +131,9 @@ export default function SubCategories() {
                     </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="overflow-auto flex-1 custom-scrollbar">
                     <table className="w-full text-left border-collapse">
-                        <thead>
+                        <thead className="sticky top-0 bg-white z-10 shadow-sm">
                             <tr className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
                                 <th className="px-6 py-3 font-semibold border-b border-slate-200">Name</th>
                                 <th className="px-6 py-3 font-semibold border-b border-slate-200">Category</th>

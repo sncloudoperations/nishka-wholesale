@@ -402,7 +402,18 @@ exports.createSale = async (req, res) => {
                 }
             }
 
-            return sale;
+            // 7. AML COMPLIANCE CHECK
+            const AMLService = require('../utils/amlService');
+            const amlCheck = await AMLService.runCheck({
+                transactionId: sale.id,
+                transactionType: 'POS_Sale',
+                customerId: sale.customerId,
+                amount: sale.totalAmount,
+                branchId: sale.branchId,
+                userId: req.user?.id || 1
+            });
+
+            return { ...sale, amlFlagged: amlCheck.flagged, amlCheckId: amlCheck.id };
         });
 
         res.json(result);
@@ -689,7 +700,18 @@ exports.finalizeSale = async (req, res) => {
                 }
             });
 
-            return { sale: finalSale };
+            // 7. AML COMPLIANCE CHECK
+            const AMLService = require('../utils/amlService');
+            const amlCheck = await AMLService.runCheck({
+                transactionId: updatedSale.id,
+                transactionType: 'POS_Sale',
+                customerId: updatedSale.customerId,
+                amount: updatedSale.totalAmount,
+                branchId: updatedSale.branchId,
+                userId: req.user?.id || 1
+            });
+
+            return { sale: finalSale, amlFlagged: amlCheck.flagged, amlCheckId: amlCheck.id };
         });
 
         res.json(result);

@@ -9,6 +9,8 @@ import { toast } from 'react-toastify';
 import { formatDate } from '@/utils/dateUtils';
 import SearchableSelect from '@/components/SearchableSelect';
 import { compressImage } from '@/utils/imageUtils';
+import UserIDCard from '@/components/UserIDCard';
+import { FiExternalLink } from 'react-icons/fi';
 
 
 export default function Employees() {
@@ -42,6 +44,7 @@ export default function Employees() {
     const [searchQuery, setSearchQuery] = useState('');
     const [filterRole, setFilterRole] = useState('all');
     const [filterBranch, setFilterBranch] = useState('all');
+    const [selectedCardUser, setSelectedCardUser] = useState(null);
     const router = useRouter();
 
     const [imageFile, setImageFile] = useState(null);
@@ -377,9 +380,17 @@ export default function Employees() {
         return matchesSearch && matchesRole && matchesBranch;
     });
 
+    const [expandedCards, setExpandedCards] = useState([]);
+
+    const toggleCardExpand = (id) => {
+        setExpandedCards(prev =>
+            prev.includes(id) ? prev.filter(cardId => cardId !== id) : [...prev, id]
+        );
+    };
+
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+        <div className="flex flex-col h-[calc(100vh-245px)] bg-slate-50 overflow-hidden rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 flex-shrink-0">
                 <div>
                     <h1 className="text-2xl font-black text-slate-800 tracking-tight italic">Employee Master</h1>
                     <p className="text-slate-500 text-sm mt-1 font-medium">Manage employee profiles, designations, departments and HR details</p>
@@ -407,174 +418,214 @@ export default function Employees() {
                 </div>
             </div>
 
-            {/* Filter Bar */}
-            <div className="bg-white/60 backdrop-blur-md p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center gap-4">
-                <div className="flex-1 min-w-[300px] relative">
-                    <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                        type="text"
-                        placeholder="Search by name, username or employee code..."
-                        className="w-full pl-10 pr-4 h-11 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm"
-                        style={{ '--tw-ring-color': `${theme.primaryColor}20`, '--tw-border-opacity': '1' }}
-                        value={searchQuery}
-                        onChange={e => setSearchQuery(e.target.value)}
-                    />
+            {/* Main Content Area with Scroll */}
+            <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-6">
+                {/* Filter Bar */}
+                <div className="bg-white/60 backdrop-blur-md p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center gap-4 sticky top-0 z-20">
+                    <div className="flex-1 min-w-[300px] relative">
+                        <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                            type="text"
+                            placeholder="Search by name, username or employee code..."
+                            className="w-full pl-10 pr-4 h-11 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm"
+                            style={{ '--tw-ring-color': `${theme.primaryColor}20`, '--tw-border-opacity': '1' }}
+                            value={searchQuery}
+                            onChange={e => setSearchQuery(e.target.value)}
+                        />
+                    </div>
+
+                    <div className="w-64">
+                        <SearchableSelect
+                            options={[
+                                { label: 'All Roles', value: 'all' },
+                                { label: 'Admin', value: 'admin' },
+                                { label: 'Staff', value: 'staff' }
+                            ]}
+                            value={filterRole}
+                            onChange={(val) => setFilterRole(val)}
+                            placeholder="Search Role..."
+                            className="!h-11 shadow-sm"
+                            variant="standard"
+                        />
+                    </div>
+
+                    <div className="w-64">
+                        <SearchableSelect
+                            options={[
+                                { label: 'All Branches', value: 'all' },
+                                { label: 'Global (Head Office)', value: 'global' },
+                                ...branches.map(b => ({ label: b.name, value: b.id }))
+                            ]}
+                            value={filterBranch}
+                            onChange={(val) => setFilterBranch(val)}
+                            placeholder="Search Branch..."
+                            className="!h-11 shadow-sm"
+                            variant="standard"
+                        />
+                    </div>
                 </div>
 
-                <div className="w-64">
-                    <SearchableSelect
-                        options={[
-                            { label: 'All Roles', value: 'all' },
-                            { label: 'Admin', value: 'admin' },
-                            { label: 'Staff', value: 'staff' }
-                        ]}
-                        value={filterRole}
-                        onChange={(val) => setFilterRole(val)}
-                        placeholder="Search Role..."
-                        className="!h-11 shadow-sm"
-                        variant="standard"
-                    />
-                </div>
+                {viewMode === 'card' ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {filteredUsers.map(user => {
+                            const branchName = branches.find(b => b.id === user.branchId)?.name || 'Global / Head Office';
+                            const designation = user.employeeProfile?.designation?.name;
+                            const department = user.employeeProfile?.department?.name;
+                            const biometricId = user.employeeProfile?.biometricId;
+                            const isExpanded = expandedCards.includes(user.id);
 
-                <div className="w-64">
-                    <SearchableSelect
-                        options={[
-                            { label: 'All Branches', value: 'all' },
-                            { label: 'Global (Head Office)', value: 'global' },
-                            ...branches.map(b => ({ label: b.name, value: b.id }))
-                        ]}
-                        value={filterBranch}
-                        onChange={(val) => setFilterBranch(val)}
-                        placeholder="Search Branch..."
-                        className="!h-11 shadow-sm"
-                        variant="standard"
-                    />
-                </div>
-            </div>
-
-            {viewMode === 'card' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {filteredUsers.map(user => {
-                        const branchName = branches.find(b => b.id === user.branchId)?.name || 'Global / Head Office';
-                        const designation = user.employeeProfile?.designation?.name;
-                        const department = user.employeeProfile?.department?.name;
-
-                        return (
-                            <div key={user.id} className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-300 group relative flex flex-col h-full">
-                                <div className="absolute top-4 right-4 flex gap-2">
-                                    <span className={`px-2 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${user.isActive ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>
-                                        {user.isActive ? 'Active' : 'Inactive'}
-                                    </span>
-                                    <span className={`px-2 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${user.role === 'admin' ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
-                                        {user.role}
-                                    </span>
-                                </div>
-
-                                <div className="flex flex-col items-center mb-6 pt-2">
-                                    <div className="w-20 h-20 rounded-full border-4 border-slate-50 shadow-md group-hover:scale-105 transition-transform overflow-hidden bg-slate-100 flex items-center justify-center mb-4">
-                                        {user.profileImage ? (
-                                            <img
-                                                src={`${getServerUrl()}${user.profileImage}`}
-                                                alt={user.name}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <FiUser size={32} className="text-slate-300" />
-                                        )}
+                            return (
+                                <div key={user.id} className="bg-white rounded-[1.5rem] shadow-md border border-slate-100 hover:shadow-xl transition-all duration-300 group relative flex flex-col h-fit overflow-hidden">
+                                    {/* Top Branding Stripe */}
+                                    <div className="h-16 w-full relative -z-0" style={{ backgroundColor: theme.primaryColor }}>
+                                        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
                                     </div>
-                                    <h3 className="font-black text-slate-800 text-lg tracking-tight text-center leading-tight">{user.name || 'No Name'}</h3>
-                                    <p className="text-slate-400 text-xs font-mono lowercase mt-1 tracking-tighter">@{user.username}</p>
-                                    {user.employeeProfile?.employeeCode && (
-                                        <span className="mt-2 px-3 py-1 bg-slate-50 text-[10px] font-black text-slate-500 rounded-full border border-slate-100 tracking-widest">
-                                            {user.employeeProfile.employeeCode}
-                                        </span>
-                                    )}
-                                </div>
 
-                                <div className="space-y-4 flex-1">
-                                    <div className="space-y-3 p-4 bg-slate-50/50 rounded-2xl border border-slate-50">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center text-slate-400">
-                                                <FiMapPin size={14} />
+                                    {/* Status Indicators */}
+                                    <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5 z-10">
+                                        <div className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm ${user.isActive ? 'bg-white/20 text-white backdrop-blur-md' : 'bg-slate-200 text-slate-500'}`}>
+                                            {user.isActive ? 'Active' : 'Inactive'}
+                                        </div>
+                                        <div className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm ${user.role === 'admin' ? 'bg-purple-500 text-white' : 'bg-blue-500 text-white'}`}>
+                                            {user.role}
+                                        </div>
+                                    </div>
+
+                                    {/* Profile Section */}
+                                    <div className="relative z-10 flex flex-col items-center -mt-10 mb-4 px-4">
+                                        <div className="relative">
+                                            <div className="w-32 h-32 rounded-3xl border-[6px] border-white shadow-xl group-hover:scale-105 transition-all duration-500 overflow-hidden bg-slate-100 flex items-center justify-center ring-1 ring-slate-100 group-hover:rotate-3">
+                                                {user.profileImage ? (
+                                                    <img
+                                                        src={`${getServerUrl()}${user.profileImage}`}
+                                                        alt={user.name}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <FiUser size={48} className="text-slate-300" />
+                                                )}
                                             </div>
-                                            <div className="min-w-0">
-                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Branch</p>
-                                                <p className="text-[11px] font-bold text-slate-700 truncate">{branchName}</p>
-                                            </div>
+                                            {biometricId && (
+                                                <div className="absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-lg border border-slate-100" title={`Biometric ID: ${biometricId}`}>
+                                                    <FiKey size={14} style={{ color: theme.primaryColor }} />
+                                                </div>
+                                            )}
                                         </div>
 
-                                        {(designation || department) && (
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center text-slate-400">
-                                                    <FiBriefcase size={14} />
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Position</p>
-                                                    <p className="text-[11px] font-bold text-slate-700 truncate">
-                                                        {designation || '-'} {department ? `(${department})` : ''}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        {user.employeeProfile?.email && (
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center text-slate-400">
-                                                    <span className="font-serif italic text-[14px] leading-none">@</span>
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Email</p>
-                                                    <p className="text-[11px] font-bold text-slate-700 truncate">{user.employeeProfile.email}</p>
-                                                </div>
-                                            </div>
-                                        )}
-
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center text-slate-400">
-                                                <FiCalendar size={14} />
-                                            </div>
-                                            <div className="min-w-0">
-                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Joined</p>
-                                                <p className="text-[11px] font-bold text-slate-700 truncate">{formatDate(user.employeeProfile?.joiningDate) || '-'}</p>
+                                        <div className="mt-3 text-center">
+                                            <h3 className="font-black text-slate-800 text-base tracking-tight leading-tight uppercase">{user.name || 'No Name'}</h3>
+                                            <div className="flex items-center justify-center gap-2 mt-1">
+                                                <span className="text-[10px] font-bold text-slate-400 font-mono">@{user.username}</span>
+                                                {user.employeeProfile?.employeeCode && (
+                                                    <>
+                                                        <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
+                                                        <span className="text-[10px] font-black tracking-widest text-primary uppercase" style={{ color: theme.primaryColor }}>{user.employeeProfile.employeeCode}</span>
+                                                    </>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                <div className="mt-6 pt-6 border-t border-slate-100 flex items-center justify-between">
-                                    <div className="flex gap-1">
+                                    {/* Info Grid */}
+                                    <div className="px-5 pb-5 space-y-2">
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 shadow-sm">
+                                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Branch</p>
+                                                <p className="text-[10px] font-bold text-slate-700 truncate">{branchName}</p>
+                                            </div>
+                                            <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 shadow-sm">
+                                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Designation</p>
+                                                <p className="text-[10px] font-bold text-slate-700 truncate">{designation || '-'}</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 shadow-sm">
+                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Department</p>
+                                            <p className="text-[10px] font-bold text-slate-700 truncate">{department || '-'}</p>
+                                        </div>
+
+                                        {/* Expandable Section */}
+                                        {isExpanded && (
+                                            <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                                                <div className="flex items-center gap-3 p-2 bg-white rounded-xl border border-slate-100 shadow-sm">
+                                                    <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400">
+                                                        <FiFileText size={14} style={{ color: theme.primaryColor }} />
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Contact</p>
+                                                        <p className="text-[10px] font-bold text-slate-700 truncate">{user.employeeProfile?.email || 'No Email'}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-3 p-2 bg-white rounded-xl border border-slate-100 shadow-sm">
+                                                    <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400">
+                                                        <FiCalendar size={14} style={{ color: theme.primaryColor }} />
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Joined</p>
+                                                        <p className="text-[10px] font-bold text-slate-700 truncate">
+                                                            {user.employeeProfile?.joiningDate ? formatDate(user.employeeProfile.joiningDate) : '-'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* Expand Toggle */}
                                         <button
-                                            onClick={() => handlePushToDevice(user.id, user.name)}
-                                            className={`p-2.5 rounded-xl transition-all ${user.employeeProfile?.employeeCode
-                                                ? "text-emerald-500 hover:bg-emerald-50"
-                                                : "text-slate-200 cursor-not-allowed"
-                                                }`}
-                                            disabled={!user.employeeProfile?.employeeCode}
+                                            onClick={() => toggleCardExpand(user.id)}
+                                            className="w-full py-1.5 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-all"
                                         >
-                                            <FiUpload size={18} />
+                                            {isExpanded ? 'Show Less' : 'More Details'}
+                                            <FiChevronDown className={`transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
                                         </button>
-                                        <button
-                                            onClick={() => openEditModal(user)}
-                                            className="p-2.5 text-slate-400 hover:bg-slate-50 rounded-xl transition-all"
-                                            onMouseEnter={e => e.currentTarget.style.color = theme.primaryColor}
-                                            onMouseLeave={e => e.currentTarget.style.color = ''}
-                                        >
-                                            <FiEdit2 size={18} />
-                                        </button>
+
+                                        {/* Card Actions Footer */}
+                                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                            <div className="flex gap-2">
+                                                <button
+                                                    onClick={() => handlePushToDevice(user.id, user.name)}
+                                                    className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${user.employeeProfile?.employeeCode
+                                                        ? "bg-slate-50 text-slate-400 hover:bg-emerald-500 hover:text-white shadow-sm"
+                                                        : "bg-slate-50 text-slate-200 cursor-not-allowed"
+                                                        }`}
+                                                    title="Push to Biometric"
+                                                    disabled={!user.employeeProfile?.employeeCode}
+                                                >
+                                                    <FiUpload size={16} />
+                                                </button>
+                                                <button
+                                                    onClick={() => openEditModal(user)}
+                                                    className="w-9 h-9 rounded-xl bg-slate-50 text-slate-400 flex items-center justify-center hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-slate-100"
+                                                >
+                                                    <FiEdit2 size={16} />
+                                                </button>
+                                                <button
+                                                    onClick={() => setSelectedCardUser(user)}
+                                                    className="p-2 aspect-square rounded-xl bg-slate-50 text-slate-400 hover:text-white flex items-center justify-center transition-all border border-transparent hover:border-slate-100"
+                                                    style={{ '--hover-bg': theme.primaryColor }}
+                                                    onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.primaryColor}
+                                                    onMouseLeave={e => e.currentTarget.style.backgroundColor = ''}
+                                                    title="Professional ID Card"
+                                                >
+                                                    <FiExternalLink size={16} />
+                                                </button>
+                                            </div>
+                                            <button
+                                                onClick={() => handleToggleStatus(user)}
+                                                className={`px-4 py-2 rounded-xl text-[10px] font-black tracking-widest uppercase transition-all border ${user.isActive
+                                                    ? 'bg-red-50 text-red-500 border-red-100 hover:bg-red-500 hover:text-white'
+                                                    : 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-500 hover:text-white'
+                                                    }`}
+                                            >
+                                                {user.isActive ? 'Suspend' : 'Resume'}
+                                            </button>
+                                        </div>
                                     </div>
-                                    <button
-                                        onClick={() => handleToggleStatus(user)}
-                                        className={`p-2.5 rounded-xl transition-all ${user.isActive ? 'text-slate-300 hover:text-red-500 hover:bg-red-50' : 'text-emerald-500 hover:bg-emerald-50'}`}
-                                        title={user.isActive ? 'Deactivate Employee' : 'Activate Employee'}
-                                    >
-                                        {user.isActive ? <FiTrash2 size={18} /> : <FiCheckCircle size={18} />}
-                                    </button>
                                 </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            ) : (
+                            );
+                        })}
+                    </div>
+                ) : (
                 <div className="card border-0 shadow-lg overflow-hidden rounded-[2rem]">
                     <div className="table-container">
                         <table className="table-modern">
@@ -711,8 +762,9 @@ export default function Employees() {
                     </div>
                 </div>
             )}
+        </div>
 
-            {showModal && (
+        {showModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 text-left">
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden">
                         <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/30">
@@ -1382,6 +1434,15 @@ export default function Employees() {
                     </div>
                 </div>
             )}
+            {/* ID Card Preview Modal */}
+            {selectedCardUser && (
+                <UserIDCard
+                    user={selectedCardUser}
+                    branches={branches}
+                    theme={theme}
+                    onClose={() => setSelectedCardUser(null)}
+                />
+            )}
         </div>
-    );
+);
 }

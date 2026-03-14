@@ -10,6 +10,7 @@ router.use(authMiddleware);
 router.get('/', schemeRegistrationController.getAllRegistrations);
 router.post('/enroll', schemeRegistrationController.enrollCustomer);
 router.post('/emi', schemeRegistrationController.receiveEMI);
+router.post('/:id/close-otp', schemeRegistrationController.generateCloseOtp);
 router.put('/:id/close', schemeRegistrationController.closeScheme);
 router.put('/:id', schemeRegistrationController.updateRegistration);
 router.get('/due', schemeRegistrationController.getPaymentsDue);

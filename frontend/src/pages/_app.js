@@ -47,20 +47,28 @@ export default function App({ Component, pageProps }) {
     <ThemeProvider>
       <TabProvider>
         <CartProvider>
+          {/* Inject dynamic styles for Toastify to match theme */}
+          <style jsx global>{`
+            .Toastify__toast--success {
+              border-bottom: 3px solid var(--primary-color, #10b981) !important;
+            }
+            .Toastify__progress-bar--success {
+              background: var(--primary-color, #10b981) !important;
+            }
+            .Toastify__progress-bar--error {
+              background: #ef4444 !important;
+            }
+            .Toastify__progress-bar--warning {
+              background: #f59e0b !important;
+            }
+            .Toastify__progress-bar--info {
+              background: #3b82f6 !important;
+            }
+            .Toastify__progress-bar--theme-light {
+                background: var(--primary-color, #3b82f6) !important;
+            }
+          `}</style>
           {getLayout(<Component {...pageProps} />)}
-          <ToastContainer
-            position="top-center"
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop={false}
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="light"
-            style={{ zIndex: 99999 }}
-          />
         </CartProvider>
       </TabProvider>
     </ThemeProvider>

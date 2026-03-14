@@ -353,12 +353,20 @@ export default function SchemeEnrollment() {
                                 <p className="font-bold text-slate-800 text-lg">{enrolledReg.scheme?.name}</p>
                             </div>
                         </div>
-                        <button
-                            onClick={() => setEnrolledReg(null)}
-                            className="px-12 py-5 bg-primary text-white font-black rounded-3xl hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-1 transition-all uppercase tracking-widest text-sm"
-                        >
-                            Enroll Another Customer
-                        </button>
+                        <div className="flex justify-center gap-4 flex-wrap">
+                            <button
+                                onClick={() => setEnrolledReg(null)}
+                                className="px-8 py-5 bg-white text-slate-700 font-black rounded-3xl border-2 border-slate-200 hover:border-slate-300 hover:shadow-xl hover:-translate-y-1 transition-all uppercase tracking-widest text-sm"
+                            >
+                                Enroll Another
+                            </button>
+                            <button
+                                onClick={() => router.push(`/schemes/receipt?regId=${enrolledReg.id}`)}
+                                className="px-8 py-5 bg-primary text-white font-black rounded-3xl hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-1 transition-all uppercase tracking-widest text-sm flex items-center gap-2"
+                            >
+                                <FiCreditCard size={18} /> Make Payment
+                            </button>
+                        </div>
                     </motion.div>
                 ) : (
                     <motion.div
@@ -440,21 +448,22 @@ export default function SchemeEnrollment() {
                                                     initial={{ opacity: 0, y: -10 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: -10 }}
-                                                    className="mt-4 p-6 bg-slate-900 text-white rounded-[2rem] shadow-xl border border-white/5 relative overflow-hidden group"
+                                                    className="mt-4 p-6 bg-white rounded-[2rem] shadow-xl relative overflow-hidden group"
+                                                    style={{ border: `1px solid ${theme.primaryColor}20` }}
                                                 >
-                                                    <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl group-hover:bg-primary/30 transition-all" />
+                                                    <div className="absolute top-0 right-0 w-32 h-32 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl transition-all" style={{ backgroundColor: `${theme.primaryColor}15` }} />
                                                     <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6">
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Name</p>
-                                                            <p className="font-bold text-lg">{selectedCustomer.name}</p>
+                                                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Full Name</p>
+                                                            <p className="font-bold text-lg" style={{ color: theme.primaryColor }}>{selectedCustomer.name}</p>
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Phone Number</p>
-                                                            <p className="font-bold text-lg">{selectedCustomer.phone || '-'}</p>
+                                                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Phone Number</p>
+                                                            <p className="font-bold text-lg text-slate-800">{selectedCustomer.phone || '-'}</p>
                                                         </div>
                                                         <div className="md:col-span-2 space-y-1">
-                                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Permanent Address</p>
-                                                            <p className="font-medium text-sm text-slate-300">
+                                                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Permanent Address</p>
+                                                            <p className="font-medium text-sm text-slate-600">
                                                                 {[
                                                                     selectedCustomer.address,
                                                                     selectedCustomer.city,
@@ -814,43 +823,43 @@ export default function SchemeEnrollment() {
                             {/* Step 3: Review */}
                             {currentStep === 3 && (
                                 <div className="space-y-10 animate-in fade-in slide-in-from-right-4">
-                                    <div className="bg-slate-900 rounded-[2.5rem] p-10 text-white shadow-2xl relative overflow-hidden">
-                                        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
+                                    <div className="bg-white rounded-[2.5rem] p-10 shadow-2xl relative overflow-hidden" style={{ border: `1px solid ${theme.primaryColor}20` }}>
+                                        <div className="absolute top-0 right-0 w-64 h-64 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" style={{ backgroundColor: `${theme.primaryColor}10` }} />
                                         <div className="relative z-10 flex flex-col md:flex-row justify-between gap-10">
                                             <div className="flex flex-col md:flex-row gap-10 items-center md:items-start text-center md:text-left">
                                                 {formData.customerPhotoUrl && (
-                                                    <div className="w-24 h-24 rounded-full border-4 border-white/10 overflow-hidden shadow-2xl shrink-0">
+                                                    <div className="w-24 h-24 rounded-full border-4 overflow-hidden shadow-2xl shrink-0" style={{ borderColor: `${theme.primaryColor}30` }}>
                                                         <img src={getServerUrl(formData.customerPhotoUrl)} className="w-full h-full object-cover" alt="Customer Profile" />
                                                     </div>
                                                 )}
                                                 <div className="space-y-6">
                                                     <div>
                                                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">Selected Scheme</p>
-                                                        <h4 className="text-3xl font-black">{selectedScheme?.name || 'Error'}</h4>
-                                                        <div className="inline-flex mt-2 px-4 py-1.5 bg-primary/20 rounded-full border border-primary/30">
-                                                            <span className="text-xs font-black text-primary uppercase tracking-widest italic">{selectedScheme?.durationMonths} Months Duration</span>
+                                                        <h4 className="text-3xl font-black" style={{ color: theme.primaryColor }}>{selectedScheme?.name || 'Error'}</h4>
+                                                        <div className="inline-flex mt-2 px-4 py-1.5 rounded-full border" style={{ backgroundColor: `${theme.primaryColor}10`, borderColor: `${theme.primaryColor}30` }}>
+                                                            <span className="text-xs font-black uppercase tracking-widest italic" style={{ color: theme.primaryColor }}>{selectedScheme?.durationMonths} Months Duration</span>
                                                         </div>
                                                     </div>
                                                     <div className="grid grid-cols-2 gap-10">
                                                         <div>
                                                             <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Monthly EMI</p>
-                                                            <p className="text-2xl font-black">₹{selectedScheme?.emiAmount?.toLocaleString()}</p>
+                                                            <p className="text-2xl font-black text-slate-800">₹{selectedScheme?.emiAmount?.toLocaleString()}</p>
                                                         </div>
                                                         <div>
                                                             <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Start Date</p>
-                                                            <p className="text-2xl font-black">{new Date(formData.startDate).toLocaleDateString()}</p>
+                                                            <p className="text-2xl font-black text-slate-800">{new Date(formData.startDate).toLocaleDateString()}</p>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="md:w-px h-auto bg-slate-800" />
+                                            <div className="md:w-px h-auto bg-slate-200" />
                                             <div className="space-y-6">
                                                 <div>
                                                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">Sales Agent</p>
-                                                    <p className="text-xl font-black text-slate-200">{selectedSalesman?.name || 'Not Selected'}</p>
+                                                    <p className="text-xl font-black text-slate-800">{selectedSalesman?.name || 'Not Selected'}</p>
                                                 </div>
-                                                <div className="p-5 bg-white/5 rounded-[1.5rem] border border-white/10">
-                                                    <div className="flex items-center gap-3 text-primary">
+                                                <div className="p-5 rounded-[1.5rem] border" style={{ backgroundColor: `${theme.primaryColor}05`, borderColor: `${theme.primaryColor}20` }}>
+                                                    <div className="flex items-center gap-3" style={{ color: theme.primaryColor }}>
                                                         <FiCheckCircle />
                                                         <span className="text-xs font-black uppercase tracking-widest">Pricing Policy Applied</span>
                                                     </div>

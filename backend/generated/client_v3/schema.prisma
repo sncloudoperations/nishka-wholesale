@@ -58,6 +58,8 @@ model User {
   editRequestsRequested      SaleEditRequest[]           @relation("EditRequestedBy")
   barcodeEditRequestsApproved  BarcodeEditRequest[]      @relation("BarcodeEditApprovedBy")
   barcodeEditRequestsRequested BarcodeEditRequest[]      @relation("BarcodeEditRequestedBy")
+  posEditRequestsApproved      PosEditRequest[]          @relation("PosEditApprovedBy")
+  posEditRequestsRequested     PosEditRequest[]          @relation("PosEditRequestedBy")
   schemeSales                SchemeRegistration[]
   sqlQueryLogs               SqlQueryLog[]
   notes                      StickyNote[]
@@ -116,6 +118,7 @@ model Branch {
   insuranceLimit            Decimal?              @default(0) @db.Decimal(15, 2)
   barcodePrinter            String?
   insuranceLogoUrl          String?
+  planetTaxEnabled          Boolean?              @default(false)
   
   calculationProfile        CalculationProfile?   @relation(fields: [calculationProfileId], references: [id])
   advancePlans              AdvancePlanMaster[]
@@ -133,6 +136,7 @@ model Branch {
   jobCards                  JobCard[]             @relation("BranchJobCards")
   meltingVouchers           MeltingVoucher[]      @relation("BranchMelting")
   oldGoldPurchases          OldGoldPurchase[]
+  oldGoldSales              OldGoldSale[]
   orders                    Order[]               @relation("BranchOrders")
   receivedOrders            Order[]               @relation("TargetBranchOrders")
   payments                  Payment[]
@@ -171,6 +175,13 @@ model Branch {
   hallmarkReceipts          HallmarkReceipt[]
   approvalVouchers          ApprovalVoucher[]
   products                  Product[]
+  externalIntegrations      ExternalIntegration[]
+  whatsappSetting           WhatsAppSetting?
+  posEditRequests           PosEditRequest[]
+  leads                     Lead[]
+  deals                     Deal[]
+  crmTasks                  CRMTask[]
+  customerFeedback          CustomerFeedback[]
 }
 
 model CalculationProfile {
@@ -255,6 +266,33 @@ model CompanyProfile {
   defaultLabelTemplate    LabelTemplate? @relation(fields: [defaultLabelTemplateId], references: [id])
 }
 
+model TaxFreeTransaction {
+  id                    Int             @id @default(autoincrement())
+  invoiceId             Int
+  touristId             Int
+  totalAmount           Decimal         @db.Decimal(15, 2)
+  vatAmount             Decimal         @db.Decimal(15, 2)
+  refundEligibleAmount  Decimal         @db.Decimal(15, 2)
+  planetReferenceNumber String?
+  status                String
+  createdAt             DateTime        @default(now())
+  tourist               TouristCustomer @relation(fields: [touristId], references: [id])
+  sale                  Sale            @relation(fields: [invoiceId], references: [id])
+}
+
+model PlanetConfig {
+  id              Int      @id @default(autoincrement())
+  merchantId      String
+  terminalId      String
+  apiKey          String
+  outletId        String
+  countryCode     String
+  vatRate         Decimal  @db.Decimal(5, 2)
+  serviceFee      Decimal? @db.Decimal(10, 2)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
 model State {
   id        Int      @id @default(autoincrement())
   name      String   @unique
@@ -284,6 +322,9 @@ model Customer {
   gstin               String?
   partyType           String               @default("B2C")
   area                String?
+  nationality         String?
+  community           String?
+  language            String?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   branchId            Int?
@@ -293,6 +334,7 @@ model Customer {
   customerAdvances    CustomerAdvance[]
   challans            DeliveryChallan[]
   oldGoldPurchases    OldGoldPurchase[]
+  oldGoldSales        OldGoldSale[]
   payments            Payment[]
   quotations          Quotation[]
   sales               Sale[]
@@ -304,6 +346,20 @@ model Customer {
   approvalVouchers    ApprovalVoucher[]
 
   @@index([branchId])
+}
+
+model TouristCustomer {
+  id                  Int                  @id @default(autoincrement())
+  fullName            String
+  nationality         String
+  passportNumber      String
+  passportExpiry      DateTime?
+  dateOfBirth         DateTime?
+  gender              String?
+  email               String?
+  phone               String?
+  createdAt           DateTime             @default(now())
+  taxFreeTransactions TaxFreeTransaction[]
 }
 
 model Supplier {
@@ -329,6 +385,7 @@ model Supplier {
   HallmarkIssue   HallmarkIssue[]
   HallmarkReceipt HallmarkReceipt[]
   approvalVouchers ApprovalVoucher[]
+  oldGoldSales     OldGoldSale[]
 }
 
 model Category {
@@ -345,6 +402,8 @@ model Category {
   hallmarkIssues   HallmarkIssue[]
   hallmarkReceipts HallmarkReceipt[]
   approvalItems    ApprovalVoucherItem[]
+  oldGoldItems     OldGoldItem[]        @relation("OldGoldCategories")
+  oldGoldSaleItems OldGoldSaleItem[]    @relation("OldGoldSaleCategories")
 }
 
 model SubCategory {
@@ -491,6 +550,7 @@ model PurchaseItem {
   grossWeight         Decimal?            @db.Decimal(10, 3)
   stoneWeight         Decimal?            @db.Decimal(10, 3)
   netWeight           Decimal?            @db.Decimal(10, 3)
+  platinumWeight      Decimal?            @default(0) @db.Decimal(10, 3)
   purity              Decimal?            @db.Decimal(10, 3)
   pureWeight          Decimal?            @db.Decimal(10, 3)
   makingCharges       Decimal?            @db.Decimal(10, 2)
@@ -514,6 +574,7 @@ model PurchaseItem {
   product             Product             @relation(fields: [productId], references: [id])
   purchase            Purchase            @relation(fields: [purchaseId], references: [id])
   stones              PurchaseItemStone[]
+  platinum            PurchaseItemPlatinum[]
 
   @@index([purchaseId])
   @@index([productId])
@@ -581,6 +642,7 @@ model Sale {
   editRequests        SaleEditRequest[]
   items               SaleItem[]
   customerFeedback    CustomerFeedback[]
+  taxFreeTransactions TaxFreeTransaction[]
 
   @@index([branchId])
   @@index([saleDate])
@@ -642,6 +704,24 @@ model SaleEditRequest {
   admin         User     @relation("EditApprovedBy", fields: [adminId], references: [id])
   requestedBy   User     @relation("EditRequestedBy", fields: [requestedById], references: [id])
   sale          Sale     @relation(fields: [saleId], references: [id])
+}
+
+model PosEditRequest {
+  id            Int      @id @default(autoincrement())
+  barcodeNo     String
+  requestedById Int
+  adminId       Int
+  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  reason        String?
+  proposedRate  Decimal? @db.Decimal(10, 2)
+  proposedMaking Json?    // To store makingDetails if edited
+  branchId      Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  admin       User   @relation("PosEditApprovedBy", fields: [adminId], references: [id])
+  requestedBy User   @relation("PosEditRequestedBy", fields: [requestedById], references: [id])
+  branch      Branch @relation(fields: [branchId], references: [id])
 }
 
 model Expense {
@@ -974,7 +1054,11 @@ model Lead {
   updatedAt       DateTime  @updatedAt
   tasks           CRMTask[]
   deals           Deal[]
+  branchId        Int?
+  branch          Branch?   @relation(fields: [branchId], references: [id])
   assignedUser    User?     @relation(fields: [assignedTo], references: [id])
+
+  @@index([branchId])
 }
 
 model CRMStage {
@@ -1001,9 +1085,13 @@ model Deal {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   tasks        CRMTask[]
+  branchId     Int?
+  branch       Branch?   @relation(fields: [branchId], references: [id])
   assignedUser User?     @relation(fields: [assignedTo], references: [id])
   lead         Lead?     @relation(fields: [leadId], references: [id])
   crmStage     CRMStage? @relation(fields: [stageId], references: [id])
+
+  @@index([branchId])
 }
 
 model CRMTask {
@@ -1018,9 +1106,13 @@ model CRMTask {
   assignedTo   Int?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  branchId     Int?
+  branch       Branch?   @relation(fields: [branchId], references: [id])
   assignedUser User?     @relation(fields: [assignedTo], references: [id])
   deal         Deal?     @relation(fields: [dealId], references: [id])
   lead         Lead?     @relation(fields: [leadId], references: [id])
+
+  @@index([branchId])
 }
 
 model MissPunchRequest {
@@ -1283,6 +1375,11 @@ model WhatsAppSetting {
   isSchemeRegistrationActive Boolean  @default(true)
   emiReceiptTemplate         String?
   isEmiReceiptActive         Boolean  @default(true)
+  schemeCloseOtpTemplate     String?
+  isSchemeCloseOtpActive     Boolean  @default(true)
+  managementPhone            String?
+  branchId                   Int?     @unique
+  branch                     Branch?  @relation(fields: [branchId], references: [id])
   createdAt                  DateTime @default(now())
   updatedAt                  DateTime @updatedAt
 }
@@ -1446,7 +1543,46 @@ model OldGoldItem {
   pureWeight        Decimal         @db.Decimal(10, 3)
   rate              Decimal         @db.Decimal(10, 2)
   amount            Decimal         @db.Decimal(15, 2)
+  categoryId        Int?
+  category          Category?       @relation("OldGoldCategories", fields: [categoryId], references: [id])
   oldGoldPurchase   OldGoldPurchase @relation(fields: [oldGoldPurchaseId], references: [id], onDelete: Cascade)
+}
+
+model OldGoldSale {
+  id                Int               @id @default(autoincrement())
+  invoiceNumber     String            @unique
+  customerId        Int?
+  supplierId        Int?
+  saleDate          DateTime          @default(now())
+  totalAmount       Decimal           @db.Decimal(15, 2)
+  totalPureWeight   Decimal           @db.Decimal(10, 3)
+  remarks           String?
+  status            String            @default("COMPLETED")
+  branchId          Int
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  items             OldGoldSaleItem[]
+  branch            Branch            @relation(fields: [branchId], references: [id])
+  customer          Customer?         @relation(fields: [customerId], references: [id])
+  supplier          Supplier?         @relation(fields: [supplierId], references: [id])
+}
+
+model OldGoldSaleItem {
+  id            Int         @id @default(autoincrement())
+  oldGoldSaleId Int
+  barcodeId     Int?
+  description   String?
+  grossWeight   Decimal     @db.Decimal(10, 3)
+  stoneWeight   Decimal     @default(0) @db.Decimal(10, 3)
+  netWeight     Decimal     @db.Decimal(10, 3)
+  touch         Decimal     @db.Decimal(5, 2)
+  pureWeight    Decimal     @db.Decimal(10, 3)
+  rate          Decimal     @db.Decimal(10, 2)
+  amount        Decimal     @db.Decimal(15, 2)
+  categoryId    Int?
+  category      Category?   @relation("OldGoldSaleCategories", fields: [categoryId], references: [id])
+  oldGoldSale   OldGoldSale @relation(fields: [oldGoldSaleId], references: [id], onDelete: Cascade)
+  barcode       BarcodeMaster? @relation(fields: [barcodeId], references: [id])
 }
 
 model StockApproval {
@@ -1542,11 +1678,17 @@ model BarcodeMaster {
   grossWeight      Decimal             @db.Decimal(10, 3)
   stoneWeight      Decimal             @default(0) @db.Decimal(10, 3)
   netWeight        Decimal             @db.Decimal(10, 3)
+  platinumWeight   Decimal             @default(0) @db.Decimal(10, 3)
   purchaseCost     Decimal?            @db.Decimal(15, 2)
   touch            Decimal?            @db.Decimal(10, 3)
   touchCode        String?
   stoneCharge      Decimal?            @default(0) @db.Decimal(10, 2)
   priceSpec        String?
+  mcPercent        Decimal?            @default(0) @db.Decimal(5, 2)
+  mcPerGram        Decimal?            @default(0) @db.Decimal(10, 2)
+  pieceRate        Decimal?            @default(0) @db.Decimal(10, 2)
+  mrp              Decimal?            @default(0) @db.Decimal(10, 2)
+  isMrpTaxInclusive Boolean             @default(true)
   tagWeight        Decimal?            @default(0) @db.Decimal(10, 3)
   isTagWeightSet   Boolean             @default(false)
   status           String              @default("Draft")
@@ -1570,10 +1712,12 @@ model BarcodeMaster {
   purchaseReturn   PurchaseReturn?     @relation(fields: [purchaseReturnId], references: [id])
   sale             Sale?               @relation("SaleBarcodes", fields: [saleId], references: [id])
   stones           BarcodeStone[]
+  platinum         BarcodePlatinum[]
   returnItem       PurchaseReturnItem? @relation("BarcodeReturnItem")
   stockLedger      StockLedger[]
   editRequests     BarcodeEditRequest[]
   saleItems        SaleItem[]
+  oldGoldSaleItems OldGoldSaleItem[]
 
   @@unique([barcodeNo, branchId])
   @@index([productId])
@@ -1880,6 +2024,34 @@ model SaleItemStone {
   updatedAt   DateTime    @updatedAt
   saleItem    SaleItem    @relation(fields: [saleItemId], references: [id], onDelete: Cascade)
   stone       StoneMaster @relation(fields: [stoneId], references: [id])
+}
+
+model PurchaseItemPlatinum {
+  id             Int          @id @default(autoincrement())
+  purchaseItemId Int
+  pieces         Int          @default(0)
+  weight         Decimal      @default(0) @db.Decimal(10, 3)
+  rate           Decimal      @default(0) @db.Decimal(10, 2)
+  amount         Decimal      @default(0) @db.Decimal(10, 2)
+  purity         String       @default("PT950")
+  description    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  purchaseItem   PurchaseItem @relation(fields: [purchaseItemId], references: [id], onDelete: Cascade)
+}
+
+model BarcodePlatinum {
+  id          Int           @id @default(autoincrement())
+  barcodeId   Int
+  pieces      Int           @default(0)
+  weight      Decimal       @default(0) @db.Decimal(10, 3)
+  rate        Decimal       @default(0) @db.Decimal(10, 2)
+  amount      Decimal       @default(0) @db.Decimal(10, 2)
+  purity      String        @default("PT950")
+  description String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  barcode     BarcodeMaster @relation(fields: [barcodeId], references: [id], onDelete: Cascade)
 }
 
 model OtherCharge {
@@ -2710,6 +2882,9 @@ model SchemeRegistration {
   salesman         User?        @relation(fields: [salesmanId], references: [id])
   scheme           SchemeMaster @relation(fields: [schemeId], references: [id])
 
+  closeOtp          String?
+  closeOtpExpiresAt DateTime?
+
   @@index([customerId])
   @@index([branchId])
   @@index([schemeId])
@@ -2772,6 +2947,8 @@ model CustomerFeedback {
   feedback    String?
   source      String   @default("CALL") // CALL, SMS, WHATSAPP, WALK-IN
   collectedAt DateTime @default(now())
+  branchId    Int?
+  branch      Branch?  @relation(fields: [branchId], references: [id])
   customer    Customer @relation(fields: [customerId], references: [id])
   sale        Sale?    @relation(fields: [saleId], references: [id])
   employee    User?    @relation("FeedbackCollector", fields: [userId], references: [id])
@@ -2779,6 +2956,7 @@ model CustomerFeedback {
 
   @@index([customerId])
   @@index([saleId])
+  @@index([branchId])
 }
 
 model Module {
@@ -3099,4 +3277,76 @@ model CustomerRepairItem {
   images        Json? // Array of image URIs/paths
 
   repair CustomerRepair @relation(fields: [repairId], references: [id], onDelete: Cascade)
+}
+
+model ExternalIntegration {
+  id              Int      @id @default(autoincrement())
+  provider        String
+  branchId        Int
+  title           String
+  iconUrl         String?
+  clientId        String?
+  clientSecret    String?
+  terminalCode    String?
+  merchandiseCode String?
+  isSandbox       Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  config          Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  branch          Branch   @relation(fields: [branchId], references: [id])
+
+  @@unique([provider, branchId])
+}
+
+model CustomerKYC {
+  id              Int       @id @default(autoincrement())
+  customerId      Int       @unique
+  fullName        String
+  nationality     String
+  emiratesId      String?
+  passportNumber  String?
+  dateOfBirth     DateTime?
+  riskLevel       String    @default("LOW") // LOW, MEDIUM, HIGH
+  pepFlag         Boolean   @default(false)
+  sanctionsStatus String    @default("CLEAN")
+  verified        Boolean   @default(false)
+  verifiedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model AMLTransactionCheck {
+  id                Int      @id @default(autoincrement())
+  transactionId     Int
+  transactionType   String   // Sale, Payment, Refund
+  customerId        Int?
+  transactionAmount Decimal  @db.Decimal(20, 2)
+  riskScore         Int
+  flagged           Boolean  @default(false)
+  reason            String?
+  status            String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  approvedBy        Int?
+  approvedAt        DateTime?
+  createdAt         DateTime @default(now())
+}
+
+model SuspiciousTransactionReport {
+  id            Int       @id @default(autoincrement())
+  transactionId Int
+  customerId    Int?
+  reportReason  String
+  reported      Boolean   @default(false)
+  reportedAt    DateTime?
+  status        String    @default("DRAFT")
+  createdAt     DateTime  @default(now())
+}
+
+model AMLAuditLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  userId    Int
+  details   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
 }

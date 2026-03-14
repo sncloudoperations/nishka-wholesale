@@ -1,11 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import { 
   FiPlus, FiEdit2, FiMapPin, FiPhone, FiMail, FiCalendar, FiDollarSign, FiClock, FiHash, FiCreditCard,
   FiShoppingBag, FiTruck, FiArrowDownLeft, FiArrowUpRight, FiRefreshCw, FiFileText, 
-  FiTrendingDown, FiTrendingUp, FiClipboard, FiList, FiCheck, FiInfo, FiSave, FiChevronDown, FiChevronUp, FiArrowRight, FiArrowLeft
+  FiTrendingDown, FiTrendingUp, FiClipboard, FiList, FiCheck, FiInfo, FiSave, FiChevronDown, FiChevronUp, FiArrowRight, FiArrowLeft, FiGlobe, FiMaximize2, FiMinimize2, FiSearch
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import BranchIntegrations from '@/components/BranchIntegrations';
 
 const VOUCHER_CONFIG = {
   SALES: { icon: FiShoppingBag, color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -18,11 +21,13 @@ const VOUCHER_CONFIG = {
   CREDIT_NOTE: { icon: FiTrendingUp, color: 'text-cyan-500', bg: 'bg-cyan-50' },
   APPROVAL_ISSUE: { icon: FiClipboard, color: 'text-indigo-500', bg: 'bg-indigo-50' },
   APPROVAL_RECEIPT: { icon: FiList, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+  OLDGOLD_SALE: { icon: FiDollarSign, color: 'text-teal-500', bg: 'bg-teal-50' },
 };
 
 const VOUCHER_TYPES = Object.keys(VOUCHER_CONFIG);
 
 function VoucherSequences({ branchId }) {
+  const { theme } = useTheme();
   const [sequences, setSequences] = useState({});
   const [loading, setLoading] = useState(true);
   const [expandedTypes, setExpandedTypes] = useState([]);
@@ -66,7 +71,7 @@ function VoucherSequences({ branchId }) {
 
   if (loading) return (
     <div className="flex flex-col items-center justify-center py-20 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 mb-4" style={{ borderBottomColor: theme.primaryColor }}></div>
       <p className="text-slate-500 font-medium">Loading configuration...</p>
     </div>
   );
@@ -75,11 +80,11 @@ function VoucherSequences({ branchId }) {
     <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <div className="flex items-center justify-between gap-3 mb-2 px-2 hover:bg-slate-50 transition-all rounded-xl p-2 cursor-pointer group" onClick={() => setIsSectionVisible(!isSectionVisible)}>
         <div className="flex items-center gap-3">
-          <div className={`h-8 w-1 rounded-full transition-all duration-300 ${isSectionVisible ? 'bg-primary' : 'bg-slate-300'}`}></div>
+          <div className={`h-8 w-1 rounded-full transition-all duration-300 ${isSectionVisible ? '' : 'bg-slate-300'}`} style={isSectionVisible ? { backgroundColor: theme.primaryColor } : {}}></div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-black text-slate-800 uppercase tracking-tighter">Voucher Numbering</h3>
-              {isSectionVisible ? <FiChevronUp className="text-primary" /> : <FiChevronDown className="text-slate-400" />}
+              {isSectionVisible ? <FiChevronUp style={{ color: theme.primaryColor }} /> : <FiChevronDown className="text-slate-400" />}
             </div>
             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
               {isSectionVisible ? 'Click to hide all document types' : 'Click to show available types'}
@@ -91,7 +96,9 @@ function VoucherSequences({ branchId }) {
             <button 
               type="button" 
               onClick={handleExpandAll}
-              className="text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg bg-white text-slate-400 hover:bg-primary/10 hover:text-primary transition-all border border-slate-100 shadow-sm"
+              className="text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg bg-white text-slate-400 transition-all border border-slate-100 shadow-sm"
+              onMouseEnter={e => { e.target.style.backgroundColor = `${theme.primaryColor}1a`; e.target.style.color = theme.primaryColor; }}
+              onMouseLeave={e => { e.target.style.backgroundColor = 'white'; e.target.style.color = '#94a3b8'; }}
             >
               Expand All
             </button>
@@ -136,6 +143,7 @@ function VoucherSequences({ branchId }) {
 }
 
 function SequenceRow({ type, data, onSave, config, index, isExpanded, onToggle }) {
+  const { theme } = useTheme();
   const [localData, setLocalData] = useState({
     prefix: '',
     separator: '/',
@@ -160,7 +168,7 @@ function SequenceRow({ type, data, onSave, config, index, isExpanded, onToggle }
   const Icon = config.icon;
 
   return (
-    <div className={`bg-white rounded-xl border border-slate-200 overflow-hidden transition-all duration-300 ${isExpanded ? 'ring-2 ring-primary/20 shadow-lg' : 'hover:border-slate-300'}`}>
+    <div className={`bg-white rounded-xl border border-slate-200 overflow-hidden transition-all duration-300 ${isExpanded ? 'shadow-lg' : 'hover:border-slate-300'}`} style={isExpanded ? { ringColor: `${theme.primaryColor}33`, ringWidth: '2px' } : {}}>
       <div 
         onClick={onToggle}
         className="px-4 py-2.5 flex items-center justify-between cursor-pointer group"
@@ -178,13 +186,13 @@ function SequenceRow({ type, data, onSave, config, index, isExpanded, onToggle }
         <div className="flex items-center gap-6">
           <div className="hidden md:block">
             <div className="bg-slate-50 border border-slate-100 px-3 py-1.5 rounded-lg text-slate-500 font-mono text-[10px] font-bold tracking-tight flex items-center gap-1">
-              <span className="text-primary/60">{localData.prefix || '---'}</span>
+              <span style={{ color: `${theme.primaryColor}99` }}>{localData.prefix || '---'}</span>
               <span className="text-slate-300">{localData.separator}</span>
               {localData.includeFiscalYear && <><span className="text-slate-400">24-25</span><span className="text-slate-300">{localData.separator}</span></>}
               <span className="text-slate-800">{'1'.padStart(localData.padding, '0')}</span>
             </div>
           </div>
-          <div className="text-slate-400 group-hover:text-primary transition-colors">
+          <div className="text-slate-400 transition-colors" style={isExpanded ? { color: theme.primaryColor } : {}}>
             {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
           </div>
         </div>
@@ -196,7 +204,9 @@ function SequenceRow({ type, data, onSave, config, index, isExpanded, onToggle }
           <div className="flex flex-col gap-1 flex-1 min-w-[100px]">
             <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1">Prefix</label>
             <input
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black focus:ring-2 focus:ring-primary/20 focus:bg-white focus:border-primary outline-none transition-all font-mono uppercase"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black outline-none transition-all font-mono uppercase"
+              onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `2px ${theme.primaryColor}33`; e.target.style.backgroundColor = '#fff'; }}
+              onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; e.target.style.ring = 'none'; e.target.style.backgroundColor = '#f8fafc'; }}
               value={localData.prefix}
               placeholder={type.substring(0, 3)}
               onChange={(e) => handleChange('prefix', e.target.value.toUpperCase())}
@@ -206,7 +216,9 @@ function SequenceRow({ type, data, onSave, config, index, isExpanded, onToggle }
           <div className="flex flex-col gap-1 w-12">
             <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest text-center">Sep</label>
             <input
-              className="w-full px-1 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:ring-2 focus:ring-primary/20 focus:bg-white focus:border-primary outline-none transition-all font-mono"
+              className="w-full px-1 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center outline-none transition-all font-mono"
+              onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `2px ${theme.primaryColor}33`; e.target.style.backgroundColor = '#fff'; }}
+              onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; e.target.style.ring = 'none'; e.target.style.backgroundColor = '#f8fafc'; }}
               value={localData.separator}
               onChange={(e) => handleChange('separator', e.target.value)}
               maxLength={1}
@@ -217,7 +229,9 @@ function SequenceRow({ type, data, onSave, config, index, isExpanded, onToggle }
             <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest text-center">Start At</label>
             <input
               type="number"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:ring-2 focus:ring-primary/20 focus:bg-white focus:border-primary outline-none transition-all font-mono"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center outline-none transition-all font-mono"
+              onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `2px ${theme.primaryColor}33`; e.target.style.backgroundColor = '#fff'; }}
+              onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; e.target.style.ring = 'none'; e.target.style.backgroundColor = '#f8fafc'; }}
               value={localData.currentSequence}
               onChange={(e) => handleChange('currentSequence', e.target.value)}
             />
@@ -227,7 +241,9 @@ function SequenceRow({ type, data, onSave, config, index, isExpanded, onToggle }
             <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest text-center">Padding</label>
             <input
               type="number"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center focus:ring-2 focus:ring-primary/20 focus:bg-white focus:border-primary outline-none transition-all font-mono"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-center outline-none transition-all font-mono"
+              onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `2px ${theme.primaryColor}33`; e.target.style.backgroundColor = '#fff'; }}
+              onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; e.target.style.ring = 'none'; e.target.style.backgroundColor = '#f8fafc'; }}
               value={localData.padding}
               onChange={(e) => handleChange('padding', e.target.value)}
               min={1} max={10}
@@ -239,7 +255,8 @@ function SequenceRow({ type, data, onSave, config, index, isExpanded, onToggle }
             <button
               type="button"
               onClick={() => handleChange('includeFiscalYear', !localData.includeFiscalYear)}
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all ${localData.includeFiscalYear ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' : 'bg-slate-100 border-slate-200 text-slate-400'}`}
+              className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all ${localData.includeFiscalYear ? 'text-white shadow-lg' : 'bg-slate-100 border-slate-200 text-slate-400'}`}
+              style={localData.includeFiscalYear ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}
             >
               <FiCheck className={localData.includeFiscalYear ? 'opacity-100' : 'opacity-0'} />
             </button>
@@ -266,6 +283,9 @@ function SequenceRow({ type, data, onSave, config, index, isExpanded, onToggle }
 }
 
 export default function Branches() {
+  const { theme } = useTheme();
+  const moduleRef = useRef(null);
+  const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
   const [branches, setBranches] = useState([]);
   const [banks, setBanks] = useState([]);
   const [states, setStates] = useState([]);
@@ -278,12 +298,14 @@ export default function Branches() {
   const [formData, setFormData] = useState({
     cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0],
     ownGoldCashPercent: '', otherGoldCashPercent: '', finessDeductPercent: '',
-    insuranceLimit: '', barcodePrinter: '', insuranceLogo: null, insuranceLogoUrl: ''
+    insuranceLimit: '', barcodePrinter: '', insuranceLogo: null, insuranceLogoUrl: '',
+    planetTaxEnabled: false
   });
   const [editingId, setEditingId] = useState(null);
   const [expandedBranches, setExpandedBranches] = useState({});
   const [user, setUser] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -390,7 +412,8 @@ export default function Branches() {
       name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH', storeNumber: '',
       cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0],
       ownGoldCashPercent: '', otherGoldCashPercent: '', finessDeductPercent: '',
-      insuranceLimit: '', barcodePrinter: '', insuranceLogo: null, insuranceLogoUrl: ''
+      insuranceLimit: '', barcodePrinter: '', insuranceLogo: null, insuranceLogoUrl: '',
+      planetTaxEnabled: false
     });
     setActiveTab('basic');
     setCurrentStep(0);
@@ -426,7 +449,8 @@ export default function Branches() {
       insuranceLimit: branch.insuranceLimit || '',
       barcodePrinter: branch.barcodePrinter || '',
       insuranceLogoUrl: branch.insuranceLogoUrl || '',
-      insuranceLogo: null
+      insuranceLogo: null,
+      planetTaxEnabled: branch.planetTaxEnabled || false
     });
     setActiveTab('basic');
     setCurrentStep(0);
@@ -437,16 +461,29 @@ export default function Branches() {
     { id: 'basic', label: 'Basic Details', icon: FiMapPin },
     { id: 'config', label: 'Configuration', icon: FiCreditCard },
     { id: 'sequences', label: 'Voucher Numbering', icon: FiHash },
+    { id: 'integrations', label: 'Integrations', icon: FiGlobe },
   ];
 
 
 
   return (
-    <div>
+    <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Branches</h1>
           <p className="text-slate-500 text-sm mt-1">Manage multiple business locations</p>
+        </div>
+        <div className="flex-1 max-w-md mx-8">
+          <div className="relative group">
+            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" />
+            <input 
+              type="text"
+              placeholder="Search by name, address, phone or GSTIN..."
+              className="w-full bg-slate-100 border-none rounded-2xl py-3 pl-11 pr-4 text-sm focus:bg-white focus:ring-2 focus:ring-primary/20 transition-all shadow-inner"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
@@ -464,23 +501,43 @@ export default function Branches() {
             </button>
           </div>
           {user?.role === 'admin' && (
-            <button className="btn btn-primary shadow-lg shadow-primary/20" onClick={() => { resetForm(); setShowModal(true); }}>
+            <button 
+              className="btn shadow-lg" 
+              style={{ backgroundColor: theme.primaryColor, color: '#fff' }}
+              onClick={() => { resetForm(); setShowModal(true); }}
+            >
               <FiPlus className="text-lg" /> Add Branch
             </button>
           )}
+          <div className="w-px h-8 bg-slate-200 mx-2"></div>
+          <button
+            onClick={() => toggleFullScreen(moduleRef.current)}
+            className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+            title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+          >
+            {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {branches.map(branch => {
-          const isExpanded = expandedBranches[branch.id];
-          return (
-            <div key={branch.id} className="card p-6 border-0 shadow-lg hover:shadow-xl transition-all relative overflow-hidden group">
-              <div className={`absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 rounded-full transition-colors ${branch.isActive ? 'bg-primary-light/10' : 'bg-slate-50'} group-hover:scale-110`}></div>
+      <div className="flex-1 overflow-auto pr-2 custom-scrollbar -mr-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-8">
+          {branches.filter(b => 
+            b.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            b.address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            b.phone?.includes(searchTerm) ||
+            b.gstin?.toLowerCase().includes(searchTerm.toLowerCase())
+          ).map(branch => {
+            const isExpanded = expandedBranches[branch.id];
+            return (
+              <div key={branch.id} className="card p-6 border-0 shadow-lg hover:shadow-xl transition-all relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 rounded-full transition-colors group-hover:scale-110" 
+                   style={branch.isActive ? { backgroundColor: `${theme.primaryColor}1a` } : { backgroundColor: '#f8fafc' }}></div>
 
               <div className="relative">
                 <div className="flex justify-between items-start mb-4">
-                  <div className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${branch.isActive ? 'bg-primary-light/10 text-primary border border-primary/20' : 'bg-slate-100 text-slate-500 border border-slate-200'}`}>
+                  <div className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${branch.isActive ? '' : 'bg-slate-100 text-slate-500 border border-slate-200'}`}
+                       style={branch.isActive ? { backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor, borderColor: `${theme.primaryColor}33`, borderStyle: 'solid', borderWidth: '1px' } : {}}>
                     {branch.isActive ? 'Active' : 'Inactive'}
                   </div>
                   {user?.role === 'admin' && (
@@ -627,7 +684,8 @@ export default function Branches() {
                 <div className="mt-6 flex items-center justify-between">
                   <button
                     onClick={() => toggleExpand(branch.id)}
-                    className="text-[10px] font-black uppercase tracking-widest text-primary hover:text-primary-dark transition-colors flex items-center gap-1"
+                    className="text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-1"
+                    style={{ color: theme.primaryColor }}
                   >
                     {isExpanded ? 'View Less' : 'View More Details'}
                     <svg className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -643,9 +701,15 @@ export default function Branches() {
             </div>
           );
         })}
-        {branches.length === 0 && !loading && (
+        </div>
+        {branches.filter(b => 
+          b.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          b.address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          b.phone?.includes(searchTerm) ||
+          b.gstin?.toLowerCase().includes(searchTerm.toLowerCase())
+        ).length === 0 && !loading && (
           <div className="col-span-full py-20 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
-            <p className="text-slate-400">No branches added yet. Click 'Add Branch' to get started.</p>
+            <p className="text-slate-400">No matching branches found.</p>
           </div>
         )}
       </div>
@@ -657,7 +721,7 @@ export default function Branches() {
               <div>
                 <h2 className="text-xl font-black text-slate-800 tracking-tighter uppercase">{editingId ? 'Modify Branch' : 'New Setup'}</h2>
                 <div className="flex items-center gap-1 mt-1">
-                  <span className="w-4 h-1 bg-primary rounded-full"></span>
+                  <span className="w-4 h-1 rounded-full" style={{ backgroundColor: theme.primaryColor }}></span>
                   <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Master Data Control</span>
                 </div>
               </div>
@@ -674,8 +738,8 @@ export default function Branches() {
                 {/* Connector Line */}
                 <div className="absolute top-1/2 left-0 w-full h-0.5 bg-slate-100 -translate-y-1/2 z-0"></div>
                 <div 
-                  className="absolute top-1/2 left-0 h-0.5 bg-primary -translate-y-1/2 z-0 transition-all duration-500"
-                  style={{ width: `${(currentStep / (STEPS.length - 1)) * 100}%` }}
+                  className="absolute top-1/2 left-0 h-0.5 -translate-y-1/2 z-0 transition-all duration-500"
+                  style={{ width: `${(currentStep / (STEPS.length - 1)) * 100}%`, backgroundColor: theme.primaryColor }}
                 ></div>
 
                 {STEPS.map((step, idx) => {
@@ -686,11 +750,12 @@ export default function Branches() {
                   return (
                     <div key={step.id} className="relative z-10 flex flex-col items-center">
                       <div 
-                        className={`w-9 h-9 rounded-2xl flex items-center justify-center transition-all duration-500 border-4 ${isActive ? 'bg-primary text-white border-white shadow-xl shadow-primary/30 scale-110' : isCompleted ? 'bg-emerald-500 text-white border-white' : 'bg-white text-slate-300 border-slate-100'}`}
+                        className={`w-9 h-9 rounded-2xl flex items-center justify-center transition-all duration-500 border-4 ${isActive ? 'text-white border-white shadow-xl scale-110' : isCompleted ? 'text-white border-white shadow-lg' : 'bg-white text-slate-300 border-slate-100'}`}
+                        style={isActive || isCompleted ? { backgroundColor: theme.primaryColor } : {}}
                       >
                         {isCompleted ? <FiCheck className="text-sm font-black" /> : <Icon className="text-sm" />}
                       </div>
-                      <span className={`mt-2 text-[8px] font-black uppercase tracking-widest ${isActive ? 'text-primary' : 'text-slate-400'}`}>
+                      <span className={`mt-2 text-[8px] font-black uppercase tracking-widest ${isActive ? '' : 'text-slate-400'}`} style={isActive ? { color: theme.primaryColor } : {}}>
                         {step.label}
                       </span>
                     </div>
@@ -736,7 +801,8 @@ export default function Branches() {
                           key={t}
                           type="button"
                           onClick={() => setFormData({ ...formData, type: t })}
-                          className={`flex-1 py-3 px-4 rounded-xl border-2 transition-all font-bold text-xs ${formData.type === t ? 'border-primary bg-primary/5 text-primary' : 'border-slate-100 bg-slate-50 text-slate-400 hover:border-slate-200'}`}
+                          className={`flex-1 py-3 px-4 rounded-xl border-2 transition-all font-bold text-xs ${formData.type === t ? '' : 'border-slate-100 bg-slate-50 text-slate-400 hover:border-slate-200'}`}
+                          style={formData.type === t ? { borderColor: theme.primaryColor, color: theme.primaryColor, backgroundColor: `${theme.primaryColor}0d` } : {}}
                         >
                           {t === 'HEAD_OFFICE' ? 'Head Office' : 'Regular Branch'}
                         </button>
@@ -964,15 +1030,23 @@ export default function Branches() {
                       <input
                         type="file"
                         accept="image/*"
-                        className="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:uppercase file:tracking-widest file:bg-primary file:text-white hover:file:bg-primary-dark transition-all file:cursor-pointer"
+                        className="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:uppercase file:tracking-widest transition-all file:cursor-pointer"
+                        style={{ '--file-bg': theme.primaryColor }}
                         onChange={e => setFormData({ ...formData, insuranceLogo: e.target.files[0] })}
                       />
                     </div>
                   </div>
 
+                  {/* Replaced by Integrations Step */}
+                  <div className="col-span-2 pt-4 border-t border-slate-100">
+                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed">
+                      Custom integrations and third-party services can be configured in the <strong>Integrations</strong> step once the branch basic details are saved.
+                    </p>
+                  </div>
+
                   <div className="col-span-2 md:col-span-1 flex items-center pt-5">
                     <label className="flex items-center gap-3 cursor-pointer group">
-                      <div className={`w-12 h-6 rounded-full transition-all relative ${formData.isActive ? 'bg-primary shadow-lg shadow-primary/30' : 'bg-slate-200'}`}>
+                      <div className={`w-12 h-6 rounded-full transition-all relative ${formData.isActive ? 'shadow-lg' : 'bg-slate-200'}`} style={formData.isActive ? { backgroundColor: theme.primaryColor } : {}}>
                         <div 
                           className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform duration-300 ${formData.isActive ? 'translate-x-6' : ''}`}
                         ></div>
@@ -994,13 +1068,18 @@ export default function Branches() {
                   <VoucherSequences branchId={editingId} />
                 </div>
               )}
-              {currentStep === 2 && !editingId && (
+              {currentStep === 3 && editingId && (
+                <div className="animate-in fade-in slide-in-from-right-4 duration-500">
+                  <BranchIntegrations branchId={editingId} />
+                </div>
+              )}
+              {(currentStep === 2 || currentStep === 3) && !editingId && (
                 <div className="py-20 text-center space-y-4">
                   <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto border border-amber-100">
                     <FiInfo className="text-amber-500 text-2xl" />
                   </div>
                   <h3 className="font-bold text-slate-800">Save required</h3>
-                  <p className="text-xs text-slate-500">Please save basic details before configuring voucher sequences.</p>
+                  <p className="text-xs text-slate-500">Please save basic details before configuring {currentStep === 2 ? 'voucher sequences' : 'integrations'}.</p>
                 </div>
               )}
             </form>
@@ -1024,11 +1103,12 @@ export default function Branches() {
                 >
                   Cancel
                 </button>
-                {currentStep < 2 ? (
+                {currentStep < 3 ? (
                   <button 
                     type="button" 
                     disabled={isSaving}
-                    className={`flex items-center gap-2 px-8 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl transition-all ${isSaving ? 'opacity-70 cursor-wait' : (!editingId && currentStep === 1) ? 'bg-emerald-600 text-white shadow-emerald-900/20' : 'bg-slate-900 text-white shadow-slate-900/20'} hover:scale-[1.02] active:scale-95`}
+                    className={`flex items-center gap-2 px-8 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl transition-all ${isSaving ? 'opacity-70 cursor-wait' : 'text-white'} hover:scale-[1.02] active:scale-95`}
+                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}33` }}
                     onClick={async () => {
                       if (currentStep === 1 && !editingId) {
                         const saved = await handleSubmit(null, false);
@@ -1045,7 +1125,8 @@ export default function Branches() {
                     type="button" 
                     onClick={() => handleSubmit(null, true)}
                     disabled={isSaving}
-                    className={`flex items-center gap-2 px-10 py-2.5 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all ${isSaving ? 'opacity-70 cursor-wait' : ''}`}
+                    className={`flex items-center gap-2 px-10 py-2.5 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl hover:scale-[1.02] active:scale-95 transition-all ${isSaving ? 'opacity-70 cursor-wait' : ''}`}
+                    style={{ backgroundColor: theme.primaryColor }}
                   >
                     {isSaving ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> Saving...</> : <><FiCheck /> Complete Setup</>}
                   </button>

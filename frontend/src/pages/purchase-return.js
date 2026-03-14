@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { Resizable } from 'react-resizable';
 import api from '@/lib/api';
@@ -6,10 +6,19 @@ import JewelleryPurchaseCalculationEngine from '../utils/jewelleryPurchaseCalcul
 import StoneSplitupModal from '@/components/StoneSplitupModal';
 import PurchaseReturnInvoice from '@/components/PurchaseReturnInvoice';
 import { useReactToPrint } from 'react-to-print';
-import { FiPlus, FiTrash, FiSave, FiTruck, FiRefreshCw, FiPlusCircle, FiSearch, FiEye, FiPrinter, FiCalendar, FiList, FiHexagon, FiChevronUp, FiChevronDown, FiTag } from 'react-icons/fi';
+import { 
+    FiPlus, FiTrash, FiSave, FiTruck, FiRefreshCw, FiPlusCircle, FiSearch, FiEye, 
+    FiPrinter, FiCalendar, FiList, FiHexagon, FiChevronUp, FiChevronDown, FiTag,
+    FiMaximize, FiMinimize, FiMoreVertical, FiLayout, FiMaximize2, FiMinimize2
+} from 'react-icons/fi';
 import { TbBarcode } from 'react-icons/tb';
+import { FaLayerGroup, FaPlusSquare, FaCalculator, FaBarcode, FaBox, FaExpand, FaCompress } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import SearchableSelect from '@/components/SearchableSelect';
+import TableSearchableSelect from '@/components/TableSearchableSelect';
+import BulkItemModal from '@/components/pos/BulkItemModal';
+import OtherChargesModal from '@/components/OtherChargesModal';
+import useFullScreen from '@/hooks/useFullScreen';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 
@@ -105,10 +114,42 @@ export default function PurchaseReturn() {
     // Barcode Scanner State
     const [scanCode, setScanCode] = useState('');
     const barcodeInputRef = useRef(null);
+    const { isFullscreen, toggleFullScreen } = useFullScreen();
+    const moduleRef = useRef(null);
+    const isModuleFullscreen = isFullscreen && typeof document !== 'undefined' && document.fullscreenElement === moduleRef.current;
+    const [showBulkItemModal, setShowBulkItemModal] = useState(false);
+    const [otherCharges, setOtherCharges] = useState([]);
+    const [showOtherChargesModal, setShowOtherChargesModal] = useState(false);
+    const [aggregatedStock, setAggregatedStock] = useState([]);
+    const [productOptions, setProductOptions] = useState([]);
+
+    // Current Entry Row (Live Entry like POS)
+    const [currentItem, setCurrentItem] = useState({
+        productId: '',
+        productName: '',
+        quantity: 1,
+        grossWeight: '',
+        stoneWeight: '',
+        netWeight: '',
+        productTouch: '',
+        salesTouch: '',
+        makingCharge: '',
+        stoneCharge: '',
+        gstRate: 3,
+        unitCost: '',
+        barcodeNo: '',
+        useTouchCalculation: true,
+        makingChargePercent: '',
+        makingChargePerGram: '',
+        makingChargeFixed: '',
+        mrpRate: '',
+        isMrpTaxInclusive: true
+    });
 
     // Rows
     const [rows, setRows] = useState([]);
-
+    const [isStoneModalOpen, setIsStoneModalOpen] = useState(false);
+    const [stoneIdx, setStoneIdx] = useState(null);
     // Manual Entry State (Fallback if no barcode)
     const [entry, setEntry] = useState(initialEntryState());
 
@@ -220,12 +261,63 @@ export default function PurchaseReturn() {
                 if (b && b.billDate) {
                     setReturnDate(new Date(b.billDate));
                 }
+                fetchStock(currentBranchId);
             }
         } catch (err) {
             console.error("Error fetching data", err);
             toast.error("Failed to load helper data");
         }
     };
+
+    const fetchStock = async (branchId) => {
+        try {
+            const { data } = await api.get('/inventory/stock', { params: { branchId } });
+            setAggregatedStock(data);
+            
+            // Map product options for BulkItemModal
+            const options = products.map(p => ({
+                id: p.id,
+                productName: p.name,
+                category: categories.find(c => c.id === p.categoryId)?.name || 'Unknown',
+                model: p.productModels?.[0]?.name || '',
+                stock: data.find(s => s.productId === p.id)?.quantity || 0,
+                type: 'product',
+                data: p
+            }));
+            setProductOptions(options);
+        } catch (err) {
+            console.error("Failed to fetch stock", err);
+        }
+    };
+
+    const handleCurrentItemChange = (e) => {
+        const { name, value } = e.target;
+        setCurrentItem(prev => ({ ...prev, [name]: value }));
+    };
+
+    const liveItem = useMemo(() => {
+        const gross = parseFloat(currentItem.grossWeight) || 0;
+        const stone = parseFloat(currentItem.stoneWeight) || 0;
+        const net = Math.max(0, gross - stone);
+        const touch = parseFloat(currentItem.salesTouch || currentItem.productTouch) || 0;
+        const pure = net * (touch / 100);
+        
+        // Simple calculation for return cost (usually metal + making + stone)
+        const unitCost = parseFloat(currentItem.unitCost) || 0;
+        const making = parseFloat(currentItem.makingCharge) || 0;
+        const stoneVal = parseFloat(currentItem.stoneCharge) || 0;
+        const taxable = unitCost + (making * net) + stoneVal;
+        const tax = taxable * (currentItem.gstRate / 100);
+        
+        return {
+            ...currentItem,
+            netWeight: net.toFixed(3),
+            pureWeight: pure.toFixed(3),
+            taxAmount: tax,
+            totalAmount: taxable + tax,
+            grandTotal: taxable + tax
+        };
+    }, [currentItem]);
 
     const fetchHistory = async () => {
         try {
@@ -358,7 +450,8 @@ export default function PurchaseReturn() {
         setRows(rows.filter((_, i) => i !== index));
     };
 
-    const grandTotal = rows.reduce((acc, row) => acc + (parseFloat(row.totalAmount) || 0), 0);
+    const grandTotal = rows.reduce((acc, row) => acc + (parseFloat(row.totalAmount) || 0), 0) + 
+                       otherCharges.reduce((acc, c) => acc + (parseFloat(c.total) || 0), 0);
 
     // Edit Mode State
     const [editMode, setEditMode] = useState(false);
@@ -400,6 +493,56 @@ export default function PurchaseReturn() {
         setActiveTab('entry');
     };
 
+    const addBulkItem = (items) => {
+        if (Array.isArray(items)) {
+            setRows(prev => [...prev, ...items]);
+        } else {
+            // Fallback for single item from live entry
+            if (!currentItem.productId) { toast.error("Select a product first"); return; }
+            const newRow = {
+                categoryId: categories.find(c => c.name === currentItem.categoryName)?.id,
+                productId: currentItem.productId,
+                productName: currentItem.productName,
+                quantity: parseFloat(currentItem.quantity) || 1,
+                grossWeight: parseFloat(currentItem.grossWeight) || 0,
+                stoneWeight: parseFloat(currentItem.stoneWeight) || 0,
+                netWeight: parseFloat(liveItem.netWeight),
+                purity: currentItem.salesTouch || currentItem.productTouch || 92,
+                pureWeight: parseFloat(liveItem.pureWeight),
+                unitCost: parseFloat(currentItem.unitCost) || 0,
+                makingTotal: (parseFloat(currentItem.makingCharge) || 0) * parseFloat(liveItem.netWeight),
+                stoneValue: parseFloat(currentItem.stoneCharge) || 0,
+                taxPercent: currentItem.gstRate || 3,
+                taxAmount: liveItem.taxAmount,
+                totalAmount: liveItem.totalAmount,
+                barcodeId: null,
+                barcodeNo: currentItem.barcodeNo || ''
+            };
+            setRows(prev => [...prev, newRow]);
+            // Reset currentItem
+            setCurrentItem({
+                ...currentItem,
+                productId: '', productName: '', quantity: 1, grossWeight: '', stoneWeight: '', 
+                netWeight: '', productTouch: '', salesTouch: '', makingCharge: '', 
+                stoneCharge: '', barcodeNo: ''
+            });
+        }
+        setShowBulkItemModal(false);
+        toast.success("Item added successfully");
+    };
+
+    const handleOtherChargesSave = (charges) => {
+        setOtherCharges(charges);
+        setShowOtherChargesModal(false);
+    };
+
+    const handleStoneSave = (stones) => {
+        if (stoneIdx !== null) {
+            setRows(prev => prev.map((r, i) => i === stoneIdx ? { ...r, stones } : r));
+        }
+        setIsStoneModalOpen(false);
+    };
+
     const handleSubmit = async (status = 'COMPLETED') => {
         if (!supplier) { toast.error("Select Supplier"); return; }
         if (rows.length === 0) { toast.error("No items to return"); return; }
@@ -430,6 +573,14 @@ export default function PurchaseReturn() {
                 taxAmount: r.taxAmount,
                 totalAmount: r.totalAmount,
                 unitCost: r.unitCost
+            })),
+            otherCharges: otherCharges.map(c => ({
+                chargeId: c.chargeId,
+                name: c.name,
+                amount: c.amount,
+                gstPercent: c.gstPercent,
+                gstAmount: c.gstAmount,
+                total: c.total
             }))
         };
 
@@ -459,23 +610,48 @@ export default function PurchaseReturn() {
     };
 
     return (
-        <div>
-            <div className="flex justify-between items-center mb-8">
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
+            <div className={`flex justify-between items-center mb-6 transition-all duration-300`}>
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tighter text-primary uppercase">
-                        {editMode ? 'Edit Return (Draft)' : 'Purchase Return'}
-                    </h1>
-                    <p className="text-slate-500 text-[11px] mt-1 font-semibold tracking-wide uppercase opacity-70">Inventory Management System</p>
-                </div>
-                {activeTab === 'entry' && (
-                    <div className="flex items-center gap-3 bg-red-50 px-4 py-2 rounded-xl border border-red-100">
-                        <div className="text-right">
-                            <p className="text-xs text-red-600 font-medium uppercase tracking-wider">Refund Value</p>
-                            <p className="text-2xl font-bold text-red-700">₹ {grandTotal.toFixed(2)}</p>
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
+                            <FiRefreshCw size={20} />
                         </div>
-                        <FiTruck className="text-2xl text-red-500" />
+                        <div>
+                            <h1 className="text-xl font-black tracking-tight text-slate-800 uppercase">
+                                {editMode ? 'Edit Return' : 'Purchase Return'}
+                            </h1>
+                            <div className="flex items-center gap-2 mt-0.5">
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-1.5 py-0.5 rounded">Inventory</span>
+                                <span className="w-1 h-1 rounded-full bg-slate-300"></span>
+                                <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Wholesale Return</span>
+                            </div>
+                        </div>
                     </div>
-                )}
+                </div>
+
+                <div className="flex items-center gap-4">
+                    {activeTab === 'entry' && (
+                        <div className="flex items-center gap-4 bg-white px-4 py-2 rounded-2xl border border-slate-200 shadow-sm">
+                            <div className="text-right">
+                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Grand Refund</p>
+                                <p className="text-xl font-black text-red-600 font-mono">₹{grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                            </div>
+                            <div className="w-px h-8 bg-slate-100"></div>
+                            <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-500">
+                                <FiTruck size={20} />
+                            </div>
+                        </div>
+                    )}
+                    
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                    </button>
+                </div>
             </div>
 
             {/* Tabs */}
@@ -489,32 +665,53 @@ export default function PurchaseReturn() {
             </div>
 
             {activeTab === 'entry' && (
-                <div className="flex flex-col h-[calc(100vh-140px)] overflow-hidden">
+                <div className={`flex flex-col ${isModuleFullscreen ? 'h-[calc(100vh-120px)]' : 'h-[calc(100vh-250px)]'} overflow-hidden transition-all duration-300`}>
 
                     {/* SCANNER HEADER */}
-                    <div className="bg-primary-dark p-4 rounded-xl shadow-lg mb-4 flex items-center justify-between text-white">
-                        <div className="flex items-center gap-4 w-full">
-                            <TbBarcode className="text-3xl text-yellow-400" />
-                            <div className="flex-1">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-white/50 mb-1">Scan Item to Return</p>
+                    <div className="bg-slate-900 p-3 rounded-2xl shadow-xl mb-4 flex items-center justify-between text-white border border-slate-800 relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full -mr-32 -mt-32 blur-3xl group-hover:bg-primary/20 transition-all duration-700"></div>
+                        
+                        <div className="flex items-center gap-5 w-full relative z-10">
+                            <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center text-yellow-400 border border-white/10 shadow-inner">
+                                <FaBarcode size={24} />
+                            </div>
+                            <div className="flex-1 max-w-md">
+                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-1.5 flex items-center gap-2">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse"></span>
+                                    Ready to Scan Item
+                                </p>
                                 <input
                                     ref={barcodeInputRef}
-                                    className="bg-white/10 border-none text-white font-mono text-lg w-full focus:ring-0 placeholder-white/20"
-                                    placeholder="Scan Barcode Here..."
+                                    className="bg-transparent border-none text-white font-mono text-xl w-full focus:ring-0 placeholder-white/20 p-0"
+                                    placeholder="Enter Barcode or Scan..."
                                     value={scanCode}
                                     onChange={(e) => setScanCode(e.target.value)}
                                     onKeyDown={handleBarcodeScan}
                                     autoFocus
                                 />
                             </div>
-                        </div>
-                        <div className="pl-6 border-l border-white/20 flex gap-2">
-                            <button onClick={() => handleSubmit('DRAFT')} className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg font-bold uppercase tracking-wider text-xs transition-all shadow-md">
-                                <FiSave size={16} /> Save Draft
-                            </button>
-                            <button onClick={() => handleSubmit('COMPLETED')} className="flex items-center gap-2 bg-red-600 hover:opacity-90 text-white px-6 py-2 rounded-lg font-bold uppercase tracking-wider text-xs transition-all shadow-md">
-                                <FiSave size={16} /> Finalize Return
-                            </button>
+
+                            <div className="flex items-center gap-3 ml-auto pr-2">
+                                <button 
+                                    onClick={() => setShowBulkItemModal(true)}
+                                    className="flex items-center gap-2 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-4 py-2.5 rounded-xl font-bold uppercase tracking-wider text-[10px] transition-all"
+                                >
+                                    <FaBox className="text-sm" /> Bulk Add
+                                </button>
+                                <button 
+                                    onClick={() => setShowOtherChargesModal(true)}
+                                    className="flex items-center gap-2 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-300 border border-yellow-500/30 px-4 py-2.5 rounded-xl font-bold uppercase tracking-wider text-[10px] transition-all"
+                                >
+                                    <FaPlusSquare className="text-sm" /> Other Charges ({otherCharges.length})
+                                </button>
+                                <div className="w-px h-8 bg-white/10 mx-1"></div>
+                                <button onClick={() => handleSubmit('DRAFT')} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-white/80 px-4 py-2.5 rounded-xl font-bold uppercase tracking-wider text-[10px] transition-all border border-white/5">
+                                    <FiSave size={16} /> Draft
+                                </button>
+                                <button onClick={() => handleSubmit('COMPLETED')} className="flex items-center gap-2 bg-primary hover:brightness-110 text-white px-6 py-2.5 rounded-xl font-bold uppercase tracking-wider text-[10px] transition-all shadow-lg shadow-primary/20">
+                                    <FaCalculator size={14} /> Finalize
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -549,7 +746,11 @@ export default function PurchaseReturn() {
                                     .filter(b => user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' || b.id === user?.branchId)
                                     .map(b => ({ value: b.name, label: b.name }))}
                                 value={costCenter}
-                                onChange={setCostCenter}
+                                onChange={(val) => {
+                                    setCostCenter(val);
+                                    const b = branches.find(br => br.name === val);
+                                    if (b) fetchStock(b.id);
+                                }}
                                 className="h-9 text-xs"
                                 disabled={!(user?.role === 'admin' && !user?.branchId)}
                             />
@@ -923,6 +1124,35 @@ export default function PurchaseReturn() {
                     </div>
                 </div>
             )}
+
+            {/* NEW MODALS */}
+            <BulkItemModal
+                isOpen={showBulkItemModal}
+                onClose={() => setShowBulkItemModal(false)}
+                onAdd={addBulkItem}
+                currentItem={currentItem}
+                setCurrentItem={setCurrentItem}
+                handleCurrentItemChange={handleCurrentItemChange}
+                liveItem={liveItem}
+                stockShortage={null} // Returns don't usually have shortage
+                productOptions={productOptions}
+                aggregatedStock={aggregatedStock}
+                headerData={{ boardRate: 0 }} // Simple for now
+            />
+
+            <OtherChargesModal
+                isOpen={showOtherChargesModal}
+                onClose={() => setShowOtherChargesModal(false)}
+                onSave={handleOtherChargesSave}
+                initialCharges={otherCharges}
+            />
+
+            <StoneSplitupModal
+                isOpen={isStoneModalOpen}
+                onClose={() => setIsStoneModalOpen(false)}
+                onSave={handleStoneSave}
+                initialStones={rows[stoneIdx]?.stones || []}
+            />
 
             {/* Print Preview Modal */}
             {showPrintInvoice && selectedReturn && (

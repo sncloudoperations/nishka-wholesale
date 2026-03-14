@@ -1,12 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
-import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiFileText, FiCheck, FiX, FiRefreshCw } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiFileText, FiCheck, FiX, FiRefreshCw, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { showDeleteConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 import { exportToExcel, exportToPDF } from '@/utils/exportUtils';
 import SearchableSelect from '@/components/SearchableSelect';
+import { useTheme } from '@/context/ThemeContext';
+import { useFullScreen } from '@/hooks/useFullScreen';
 
 export default function TransactionTypeMaster() {
+    const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [transactionTypes, setTransactionTypes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
@@ -109,47 +114,58 @@ export default function TransactionTypeMaster() {
     ];
 
     return (
-        <div className="p-6">
+        <div ref={moduleRef} className={`flex flex-col bg-white overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
             <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800">Transaction Type Master</h1>
                     <p className="text-slate-500 text-sm">Manage Transaction Types & Links</p>
                 </div>
-                <div className="flex gap-2">
-                    <button onClick={() => { resetForm(); setIsModalOpen(true); }} className="btn bg-primary hover:bg-primary-dark text-white gap-2">
+                <div className="flex gap-3">
+                    <button
+                        onClick={() => { resetForm(); setIsModalOpen(true); }}
+                        className="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors shadow-sm font-medium h-[42px] flex items-center"
+                        style={{ backgroundColor: theme.primaryColor }}
+                    >
                         <FiPlus /> Add New
+                    </button>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group h-[42px] flex items-center"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
                     </button>
                 </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col flex-1 min-h-0">
                 {/* Toolbar */}
-                <div className="p-4 border-b border-slate-100 flex flex-wrap gap-4 justify-between items-center bg-slate-50/50">
+                <div className="p-4 border-b border-slate-100 flex flex-wrap gap-4 justify-between items-center bg-slate-50/50 shrink-0">
                     <div className="relative flex-1 max-w-md">
                         <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input
                             type="text"
                             placeholder="Search types..."
-                            className="input pl-10 w-full bg-white"
+                            className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/20"
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                         />
                     </div>
                     <div className="flex gap-2">
-                        <button onClick={() => exportToExcel(filteredData, 'TransactionTypes')} className="btn btn-outline gap-2 text-emerald-600 border-emerald-200 hover:bg-emerald-50">
+                        <button onClick={() => exportToExcel(filteredData, 'TransactionTypes')} className="px-4 py-2 border border-emerald-200 text-emerald-600 rounded-lg hover:bg-emerald-50 text-sm font-medium transition-colors">
                             Excel
                         </button>
-                        <button onClick={() => exportToPDF(filteredData, 'Transaction Types', ['id', 'name', 'linkedType', 'isActive'])} className="btn btn-outline gap-2 text-red-600 border-red-200 hover:bg-red-50">
+                        <button onClick={() => exportToPDF(filteredData, 'Transaction Types', ['id', 'name', 'linkedType', 'isActive'])} className="px-4 py-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 text-sm font-medium transition-colors">
                             PDF
                         </button>
-                        <button onClick={fetchTransactionTypes} className="btn btn-ghost text-slate-500"><FiRefreshCw /></button>
+                        <button onClick={fetchTransactionTypes} className="p-2 text-slate-400 hover:text-slate-600"><FiRefreshCw /></button>
                     </div>
                 </div>
 
                 {/* Table */}
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                <div className="overflow-auto flex-1 custom-scrollbar">
+                    <table className="w-full text-left text-sm border-collapse">
+                        <thead className="sticky top-0 bg-white z-10 shadow-sm border-b border-slate-200">
                             <tr>
                                 <th className="p-4 w-20">ID</th>
                                 <th className="p-4">Transaction Type</th>
@@ -199,8 +215,8 @@ export default function TransactionTypeMaster() {
 
             {/* Add/Edit Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setIsModalOpen(false)}>
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden" onClick={e => e.stopPropagation()}>
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={() => setIsModalOpen(false)}>
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
                         <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
                             <h3 className="text-lg font-bold text-slate-800">{editingId ? 'Edit Transaction Type' : 'New Transaction Type'}</h3>
                             <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors"><FiX size={20} /></button>

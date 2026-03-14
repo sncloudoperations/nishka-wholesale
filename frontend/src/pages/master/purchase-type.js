@@ -1,14 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import {
     FiPlus, FiEdit2, FiTrash2, FiSearch, FiLayers,
-    FiCheckCircle, FiXCircle, FiDownload
+    FiCheckCircle, FiXCircle, FiDownload, FiMaximize2, FiMinimize2
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-import { useTheme } from '@/context/ThemeContext';
 
 export default function PurchaseTypeMaster() {
     const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [purchaseTypes, setPurchaseTypes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -130,17 +133,16 @@ export default function PurchaseTypeMaster() {
     );
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto">
-            {/* Header Area */}
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
             <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Purchase Type Master</h1>
-                    <p className="text-slate-500 text-sm mt-1">{filteredTypes.length} types found</p>
+                    <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Purchase Type Master</h1>
+                    <p className="text-slate-500 text-sm mt-1">{filteredTypes.length} types tracked</p>
                 </div>
-                <div className="flex gap-3">
+                <div className="flex gap-3 items-center">
                     <button
                         onClick={handleExport}
-                        className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-50 transition-all"
+                        className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-50 transition-all h-[42px]"
                     >
                         <FiDownload size={16} /> Export CSV
                     </button>
@@ -149,10 +151,17 @@ export default function PurchaseTypeMaster() {
                             resetForm();
                             setIsModalOpen(true);
                         }}
-                        className="bg-primary text-white px-5 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-primary-dark transition-all shadow-sm"
-                        style={{ backgroundColor: theme.primaryColor }}
+                        className="bg-primary text-white px-5 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-primary-dark transition-all shadow-sm h-[42px]"
                     >
                         <FiPlus size={16} /> Add New
+                    </button>
+                    <div className="w-px h-8 bg-slate-200 mx-2"></div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group h-[42px] flex items-center"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
                     </button>
                 </div>
             </div>
@@ -175,7 +184,7 @@ export default function PurchaseTypeMaster() {
             {loading ? (
                 <div className="text-center py-12 text-slate-400 font-medium">Loading...</div>
             ) : (
-                <div className="card shadow-md border border-slate-200 overflow-hidden">
+                <div className="card shadow-md border border-slate-200 overflow-hidden flex-1">
                     <div className="table-container">
                         <table className="table-modern w-full">
                             <thead>
@@ -216,9 +225,6 @@ export default function PurchaseTypeMaster() {
                                                     className={`text-2xl transition-all active:scale-90 ${pt.isActive ? 'text-blue-600' : 'text-slate-200'}`}
                                                     title={pt.isActive ? 'Deactivate' : 'Activate'}
                                                 >
-                                                    {/* Using Checkbox style icon as per screenshot requested, though toggle is also fine. 
-                                                       Screenshot shows a blue checkbox for active.
-                                                   */}
                                                     {pt.isActive ? <FiCheckCircle /> : <FiXCircle />}
                                                 </button>
                                             </td>
@@ -317,7 +323,7 @@ export default function PurchaseTypeMaster() {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 px-4 py-3 rounded-xl font-black text-white flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all active:scale-95 uppercase tracking-widest text-xs"
+                                    className="flex-1 px-4 py-3 rounded-xl font-black text-white flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all active:scale-95 uppercase tracking-widest text-xs h-[48px]"
                                     style={{ backgroundColor: theme.primaryColor }}
                                 >
                                     {editingType ? 'Update' : 'Save'}

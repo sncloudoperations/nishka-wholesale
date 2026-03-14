@@ -772,14 +772,16 @@ exports.getCategoryStockRegister = async (req, res) => {
           purchase: { qty: 0, gw: 0, sw: 0, nw: 0 },
           receipt: { qty: 0, gw: 0, sw: 0, nw: 0 },
           transferIn: { qty: 0, gw: 0, sw: 0, nw: 0 },
-          saleReturn: { qty: 0, gw: 0, sw: 0, nw: 0 }
+          saleReturn: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          oldGold: { qty: 0, gw: 0, sw: 0, nw: 0 }
         },
         outward: {
           sale: { qty: 0, gw: 0, sw: 0, nw: 0 },
           issue: { qty: 0, gw: 0, sw: 0, nw: 0 },
           transferOut: { qty: 0, gw: 0, sw: 0, nw: 0 },
           purchaseReturn: { qty: 0, gw: 0, sw: 0, nw: 0 },
-          melting: { qty: 0, gw: 0, sw: 0, nw: 0 } // usually weight only
+          melting: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          oldGoldSale: { qty: 0, gw: 0, sw: 0, nw: 0 }
         },
         closing: { qty: 0, gw: 0, sw: 0, nw: 0 }
       };
@@ -955,21 +957,53 @@ exports.getCategoryStockRegister = async (req, res) => {
         else addData(cId, 'outward', 'issue', i.quantity, gw, sw, nw);
       }
     });
+    
+    // Old Gold Purchases (Inward)
+    const ogPurchases = await prisma.oldGoldItem.findMany({
+      where: { oldGoldPurchase: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { categoryId: true, grossWeight: true, stoneWeight: true, netWeight: true, oldGoldPurchase: { select: { purchaseDate: true } } }
+    });
+    ogPurchases.forEach(i => {
+      const cId = i.categoryId;
+      if (!cId) return;
+      const nw = parseFloat(i.netWeight) || 0;
+      const gw = parseFloat(i.grossWeight) || nw;
+      const sw = parseFloat(i.stoneWeight) || 0;
+      const dbIso = new Date(i.oldGoldPurchase.purchaseDate).toISOString().split('T')[0];
+      if (dbIso < startIso) addData(cId, 'opening', null, 1, gw, sw, nw);
+      else if (dbIso <= endIso) addData(cId, 'inward', 'oldGold', 1, gw, sw, nw);
+    });
+
+    // Old Gold Sales (Outward)
+    const ogSales = await prisma.oldGoldSaleItem.findMany({
+      where: { oldGoldSale: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { categoryId: true, grossWeight: true, stoneWeight: true, netWeight: true, oldGoldSale: { select: { saleDate: true } } }
+    });
+    ogSales.forEach(i => {
+      const cId = i.categoryId;
+      if (!cId) return;
+      const nw = parseFloat(i.netWeight) || 0;
+      const gw = parseFloat(i.grossWeight) || nw;
+      const sw = parseFloat(i.stoneWeight) || 0;
+      const dbIso = new Date(i.oldGoldSale.saleDate).toISOString().split('T')[0];
+      if (dbIso < startIso) addData(cId, 'opening', null, -1, -gw, -sw, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'oldGoldSale', 1, gw, sw, nw);
+    });
 
     // Calculate Closings
     const result = Object.values(catMap).map(cat => {
       const In = cat.inward;
       const Out = cat.outward;
 
-      const totInQty = In.purchase.qty + In.receipt.qty + In.transferIn.qty + In.saleReturn.qty;
-      const totInGw = In.purchase.gw + In.receipt.gw + In.transferIn.gw + In.saleReturn.gw;
-      const totInSw = In.purchase.sw + In.receipt.sw + In.transferIn.sw + In.saleReturn.sw;
-      const totInNw = In.purchase.nw + In.receipt.nw + In.transferIn.nw + In.saleReturn.nw;
+      const totInQty = In.purchase.qty + In.receipt.qty + In.transferIn.qty + In.saleReturn.qty + In.oldGold.qty;
+      const totInGw = In.purchase.gw + In.receipt.gw + In.transferIn.gw + In.saleReturn.gw + In.oldGold.gw;
+      const totInSw = In.purchase.sw + In.receipt.sw + In.transferIn.sw + In.saleReturn.sw + In.oldGold.sw;
+      const totInNw = In.purchase.nw + In.receipt.nw + In.transferIn.nw + In.saleReturn.nw + In.oldGold.nw;
 
-      const totOutQty = Out.sale.qty + Out.issue.qty + Out.transferOut.qty + Out.purchaseReturn.qty + Out.melting.qty;
-      const totOutGw = Out.sale.gw + Out.issue.gw + Out.transferOut.gw + Out.purchaseReturn.gw + Out.melting.gw;
-      const totOutSw = Out.sale.sw + Out.issue.sw + Out.transferOut.sw + Out.purchaseReturn.sw + Out.melting.sw;
-      const totOutNw = Out.sale.nw + Out.issue.nw + Out.transferOut.nw + Out.purchaseReturn.nw + Out.melting.nw;
+      const totOutQty = Out.sale.qty + Out.issue.qty + Out.transferOut.qty + Out.purchaseReturn.qty + Out.melting.qty + Out.oldGoldSale.qty;
+      const totOutGw = Out.sale.gw + Out.issue.gw + Out.transferOut.gw + Out.purchaseReturn.gw + Out.melting.gw + Out.oldGoldSale.gw;
+      const totOutSw = Out.sale.sw + Out.issue.sw + Out.transferOut.sw + Out.purchaseReturn.sw + Out.melting.sw + Out.oldGoldSale.sw;
+      const totOutNw = Out.sale.nw + Out.issue.nw + Out.transferOut.nw + Out.purchaseReturn.nw + Out.melting.nw + Out.oldGoldSale.nw;
 
       cat.closing = {
         qty: cat.opening.qty + totInQty - totOutQty,

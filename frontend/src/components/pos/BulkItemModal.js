@@ -3,8 +3,9 @@ import { FiX, FiPlus } from 'react-icons/fi';
 import { FaExclamationTriangle } from 'react-icons/fa';
 import { useTheme } from '@/context/ThemeContext';
 import SearchableSelect from '@/components/SearchableSelect';
+import TableSearchableSelect from '@/components/TableSearchableSelect';
 
-export default function BulkItemModal({
+const BulkItemModal = ({
     isOpen,
     onClose,
     onAdd,
@@ -16,7 +17,7 @@ export default function BulkItemModal({
     productOptions,
     aggregatedStock,
     headerData,
-}) {
+}) => {
     const { theme } = useTheme();
     const primary = theme?.primaryColor || '#2563eb';
 
@@ -56,23 +57,44 @@ export default function BulkItemModal({
 
                     {/* Product Search */}
                     <Field label="Product / Stock">
-                        <SearchableSelect
+                        <TableSearchableSelect
                             fixed={true}
                             variant="default"
                             options={productOptions}
                             value={currentItem.productName}
+                            labelField="productName"
+                            valueField="productName"
+                            columns={[
+                                { label: 'Product Name', key: 'productName', width: '1.5fr' },
+                                { label: 'Category', key: 'category', width: '1fr' },
+                                { label: 'Model', key: 'model', width: '1fr' },
+                                { label: 'Available', key: 'stock', width: '1.2fr' }
+                            ]}
+                            dropdownWidth="550px"
                             onChange={(val, opt) => {
+                                if (!opt) {
+                                    setCurrentItem(prev => ({ ...prev, productName: val }));
+                                    return;
+                                }
+                                
                                 if (opt.type === 'stock') {
-                                    const s = opt.data;
+                                    const s = opt.data || {};
                                     setCurrentItem(prev => ({
                                         ...prev,
-                                        productId: s.productId, productName: s.productName,
+                                        productId: s.productId || '', 
+                                        productName: s.productName || val,
                                         barcodeNo: s.hasBarcode ? s.barcodeNo : '',
-                                        categoryName: s.categoryName, modelName: s.modelName,
-                                        gstRate: s.gstRate, productImageUrl: s.productImageUrl, modelImageUrl: s.modelImageUrl,
-                                        grossWeight: s.hasBarcode ? s.grossWeight : '', netWeight: s.hasBarcode ? s.netWeight : '',
-                                        stoneWeight: s.hasBarcode ? s.stoneWeight : '', productTouch: s.baseTouch || s.touch,
-                                        salesTouch: s.touch, stoneCharge: s.hasBarcode ? s.stoneCharge : '',
+                                        categoryName: s.categoryName || '', 
+                                        modelName: s.modelName || '',
+                                        gstRate: s.gstRate || 0, 
+                                        productImageUrl: s.productImageUrl || '', 
+                                        modelImageUrl: s.modelImageUrl || '',
+                                        grossWeight: s.hasBarcode ? (s.grossWeight || '') : '', 
+                                        netWeight: s.hasBarcode ? (s.netWeight || '') : '',
+                                        stoneWeight: s.hasBarcode ? (s.stoneWeight || '') : '', 
+                                        productTouch: s.baseTouch || s.touch || '',
+                                        salesTouch: s.touch || '', 
+                                        stoneCharge: s.hasBarcode ? (s.stoneCharge || '') : '',
                                         makingCharge: s.makingCharge || s.productModels?.[0]?.makingChargePerGram || '',
                                         quantity: 1,
                                         makingChargePercent: s.productModels?.[0]?.makingChargePercent || s.makingChargePercent || '',
@@ -83,14 +105,17 @@ export default function BulkItemModal({
                                         useTouchCalculation: s.productModels?.[0]?.useTouchCalculation ?? true,
                                     }));
                                 } else {
-                                    const prod = opt.data;
+                                    const prod = opt.data || {};
                                     setCurrentItem(prev => ({
                                         ...prev,
-                                        productId: prod?.id || '', productName: val, barcodeNo: '',
-                                        categoryName: prod?.category?.name || prod?.categoryName,
-                                        modelName: prod?.productModels?.[0]?.name,
+                                        productId: prod?.id || '', 
+                                        productName: val || prod?.name || '', 
+                                        barcodeNo: '',
+                                        categoryName: prod?.category?.name || prod?.categoryName || '',
+                                        modelName: prod?.productModels?.[0]?.name || '',
                                         gstRate: prod?.taxRate || prod?.taxPercent || 0,
-                                        productImageUrl: prod?.imageUrl, modelImageUrl: prod?.productModels?.[0]?.imageUrl,
+                                        productImageUrl: prod?.imageUrl || '', 
+                                        modelImageUrl: prod?.productModels?.[0]?.imageUrl || '',
                                         grossWeight: '', netWeight: '', stoneWeight: '',
                                         makingCharge: prod?.productModels?.[0]?.makingChargePerGram || '',
                                         quantity: 1,
@@ -164,9 +189,9 @@ export default function BulkItemModal({
 
                     {/* Row 2: Base Touch | Sales Touch (with toggle) | Stone Amt | Board Rate */}
                     <div className="grid grid-cols-4 gap-3">
-                        <Field label="Base Touch">
+                        <Field label="Price Specification">
                             <input name="productTouch" value={currentItem.productTouch} onChange={handleCurrentItemChange}
-                                className={inputCls} placeholder="Base"
+                                className={inputCls} placeholder="Price Spec"
                                 onFocus={e => { e.target.style.borderColor = primary; e.target.style.boxShadow = `0 0 0 2px ${primary}20`; }}
                                 onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; }}
                             />
@@ -195,7 +220,7 @@ export default function BulkItemModal({
                                 onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; }}
                             />
                         </Field>
-                        <Field label="Stone Amount">
+                        <Field label="Stone Charges">
                             <input name="stoneCharge" value={currentItem.stoneCharge} onChange={handleCurrentItemChange}
                                 className={inputCls} placeholder="0"
                                 onFocus={e => { e.target.style.borderColor = primary; e.target.style.boxShadow = `0 0 0 2px ${primary}20`; }}
@@ -330,4 +355,6 @@ export default function BulkItemModal({
             </div>
         </div>
     );
-}
+};
+
+export default React.memo(BulkItemModal);

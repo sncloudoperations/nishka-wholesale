@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import api from '@/lib/api';
+import { useFullScreen } from '@/hooks/useFullScreen';
+import api, { getServerUrl } from '@/lib/api';
 import {
-  FiDollarSign, FiShoppingBag, FiBox, FiUsers, FiTrendingUp, FiArrowUpRight, FiPrinter, FiGift, FiPieChart
+  FiDollarSign, FiShoppingBag, FiBox, FiUsers, FiTrendingUp, FiArrowUpRight, FiPrinter, FiGift, FiPieChart, FiMaximize2, FiMinimize2
 } from 'react-icons/fi';
 import { HiOutlineReceiptRefund } from 'react-icons/hi';
 import { TbBusinessplan } from 'react-icons/tb';
@@ -16,6 +17,8 @@ import SearchableSelect from '@/components/SearchableSelect';
 
 export default function Dashboard() {
   const { theme } = useTheme();
+  const moduleRef = useRef(null);
+  const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null);
   const [printSale, setPrintSale] = useState(null);
@@ -135,14 +138,69 @@ export default function Dashboard() {
   // If "Screen Layout Only" is enabled, hide stats and just show existing background from Layout.js
   if (companyProfile?.showOnlyLogoOnDashboard) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center pointer-events-none">
-        {/* Optional: Add a welcome message or clock if needed, otherwise clean slate */}
+      <div className="flex-1 w-full h-full flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        {/* Abstract Background Accents */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/3 rounded-full blur-[140px] animate-pulse"></div>
+          <div className="absolute top-1/3 left-1/4 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-[120px] animate-bounce-slow"></div>
+        </div>
+
+        <style jsx>{`
+          @keyframes premium-reveal {
+            0% { opacity: 0; transform: scale(0.9) translateY(20px); filter: blur(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+          }
+          @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+          }
+          @keyframes breathing {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+          }
+          .animate-premium-reveal {
+            animation: premium-reveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          }
+          .animate-floating {
+            animation: floating 6s ease-in-out infinite;
+          }
+          .animate-breathing {
+            animation: breathing 8s ease-in-out infinite;
+          }
+          .animate-bounce-slow {
+            animation: floating 12s ease-in-out infinite alternate;
+          }
+        `}</style>
+
+        {companyProfile?.dashboardImageUrl ? (
+          <div className="w-full h-full flex items-center justify-center animate-premium-reveal">
+            <div className="relative group">
+              <div className="absolute -inset-10 bg-primary/10 rounded-[60px] blur-[100px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000"></div>
+              <div className="animate-floating">
+                <div className="animate-breathing">
+                  <img 
+                    src={getServerUrl(companyProfile.dashboardImageUrl)} 
+                    alt="Dashboard Branding" 
+                    className="max-w-[95%] max-h-[85vh] w-auto h-auto object-contain relative z-10 drop-shadow-[0_25px_25px_rgba(0,0,0,0.12)] transform transition-all duration-700 group-hover:drop-shadow-[0_40px_40px_rgba(0,0,0,0.2)]" 
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="text-slate-300 italic flex flex-col items-center gap-6">
+            <div className="w-24 h-24 rounded-3xl border-2 border-dashed border-slate-200 flex items-center justify-center">
+              <FiBox size={40} className="opacity-20" />
+            </div>
+            <p className="text-lg font-medium tracking-wide text-slate-400">Welcome to {companyProfile?.companyName || 'Jewellery ERP'}</p>
+          </div>
+        )}
       </div>
     );
   }
-
   return (
-    <div className="space-y-8 font-sans relative">
+    <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
+      <div className="space-y-8 font-sans relative">
       <header className="flex justify-between items-end relative z-10">
         <div className="flex flex-col">
           <h1 className="text-3xl font-bold text-slate-800 tracking-tight">Main Menu (Updated)</h1>
@@ -170,6 +228,14 @@ export default function Dashboard() {
           <div className="text-sm text-slate-400 font-medium">
             {new Date().toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </div>
+          <div className="w-px h-8 bg-slate-200 mx-2"></div>
+          <button
+            onClick={() => toggleFullScreen(moduleRef.current)}
+            className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+            title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+          >
+            {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+          </button>
         </div>
       </header>
 
@@ -417,6 +483,7 @@ export default function Dashboard() {
         />
       </div>
     </div>
+  </div>
   );
 }
 

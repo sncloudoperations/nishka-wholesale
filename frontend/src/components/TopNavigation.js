@@ -438,31 +438,59 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
 
                         {expandedGroups[`more_${group.title}`] && (
                           <div className="bg-slate-50/50 py-1 border-y border-slate-100">
+                            {/* Flat items */}
                             {group.items?.map((item) => (
                               <div
                                 key={item.path}
                                 onClick={() => handleItemClick(item)}
-                                className="flex items-center gap-3 px-8 py-2 text-sm text-slate-600 hover:bg-white hover:text-primary cursor-pointer"
+                                className={`flex items-center gap-3 px-8 py-2.5 text-sm cursor-pointer transition-colors
+                                  ${router.pathname === item.path ? 'bg-primary-light text-primary-dark font-bold border-l-4 border-primary' : 'text-slate-600 hover:bg-white hover:text-primary-dark'}
+                                `}
                               >
-                                <item.icon className="text-slate-300" />
+                                <item.icon className={router.pathname === item.path ? 'text-primary' : 'text-slate-300'} />
                                 <span>{item.name}</span>
                               </div>
                             ))}
-                            {group.subGroups?.map((sg) => (
-                              <div key={sg.name}>
-                                <div className="px-8 py-1.5 text-[9px] font-black text-slate-300 uppercase tracking-widest">{sg.name}</div>
-                                {sg.items.map((item) => (
+
+                            {/* Sub-groups in overflow */}
+                            {group.subGroups?.map((sg, sgIdx) => {
+                              const sgKey = `more_${group.title}_${sg.name}`;
+                              const isExpanded = expandedGroups[sgKey];
+                              return (
+                                <div key={sgIdx} className="border-t border-slate-100 first:border-0 overflow-hidden">
                                   <div
-                                    key={item.path}
-                                    onClick={() => handleItemClick(item)}
-                                    className="flex items-center gap-3 px-10 py-2 text-sm text-slate-600 hover:bg-white hover:text-primary cursor-pointer"
+                                    onClick={(e) => { e.stopPropagation(); toggleGroup(sgKey); }}
+                                    className={`flex items-center justify-between px-8 py-2.5 cursor-pointer transition-all duration-200 
+                                              ${isExpanded ? 'bg-white' : 'hover:bg-white'}`}
                                   >
-                                    <item.icon className="text-slate-300" />
-                                    <span>{item.name}</span>
+                                    <div className="flex items-center gap-2">
+                                      {sg.icon && <sg.icon className={isExpanded ? 'text-primary' : 'text-slate-300'} size={14} />}
+                                      <span className={`text-[9px] font-black uppercase tracking-widest ${isExpanded ? 'text-primary' : 'text-slate-300'}`}>
+                                        {sg.name}
+                                      </span>
+                                    </div>
+                                    <FiChevronDown className={`text-slate-300 transform transition-transform duration-300 ${isExpanded ? 'rotate-180 text-primary' : ''}`} size={12} />
                                   </div>
-                                ))}
-                              </div>
-                            ))}
+
+                                  <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                                    {sg.items.map((item) => (
+                                      <div
+                                        key={item.path}
+                                        onClick={() => handleItemClick(item)}
+                                        className={`flex items-center gap-3 px-10 py-2.5 text-sm cursor-pointer transition-all duration-200
+                                                    ${router.pathname === item.path
+                                                      ? 'bg-primary-light text-primary-dark font-bold border-l-4 border-primary'
+                                                      : 'text-slate-500 hover:bg-white hover:text-primary-dark hover:pl-11'}
+                                                `}
+                                      >
+                                        <item.icon className={router.pathname === item.path ? 'text-primary' : 'text-slate-300'} />
+                                        <span>{item.name}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
                       </div>

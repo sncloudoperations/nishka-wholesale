@@ -66,16 +66,24 @@
   --toastify-icon-color-error: var(--danger);
 }
 
+.select-std-width {
+  @apply max-w-xs md:max-w-sm lg:max-w-md w-full;
+}
+
 /* Force specific colors for different toast types if needed, 
    but variables above handle most. 
    Additional overrides for specificity: 
  */
 .Toastify__toast--success {
-  border-left: 4px solid var(--primary);
+  border-left: 4px solid var(--primary) !important;
+}
+
+.Toastify__toast--success svg {
+  fill: var(--primary) !important;
 }
 
 .Toastify__toast--error {
-  border-left: 4px solid var(--danger);
+  border-left: 4px solid var(--danger) !important;
 }
 
 * {

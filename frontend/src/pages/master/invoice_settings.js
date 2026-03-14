@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
-
+import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiSave, FiLayout, FiFileText, FiRefreshCw } from 'react-icons/fi';
+import { FiSave, FiLayout, FiFileText, FiRefreshCw, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 
 export default function InvoiceSettings() {
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('sales'); // 'sales' | 'return'
 
@@ -82,13 +84,21 @@ export default function InvoiceSettings() {
     const currentConfig = settings[activeTab];
 
     return (
-        <div className="flex h-screen bg-slate-50">
-
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
             <div className="flex-1 overflow-auto">
-                <div className="p-8">
-                    <h1 className="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-                        <FiLayout /> Invoice Customization
-                    </h1>
+                <div className="p-4 md:p-8">
+                    <div className="flex justify-between items-center mb-6">
+                        <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <FiLayout /> Invoice Customization
+                        </h1>
+                        <button
+                            onClick={() => toggleFullScreen(moduleRef.current)}
+                            className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+                            title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                        >
+                            {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                        </button>
+                    </div>
 
                     {/* Tabs */}
                     <div className="flex gap-4 mb-6 border-b border-slate-200">
@@ -195,7 +205,7 @@ export default function InvoiceSettings() {
                         </div>
 
                         {/* Preview */}
-                        <div className="flex-[1.5] bg-slate-200 p-8 rounded-xl flex justify-center overflow-auto shadow-inner">
+                        <div className="flex-[1.5] bg-slate-200 p-8 rounded-xl flex justify-center overflow-auto shadow-inner h-fit max-h-[800px]">
                             <div
                                 className="bg-white shadow-xl transition-all duration-300 relative group overflow-hidden"
                                 style={{

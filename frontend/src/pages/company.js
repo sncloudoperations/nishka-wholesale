@@ -1,9 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
 import api, { getServerUrl } from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiImage, FiBriefcase, FiGlobe, FiMapPin, FiPhone, FiMail, FiCalendar } from 'react-icons/fi';
+import { FiImage, FiBriefcase, FiGlobe, FiMapPin, FiPhone, FiMail, FiCalendar, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function CompanyProfile() {
+  const { theme } = useTheme();
+  const moduleRef = useRef(null);
+  const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
   const [formData, setFormData] = useState({
     registrationNumber: '', logoUrl: '', website: '', pincode: '',
     currencyCode: 'INR', currencySymbol: '₹', country: 'India', taxSystem: 'GST',
@@ -105,13 +110,19 @@ export default function CompanyProfile() {
   if (loading) return <div className="p-8 text-center">Loading Profile...</div>;
 
   return (
-    <div className="p-6 bg-slate-50 min-h-screen">
-      <div className="max-w-5xl mx-auto">
+    <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-y-auto ${isModuleFullscreen ? 'h-screen p-6' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
+      <div className="max-w-5xl mx-auto w-full">
         <div className="flex justify-between items-center mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">Company Profile</h1>
             <p className="text-slate-500 text-sm mt-1">Manage your business identity and billing details</p>
           </div>
+          <button
+            onClick={() => toggleFullScreen(moduleRef.current)}
+            className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+            title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+          >
+            {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+          </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

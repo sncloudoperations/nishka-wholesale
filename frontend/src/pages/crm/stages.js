@@ -3,10 +3,12 @@ import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { FiPlus, FiEdit2, FiTrash2, FiMove, FiCheck, FiX } from 'react-icons/fi';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function CRMStages() {
     const [stages, setStages] = useState([]);
     const [loading, setLoading] = useState(true);
+    const { theme } = useTheme();
     const [showModal, setShowModal] = useState(false);
     const [form, setForm] = useState({ name: '', color: 'bg-blue-500', order: 0, isActive: true });
     const [editingId, setEditingId] = useState(null);
@@ -99,7 +101,8 @@ export default function CRMStages() {
                         setForm({ name: '', color: 'bg-blue-500', order: stages.length, isActive: true });
                         setShowModal(true);
                     }}
-                    className="flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-xl font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20"
+                    className="flex items-center gap-2 text-white px-5 py-3 rounded-xl font-bold transition shadow-lg active:scale-95"
+                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}33` }}
                 >
                     <FiPlus /> Add Stage
                 </button>
@@ -144,7 +147,7 @@ export default function CRMStages() {
                                 </td>
                                 <td className="px-6 py-4 text-right">
                                     <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <button onClick={() => handleEdit(stage)} className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light/10 rounded-lg transition-colors"><FiEdit2 /></button>
+                                        <button onClick={() => handleEdit(stage)} className="p-2 text-slate-400 hover:bg-primary-light/10 rounded-lg transition-colors" style={{ color: 'inherit' }} onMouseEnter={e => e.currentTarget.style.color = theme.primaryColor} onMouseLeave={e => e.currentTarget.style.color = 'inherit'}><FiEdit2 /></button>
                                         <button onClick={() => handleDelete(stage.id)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"><FiTrash2 /></button>
                                     </div>
                                 </td>
@@ -200,7 +203,8 @@ export default function CRMStages() {
                                         <button
                                             type="button"
                                             onClick={() => setForm({ ...form, isActive: !form.isActive })}
-                                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${form.isActive ? 'bg-primary' : 'bg-slate-200'}`}
+                                            className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                                            style={{ backgroundColor: form.isActive ? theme.primaryColor : '#e2e8f0' }}
                                         >
                                             <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${form.isActive ? 'translate-x-6' : 'translate-x-1'}`} />
                                         </button>
@@ -209,8 +213,8 @@ export default function CRMStages() {
                                 </div>
                             </div>
 
-                            <div className="pt-4 flex gap-3">
-                                <button type="submit" className="flex-1 bg-slate-900 text-white py-4 rounded-2xl font-black text-lg hover:bg-slate-800 transition shadow-xl shadow-slate-900/20 active:scale-[0.98]">
+                             <div className="pt-4 flex gap-3">
+                                <button type="submit" className="flex-1 text-white py-4 rounded-2xl font-black text-lg transition shadow-xl active:scale-[0.98]" style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 25px -5px ${theme.primaryColor}33` }}>
                                     {editingId ? 'Update Stage' : 'Create Stage'}
                                 </button>
                                 <button type="button" onClick={() => setShowModal(false)} className="px-6 bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition">

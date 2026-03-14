@@ -252,6 +252,34 @@ const EstimatePrint = React.forwardRef(({ data, estimate, company: companyProp }
                             )}
                         </div>
                     )}
+
+                    {/* Planet Tax Free Info */}
+                    {sale.planetReference && (
+                        <div className="mt-4 border-2 border-slate-900 p-2 w-64">
+                            <h4 className="font-black text-[10px] uppercase underline mb-1">Planet Tax Free (UAE Tourist VAT)</h4>
+                            <div className="space-y-0.5 text-[9px]">
+                                <p className="flex justify-between">
+                                    <span>Planet Reference:</span>
+                                    <span className="font-bold font-mono text-sm">{sale.planetReference}</span>
+                                </p>
+                                <p className="flex justify-between">
+                                    <span>Tourist:</span>
+                                    <span className="uppercase">{sale.touristData?.fullName || sale.customer?.name}</span>
+                                </p>
+                                <p className="flex justify-between">
+                                    <span>Nationality:</span>
+                                    <span className="uppercase">{sale.touristData?.nationality || 'NON-RESIDENT'}</span>
+                                </p>
+                                <p className="flex justify-between">
+                                    <span>Passport:</span>
+                                    <span className="font-bold font-mono">{sale.touristData?.passportNumber}</span>
+                                </p>
+                                <div className="mt-2 bg-slate-100 p-1 text-center font-bold italic">
+                                    Eligible for VAT Refund. Present this invoice and passport at the airport.
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 <div className="w-64 space-y-1">

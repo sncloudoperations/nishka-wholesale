@@ -4,10 +4,12 @@ import { toast } from 'react-toastify';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 
 import { FiPlus, FiBriefcase, FiMail, FiPhone, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function Leads() {
     const [leads, setLeads] = useState([]);
     const [loading, setLoading] = useState(true);
+    const { theme } = useTheme();
     const [showModal, setShowModal] = useState(false);
     const [form, setForm] = useState({
         name: '', company: '', email: '', phone: '', source: '', status: 'NEW', notes: '',
@@ -100,7 +102,7 @@ export default function Leads() {
     const statusColors = {
         'NEW': 'bg-blue-100 text-blue-800',
         'CONTACTED': 'bg-amber-100 text-amber-800',
-        'QUALIFIED': 'bg-primary-light/10 text-primary',
+        'QUALIFIED': 'bg-primary-light/10',
         'LOST': 'bg-red-100 text-red-800'
     };
 
@@ -122,7 +124,8 @@ export default function Leads() {
                         });
                         setShowModal(true);
                     }}
-                    className="flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-xl font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20"
+                    className="flex items-center gap-2 text-white px-5 py-3 rounded-xl font-bold transition shadow-lg active:scale-95"
+                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}33` }}
                 >
                     <FiPlus /> Add Lead
                 </button>
@@ -143,7 +146,7 @@ export default function Leads() {
                         {leads.map(lead => (
                             <tr key={lead.id} className="hover:bg-slate-50/80 transition-colors group">
                                 <td className="px-6 py-4">
-                                    <div className="text-[10px] font-bold text-primary mb-1">{lead.visitedDate ? new Date(lead.visitedDate).toLocaleDateString() : 'N/A'}</div>
+                                    <div className="text-[10px] font-bold mb-1" style={{ color: theme.primaryColor }}>{lead.visitedDate ? new Date(lead.visitedDate).toLocaleDateString() : 'N/A'}</div>
                                     <p className="font-bold text-slate-800 text-base">{lead.name}</p>
                                 </td>
                                 <td className="px-6 py-4">
@@ -161,7 +164,7 @@ export default function Leads() {
                                 <td className="px-6 py-4">
                                     {lead.assignedUser ? (
                                         <div className="flex items-center gap-2">
-                                            <div className="w-6 h-6 rounded-full bg-primary-light/10 text-primary flex items-center justify-center text-[10px] font-bold border border-primary/20">
+                                            <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border" style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor, borderColor: `${theme.primaryColor}33` }}>
                                                 {lead.assignedUser.name?.[0] || 'U'}
                                             </div>
                                             <span className="text-slate-700 font-medium text-xs">{lead.assignedUser.name}</span>
@@ -261,7 +264,7 @@ export default function Leads() {
                                         </select>
                                     </div>
                                     <div className="flex items-center gap-2 pt-2">
-                                        <input type="checkbox" id="dateNotFixed" className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" checked={form.dateNotFixed} onChange={e => setForm({ ...form, dateNotFixed: e.target.checked })} />
+                                        <input type="checkbox" id="dateNotFixed" className="w-4 h-4 rounded border-slate-300 focus:ring-4" style={{ color: theme.primaryColor, '--tw-ring-color': `${theme.primaryColor}33` }} checked={form.dateNotFixed} onChange={e => setForm({ ...form, dateNotFixed: e.target.checked })} />
                                         <label htmlFor="dateNotFixed" className="text-xs font-bold text-slate-600 uppercase">Date Not Fixed</label>
                                     </div>
                                     <div>
@@ -290,7 +293,7 @@ export default function Leads() {
                             </div>
 
                             <div className="mt-8 flex gap-3">
-                                <button type="submit" className="flex-1 bg-slate-900 text-white py-4 rounded-2xl font-black text-lg hover:bg-slate-800 transition shadow-xl shadow-slate-900/20 active:scale-[0.98]">
+                                <button type="submit" className="flex-1 text-white py-4 rounded-2xl font-black text-lg transition shadow-xl active:scale-[0.98]" style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 25px -5px ${theme.primaryColor}33` }}>
                                     {editingId ? 'Update Lead' : 'Create Lead'}
                                 </button>
                                 <button type="button" onClick={() => setShowModal(false)} className="px-8 bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition">

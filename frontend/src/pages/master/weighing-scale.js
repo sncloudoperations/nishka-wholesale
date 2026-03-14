@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
-import { FiSave, FiSettings, FiActivity, FiWifi, FiTerminal, FiCpu, FiZap, FiSliders, FiInfo, FiCheckCircle, FiAlertTriangle } from 'react-icons/fi';
+import { FiSave, FiSettings, FiActivity, FiWifi, FiTerminal, FiCpu, FiZap, FiSliders, FiInfo, FiCheckCircle, FiAlertTriangle, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import useWeighingScale from '@/hooks/useWeighingScale';
+import { useFullScreen } from '@/hooks/useFullScreen';
+import Head from 'next/head';
 
 const BAUD_RATES = [2400, 4800, 9600, 19200, 38400, 57600, 115200];
 const DATA_BITS = [7, 8];
@@ -26,7 +28,10 @@ const CAPTURE_MODES = [
 ];
 
 export default function WeighingScaleSettings() {
-    const { primaryColor } = useTheme();
+    const { theme } = useTheme();
+    const primaryColor = theme.primaryColor;
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -168,26 +173,39 @@ export default function WeighingScaleSettings() {
     }
 
     return (
-        <div className="max-w-5xl mx-auto py-8 px-4">
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
+            <Head>
+                <title>Weighing Scale | Jewellery ERP</title>
+            </Head>
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                        <FiActivity className="text-primary" /> Weighing Scale Settings
+                        <FiActivity className="text-primary" style={{ color: primaryColor }} /> Weighing Scale Settings
                     </h1>
                     <p className="text-slate-500 text-sm">Configure serial port connection and weight capture behavior for your branch.</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group h-[42px] flex items-center"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                    </button>
+                    <button
                         onClick={handleSave}
                         disabled={saving}
-                        className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:shadow-lg hover:shadow-primary/20 transition-all active:scale-95 disabled:opacity-50"
+                        className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:shadow-lg hover:shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 h-[42px]"
+                        style={{ backgroundColor: primaryColor }}
                     >
                         {saving ? <div className="w-4 h-4 border-2 border-white border-t-transparent animate-spin rounded-full" /> : <FiSave />}
                         Save Settings
                     </button>
                 </div>
             </div>
+
+            <div className="max-w-5xl mx-auto w-full flex-1 overflow-auto custom-scrollbar pb-10">
 
             {/* Enable/Disable Toggle */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
@@ -216,7 +234,7 @@ export default function WeighingScaleSettings() {
                     {/* Connection Settings */}
                     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 flex items-center gap-2">
-                            <FiWifi className="text-primary" />
+                            <FiWifi className="text-primary" style={{ color: primaryColor }} />
                             <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Serial Port Connection</h3>
                         </div>
                         <div className="p-5 space-y-4">
@@ -261,7 +279,7 @@ export default function WeighingScaleSettings() {
                     {/* Data Parsing Settings */}
                     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 flex items-center gap-2">
-                            <FiTerminal className="text-primary" />
+                            <FiTerminal className="text-primary" style={{ color: primaryColor }} />
                             <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Data Parsing</h3>
                         </div>
                         <div className="p-5 space-y-4">
@@ -299,7 +317,7 @@ export default function WeighingScaleSettings() {
                     {/* Behavior Settings */}
                     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 flex items-center gap-2">
-                            <FiSliders className="text-primary" />
+                            <FiSliders className="text-primary" style={{ color: primaryColor }} />
                             <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Capture Behavior</h3>
                         </div>
                         <div className="p-5 space-y-4">
@@ -310,6 +328,7 @@ export default function WeighingScaleSettings() {
                                         <label
                                             key={mode.value}
                                             className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${settings.captureMode === mode.value ? 'border-primary bg-primary/5' : 'border-slate-100 hover:border-slate-200'}`}
+                                            style={{ borderColor: settings.captureMode === mode.value ? primaryColor : '' }}
                                         >
                                             <input
                                                 type="radio"
@@ -318,6 +337,7 @@ export default function WeighingScaleSettings() {
                                                 checked={settings.captureMode === mode.value}
                                                 onChange={() => updateSetting('captureMode', mode.value)}
                                                 className="accent-primary"
+                                                style={{ accentColor: primaryColor }}
                                             />
                                             <div>
                                                 <span className="text-sm font-bold text-slate-800">{mode.label}</span>
@@ -340,6 +360,7 @@ export default function WeighingScaleSettings() {
                                     value={settings.stabilityDelay}
                                     onChange={e => updateSetting('stabilityDelay', parseInt(e.target.value))}
                                     className="w-full accent-primary h-1.5 bg-slate-100 rounded-lg cursor-pointer"
+                                    style={{ accentColor: primaryColor }}
                                 />
                                 <p className="text-[10px] text-slate-400 pl-1">Time to wait before marking weight as stable</p>
                             </div>
@@ -359,7 +380,7 @@ export default function WeighingScaleSettings() {
                     {/* Scale Info & Test */}
                     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 flex items-center gap-2">
-                            <FiCpu className="text-primary" />
+                            <FiCpu className="text-primary" style={{ color: primaryColor }} />
                             <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Scale Identification</h3>
                         </div>
                         <div className="p-5 space-y-4">
@@ -444,7 +465,7 @@ export default function WeighingScaleSettings() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                         <h4 className="font-bold text-slate-800 flex items-center gap-2 mb-2">
-                            <FiInfo className="text-primary" /> Supported Scales
+                            <FiInfo className="text-primary" style={{ color: primaryColor }} /> Supported Scales
                         </h4>
                         <ul className="text-xs text-slate-500 space-y-1.5 list-disc pl-4">
                             <li>Any scale with a <strong>USB serial</strong> or <strong>RS-232 COM port</strong> output</li>
@@ -455,7 +476,7 @@ export default function WeighingScaleSettings() {
                     </div>
                     <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                         <h4 className="font-bold text-slate-800 flex items-center gap-2 mb-2">
-                            <FiSettings className="text-primary" /> Quick Setup Guide
+                            <FiSettings className="text-primary" style={{ color: primaryColor }} /> Quick Setup Guide
                         </h4>
                         <ol className="text-xs text-slate-500 space-y-1.5 list-decimal pl-4">
                             <li>Connect your weighing scale via USB or COM port</li>
@@ -466,6 +487,7 @@ export default function WeighingScaleSettings() {
                             <li>Click <strong>Save Settings</strong> to apply</li>
                         </ol>
                     </div>
+                </div>
                 </div>
             </div>
         </div>

@@ -4,6 +4,7 @@ import { FiPhone, FiMapPin, FiCalendar, FiDollarSign, FiMessageSquare, FiClock, 
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import FeedbackModal from '@/components/crm/FeedbackModal';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function CustomerFeedbackFeed() {
     const [feed, setFeed] = useState([]);
@@ -14,6 +15,7 @@ export default function CustomerFeedbackFeed() {
     const [searchTerm, setSearchTerm] = useState('');
     const [activeTab, setActiveTab] = useState('feed'); // 'feed' | 'history'
     const [viewMode, setViewMode] = useState('card'); // 'card' | 'grid'
+    const { theme } = useTheme();
 
     // Date Filters
     const [startDate, setStartDate] = useState('');
@@ -59,7 +61,7 @@ export default function CustomerFeedbackFeed() {
                     <h1 className="text-4xl font-black text-slate-900 tracking-tightest">Customer Feed</h1>
                     <div className="flex items-center gap-3 mt-2">
                         <p className="text-slate-400 font-bold text-[11px] uppercase tracking-widest pl-1">
-                            <span className="text-primary animate-pulse mr-2">●</span>
+                            <span className="animate-pulse mr-2" style={{ color: theme.primaryColor }}>●</span>
                             Real-time Purchase Insights & Callback List
                         </p>
                     </div>
@@ -88,7 +90,8 @@ export default function CustomerFeedbackFeed() {
                         <input
                             type="text"
                             placeholder="Search feedback..."
-                            className="bg-white/80 border-slate-100 rounded-[1.5rem] pl-14 pr-6 py-3 w-64 text-sm font-bold focus:ring-4 focus:ring-primary/5 outline-none transition-all shadow-inner"
+                            className="bg-white/80 border-slate-100 rounded-[1.5rem] pl-14 pr-6 py-3 w-64 text-sm font-bold focus:ring-4 outline-none transition-all shadow-inner"
+                            style={{ '--tw-ring-color': `${theme.primaryColor}1a` }}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -101,13 +104,15 @@ export default function CustomerFeedbackFeed() {
                 <div className="flex gap-2">
                     <button
                         onClick={() => setActiveTab('feed')}
-                        className={`px-8 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all ${activeTab === 'feed' ? 'bg-slate-900 text-white shadow-lg' : 'hover:bg-slate-100 text-slate-400'}`}
+                        className={`px-8 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all ${activeTab === 'feed' ? 'text-white shadow-lg' : 'hover:bg-slate-100 text-slate-400'}`}
+                        style={activeTab === 'feed' ? { backgroundColor: theme.primaryColor } : {}}
                     >
                         Pending Feed
                     </button>
                     <button
                         onClick={() => setActiveTab('history')}
-                        className={`px-8 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all ${activeTab === 'history' ? 'bg-slate-900 text-white shadow-lg' : 'hover:bg-slate-100 text-slate-400'}`}
+                        className={`px-8 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all ${activeTab === 'history' ? 'text-white shadow-lg' : 'hover:bg-slate-100 text-slate-400'}`}
+                        style={activeTab === 'history' ? { backgroundColor: theme.primaryColor } : {}}
                     >
                         Feedback History
                     </button>
@@ -116,14 +121,16 @@ export default function CustomerFeedbackFeed() {
                 <div className="flex bg-slate-100/50 p-1.5 rounded-2xl border border-slate-200/50">
                     <button
                         onClick={() => setViewMode('card')}
-                        className={`p-2 rounded-xl transition-all ${viewMode === 'card' ? 'bg-white text-primary shadow-sm' : 'text-slate-400'}`}
+                        className={`p-2 rounded-xl transition-all ${viewMode === 'card' ? 'bg-white shadow-sm' : 'text-slate-400'}`}
+                        style={viewMode === 'card' ? { color: theme.primaryColor } : {}}
                         title="Card View"
                     >
                         <FiGrid size={18} />
                     </button>
                     <button
                         onClick={() => setViewMode('grid')}
-                        className={`p-2 rounded-xl transition-all ${viewMode === 'grid' ? 'bg-white text-primary shadow-sm' : 'text-slate-400'}`}
+                        className={`p-2 rounded-xl transition-all ${viewMode === 'grid' ? 'bg-white shadow-sm' : 'text-slate-400'}`}
+                        style={viewMode === 'grid' ? { color: theme.primaryColor } : {}}
                         title="List View"
                     >
                         <FiList size={18} />
@@ -134,7 +141,7 @@ export default function CustomerFeedbackFeed() {
             <div className="flex-1 overflow-y-auto pr-4 -mr-4 scrollbar-hide">
                 {loading ? (
                     <div className="flex items-center justify-center h-64">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{ borderColor: theme.primaryColor }}></div>
                     </div>
                 ) : filteredData.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-96 opacity-30 select-none">
@@ -168,7 +175,7 @@ export default function CustomerFeedbackFeed() {
                                     <tr key={item.feedId || item.id} className="hover:bg-slate-50/50 transition-colors group">
                                         <td className="px-8 py-5">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center text-primary font-black text-xs border border-slate-100">
+                                                <div className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center font-black text-xs border border-slate-100" style={{ color: theme.primaryColor }}>
                                                     {(item.customer?.name || 'C')[0]}
                                                 </div>
                                                 <div>
@@ -206,7 +213,8 @@ export default function CustomerFeedbackFeed() {
                                         <td className="px-8 py-5 text-right">
                                             <button
                                                 onClick={() => activeTab === 'feed' ? setSelectedSale(item) : setEditingFeedback(item)}
-                                                className="px-4 py-2 bg-slate-900 text-white rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-primary transition-all shadow-sm"
+                                                className="px-4 py-2 text-white rounded-xl font-black text-[9px] uppercase tracking-widest transition-all shadow-sm"
+                                                style={{ backgroundColor: theme.primaryColor }}
                                             >
                                                 {activeTab === 'feed' ? 'Callback' : 'Edit'}
                                             </button>
@@ -229,11 +237,11 @@ export default function CustomerFeedbackFeed() {
                                 <div className="p-8">
                                     <div className="flex justify-between items-start mb-6">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 rounded-[1.25rem] bg-slate-50 flex items-center justify-center text-primary font-black text-lg border border-slate-100 shadow-sm transition-transform group-hover:scale-110">
+                                            <div className="w-12 h-12 rounded-[1.25rem] bg-slate-50 flex items-center justify-center font-black text-lg border border-slate-100 shadow-sm transition-transform group-hover:scale-110" style={{ color: theme.primaryColor }}>
                                                 {(item.customer?.name || 'C')[0]}
                                             </div>
                                             <div>
-                                                <h3 className="font-black text-slate-900 text-lg tracking-tight group-hover:text-primary transition-colors">{item.customer?.name}</h3>
+                                                <h3 className="font-black text-slate-900 text-lg tracking-tight transition-colors group-hover:text-amber-600" style={{ '--tw-text-opacity': '1' }}>{item.customer?.name}</h3>
                                                 <div className="flex items-center gap-1.5 text-slate-400">
                                                     <FiPhone size={10} />
                                                     <span className="text-[10px] font-black uppercase tracking-widest">{item.customer?.phone}</span>
@@ -278,7 +286,8 @@ export default function CustomerFeedbackFeed() {
 
                                             <button
                                                 onClick={() => setSelectedSale(item)}
-                                                className="w-full bg-slate-900 text-white py-4 rounded-3xl font-black text-[10px] uppercase tracking-[0.2em] hover:bg-slate-800 transition-all flex items-center justify-center gap-3 group/btn shadow-lg shadow-slate-900/10 active:scale-95"
+                                                className="w-full text-white py-4 rounded-3xl font-black text-[10px] uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 group/btn shadow-lg active:scale-95"
+                                                style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}33` }}
                                             >
                                                 <FiPhone className="text-md group-hover/btn:rotate-12 transition-transform" />
                                                 Launch Feedback Call

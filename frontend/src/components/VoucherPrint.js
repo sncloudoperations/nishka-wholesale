@@ -79,7 +79,7 @@ export default function VoucherPrint({ voucher, company: propsCompany, onClose, 
                     {!autoPrint && (
                         <button
                             onClick={() => window.print()}
-                            className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-500 shadow-lg shadow-indigo-200 transition-all active:scale-95"
+                            className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-primary-dark shadow-lg shadow-primary/20 transition-all active:scale-95"
                         >
                             <FiPrinter size={14} /> Print Now
                         </button>

@@ -59,7 +59,7 @@ exports.createBranch = async (req, res) => {
       name, address, phone, email, type, storeNumber, cashLimit, refundLimit, 
       state, country, currencySymbol, defaultBankId, gstin, billDate,
       ownGoldCashPercent, otherGoldCashPercent, finessDeductPercent,
-      insuranceLimit, barcodePrinter
+      insuranceLimit, barcodePrinter, planetTaxEnabled
     } = req.body;
     
     // Handle file upload
@@ -88,7 +88,8 @@ exports.createBranch = async (req, res) => {
         finessDeductPercent: finessDeductPercent ? parseFloat(finessDeductPercent) : 0,
         insuranceLimit: insuranceLimit ? parseFloat(insuranceLimit) : 0,
         barcodePrinter: barcodePrinter || null,
-        insuranceLogoUrl: insuranceLogoUrl
+        insuranceLogoUrl: insuranceLogoUrl,
+        planetTaxEnabled: planetTaxEnabled === 'true' || planetTaxEnabled === true
       }
     });
     res.status(201).json(branch);
@@ -107,7 +108,7 @@ exports.updateBranch = async (req, res) => {
     name, address, phone, email, isActive, type, storeNumber, cashLimit, refundLimit, 
     state, country, currencySymbol, defaultBankId, gstin, billDate,
     ownGoldCashPercent, otherGoldCashPercent, finessDeductPercent,
-    insuranceLimit, barcodePrinter
+    insuranceLimit, barcodePrinter, planetTaxEnabled
   } = req.body;
 
   if (req.user.role !== 'admin') {
@@ -137,7 +138,8 @@ exports.updateBranch = async (req, res) => {
       otherGoldCashPercent: otherGoldCashPercent ? parseFloat(otherGoldCashPercent) : 0,
       finessDeductPercent: finessDeductPercent ? parseFloat(finessDeductPercent) : 0,
       insuranceLimit: insuranceLimit ? parseFloat(insuranceLimit) : 0,
-      barcodePrinter: barcodePrinter || null
+      barcodePrinter: barcodePrinter || null,
+      planetTaxEnabled: planetTaxEnabled === 'true' || planetTaxEnabled === true
     };
 
     if (req.file) {

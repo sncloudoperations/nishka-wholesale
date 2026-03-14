@@ -44,7 +44,7 @@ exports.getCustomers = async (req, res) => {
 
 // Create customer
 exports.createCustomer = async (req, res) => {
-  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType } = req.body;
+  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language } = req.body;
   try {
     const customer = await prisma.customer.create({
       data: {
@@ -57,6 +57,9 @@ exports.createCustomer = async (req, res) => {
         pincode,
         gstin,
         partyType: partyType || 'B2C',
+        nationality,
+        community,
+        language,
         branchId: branchId ? parseInt(branchId) : (req.user.branchId || null)
       }
     });
@@ -90,7 +93,7 @@ exports.createCustomer = async (req, res) => {
 // Update customer
 exports.updateCustomer = async (req, res) => {
   const { id } = req.params;
-  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType } = req.body;
+  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language } = req.body;
   try {
     const customer = await prisma.customer.update({
       where: { id: parseInt(id) },
@@ -104,6 +107,9 @@ exports.updateCustomer = async (req, res) => {
         pincode,
         gstin,
         partyType: partyType || 'B2C',
+        nationality,
+        community,
+        language,
         branchId: branchId ? parseInt(branchId) : null
       }
     });

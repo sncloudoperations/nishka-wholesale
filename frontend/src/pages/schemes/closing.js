@@ -18,6 +18,9 @@ export default function SchemeClosing() {
     const [expandedRegs, setExpandedRegs] = useState({});
     const [printData, setPrintData] = useState(null);
     const [loadingReceipt, setLoadingReceipt] = useState(false);
+    const [otpModal, setOtpModal] = useState({ show: false, regId: null, target: 'customer', status: null, remarks: '' });
+    const [otpInput, setOtpInput] = useState('');
+    const [otpLoading, setOtpLoading] = useState(false);
 
     const filteredRegistrations = registrations.filter(reg =>
         reg.customer?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -41,22 +44,62 @@ export default function SchemeClosing() {
         }
     };
 
-    const handleAction = async (regId, newStatus) => {
+    const initiateAction = async (regId, newStatus) => {
         const actionText = newStatus === 'COMPLETED' ? 'complete' : 'close/cancel';
         if (!confirm(`Are you sure you want to ${actionText} this scheme account?`)) return;
 
         setProcessingId(regId);
         try {
-            await api.put(`/schemes/registrations/${regId}/close`, {
-                status: newStatus,
-                remarks: `Closed on ${new Date().toLocaleDateString()}`
-            });
-            fetchRegistrations();
+            await api.post(`/schemes/registrations/${regId}/close-otp`, { target: 'customer' });
+            setOtpModal({ show: true, regId, target: 'customer', status: newStatus, remarks: `Closed on ${new Date().toLocaleDateString()}` });
+            toast.success('OTP sent to Customer');
         } catch (error) {
-            alert('Error updating status');
+            // If OTP is not configured, bypass OTP and close directly
+            if (error.response?.data?.error?.includes('not configured or active')) {
+                await processAction(regId, newStatus, `Closed on ${new Date().toLocaleDateString()}`);
+            } else {
+                toast.error(error.response?.data?.error || 'Failed to generate OTP');
+            }
         } finally {
             setProcessingId(null);
         }
+    };
+
+    const handleSendOtp = async (target) => {
+        setOtpLoading(true);
+        try {
+            await api.post(`/schemes/registrations/${otpModal.regId}/close-otp`, { target });
+            setOtpModal(prev => ({ ...prev, target }));
+            toast.success(`OTP sent to ${target === 'management' ? 'Management' : 'Customer'}`);
+        } catch (error) {
+            toast.error(error.response?.data?.error || 'Failed to send OTP');
+        } finally {
+            setOtpLoading(false);
+        }
+    };
+
+    const processAction = async (regId, newStatus, remarks, otp = null) => {
+        setProcessingId('closing_' + regId);
+        try {
+            await api.put(`/schemes/registrations/${regId}/close`, {
+                status: newStatus,
+                remarks,
+                otp
+            });
+            toast.success(`Scheme ${newStatus.toLowerCase()} successfully`);
+            setOtpModal({ show: false, regId: null, target: 'customer', status: null, remarks: '' });
+            setOtpInput('');
+            fetchRegistrations();
+        } catch (error) {
+            toast.error(error.response?.data?.error || 'Error updating status');
+        } finally {
+            setProcessingId(null);
+        }
+    };
+
+    const verifyAndClose = async () => {
+        if (!otpInput) return toast.error('Please enter OTP');
+        await processAction(otpModal.regId, otpModal.status, otpModal.remarks, otpInput);
     };
 
     const toggleHistory = (regId) => {
@@ -339,14 +382,14 @@ export default function SchemeClosing() {
                                         {reg.status === 'ACTIVE' ? (
                                             <>
                                                 <button
-                                                    onClick={() => handleAction(reg.id, 'COMPLETED')}
+                                                    onClick={() => initiateAction(reg.id, 'COMPLETED')}
                                                     disabled={processingId === reg.id || !isMature}
                                                     className="flex-1 px-4 py-2.5 bg-green-50 text-green-600 text-[10px] font-black rounded-xl flex items-center justify-center gap-2 hover:bg-green-600 hover:text-white transition-all disabled:opacity-50 disabled:grayscale uppercase tracking-widest"
                                                 >
                                                     <FiCheckCircle size={14} /> Finish
                                                 </button>
                                                 <button
-                                                    onClick={() => handleAction(reg.id, 'CLOSED')}
+                                                    onClick={() => initiateAction(reg.id, 'CLOSED')}
                                                     disabled={processingId === reg.id}
                                                     className="flex-1 px-4 py-2.5 bg-red-50 text-red-600 text-[10px] font-black rounded-xl flex items-center justify-center gap-2 hover:bg-red-600 hover:text-white transition-all disabled:opacity-50 disabled:grayscale uppercase tracking-widest"
                                                 >
@@ -445,8 +488,8 @@ export default function SchemeClosing() {
                                                 </button>
                                                 {reg.status === 'ACTIVE' ? (
                                                     <>
-                                                        <button onClick={() => handleAction(reg.id, 'COMPLETED')} className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-all" title="Complete"><FiCheckCircle /></button>
-                                                        <button onClick={() => handleAction(reg.id, 'CLOSED')} className="p-2 text-red-400 hover:bg-red-50 rounded-lg transition-all" title="Close"><FiXCircle /></button>
+                                                        <button onClick={() => initiateAction(reg.id, 'COMPLETED')} className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-all" title="Complete"><FiCheckCircle /></button>
+                                                        <button onClick={() => initiateAction(reg.id, 'CLOSED')} className="p-2 text-red-400 hover:bg-red-50 rounded-lg transition-all" title="Close"><FiXCircle /></button>
                                                     </>
                                                 ) : null}
                                             </div>
@@ -500,6 +543,75 @@ export default function SchemeClosing() {
                     data={printData}
                     onClose={() => setPrintData(null)}
                 />
+            )}
+
+            {otpModal.show && (
+                <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        className="bg-white rounded-3xl shadow-xl w-full max-w-sm overflow-hidden border border-slate-100 p-6 flex flex-col items-center text-center"
+                    >
+                        <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                            <FiCheckCircle size={32} />
+                        </div>
+                        <h3 className="text-xl font-black text-slate-800 tracking-tight mb-2">Security Verification</h3>
+                        <p className="text-xs font-bold text-slate-500 mb-6">Enter OTP to authorize scheme closure</p>
+
+                        <div className="w-full flex bg-slate-100 p-1 rounded-2xl border border-slate-200 mb-6 relative">
+                            <button
+                                onClick={() => handleSendOtp('customer')}
+                                disabled={otpLoading || otpModal.target === 'customer'}
+                                className={`flex-1 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${otpModal.target === 'customer' ? 'bg-white text-primary shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                            >
+                                Customer
+                            </button>
+                            <button
+                                onClick={() => handleSendOtp('management')}
+                                disabled={otpLoading || otpModal.target === 'management'}
+                                className={`flex-1 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${otpModal.target === 'management' ? 'bg-white text-primary shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                            >
+                                Management
+                            </button>
+                            {otpLoading && (
+                                <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] rounded-2xl flex items-center justify-center">
+                                    <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="w-full space-y-4">
+                            <input
+                                type="text"
+                                maxLength={6}
+                                value={otpInput}
+                                onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
+                                placeholder="Enter 6-digit OTP"
+                                className="w-full text-center text-2xl tracking-[0.5em] font-black bg-slate-50 border-none rounded-2xl py-4 focus:ring-2 focus:ring-primary/20 text-slate-800 placeholder:text-slate-300 transition-all"
+                            />
+
+                            <div className="grid grid-cols-2 gap-3 pt-2">
+                                <button
+                                    onClick={() => {
+                                        setOtpModal({ show: false, regId: null, target: 'customer', status: null, remarks: '' });
+                                        setOtpInput('');
+                                    }}
+                                    className="px-4 py-3 bg-slate-100 text-slate-600 text-[11px] font-black rounded-xl uppercase tracking-widest hover:bg-slate-200 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={verifyAndClose}
+                                    disabled={!otpInput || otpInput.length !== 6 || processingId}
+                                    className="px-4 py-3 bg-primary text-white text-[11px] font-black rounded-xl uppercase tracking-widest hover:bg-primary-dark hover:-translate-y-0.5 shadow-lg shadow-primary/20 transition-all disabled:opacity-50 disabled:translate-y-0 flex items-center justify-center gap-2"
+                                >
+                                    {processingId ? 'Verifying...' : 'Verify'}
+                                </button>
+                            </div>
+                        </div>
+                    </motion.div>
+                </div>
             )}
         </div>
     );

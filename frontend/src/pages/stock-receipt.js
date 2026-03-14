@@ -1,17 +1,25 @@
-import { useState, useEffect, useRef, Fragment } from 'react';
+// Refreshing imports for focus mode
+import React, { useState, useEffect, useRef } from 'react';
 import api, { getServerUrl } from '@/lib/api';
 import {
   FiDownload, FiCheckCircle, FiPackage, FiInfo, FiClock, FiPrinter,
   FiPlus, FiSearch, FiTrash2, FiChevronDown, FiChevronUp,
-  FiSave, FiArrowLeft, FiAlertCircle, FiFilter, FiSettings
+  FiSave, FiArrowLeft, FiAlertCircle, FiFilter, FiSettings, FiMaximize, FiMinimize
 } from 'react-icons/fi';
 import { FaBarcode } from 'react-icons/fa';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import { useTheme } from '@/context/ThemeContext';
+import useFullScreen from '@/hooks/useFullScreen';
 
 const BEEP_SOUND = 'https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3';
 
 export default function StockReceipt() {
+  const { theme } = useTheme();
+  const { isFullscreen, toggleFullScreen } = useFullScreen();
+  const moduleRef = useRef(null);
+  const isModuleFullscreen = isFullscreen && !!document.fullscreenElement && document.fullscreenElement === moduleRef.current;
+
   const [activeTab, setActiveTab] = useState('list'); // 'list' | 'new' | 'history'
   const [loading, setLoading] = useState(false);
   const [receipts, setReceipts] = useState([]);
@@ -661,11 +669,21 @@ export default function StockReceipt() {
   );
 
   return (
-    <div className="p-4 md:p-8 animate-in fade-in duration-500">
-      <div className="flex justify-between items-end mb-8">
-        <div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tighter">Stock Receipt</h1>
-          <p className="text-slate-500 text-sm font-medium">Enterprise Inventory Acceptance & SKU Verification</p>
+    <div
+      ref={moduleRef}
+      className={`p-4 md:p-8 animate-in fade-in duration-500 ${isModuleFullscreen ? 'fixed inset-0 z-50 bg-white overflow-auto' : ''}`}
+    >
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold text-slate-800">Stock Receipt</h1>
+          <button
+            onClick={() => toggleFullScreen(moduleRef.current)}
+            className="text-slate-400 p-1.5 rounded-lg hover:bg-slate-100 hover:text-primary transition-all flex items-center gap-2 border border-slate-200 shadow-sm"
+            title={isModuleFullscreen ? "Exit Module Full Screen" : "Module Full Screen"}
+          >
+            {isModuleFullscreen ? <FiMinimize size={14} className="animate-pulse text-amber-500" /> : <FiMaximize size={14} />}
+            <span className="text-[10px] font-bold uppercase tracking-tighter">Focus Mode</span>
+          </button>
         </div>
         <div className="flex gap-2">
           {activeTab !== 'new' && (

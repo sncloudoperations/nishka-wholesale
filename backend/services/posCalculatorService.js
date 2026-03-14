@@ -37,6 +37,11 @@ const PosCalculatorService = {
         const gstRate = new Decimal(item.gitRate || item.gstRate || globalGstRate || 0);
         const stoneCharge = new Decimal(item.stoneCharge || 0);
 
+        // Platinum Inputs
+        const platinumWeight = new Decimal(item.platinumWeight || 0);
+        const platinumRate = new Decimal(item.platinumRate || 0);
+        const platinumValue = platinumWeight.times(platinumRate);
+
         // Formula 1: NetWeight = GrossWeight - StoneWeight
         const netWeight = grossWeight.minus(stoneWeight);
 
@@ -79,7 +84,7 @@ const PosCalculatorService = {
                 // MRP is Exclusive of Tax
                 currentFinalAmount = mrp;
             }
-            mcPerGramValue = currentFinalAmount.minus(metalValue).minus(stoneCharge);
+            mcPerGramValue = currentFinalAmount.minus(metalValue).minus(stoneCharge).minus(platinumValue);
         } else if (item.useTouchCalculation !== false) {
             // Formula 6.1: MCPR = SalesTouch - ProductTouch
             mcPr = salesTouch.minus(productTouch);
@@ -89,7 +94,7 @@ const PosCalculatorService = {
 
             // Formula 6.3: MCPERGRAMVALUE = 995Rate * MCPURE
             mcPerGramValue = rate995.times(mcPure);
-            currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge);
+            currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
         } else {
             // Manual Making Charge logic
             if (item.makingChargeFixed && parseFloat(item.makingChargeFixed) > 0) {
@@ -103,7 +108,7 @@ const PosCalculatorService = {
                 const mcManual = new Decimal(item.makingChargePerGram || item.makingCharge || 0);
                 mcPerGramValue = mcManual.times(netWeight);
             }
-            currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge);
+            currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
         }
 
         // Formula 10: FinalAmount
@@ -137,6 +142,9 @@ const PosCalculatorService = {
             gstLs: gstLs.toDecimalPlaces(2).toNumber(),
             rate995: rate995.toDecimalPlaces(2).toNumber(),
             metalValue: metalValue.toDecimalPlaces(2).toNumber(),
+            platinumValue: platinumValue.toDecimalPlaces(2).toNumber(),
+            platinumWeight: platinumWeight.toDecimalPlaces(3).toNumber(),
+            platinumRate: platinumRate.toDecimalPlaces(2).toNumber(),
 
             // Making Charge Steps
             mcPr: mcPr.toNumber(),

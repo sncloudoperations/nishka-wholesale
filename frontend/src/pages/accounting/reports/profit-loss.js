@@ -257,28 +257,22 @@ export default function ProfitLoss() {
             <Head>
                 <title>Profit & Loss | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
-            {/* Premium Gradient Header */}
-            <header
-                className="rounded-xl p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg no-print"
-                style={{
-                    background: `linear-gradient(to right, ${theme.secondaryColor || '#059669'}, ${theme.primaryColor || '#10b981'})`,
-                    boxShadow: `0 10px 15px -3px ${theme.primaryColor}30`
-                }}
-            >
+            {/* Premium Header */}
+            <header className="rounded-xl bg-white border border-slate-200 p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm no-print">
                 <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/10">
-                        <FiTrendingUp className="text-white" size={20} />
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                        <FiTrendingUp className="text-primary" size={20} />
                     </div>
                     <div>
-                        <h1 className="text-lg font-normal text-white leading-tight">Profit & Loss Statement</h1>
-                        <p className="text-white/80 text-[10px] uppercase font-normal tracking-widest mt-0.5">Financial Performance</p>
+                        <h1 className="text-lg font-bold text-primary leading-tight">Profit & Loss Statement</h1>
+                        <p className="text-slate-400 text-[10px] uppercase font-bold tracking-widest mt-0.5">Financial Performance</p>
                     </div>
                 </div>
                 <div className="flex flex-col md:flex-row items-center gap-4">
-                    <div className="hidden md:block h-8 border-l border-white/10 mx-2" />
+                    <div className="hidden md:block h-8 border-l border-slate-200 mx-2" />
                     {/* Branch Selector */}
                     <div className="flex items-center gap-2">
-                        <span className="text-[9px] text-white/60 uppercase tracking-tighter">Branch</span>
+                        <span className="text-[9px] text-slate-400 uppercase tracking-tighter">Branch</span>
                         <SearchableSelect
                             variant="compact"
                             options={[
@@ -295,43 +289,43 @@ export default function ProfitLoss() {
 
                     <div className="flex items-center gap-3">
                         <div className="flex flex-col">
-                            <span className="text-[9px] text-white/60 uppercase tracking-tighter">Start Date</span>
+                            <span className="text-[9px] text-slate-400 uppercase tracking-tighter">Start Date</span>
                             <input
                                 type="date"
-                                className="bg-transparent border-none p-0 text-sm text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                className="bg-transparent border-none p-0 text-sm text-slate-600 focus:ring-0 cursor-pointer font-bold"
                                 value={dateRange.startDate}
                                 onChange={e => setDateRange({ ...dateRange, startDate: e.target.value })}
                             />
                         </div>
-                        <div className="w-px h-6 bg-white/10"></div>
+                        <div className="w-px h-6 bg-slate-200"></div>
                         <div className="flex flex-col">
-                            <span className="text-[9px] text-white/60 uppercase tracking-tighter">End Date</span>
+                            <span className="text-[9px] text-slate-400 uppercase tracking-tighter">End Date</span>
                             <input
                                 type="date"
-                                className="bg-transparent border-none p-0 text-sm text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                className="bg-transparent border-none p-0 text-sm text-slate-600 focus:ring-0 cursor-pointer font-bold"
                                 value={dateRange.endDate}
                                 onChange={e => setDateRange({ ...dateRange, endDate: e.target.value })}
                             />
                         </div>
                         <button
                             onClick={fetchProfitLoss}
-                            className="ml-2 bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
+                            className="ml-2 bg-primary hover:bg-primary-dark text-white px-4 py-1.5 rounded-lg transition-all text-xs font-bold shadow-sm active:scale-95"
                         >
                             Update
                         </button>
                     </div>
 
-                    <div className="flex gap-2 border-l border-white/10 pl-2">
+                    <div className="flex gap-2 border-l border-slate-200 pl-2">
                         <button
                             onClick={handleExport}
-                            className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/10 backdrop-blur-sm shadow-sm"
+                            className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg transition-all border border-slate-200 shadow-sm"
                             title="Export CSV"
                         >
                             <FiDownload size={14} />
                         </button>
                         <button
                             onClick={handleExportPDF}
-                            className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/10 backdrop-blur-sm shadow-sm"
+                            className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg transition-all border border-slate-200 shadow-sm"
                             title="Export PDF"
                         >
                             <FiFileText size={14} />
@@ -353,10 +347,7 @@ export default function ProfitLoss() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                         {/* INCOME */}
                         <div className="border border-slate-300 shadow-xl shadow-slate-200/50 bg-white rounded-lg overflow-x-auto">
-                            <div
-                                className="px-4 py-3 border-b border-slate-300 text-xs text-white uppercase font-normal tracking-wider"
-                                style={{ background: `linear-gradient(to right, ${theme.primaryColor || '#10b981'}, ${theme.secondaryColor || '#059669'})` }}
-                            >
+                            <div className="px-4 py-3 border-b-2 border-primary text-xs text-primary bg-slate-50 uppercase font-bold tracking-wider">
                                 Income Analysis (Credits)
                             </div>
                             <table className="w-full border-collapse">
@@ -402,10 +393,7 @@ export default function ProfitLoss() {
 
                         {/* EXPENSES */}
                         <div className="border border-slate-300 shadow-xl shadow-slate-200/50 bg-white rounded-lg overflow-x-auto">
-                            <div
-                                className="px-4 py-3 border-b border-slate-300 text-xs text-white uppercase font-normal tracking-wider"
-                                style={{ background: `linear-gradient(to right, ${theme.secondaryColor || '#059669'}, ${theme.primaryColor || '#10b981'})` }}
-                            >
+                            <div className="px-4 py-3 border-b-2 border-primary text-xs text-primary bg-slate-50 uppercase font-bold tracking-wider">
                                 Expense Analysis (Debits)
                             </div>
                             <table className="w-full border-collapse">
@@ -451,24 +439,21 @@ export default function ProfitLoss() {
                     </div>
 
                     {/* FINAL SUMMARY ROW */}
-                    <div
-                        className="mt-6 p-0.5 rounded-xl overflow-hidden shadow-xl ring-1 ring-white/10"
-                        style={{ background: `linear-gradient(to right, ${theme.secondaryColor || '#059669'}, ${theme.primaryColor || '#10b981'})` }}
-                    >
-                        <div className="bg-white/5 backdrop-blur-md px-8 py-6 flex flex-col gap-4">
-                            <div className="flex justify-between items-center border-b border-white/10 pb-4">
+                    <div className="mt-6 p-0.5 rounded-xl overflow-hidden shadow-lg border border-primary bg-white">
+                        <div className="px-8 py-6 flex flex-col gap-4">
+                            <div className="flex justify-between items-center border-b border-slate-100 pb-4">
                                 <div>
-                                    <span className="block text-white/60 uppercase text-[10px] tracking-[0.2em] font-normal mb-1">Statement Summary</span>
-                                    <h3 className="text-white text-xl font-normal tracking-tight">
+                                    <span className="block text-slate-400 uppercase text-[10px] tracking-[0.2em] font-bold mb-1">Statement Summary</span>
+                                    <h3 className="text-primary text-xl font-bold tracking-tight">
                                         {data.isProfitable ? 'Operational Surplus (Net Profit)' : 'Operational Deficit (Net Loss)'}
                                     </h3>
                                 </div>
                                 <div className="text-right">
-                                    <span className="text-3xl font-normal text-white tabular-nums tracking-tighter">
-                                        <span className="text-sm mr-2 opacity-60">₹</span>
+                                    <span className="text-3xl font-black text-primary tabular-nums tracking-tighter">
+                                        <span className="text-sm mr-2 opacity-40">₹</span>
                                         {Math.abs(data.netProfit).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </span>
-                                    <p className="text-[10px] text-white/50 uppercase tracking-widest mt-1">Reflected in Retained Earnings</p>
+                                    <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">Reflected in Retained Earnings</p>
                                 </div>
                             </div>
 
@@ -478,9 +463,9 @@ export default function ProfitLoss() {
                                     {displayBranches.map(b => {
                                         const net = (data.branchesNetProfit && data.branchesNetProfit[b.id]) || 0;
                                         return (
-                                            <div key={b.id} className="text-center">
-                                                <div className="text-[10px] text-white/60 uppercase tracking-wider mb-1 truncate">{b.name}</div>
-                                                <div className={`font-medium tabular-nums ${net >= 0 ? 'text-white' : 'text-red-200'}`}>
+                                            <div key={b.id} className="text-center group p-2 rounded-lg hover:bg-slate-50 transition-colors">
+                                                <div className="text-[10px] text-slate-400 uppercase tracking-wider mb-1 truncate group-hover:text-primary transition-colors">{b.name}</div>
+                                                <div className={`font-bold tabular-nums ${net >= 0 ? 'text-slate-700' : 'text-rose-600'}`}>
                                                     {Math.abs(net).toLocaleString('en-IN', { minimumFractionDigits: 2 })} {net < 0 && '(Loss)'}
                                                 </div>
                                             </div>

@@ -3,13 +3,19 @@ const axios = require('axios');
 
 exports.getSettings = async (req, res) => {
     try {
-        let settings = await prisma.whatsAppSetting.findFirst();
+        const branchId = req.query.branchId ? parseInt(req.query.branchId, 10) : (req.user?.role !== 'admin' ? req.user?.branchId : null);
+        
+        let settings = await prisma.whatsAppSetting.findFirst({
+            where: { branchId: branchId || null }
+        });
+        
         if (!settings) {
             // Create default settings if none exist
             settings = await prisma.whatsAppSetting.create({
                 data: {
                     apiUrl: 'http://whatsappapi.fastsmsindia.com/wapp/api/send',
-                    isActive: true
+                    isActive: true,
+                    branchId: branchId || null
                 }
             });
         }
@@ -26,17 +32,26 @@ exports.updateSettings = async (req, res) => {
             salesTemplate, isSalesActive,
             creditTemplate, isCreditActive,
             schemeRegistrationTemplate, isSchemeRegistrationActive,
-            emiReceiptTemplate, isEmiReceiptActive
+            emiReceiptTemplate, isEmiReceiptActive,
+            schemeCloseOtpTemplate, isSchemeCloseOtpActive,
+            managementPhone, branchId
         } = req.body;
 
-        let settings = await prisma.whatsAppSetting.findFirst();
+        const targetBranchId = branchId ? parseInt(branchId, 10) : (req.user?.role !== 'admin' ? req.user?.branchId : null);
+
+        let settings = await prisma.whatsAppSetting.findFirst({
+            where: { branchId: targetBranchId || null }
+        });
 
         const data = {
             apiKey, apiUrl, isActive,
             salesTemplate, isSalesActive,
             creditTemplate, isCreditActive,
             schemeRegistrationTemplate, isSchemeRegistrationActive,
-            emiReceiptTemplate, isEmiReceiptActive
+            emiReceiptTemplate, isEmiReceiptActive,
+            schemeCloseOtpTemplate, isSchemeCloseOtpActive,
+            managementPhone,
+            branchId: targetBranchId || null
         };
 
         if (settings) {
@@ -57,8 +72,12 @@ exports.updateSettings = async (req, res) => {
 
 exports.sendMessage = async (req, res) => {
     try {
-        const { mobile, message } = req.body;
-        const settings = await prisma.whatsAppSetting.findFirst();
+        const { mobile, message, branchId } = req.body;
+        const targetBranchId = branchId ? parseInt(branchId, 10) : (req.user?.role !== 'admin' ? req.user?.branchId : null);
+        
+        const settings = await prisma.whatsAppSetting.findFirst({
+            where: { branchId: targetBranchId || null }
+        });
 
         if (!settings || !settings.isActive || !settings.apiKey) {
             return res.status(400).json({ message: 'WhatsApp integration is not configured or is inactive' });

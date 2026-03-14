@@ -3,18 +3,21 @@ const axios = require('axios');
 
 /**
  * Utility to send WhatsApp messages based on templates and individual toggles
- * @param {string} type - Template type ('sales', 'credit', 'schemeRegistration', 'emiReceipt')
+ * @param {string} type - Template type ('sales', 'credit', 'schemeRegistration', 'emiReceipt', 'schemeCloseOtp')
  * @param {string} mobile - Recipient mobile number
  * @param {object} data - Data object for placeholder replacement
+ * @param {number} branchId - Branch ID to fetch specific settings
  */
-exports.sendTemplateMessage = async (type, mobile, data) => {
+exports.sendTemplateMessage = async (type, mobile, data, branchId = null) => {
     try {
         if (!mobile) {
             console.error('WhatsApp: Mobile number missing');
             return;
         }
 
-        const settings = await prisma.whatsAppSetting.findFirst();
+        const settings = await prisma.whatsAppSetting.findFirst({
+            where: { branchId: branchId || null }
+        });
         if (!settings || !settings.isActive || !settings.apiKey) {
             console.log('WhatsApp: Global integration is inactive or missing API key');
             return;

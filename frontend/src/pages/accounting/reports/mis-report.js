@@ -137,20 +137,20 @@ export default function MISReport() {
                 <title>MIS Report | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
             {/* Header */}
-            <header className="rounded-xl bg-gradient-to-r from-primary-dark to-primary p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg shadow-primary-dark/10 no-print text-white">
+            <header className="rounded-xl bg-white border border-slate-200 p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm no-print text-slate-800">
                 <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/10">
-                        <FiBarChart2 size={20} />
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                        <FiBarChart2 size={20} className="text-primary" />
                     </div>
                     <div>
-                        <h1 className="text-lg font-normal leading-tight text-white">Master Information System (MIS)</h1>
-                        <p className="text-white/80 text-[10px] uppercase font-normal tracking-widest mt-0.5">Hierarchical Finance Structure Report</p>
+                        <h1 className="text-lg font-bold leading-tight text-primary">Master Information System (MIS)</h1>
+                        <p className="text-slate-400 text-[10px] uppercase font-bold tracking-widest mt-0.5">Hierarchical Finance Structure Report</p>
                     </div>
                 </div>
 
                 <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
                     <div className="flex items-center gap-2">
-                        <span className="text-[9px] opacity-60 uppercase tracking-tighter">Branch</span>
+                        <span className="text-[9px] text-slate-400 uppercase tracking-tighter">Branch</span>
                         <SearchableSelect
                             variant="compact"
                             options={[
@@ -166,18 +166,18 @@ export default function MISReport() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <span className="text-[9px] opacity-60 uppercase tracking-tighter">Period</span>
-                        <div className="flex items-center gap-2 bg-white/5 px-2 py-1 rounded border border-white/10">
+                        <span className="text-[9px] text-slate-400 uppercase tracking-tighter">Period</span>
+                        <div className="flex items-center gap-2 bg-slate-50 px-2 py-1 rounded border border-slate-200">
                             <input
                                 type="date"
-                                className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                className="bg-transparent border-none p-0 text-xs text-slate-600 focus:ring-0 cursor-pointer font-bold"
                                 value={dateRange.startDate}
                                 onChange={e => setDateRange({ ...dateRange, startDate: e.target.value })}
                             />
-                            <span className="text-white/30 text-xs">to</span>
+                            <span className="text-slate-300 text-xs">to</span>
                             <input
                                 type="date"
-                                className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                className="bg-transparent border-none p-0 text-xs text-slate-600 focus:ring-0 cursor-pointer font-bold"
                                 value={dateRange.endDate}
                                 onChange={e => setDateRange({ ...dateRange, endDate: e.target.value })}
                             />
@@ -185,11 +185,11 @@ export default function MISReport() {
                     </div>
 
                     <div className="relative">
-                        <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" size={14} />
+                        <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
                         <input
                             type="text"
                             placeholder="Search..."
-                            className="bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-white/50 w-32 font-normal"
+                            className="bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-600 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary w-32 font-normal hover:border-primary/30 transition-colors"
                             value={searchTerm}
                             onChange={e => setSearchTerm(e.target.value)}
                         />
@@ -197,17 +197,17 @@ export default function MISReport() {
 
                     <button
                         onClick={fetchMISReport}
-                        className="bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
+                        className="bg-primary hover:bg-primary-dark text-white px-4 py-1.5 rounded-lg transition-all text-xs font-bold shadow-sm active:scale-95"
                     >
                         Apply
                     </button>
 
                     <button
                         onClick={handleExportPDF}
-                        className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/10 backdrop-blur-sm shadow-sm"
+                        className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg transition-all border border-slate-200 shadow-sm"
                         title="Export PDF"
                     >
-                        <FiFileText size={14} />
+                        <FiFileText size={14} className="text-primary" />
                     </button>
                 </div>
             </header>
@@ -255,7 +255,7 @@ export default function MISReport() {
 
                                                 <span className={`
                                                     ${item.type === 'GROUP'
-                                                        ? 'font-bold text-slate-800 uppercase tracking-tight'
+                                                        ? 'font-bold text-primary uppercase tracking-tight'
                                                         : 'font-normal text-slate-600 italic'
                                                     }
                                                 `}>

@@ -1,10 +1,12 @@
+// Forced update for focus mode
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import api from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
+import useFullScreen from '@/hooks/useFullScreen';
 import { toast } from 'react-toastify';
-import { FiSearch, FiPrinter, FiRefreshCw, FiFilter, FiClock, FiUser, FiEye, FiDownload, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { FiSearch, FiPrinter, FiRefreshCw, FiFilter, FiClock, FiUser, FiEye, FiDownload, FiChevronDown, FiChevronUp, FiEdit3, FiTrash2, FiMaximize, FiMinimize } from 'react-icons/fi';
 import SearchableSelect from '@/components/SearchableSelect';
 import { formatDate } from '@/utils/dateUtils';
 import PreviewModal from '@/components/label-designer/PreviewModal';
@@ -15,6 +17,9 @@ import { exportToExcel, exportToPDF } from '@/utils/exportUtils';
 
 export default function SkuEnquiry() {
     const { theme } = useTheme();
+    const { isFullscreen, toggleFullScreen } = useFullScreen();
+    const moduleRef = useRef(null);
+    const isModuleFullscreen = isFullscreen;
     // Filters
     const [filters, setFilters] = useState({
         startDate: '',
@@ -232,7 +237,10 @@ export default function SkuEnquiry() {
         }));
 
     return (
-        <>
+        <div 
+            ref={moduleRef}
+            className={`flex flex-col ${isModuleFullscreen ? 'h-screen p-6 overflow-auto bg-slate-50' : 'h-[calc(100vh-245px)] px-4 sm:px-6 mb-6'} bg-white rounded-3xl shadow-xl border border-slate-100 transition-all duration-500`}
+        >
             <Head>
                 <title>SKU Enquiry | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
@@ -247,6 +255,13 @@ export default function SkuEnquiry() {
                             title={isFiltersExpanded ? "Collapse Filters" : "Expand Filters"}
                         >
                             {isFiltersExpanded ? <FiChevronUp /> : <FiSearch />}
+                        </button>
+                        <button
+                            onClick={() => toggleFullScreen(moduleRef.current)}
+                            className="p-2 text-slate-500 hover:text-primary hover:bg-white border border-slate-200 rounded-lg transition-all shadow-sm"
+                            title={isModuleFullscreen ? "Exit Full Screen" : "Full Screen"}
+                        >
+                            {isModuleFullscreen ? <FiMinimize /> : <FiMaximize />}
                         </button>
                     </div>
                     <div className="flex flex-wrap gap-2 w-full md:w-auto">
@@ -663,6 +678,6 @@ export default function SkuEnquiry() {
                 onClose={() => setDetailsModalOpen(false)}
                 barcodeId={selectedDetailsBarcode}
             />
-        </>
+        </div>
     );
 }

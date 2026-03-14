@@ -1,0 +1,939 @@
+2:import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+4:import { useRouter } from 'next/router';
+5:import { toast } from 'react-toastify';
+6:import api, { getServerUrl } from '../lib/api';
+11:import { calculateLineItem, calculateLineItemWithFormulas } from '../utils/posCalculator';
+12:import { useTheme } from '@/context/ThemeContext'; // Import Theme Hook
+14:import { useReactToPrint } from 'react-to-print';
+20:import {
+26:import { FiMaximize, FiMinimize, FiSend } from 'react-icons/fi';
+27:import { FaLock, FaUnlock, FaPaperPlane } from 'react-icons/fa';
+28:import { getSocket } from '../utils/socket';
+30:export default function NewPOS() {
+31:    const parseSafe = (val) => {
+36:        return parseFloat(sanitized) || 0;
+40:    const { theme } = useTheme(); // Get Theme
+41:    const { isFullscreen, toggleFullScreen } = useFullScreen();
+51:    const [zoomPos, setZoomPos] = useState({ x: 0, y: 0 });
+66:    const [headerData, setHeaderData] = useState({
+81:        touristData: {
+91:    });
+94:    const [currentItem, setCurrentItem] = useState({
+117:    });
+125:    const toggleRow = (index) => {
+133:    const [totals, setTotals] = useState({
+141:    });
+167:    const [editRequestData, setEditRequestData] = useState({ 
+175:    });
+177:    useEffect(() => {
+179:        if (socket) {
+180:            const handler = (data) => {
+181:                if (data.status === 'APPROVED') {
+183:                    toast.success(`Edit request for ${data.barcodeNo} approved!`);
+191:    const handleRequestEdit = async () => {
+192:        if (!editRequestData.reason.trim()) {
+196:        try {
+197:            await api.post('/new-pos/edit-request/create', {
+202:            });
+205:        } catch (err) {
+206:            toast.error(err.response?.data?.error || "Failed to send edit request");
+210:    const isGridFieldDisabled = (item, type) => {
+217:    useEffect(() => {
+221:    const fetchBranchIntegrations = async (branchId) => {
+222:        try {
+223:            const res = await api.get(`/external-integrations?branchId=${branchId}`);
+225:        } catch (error) {
+235:    const [confirmModal, setConfirmModal] = useState({
+239:        onConfirm: () => { },
+242:    });
+244:    const handleCustomerAdded = (newCustomer) => {
+246:        setHeaderData(prev => ({
+250:        }));
+261:    useEffect(() => {
+262:        if (!router.isReady || !router.query.edit) return;
+264:        const loadEstimate = async () => {
+269:            try {
+270:                const res = await api.get(`/new-pos/sales/${editId}`);
+274:                setHeaderData({
+276:                    customerName: est.customer?.name || '',
+277:                    contactNumber: est.customer?.phone || '',
+281:                    billDate: est.saleDate?.split('T')[0] || new Date().toISOString().split('T')[0],
+282:                    globalGstRate: parseFloat(est.globalGstRate) || 3.00,
+283:                    boardRate: est.boardRate || est.items?.[0]?.boardRate || company?.dailyRate || '',
+286:                });
+289:                setItems(est.items.map(item => ({
+291:                    productName: item.product?.name || 'Unknown',
+292:                    categoryName: item.product?.category?.name || item.product?.categoryName,
+294:                    barcode: item.barcodeNo || 'SKU',
+299:                })));
+301:                if (router.query.requestId) {
+305:                toast.info(`Editing ${est.status === 'ESTIMATE' ? 'Estimate' : 'Invoice'}: ${est.invoiceNumber}`);
+308:                router.replace('/pos', undefined, { shallow: true });
+309:            } catch (err) {
+318:    useEffect(() => {
+319:        const timer = setInterval(() => {
+323:        const fetchMastersAndRestore = async () => {
+324:            try {
+326:                if (!token || token === 'null' || token === 'undefined') {
+334:                const isGlobal = storedUser?.role === 'admin' && (!storedUser?.branchId || storedUser?.branchType === 'HEAD_OFFICE');
+337:                let initialHeader = { ...headerData, branchId: storedUser?.branchId || '' };
+344:                if (savedHeader) {
+348:                    initialHeader = { ...parsedHeader };
+350:                    if (!isGlobal && storedUser?.branchId) {
+356:                if (!initialHeader.touristData) {
+357:                    initialHeader.touristData = {
+371:                if (savedItems) {
+375:                if (savedOtherCharges) {
+380:                if (savedCollapsed) {
+388:                    api.get('/customers?global=true').then(r => { console.log("POS: Customers loaded globally"); return r; }),
+389:                    api.get('/users?role=salesman').then(r => { console.log("POS: Salesmen loaded"); return r; }),
+390:                    api.get('/branches').then(r => { console.log("POS: Branches loaded"); return r; }),
+391:                    api.get('/new-pos/transaction-types').then(r => { console.log("POS: Transaction Types loaded"); return r; }),
+392:                    api.get('/products').then(r => { console.log("POS: Products loaded"); return r; }),
+393:                    api.get('/company').then(r => { console.log("POS: Company loaded"); return r; }),
+394:                    api.get('/metal-prices').then(r => { console.log("POS: Metal Prices loaded"); return r; })
+406:                setMetalPrices(metalRes.data || []);
+409:                setHeaderData(prev => ({
+411:                    boardRate: prev.boardRate || companyData?.dailyRate || '',
+412:                    conv: prev.conv || parseFloat(companyData?.defaultConv) || 99.5
+413:                }));
+416:                if (!savedHeader) {
+417:                    const defaultBranchId = storedUser?.branchId || branchRes.data[0]?.id || '';
+418:                    const defaultTypeId = filteredTypes[0]?.id || '';
+421:                    setHeaderData(prev => ({
+425:                        conv: parseFloat(companyData?.defaultConv) || 99.5,
+427:                    }));
+428:                } else {
+430:                    if (!initialHeader.branchId || (!isGlobal && initialHeader.branchId !== storedUser?.branchId?.toString())) {
+431:                        setHeaderData(prev => ({
+433:                            branchId: storedUser?.branchId?.toString() || branchRes.data[0]?.id?.toString() || ''
+434:                        }));
+439:                fetchNonBarcodeStock(storedUser?.branchId || branchRes.data[0]?.id);
+442:            } catch (error) {
+444:                if (error.response) {
+447:                } else if (error.request) {
+449:                } else {
+462:    useEffect(() => {
+463:        if (printData && company) {
+470:    useEffect(() => {
+471:        if (headerData.branchId) {
+476:    useEffect(() => {
+486:        if (headerData.isEstimate !== isActuallyEstimate) {
+487:            setHeaderData(prev => ({ ...prev, isEstimate: isActuallyEstimate }));
+491:    useEffect(() => {
+496:    useEffect(() => {
+502:    useEffect(() => {
+503:        const handleUnload = () => {
+506:            if (items.length > 0) {
+508:                if (barcodes.length > 0) {
+510:                    const url = `${getServerUrl()}/api/barcodes/unlock-batch`; // We'll create a batch unlock endpoint
+511:                    const data = JSON.stringify({ barcodes });
+515:                    // Alternatively, rely on the 20-min timeout in the backend.
+518:                    fetch(url, {
+520:                        headers: {
+522:                            'Authorization': `Bearer ${token}`
+526:                    }).catch(() => { });
+532:        return () => {
+542:    const calculatedCurrentItem = useCallback(() => {
+544:        const grossWeight = parseFloat(currentItem.grossWeight) || 0;
+545:        const stoneWeight = parseFloat(currentItem.stoneWeight) || 0;
+548:        if (!headerData.boardRate) {
+549:            return {
+568:        const moduleFormulas = branch?.calculationProfile?.formulas?.find(f => f.moduleName === 'RETAIL')?.formulas || null;
+574:        const calc = calculateLineItemWithFormulas({
+581:        return {
+612:    useEffect(() => {
+622:        const moduleFormulas = branch?.calculationProfile?.formulas?.find(f => f.moduleName === 'RETAIL')?.formulas || null;
+624:        setItems(prevItems => prevItems.map(item => {
+627:            const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
+632:            const calc = calculateLineItemWithFormulas({
+640:            return {
+666:        }));
+670:    useEffect(() => {
+671:        const otherTotals = otherCharges.reduce((acc, c) => ({
+673:            tax: acc.tax + parseSafe(c.gstAmount || c.gst),
+675:        }), { base: 0, tax: 0, total: 0 });
+677:        const newTotals = items.reduce((acc, item) => {
+684:            if (itemTotal === 0 && (itemTaxable !== 0 || itemTax !== 0)) {
+688:            return {
+716:        }, {
+723:        });
+739:    useEffect(() => {
+740:        if (isRestored) {
+745:    const handleHeaderChange = (e) => {
+746:        const { name, value, type, checked } = e.target;
+747:        setHeaderData(prev => ({
+750:        }));
+753:        if (name === 'customerId') {
+755:            if (cust) {
+756:                setHeaderData(prev => ({
+764:                }));
+769:    const handleCurrentItemChange = useCallback((e) => {
+770:        const { name, value } = e.target;
+771:        setCurrentItem(prev => ({ ...prev, [name]: value }));
+776:    const fetchNonBarcodeStock = async (branchId) => {
+777:        if (!branchId || branchId === 'undefined' || branchId === 'null') return;
+778:        try {
+779:            const res = await api.get(`/new-pos/non-barcode-stock?branchId=${branchId}`);
+781:        } catch (error) {
+786:    const aggregatedStock = useMemo(() => {
+787:        const groups = {};
+789:        nonBarcodeStock.forEach(s => {
+791:            if (!groups[key]) {
+792:                groups[key] = {
+801:            groups[key].quantity += (s.quantity || 1);
+802:            groups[key].grossWeight += (s.grossWeight || 0);
+803:            groups[key].stoneWeight += (s.stoneWeight || 0);
+804:            groups[key].netWeight += (s.netWeight || 0);
+806:        });
+808:        // 2. Subtract items currently in the POS grid (draft/restored)
+809:        items.forEach(item => {
+811:            if (groups[key]) {
+818:        });
+820:        return Object.values(groups).filter(g => g.quantity > 0 || g.grossWeight > 0.001);
+823:    const stockShortage = useMemo(() => {
+831:        if (!stockEntry) {
+832:            if (requestedWt > 0) return { type: 'WT', available: 0, unit: 'g' };
+833:            if (requestedQty > 0) return { type: 'QTY', available: 0, unit: 'Pcs' };
+837:        if (requestedQty > stockEntry.quantity) {
+838:            return { type: 'QTY', available: stockEntry.quantity, unit: 'Pcs' };
+840:        if (requestedWt > stockEntry.grossWeight + 0.001) { // Small buffer for floats
+841:            return { type: 'WT', available: stockEntry.grossWeight, unit: 'g' };
+846:    const productOptions = useMemo(() => {
+851:        aggregatedStock.forEach(s => {
+852:            if (!s.hasBarcode && !seenNames.has(s.productName)) {
+853:                opts.push({
+856:                    label: `${s.productName} | Bal: ${s.quantity} ${s.quantity > 1 ? 'Pcs' : 'Pc'} | ${s.grossWeight.toFixed(3)}g`,
+857:                    category: s.categoryName || 'N/A',
+858:                    model: s.modelName || 'N/A',
+859:                    stock: `${s.quantity} Pcs | ${s.grossWeight.toFixed(3)}g`,
+862:                });
+865:        });
+867:        // 2. Add remaining items from Products
+868:        products.forEach(p => {
+869:            if (!p.hasBarcode && !seenNames.has(p.name)) {
+870:                opts.push({
+873:                    label: `${p.name} (No Stock)`,
+874:                    category: p.category?.name || p.categoryName || 'N/A',
+875:                    model: p.productModels?.[0]?.name || 'N/A',
+879:                });
+882:        });
+887:    const handleAddItem = useCallback(() => {
+896:        if (requestedWt > availableWt + 0.001) {
+897:            return toast.error(`Weight exceeds available stock! Max available: ${availableWt.toFixed(3)}g`);
+904:        setItems(prev => [...prev, {
+910:        setCurrentItem({
+924:        });
+930:    const handleGridItemChange = (index, e) => {
+931:        const { name, value, type, checked } = e.target;
+934:        setItems(prevItems => {
+936:            const updatedItem = { ...newItems[index], [name]: val };
+943:            const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
+945:            const calc = calculateLineItem({
+950:            newItems[index] = {
+976:        });
+979:    const handleRemoveItem = async (index) => {
+981:        if (item?.barcode) {
+982:            try {
+984:                await api.post('/barcodes/unlock', { barcode: item.barcode });
+985:            } catch (err) {
+992:    const handleRemoveOtherCharge = (index) => {
+997:    const handleSave = async (overrideStatus = null) => {
+998:        try {
+1004:            if (headerData.isTaxFree) {
+1005:                const { fullName, nationality, passportNumber } = headerData.touristData;
+1006:                if (!fullName || !nationality || !passportNumber) {
+1011:            const finalStatus = overrideStatus || (headerData.isEstimate ? 'ESTIMATE' : 'DRAFT');
+1014:                ? oldGoldItems.reduce((sum, o) => sum + (parseFloat(o.amount) || 0), 0)
+1016:            const payload = {
+1022:                otherCharges: otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0),
+1034:            if (headerData.isTaxFree && finalStatus !== 'ESTIMATE') {
+1035:                try {
+1040:                    // 2. Create Tax Free Transaction
+1041:                    const taxFreeRes = await api.post('/planet/create-taxfree', {
+1045:                    });
+1048:                    const submitRes = await api.post(`/planet/submit/${taxFreeRes.data.id}`);
+1051:                    toast.success(`Tax Free Transaction Registered! Ref: ${planetRef}`);
+1052:                } catch (taxErr) {
+1059:                ? `Sale Approved! Sent to Cash Counter. Ref: ${sale.invoiceNumber}`
+1061:                    ? `Sale Completed! Ref: ${sale.invoiceNumber}`
+1062:                    : `Draft Saved! Ref: ${sale.invoiceNumber}`);
+1067:            setPrintData({ sale: { ...sale, planetReference: planetRef }, company });
+1079:            setHeaderData(prev => ({
+1088:                touristData: {
+1099:            }));
+1101:        } catch (error) {
+1102:            console.error('POS Save Error:', error.response?.data || error.message);
+1103:            const errMsg = error.response?.data?.error || error.response?.data?.message || error.message || "Save Failed";
+1108:    const handleReset = () => {
+1109:        if (items.length > 0 || headerData.customerId) {
+1110:            setConfirmModal({
+1116:                onConfirm: () => {
+1118:                    setConfirmModal(prev => ({ ...prev, isOpen: false }));
+1120:            });
+1121:        } else {
+1126:    const performReset = async () => {
+1128:        for (const item of items) {
+1129:            if (item.barcode) {
+1130:                try {
+1131:                    await api.post('/barcodes/unlock', { barcode: item.barcode });
+1132:                } catch (err) {
+1140:        setHeaderData({
+1147:            salesmanId: salesmen[0]?.id || '',
+1148:            branchId: user?.branchId || branches[0]?.id || '',
+1149:            transactionTypeId: transactionTypes[0]?.id || '',
+1155:            boardRate: company?.dailyRate || '',
+1156:            conv: parseFloat(company?.defaultConv) || 99.5,
+1158:        });
+1173:    const handleEntryKeyDown = (e) => {
+1174:        if (e.key === 'Enter') {
+1180:    const handleBarcodeKeyDown = async (e) => {
+1181:        if (e.key === 'Enter') {
+1185:            if (isReturnMode) {
+1187:                try {
+1188:                    const res = await api.get(`/new-pos/sales/invoice/${code}`);
+1192:                } catch (error) {
+1194:                    toast.error(error.response?.data?.error || "Invoice not found");
+1201:            if (isDuplicate) {
+1209:            try {
+1210:                const res = await api.get(`/new-pos/sku/${code}`);
+1213:                const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
+1216:                const calc = calculateLineItem({
+1219:                }, headerData.globalGstRate, false, headerData.conv || 99.5);
+1221:                const newItem = {
+1224:                    productName: data.productName || 'Unknown',
+1259:                    stones: data.stones || [],
+1284:            } catch (error) {
+1286:                toast.error(error.response?.data?.error || "Scan Failed");
+1294:    const handleReturnItemsAdd = (selectedInvoiceItems) => {
+1295:        const returnItems = selectedInvoiceItems.map(item => {
+1307:            return {
+1309:                productName: item.product?.name || 'Unknown',
+1310:                quantity: -Math.abs(item.quantity || 1),
+1318:                productTouch: item.productTouch || item.purity || 0,
+1319:                baseTouch: item.baseTouch || 0,
+1320:                salesTouch: item.salesTouch || 0,
+1332:                barcode: item.barcodeNo || item.product?.barcode || 'RETURN',
+1336:        });
+1339:        toast.info(`${returnItems.length} return items added`);
+1344:            ref={moduleRef}
+1345:            className={`flex flex-col ${isModuleFullscreen ? 'h-screen p-0 m-0 rounded-none border-0' : 'h-[calc(100vh-245px)] px-4 sm:px-6'} bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transition-all duration-300`}
+1348:                <title>Retail POS | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+1351:            {/* --- HEADER SECTION --- */}
+1352:            <div className={`flex-none bg-white border-b border-gray-200 transition-all duration-300 ease-in-out ${headerCollapsed ? 'h-auto' : ''}`}>
+1353:                {/* Header Actions / Toggle */}
+1354:                <div className="flex items-center justify-between px-3 py-1 bg-gray-100/50 border-b border-gray-200">
+1357:                        {headerCollapsed && headerData.customerName && (
+1359:                                                        <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: theme.primaryColor, ringColor: `${theme.primaryColor}33`, ringWidth: '2px' }}></span>
+1360:                                                        <span className="text-[11px] font-black truncate max-w-[200px]" style={{ color: theme.primaryColor }}>{headerData.customerName}</span>
+1362:                                                        <span className="text-[10px] font-mono font-bold text-gray-600 bg-white px-1.5 rounded border border-gray-200 uppercase tracking-tighter">
+1363:                                                            {headerData.billSeries ? `${headerData.billSeries}/271` : '271'}
+1368:                    <div className="flex items-center gap-2">
+1370:                            onClick={() => toggleFullScreen(moduleRef.current)}
+1371:                            className={`p-1.5 rounded-lg transition-all flex items-center gap-2 border shadow-sm hover:shadow-md ${isModuleFullscreen ? 'bg-amber-50 text-amber-600 border-amber-200' : 'text-gray-400 hover:bg-white hover:text-primary border-transparent hover:border-gray-200'}`}
+1372:                            title={isModuleFullscreen ? "Exit Module Full Screen" : "Module Full Screen"}
+1374:                            {isModuleFullscreen ? <FiMinimize size={14} className="animate-pulse" /> : <FiMaximize size={14} />}
+1375:                            <span className="text-[10px] font-bold uppercase tracking-tighter">{isModuleFullscreen ? 'Exit Focus' : 'Focus'}</span>
+1377:                        <div className="w-[1px] h-4 bg-gray-200 mx-1"></div>
+1379:                            onClick={() => setHeaderCollapsed(!headerCollapsed)}
+1381:                            onMouseEnter={e => e.target.style.color = theme.primaryColor}
+1382:                            onMouseLeave={e => e.target.style.color = '#9ca3af'}
+1383:                            title={headerCollapsed ? "Expand Header" : "Collapse Header"}
+1385:                            {headerCollapsed ? <FaChevronDown size={14} className="rotate-0" /> : <FaChevronDown size={14} className="rotate-180" />}
+1390:                {/* Form Grid */}
+1391:                <div className={`px-3 py-3 bg-gray-50/50 border-b border-gray-200 transition-all duration-300 overflow-hidden ${headerCollapsed ? 'max-h-0 py-0 opacity-0' : 'max-h-[1000px] lg:max-h-[500px] opacity-100'}`}>
+1392:                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
+1393:                        {/* Transaction Metadata Group */}
+1394:                        <div className="col-span-12 grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
+1395:                            <div className="col-span-12 sm:col-span-3">
+1397:                                    <FaLayerGroup style={{ color: `${theme.primaryColor}b3` }} /> Voucher Type
+1401:                                        options={transactionTypes.filter(t => !/pur|chase/i.test(t.name)).map(t => ({ value: t.id, label: t.name }))}
+1402:                                        value={headerData.transactionTypeId}
+1403:                                        onChange={(val) => {
+1405:                                            setHeaderData({
+1409:                                            });
+1412:                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+1413:                                        fixed={true}
+1417:                            <div className="col-span-12 sm:col-span-4">
+1423:                                        options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+1424:                                        value={headerData.branchId?.toString()}
+1425:                                        onChange={(val) => setHeaderData({ ...headerData, branchId: val })}
+1427:                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+1428:                                        disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
+1429:                                        fixed={true}
+1440:                                    value={headerData.billDate}
+1441:                                    onChange={handleHeaderChange}
+1442:                                    className="w-full bg-white border border-gray-300 rounded px-2 h-8 text-[11px] focus:ring-1 focus:ring-primary outline-none transition-shadow"
+1445:                            <div className="col-span-6 sm:col-span-2">
+1447:                                    <FaBarcode style={{ color: `${theme.primaryColor}b3` }} /> No.
+1449:                                <div className="border rounded px-2 h-8 flex items-center text-[11px] font-bold font-mono justify-center sm:justify-start"
+1450:                                     style={{ backgroundColor: `${theme.primaryColor}1a`, borderColor: `${theme.primaryColor}33`, color: theme.primaryColor }}>
+1451:                                    {headerData.billSeries ? `${headerData.billSeries}/271` : '271'}
+1457:                        {/* People & Account Group (Themed Tonal) */}
+1458:                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 bg-indigo-50/30 p-3 rounded-lg border border-indigo-100/50 shadow-sm items-center">
+1459:                            <div className="col-span-12 md:col-span-2">
+1466:                                            options={salesmen.map(s => ({ value: s.id, label: s.name }))}
+1467:                                            value={headerData.salesmanId}
+1468:                                            onChange={(val) => setHeaderData(prev => ({ ...prev, salesmanId: val }))}
+1470:                                            className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+1471:                                            fixed={true}
+1474:                                    {headerData.salesmanId && (() => {
+1477:                                            <div key={headerData.salesmanId} className="flex-none w-7 h-7 rounded-full bg-white border border-indigo-200 flex items-center justify-center overflow-hidden shadow-xs animate-in zoom-in-75 duration-300 ring-2 ring-white ring-offset-1 ring-offset-indigo-50">
+1478:                                                {sm?.profileImage ? (
+1480:                                                        src={`${getServerUrl()}${sm.profileImage}`}
+1481:                                                        alt={sm.name}
+1483:                                                        onError={(e) => {
+1487:                                                            e.target.parentElement.innerHTML = `<span class="text-[10px] font-black text-indigo-600 bg-indigo-50 w-full h-full flex items-center justify-center uppercase">${sm?.name?.[0]}</span>`;
+1491:                                                    <span className="text-[10px] font-black text-indigo-600 bg-indigo-50 w-full h-full flex items-center justify-center uppercase">{sm?.name?.[0]}</span>
+1495:                                    })()}
+1498:                            <div className="col-span-12 md:col-span-3">
+1500:                                    <span className="flex items-center gap-1.5"><FaUserCircle style={{ color: `${theme.primaryColor}b3` }} /> Party Account</span>
+1502:                                        onClick={() => setIsCustomerModalOpen(true)} 
+1504:                                        style={{ color: theme.primaryColor, borderColor: `${theme.primaryColor}33` }}
+1509:                                        options={customers}
+1510:                                        value={headerData.customerId}
+1511:                                        onChange={(val, cust) => {
+1512:                                            setHeaderData({ ...headerData, customerId: val, customerName: cust?.name || '' });
+1517:                                        columns={[
+1518:                                            { label: 'Name', key: 'name' },
+1519:                                            { label: 'Contact', key: 'phone' }
+1521:                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+1522:                                        fixed={true}
+1528:                            {/* Customer Identity Card (The "Blank Space" Utilizer) */}
+1529:                            <div className="col-span-12 md:col-span-7">
+1530:                                {headerData.customerId ? (() => {
+1533:                                        <div className="bg-white border border-indigo-200/60 rounded-lg p-2 flex items-center gap-3 md:gap-4 h-auto md:h-[58px] shadow-sm animate-in fade-in slide-in-from-right-2 duration-300">
+1534:                                            {/* Avatar/Initial */}
+1535:                                            <div className="flex-none w-8 h-8 md:w-10 md:h-10 rounded-full text-white flex items-center justify-center font-bold text-sm md:text-lg shadow-md border-2 border-white ring-2"
+1536:                                                 style={{ backgroundColor: theme.primaryColor, ringColor: `${theme.primaryColor}1a` }}>
+1537:                                                {cust?.name?.[0]?.toUpperCase() || 'C'}
+1540:                                            {/* Details Grid */}
+1542:                                                <div className="col-span-1 sm:col-span-2">
+1543:                                                    <div className="text-[11px] font-black truncate leading-tight flex items-center gap-1" style={{ color: theme.primaryColor }}>
+1544:                                                        {cust?.name} <span className="text-[8px] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-tighter" style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor }}>{cust?.partyType || 'B2C'}</span>
+1546:                                                    <div className="flex flex-wrap items-center gap-2 md:gap-3 mt-0.5">
+1548:                                                            <FaPhone className="text-[9px] text-indigo-400" /> {cust?.phone || '--'}
+1550:                                                        <span className="flex items-center gap-1 text-[10px] text-gray-400 font-medium truncate max-w-[120px]">
+1551:                                                            <FaMapMarkerAlt className="text-[9px] text-primary/40" /> {cust?.city ? `${cust.city}, ${cust.state || ''}` : '--'}
+1557:                                                        <FaWallet size={9} /> Balance
+1565:                                            {/* Secondary Tags/GST */}
+1566:                                            {cust?.gstin && (
+1569:                                                    <div className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border" style={{ color: theme.primaryColor, backgroundColor: `${theme.primaryColor}1a`, borderColor: `${theme.primaryColor}33` }}>{cust.gstin}</div>
+1574:                                })() : (
+1575:                                    <div className="bg-indigo-100/40 border border-dashed border-indigo-200 rounded-lg p-2 h-[58px] flex items-center justify-center">
+1576:                                        <div className="flex items-center gap-2 text-indigo-400">
+1577:                                            <FaUserCircle className="opacity-40" size={20} />
+1584:                            {/* PLANET TAX FREE SECTION */}
+1585:                            {(() => {
+1588:                                const isPlanetEnabled = planetIntegration ? planetIntegration.isActive : (currentBranch?.planetTaxEnabled === true || currentBranch?.planetTaxEnabled === 'true');
+1593:                                    <div className="col-span-12">
+1595:                                            className={`flex flex-col border-2 transition-all duration-300 rounded-xl overflow-hidden ${headerData.isTaxFree ? 'shadow-md' : 'border-gray-100 bg-gray-50/50'}`}
+1596:                                            style={headerData.isTaxFree ? { borderColor: theme.primaryColor, backgroundColor: `${theme.primaryColor}0d` } : {}}
+1598:                                            <div className="flex items-center justify-between px-4 py-2 border-b border-inherit">
+1601:                                                        className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${headerData.isTaxFree ? 'text-white scale-110 shadow-lg' : 'bg-gray-200 text-gray-400'}`}
+1602:                                                        style={headerData.isTaxFree ? { backgroundColor: theme.primaryColor } : {}}
+1604:                                                        <FaGlobe size={16} />
+1608:                                                            className={`text-[11px] font-black uppercase tracking-wider ${headerData.isTaxFree ? '' : 'text-gray-500'}`}
+1609:                                                            style={headerData.isTaxFree ? { color: theme.primaryColor } : {}}
+1615:                                                <div className="flex items-center gap-2">
+1616:                                                    {headerData.isTaxFree && (
+1618:                                                            onClick={() => setTaxFreeCollapsed(!taxFreeCollapsed)}
+1620:                                                            title={taxFreeCollapsed ? "Expand Details" : "Collapse Details"}
+1622:                                                            <FaChevronDown size={14} className={`transition-transform duration-300 ${taxFreeCollapsed ? '' : 'rotate-180'}`} style={{ color: theme.primaryColor }} />
+1629:                                                        checked={headerData.isTaxFree}
+1630:                                                        onChange={(e) => setHeaderData({ ...headerData, isTaxFree: e.target.checked })}
+1632:                                                    <div className={`w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all`} style={headerData.isTaxFree ? { backgroundColor: theme.primaryColor } : {}}></div>
+1637:                                            {headerData.isTaxFree && (!headerData.touristData?.fullName || !headerData.touristData?.nationality || !headerData.touristData?.passportNumber) && (
+1638:                                                <div className="mx-4 mt-2 p-2 bg-red-50 border border-red-100 rounded-lg flex items-center gap-2 text-red-600 animate-in fade-in slide-in-from-top-1 duration-300">
+1639:                                                    <FaExclamationCircle size={14} className="flex-none text-red-500" />
+1644:                                            <div className={`transition-all duration-300 overflow-hidden ${headerData.isTaxFree && !taxFreeCollapsed ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'}`} style={{ maxHeight: headerData.isTaxFree && !taxFreeCollapsed ? '1000px' : '0px' }}>
+1647:                                                        <label className="text-[9px] font-black uppercase" style={{ color: theme.primaryColor }}>Full Name as in Passport</label>
+1651:                                                            style={{ borderColor: `${theme.primaryColor}33` }}
+1652:                                                            onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `2px ${theme.primaryColor}33`; }}
+1653:                                                            onBlur={(e) => { e.target.style.borderColor = `${theme.primaryColor}33`; e.target.style.ring = 'none'; }}
+1655:                                                            value={headerData.touristData?.fullName || ''}
+1656:                                                            onChange={(e) => setHeaderData({ ...headerData, touristData: { ...headerData.touristData, fullName: e.target.value } })}
+1663:                                                            className="w-full bg-white border border-primary/20 rounded-lg px-3 h-9 text-xs focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+1665:                                                            value={headerData.touristData?.nationality || ''}
+1666:                                                            onChange={(e) => setHeaderData({ ...headerData, touristData: { ...headerData.touristData, nationality: e.target.value } })}
+1673:                                                            className="w-full bg-white border border-primary/20 rounded-lg px-3 h-9 text-xs focus:ring-2 focus:ring-primary/20 font-mono font-bold tracking-tight outline-none transition-all"
+1675:                                                            value={headerData.touristData?.passportNumber || ''}
+1676:                                                            onChange={(e) => setHeaderData({ ...headerData, touristData: { ...headerData.touristData, passportNumber: e.target.value } })}
+1683:                                                            className="w-full bg-white border border-primary/20 rounded-lg px-3 h-9 text-xs focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+1684:                                                            value={headerData.touristData?.passportExpiry || ''}
+1685:                                                            onChange={(e) => setHeaderData({ ...headerData, touristData: { ...headerData.touristData, passportExpiry: e.target.value } })}
+1692:                                                            className="w-full bg-white border border-primary/20 rounded-lg px-3 h-9 text-xs focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+1693:                                                            value={headerData.touristData?.dateOfBirth || ''}
+1694:                                                            onChange={(e) => setHeaderData({ ...headerData, touristData: { ...headerData.touristData, dateOfBirth: e.target.value } })}
+1700:                                                            className="w-full bg-white border border-primary/20 rounded-lg px-3 h-9 text-xs focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+1701:                                                            value={headerData.touristData?.gender || 'Male'}
+1702:                                                            onChange={(e) => setHeaderData({ ...headerData, touristData: { ...headerData.touristData, gender: e.target.value } })}
+1713:                                                            className="w-full bg-white border border-primary/20 rounded-lg px-3 h-9 text-xs focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+1715:                                                            value={headerData.touristData?.email || ''}
+1716:                                                            onChange={(e) => setHeaderData({ ...headerData, touristData: { ...headerData.touristData, email: e.target.value } })}
+1723:                                                            className="w-full bg-white border border-primary/20 rounded-lg px-3 h-9 text-xs focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+1725:                                                            value={headerData.touristData?.phone || ''}
+1726:                                                            onChange={(e) => setHeaderData({ ...headerData, touristData: { ...headerData.touristData, phone: e.target.value } })}
+1734:                            })()}
+1740:            {/* --- ACTION BAR --- */}
+1741:            {/* --- ACTION BAR --- */}
+1742:            <div className="flex flex-col sm:flex-row items-center gap-2 px-3 py-2 bg-white border-b border-gray-200 shadow-sm z-10">
+1745:                        ref={barcodeInputRef}
+1746:                        onKeyDown={handleBarcodeKeyDown}
+1747:                        className="w-full border border-gray-300 rounded pl-8 pr-2 h-8 sm:h-7 text-xs outline-none transition-all"
+1748:                        onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `1px ${theme.primaryColor}`; }}
+1749:                        onBlur={(e) => { e.target.style.borderColor = '#d1d5db'; e.target.style.ring = 'none'; }}
+1750:                        placeholder={isReturnMode ? "Invoice No (F2)..." : "Scan SKU (F2)..."}
+1752:                    <FaBarcode className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={12} />
+1754:                <div className="flex items-center gap-2 w-full sm:w-auto justify-end sm:ml-auto">
+1756:                        onClick={() => setShowOtherChargesModal(true)}
+1757:                        className="bg-indigo-50 text-indigo-600 px-4 h-7 rounded hover:bg-indigo-100 font-bold flex items-center gap-2 text-xs transition-colors border border-indigo-200"
+1760:                        <FaLayerGroup size={11} /> CHARGES
+1763:                        onClick={() => setShowOldGoldModal(true)}
+1764:                        className="px-4 h-7 rounded font-bold flex items-center gap-2 text-xs transition-all border"
+1765:                        style={
+1767:                                ? { backgroundColor: theme.primaryColor, color: 'white', borderColor: theme.primaryColor }
+1768:                                : { backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor, borderColor: `${theme.primaryColor}40` }
+1772:                        <FaGem size={11} /> OLD GOLD{oldGoldItems.length > 0 ? ` (???${oldGoldItems.reduce((s,o) => s + parseFloat(o.amount||0),0).toFixed(0)})` : ''}
+1775:                        onClick={handleReset}
+1776:                        className="bg-red-50 text-red-600 px-4 h-7 rounded hover:bg-red-100 font-bold flex items-center gap-2 text-xs transition-colors border border-red-200"
+1778:                        <FaUndo size={11} /> RESET
+1781:                    {!headerData.isEstimate && (
+1783:                            onClick={() => {
+1784:                                setConfirmModal({
+1790:                                    onConfirm: () => {
+1792:                                        setConfirmModal(prev => ({ ...prev, isOpen: false }));
+1794:                                });
+1796:                            className="px-4 h-7 rounded font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"
+1797:                            style={{ backgroundColor: theme.primaryColor, color: 'white' }}
+1798:                            onMouseEnter={e => e.target.style.opacity = '0.9'}
+1799:                            onMouseLeave={e => e.target.style.opacity = '1'}
+1801:                            <FaCheckCircle size={11} /> APPROVE
+1805:                        onClick={() => {
+1806:                            setConfirmModal({
+1812:                                onConfirm: () => {
+1814:                                    setConfirmModal(prev => ({ ...prev, isOpen: false }));
+1816:                            });
+1818:                        className="px-4 h-7 rounded font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"
+1819:                        style={{ backgroundColor: theme.primaryColor, color: 'white' }}
+1820:                        onMouseEnter={e => e.target.style.opacity = '0.9'}
+1821:                        onMouseLeave={e => e.target.style.opacity = '1'}
+1823:                        <FaSave size={11} /> SAVE
+1825:                    <button onClick={() => setPrintData({ items, headerData, totals, company })} className="bg-gray-800 text-white px-3 sm:px-4 h-8 sm:h-7 rounded hover:bg-gray-700 font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"><FaPrint size={11} /> <span className="hidden sm:inline">PRINT</span></button>
+1829:            {/* --- DATA GRID --- */}
+1832:                    <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 sticky top-0 z-10 shadow-sm leading-none">
+1834:                            <th className="px-1 sm:px-2 border-r border-gray-200 w-8 text-center bg-gray-100"></th>
+1835:                            <th className="px-1 sm:px-2 border-r border-gray-200 w-8 sm:w-10 text-center font-semibold text-[10px] sm:text-[11px]">#</th>
+1836:                            <th className="px-2 border-r border-gray-200 font-semibold text-[11px]">Item Name</th>
+1837:                            <th className="px-2 border-r border-gray-200 w-24 font-semibold text-[11px]">Barcode</th>
+1838:                            <th className="px-2 border-r border-gray-200 w-12 text-center font-semibold text-[11px]">Qty</th>
+1839:                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">G.Wt</th>
+1840:                            <th className="px-2 border-r border-gray-200 w-28 text-center font-semibold text-[11px]">Price Spec</th>
+1841:                            <th className="px-2 border-r border-gray-200 w-16 text-right font-semibold text-[11px]">Stone Chg</th>
+1842:                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">N.Wt</th>
+1843:                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">Taxable</th>
+1844:                            <th className="px-2 border-r border-gray-200 w-16 text-right font-semibold text-[11px]">GST</th>
+1845:                            <th className="px-2 w-28 text-right font-bold text-gray-800 text-[11px]">Total Amount</th>
+1849:                        {/* Add Item Trigger Row */}
+1852:                            style={{ backgroundColor: `${theme.primaryColor}10`, borderColor: `${theme.primaryColor}20` }}
+1853:                            onClick={() => setShowBulkItemModal(true)}
+1855:                            <td colSpan={12} className="py-2 px-4">
+1856:                                <div className="flex items-center gap-2" style={{ color: theme.primaryColor }}>
+1863:                        {items.map((item, index) => (
+1864:                            <React.Fragment key={index}>
+1865:                                <tr className="group border-b border-gray-100 min-h-[32px] transition-colors"
+1866:                                    style={{ hover: { backgroundColor: `${theme.primaryColor}0d` } }}
+1871:                                                onClick={() => handleRemoveItem(index)}
+1875:                                                <FaTrash size={10} />
+1877:                                            <div className="cursor-pointer text-gray-400 transition-colors" style={{ hover: { color: theme.primaryColor } }} onClick={() => toggleRow(index)}>
+1878:                                                {expandedRows.has(index) ? <FaChevronUp size={10} /> : <FaChevronDown size={10} />}
+1882:                                    <td className="px-1 text-center text-gray-400 text-[10px]">{index + 1}</td>
+1883:                                    <td className="px-2 font-medium text-gray-800 text-xs py-1">
+1885:                                            <div className="flex items-center gap-2">
+1886:                                                <span className="font-bold">{item.productName}</span>
+1887:                                                {(item.modelImageUrl || item.productImageUrl || item.product?.productModels?.[0]?.imageUrl || item.product?.imageUrl) && (
+1890:                                                        style={{ backgroundColor: theme.primaryColor }}
+1892:                                                        onClick={(e) => {
+1894:                                                            const img = item.modelImageUrl || item.productImageUrl || item.product?.productModels?.[0]?.imageUrl || item.product?.imageUrl;
+1898:                                                        <FaEye size={10} />
+1902:                                            {(item.categoryName || item.modelName || item.product?.category?.name || item.product?.productModels?.[0]?.name) && (
+1904:                                                    {(item.categoryName || item.product?.category?.name) && (
+1905:                                                        <span className="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border border-slate-300 pointer-events-none">
+1906:                                                            {item.categoryName || item.product?.category?.name}
+1909:                                                    {(item.modelName || item.product?.productModels?.[0]?.name) && (
+1911:                                                              style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor, borderColor: `${theme.primaryColor}33` }}>
+1912:                                                            {item.modelName || item.product?.productModels?.[0]?.name}
+1919:                                    <td className="px-2 text-gray-500 font-mono text-[11px]">{item.barcode}</td>
+1920:                                    <td className="px-2 text-center text-xs font-bold">{item.quantity}</td>
+1921:                                    <td className="px-2 text-right font-mono text-xs">{Number(item.grossWeight).toFixed(3)}</td>
+1922:                                    <td className="px-2 text-right font-mono text-[10px] bg-slate-50/50">
+1924:                                            <span className="font-bold text-primary truncate max-w-[100px]">{item.modelMakingSpec || '-'}</span>
+1927:                                    <td className="px-2 text-right font-mono font-bold text-orange-600 text-[11px]">
+1928:                                        {Number(item.stoneCharge || 0).toFixed(0)}
+1930:                                    <td className="px-2 text-right font-mono font-bold text-gray-700 text-xs">
+1931:                                        {Number(item.netWeight).toFixed(3)}
+1933:                                    <td className="px-2 text-right font-mono text-gray-800 text-[11px] font-semibold">
+1934:                                        {parseSafe(item.finalAmount).toFixed(0)}
+1936:                                    <td className="px-2 text-right font-mono text-gray-500 text-[10px]">
+1937:                                        {parseSafe(item.gstAmount).toFixed(0)}
+1939:                                    <td className="px-2 text-right font-black text-xs text-gray-950 bg-slate-50 border-l border-white/50">
+1940:                                        <span>{Number(parseSafe(item.finalAmount) + parseSafe(item.gstAmount)).toFixed(0)}</span>
+1943:                                {/* Expanded Details */}
+1944:                                {expandedRows.has(index) && (
+1945:                                    <tr className="bg-slate-50 border-b border-gray-200">
+1946:                                        <td colSpan="12" className="px-12 py-1.5 bg-slate-50/80">
+1948:                                                {/* Compact Detail Row */}
+1949:                                                <div className="flex items-center gap-6 text-[10px] font-mono text-gray-500 border-b border-gray-200 pb-1">
+1952:                                                        <span className="text-gray-900 font-bold">{Number(item.boardRate || headerData.boardRate).toFixed(0)}</span>
+1954:                                                    <div className="flex gap-1.5 border-l border-gray-200 pl-3">
+1958:                                                            value={item.stoneWeight}
+1959:                                                            onChange={(e) => handleGridItemChange(index, e)}
+1960:                                                            className="w-12 h-4 border border-gray-300 rounded text-right px-1 outline-none"
+1961:                                                            onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `1px ${theme.primaryColor}`; }}
+1962:                                                            onBlur={(e) => { e.target.style.borderColor = '#d1d5db'; e.target.style.ring = 'none'; }}
+1963:                                                            disabled={user?.role !== 'admin'}
+1966:                                                    <div className="flex gap-1.5 border-l border-gray-200 pl-3">
+1970:                                                            value={item.stoneCharge}
+1971:                                                            onChange={(e) => handleGridItemChange(index, e)}
+1973:                                                            onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `1px ${theme.primaryColor}`; }}
+1974:                                                            onBlur={(e) => { e.target.style.borderColor = '#d1d5db'; e.target.style.ring = 'none'; }}
+1975:                                                            disabled={user?.role !== 'admin'}
+1978:                                                    <div className="flex gap-1.5 border-l border-gray-200 pl-3 text-gray-400">
+1980:                                                        <span className="font-bold">???{Number(item.makingCharge).toFixed(0)}</span>
+1984:                                                {/* Calculation Breakdown Grid - Rearranged to 3-column Layout */}
+1986:                                                    {/* Column 1: Metal Valuation Breakdown */}
+1987:                                                    <div className="space-y-2 bg-white/30 p-2 rounded border border-gray-100 shadow-sm">
+1989:                                                        <div className="grid grid-cols-2 gap-3">
+1990:                                                            <div className="bg-green-50 px-3 py-2 rounded-xl border border-green-200/50 shadow-sm transition-all hover:bg-green-100/50">
+1993:                                                                    Metal Rate (Tch: {item.productTouch})
+1995:                                                                <div className="text-gray-900 font-bold text-xs">???{Number(item.metalRate || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+1997:                                                            <div className="px-3 py-2 rounded-xl border transition-all shadow-sm hover:brightness-105"
+1998:                                                                 style={{ backgroundColor: `${theme.primaryColor}1a`, borderColor: `${theme.primaryColor}33` }}>
+1999:                                                                <div className="text-[9px] uppercase font-black mb-1 flex items-center gap-1.5" style={{ color: theme.primaryColor }}>
+2003:                                                                <div className="text-gray-950 font-black text-xs">???{Number(item.metalValue || (item.metalRate * item.netWeight)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+2006:                                                        {item.useTouchCalculation && (
+2007:                                                            <div className="bg-purple-50 px-2.5 py-1.5 rounded border border-purple-100 flex items-center justify-between text-[9px]">
+2010:                                                                    <span className="font-bold text-gray-800">{Number(item.mcPure || 0).toFixed(4)}</span>
+2012:                                                                <div className="h-4 w-px bg-purple-200" />
+2015:                                                                    <span className="font-bold text-gray-800">{Number(item.mcPr || 0).toFixed(2)}%</span>
+2021:                                                    {/* Column 2: Making Charge Configuration */}
+2022:                                                    <div className="space-y-3 p-3 rounded-2xl border shadow-sm flex flex-col transition-all"
+2023:                                                         style={{ backgroundColor: `${theme.primaryColor}08`, borderColor: `${theme.primaryColor}15` }}>
+2024:                                                        <div className="flex items-center justify-between border-b pb-2 mb-1"
+2025:                                                             style={{ borderBottomColor: `${theme.primaryColor}20` }}>
+2026:                                                            <div className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2"
+2027:                                                                 style={{ color: theme.primaryColor }}>
+2028:                                                                <div className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: theme.primaryColor }}></div>
+2029:                                                                2. Making Details
+2031:                                                            <div className="text-[7px] px-2 py-0.5 rounded-full font-bold border uppercase"
+2032:                                                                 style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor, borderColor: `${theme.primaryColor}30` }}>
+2033:                                                                {item.useTouchCalculation ? 'Touch based' : (parseFloat(item.mrpRate) > 0 ? 'MRP Mode' : 'Standard')}
+2036:                                                        <div className="grid grid-cols-2 gap-3 flex-1 px-1">
+2038:                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tight" style={{ color: `${theme.primaryColor}99` }}>Making %</span>
+2040:                                                                    <div className="relative group flex items-center gap-2">
+2043:                                                                            value={item.makingChargePercent}
+2044:                                                                            onChange={(e) => handleGridItemChange(index, e)}
+2045:                                                                            className="flex-1 h-8 border border-gray-200 rounded-lg px-3 min-w-0 outline-none text-[12px] bg-white font-mono font-bold text-right shadow-inner transition-all disabled:bg-gray-50 disabled:text-gray-400"
+2046:                                                                            style={{ focusRingColor: `${theme.primaryColor}40` }}
+2047:                                                                            onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.boxShadow = `0 0 0 2px ${theme.primaryColor}20`; }}
+2048:                                                                            onBlur={(e) => { e.target.style.borderColor = '#e5e7eb'; e.target.style.boxShadow = 'none'; }}
+2049:                                                                            disabled={isGridFieldDisabled(item, 'MAKING')}
+2052:                                                                        {user?.role !== 'admin' && !approvedBarcodes.includes(item.barcodeNo) && !item.useTouchCalculation && (
+2054:                                                                                onClick={() => {
+2055:                                                                                    setEditRequestData({ 
+2061:                                                                                        proposedMaking: {
+2066:                                                                                    });
+2069:                                                                                className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-400 hover:text-primary hover:border-primary transition-all shadow-sm"
+2072:                                                                                <FaLock size={12} />
+2075:                                                                        <div className="absolute left-2 top-1/2 -translate-y-1/2 w-1 h-3 rounded-full transition-colors"
+2076:                                                                             style={{ backgroundColor: `${theme.primaryColor}30` }}></div>
+2078:                                                                    <div className="absolute left-2 top-1/2 -translate-y-1/2 w-1 h-3 rounded-full transition-colors"
+2079:                                                                         style={{ backgroundColor: `${theme.primaryColor}30` }}></div>
+2083:                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tight" style={{ color: `${theme.primaryColor}99` }}>MC Per Gram</span>
+2087:                                                                        value={item.makingCharge}
+2088:                                                                        onChange={(e) => handleGridItemChange(index, e)}
+2089:                                                                        className="w-full h-8 border border-gray-200 rounded-lg px-3 outline-none text-[12px] bg-white font-mono font-bold text-right shadow-inner transition-all disabled:bg-gray-50 disabled:text-gray-400"
+2090:                                                                        onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.boxShadow = `0 0 0 2px ${theme.primaryColor}20`; }}
+2091:                                                                        onBlur={(e) => { e.target.style.borderColor = '#e5e7eb'; e.target.style.boxShadow = 'none'; }}
+2092:                                                                        disabled={user?.role !== 'admin' || item.useTouchCalculation}
+2095:                                                                    <div className="absolute left-2 top-1/2 -translate-y-1/2 w-1 h-3 rounded-full transition-colors"
+2096:                                                                         style={{ backgroundColor: `${theme.primaryColor}30` }}></div>
+2100:                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tight" style={{ color: `${theme.primaryColor}99` }}>Fixed Piece</span>
+2104:                                                                        value={item.makingChargeFixed}
+2105:                                                                        onChange={(e) => handleGridItemChange(index, e)}
+2106:                                                                        className="w-full h-8 border border-gray-200 rounded-lg px-3 outline-none text-[12px] bg-white font-mono font-bold text-right shadow-inner transition-all disabled:bg-gray-50 disabled:text-gray-400"
+2107:                                                                        onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.boxShadow = `0 0 0 2px ${theme.primaryColor}20`; }}
+2108:                                                                        onBlur={(e) => { e.target.style.borderColor = '#e5e7eb'; e.target.style.boxShadow = 'none'; }}
+2109:                                                                        disabled={user?.role !== 'admin' || item.useTouchCalculation}
+2112:                                                                    <div className="absolute left-2 top-1/2 -translate-y-1/2 w-1 h-3 rounded-full transition-colors"
+2113:                                                                         style={{ backgroundColor: `${theme.primaryColor}30` }}></div>
+2117:                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tight" style={{ color: `${theme.primaryColor}99` }}>MRP Rate</span>
+2121:                                                                        value={item.mrpRate}
+2122:                                                                        onChange={(e) => handleGridItemChange(index, e)}
+2123:                                                                        className="flex-1 h-8 border border-gray-200 rounded-lg px-3 min-w-0 outline-none text-[12px] bg-white font-mono font-bold text-right shadow-inner transition-all disabled:bg-gray-50 disabled:text-gray-400"
+2124:                                                                        onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.boxShadow = `0 0 0 2px ${theme.primaryColor}20`; }}
+2125:                                                                        onBlur={(e) => { e.target.style.borderColor = '#e5e7eb'; e.target.style.boxShadow = 'none'; }}
+2126:                                                                        disabled={user?.role !== 'admin' || item.useTouchCalculation}
+2131:                                                                        onClick={() => handleGridItemChange(index, { target: { name: 'isMrpTaxInclusive', value: !item.isMrpTaxInclusive, type: 'checkbox', checked: !item.isMrpTaxInclusive } })}
+2132:                                                                        className={`h-8 px-2 rounded-lg border font-black text-[8px] uppercase transition-all shadow-sm ${item.isMrpTaxInclusive ? 'text-white' : 'bg-white text-slate-400 border-gray-200 hover:bg-slate-50'}`}
+2133:                                                                        style={item.isMrpTaxInclusive ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}
+2134:                                                                        disabled={user?.role !== 'admin' || item.useTouchCalculation}
+2136:                                                                        {item.isMrpTaxInclusive ? 'Incl' : 'Excl'}
+2138:                                                                    <div className="absolute left-2 top-1/2 -translate-y-1/2 w-0.5 h-3 rounded-full transition-colors"
+2139:                                                                         style={{ backgroundColor: `${theme.primaryColor}30` }}></div>
+2145:                                                    {/* Column 3: Final Integration & Summary */}
+2147:                                                        <div className="bg-blue-50/50 px-3 py-3 rounded-2xl border border-blue-100 shadow-sm flex-1 flex flex-col">
+2148:                                                            <div className="text-[10px] text-blue-600 font-black uppercase mb-2 border-b border-blue-100/50 pb-2 flex items-center gap-2">
+2149:                                                                <div className="w-2 h-2 rounded-full bg-blue-400"></div>
+2152:                                                            <div className="space-y-2.5 flex-1">
+2153:                                                                <div className="flex justify-between items-center bg-teal-50/80 px-3 py-2 rounded-xl border border-teal-100/50 shadow-sm transition-all hover:bg-teal-100/50">
+2155:                                                                    <span className="text-gray-900 font-black text-xs">???{Number(item.mcPerGramValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+2157:                                                                <div className="flex justify-between items-center bg-white px-3 py-2 rounded-xl border border-blue-100/30 shadow-sm">
+2159:                                                                    <span className="text-gray-900 font-bold text-xs">???{Number(item.finalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+2163:                                                        <div className="px-4 py-3 rounded-2xl shadow-xl text-white transform hover:scale-[1.02] transition-all" style={{ backgroundColor: theme.primaryColor, borderColor: theme.primaryColor, borderStyle: 'solid', borderWidth: '1px' }}>
+2164:                                                            <div className="flex flex-col gap-2">
+2168:                                                                        GST ({item.gstRate}%)
+2170:                                                                    <div className="text-[10px] font-bold">???{Number(item.gstAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+2172:                                                                <div className="border-t border-white/20 pt-2 flex items-center justify-between">
+2174:                                                                    <span className="text-[16px] font-black tracking-tight drop-shadow-sm">???{(Number(item.finalAmount || 0) + Number(item.gstAmount || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+2181:                                                {/* Stones Table Section */}
+2182:                                                {item.stones && item.stones.length > 0 && (
+2183:                                                    <div className="mt-2 border border-gray-200 rounded overflow-hidden">
+2185:                                                            <thead className="bg-slate-200/50 text-slate-500 font-bold uppercase tracking-tighter text-[8px]">
+2187:                                                                    <th className="px-2 py-1">Stone</th>
+2188:                                                                    <th className="px-2 py-1 text-right">Pcs</th>
+2189:                                                                    <th className="px-2 py-1 text-right">Weight</th>
+2190:                                                                    <th className="px-2 py-1 text-center">Unit</th>
+2191:                                                                    <th className="px-2 py-1 text-right">Rate</th>
+2192:                                                                    <th className="px-2 py-1 text-right">Amount</th>
+2193:                                                                    <th className="px-2 py-1 text-left">Description</th>
+2197:                                                                {item.stones.map((st, sIndex) => (
+2198:                                                                    <tr key={sIndex}>
+2199:                                                                        <td className="px-2 py-1 font-bold text-slate-700">{st.stone?.name || 'Stone'}</td>
+2200:                                                                        <td className="px-2 py-1 text-right">{st.pieces}</td>
+2201:                                                                        <td className="px-2 py-1 text-right">{Number(st.weight).toFixed(3)}</td>
+2202:                                                                        <td className="px-2 py-1 text-center text-slate-400 capitalize">{st.unit}</td>
+2203:                                                                        <td className="px-2 py-1 text-right">???{Number(st.rate).toFixed(0)}</td>
+2204:                                                                        <td className="px-2 py-1 text-right font-bold" style={{ color: theme.primaryColor }}>???{Number(st.amount).toFixed(0)}</td>
+2205:                                                                        <td className="px-2 py-1 text-slate-400 truncate max-w-[100px]">{st.description}</td>
+2213:                                                {/* Tax Footer */}
+2214:                                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[10px] font-mono border-t border-gray-200 pt-1">
+2217:                                                            <span className="uppercase font-bold mr-1">GST ({item.gstRate}%):</span>
+2218:                                                            <span className="font-bold tracking-tight" style={{ color: theme.primaryColor }}>???{Number(item.gstAmount || 0).toFixed(2)}</span>
+2220:                                                        <div className="flex gap-3 text-gray-400 text-[9px] border-l border-gray-200 pl-3">
+2221:                                                            {item.isInterState ? (
+2222:                                                                <span style={{ color: theme.primaryColor }}>IGST: {Number(item.igstAmount || 0).toFixed(2)}</span>
+2225:                                                                    <span>CGST: {Number(item.cgstAmount || 0).toFixed(2)}</span>
+2226:                                                                    <span>SGST: {Number(item.sgstAmount || 0).toFixed(2)}</span>
+2232:                                                        Formula: Metal + Making + Stone ({Number(item.stoneCharge || 0).toFixed(2)})
+2242:                        {/* Other Charges Rows */}
+2243:                        {otherCharges.map((charge, cIndex) => (
+2244:                            <tr key={`charge-${cIndex}`} className="group border-b min-h-[32px] transition-colors italic"
+2245:                                style={{ backgroundColor: `${theme.primaryColor}0d`, borderColor: `${theme.primaryColor}1a` }}>
+2246:                                <td className="px-2 text-center relative" style={{ color: `${theme.primaryColor}99` }}>
+2248:                                        onClick={() => handleRemoveOtherCharge(cIndex)}
+2251:                                        <FaTrash size={9} />
+2254:                                        <FaCog size={10} className="animate-spin-slow" />
+2257:                                <td className="px-2 text-center text-indigo-300 text-[10px] uppercase font-bold">Chg</td>
+2258:                                <td className="px-2 py-1">
+2260:                                        <span className="font-bold text-xs tracking-tight" style={{ color: theme.primaryColor }}>{charge.name}</span>
+2261:                                        <span className="text-[9px] font-bold uppercase tracking-tighter" style={{ color: `${theme.primaryColor}66` }}>Service / Other Charge</span>
+2264:                                <td className="px-2 text-indigo-400 font-mono text-[10px]">{charge.hsn || '--'}</td>
+2265:                                <td className="px-2 text-center text-xs font-bold text-gray-700">{charge.quantity}</td>
+2266:                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+2267:                                <td className="px-2 text-right font-mono text-indigo-600 font-bold text-[11px]">{Number(charge.rate).toFixed(0)}</td>
+2268:                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+2269:                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+2270:                                <td className="px-2 text-right font-mono text-gray-700 font-bold text-[11px]">
+2271:                                    {Number(charge.amount).toFixed(0)}
+2273:                                <td className="px-2 text-right font-mono text-indigo-500 font-bold text-[10px]">
+2274:                                    {Number(charge.gstAmount).toFixed(0)}
+2276:                                <td className="px-2 text-right font-black relative group text-xs text-indigo-900 bg-indigo-50/40">
+2277:                                    <span>{Number(charge.total).toFixed(0)}</span>
+2282:                        {/* Old Gold Rows - shown like return lines */}
+2283:                        {oldGoldItems.length > 0 && oldGoldItems.map((og, ogIndex) => (
+2284:                            <tr key={`og-${ogIndex}`}
+2285:                                className="group border-b min-h-[32px] transition-colors italic"
+2286:                                style={{ backgroundColor: `${theme.primaryColor}08`, borderColor: `${theme.primaryColor}20` }}
+2288:                                {/* Delete on LEFT side */}
+2289:                                <td className="px-2 text-center relative">
+2291:                                        onClick={() => setOldGoldItems(prev => prev.filter((_, i) => i !== ogIndex))}
+2294:                                        <FaTrash size={9} />
+2296:                                    <span className="group-hover:hidden" style={{ color: theme.primaryColor }}>
+2297:                                        <FaGem size={10} />
+2300:                                <td className="px-2 text-center text-[10px] uppercase font-bold" style={{ color: `${theme.primaryColor}90` }}>
+2301:                                    {oldGoldMode === 'EXCHANGE' ? 'Exch' : 'Cash'}
+2303:                                <td className="px-2 py-1" colSpan={2}>
+2305:                                        <span className="font-bold text-xs tracking-tight" style={{ color: theme.primaryColor }}>
+2306:                                            {og.description || 'Old Gold Item'}
+2308:                                        <span className="text-[9px] font-bold uppercase tracking-tighter" style={{ color: `${theme.primaryColor}80` }}>
+2309:                                            OLD GOLD ??? {oldGoldMode === 'EXCHANGE' ? 'Exchange (Bill Deduction)' : 'Cash Purchase'}
+2313:                                <td className="px-2 text-center text-xs font-bold text-gray-500">1</td>
+2314:                                <td className="px-2 text-right font-mono text-gray-600 font-bold text-[11px]">
+2315:                                    {Number(og.grossWeight || 0).toFixed(3)}
+2317:                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+2318:                                <td className="px-2 text-right font-mono text-gray-600 font-bold text-[11px]">
+2319:                                    {Number(og.netWeight || 0).toFixed(3)}
+2321:                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+2322:                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
+2323:                                <td className="px-2 text-right font-mono font-bold text-[11px]" style={{ color: theme.primaryColor }}>
+2324:                                    -{Number(og.amount || 0).toFixed(0)}
+2326:                                <td className="px-2 text-right font-black text-xs" style={{ backgroundColor: `${theme.primaryColor}10`, color: theme.primaryColor }}>
+2327:                                    <span className="font-mono">-{Number(og.amount || 0).toFixed(0)}</span>
+2336:            {/* --- FOOTER SECTION --- */}
+2337:                <div className={`flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-4 py-3 overflow-hidden shadow-lg ${isFullscreen ? 'rounded-none mx-0 mb-0' : 'rounded-b-2xl mx-2 mb-2'}`} style={{ backgroundColor: theme.primaryColor, color: 'white', borderColor: `${theme.primaryColor}20` }}>
+2338:                    <div className="flex flex-wrap gap-2 items-center mb-3 lg:mb-0">
+2339:                        {/* Weights */}
+2340:                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
+2341:                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Gross</div>
+2342:                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.grossWeight.toFixed(3)}</div>
+2344:                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
+2345:                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Net</div>
+2346:                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.netWeight.toFixed(3)}</div>
+2348:                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
+2349:                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Stone</div>
+2350:                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.stoneWeight.toFixed(3)}</div>
+2352:                        <div className="flex border border-white/20 rounded overflow-hidden h-8 border-yellow-400/30">
+2353:                            <div className="bg-yellow-400/20 px-2 flex items-center border-r border-yellow-400/20 text-[9px] sm:text-[10px] font-bold text-yellow-100 uppercase">Pure</div>
+2354:                            <div className="bg-yellow-400/10 px-2 flex items-center text-[11px] sm:text-[12px] font-black text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.pureWeight.toFixed(3)}</div>
+2357:                        {/* Taxable & GST */}
+2358:                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
+2359:                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Taxable</div>
+2360:                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[80px] sm:min-w-[90px] justify-end font-mono">???{totals.salesTaxable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+2363:                        {totals.returnTaxable > 0 && (
+2365:                                <div className="bg-red-500/30 px-2 flex items-center border-r border-red-300/30 text-[9px] sm:text-[10px] font-bold text-white uppercase">Return</div>
+2366:                                <div className="bg-white/10 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[70px] sm:min-w-[80px] justify-end font-mono">-???{totals.returnTaxable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+2370:                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
+2371:                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">
+2372:                                {totals.totalIgst > 0 ? 'IGST' : 'GST'}
+2374:                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[60px] sm:min-w-[70px] justify-end font-mono">
+2375:                                ???{totals.totalTax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+2379:                        {/* Net Payable - High Contrast */}
+2380:                        <div className="flex border border-white/40 rounded overflow-hidden h-8 shadow-lg ring-1 ring-white/20">
+2381:                            <div className="bg-white/20 px-2 flex items-center border-r border-white/20 text-[9px] sm:text-[10px] font-bold uppercase text-white">
+2384:                            <div className="bg-white px-3 flex items-center text-[11px] font-bold font-mono" style={{ color: theme.primaryColor }}>
+2385:                                ???{totals.grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+2389:                        {/* Old Gold Deduction Display - only in EXCHANGE mode */}
+2390:                        {oldGoldItems.length > 0 && oldGoldMode === 'EXCHANGE' && (() => {
+2391:                            const ogAmt = oldGoldItems.reduce((s,o) => s + parseFloat(o.amount||0), 0);
+2394:                                    <div className="bg-yellow-400/30 px-2 flex items-center border-r border-yellow-300/30 text-[9px] sm:text-[10px] font-bold text-yellow-100 uppercase">Old Gold</div>
+2395:                                    <div className="bg-yellow-300/10 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[70px] sm:min-w-[80px] justify-end font-mono">-???{ogAmt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+2398:                        })()}
+2401:                    <div className="text-right flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-5 border-t border-white/10 pt-2 lg:pt-0 lg:border-t-0">
+2402:                        {(() => {
+2404:                                ? oldGoldItems.reduce((s, o) => s + parseFloat(o.amount || 0), 0)
+2411:                                        {isRefund ? 'Refund Due to Customer' : 'Net Balance Due'}
+2413:                                    <div className="text-xl sm:text-2xl font-bold font-mono leading-none tracking-tight text-white drop-shadow-sm">
+2414:                                        {isRefund ? '-' : ''}???{Math.abs(netBalance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+2418:                        })()}
+2424:                isOpen={isCustomerModalOpen}
+2425:                onClose={() => setIsCustomerModalOpen(false)}
+2426:                onSuccess={handleCustomerAdded}
+2429:                isOpen={returnModalOpen}
+2430:                onClose={() => setReturnModalOpen(false)}
+2431:                invoice={fetchedReturnInvoice}
+2432:                onAddItems={handleReturnItemsAdd}
+2435:            {/* Hidden Print Component */}
+2437:                {printData && company && (
+2439:                        ref={printRef}
+2440:                        data={printData.sale ? printData : {
+2441:                            sale: {
+2443:                                items: (printData.items || []).map(i => ({
+2449:                                })),
+2450:                                totalAmount: printData.totals?.grandTotal || 0, // Net Payable
+2451:                                subTotal: printData.totals?.totalAmount || 0, // Total Taxable
+2452:                                taxAmount: printData.totals?.totalTax || 0,
+2453:                                discountAmount: printData.headerData?.discountAmount || 0,
+2454:                                roundOffAmount: printData.headerData?.roundOffAmount || 0,
+2455:                                paidAmount: printData.headerData?.paidAmount || 0,
+2456:                                balanceAmount: (printData.totals?.grandTotal || 0) - (printData.headerData?.paidAmount || 0),
+2457:                                invoiceNumber: (printData.headerData?.billSeries || 'MAIN') + '-' + (printData.headerData?.id || 'DRAFT'),
+2458:                                saleDate: printData.headerData?.billDate || new Date().toISOString(),
+2459:                                salesman: { name: salesmen.find(s => s.id === parseInt(printData.headerData?.salesmanId))?.name || 'ADMIN' }
+2466:            {/* Image Preview Modal with Lens Zoom */}
+2467:            {
+2469:                    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setViewingImage(null)}>
+2470:                        <div className="bg-white rounded-xl shadow-2xl p-4 relative max-w-xl w-full overflow-hidden" onClick={e => e.stopPropagation()}>
+2472:                                onClick={() => setViewingImage(null)}
+2473:                                className="absolute top-3 right-3 p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors z-[210] shadow-sm"
+2475:                                <FaTimes size={14} className="text-gray-600" />
+2479:                                <div className="flex items-center gap-2 border-b pb-2">
+2480:                                    <FaSearchPlus style={{ color: theme.primaryColor }} />
+2484:                                {/* ZOOM CONTAINER */}
+2487:                                    onMouseEnter={() => setShowLens(true)}
+2488:                                    onMouseLeave={() => setShowLens(false)}
+2489:                                    onMouseMove={(e) => {
+2490:                                        const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+2493:                                        setZoomPos({ x, y });
+2497:                                        src={getServerUrl(viewingImage)}
+2502:                                    {/* LENS EFFECT */}
+2503:                                    {showLens && (
+2505:                                            className="absolute pointer-events-none border-2 border-white/80 rounded-full shadow-2xl"
+2506:                                            style={{
+2509:                                                top: `${zoomPos.y}%`,
+2510:                                                left: `${zoomPos.x}%`,
+2512:                                                backgroundImage: `url(${getServerUrl(viewingImage)})`,
+2514:                                                backgroundPosition: `${zoomPos.x}% ${zoomPos.y}%`,
+2516:                                                zIndex: 20
+2522:                                <div className="flex justify-between items-center px-2">
+2524:                                    <div className="flex items-center gap-1.5" style={{ color: theme.primaryColor }}>
+2525:                                        <FaSearchPlus size={10} />
+2534:            {/* Confirmation Modal */}
+2536:                isOpen={confirmModal.isOpen}
+2537:                onClose={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+2538:                onConfirm={confirmModal.onConfirm}
+2539:                title={confirmModal.title}
+2540:                message={confirmModal.message}
+2541:                variant={confirmModal.variant}
+2542:                confirmLabel={confirmModal.confirmLabel}
+2545:            {
+2548:                        isOpen={showOtherChargesModal}
+2549:                        onClose={() => setShowOtherChargesModal(false)}
+2550:                        onSave={(charges) => {
+2554:                        initialCharges={otherCharges}
+2558:            {
+2561:                        isOpen={showOldGoldModal}
+2562:                        onClose={() => setShowOldGoldModal(false)}
+2563:                        onSave={(items, mode) => {
+2565:                            setOldGoldMode(mode || 'EXCHANGE');
+2568:                        initialItems={oldGoldItems}
+2569:                        initialMode={oldGoldMode}
+2570:                        boardRate={headerData.boardRate}
+2574:            {
+2577:                        isOpen={showBulkItemModal}
+2578:                        onClose={() => setShowBulkItemModal(false)}
+2579:                        onAdd={() => {
+2582:                        currentItem={currentItem}
+2583:                        setCurrentItem={setCurrentItem}
+2584:                        handleCurrentItemChange={handleCurrentItemChange}
+2585:                        liveItem={liveItem}
+2586:                        stockShortage={stockShortage}
+2587:                        productOptions={productOptions}
+2588:                        aggregatedStock={aggregatedStock}
+2589:                        headerData={headerData}
+2593:            {/* POS Edit Request Modal */}
+2594:            <Transition appear show={isEditRequestModalOpen} as={Fragment}>
+2595:                <Dialog as="div" className="relative z-[9999]" onClose={() => setIsEditRequestModalOpen(false)}>
+2597:                        as={Fragment}
+2601:                        leave="ease-in duration-200"
+2611:                                as={Fragment}
+2615:                                leave="ease-in duration-200"
+2619:                                <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-3xl bg-white p-6 text-left align-middle shadow-2xl transition-all border border-slate-100">
+2622:                                            <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-inner" style={{ backgroundColor: `${theme.primaryColor}15` }}>
+2623:                                                <MdRequestQuote style={{ color: theme.primaryColor }} size={20} />
+2629:                                                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Edit Permission for {editRequestData.field}</p>
+2632:                                        <button onClick={() => setIsEditRequestModalOpen(false)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
+2633:                                            <FaTimes size={18} />
+2638:                                        <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+2639:                                            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Item Details</p>
+2642:                                                <span className="text-sm font-black text-slate-700">{editRequestData.barcodeNo}</span>
+2647:                                            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 px-1">Reason for Edit</label>
+2649:                                                className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium placeholder:text-slate-300"
+2652:                                                value={editRequestData.reason}
+2653:                                                onChange={(e) => setEditRequestData({ ...editRequestData, reason: e.target.value })}
+2661:                                            className="flex-1 px-6 py-3.5 rounded-2xl bg-slate-100 text-slate-600 text-sm font-black hover:bg-slate-200 transition-all active:scale-95"
+2662:                                            onClick={() => setIsEditRequestModalOpen(false)}
+2668:                                            style={{ backgroundColor: theme.primaryColor }}
+2669:                                            className="flex-[2] px-6 py-3.5 rounded-2xl text-white text-sm font-black shadow-lg shadow-primary/20 hover:brightness-110 transition-all active:scale-95 flex items-center justify-center gap-2"
+2670:                                            onClick={handleRequestEdit}
+2672:                                            <FiSend size={18} />

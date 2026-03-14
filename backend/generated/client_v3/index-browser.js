@@ -154,7 +154,8 @@ exports.Prisma.BranchScalarFieldEnum = {
   finessDeductPercent: 'finessDeductPercent',
   insuranceLimit: 'insuranceLimit',
   barcodePrinter: 'barcodePrinter',
-  insuranceLogoUrl: 'insuranceLogoUrl'
+  insuranceLogoUrl: 'insuranceLogoUrl',
+  planetTaxEnabled: 'planetTaxEnabled'
 };
 
 exports.Prisma.CalculationProfileScalarFieldEnum = {
@@ -227,6 +228,31 @@ exports.Prisma.CompanyProfileScalarFieldEnum = {
   defaultConv: 'defaultConv'
 };
 
+exports.Prisma.TaxFreeTransactionScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  touristId: 'touristId',
+  totalAmount: 'totalAmount',
+  vatAmount: 'vatAmount',
+  refundEligibleAmount: 'refundEligibleAmount',
+  planetReferenceNumber: 'planetReferenceNumber',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PlanetConfigScalarFieldEnum = {
+  id: 'id',
+  merchantId: 'merchantId',
+  terminalId: 'terminalId',
+  apiKey: 'apiKey',
+  outletId: 'outletId',
+  countryCode: 'countryCode',
+  vatRate: 'vatRate',
+  serviceFee: 'serviceFee',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.StateScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -255,10 +281,26 @@ exports.Prisma.CustomerScalarFieldEnum = {
   gstin: 'gstin',
   partyType: 'partyType',
   area: 'area',
+  nationality: 'nationality',
+  community: 'community',
+  language: 'language',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   branchId: 'branchId',
   priceLevelId: 'priceLevelId'
+};
+
+exports.Prisma.TouristCustomerScalarFieldEnum = {
+  id: 'id',
+  fullName: 'fullName',
+  nationality: 'nationality',
+  passportNumber: 'passportNumber',
+  passportExpiry: 'passportExpiry',
+  dateOfBirth: 'dateOfBirth',
+  gender: 'gender',
+  email: 'email',
+  phone: 'phone',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.SupplierScalarFieldEnum = {
@@ -382,6 +424,7 @@ exports.Prisma.PurchaseItemScalarFieldEnum = {
   grossWeight: 'grossWeight',
   stoneWeight: 'stoneWeight',
   netWeight: 'netWeight',
+  platinumWeight: 'platinumWeight',
   purity: 'purity',
   pureWeight: 'pureWeight',
   makingCharges: 'makingCharges',
@@ -498,6 +541,20 @@ exports.Prisma.SaleEditRequestScalarFieldEnum = {
   status: 'status',
   reason: 'reason',
   adminNote: 'adminNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PosEditRequestScalarFieldEnum = {
+  id: 'id',
+  barcodeNo: 'barcodeNo',
+  requestedById: 'requestedById',
+  adminId: 'adminId',
+  status: 'status',
+  reason: 'reason',
+  proposedRate: 'proposedRate',
+  proposedMaking: 'proposedMaking',
+  branchId: 'branchId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -784,7 +841,8 @@ exports.Prisma.LeadScalarFieldEnum = {
   response: 'response',
   address: 'address',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  branchId: 'branchId'
 };
 
 exports.Prisma.CRMStageScalarFieldEnum = {
@@ -808,7 +866,8 @@ exports.Prisma.DealScalarFieldEnum = {
   leadId: 'leadId',
   assignedTo: 'assignedTo',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  branchId: 'branchId'
 };
 
 exports.Prisma.CRMTaskScalarFieldEnum = {
@@ -822,7 +881,8 @@ exports.Prisma.CRMTaskScalarFieldEnum = {
   dealId: 'dealId',
   assignedTo: 'assignedTo',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  branchId: 'branchId'
 };
 
 exports.Prisma.MissPunchRequestScalarFieldEnum = {
@@ -1038,6 +1098,10 @@ exports.Prisma.WhatsAppSettingScalarFieldEnum = {
   isSchemeRegistrationActive: 'isSchemeRegistrationActive',
   emiReceiptTemplate: 'emiReceiptTemplate',
   isEmiReceiptActive: 'isEmiReceiptActive',
+  schemeCloseOtpTemplate: 'schemeCloseOtpTemplate',
+  isSchemeCloseOtpActive: 'isSchemeCloseOtpActive',
+  managementPhone: 'managementPhone',
+  branchId: 'branchId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -1174,7 +1238,38 @@ exports.Prisma.OldGoldItemScalarFieldEnum = {
   touch: 'touch',
   pureWeight: 'pureWeight',
   rate: 'rate',
-  amount: 'amount'
+  amount: 'amount',
+  categoryId: 'categoryId'
+};
+
+exports.Prisma.OldGoldSaleScalarFieldEnum = {
+  id: 'id',
+  invoiceNumber: 'invoiceNumber',
+  customerId: 'customerId',
+  supplierId: 'supplierId',
+  saleDate: 'saleDate',
+  totalAmount: 'totalAmount',
+  totalPureWeight: 'totalPureWeight',
+  remarks: 'remarks',
+  status: 'status',
+  branchId: 'branchId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.OldGoldSaleItemScalarFieldEnum = {
+  id: 'id',
+  oldGoldSaleId: 'oldGoldSaleId',
+  barcodeId: 'barcodeId',
+  description: 'description',
+  grossWeight: 'grossWeight',
+  stoneWeight: 'stoneWeight',
+  netWeight: 'netWeight',
+  touch: 'touch',
+  pureWeight: 'pureWeight',
+  rate: 'rate',
+  amount: 'amount',
+  categoryId: 'categoryId'
 };
 
 exports.Prisma.StockApprovalScalarFieldEnum = {
@@ -1255,11 +1350,17 @@ exports.Prisma.BarcodeMasterScalarFieldEnum = {
   grossWeight: 'grossWeight',
   stoneWeight: 'stoneWeight',
   netWeight: 'netWeight',
+  platinumWeight: 'platinumWeight',
   purchaseCost: 'purchaseCost',
   touch: 'touch',
   touchCode: 'touchCode',
   stoneCharge: 'stoneCharge',
   priceSpec: 'priceSpec',
+  mcPercent: 'mcPercent',
+  mcPerGram: 'mcPerGram',
+  pieceRate: 'pieceRate',
+  mrp: 'mrp',
+  isMrpTaxInclusive: 'isMrpTaxInclusive',
   tagWeight: 'tagWeight',
   isTagWeightSet: 'isTagWeightSet',
   status: 'status',
@@ -1519,6 +1620,32 @@ exports.Prisma.SaleItemStoneScalarFieldEnum = {
   amount: 'amount',
   description: 'description',
   unit: 'unit',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PurchaseItemPlatinumScalarFieldEnum = {
+  id: 'id',
+  purchaseItemId: 'purchaseItemId',
+  pieces: 'pieces',
+  weight: 'weight',
+  rate: 'rate',
+  amount: 'amount',
+  purity: 'purity',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.BarcodePlatinumScalarFieldEnum = {
+  id: 'id',
+  barcodeId: 'barcodeId',
+  pieces: 'pieces',
+  weight: 'weight',
+  rate: 'rate',
+  amount: 'amount',
+  purity: 'purity',
+  description: 'description',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -2261,7 +2388,9 @@ exports.Prisma.SchemeRegistrationScalarFieldEnum = {
   nomineeName: 'nomineeName',
   nomineePhone: 'nomineePhone',
   nomineeRelation: 'nomineeRelation',
-  customerPhotoUrl: 'customerPhotoUrl'
+  customerPhotoUrl: 'customerPhotoUrl',
+  closeOtp: 'closeOtp',
+  closeOtpExpiresAt: 'closeOtpExpiresAt'
 };
 
 exports.Prisma.SchemeEMIScalarFieldEnum = {
@@ -2302,7 +2431,8 @@ exports.Prisma.CustomerFeedbackScalarFieldEnum = {
   experience: 'experience',
   feedback: 'feedback',
   source: 'source',
-  collectedAt: 'collectedAt'
+  collectedAt: 'collectedAt',
+  branchId: 'branchId'
 };
 
 exports.Prisma.ModuleScalarFieldEnum = {
@@ -2566,6 +2696,75 @@ exports.Prisma.CustomerRepairItemScalarFieldEnum = {
   images: 'images'
 };
 
+exports.Prisma.ExternalIntegrationScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  branchId: 'branchId',
+  title: 'title',
+  iconUrl: 'iconUrl',
+  clientId: 'clientId',
+  clientSecret: 'clientSecret',
+  terminalCode: 'terminalCode',
+  merchandiseCode: 'merchandiseCode',
+  isSandbox: 'isSandbox',
+  isActive: 'isActive',
+  config: 'config',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CustomerKYCScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  fullName: 'fullName',
+  nationality: 'nationality',
+  emiratesId: 'emiratesId',
+  passportNumber: 'passportNumber',
+  dateOfBirth: 'dateOfBirth',
+  riskLevel: 'riskLevel',
+  pepFlag: 'pepFlag',
+  sanctionsStatus: 'sanctionsStatus',
+  verified: 'verified',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AMLTransactionCheckScalarFieldEnum = {
+  id: 'id',
+  transactionId: 'transactionId',
+  transactionType: 'transactionType',
+  customerId: 'customerId',
+  transactionAmount: 'transactionAmount',
+  riskScore: 'riskScore',
+  flagged: 'flagged',
+  reason: 'reason',
+  status: 'status',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SuspiciousTransactionReportScalarFieldEnum = {
+  id: 'id',
+  transactionId: 'transactionId',
+  customerId: 'customerId',
+  reportReason: 'reportReason',
+  reported: 'reported',
+  reportedAt: 'reportedAt',
+  status: 'status',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AMLAuditLogScalarFieldEnum = {
+  id: 'id',
+  action: 'action',
+  userId: 'userId',
+  details: 'details',
+  ipAddress: 'ipAddress',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2613,9 +2812,12 @@ exports.Prisma.ModelName = {
   Order: 'Order',
   OrderItem: 'OrderItem',
   CompanyProfile: 'CompanyProfile',
+  TaxFreeTransaction: 'TaxFreeTransaction',
+  PlanetConfig: 'PlanetConfig',
   State: 'State',
   ProcessType: 'ProcessType',
   Customer: 'Customer',
+  TouristCustomer: 'TouristCustomer',
   Supplier: 'Supplier',
   Category: 'Category',
   SubCategory: 'SubCategory',
@@ -2627,6 +2829,7 @@ exports.Prisma.ModelName = {
   Sale: 'Sale',
   SaleItem: 'SaleItem',
   SaleEditRequest: 'SaleEditRequest',
+  PosEditRequest: 'PosEditRequest',
   Expense: 'Expense',
   Payment: 'Payment',
   Quotation: 'Quotation',
@@ -2673,6 +2876,8 @@ exports.Prisma.ModelName = {
   TransactionType: 'TransactionType',
   OldGoldPurchase: 'OldGoldPurchase',
   OldGoldItem: 'OldGoldItem',
+  OldGoldSale: 'OldGoldSale',
+  OldGoldSaleItem: 'OldGoldSaleItem',
   StockApproval: 'StockApproval',
   StockApprovalItem: 'StockApprovalItem',
   ApprovalVoucher: 'ApprovalVoucher',
@@ -2696,6 +2901,8 @@ exports.Prisma.ModelName = {
   PurchaseItemStone: 'PurchaseItemStone',
   BarcodeStone: 'BarcodeStone',
   SaleItemStone: 'SaleItemStone',
+  PurchaseItemPlatinum: 'PurchaseItemPlatinum',
+  BarcodePlatinum: 'BarcodePlatinum',
   OtherCharge: 'OtherCharge',
   NoteItem: 'NoteItem',
   SqlQueryLog: 'SqlQueryLog',
@@ -2742,7 +2949,12 @@ exports.Prisma.ModelName = {
   HallmarkIssueItem: 'HallmarkIssueItem',
   HallmarkReceipt: 'HallmarkReceipt',
   HallmarkReceiptItem: 'HallmarkReceiptItem',
-  CustomerRepairItem: 'CustomerRepairItem'
+  CustomerRepairItem: 'CustomerRepairItem',
+  ExternalIntegration: 'ExternalIntegration',
+  CustomerKYC: 'CustomerKYC',
+  AMLTransactionCheck: 'AMLTransactionCheck',
+  SuspiciousTransactionReport: 'SuspiciousTransactionReport',
+  AMLAuditLog: 'AMLAuditLog'
 };
 
 /**

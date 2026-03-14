@@ -231,28 +231,22 @@ export default function BalanceSheet() {
             <Head>
                 <title>Balance Sheet | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
-            {/* Premium Gradient Header */}
-            <header
-                className="rounded-xl p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg no-print"
-                style={{
-                    background: `linear-gradient(to right, ${theme.secondaryColor || '#059669'}, ${theme.primaryColor || '#10b981'})`,
-                    boxShadow: `0 10px 15px -3px ${theme.primaryColor}30`
-                }}
-            >
+            {/* Premium Header */}
+            <header className="rounded-xl bg-white border border-slate-200 p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm no-print">
                 <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/10">
-                        <FiLayers className="text-white" size={20} />
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                        <FiLayers className="text-primary" size={20} />
                     </div>
                     <div>
-                        <h1 className="text-lg font-normal text-white leading-tight">Financial Balance Sheet</h1>
-                        <p className="text-white/80 text-[10px] uppercase font-normal tracking-widest mt-0.5">Corporate Accounting Division</p>
+                        <h1 className="text-lg font-bold text-primary leading-tight">Financial Balance Sheet</h1>
+                        <p className="text-slate-400 text-[10px] uppercase font-bold tracking-widest mt-0.5">Corporate Accounting Division</p>
                     </div>
                 </div>
-                <div className="hidden md:block h-8 border-l border-white/10 mx-2" />
+                <div className="hidden md:block h-8 border-l border-slate-200 mx-2" />
                 <div className="flex flex-col md:flex-row items-center gap-4">
                     {/* Branch Selector */}
                     <div className="flex items-center gap-2">
-                        <span className="text-[9px] text-white/60 uppercase tracking-tighter">Branch</span>
+                        <span className="text-[9px] text-slate-400 uppercase tracking-tighter">Branch</span>
                         <SearchableSelect
                             variant="compact"
                             options={[
@@ -269,17 +263,17 @@ export default function BalanceSheet() {
 
                     <div className="flex items-center gap-3">
                         <div className="flex flex-col">
-                            <span className="text-[9px] text-white/60 uppercase tracking-tighter">Reporting Date</span>
+                            <span className="text-[9px] text-slate-400 uppercase tracking-tighter">Reporting Date</span>
                             <input
                                 type="date"
-                                className="bg-transparent border-none p-0 text-sm text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                className="bg-transparent border-none p-0 text-sm text-slate-600 focus:ring-0 cursor-pointer font-bold"
                                 value={asOfDate}
                                 onChange={e => setAsOfDate(e.target.value)}
                             />
                         </div>
                         <button
                             onClick={fetchBalanceSheet}
-                            className="bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
+                            className="bg-primary hover:bg-primary-dark text-white px-4 py-1.5 rounded-lg transition-all text-xs font-bold shadow-sm active:scale-95"
                         >
                             Update Report
                         </button>
@@ -289,15 +283,15 @@ export default function BalanceSheet() {
                 <div className="flex gap-2">
                     <button
                         onClick={handleExportPDF}
-                        className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-all text-xs font-normal border border-white/10 backdrop-blur-sm shadow-sm"
+                        className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-600 px-4 py-2 rounded-lg transition-all text-xs font-bold border border-slate-200 shadow-sm"
                     >
-                        <FiFileText size={14} className="text-white" /> Export PDF
+                        <FiFileText size={14} className="text-primary" /> Export PDF
                     </button>
                     <button
                         onClick={() => window.print()}
-                        className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-all text-xs font-normal border border-white/10 backdrop-blur-sm shadow-sm"
+                        className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-600 px-4 py-2 rounded-lg transition-all text-xs font-bold border border-slate-200 shadow-sm"
                     >
-                        <FiDownload size={14} className="text-white" /> Print
+                        <FiDownload size={14} className="text-primary" /> Print
                     </button>
                 </div>
             </header>
@@ -307,7 +301,7 @@ export default function BalanceSheet() {
             ) : data ? (
                 <div className="overflow-x-auto text-[13px] font-normal">
                     {/* Integrity Summary Row */}
-                    <div className={`mb-4 px-4 py-2 border rounded-lg ${data.balanced ? 'bg-primary-light/10 border-primary-light/30 text-primary-dark shadow-sm' : 'bg-red-50 border-red-200 text-red-800 shadow-sm'}`}>
+                    <div className={`mb-4 px-4 py-2 border rounded-lg bg-white ${data.balanced ? 'border-primary-light/50 text-primary-dark shadow-sm' : 'border-red-200 text-red-800 shadow-sm'}`}>
                         <div className="flex justify-between items-center text-xs">
                             <div className="flex items-center gap-2">
                                 {data.balanced ? <FiCheckCircle size={14} className="text-primary" /> : <FiAlertCircle size={14} />}
@@ -330,10 +324,7 @@ export default function BalanceSheet() {
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-0 border-t border-l border-b border-r border-slate-300 shadow-xl shadow-slate-200/50">
                         {/* ASSETS TABLE */}
                         <div className="border-r border-slate-300 overflow-x-auto">
-                            <div
-                                className="px-4 py-3 border-b border-slate-300 text-xs text-white uppercase font-normal tracking-wider"
-                                style={{ background: `linear-gradient(to right, ${theme.primaryColor || '#10b981'}, ${theme.secondaryColor || '#059669'})` }}
-                            >
+                            <div className="px-4 py-3 border-b-2 border-primary text-xs text-primary bg-slate-50 uppercase font-bold tracking-wider">
                                 Assets
                             </div>
                             <table className="w-full border-collapse">
@@ -384,10 +375,7 @@ export default function BalanceSheet() {
 
                         {/* LIABILITIES & EQUITY TABLE */}
                         <div className="overflow-x-auto">
-                            <div
-                                className="px-4 py-3 border-b border-slate-300 text-xs text-white uppercase font-normal tracking-wider"
-                                style={{ background: `linear-gradient(to right, ${theme.secondaryColor || '#059669'}, ${theme.primaryColor || '#10b981'})` }}
-                            >
+                            <div className="px-4 py-3 border-b-2 border-primary text-xs text-primary bg-slate-50 uppercase font-bold tracking-wider">
                                 Liabilities & Equity
                             </div>
 

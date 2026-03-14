@@ -5,7 +5,7 @@ import {
   FiDatabase, FiTarget, FiShoppingCart, FiUsers as FiUserGroup, FiArchive, FiFileText,
   FiPieChart, FiClipboard, FiRefreshCw, FiList, FiActivity, FiCalendar, FiArrowDownLeft, FiArrowUpRight, FiKey, FiDroplet,
   FiLock, FiMessageSquare, FiMonitor, FiSearch, FiPercent, FiHexagon, FiTrendingUp, FiTrendingDown, FiServer,
-  FiZap, FiTool, FiGift, FiUserPlus, FiUser
+  FiZap, FiTool, FiGift, FiUserPlus, FiUser, FiGlobe
 } from 'react-icons/fi';
 import { TbBarcode, TbReportAnalytics, TbReceipt, TbHammer, TbChartInfographic } from 'react-icons/tb';
 
@@ -124,6 +124,8 @@ export const MENU_STRUCTURE = [
           { name: 'Online Sale', icon: FiShoppingBag, path: '/inventory/online-sale' },
           { name: 'Online Sale Receive', icon: FiPackage, path: '/inventory/online-sale-receive' },
           { name: 'Stock Verification', icon: FiCheckCircle, path: '/inventory/stock-verification' },
+          { name: 'Old Gold Purchase', icon: FiArrowDownLeft, path: '/inventory/old-gold-purchase' },
+          { name: 'Old Gold Sale', icon: FiArrowUpRight, path: '/inventory/old-gold-sale' },
         ]
       },
       {
@@ -366,7 +368,7 @@ export const MENU_STRUCTURE = [
         name: 'Master', icon: FiDatabase,
         items: [
           { name: 'Change Password', icon: FiKey, path: '/settings/change-password' },
-          { name: 'Database Integration', icon: FiDatabase, path: '/settings/database-integration' },
+          { name: 'External Integrations', icon: FiGlobe, path: '/settings/external-integrations' },
           { name: 'GST Settings', icon: FiPercent, path: '/settings/gst-settings' },
           { name: 'Poster Designer', icon: FiBox, path: '/settings/poster-designer' },
           { name: 'Screen Layout', icon: FiMonitor, path: '/settings/screen-layout' },
@@ -374,6 +376,18 @@ export const MENU_STRUCTURE = [
           { name: 'Terminal Master', icon: FiMonitor, path: '/settings/terminal-master' },
           { name: 'Theme Settings', icon: FiDroplet, path: '/settings/theme' },
           { name: 'WhatsApp Integration', icon: FiMessageSquare, path: '/settings/whatsapp' },
+        ]
+      },
+      {
+        name: 'AML Compliance', icon: FiActivity,
+        items: [
+          { name: 'AML Dashboard', icon: FiActivity, path: '/aml/dashboard' },
+          { name: 'Flagged Transactions', icon: FiActivity, path: '/aml/flagged' },
+          { name: 'Customer KYC', icon: FiUsers, path: '/aml/kyc' },
+          { name: 'STR Reporting', icon: FiFileText, path: '/aml/str' },
+          { name: 'Audit Logs', icon: FiList, path: '/aml/audit' },
+          { name: 'Planet Tax Free', icon: FiGlobe, path: '/aml/tax-free-dashboard' },
+          { name: 'Tax Free Report', icon: FiFileText, path: '/aml/tax-free-report' },
         ]
       }
     ]

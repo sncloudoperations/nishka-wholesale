@@ -82,6 +82,7 @@ export default function StockBalanceReport() {
                 p.totalQty,
                 p.totalGw.toFixed(3),
                 p.totalSw.toFixed(3),
+                (p.totalPlt || 0).toFixed(3),
                 p.totalNw.toFixed(3),
                 p.totalPw.toFixed(3)
             ]);
@@ -92,13 +93,14 @@ export default function StockBalanceReport() {
                 { content: cat.totals.qty, styles: { fontStyle: 'bold' } },
                 { content: cat.totals.gw.toFixed(3), styles: { fontStyle: 'bold' } },
                 { content: cat.totals.sw.toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.totals.plt || 0).toFixed(3), styles: { fontStyle: 'bold' } },
                 { content: cat.totals.nw.toFixed(3), styles: { fontStyle: 'bold' } },
                 { content: cat.totals.pw.toFixed(3), styles: { fontStyle: 'bold' } },
             ]);
 
             autoTable(doc, {
                 startY: yPos,
-                head: [['Product', 'Qty', 'Gross Wt', 'Stone Wt', 'Net Wt', 'Pure Wt']],
+                head: [['Product', 'Qty', 'Gross Wt', 'Stone Wt', 'Plt Wt', 'Net Wt', 'Pure Wt']],
                 body: tableData,
                 theme: 'grid',
                 headStyles: { fillColor: [41, 128, 185] },
@@ -116,8 +118,9 @@ export default function StockBalanceReport() {
         gw: acc.gw + cat.totals.gw,
         sw: acc.sw + cat.totals.sw,
         nw: acc.nw + cat.totals.nw,
-        pw: acc.pw + cat.totals.pw
-    }), { qty: 0, gw: 0, sw: 0, nw: 0, pw: 0 });
+        pw: acc.pw + cat.totals.pw,
+        plt: acc.plt + (cat.totals.plt || 0)
+    }), { qty: 0, gw: 0, sw: 0, nw: 0, pw: 0, plt: 0 });
 
     return (
         <div className="p-6 bg-slate-50 min-h-screen">
@@ -188,8 +191,9 @@ export default function StockBalanceReport() {
                                             <th className="px-6 py-3 text-right text-blue-600">Total Qty</th>
                                             <th className="px-6 py-3 text-right">Tag Wt</th>
                                             <th className="px-6 py-3 text-right">Gross Wt</th>
-                                            <th className="px-6 py-3 text-right text-purple-600">Total Wt</th>
                                             <th className="px-6 py-3 text-right">Stone Wt</th>
+                                            <th className="px-6 py-3 text-right">Plt Wt</th>
+                                            <th className="px-6 py-3 text-right text-purple-600">Total Wt</th>
                                             <th className="px-6 py-3 text-right">Net Wt</th>
                                             <th className="px-6 py-3 text-right font-black text-slate-700">Pure Wt</th>
                                         </tr>
@@ -217,8 +221,9 @@ export default function StockBalanceReport() {
                                                 <td className="px-6 py-3 text-right font-bold text-blue-600 bg-blue-50/10">{p.totalQty.toFixed(3)}</td>
                                                 <td className="px-6 py-3 text-right font-medium text-slate-500">{(p.totalTagWeight || 0).toFixed(3)}</td>
                                                 <td className="px-6 py-3 text-right font-medium text-slate-600">{p.totalGw.toFixed(3)}</td>
-                                                <td className="px-6 py-3 text-right font-bold text-purple-600 bg-purple-50/10">{(p.totalGw + (p.totalTagWeight || 0)).toFixed(3)}</td>
                                                 <td className="px-6 py-3 text-right font-medium text-slate-600">{p.totalSw.toFixed(3)}</td>
+                                                <td className="px-6 py-3 text-right font-medium text-slate-400">{(p.totalPlt || 0).toFixed(3)}</td>
+                                                <td className="px-6 py-3 text-right font-bold text-purple-600 bg-purple-50/10">{(p.totalGw + (p.totalTagWeight || 0)).toFixed(3)}</td>
                                                 <td className="px-6 py-3 text-right font-bold text-slate-800">{p.totalNw.toFixed(3)}</td>
                                                 <td className="px-6 py-3 text-right font-black text-slate-900 bg-slate-50/30">{p.totalPw.toFixed(3)}</td>
                                             </tr>
@@ -228,8 +233,9 @@ export default function StockBalanceReport() {
                                             <td className="px-6 py-3 text-right text-blue-700">{cat.totals.qty.toFixed(3)}</td>
                                             <td className="px-6 py-3 text-right">{(cat.totals.tagWeight || 0).toFixed(3)}</td>
                                             <td className="px-6 py-3 text-right">{cat.totals.gw.toFixed(3)}</td>
-                                            <td className="px-6 py-3 text-right text-purple-700">{(cat.totals.gw + (cat.totals.tagWeight || 0)).toFixed(3)}</td>
                                             <td className="px-6 py-3 text-right">{cat.totals.sw.toFixed(3)}</td>
+                                            <td className="px-6 py-3 text-right text-slate-400">{(cat.totals.plt || 0).toFixed(3)}</td>
+                                            <td className="px-6 py-3 text-right text-purple-700">{(cat.totals.gw + (cat.totals.tagWeight || 0)).toFixed(3)}</td>
                                             <td className="px-6 py-3 text-right">{cat.totals.nw.toFixed(3)}</td>
                                             <td className="px-6 py-3 text-right">{cat.totals.pw.toFixed(3)}</td>
                                         </tr>
@@ -253,6 +259,10 @@ export default function StockBalanceReport() {
                             <div className="text-right">
                                 <span className="block text-[10px] uppercase tracking-widest text-slate-500 mb-1">Stone Weight</span>
                                 <span className="text-2xl font-black text-slate-300">{grandTotal.sw.toFixed(3)}</span>
+                            </div>
+                            <div className="text-right">
+                                <span className="block text-[10px] uppercase tracking-widest text-slate-500 mb-1">Platinum Weight</span>
+                                <span className="text-2xl font-black text-slate-400">{(grandTotal.plt || 0).toFixed(3)}</span>
                             </div>
                             <div className="text-right">
                                 <span className="block text-[10px] uppercase tracking-widest text-slate-500 mb-1">Net Weight</span>

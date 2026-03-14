@@ -42,7 +42,7 @@ async function generateVoucherNumber(tx, voucherType) {
  * @param {string} reference - Optional reference (Invoice # / Bill #)
  * @param {string} narration - Optional narration
  */
-async function postTransaction(tx, transactionType, data, userId, reference = '', narration = '') {
+async function postTransaction(tx, transactionType, data, userId, reference = '', narration = '', cache = null) {
     // 1. Get rules for this transaction type
     const rules = await tx.transactionPosting.findMany({
         where: { transactionType },
@@ -90,13 +90,13 @@ async function postTransaction(tx, transactionType, data, userId, reference = ''
             if (data.customer) {
                 // Ensure ledger exists for this customer
                 const { ensureLedger } = require('../utils/accountingHelper');
-                const customerLedger = await ensureLedger(tx, data.customer.name, 'Sundry Debtors');
+                const customerLedger = await ensureLedger(tx, data.customer.name, 'Sundry Debtors', cache);
                 resolvedLedgerId = customerLedger.id;
             }
         } else if (rule.role === 'SUPPLIER') {
             if (data.supplier) {
                 const { ensureLedger } = require('../utils/accountingHelper');
-                const supplierLedger = await ensureLedger(tx, data.supplier.name, 'Sundry Creditors');
+                const supplierLedger = await ensureLedger(tx, data.supplier.name, 'Sundry Creditors', cache);
                 resolvedLedgerId = supplierLedger.id;
             }
         } else if (rule.role === 'CASH' || rule.role === 'BANK') {

@@ -1,9 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiCheck, FiX, FiPercent } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiCheck, FiX, FiPercent, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
+import { useFullScreen } from '@/hooks/useFullScreen';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function TDSMaster() {
+    const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [tdsRules, setTdsRules] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -119,24 +124,34 @@ export default function TDSMaster() {
     );
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto">
+        <div ref={moduleRef} className={`flex flex-col bg-white overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
             <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800 tracking-tight">TDS Master</h1>
                     <p className="text-slate-500 text-sm mt-1">{filteredRules.length} TDS rules configured</p>
                 </div>
-                <button
-                    onClick={() => {
-                        resetForm();
-                        setIsModalOpen(true);
-                    }}
-                    className="bg-primary text-white px-5 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-primary-dark transition-all shadow-sm"
-                >
-                    <FiPlus size={16} /> Add TDS Rule
-                </button>
+                <div className="flex gap-3">
+                    <button
+                        onClick={() => {
+                            resetForm();
+                            setIsModalOpen(true);
+                        }}
+                        className="bg-primary text-white px-5 py-2.5 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-primary-dark transition-all shadow-sm h-[42px] flex items-center"
+                        style={{ backgroundColor: theme.primaryColor }}
+                    >
+                        <FiPlus size={16} /> Add TDS Rule
+                    </button>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group h-[42px] flex items-center"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                    </button>
+                </div>
             </div>
 
-            <div className="mb-4">
+            <div className="mb-4 shrink-0">
                 <div className="relative max-w-md">
                     <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                     <input
@@ -149,13 +164,13 @@ export default function TDSMaster() {
                 </div>
             </div>
 
-            {loading ? (
-                <div className="text-center py-12 text-slate-400">Loading...</div>
-            ) : (
-                <div className="card shadow-md border border-slate-200">
-                    <div className="table-container">
-                        <table className="table-modern">
-                            <thead>
+            <div className="flex-1 overflow-hidden flex flex-col bg-white rounded-xl shadow-sm border border-slate-200">
+                {loading ? (
+                    <div className="text-center py-12 text-slate-400">Loading...</div>
+                ) : (
+                    <div className="overflow-auto flex-1 custom-scrollbar">
+                        <table className="w-full text-left border-collapse">
+                            <thead className="sticky top-0 bg-white z-10 shadow-sm border-b border-slate-200">
                                 <tr>
                                     <th style={{ width: '5%' }}>#</th>
                                     <th style={{ width: '10%' }}>Section</th>
@@ -214,11 +229,11 @@ export default function TDSMaster() {
                             </tbody>
                         </table>
                     </div>
-                </div>
-            )}
+                )}
+            </div>
 
             {isModalOpen && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4 backdrop-blur-sm">
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[110] p-4 backdrop-blur-sm">
                     <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full animate-in fade-in zoom-in duration-200">
                         <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/30">
                             <h2 className="text-xl font-bold text-slate-800 tracking-tight">

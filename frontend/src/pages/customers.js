@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
-import { FiPlus, FiTrash2, FiEdit2, FiUsers, FiMapPin, FiPhone, FiSearch, FiCheck, FiLoader, FiGrid, FiList, FiClock, FiActivity } from 'react-icons/fi';
+import { FiMaximize2, FiMinimize2, FiPlus, FiTrash2, FiEdit2, FiUsers, FiMapPin, FiPhone, FiSearch, FiCheck, FiLoader, FiGrid, FiList, FiClock, FiActivity, FiMaximize, FiMinimize } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
 import { useTheme } from '@/context/ThemeContext';
 import SearchableSelect from '@/components/SearchableSelect';
+import useFullScreen from '@/hooks/useFullScreen';
 
 export default function Customers() {
   const { theme } = useTheme();
+  const moduleRef = useRef(null);
+  const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -285,7 +288,7 @@ export default function Customers() {
   );
 
   return (
-    <div>
+    <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-black text-slate-800 tracking-tight">Customers</h1>
@@ -303,9 +306,18 @@ export default function Customers() {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <button className="btn btn-primary px-6 py-2.5 rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95" onClick={() => { resetForm(); setShowModal(true); }}>
-            <FiPlus className="text-lg" /> Add Customer
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => toggleFullScreen(moduleRef.current)}
+              className="p-2.5 text-slate-500 hover:text-primary hover:bg-white border border-slate-200 rounded-xl transition-all shadow-sm"
+              title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+            >
+              {isModuleFullscreen ? <FiMinimize2 className="text-xl" /> : <FiMaximize2 className="text-xl" />}
+            </button>
+            <button className="btn btn-primary px-6 py-2.5 rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95" onClick={() => { resetForm(); setShowModal(true); }}>
+              <FiPlus className="text-lg" /> Add Customer
+            </button>
+          </div>
         </div>
       </div>
 

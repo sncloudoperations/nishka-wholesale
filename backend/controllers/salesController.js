@@ -131,7 +131,25 @@ exports.createSale = async (req, res) => {
         throw new Error(`Finance Error: ${finError.message}`);
       }
 
-      return sale;
+      // 6. AML COMPLIANCE CHECK
+      const AMLService = require('../utils/amlService');
+      const amlCheck = await AMLService.runCheck({
+        transactionId: sale.id,
+        transactionType: 'Sale',
+        customerId: sale.customerId,
+        amount: sale.totalAmount,
+        branchId: branchId,
+        userId: user.id
+      });
+
+      if (amlCheck.flagged) {
+        // According to UAE compliance, high risk transactions may need blocking
+        // However, in a real ERP, we might allow save but block delivery/dispatch 
+        // For this task, we'll mark it flagged for the dashboard
+        console.log(`[AML] Transaction ${sale.invoiceNumber} flagged for follow-up.`);
+      }
+
+      return { ...sale, amlFlagged: amlCheck.flagged, amlCheckId: amlCheck.id };
     });
 
     res.status(201).json(result);

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
-import { FiLoader, FiCheck } from 'react-icons/fi';
+import { FiLoader, FiCheck, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import SearchableSelect from './SearchableSelect';
 
 const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
@@ -10,10 +10,12 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
     const isEdit = !!initialData;
     const [formData, setFormData] = useState({
         name: '', phone: '', email: '', address: '',
-        city: '', state: '', pincode: '', gstin: '', partyType: 'B2C'
+        city: '', state: '', pincode: '', gstin: '', partyType: 'B2C',
+        nationality: '', community: '', language: ''
     });
     const [verifyingGST, setVerifyingGST] = useState(false);
     const [gstVerified, setGstVerified] = useState(false);
+    const [isMaximized, setIsMaximized] = useState(false);
     const [states, setStates] = useState([]);
 
     useEffect(() => {
@@ -28,11 +30,17 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
                     state: initialData.state || '',
                     pincode: initialData.pincode || '',
                     gstin: initialData.gstin || '',
-                    partyType: initialData.partyType || 'B2C'
+                    partyType: initialData.partyType || 'B2C',
+                    nationality: initialData.nationality || '',
+                    community: initialData.community || '',
+                    language: initialData.language || ''
                 });
                 setGstVerified(!!initialData.gstin);
             } else {
-                setFormData({ name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', gstin: '', partyType: 'B2C' });
+                setFormData({ 
+                    name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', gstin: '', partyType: 'B2C',
+                    nationality: '', community: '', language: ''
+                });
                 setGstVerified(false);
             }
         }
@@ -128,11 +136,27 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 md:p-4">
+            <div className={`bg-white shadow-2xl overflow-y-auto animate-in fade-in zoom-in-95 duration-200 transition-all ${
+                isMaximized 
+                ? 'w-full h-full max-w-none max-h-none rounded-none' 
+                : 'w-full max-w-lg max-h-[90vh] rounded-2xl'
+            }`}>
                 <div className="p-6 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
-                    <h2 className="text-xl font-bold text-slate-800">{isEdit ? 'Edit Customer' : 'Add Customer'}</h2>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-2xl transition-colors">&times;</button>
+                    <div className="flex items-center gap-3">
+                        <h2 className="text-xl font-bold text-slate-800">{isEdit ? 'Edit Customer' : 'Add Customer'}</h2>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <button 
+                            type="button"
+                            onClick={() => setIsMaximized(!isMaximized)}
+                            className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-all"
+                            title={isMaximized ? "Minimize" : "Maximize"}
+                        >
+                            {isMaximized ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                        </button>
+                        <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-all text-2xl leading-none">&times;</button>
+                    </div>
                 </div>
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                     {/* GSTIN Verification Section */}
@@ -258,6 +282,33 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
                                 <option value="B2B">B2B (Business)</option>
                                 <option value="Unregistered">Unregistered</option>
                             </select>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Nationality</label>
+                            <input
+                                className="w-full border border-slate-300 rounded-md h-9 px-3 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                                value={formData.nationality}
+                                onChange={e => setFormData({ ...formData, nationality: e.target.value })}
+                                placeholder="Enter nationality"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Community</label>
+                            <input
+                                className="w-full border border-slate-300 rounded-md h-9 px-3 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                                value={formData.community}
+                                onChange={e => setFormData({ ...formData, community: e.target.value })}
+                                placeholder="Enter community"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Language</label>
+                            <input
+                                className="w-full border border-slate-300 rounded-md h-9 px-3 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                                value={formData.language}
+                                onChange={e => setFormData({ ...formData, language: e.target.value })}
+                                placeholder="Enter primary language"
+                            />
                         </div>
                     </div>
                     <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-50">

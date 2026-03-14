@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiPlus, FiCheckCircle, FiCircle, FiCalendar, FiUser, FiLink } from 'react-icons/fi';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function CRMTasks() {
     const [tasks, setTasks] = useState([]);
@@ -9,6 +10,7 @@ export default function CRMTasks() {
     const [leads, setLeads] = useState([]);
     const [deals, setDeals] = useState([]);
     const [users, setUsers] = useState([]);
+    const { theme } = useTheme();
     const [showModal, setShowModal] = useState(false);
     const [form, setForm] = useState({ title: '', dueDate: '', priority: 'MEDIUM', description: '', leadId: '', dealId: '', assignedTo: '', status: 'PENDING' });
     const [editingId, setEditingId] = useState(null);
@@ -97,7 +99,7 @@ export default function CRMTasks() {
     const priorityColors = {
         'HIGH': 'text-red-600 bg-red-50 border-red-200',
         'MEDIUM': 'text-amber-600 bg-amber-50 border-amber-200',
-        'LOW': 'text-primary bg-primary-light/10 border-primary/20'
+        'LOW': ''
     };
 
     return (
@@ -113,7 +115,8 @@ export default function CRMTasks() {
                         setForm({ title: '', dueDate: '', priority: 'MEDIUM', description: '', leadId: '', dealId: '', assignedTo: '', status: 'PENDING' });
                         setShowModal(true);
                     }}
-                    className="flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-xl font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20"
+                    className="flex items-center gap-2 text-white px-5 py-3 rounded-xl font-bold transition shadow-lg active:scale-95"
+                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}33` }}
                 >
                     <FiPlus /> Add Task
                 </button>
@@ -124,10 +127,11 @@ export default function CRMTasks() {
                     <div key={task.id} className={`p-4 hover:bg-slate-50 transition-colors flex items-start gap-4 group ${task.status === 'COMPLETED' ? 'bg-slate-50/50' : ''}`}>
                         <button
                             onClick={() => toggleStatus(task)}
-                            className={`mt-1 flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${task.status === 'COMPLETED'
-                                ? 'bg-primary border-primary text-white'
-                                : 'border-slate-300 text-transparent hover:border-primary'
-                                }`}
+                            className="mt-1 flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors"
+                            style={task.status === 'COMPLETED'
+                                ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor, color: 'white' }
+                                : { borderColor: '#cbd5e1', color: 'transparent' }
+                                }
                         >
                             <FiCheckCircle className="text-sm" />
                         </button>
@@ -135,7 +139,10 @@ export default function CRMTasks() {
                         <div className="flex-1 cursor-pointer" onClick={() => handleEdit(task)}>
                             <div className="flex justify-between items-start">
                                 <h3 className={`font-bold text-slate-800 ${task.status === 'COMPLETED' ? 'line-through text-slate-400' : ''}`}>{task.title}</h3>
-                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${priorityColors[task.priority]}`}>
+                                <span 
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${priorityColors[task.priority]}`}
+                                    style={task.priority === 'LOW' ? { color: theme.primaryColor, backgroundColor: `${theme.primaryColor}1a`, borderColor: `${theme.primaryColor}33` } : {}}
+                                >
                                     {task.priority}
                                 </span>
                             </div>
@@ -233,7 +240,7 @@ export default function CRMTasks() {
                                 <textarea className="input w-full bg-slate-50 border-transparent focus:bg-white h-20" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })}></textarea>
                             </div>
 
-                            <button type="submit" className="w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-primary-dark transition">
+                            <button type="submit" className="w-full text-white py-3 rounded-xl font-bold transition shadow-lg active:scale-95" style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}33` }}>
                                 {editingId ? 'Update Task' : 'Create Task'}
                             </button>
                         </form>

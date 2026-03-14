@@ -39,7 +39,8 @@ exports.createOldGoldPurchase = async (req, res) => {
                     touch: item.touch,
                     pureWeight: pureWt,
                     rate: item.rate,
-                    amount: amount
+                    amount: amount,
+                    categoryId: item.categoryId ? parseInt(item.categoryId) : null
                 };
             });
 

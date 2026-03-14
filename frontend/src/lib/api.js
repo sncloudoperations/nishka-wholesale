@@ -3,7 +3,7 @@ import { getApiUrl } from '../utils/env';
 
 const api = axios.create({
   baseURL: getApiUrl(),
-  timeout: 30000, // 30 seconds timeout to prevent infinite hangs
+  timeout: 60000, // 60 seconds timeout to accommodate larger transactions or slower network
 });
 
 export const getServerUrl = (path = '') => {

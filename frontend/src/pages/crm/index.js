@@ -157,7 +157,7 @@ export default function CRMDashboard() {
                 </div>
 
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center text-xl">
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center text-xl" style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor }}>
                         <FiTrendingUp />
                     </div>
                     <div>
@@ -188,12 +188,13 @@ export default function CRMDashboard() {
                     </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 ring-2 ring-primary/5 flex items-center gap-4 bg-gradient-to-br from-white to-primary/5">
-                    <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shadow-inner">
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4 overflow-hidden relative">
+                    <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundColor: theme.primaryColor }}></div>
+                    <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shadow-inner relative z-10">
                         <FiStar className="fill-current" />
                     </div>
-                    <div>
-                        <p className="text-[10px] font-black text-primary uppercase tracking-widest">Rating</p>
+                    <div className="relative z-10">
+                        <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: theme.primaryColor }}>Rating</p>
                         <div className="flex items-baseline gap-1">
                             <h3 className="text-2xl font-black text-slate-800">{stats.feedbackStats.avgRating}</h3>
                             <span className="text-slate-400 text-[10px] font-bold">/ 5</span>
@@ -224,7 +225,7 @@ export default function CRMDashboard() {
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
                     <h3 className="text-lg font-bold text-slate-800 mb-6 flex justify-between items-center">
                         Sentiment Analysis
-                        <span className="text-[10px] font-black text-primary uppercase tracking-widest">Customer Voice</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: theme.primaryColor }}>Customer Voice</span>
                     </h3>
                     <div className="h-64 flex justify-center">
                         {loading ? <p>Loading...</p> : (
@@ -245,7 +246,7 @@ export default function CRMDashboard() {
                 <div className="md:col-span-2 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col">
                     <div className="flex justify-between items-center mb-6">
                         <h3 className="text-lg font-bold text-slate-800">Recent Customer Feed</h3>
-                        <a href="/crm/feedback" className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline">View All Feedback</a>
+                        <a href="/crm/feedback" className="text-[10px] font-black uppercase tracking-widest hover:underline" style={{ color: theme.primaryColor }}>View All Feedback</a>
                     </div>
 
                     <div className="space-y-4">
@@ -297,7 +298,7 @@ export default function CRMDashboard() {
                         {stats.feedbackStats.salesmanStats.length > 0 ? (
                             stats.feedbackStats.salesmanStats.slice(0, 5).map(sm => (
                                 <div key={sm.id} className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100/50">
-                                    <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-black text-[10px]">
+                                    <div className="w-8 h-8 rounded-full flex items-center justify-center font-black text-[10px]" style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor }}>
                                         {sm.name.split(' ').map(n => n[0]).join('').toUpperCase()}
                                     </div>
                                     <div className="flex-1 min-w-0">
@@ -321,12 +322,12 @@ export default function CRMDashboard() {
                     <div className="mt-auto pt-6">
                         <h3 className="text-lg font-bold text-slate-800 mb-6">Quick Actions</h3>
                         <div className="space-y-4">
-                            <a href="/crm/leads" className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-primary/20 hover:bg-primary-light transition-all group">
-                                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-400 group-hover:text-primary shadow-sm border border-slate-100">
-                                    <FiUsers />
+                            <a href="/crm/leads" className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 transition-all group hover:bg-white" style={{ '--tw-text-opacity': '1' }}>
+                                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-400 group-hover:shadow-sm border border-slate-100 transition-all" style={{ color: 'inherit' }}>
+                                    <FiUsers className="group-hover:scale-110 transition-transform" />
                                 </div>
-                                <div>
-                                    <div className="font-black text-slate-700 text-xs group-hover:text-primary-dark uppercase tracking-tight">Add New Lead</div>
+                                <div className="group-hover:translate-x-1 transition-transform">
+                                    <div className="font-black text-slate-700 text-xs uppercase tracking-tight group-hover:text-amber-600" style={{ '--tw-text-opacity': '1' }}>Add New Lead</div>
                                     <div className="text-[10px] text-slate-400 mt-0.5">Capture potential client</div>
                                 </div>
                             </a>

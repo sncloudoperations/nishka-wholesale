@@ -1,11 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
-import { FiPlus, FiEdit, FiTrash2, FiSearch, FiHexagon } from 'react-icons/fi';
+import { FiPlus, FiEdit, FiTrash2, FiSearch, FiHexagon, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import SearchableSelect from '@/components/SearchableSelect';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 
 export default function StoneMaster() {
+    const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [stones, setStones] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -91,8 +96,6 @@ export default function StoneMaster() {
         }
     };
 
-
-
     const handleDelete = async (id) => {
         const result = await showDeleteConfirm('Are you sure you want to delete this stone?');
         if (!result.isConfirmed) return;
@@ -145,31 +148,41 @@ export default function StoneMaster() {
     );
 
     return (
-        <div>
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
             <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Stone Master</h1>
-                    <p className="text-slate-500 text-sm mt-1">Manage precious and semi-precious stones</p>
+                    <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Stone Master</h1>
+                    <p className="text-slate-500 text-sm mt-1">{filteredStones.length} stones tracked</p>
                 </div>
-                <button onClick={() => openModal()} className="btn btn-primary">
-                    <FiPlus className="text-lg" /> Add Stone
-                </button>
+                <div className="flex gap-3 items-center">
+                    <button onClick={() => openModal()} className="btn btn-primary shadow-lg shadow-primary/20">
+                        <FiPlus className="text-lg" /> Add Stone
+                    </button>
+                    <div className="w-px h-8 bg-slate-200 mx-2"></div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                    </button>
+                </div>
             </div>
 
-            <div className="card mb-6">
-                <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100">
+            <div className="card mb-6 p-4">
+                <div className="flex items-center gap-2 bg-slate-50 px-4 py-3 rounded-xl border border-slate-100">
                     <FiSearch className="text-slate-400" />
                     <input
                         type="text"
                         placeholder="Search stones..."
-                        className="flex-1 bg-transparent text-sm focus:outline-none text-slate-700"
+                        className="flex-1 bg-transparent text-sm focus:outline-none text-slate-700 font-medium"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
             </div>
 
-            <div className="card overflow-hidden">
+            <div className="card overflow-hidden flex-1">
                 <table className="table-modern">
                     <thead>
                         <tr>
@@ -183,45 +196,45 @@ export default function StoneMaster() {
                     </thead>
                     <tbody>
                         {loading ? (
-                            <tr><td colSpan="6" className="text-center py-8">Loading...</td></tr>
+                            <tr><td colSpan="6" className="text-center py-12 text-slate-400">Loading...</td></tr>
                         ) : filteredStones.length === 0 ? (
-                            <tr><td colSpan="6" className="text-center py-8 text-slate-500">No stones found.</td></tr>
+                            <tr><td colSpan="6" className="text-center py-12 text-slate-400 italic">No stones found.</td></tr>
                         ) : (
                             filteredStones.map((stone) => (
-                                <tr key={stone.id}>
-                                    <td className="font-medium text-slate-700">
+                                <tr key={stone.id} className="hover:bg-slate-50/50">
+                                    <td className="font-bold text-slate-800">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded bg-primary-light/20 flex items-center justify-center text-primary">
+                                            <div className="w-8 h-8 rounded-lg bg-primary-light/10 flex items-center justify-center text-primary border border-primary/10">
                                                 <FiHexagon />
                                             </div>
                                             {stone.name}
                                         </div>
                                     </td>
                                     <td>
-                                        <span className="badge badge-primary">
+                                        <span className="badge badge-info uppercase tracking-tighter font-bold text-[10px]">
                                             {stone.type?.name || '-'}
                                         </span>
                                     </td>
                                     <td>
                                         <div className="flex flex-wrap gap-1">
-                                            {stone.cut && <span className="text-xs px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded">Cut: {stone.cut.name}</span>}
-                                            {stone.color && <span className="text-xs px-1.5 py-0.5 bg-amber-50 text-amber-600 rounded">Col: {stone.color.name}</span>}
-                                            {stone.clarity && <span className="text-xs px-1.5 py-0.5 bg-purple-50 text-purple-600 rounded">Cla: {stone.clarity.name}</span>}
-                                            {stone.caratRange && <span className="text-xs px-1.5 py-0.5 bg-gray-50 text-gray-600 rounded">Ct: {stone.caratRange}</span>}
+                                            {stone.cut && <span className="text-[10px] uppercase font-black px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded">Cut: {stone.cut.name}</span>}
+                                            {stone.color && <span className="text-[10px] uppercase font-black px-1.5 py-0.5 bg-amber-50 text-amber-600 rounded">Col: {stone.color.name}</span>}
+                                            {stone.clarity && <span className="text-[10px] uppercase font-black px-1.5 py-0.5 bg-purple-50 text-purple-600 rounded">Cla: {stone.clarity.name}</span>}
+                                            {stone.caratRange && <span className="text-[10px] uppercase font-black px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded">Ct: {stone.caratRange}</span>}
                                         </div>
                                     </td>
-                                    <td className="text-right font-medium">
-                                        {parseFloat(stone.defaultRate).toFixed(2)}
+                                    <td className="text-right font-black text-slate-700">
+                                        {parseFloat(stone.defaultRate).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                     </td>
-                                    <td className="text-slate-500 text-sm truncate max-w-xs">
+                                    <td className="text-slate-500 text-xs truncate max-w-xs font-medium">
                                         {stone.description || '-'}
                                     </td>
                                     <td className="text-right">
-                                        <div className="flex justify-end gap-2">
-                                            <button onClick={() => openModal(stone)} className="p-2 hover:bg-slate-100 rounded text-slate-600 transition-colors">
+                                        <div className="flex justify-end gap-1">
+                                            <button onClick={() => openModal(stone)} className="p-2 hover:bg-slate-100 rounded-lg text-slate-600 transition-colors">
                                                 <FiEdit />
                                             </button>
-                                            <button onClick={() => handleDelete(stone.id)} className="p-2 hover:bg-red-50 rounded text-red-500 transition-colors">
+                                            <button onClick={() => handleDelete(stone.id)} className="p-2 hover:bg-red-50 rounded-lg text-red-500 transition-colors">
                                                 <FiTrash2 />
                                             </button>
                                         </div>
@@ -234,23 +247,26 @@ export default function StoneMaster() {
             </div>
 
             {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-xl shadow-xl w-full max-w-lg">
-                        <div className="p-5 border-b border-gray-100 flex justify-between items-center">
-                            <h3 className="font-bold text-lg text-slate-800">
-                                {editingStone ? 'Edit Stone' : 'Add New Stone'}
-                            </h3>
-                            <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">&times;</button>
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-100 overflow-hidden">
+                        <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                            <div>
+                                <h3 className="font-black text-xl text-slate-800 tracking-tight">
+                                    {editingStone ? 'Edit Stone Detail' : 'Add New Stone'}
+                                </h3>
+                                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mt-1">Master Records Management</p>
+                            </div>
+                            <button onClick={() => setShowModal(false)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-200 text-slate-400 transition-colors">&times;</button>
                         </div>
-                        <form onSubmit={handleSubmit} className="p-5">
-                            <div className="grid grid-cols-2 gap-4">
+                        <form onSubmit={handleSubmit} className="p-8">
+                            <div className="grid grid-cols-2 gap-6">
                                 <div className="col-span-2">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Stone Name <span className="text-red-500">*</span></label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Stone Name <span className="text-red-500">*</span></label>
                                     <input
                                         autoFocus
                                         required
                                         type="text"
-                                        className="input w-full"
+                                        className="input h-12 w-full bg-slate-50 border-slate-100 font-bold text-slate-700 focus:bg-white"
                                         placeholder="e.g. Diamond, Ruby"
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -258,7 +274,7 @@ export default function StoneMaster() {
                                 </div>
 
                                 <div className="col-span-1">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Type <span className="text-red-500">*</span></label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Type <span className="text-red-500">*</span></label>
                                     <SearchableSelect
                                         required
                                         options={types.map(t => ({ value: t.id, label: t.name }))}
@@ -270,10 +286,10 @@ export default function StoneMaster() {
                                 </div>
 
                                 <div className="col-span-1">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Default Rate</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Default Rate</label>
                                     <input
                                         type="number"
-                                        className="input w-full"
+                                        className="input h-12 w-full bg-slate-50 border-slate-100 font-bold text-slate-700 focus:bg-white pr-6 text-right"
                                         placeholder="0.00"
                                         value={formData.defaultRate}
                                         onChange={(e) => setFormData({ ...formData, defaultRate: e.target.value })}
@@ -281,7 +297,7 @@ export default function StoneMaster() {
                                 </div>
 
                                 <div className="col-span-1">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Cut</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Cut</label>
                                     <SearchableSelect
                                         options={cuts.map(c => ({ value: c.id, label: c.name }))}
                                         value={formData.cutId}
@@ -292,7 +308,7 @@ export default function StoneMaster() {
                                 </div>
 
                                 <div className="col-span-1">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Color</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Color</label>
                                     <SearchableSelect
                                         options={colors.map(c => ({ value: c.id, label: c.name }))}
                                         value={formData.colorId}
@@ -303,7 +319,7 @@ export default function StoneMaster() {
                                 </div>
 
                                 <div className="col-span-1">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Clarity</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Clarity</label>
                                     <SearchableSelect
                                         options={clarities.map(c => ({ value: c.id, label: c.name }))}
                                         value={formData.clarityId}
@@ -314,10 +330,10 @@ export default function StoneMaster() {
                                 </div>
 
                                 <div className="col-span-1">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Carat Range</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Carat Range</label>
                                     <input
                                         type="text"
-                                        className="input w-full"
+                                        className="input h-12 w-full bg-slate-50 border-slate-100 font-bold text-slate-700 focus:bg-white"
                                         placeholder="0.01 - 0.05"
                                         value={formData.caratRange}
                                         onChange={(e) => setFormData({ ...formData, caratRange: e.target.value })}
@@ -325,9 +341,9 @@ export default function StoneMaster() {
                                 </div>
 
                                 <div className="col-span-2">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Description</label>
                                     <textarea
-                                        className="input w-full h-20 resize-none"
+                                        className="input h-20 w-full bg-slate-50 border-slate-100 font-bold text-slate-700 focus:bg-white p-4 resize-none"
                                         placeholder="Optional details..."
                                         value={formData.description}
                                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -335,9 +351,9 @@ export default function StoneMaster() {
                                 </div>
                             </div>
 
-                            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 mt-4">
-                                <button type="button" onClick={() => setShowModal(false)} className="btn btn-secondary">Cancel</button>
-                                <button type="submit" className="btn btn-primary">{editingStone ? 'Update' : 'Create'}</button>
+                            <div className="flex justify-end gap-3 pt-8 mt-4 border-t border-slate-50">
+                                <button type="button" onClick={() => setShowModal(false)} className="btn btn-secondary h-12 px-8 uppercase font-black text-[10px] tracking-widest">Cancel</button>
+                                <button type="submit" className="btn btn-primary h-12 px-8 uppercase font-black text-[10px] tracking-widest shadow-lg shadow-primary/30">{editingStone ? 'Update Detail' : 'Create Stone'}</button>
                             </div>
                         </form>
                     </div>

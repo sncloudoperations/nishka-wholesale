@@ -83,16 +83,17 @@ const TemplateSection = ({ title, isActive, templateValue, onChange, onActiveCha
                             />
                             <div className="flex flex-wrap gap-2 pt-1" onKeyDown={(e) => e.stopPropagation()}>
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mr-2 py-1">Placeholders:</span>
-                                {['sales', 'scheme', 'emi', 'credit'].includes(id) && (
+                                {['sales', 'scheme', 'emi', 'credit', 'schemeCloseOtp'].includes(id) && (
                                     <>
                                         <PlaceholderBadge text="customer_name" toast={toast} />
                                         {id === 'sales' && <PlaceholderBadge text="bill_no" toast={toast} />}
-                                        {(id === 'scheme' || id === 'emi') && <PlaceholderBadge text="account_number" toast={toast} />}
+                                        {(id === 'scheme' || id === 'emi' || id === 'schemeCloseOtp') && <PlaceholderBadge text="account_number" toast={toast} />}
                                         {id === 'emi' && <PlaceholderBadge text="receipt_no" toast={toast} />}
                                         {['sales', 'credit'].includes(id) && <PlaceholderBadge text="total_amount" toast={toast} />}
                                         {['emi', 'scheme'].includes(id) && <PlaceholderBadge text="amount" toast={toast} />}
                                         {id === 'scheme' && <PlaceholderBadge text="scheme_name" toast={toast} />}
                                         {id === 'emi' && <PlaceholderBadge text="emi_no" toast={toast} />}
+                                        {id === 'schemeCloseOtp' && <PlaceholderBadge text="otp" toast={toast} />}
                                         <PlaceholderBadge text="company_name" toast={toast} />
                                     </>
                                 )}
@@ -121,17 +122,61 @@ export default function WhatsAppSettings() {
         schemeRegistrationTemplate: 'Hi [[customer_name]], your registration for [[scheme_name]] is successful. Account No: [[account_number]]. EMI amount [[emi_amount]]. Start Date: [[start_date]].',
         isSchemeRegistrationActive: true,
         emiReceiptTemplate: 'Hi [[customer_name]], your Installment of Rs.[[amount]] for A/C [[account_number]]/[[emi_no]] has been deposited successfully. Receipt No: [[receipt_no]]. Thank you.',
-        isEmiReceiptActive: true
+        isEmiReceiptActive: true,
+        schemeCloseOtpTemplate: 'Hello [[customer_name]], your OTP to close account [[account_number]] is [[otp]]. Do not share this with anyone.',
+        isSchemeCloseOtpActive: true,
+        managementPhone: '',
+        branchId: ''
     });
 
+    const [branches, setBranches] = useState([]);
+
     useEffect(() => {
-        fetchSettings();
+        fetchBranches();
     }, []);
 
-    const fetchSettings = async () => {
+    useEffect(() => {
+        fetchSettings(settings.branchId);
+    }, [settings.branchId]);
+
+    const fetchBranches = async () => {
         try {
-            const { data } = await api.get('/whatsapp/settings');
-            if (data) setSettings(data);
+            const { data } = await api.get('/branches');
+            setBranches(data);
+            if (data.length > 0 && !settings.branchId) {
+                setSettings(prev => ({ ...prev, branchId: data[0].id }));
+            }
+        } catch (err) {
+            console.error('Failed to load branches:', err);
+        }
+    };
+
+    const fetchSettings = async (branchId) => {
+        try {
+            const endpoint = branchId ? `/whatsapp/settings?branchId=${branchId}` : '/whatsapp/settings';
+            const { data } = await api.get(endpoint);
+            if (data) {
+                setSettings(prev => ({ ...prev, ...data, branchId: branchId || data.branchId || '' }));
+            } else {
+                // If no settings returned (e.g., new branch), reset fields but keep branchId
+                setSettings(prev => ({
+                    apiKey: '',
+                    apiUrl: 'http://whatsappapi.fastsmsindia.com/wapp/api/send',
+                    isActive: true,
+                    salesTemplate: 'Hello [[customer_name]], thank you for your purchase! Your Bill No: [[bill_no]] for amount [[total_amount]] is ready. View here: [[link]]',
+                    isSalesActive: true,
+                    creditTemplate: 'Hello [[customer_name]], this is a reminder regarding your outstanding balance of [[total_amount]]. Please settle the payment at your earliest convenience. Thank you.',
+                    isCreditActive: true,
+                    schemeRegistrationTemplate: 'Hi [[customer_name]], your registration for [[scheme_name]] is successful. Account No: [[account_number]]. EMI amount [[emi_amount]]. Start Date: [[start_date]].',
+                    isSchemeRegistrationActive: true,
+                    emiReceiptTemplate: 'Hi [[customer_name]], your Installment of Rs.[[amount]] for A/C [[account_number]]/[[emi_no]] has been deposited successfully. Receipt No: [[receipt_no]]. Thank you.',
+                    isEmiReceiptActive: true,
+                    schemeCloseOtpTemplate: 'Hello [[customer_name]], your OTP to close account [[account_number]] is [[otp]]. Do not share this with anyone.',
+                    isSchemeCloseOtpActive: true,
+                    managementPhone: '',
+                    branchId: branchId
+                }));
+            }
         } catch (err) {
             console.error('Failed to load WhatsApp settings:', err);
         }
@@ -193,6 +238,20 @@ export default function WhatsAppSettings() {
 
                         <div className="space-y-4">
                             <div className="space-y-1.5">
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Configure For Branch</label>
+                                <select
+                                    value={settings.branchId || ''}
+                                    onChange={(e) => setSettings({ ...settings, branchId: e.target.value })}
+                                    className="w-full bg-slate-50 border-none rounded-xl px-4 py-3 text-sm font-semibold focus:ring-2 focus:ring-primary/20 transition-all text-slate-700"
+                                >
+                                    <option value="">Global / Default Settings</option>
+                                    {branches.map(b => (
+                                        <option key={b.id} value={b.id}>{b.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="space-y-1.5">
                                 <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">API Endpoint</label>
                                 <input
                                     type="text"
@@ -211,6 +270,17 @@ export default function WhatsAppSettings() {
                                     onChange={(e) => setSettings({ ...settings, apiKey: e.target.value })}
                                     className="w-full bg-slate-50 border-none rounded-xl px-4 py-3 text-sm font-semibold focus:ring-2 focus:ring-primary/20 transition-all"
                                     placeholder="••••••••••••••••"
+                                />
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1">Management Phone</label>
+                                <input
+                                    type="text"
+                                    value={settings.managementPhone || ''}
+                                    onChange={(e) => setSettings({ ...settings, managementPhone: e.target.value })}
+                                    className="w-full bg-slate-50 border-none rounded-xl px-4 py-3 text-sm font-semibold focus:ring-2 focus:ring-primary/20 transition-all"
+                                    placeholder="For receiving OTPs (e.g., +919000000000)"
                                 />
                             </div>
 
@@ -300,6 +370,19 @@ export default function WhatsAppSettings() {
                                 onActiveChange={(val) => setSettings({ ...settings, isCreditActive: val })}
                                 onChange={(val) => setSettings({ ...settings, creditTemplate: val })}
                                 placeholder="Example: Hello [[customer_name]], your outstanding balance is..."
+                                expandedTemplate={expandedTemplate}
+                                setExpandedTemplate={setExpandedTemplate}
+                                toast={toast}
+                            />
+
+                            <TemplateSection
+                                id="schemeCloseOtp"
+                                title="Scheme Closure OTP"
+                                isActive={settings.isSchemeCloseOtpActive}
+                                templateValue={settings.schemeCloseOtpTemplate}
+                                onActiveChange={(val) => setSettings({ ...settings, isSchemeCloseOtpActive: val })}
+                                onChange={(val) => setSettings({ ...settings, schemeCloseOtpTemplate: val })}
+                                placeholder="Example: Hello [[customer_name]], your OTP to close account [[account_number]] is [[otp]]."
                                 expandedTemplate={expandedTemplate}
                                 setExpandedTemplate={setExpandedTemplate}
                                 toast={toast}

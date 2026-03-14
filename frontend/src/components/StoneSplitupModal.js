@@ -442,7 +442,7 @@ export default function StoneSplitupModal({
                         {!isReadOnly && (
                             <button
                                 onClick={handleSave}
-                                className="px-8 py-2.5 rounded-xl bg-slate-900 text-white text-[11px] font-bold uppercase tracking-wider hover:bg-slate-800 shadow-lg shadow-slate-200 transition-all flex items-center gap-2"
+                                className="px-8 py-2.5 rounded-xl bg-primary text-white text-[11px] font-bold uppercase tracking-wider hover:bg-primary-dark shadow-lg shadow-slate-200 transition-all flex items-center gap-2"
                             >
                                 <FiCheck /> Save Splitup
                             </button>

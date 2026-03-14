@@ -1,6 +1,7 @@
 const prisma = require('../utils/prismaClient');
 const { processSalePosting, processPurchasePosting, ensureLedger } = require('../utils/accountingHelper');
 const FinancePostingEngine = require('../utils/financePostingEngine');
+const AMLService = require('../utils/amlService');
 
 // ==================== ACCOUNT GROUPS ====================
 
@@ -342,7 +343,16 @@ exports.createPaymentVoucher = async (req, res) => {
       }
     });
 
-    res.json(voucher);
+    // --- AML COMPLIANCE CHECK ---
+    const amlCheck = await AMLService.runCheck({
+      transactionId: voucher.id,
+      transactionType: 'Accounting_Voucher',
+      amount: voucher.totalAmount,
+      branchId: voucher.branchId,
+      userId: user.id
+    });
+
+    res.json({ ...voucher, amlFlagged: amlCheck.flagged });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -395,7 +405,16 @@ exports.createReceiptVoucher = async (req, res) => {
       }
     });
 
-    res.json(voucher);
+    // --- AML COMPLIANCE CHECK ---
+    const amlCheck = await AMLService.runCheck({
+      transactionId: voucher.id,
+      transactionType: 'Accounting_Voucher',
+      amount: voucher.totalAmount,
+      branchId: voucher.branchId,
+      userId: user.id
+    });
+
+    res.json({ ...voucher, amlFlagged: amlCheck.flagged });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -443,7 +462,6 @@ exports.createJournalEntry = async (req, res) => {
         narration,
         reference,
         totalAmount: totalDebit,
-        totalAmount: totalDebit,
         createdBy: user.id,
         branchId: branchId ? parseInt(branchId) : user.branchId,
         entries: {
@@ -460,7 +478,16 @@ exports.createJournalEntry = async (req, res) => {
       }
     });
 
-    res.json(voucher);
+    // --- AML COMPLIANCE CHECK ---
+    const amlCheck = await AMLService.runCheck({
+      transactionId: voucher.id,
+      transactionType: 'Journal_Entry',
+      amount: totalDebit,
+      branchId: voucher.branchId,
+      userId: user.id
+    });
+
+    res.json({ ...voucher, amlFlagged: amlCheck.flagged });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -485,7 +512,6 @@ exports.createContraEntry = async (req, res) => {
         date: new Date(date),
         narration,
         reference,
-        totalAmount: parseFloat(amount),
         totalAmount: parseFloat(amount),
         createdBy: user.id,
         branchId: branchId ? parseInt(branchId) : user.branchId,
@@ -514,7 +540,16 @@ exports.createContraEntry = async (req, res) => {
       }
     });
 
-    res.json(voucher);
+    // --- AML COMPLIANCE CHECK ---
+    const amlCheck = await AMLService.runCheck({
+      transactionId: voucher.id,
+      transactionType: 'Contra_Entry',
+      amount: voucher.totalAmount,
+      branchId: voucher.branchId,
+      userId: user.id
+    });
+
+    res.json({ ...voucher, amlFlagged: amlCheck.flagged });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -552,7 +587,6 @@ exports.createDebitNote = async (req, res) => {
         narration,
         reference,
         totalAmount: totalDebit,
-        totalAmount: totalDebit,
         createdBy: user.id,
         branchId: branchId ? parseInt(branchId) : user.branchId,
         entries: {
@@ -574,7 +608,16 @@ exports.createDebitNote = async (req, res) => {
       }
     });
 
-    res.json(voucher);
+    // --- AML COMPLIANCE CHECK ---
+    const amlCheck = await AMLService.runCheck({
+      transactionId: voucher.id,
+      transactionType: 'Debit_Note',
+      amount: totalDebit,
+      branchId: voucher.branchId,
+      userId: user.id
+    });
+
+    res.json({ ...voucher, amlFlagged: amlCheck.flagged });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

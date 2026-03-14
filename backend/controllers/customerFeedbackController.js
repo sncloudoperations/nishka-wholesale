@@ -24,7 +24,8 @@ exports.getDailyFeedbackFeed = async (req, res) => {
                 // Only show sales that don't have feedback yet
                 customerFeedback: {
                     none: {}
-                }
+                },
+                ...(req.user.role !== 'admin' && req.user.branchId ? { branchId: req.user.branchId } : {})
             },
             include: {
                 customer: true,
@@ -39,7 +40,8 @@ exports.getDailyFeedbackFeed = async (req, res) => {
             where: {
                 createdAt: dateQuery,
                 customerFeedback: { none: {} },
-                sales: { none: {} } // Only those who haven't made a sale (to avoid duplicates in the feed)
+                sales: { none: {} }, // Only those who haven't made a sale (to avoid duplicates in the feed)
+                ...(req.user.role !== 'admin' && req.user.branchId ? { branchId: req.user.branchId } : {})
             },
             include: {
                 branch: { select: { name: true } }
@@ -98,7 +100,8 @@ exports.createFeedback = async (req, res) => {
                 rating: parseInt(rating),
                 experience: experience || 'GOOD',
                 feedback,
-                source: source || 'CALL'
+                source: source || 'CALL',
+                branchId: req.user.branchId
             }
         });
         res.json(result);
@@ -117,6 +120,9 @@ exports.getFeedbackHistory = async (req, res) => {
 
         if (startDate && endDate) {
             where.collectedAt = { gte: new Date(startDate), lte: new Date(endDate) };
+        }
+        if (req.user.role !== 'admin' && req.user.branchId) {
+            where.branchId = req.user.branchId;
         }
 
         const history = await prisma.customerFeedback.findMany({

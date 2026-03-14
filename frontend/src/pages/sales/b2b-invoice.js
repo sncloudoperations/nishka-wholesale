@@ -5,6 +5,7 @@ import { useReactToPrint } from 'react-to-print';
 import { FiPlus, FiTrash2, FiPrinter, FiTruck, FiFileText, FiSearch, FiChevronDown, FiChevronUp, FiList, FiFilter, FiEye, FiCalendar, FiMessageSquare, FiCheckCircle, FiClock, FiXCircle } from 'react-icons/fi';
 import GSTInvoicePrint from '@/components/GSTInvoicePrint';
 import SearchableSelect from '@/components/SearchableSelect';
+import TableSearchableSelect from '@/components/TableSearchableSelect';
 
 export default function B2BInvoice() {
   const [customers, setCustomers] = useState([]);
@@ -455,11 +456,18 @@ export default function B2BInvoice() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-slate-600 mb-1">Party (Customer)</label>
-                  <SearchableSelect
-                    options={customers.map(c => ({ value: c.id, label: `${c.name} - ${c.gstin}` }))}
+                  <TableSearchableSelect
+                    options={customers}
                     value={customerId}
                     onChange={val => setCustomerId(val)}
                     placeholder="Select Customer with GSTIN"
+                    labelField="name"
+                    valueField="id"
+                    columns={[
+                      { label: 'Name', key: 'name' },
+                      { label: 'GSTIN', key: 'gstin' }
+                    ]}
+                    dropdownWidth="450px"
                   />
                 </div>
                 <div>

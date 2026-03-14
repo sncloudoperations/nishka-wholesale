@@ -1,10 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { toast } from 'react-toastify';
-import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiDownload, FiCheck, FiX } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiDownload, FiCheck, FiX, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 
 export default function BankMaster() {
+    const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [banks, setBanks] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -98,7 +103,8 @@ export default function BankMaster() {
     );
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto">
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
+            <div className="p-6 max-w-[1600px] mx-auto w-full">
             <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Bank Master</h1>
@@ -112,6 +118,14 @@ export default function BankMaster() {
                     className="bg-primary text-white px-5 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-primary-dark transition-all shadow-sm"
                 >
                     <FiPlus size={16} /> Add Bank
+                </button>
+                <div className="w-px h-8 bg-slate-200 mx-2"></div>
+                <button
+                    onClick={() => toggleFullScreen(moduleRef.current)}
+                    className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+                    title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                >
+                    {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
                 </button>
             </div>
 
@@ -289,5 +303,6 @@ export default function BankMaster() {
                 </div>
             )}
         </div>
+    </div>
     );
 }

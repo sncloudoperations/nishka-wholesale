@@ -8,6 +8,7 @@ import OldGoldModal from '@/components/pos/OldGoldModal';
 import BulkItemModal from '@/components/pos/BulkItemModal';
 import WholesaleBillingGrid from '@/components/wholesale/WholesaleBillingGrid';
 import SearchableSelect from '@/components/SearchableSelect';
+import TableSearchableSelect from '@/components/TableSearchableSelect';
 import { calculateLineItemWithFormulas } from '@/utils/posCalculator';
 
 export default function CreateWholesaleInvoice() {
@@ -74,7 +75,7 @@ export default function CreateWholesaleInvoice() {
                 api.get('/users?role=salesman'),
                 api.get('/branches')
             ]);
-            setParties(partiesRes.data.map(p => ({ value: p.id, label: p.name })));
+            setParties(partiesRes.data);
             setSalesmen(salesmenRes.data.map(u => ({ value: u.id, label: u.name })));
             setBranches(branchRes.data);
 
@@ -145,7 +146,16 @@ export default function CreateWholesaleInvoice() {
     }, [currentItem, aggregatedStock]);
 
     const productOptions = useMemo(() => {
-        return aggregatedStock.map(s => ({ value: s.productName, label: `${s.productName} | ${s.grossWeight.toFixed(3)}g`, type: 'stock', data: s }));
+        return aggregatedStock.map(s => ({
+            value: s.productName,
+            productName: s.productName,
+            label: `${s.productName} | Bal: ${s.quantity} ${s.quantity > 1 ? 'Pcs' : 'Pc'} | ${s.grossWeight.toFixed(3)}g`,
+            category: s.categoryName || 'N/A',
+            model: s.modelName || 'N/A',
+            stock: `${s.quantity} Pcs | ${s.grossWeight.toFixed(3)}g`,
+            type: 'stock',
+            data: s
+        }));
     }, [aggregatedStock]);
 
     const handleCurrentItemChange = (e) => {
@@ -189,7 +199,7 @@ export default function CreateWholesaleInvoice() {
         try {
             const payload = {
                 invoiceDate,
-                partyId: partyId.value,
+                partyId: typeof partyId === 'object' ? partyId.id : partyId,
                 salesmanId: salesmanId ? salesmanId.value : null,
                 priceLevelId,
                 creditDays,
@@ -249,11 +259,18 @@ export default function CreateWholesaleInvoice() {
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-gray-700">Party</label>
-                            <SearchableSelect
+                            <TableSearchableSelect
                                 options={parties}
                                 value={partyId}
                                 onChange={setPartyId}
                                 placeholder="Select Party"
+                                labelField="name"
+                                valueField="id"
+                                columns={[
+                                    { label: 'Name', key: 'name' },
+                                    { label: 'Contact', key: 'phone' }
+                                ]}
+                                dropdownWidth="400px"
                             />
                         </div>
                         <div>

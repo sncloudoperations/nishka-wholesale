@@ -147,7 +147,18 @@ exports.createPayment = async (req, res) => {
         throw new Error('Accounting Error: ' + accErr.message);
       }
 
-      return payment;
+      // --- AML COMPLIANCE CHECK ---
+      const AMLService = require('../utils/amlService');
+      const amlCheck = await AMLService.runCheck({
+        transactionId: payment.id,
+        transactionType: 'Accounts_Payment',
+        customerId: payment.customerId,
+        amount: payment.amount,
+        branchId: payment.branchId,
+        userId: req.user?.id || 1
+      });
+
+      return { ...payment, amlFlagged: amlCheck.flagged };
     });
 
     res.status(201).json(result);

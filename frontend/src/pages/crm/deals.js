@@ -4,11 +4,13 @@ import { toast } from 'react-toastify';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { motion } from 'framer-motion';
 import { FiPlus, FiMoreHorizontal, FiDollarSign, FiCalendar, FiUser, FiArrowRight, FiBriefcase } from 'react-icons/fi';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function Deals() {
     const [deals, setDeals] = useState([]);
     const [stages, setStages] = useState([]);
     const [loading, setLoading] = useState(true);
+    const { theme } = useTheme();
     const [leads, setLeads] = useState([]);
     const [users, setUsers] = useState([]);
     const [showModal, setShowModal] = useState(false);
@@ -112,7 +114,7 @@ export default function Deals() {
                             ))}
                         </div>
                         <p className="text-slate-400 font-bold text-[11px] uppercase tracking-widest pl-1">
-                            <span className="text-primary animate-pulse mr-2">●</span>
+                            <span className="animate-pulse mr-2" style={{ color: theme.primaryColor }}>●</span>
                             Real-time Opportunity Tracking
                         </p>
                     </div>
@@ -130,7 +132,8 @@ export default function Deals() {
                             setForm({ title: '', value: '', stage: stages[0]?.name || '', leadId: '', assignedTo: '', probability: 50 });
                             setShowModal(true);
                         }}
-                        className="group relative flex items-center gap-2 bg-slate-900 text-white px-8 py-4 rounded-[1.5rem] font-black hover:bg-slate-800 transition-all shadow-2xl shadow-slate-900/20 active:scale-95 overflow-hidden"
+                        className="group relative flex items-center gap-2 text-white px-8 py-4 rounded-[1.5rem] font-black transition-all shadow-2xl active:scale-95 overflow-hidden"
+                        style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 25px -5px ${theme.primaryColor}33` }}
                     >
                         <div className="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                         <FiPlus className="text-xl" />
@@ -198,7 +201,7 @@ export default function Deals() {
                                                                 initial={{ opacity: 0, y: 10 }}
                                                                 animate={{ opacity: 1, y: 0 }}
                                                                 style={{ ...provided.draggableProps.style }}
-                                                                className={`bg-white p-5 rounded-[2rem] border border-slate-100/80 cursor-grab active:cursor-grabbing group hover:border-primary/20 transition-all duration-300 ${snapshot.isDragging ? 'shadow-2xl rotate-1 scale-105 z-50 ring-4 ring-primary/10 border-primary/20 bg-slate-50' : 'shadow-sm hover:shadow-xl hover:-translate-y-1'}`}
+                                                                className={`bg-white p-5 rounded-[2rem] border border-slate-100/80 cursor-grab active:cursor-grabbing group transition-all duration-300 ${snapshot.isDragging ? 'shadow-2xl rotate-1 scale-105 z-50 ring-4 border-primary/20 bg-slate-50' : 'shadow-sm hover:shadow-xl hover:-translate-y-1'}`}
                                                             >
                                                                 <div className="flex justify-between items-start mb-4">
                                                                     <div className={`text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-[0.15em] border ${config.color.includes('blue') ? 'bg-blue-50 border-blue-100 text-blue-600' : config.color.includes('indigo') ? 'bg-indigo-50 border-indigo-100 text-indigo-600' : config.color.includes('green') ? 'bg-emerald-50 border-emerald-100 text-emerald-600' : 'bg-slate-50 border-slate-100 text-slate-500'}`}>
@@ -209,7 +212,7 @@ export default function Deals() {
                                                                     </div>
                                                                 </div>
 
-                                                                <h4 className="font-black text-slate-800 mb-1 leading-tight text-lg tracking-tight group-hover:text-primary transition-colors">{deal.title}</h4>
+                                                                <h4 className="font-black text-slate-800 mb-1 leading-tight text-lg tracking-tight transition-colors group-hover:text-amber-600" style={{ '--tw-text-opacity': '1' }}>{deal.title}</h4>
                                                                 <div className="flex items-center gap-1.5 mb-5">
                                                                     <span className="text-lg font-black text-slate-900 tracking-tighter">{formatCurrency(deal.value)}</span>
                                                                     <div className="w-1 h-1 rounded-full bg-slate-300" />
@@ -222,7 +225,8 @@ export default function Deals() {
                                                                         initial={{ width: 0 }}
                                                                         animate={{ width: `${deal.probability}%` }}
                                                                         transition={{ duration: 1, ease: 'easeOut' }}
-                                                                        className={`absolute inset-y-0 left-0 rounded-full ${deal.probability > 75 ? 'bg-primary' : deal.probability > 40 ? 'bg-amber-500' : 'bg-rose-500'} shadow-[0_0_8px_rgba(0,0,0,0.1)]`}
+                                                                        className="absolute inset-y-0 left-0 rounded-full shadow-[0_0_8px_rgba(0,0,0,0.1)]"
+                                                                        style={{ backgroundColor: deal.probability > 75 ? theme.primaryColor : deal.probability > 40 ? '#f59e0b' : '#ef4444' }}
                                                                     ></motion.div>
                                                                 </div>
 
@@ -325,16 +329,16 @@ export default function Deals() {
                             <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100">
                                 <div className="flex justify-between items-center mb-4">
                                     <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Win Probability</label>
-                                    <span className="text-sm font-black text-primary bg-white px-3 py-1 rounded-full border border-primary/10 shadow-sm">{form.probability}%</span>
+                                    <span className="text-sm font-black bg-white px-3 py-1 rounded-full border shadow-sm" style={{ color: theme.primaryColor, borderColor: `${theme.primaryColor}33` }}>{form.probability}%</span>
                                 </div>
-                                <input type="range" min="0" max="100" step="10" className="w-full accent-primary h-2 bg-white border border-slate-200 rounded-lg appearance-none cursor-pointer" value={form.probability} onChange={e => setForm({ ...form, probability: e.target.value })} />
+                                <input type="range" min="0" max="100" step="10" className="w-full h-2 bg-white border border-slate-200 rounded-lg appearance-none cursor-pointer" style={{ accentColor: theme.primaryColor }} value={form.probability} onChange={e => setForm({ ...form, probability: e.target.value })} />
                                 <div className="flex justify-between mt-2 px-1">
                                     <span className="text-[9px] font-black text-rose-400 uppercase tracking-widest">Low</span>
                                     <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest">High</span>
                                 </div>
                             </div>
 
-                            <button type="submit" className="w-full bg-slate-900 text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] hover:bg-slate-800 transition-all shadow-xl shadow-slate-900/20 active:scale-[0.98] mt-2">
+                            <button type="submit" className="w-full text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] transition-all shadow-xl active:scale-[0.98] mt-2" style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 25px -5px ${theme.primaryColor}33` }}>
                                 {editingId ? 'Update Opportunity' : 'Launch Opportunity'}
                             </button>
                         </form>

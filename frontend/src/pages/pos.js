@@ -4,22 +4,25 @@ import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import api, { getServerUrl } from '../lib/api';
 import SearchableSelect from '@/components/SearchableSelect';
+import TableSearchableSelect from '@/components/TableSearchableSelect';
 import CustomerModal from '@/components/CustomerModal';
 import InvoiceItemsModal from '@/components/pos/InvoiceItemsModal';
 import { calculateLineItem, calculateLineItemWithFormulas } from '../utils/posCalculator';
 import { useTheme } from '@/context/ThemeContext'; // Import Theme Hook
+import useFullScreen from '@/hooks/useFullScreen';
 import { useReactToPrint } from 'react-to-print';
 import EstimatePrint from '@/components/EstimatePrint';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import OtherChargesModal from '@/components/OtherChargesModal';
 import OldGoldModal from '@/components/pos/OldGoldModal';
 import BulkItemModal from '@/components/pos/BulkItemModal';
+import { FiMaximize, FiMinimize } from 'react-icons/fi';
 import {
     FaSave, FaEdit, FaTrash, FaBarcode, FaCalendarAlt, FaSync, FaTimes,
     FaPlus, FaPrint, FaCalculator, FaCog, FaLayerGroup, FaSearch,
     FaChevronDown, FaChevronUp, FaMapMarkerAlt, FaChartLine, FaUserTie,
     FaUserCircle, FaWallet, FaPhone, FaUser, FaTag, FaEye, FaSearchPlus, FaCheckCircle, FaUndo, FaExclamationTriangle,
-    FaGem
+    FaGem, FaExpand, FaCompress
 } from 'react-icons/fa';
 
 export default function NewPOS() {
@@ -125,9 +128,10 @@ export default function NewPOS() {
         totalMetalValue: 0, totalMakingCharge: 0, totalStoneCharge: 0
     });
 
-    // Refs
-    // Live Entry Refs
+    const { isFullscreen, toggleFullScreen } = useFullScreen();
     const barcodeInputRef = useRef(null);
+    const moduleRef = useRef(null);
+    const isModuleFullscreen = isFullscreen && typeof document !== 'undefined' && document.fullscreenElement === moduleRef.current;
 
 
     // Customer Modal State
@@ -750,7 +754,11 @@ export default function NewPOS() {
             if (!s.hasBarcode && !seenNames.has(s.productName)) {
                 opts.push({
                     value: s.productName,
+                    productName: s.productName,
                     label: `${s.productName} | Bal: ${s.quantity} ${s.quantity > 1 ? 'Pcs' : 'Pc'} | ${s.grossWeight.toFixed(3)}g`,
+                    category: s.categoryName || 'N/A',
+                    model: s.modelName || 'N/A',
+                    stock: `${s.quantity} Pcs | ${s.grossWeight.toFixed(3)}g`,
                     type: 'stock',
                     data: s
                 });
@@ -763,7 +771,11 @@ export default function NewPOS() {
             if (!p.hasBarcode && !seenNames.has(p.name)) {
                 opts.push({
                     value: p.name,
+                    productName: p.name,
                     label: `${p.name} (No Stock)`,
+                    category: p.category?.name || p.categoryName || 'N/A',
+                    model: p.productModels?.[0]?.name || 'N/A',
+                    stock: 'No Stock',
                     type: 'product',
                     data: p
                 });
@@ -1180,7 +1192,7 @@ export default function NewPOS() {
     };
 
     return (
-        <div className="flex flex-col h-[calc(100vh-185px)] md:h-[calc(100vh-245px)] bg-white font-sans text-xs overflow-hidden rounded-lg shadow-sm border border-gray-200">
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
             <Head>
                 <title>Whole Sale Billing | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
@@ -1202,13 +1214,22 @@ export default function NewPOS() {
                             </div>
                         )}
                     </div>
-                    <button
-                        onClick={() => setHeaderCollapsed(!headerCollapsed)}
-                        className="text-gray-400 hover:text-primary p-1 rounded hover:bg-white transition-all transform duration-300"
-                        title={headerCollapsed ? "Expand Header" : "Collapse Header"}
-                    >
-                        {headerCollapsed ? <FaChevronDown size={14} className="rotate-0" /> : <FaChevronDown size={14} className="rotate-180" />}
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={() => toggleFullScreen(moduleRef.current)}
+                            className="text-gray-400 hover:text-primary p-1 rounded hover:bg-white transition-all mr-1"
+                            title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                        >
+                            {isModuleFullscreen ? <FiMinimize className="text-xl" /> : <FiMaximize className="text-xl" />}
+                        </button>
+                        <button
+                            onClick={() => setHeaderCollapsed(!headerCollapsed)}
+                            className="text-gray-400 hover:text-primary p-1 rounded hover:bg-white transition-all transform duration-300"
+                            title={headerCollapsed ? "Expand Header" : "Collapse Header"}
+                        >
+                            {headerCollapsed ? <FaChevronDown size={14} className="rotate-0" /> : <FaChevronDown size={14} className="rotate-180" />}
+                        </button>
+                    </div>
                 </div>
 
                 {/* Form Grid */}
@@ -1379,16 +1400,22 @@ export default function NewPOS() {
                                     <button onClick={() => setIsCustomerModalOpen(true)} className="text-primary hover:opacity-80 text-[9px] font-bold tracking-tight bg-white px-1.5 py-0.5 rounded border border-primary/20 shadow-xs transition-all">+ NEW</button>
                                 </label>
                                 <div className="h-8">
-                                    <SearchableSelect
-                                        options={customers.map(c => ({ value: c.id, label: `${c.name} ${c.phone ? `- ${c.phone}` : ''} ${c.branch?.name ? `(${c.branch.name})` : ''}`.trim() }))}
+                                    <TableSearchableSelect
+                                        options={customers}
                                         value={headerData.customerId}
-                                        onChange={(val) => {
-                                            const cust = customers.find(c => c.id === val);
+                                        onChange={(val, cust) => {
                                             setHeaderData({ ...headerData, customerId: val, customerName: cust?.name || '' });
                                         }}
                                         placeholder="Party (F4)..."
+                                        labelField="name"
+                                        valueField="id"
+                                        columns={[
+                                            { label: 'Name', key: 'name' },
+                                            { label: 'Contact', key: 'phone' }
+                                        ]}
                                         className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
                                         fixed={true}
+                                        dropdownWidth="350px"
                                     />
                                 </div>
                             </div>

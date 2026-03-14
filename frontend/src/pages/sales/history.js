@@ -276,19 +276,21 @@ export default function SalesHistory() {
     return (
         <div className="flex h-screen flex-col bg-slate-50">
             {/* Header */}
-            <header className="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between shrink-0 shadow-sm">
-                <div>
-                    <h1 className="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-                        <Link href="/dashboard" className="text-slate-400 hover:text-slate-600 transition-colors"><FiArrowLeft /></Link>
+            <header 
+                className="px-8 py-4 flex items-center justify-between shrink-0 shadow-lg relative overflow-hidden"
+                style={{ background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})` }}
+            >
+                <div className="relative z-10">
+                    <h1 className="text-xl font-black tracking-tight text-white flex items-center gap-3">
+                        <Link href="/dashboard" className="p-1.5 bg-white/10 rounded-lg hover:bg-white/20 transition-all backdrop-blur-sm"><FiArrowLeft /></Link>
                         Sales History
                     </h1>
-                    <p className="text-slate-500 text-xs mt-1 font-medium">View and manage past sales invoices</p>
+                    <p className="text-white/70 text-[10px] mt-0.5 font-bold uppercase tracking-widest ml-12">View and manage past sales invoices</p>
                 </div>
-                <div className="flex items-center gap-3">
-                    <Link href="/pos" className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg shadow-slate-200 hover:bg-slate-800 transition-all flex items-center gap-2">
-                        + New Sale (POS)
-                    </Link>
-                </div>
+                
+                {/* Decorative */}
+                <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-20 -mt-20 blur-3xl pointer-events-none"></div>
+                <div className="absolute bottom-0 left-0 w-32 h-32 bg-black/10 rounded-full -ml-10 -mb-10 blur-2xl pointer-events-none"></div>
             </header>
 
             {/* Content */}
@@ -525,7 +527,10 @@ export default function SalesHistory() {
                                     ))
                                 )}
                             </tbody>
-                            <tfoot className="bg-slate-900 sticky bottom-0 z-10 text-white font-black border-t-2 border-slate-700 shadow-[0_-2px_10px_rgba(0,0,0,0.1)]">
+                            <tfoot 
+                                className="sticky bottom-0 z-10 text-white font-black shadow-[0_-4px_15px_rgba(0,0,0,0.1)]"
+                                style={{ background: `linear-gradient(to right, ${theme.primaryColor}, ${theme.secondaryColor})` }}
+                            >
                                 <tr>
                                     <td colSpan="4" className="p-4 text-[10px] uppercase tracking-[0.2em] text-slate-400">Total Summary</td>
                                     <td className="p-3 text-center text-sm">{totals.items}</td>

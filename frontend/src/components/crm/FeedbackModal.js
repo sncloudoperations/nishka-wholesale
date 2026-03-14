@@ -4,6 +4,7 @@ import { FiStar, FiX, FiCheck, FiMessageSquare, FiTrendingUp, FiSmile, FiMeh, Fi
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import SearchableSelect from '../SearchableSelect';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFeedback = null }) {
     const [rating, setRating] = useState(editingFeedback?.rating || 0);
@@ -12,6 +13,7 @@ export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFe
     const [feedback, setFeedback] = useState(editingFeedback?.feedback || '');
     const [salesmanId, setSalesmanId] = useState(editingFeedback?.salesmanId || sale?.salesmanId || '');
     const [loading, setLoading] = useState(false);
+    const { theme } = useTheme();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -105,8 +107,9 @@ export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFe
                                         key={type.id}
                                         type="button"
                                         onClick={() => setExperience(type.id)}
-                                        className={`flex flex-col items-center justify-center p-4 rounded-3xl border transition-all ${experience === type.id ? `${type.color} ring-2 ring-primary/20 scale-105 shadow-md` : 'bg-slate-50 border-transparent grayscale opacity-60 hover:grayscale-0 hover:opacity-100'
+                                        className={`flex flex-col items-center justify-center p-4 rounded-3xl border transition-all ${experience === type.id ? `${type.color} ring-2 scale-105 shadow-md` : 'bg-slate-50 border-transparent grayscale opacity-60 hover:grayscale-0 hover:opacity-100'
                                             }`}
+                                        style={experience === type.id ? { '--tw-ring-color': `${theme.primaryColor}33` } : {}}
                                     >
                                         <span className="text-2xl mb-1">{type.icon}</span>
                                         <span className="text-[9px] font-black uppercase tracking-tight">{type.label}</span>
@@ -121,7 +124,8 @@ export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFe
                             <textarea
                                 value={feedback}
                                 onChange={(e) => setFeedback(e.target.value)}
-                                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-medium text-slate-700 min-h-[120px] resize-none"
+                                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] focus:outline-none focus:ring-4 transition-all font-medium text-slate-700 min-h-[120px] resize-none"
+                                style={{ '--tw-ring-color': `${theme.primaryColor}1a` }}
                                 placeholder="What did the customer say about our service?"
                             />
                         </div>
@@ -144,7 +148,8 @@ export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFe
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-slate-900 text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] hover:bg-slate-800 transition-all shadow-xl shadow-slate-900/20 active:scale-[0.98] disabled:opacity-50"
+                            className="w-full text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] transition-all shadow-xl active:scale-[0.98] disabled:opacity-50"
+                            style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 25px -5px ${theme.primaryColor}33` }}
                         >
                             {loading ? 'Processing...' : (editingFeedback ? 'Update Feedback' : 'Submit Feedback')}
                         </button>

@@ -220,7 +220,22 @@ async function main() {
             { type: 'RECEIPT', role: 'CREDIT_SETTLE', side: 'CREDIT', ledger: 'Walk-in Customer' },
             { type: 'RECEIPT', role: 'DISCOUNT', side: 'DEBIT', ledger: 'Discount Allowed' },
             { type: 'CONTRA', role: 'CASH', side: 'DEBIT', ledger: 'Cash Account' },
-            { type: 'CONTRA', role: 'BANK', side: 'DEBIT', ledger: 'Main Bank A/c' }
+            { type: 'CONTRA', role: 'BANK', side: 'DEBIT', ledger: 'Main Bank A/c' },
+            // Purchase Return Rules
+            { type: 'PURCHASE_RETURN', role: 'MAIN_ACCOUNT', side: 'DEBIT', ledger: 'Sundry Creditors' },
+            { type: 'PURCHASE_RETURN', role: 'METAL_PURCHASE', side: 'CREDIT', ledger: 'Gold Purchase' },
+            { type: 'PURCHASE_RETURN', role: 'MAKING_CHARGE', side: 'CREDIT', ledger: 'Making Charges Paid' },
+            { type: 'PURCHASE_RETURN', role: 'TAX_CGST', side: 'CREDIT', ledger: 'Input CGST' },
+            { type: 'PURCHASE_RETURN', role: 'TAX_SGST', side: 'CREDIT', ledger: 'Input SGST' },
+            { type: 'PURCHASE_RETURN', role: 'TAX_IGST', side: 'CREDIT', ledger: 'Input IGST' },
+            { type: 'PURCHASE_RETURN', role: 'HUID', side: 'CREDIT', ledger: 'HUID Paid' },
+            // Sales Return Rules
+            { type: 'SALES_RETURN', role: 'MAIN_ACCOUNT', side: 'CREDIT', ledger: 'Walk-in Customer' },
+            { type: 'SALES_RETURN', role: 'METAL_SALES', side: 'DEBIT', ledger: 'Gold Sales' },
+            { type: 'SALES_RETURN', role: 'MAKING_COLLECTED', side: 'DEBIT', ledger: 'Making Charges Collected' },
+            { type: 'SALES_RETURN', role: 'TAX_CGST', side: 'DEBIT', ledger: 'Output CGST' },
+            { type: 'SALES_RETURN', role: 'TAX_SGST', side: 'DEBIT', ledger: 'Output SGST' },
+            { type: 'SALES_RETURN', role: 'TAX_IGST', side: 'DEBIT', ledger: 'Output IGST' }
         ];
 
         for (const r of rules) {
@@ -248,6 +263,22 @@ async function main() {
                 }
             }
         }
+
+        // 8. Planet Tax Free Configuration
+        console.log('Seeding Planet Tax Free Configuration...');
+        await prisma.planetConfig.upsert({
+            where: { id: 1 },
+            update: {},
+            create: {
+                merchantId: 'MERC-MOCK-12345',
+                terminalId: 'TERM-MOCK-001',
+                apiKey: 'MOCK-API-KEY-PLANET-UAE',
+                outletId: 'OUTLET-001',
+                countryCode: 'AE',
+                vatRate: 5.0,
+                serviceFee: 10.0
+            }
+        });
 
         console.log('--- System Master Initialization Completed ---');
     } catch (error) {

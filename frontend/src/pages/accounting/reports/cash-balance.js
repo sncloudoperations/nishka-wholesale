@@ -174,30 +174,30 @@ export default function CashBalanceReport() {
             <Head>
                 <title>Cash Balance Report | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
-            <header className="flex justify-between items-center mb-6 no-print">
-                <div className="flex items-center gap-3">
-                    <div className="p-2 bg-blue-600 rounded-lg text-white">
-                        <FiFileText size={20} />
+            <header className="rounded-xl bg-white border border-slate-200 p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm no-print">
+                <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                        <FiFileText className="text-primary" size={20} />
                     </div>
                     <div>
-                        <h1 className="text-xl font-bold text-gray-800">Cash Balance Report</h1>
-                        <p className="text-xs text-gray-500 uppercase tracking-tighter">Daily reconciliation summary</p>
+                        <h1 className="text-lg font-bold text-primary leading-tight">Cash Balance Report</h1>
+                        <p className="text-slate-400 text-[10px] uppercase font-bold tracking-widest mt-0.5">Daily reconciliation summary</p>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <div className="flex bg-white rounded-lg shadow-sm border p-1">
-                        <div className="flex items-center gap-2 px-3 border-r">
-                            <FiCalendar className="text-gray-400" size={14} />
+                    <div className="flex bg-slate-50 rounded-lg border border-slate-200 p-1">
+                        <div className="flex items-center gap-2 px-3 border-r border-slate-200">
+                            <FiCalendar className="text-slate-400" size={14} />
                             <input
                                 type="date"
-                                className="text-xs border-none p-0 focus:ring-0 w-28"
+                                className="text-xs border-none p-0 focus:ring-0 w-28 bg-transparent text-slate-600 font-bold"
                                 value={filters.startDate}
                                 onChange={e => setFilters(prev => ({ ...prev, startDate: e.target.value }))}
                             />
                         </div>
-                        <div className="flex items-center gap-2 px-3 border-r">
-                            <FiFilter className="text-gray-400" size={14} />
+                        <div className="flex items-center gap-2 px-3 border-r border-slate-200">
+                            <FiFilter className="text-slate-400" size={14} />
                             <SearchableSelect
                                 variant="compact"
                                 options={[{ value: '', label: 'All Branches' }, ...branches.map(b => ({ value: b.id.toString(), label: b.name }))]}
@@ -208,7 +208,7 @@ export default function CashBalanceReport() {
                         </div>
                         <button
                             onClick={() => window.print()}
-                            className="flex items-center gap-2 px-4 py-1.5 bg-gray-800 text-white rounded-md text-xs hover:bg-gray-700 transition-all font-medium"
+                            className="flex items-center gap-2 px-4 py-1.5 bg-primary text-white rounded-md text-xs hover:bg-primary-dark transition-all font-bold shadow-sm active:scale-95"
                         >
                             <FiPrinter size={14} /> Print Report
                         </button>
@@ -249,13 +249,13 @@ export default function CashBalanceReport() {
                         </div>
 
                         {/* Top Summary */}
-                        <div className="flex justify-between items-center mb-6 bg-gray-50/50 p-3 border-y border-gray-100 italic font-bold text-[11px]">
+                        <div className="flex justify-between items-center mb-6 bg-slate-50/50 p-3 border-y border-slate-100 italic font-bold text-[11px]">
                             <div className="flex gap-4">
-                                <span>Date From : {filters.startDate}</span>
-                                <span>Date To : {filters.endDate}</span>
+                                <span className="text-slate-500">Date From : <span className="text-slate-900">{filters.startDate}</span></span>
+                                <span className="text-slate-500">Date To : <span className="text-slate-900">{filters.endDate}</span></span>
                             </div>
-                            <div className="text-base">
-                                Opening Cash : <span className="text-blue-900 tracking-tighter tabular-nums">₹ {data?.openingCash?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                            <div className="text-sm font-bold text-slate-500">
+                                Opening Cash : <span className="text-primary tabular-nums text-lg ml-2">₹ {data?.openingCash?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                             </div>
                         </div>
 
@@ -311,35 +311,35 @@ export default function CashBalanceReport() {
                                 />
                             </div>
 
-                            <div className="bg-blue-50/30 p-4 border border-blue-100 rounded-sm">
-                                <h3 className="text-xs font-black uppercase text-blue-900 mb-4 border-b pb-2 flex items-center gap-2">
+                             <div className="bg-white p-4 border border-slate-200 rounded-lg shadow-sm">
+                                <h3 className="text-xs font-black uppercase text-primary mb-4 border-b border-primary/10 pb-2 flex items-center gap-2">
                                     <FiDollarSign /> Currency Denominations
                                 </h3>
                                 <div className="space-y-3">
                                     {CURRENCY_NOTES.map(note => (
                                         <div key={note.value} className="flex items-center gap-4 group">
                                             <div className="flex items-center gap-2 w-20">
-                                                <FiHash size={12} className="text-blue-300 group-hover:text-blue-600 transition-colors" />
-                                                <span className="text-[11px] font-bold text-gray-400 group-hover:text-gray-900 transition-colors">{note.label} ×</span>
+                                                <FiHash size={12} className="text-primary/30 group-hover:text-primary transition-colors" />
+                                                <span className="text-[11px] font-bold text-slate-400 group-hover:text-slate-900 transition-colors">{note.label} ×</span>
                                             </div>
                                             <input
                                                 type="number"
-                                                className="w-full h-8 text-xs border-transparent border-b-gray-200 border-b focus:border-b-blue-600 focus:ring-0 px-2 py-1 bg-transparent tabular-nums font-black transition-all text-blue-900"
+                                                className="w-full h-8 text-xs border-transparent border-b-slate-200 border-b focus:border-b-primary focus:ring-0 px-2 py-1 bg-transparent tabular-nums font-black transition-all text-primary"
                                                 min="0"
                                                 value={denominations[note.value]}
                                                 onChange={e => handleDenomChange(note.value, e.target.value)}
                                                 placeholder="0"
                                             />
-                                            <div className="w-32 text-right tabular-nums text-[11px] font-bold text-gray-500">
+                                            <div className="w-32 text-right tabular-nums text-[11px] font-bold text-slate-500">
                                                 {((parseInt(denominations[note.value]) || 0) * note.value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                             </div>
                                         </div>
                                     ))}
-                                    <div className="pt-4 border-t-2 border-blue-200 flex justify-between items-center">
-                                        <span className="text-[11px] font-black uppercase text-blue-900">Total Count: <span className="tabular-nums">{Object.values(denominations).reduce((a, b) => a + (parseInt(b) || 0), 0)}</span></span>
+                                    <div className="pt-4 border-t-2 border-primary/20 flex justify-between items-center">
+                                        <span className="text-[11px] font-black uppercase text-primary">Total Count: <span className="tabular-nums">{Object.values(denominations).reduce((a, b) => a + (parseInt(b) || 0), 0)}</span></span>
                                         <div className="text-right">
-                                            <p className="text-[10px] text-gray-400 uppercase font-bold tracking-widest">Denomination Total</p>
-                                            <span className="text-lg font-black text-blue-900 tabular-nums">₹ {denominationTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                            <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Denomination Total</p>
+                                            <span className="text-lg font-black text-primary tabular-nums">₹ {denominationTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -360,13 +360,14 @@ export default function CashBalanceReport() {
                                 <span className="text-gray-500 italic">Physical Cash (Denominations)</span>
                                 <span className="tabular-nums">₹ {denominationTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                             </div>
-                            <div className="flex justify-between items-center bg-gray-900 text-white px-4 py-3 rounded-sm shadow-xl mt-4">
+
+                            <div className="flex justify-between items-center bg-white border-2 border-primary text-primary px-6 py-4 rounded-xl shadow-lg mt-6">
                                 <div>
-                                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60">Variance (Short / Excess)</h4>
-                                    <p className="text-xs italic font-medium opacity-80">{numberToWords(Math.abs(denominationTotal - (data?.openingCash + netCash)))}</p>
+                                    <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Variance (Short / Excess)</h4>
+                                    <p className="text-xs italic font-bold text-slate-500">{numberToWords(Math.abs(denominationTotal - (data?.openingCash + netCash)))}</p>
                                 </div>
                                 <div className="text-right">
-                                    <span className={`text-2xl font-black tabular-nums ${denominationTotal - (data?.openingCash + netCash) >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                                    <span className={`text-4xl font-black tabular-nums ${denominationTotal - (data?.openingCash + netCash) >= 0 ? 'text-green-600' : 'text-rose-600'}`}>
                                         {denominationTotal - (data?.openingCash + netCash) >= 0 ? '+' : '-'} ₹ {Math.abs(denominationTotal - (data?.openingCash + netCash)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </span>
                                 </div>

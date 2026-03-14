@@ -356,22 +356,22 @@ export default function TrialBalance() {
             <Head>
                 <title>Trial Balance | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
-            {/* Premium Gradient Header */}
-            <header className="rounded-xl bg-gradient-to-r from-primary-dark to-primary p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg shadow-primary-dark/10 no-print">
+            {/* Premium Header */}
+            <header className="rounded-xl bg-white border border-slate-200 p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm no-print">
                 <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/10">
-                        <FiBarChart2 className="text-white" size={20} />
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                        <FiBarChart2 className="text-primary" size={20} />
                     </div>
                     <div>
-                        <h1 className="text-lg font-normal text-white leading-tight">Trial Balance</h1>
-                        <p className="text-white/80 text-[10px] uppercase font-normal tracking-widest mt-0.5">Hierarchical View</p>
+                        <h1 className="text-lg font-bold text-primary leading-tight">Trial Balance</h1>
+                        <p className="text-slate-400 text-[10px] uppercase font-bold tracking-widest mt-0.5">Hierarchical View</p>
                     </div>
                 </div>
 
                 <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
                     {/* Branch Selector */}
                     <div className="flex items-center gap-2">
-                        <span className="text-[9px] text-white/60 uppercase tracking-tighter">Branch</span>
+                        <span className="text-[9px] text-slate-400 uppercase tracking-tighter">Branch</span>
                         <SearchableSelect
                             variant="compact"
                             options={[
@@ -387,18 +387,18 @@ export default function TrialBalance() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <span className="text-[9px] text-white/60 uppercase tracking-tighter">Period</span>
-                        <div className="flex items-center gap-2 bg-white/5 px-2 py-1 rounded border border-white/10">
+                        <span className="text-[9px] text-slate-400 uppercase tracking-tighter">Period</span>
+                        <div className="flex items-center gap-2 bg-slate-50 px-2 py-1 rounded border border-slate-200">
                             <input
                                 type="date"
-                                className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                className="bg-transparent border-none p-0 text-xs text-slate-600 focus:ring-0 cursor-pointer font-normal"
                                 value={dateRange.startDate}
                                 onChange={e => setDateRange({ ...dateRange, startDate: e.target.value })}
                             />
-                            <span className="text-white/30 text-xs">to</span>
+                            <span className="text-slate-300 text-xs">to</span>
                             <input
                                 type="date"
-                                className="bg-transparent border-none p-0 text-xs text-white focus:ring-0 cursor-pointer font-normal [color-scheme:dark]"
+                                className="bg-transparent border-none p-0 text-xs text-slate-600 focus:ring-0 cursor-pointer font-normal"
                                 value={dateRange.endDate}
                                 onChange={e => setDateRange({ ...dateRange, endDate: e.target.value })}
                             />
@@ -406,11 +406,11 @@ export default function TrialBalance() {
                     </div>
 
                     <div className="relative">
-                        <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" size={14} />
+                        <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
                         <input
                             type="text"
                             placeholder="Search..."
-                            className="bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-white/50 w-32 font-normal"
+                            className="bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-600 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary w-32 font-normal hover:border-primary/30 transition-colors"
                             value={searchTerm}
                             onChange={e => setSearchTerm(e.target.value)}
                         />
@@ -418,22 +418,22 @@ export default function TrialBalance() {
 
                     <button
                         onClick={handleFilter}
-                        className="bg-white/20 hover:bg-white/30 text-white px-4 py-1.5 rounded-lg transition-all text-xs font-normal shadow-sm active:scale-95"
+                        className="bg-primary hover:bg-primary-dark text-white px-4 py-1.5 rounded-lg transition-all text-xs font-bold shadow-sm active:scale-95"
                     >
                         Apply
                     </button>
 
-                    <div className="flex gap-2 border-l border-white/10 pl-2">
+                    <div className="flex gap-2 border-l border-slate-200 pl-2">
                         <button
                             onClick={handleExportCSV}
-                            className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/10 backdrop-blur-sm shadow-sm"
+                            className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg transition-all border border-slate-200 shadow-sm"
                             title="Export CSV"
                         >
                             <FiDownload size={14} />
                         </button>
                         <button
                             onClick={handleExportPDF}
-                            className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all border border-white/10 backdrop-blur-sm shadow-sm"
+                            className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg transition-all border border-slate-200 shadow-sm"
                             title="Export PDF"
                         >
                             <FiFileText size={14} />
@@ -444,7 +444,7 @@ export default function TrialBalance() {
 
             {/* Integrity Summary Row */}
             {data && (
-                <div className={`mb-6 px-4 py-3 border rounded-lg shadow-sm ${data.balanced ? 'bg-primary-light/20 border-primary-light text-primary-dark' : 'bg-red-50 border-red-200 text-red-800'}`}>
+                <div className={`mb-6 px-4 py-3 border rounded-lg shadow-sm bg-white ${data.balanced ? 'border-primary-light text-primary-dark' : 'border-red-200 text-red-800'}`}>
                     <div className="flex justify-between items-center text-xs">
                         <div className="flex items-center gap-3">
                             {data.balanced ? <FiCheckCircle className="text-primary-dark" size={18} /> : <FiAlertCircle className="text-rose-600" size={18} />}
@@ -523,22 +523,22 @@ export default function TrialBalance() {
                                 )}
                             </tbody>
                             <tfoot>
-                                <tr className="bg-gradient-to-r from-primary-dark to-primary border-t border-slate-300">
-                                    <td className="px-4 py-3 font-normal text-white border-r border-white/10 uppercase text-xs" colSpan="3">Grand Trial Totals</td>
-                                    <td className="px-4 py-3 text-right tabular-nums text-white font-normal text-sm border-r border-white/10">
+                                <tr className="bg-white border-t-2 border-primary">
+                                    <td className="px-4 py-3 font-bold text-primary border-r border-slate-100 uppercase text-xs" colSpan="3">Grand Trial Totals</td>
+                                    <td className="px-4 py-3 text-right tabular-nums text-primary font-bold text-sm border-r border-slate-100">
                                         {(data.totalOpening || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </td>
-                                    <td className="px-4 py-3 text-right tabular-nums text-white font-normal text-sm border-r border-white/10">
+                                    <td className="px-4 py-3 text-right tabular-nums text-primary font-bold text-sm border-r border-slate-100">
                                         {(data.totalDebit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </td>
-                                    <td className="px-4 py-3 text-right tabular-nums text-white font-normal text-sm border-r border-white/10">
+                                    <td className="px-4 py-3 text-right tabular-nums text-primary font-bold text-sm border-r border-slate-100">
                                         {(data.totalCredit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </td>
-                                    <td className="px-4 py-3 text-right tabular-nums text-white font-normal text-sm border-r border-white/10">
+                                    <td className="px-4 py-3 text-right tabular-nums text-primary font-bold text-sm border-r border-slate-100">
                                         {(data.totalClosing || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                     </td>
                                     {displayBranches.map(b => (
-                                        <td key={b.id} className="px-4 py-3 text-right tabular-nums text-white/80 font-normal text-xs border-r border-white/10">
+                                        <td key={b.id} className="px-4 py-3 text-right tabular-nums text-primary/70 font-bold text-xs border-r border-slate-100">
                                             {((data.branchesTotalClosing && data.branchesTotalClosing[b.id]) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                         </td>
                                     ))}

@@ -1,10 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
 import { useRouter } from 'next/router';
 import api from '@/lib/api';
-import { FiPlus, FiTrash2, FiDollarSign, FiFilter } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiDollarSign, FiFilter, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
 export default function Accounts() {
+  const { theme } = useTheme();
+  const moduleRef = useRef(null);
+  const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('expenses');
   const [outstandingData, setOutstandingData] = useState({ customers: [], suppliers: [] });
@@ -123,7 +127,7 @@ export default function Accounts() {
   ];
 
   return (
-    <div>
+    <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Accounts & Ledger</h1>
@@ -160,6 +164,14 @@ export default function Accounts() {
               <FiPlus className="text-lg" /> New Transaction
             </button>
           )}
+          <div className="w-px h-8 bg-slate-200 mx-2"></div>
+          <button
+            onClick={() => toggleFullScreen(moduleRef.current)}
+            className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+            title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+          >
+            {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+          </button>
         </div>
       </div>
 

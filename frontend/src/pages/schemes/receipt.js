@@ -445,14 +445,14 @@ export default function SchemeReceipt() {
                                                         ))}
                                                     </div>
 
-                                                    <div className="bg-slate-900 text-white p-5 rounded-2xl flex justify-between items-center shadow-2xl shadow-slate-900/20">
+                                                    <div className="bg-white p-5 rounded-2xl flex justify-between items-center shadow-md border" style={{ borderColor: `${theme.primaryColor}30` }}>
                                                         <div>
                                                             <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Total Received</div>
-                                                            <div className="text-xl font-black">₹{totalReceived.toLocaleString()}</div>
+                                                            <div className="text-xl font-black" style={{ color: theme.primaryColor }}>₹{totalReceived.toLocaleString()}</div>
                                                         </div>
                                                         <div className="text-right">
                                                             <div className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Remaining</div>
-                                                            <div className={`text-xl font-black ${balanceRemaining === 0 ? 'text-green-400' : 'text-red-400'}`}>
+                                                            <div className={`text-xl font-black ${balanceRemaining === 0 ? 'text-green-500' : 'text-red-500'}`}>
                                                                 ₹{balanceRemaining.toLocaleString()}
                                                             </div>
                                                         </div>

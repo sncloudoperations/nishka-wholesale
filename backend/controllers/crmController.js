@@ -28,7 +28,8 @@ exports.createLead = async (req, res) => {
                 locationName,
                 response,
                 address,
-                status: 'NEW'
+                status: 'NEW',
+                branchId: req.user.branchId
             }
         });
         res.json(lead);
@@ -40,8 +41,8 @@ exports.createLead = async (req, res) => {
 exports.getLeads = async (req, res) => {
     try {
         const where = {};
-        if (req.user.role !== 'admin') {
-            where.assignedUser = { branchId: req.user.branchId };
+        if (req.user.role !== 'admin' && req.user.branchId) {
+            where.branchId = req.user.branchId;
         }
 
         const leads = await prisma.lead.findMany({
@@ -95,7 +96,8 @@ exports.createDeal = async (req, res) => {
                 value: parseFloat(value),
                 leadId: leadId ? parseInt(leadId) : null,
                 assignedTo: assignedTo ? parseInt(assignedTo) : null,
-                stage: stage || 'PROSPECTING'
+                stage: stage || 'PROSPECTING',
+                branchId: req.user.branchId
             }
         });
         res.json(deal);
@@ -107,8 +109,8 @@ exports.createDeal = async (req, res) => {
 exports.getDeals = async (req, res) => {
     try {
         const where = {};
-        if (req.user.role !== 'admin') {
-            where.assignedUser = { branchId: req.user.branchId };
+        if (req.user.role !== 'admin' && req.user.branchId) {
+            where.branchId = req.user.branchId;
         }
 
         const deals = await prisma.deal.findMany({
@@ -167,7 +169,8 @@ exports.createTask = async (req, res) => {
                 description,
                 leadId: leadId ? parseInt(leadId) : null,
                 dealId: dealId ? parseInt(dealId) : null,
-                assignedTo: assignedTo ? parseInt(assignedTo) : null
+                assignedTo: assignedTo ? parseInt(assignedTo) : null,
+                branchId: req.user.branchId
             }
         });
         res.json(task);
@@ -179,8 +182,8 @@ exports.createTask = async (req, res) => {
 exports.getTasks = async (req, res) => {
     try {
         const where = {};
-        if (req.user.role !== 'admin') {
-            where.assignedUser = { branchId: req.user.branchId };
+        if (req.user.role !== 'admin' && req.user.branchId) {
+            where.branchId = req.user.branchId;
         }
 
         const tasks = await prisma.cRMTask.findMany({
@@ -219,9 +222,9 @@ exports.getDashboardStats = async (req, res) => {
     try {
         const where = {};
         const feedbackWhere = {};
-        if (req.user.role !== 'admin') {
-            where.assignedUser = { branchId: req.user.branchId };
-            feedbackWhere.customer = { branchId: req.user.branchId };
+        if (req.user.role !== 'admin' && req.user.branchId) {
+            where.branchId = req.user.branchId;
+            feedbackWhere.branchId = req.user.branchId;
         }
 
         const [totalLeads, newLeads, pipelines, stages, feedbackStats, recentFeedback, feedbackStatsBySalesman] = await Promise.all([

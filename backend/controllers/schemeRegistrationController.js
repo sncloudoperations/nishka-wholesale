@@ -92,7 +92,7 @@ exports.enrollCustomer = async (req, res) => {
                 scheme_name: result.scheme.name,
                 emi_amount: result.scheme.emiAmount.toString(),
                 start_date: new Date(result.startDate).toLocaleDateString()
-            }).catch(err => console.error("WhatsApp registration message failed:", err));
+            }, result.branchId).catch(err => console.error("WhatsApp registration message failed:", err));
         }
 
         res.status(201).json(result);
@@ -291,7 +291,7 @@ exports.receiveEMI = async (req, res) => {
                 emi_no: result.emi.emiNumber.toString(),
                 gold_weight: goldWeight ? goldWeight.toString() : '0',
                 gold_rate: goldRate ? goldRate.toString() : '0'
-            }).catch(err => console.error("WhatsApp EMI message failed:", err));
+            }, reg.branchId).catch(err => console.error("WhatsApp EMI message failed:", err));
         }
 
         res.json(result);
@@ -351,16 +351,31 @@ exports.updateRegistration = async (req, res) => {
 exports.closeScheme = async (req, res) => {
     try {
         const { id } = req.params;
-        const { status, remarks } = req.body; // COMPLETED, CLOSED, CANCELLED
+        const { status, remarks, otp } = req.body; // COMPLETED, CLOSED, CANCELLED
+
+        const reg = await prisma.schemeRegistration.findUnique({
+            where: { id: parseInt(id) },
+            include: { scheme: true }
+        });
+
+        if (!reg) return res.status(404).json({ error: 'Registration not found' });
+
+        // OTP Validation (Require OTP to close unless specifically bypassed or not set)
+        if (reg.closeOtp) {
+            if (!otp) {
+                return res.status(400).json({ error: 'OTP is required to close this scheme' });
+            }
+            if (reg.closeOtp !== otp.trim()) {
+                return res.status(400).json({ error: 'Invalid OTP' });
+            }
+            if (reg.closeOtpExpiresAt && new Date() > new Date(reg.closeOtpExpiresAt)) {
+                return res.status(400).json({ error: 'OTP has expired. Please request a new one.' });
+            }
+        }
 
         let bonusCalculated = 0;
         if (status === 'COMPLETED') {
-            const reg = await prisma.schemeRegistration.findUnique({
-                where: { id: parseInt(id) },
-                include: { scheme: true }
-            });
-
-            if (reg && reg.scheme) {
+            if (reg.scheme) {
                 const s = reg.scheme;
                 if (s.bonusType === 'PERCENTAGE') {
                     bonusCalculated = (parseFloat(reg.totalPaidAmount) * parseFloat(s.bonusValue)) / 100;
@@ -373,11 +388,60 @@ exports.closeScheme = async (req, res) => {
             data: {
                 status,
                 remarks: remarks + (bonusCalculated > 0 ? ` (Bonus: ₹${bonusCalculated})` : ''),
+                closeOtp: null,
+                closeOtpExpiresAt: null,
                 updatedAt: new Date()
             }
         });
 
         res.json({ ...registration, bonusCalculated });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// Generate and Send OTP for Scheme Closure
+exports.generateCloseOtp = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { target } = req.body; // 'customer' or 'management'
+
+        const reg = await prisma.schemeRegistration.findUnique({
+            where: { id: parseInt(id) },
+            include: { customer: true, scheme: true }
+        });
+
+        if (!reg) return res.status(404).json({ error: 'Registration not found' });
+
+        const settings = await prisma.whatsAppSetting.findFirst({
+            where: { branchId: reg.branchId }
+        });
+
+        if (!settings || !settings.isActive || !settings.isSchemeCloseOtpActive) {
+            return res.status(400).json({ error: 'WhatsApp OTP integration is not configured or active for this branch' });
+        }
+
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+        await prisma.schemeRegistration.update({
+            where: { id: reg.id },
+            data: { closeOtp: otp, closeOtpExpiresAt: expiresAt }
+        });
+
+        const mobile = target === 'management' ? settings.managementPhone : reg.customer.phone;
+
+        if (!mobile) {
+            return res.status(400).json({ error: `No mobile number found for ${target}` });
+        }
+
+        await whatsappUtils.sendTemplateMessage('schemeCloseOtp', mobile, {
+            customer_name: reg.customer.name,
+            account_number: reg.accountNumber,
+            otp: otp
+        }, reg.branchId);
+
+        res.json({ message: 'OTP sent successfully', target_type: target });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

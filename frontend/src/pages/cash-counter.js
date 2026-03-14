@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
+import { FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
@@ -16,6 +18,8 @@ import DynamicInvoice from '@/components/DynamicInvoice';
 export default function CashCounter() {
     const router = useRouter();
     const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
 
     const [drafts, setDrafts] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -287,7 +291,7 @@ export default function CashCounter() {
     );
 
     return (
-        <div className="flex flex-col h-screen bg-gray-50 font-sans text-sm">
+        <div ref={moduleRef} className={`flex flex-col bg-gray-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
             <Head>
                 <title>Cash Counter | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
@@ -338,6 +342,14 @@ export default function CashCounter() {
                     </div>
                     <button onClick={() => fetchDrafts()} className="p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition">
                         <FaSync size={14} className={loading ? "animate-spin text-gray-600" : "text-gray-600"} />
+                    </button>
+                    <div className="w-px h-8 bg-gray-200 mx-2"></div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
                     </button>
                 </div>
             </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
 import { useRouter } from 'next/router';
 import api, { getServerUrl } from '@/lib/api';
 import { QRCodeSVG } from 'qrcode.react';
@@ -19,6 +20,8 @@ import { compressImage } from '@/utils/imageUtils';
 
 export default function ModelMaster() {
     const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const { addToCart, cartItems } = useCart();
     const router = useRouter();
     const [models, setModels] = useState([]);
@@ -786,7 +789,9 @@ export default function ModelMaster() {
     };
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto">
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6' : 'h-[calc(100vh-245px)] rounded-lg shadow-sm border border-gray-200'}`}>
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar">
+                <div className="max-w-[1600px] mx-auto w-full">
             {/* Header Area */}
             <div className="flex justify-between items-center mb-6">
                 <div>
@@ -827,6 +832,15 @@ export default function ModelMaster() {
                             {filteredModels.reduce((sum, m) => sum + (m.totalQuantity || 0), 0)} PCS
                         </span>
                     </div>
+
+                    <div className="w-px h-8 bg-slate-200 mx-2 self-center"></div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group h-[42px] flex items-center"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                    </button>
                     {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && !isStaff && (
                         <button
                             onClick={() => {
@@ -890,9 +904,10 @@ export default function ModelMaster() {
                                                 </td>
                                             </tr>
                                         ) : (
-                                            <React.Fragment key={model.id}>
-                                                <tr className="hover:bg-slate-50 transition-colors">
-                                                    <td className="text-slate-500 font-medium text-[11px]">{index + 1}</td>
+                                            filteredModels.map((model, index) => (
+                                                <React.Fragment key={model.id}>
+                                                    <tr className="hover:bg-slate-50 transition-colors">
+                                                        <td className="text-slate-500 font-medium text-[11px]">{index + 1}</td>
                                                     <td className="font-bold text-slate-800 text-sm">
                                                         <div className="flex items-center gap-3">
                                                             <button
@@ -1009,8 +1024,9 @@ export default function ModelMaster() {
                                                         </td>
                                                     </tr>
                                                 )}
-                                            </React.Fragment>
-                                        )}
+                                                    </React.Fragment>
+                                                ))
+                                            )}
                                     </tbody>
                                 </table>
                             </div>
@@ -1808,7 +1824,7 @@ export default function ModelMaster() {
                                 </div>
                             </form>
                         </div>
-                    </div >
+                    </div>
                 )
             }
 
@@ -1965,8 +1981,8 @@ export default function ModelMaster() {
                     <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
                         <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
                             <div>
-                                <h3 className="font-bold text-slate-800">Stock Availability</h3>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{selectedStockModel.name}</p>
+                                <h3 className="font-bold text-slate-800">Model Stock Inventory</h3>
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{selectedStockModel.name} | {selectedStockModel.designCode}</p>
                             </div>
                             <button onClick={() => setSelectedStockModel(null)} className="p-2 hover:bg-slate-200 rounded-full">
                                 <FiX size={20} className="text-slate-500" />
@@ -1981,7 +1997,10 @@ export default function ModelMaster() {
                                 </div>
 
                                 <div className="space-y-1">
-                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Branch-wise Breakdown</span>
+                                    <div className="flex justify-between items-center mb-2">
+                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Branch-wise Breakdown</span>
+                                        <span className="text-[9px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">Real-time Stock</span>
+                                    </div>
                                     {(selectedStockModel.branchStock && selectedStockModel.branchStock.length > 0) ? (
                                         selectedStockModel.branchStock.map((stock, i) => {
                                             const isExpanded = expandedStockBranches.has(stock.branchId) || (selectedStockModel.branchStock.length === 1);
@@ -2017,16 +2036,16 @@ export default function ModelMaster() {
                                                                 </thead>
                                                                 <tbody className="divide-y divide-slate-100">
                                                                     {(stock.items || []).map((item, idx) => (
-                                                                        <tr key={idx} className="hover:bg-white transition-colors">
-                                                                            <td className="px-3 py-2 font-mono font-bold text-slate-700">{item.barcodeNo}</td>
+                                                                        <tr key={idx} className="hover:bg-white transition-colors group">
+                                                                            <td className="px-3 py-2 font-mono font-bold text-slate-700 group-hover:text-primary transition-colors">{item.barcodeNo}</td>
                                                                             <td className="px-3 py-2 text-right font-bold text-slate-900">{Number(item.grossWeight || 0).toFixed(3)}g</td>
                                                                             <td className="px-3 py-2 text-right font-bold text-slate-500">{Number(item.netWeight || 0).toFixed(3)}g</td>
                                                                             <td className="px-3 py-2 text-right font-bold">
-                                                                                <span className={`px-1.5 py-0.5 rounded ${item.agedDays > 90 ? 'bg-red-50 text-red-600' :
-                                                                                    item.agedDays > 30 ? 'bg-orange-50 text-orange-600' :
-                                                                                        'bg-green-50 text-green-600'
+                                                                                <span className={`px-2 py-0.5 rounded-full text-[9px] font-black tracking-tighter ${item.agedDays > 90 ? 'bg-red-50 text-red-600 border border-red-100' :
+                                                                                    item.agedDays > 30 ? 'bg-amber-50 text-amber-600 border border-amber-100' :
+                                                                                        'bg-emerald-50 text-emerald-600 border border-emerald-100'
                                                                                     }`}>
-                                                                                    {item.agedDays} d
+                                                                                    {item.agedDays} DAYS
                                                                                 </span>
                                                                             </td>
                                                                         </tr>
@@ -2071,7 +2090,9 @@ export default function ModelMaster() {
                     theme={theme}
                 />
             )}
-        </div >
+                </div>
+            </div>
+        </div>
     );
 }
 

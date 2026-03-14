@@ -1,10 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
-import { FiPlus, FiEdit, FiTrash2, FiSearch, FiLayers } from 'react-icons/fi';
+import { FiPlus, FiEdit, FiTrash2, FiSearch, FiLayers, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
 export default function BrandMaster() {
+    const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [brands, setBrands] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -79,15 +84,25 @@ export default function BrandMaster() {
     );
 
     return (
-        <div>
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
             <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800">Brand Master</h1>
-                    <p className="text-slate-500 text-sm mt-1">Manage product brands</p>
+                    <p className="text-slate-500 text-sm mt-1">{filteredBrands.length} brands tracked</p>
                 </div>
-                <button onClick={() => openModal()} className="btn btn-primary">
-                    <FiPlus className="text-lg" /> Add Brand
-                </button>
+                <div className="flex gap-3 items-center">
+                    <button onClick={() => openModal()} className="btn btn-primary">
+                        <FiPlus className="text-lg" /> Add Brand
+                    </button>
+                    <div className="w-px h-8 bg-slate-200 mx-2"></div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                    </button>
+                </div>
             </div>
 
             <div className="card mb-6">

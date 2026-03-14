@@ -28,6 +28,8 @@ const JewelleryPurchaseCalculationEngine = {
         gstPercent = 3,
         tdsPercent = 0,
         stoneAmount = 0,
+        platinumWeight = 0,
+        platinumAmount = 0,
         otherCharges = 0,
         formulas = null
     }) {
@@ -39,6 +41,8 @@ const JewelleryPurchaseCalculationEngine = {
         const gP = parseFloat(gstPercent) || 0;
         const tP = parseFloat(tdsPercent) || 0;
         const sA = parseFloat(stoneAmount) || 0;
+        const pWt = parseFloat(platinumWeight) || 0;
+        const pA = parseFloat(platinumAmount) || 0;
         const oC = parseFloat(otherCharges) || 0;
 
         if (nWt <= 0) return this.getEmptyResult();
@@ -55,6 +59,8 @@ const JewelleryPurchaseCalculationEngine = {
             gstRate: gP,
             stoneCharge: sA, // Alias
             stoneAmount: sA,
+            platinumWeight: pWt,
+            platinumAmount: pA,
             otherCharges: oC,
             tdsPercent: tP
         };
@@ -102,7 +108,7 @@ const JewelleryPurchaseCalculationEngine = {
         if (formulas?.taxableAmount) {
             scope.taxableAmount = evaluateFormula(formulas.taxableAmount, scope);
         } else {
-            scope.taxableAmount = metalAmount + scope.makingAmount + scope.stoneAmount + oC;
+            scope.taxableAmount = metalAmount + scope.makingAmount + scope.stoneAmount + pA + oC;
         }
 
         // 10. GST Amount
@@ -134,6 +140,8 @@ const JewelleryPurchaseCalculationEngine = {
             makingPerGram: this.round(scope.makingPerGram, 2),
             makingAmount: this.round(scope.makingAmount, 2),
             stoneAmount: this.round(scope.stoneAmount, 2),
+            platinumWeight: this.round(pWt, 3),
+            platinumAmount: this.round(pA, 2),
             otherCharges: this.round(oC, 2),
             taxableAmount: this.round(scope.taxableAmount, 2),
             gstAmount: this.round(scope.gstAmount, 2),
@@ -156,6 +164,8 @@ const JewelleryPurchaseCalculationEngine = {
             makingPerGram: '0.00',
             makingAmount: '0.00',
             stoneAmount: '0.00',
+            platinumWeight: '0.000',
+            platinumAmount: '0.00',
             otherCharges: '0.00',
             taxableAmount: '0.00',
             gstAmount: '0.00',

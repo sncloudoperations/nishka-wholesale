@@ -1,11 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useFullScreen } from '@/hooks/useFullScreen';
+import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
-import { FiPlus, FiEdit, FiTrash2, FiSearch, FiGrid } from 'react-icons/fi';
+import { FiPlus, FiEdit, FiTrash2, FiSearch, FiGrid, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { showDeleteConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 import SearchableSelect from '@/components/SearchableSelect';
 
 export default function CategoryMaster() {
+    const { theme } = useTheme();
+    const moduleRef = useRef(null);
+    const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -133,20 +138,34 @@ export default function CategoryMaster() {
     );
 
     return (
-        <div>
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
             <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Category Master</h1>
-                    <p className="text-slate-500 text-sm mt-1">Manage product categories</p>
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight italic">Category Master</h1>
+                    <p className="text-slate-500 text-sm mt-1 font-medium">Manage product categories</p>
                 </div>
-                {(typeof window !== 'undefined' && (() => {
-                    const user = JSON.parse(localStorage.getItem('user') || '{}');
-                    return user.role === 'admin' || user.branchType === 'HEAD_OFFICE';
-                })()) && (
-                        <button onClick={() => openModal()} className="btn btn-primary">
-                            <FiPlus className="text-lg" /> Add Category
-                        </button>
-                    )}
+                <div className="flex items-center gap-3">
+                    {(typeof window !== 'undefined' && (() => {
+                        const user = JSON.parse(localStorage.getItem('user') || '{}');
+                        return user.role === 'admin' || user.branchType === 'HEAD_OFFICE';
+                    })()) && (
+                            <button 
+                                onClick={() => openModal()} 
+                                className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary to-primary-dark text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 transition-all active:scale-95"
+                                style={{ backgroundColor: theme.primaryColor }}
+                            >
+                                <FiPlus className="text-lg" /> Add Category
+                            </button>
+                        )}
+                    <div className="w-px h-8 bg-slate-200 mx-1"></div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group"
+                        title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                    </button>
+                </div>
             </div>
 
             <div className="card mb-6">
@@ -254,30 +273,24 @@ export default function CategoryMaster() {
 
                             <div className="mb-4">
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Default Unit Type</label>
-                                <select
-                                    className="input w-full"
+                                <SearchableSelect
+                                    options={[{ value: '', label: 'Select Unit' }, ...UNIT_TYPES]}
                                     value={formData.unitType}
-                                    onChange={(e) => setFormData({ ...formData, unitType: e.target.value })}
-                                >
-                                    <option value="">Select Unit</option>
-                                    {UNIT_TYPES.map(unit => (
-                                        <option key={unit.value} value={unit.value}>{unit.label}</option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => setFormData({ ...formData, unitType: val })}
+                                    placeholder="Select Unit"
+                                    fixed={true}
+                                />
                             </div>
 
                             <div className="mb-4">
                                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Default Label Design</label>
-                                <select
-                                    className="input w-full"
-                                    value={formData.labelTemplateId}
-                                    onChange={(e) => setFormData({ ...formData, labelTemplateId: e.target.value })}
-                                >
-                                    <option value="">System Default</option>
-                                    {labelTemplates.map(t => (
-                                        <option key={t.id} value={t.id}>{t.name}</option>
-                                    ))}
-                                </select>
+                                <SearchableSelect
+                                    options={[{ value: '', label: 'System Default' }, ...labelTemplates.map(t => ({ value: t.id.toString(), label: t.name }))]}
+                                    value={formData.labelTemplateId ? formData.labelTemplateId.toString() : ''}
+                                    onChange={(val) => setFormData({ ...formData, labelTemplateId: val })}
+                                    placeholder="Select Label Design"
+                                    fixed={true}
+                                />
                                 <p className="text-xs text-slate-400 mt-1">If set, new barcodes for this category will use this label design.</p>
                             </div>
 

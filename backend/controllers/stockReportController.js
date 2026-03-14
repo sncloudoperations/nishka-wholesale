@@ -29,7 +29,7 @@ exports.getStockBalance = async (req, res) => {
                 reportMap[catName] = {
                     categoryName: catName,
                     products: [],
-                    totals: { qty: 0, gw: 0, sw: 0, nw: 0, pw: 0 }
+                    totals: { qty: 0, gw: 0, sw: 0, nw: 0, pw: 0, plt: 0 }
                 };
             }
 
@@ -43,15 +43,18 @@ exports.getStockBalance = async (req, res) => {
                 totalSw: item.stoneWeight,
                 totalNw: item.netWeight,
                 totalPw: item.pureWeight,
+                totalPlt: item.platinumWeight || 0,
                 // Split for UI compatibility (Barcoded vs Non-Barcoded)
                 barcodedQty: isBarcoded ? item.quantity : 0,
                 barcodedGw: isBarcoded ? item.grossWeight : 0,
                 barcodedSw: isBarcoded ? item.stoneWeight : 0,
+                barcodedPlt: isBarcoded ? (item.platinumWeight || 0) : 0,
                 barcodedNw: isBarcoded ? item.netWeight : 0,
                 barcodedPw: isBarcoded ? item.pureWeight : 0,
                 nonBarcodedQty: !isBarcoded ? item.quantity : 0,
                 nonBarcodedGw: !isBarcoded ? item.grossWeight : 0,
                 nonBarcodedSw: !isBarcoded ? item.stoneWeight : 0,
+                nonBarcodedPlt: !isBarcoded ? (item.platinumWeight || 0) : 0,
                 nonBarcodedNw: !isBarcoded ? item.netWeight : 0,
                 nonBarcodedPw: !isBarcoded ? item.pureWeight : 0
             });
@@ -61,6 +64,7 @@ exports.getStockBalance = async (req, res) => {
             cat.totals.sw += item.stoneWeight;
             cat.totals.nw += item.netWeight;
             cat.totals.pw += item.pureWeight;
+            cat.totals.plt += (item.platinumWeight || 0);
         });
 
         // Transform to array for frontend

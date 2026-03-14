@@ -8,10 +8,10 @@ const { evaluateFormula } = require('./accountingUtils');
  * @param {string} groupName - Account Group name (e.g., "Sundry Debtors")
  * @returns {Promise<Object>} - The Ledger object
  */
-async function ensureLedger(tx, name, groupName) {
+async function ensureLedger(tx, name, groupName, cache = null) {
   const client = tx || prisma;
-
-  // 1. Find the group first
+  
+  if (cache && cache[name]) return cache[name];
   const group = await client.accountGroup.findFirst({
     where: { name: groupName }
   });
@@ -33,6 +33,8 @@ async function ensureLedger(tx, name, groupName) {
       description: `Auto-created for ${name}`
     }
   });
+
+  if (cache) cache[name] = ledger;
 
   return ledger;
 }
@@ -104,9 +106,10 @@ async function postVoucher(tx, params, entries) {
  * @param {string} defaultGroupName - Fallback group
  * @returns {Promise<Object>} - Ledger object
  */
-async function getLedgerByRole(tx, transactionType, role, defaultLedgerName, defaultGroupName) {
+async function getLedgerByRole(tx, transactionType, role, defaultLedgerName, defaultGroupName, cache = null) {
   const client = tx || prisma;
-
+  const cacheKey = `${transactionType}_${role}`;
+  if (cache && cache[cacheKey]) return cache[cacheKey];
   const setup = await client.transactionPosting.findFirst({
     where: {
       transactionType,
@@ -130,8 +133,8 @@ async function getLedgerByRole(tx, transactionType, role, defaultLedgerName, def
   }
 
   // Fallback to ensuring the default ledger exists
-  const ledger = await ensureLedger(tx, defaultLedgerName, defaultGroupName);
-  return {
+  const ledger = await ensureLedger(tx, defaultLedgerName, defaultGroupName, cache);
+  const result = {
     id: ledger.id,
     name: ledger.name,
     ledger: ledger,
@@ -139,6 +142,13 @@ async function getLedgerByRole(tx, transactionType, role, defaultLedgerName, def
     amountField: null,
     customFormula: null
   };
+  
+  if (cache) {
+    cache[cacheKey] = result;
+    if (setup && setup.ledger) cache[`${transactionType}_${role}`] = result; // Just for consistency
+  }
+  
+  return result;
 }
 
 // evaluateFormula moved to accountingUtils.js to break circular dependency
@@ -434,11 +444,12 @@ async function processSalePosting(tx, sale, userId, payments = null) {
 /**
  * Centralized logic for Purchase posting.
  */
-async function processPurchasePosting(tx, purchase, userId) {
+async function processPurchasePosting(tx, purchase, userId, cache = null) {
+  const localCache = cache || {};
   const reference = purchase.invoiceNumber || `PUR-${purchase.id}`;
-
+  
   // 1. Dynamic Posting based on setup (Purchase, Taxes, Round Off, Supplier)
-  await postTransaction(tx, 'PURCHASE', purchase, userId, reference, `Purchase Bill #${reference}`);
+  await postTransaction(tx, 'PURCHASE', purchase, userId, reference, `Purchase Bill #${reference}`, localCache);
 
   // 2. Handle Payment if paid (immediate cash/bank purchase)
   if (parseFloat(purchase.paidAmount) > 0) {
@@ -453,10 +464,10 @@ async function processPurchasePosting(tx, purchase, userId) {
       defaultGroup = 'Bank Accounts';
     }
 
-    const assetLedger = await getLedgerByRole(tx, 'PAYMENT', role, defaultLedger, defaultGroup);
+    const assetLedger = await getLedgerByRole(tx, 'PAYMENT', role, defaultLedger, defaultGroup, localCache);
 
     // The credit goes out of the asset (Cash/Bank), and the debit goes to the Supplier (balancing the purchase credit)
-    const supplierLedger = await ensureLedger(tx, purchase.supplier ? purchase.supplier.name : 'Unknown Supplier', 'Sundry Creditors');
+    const supplierLedger = await ensureLedger(tx, purchase.supplier ? purchase.supplier.name : 'Unknown Supplier', 'Sundry Creditors', localCache);
 
     await postVoucher(tx, {
       type: 'PAYMENT',

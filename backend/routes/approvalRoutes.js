@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const approvalController = require('../controllers/approvalController');
-const protect = require('../middleware/authMiddleware');
+const authMiddleware = require('../middleware/authMiddleware');
 
-router.use(protect);
+router.use(authMiddleware);
 
 router.post('/', approvalController.createApproval);
 router.get('/', approvalController.getApprovals);
