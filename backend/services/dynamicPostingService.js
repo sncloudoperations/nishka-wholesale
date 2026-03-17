@@ -159,7 +159,8 @@ async function postTransaction(tx, transactionType, data, userId, reference = ''
         'RECEIPT': 'RECEIPT',
         'EXPENSE': 'PAYMENT',
         'VENDOR_INVOICE': 'VENDOR_INVOICE',
-        'CUSTOMER_ADVANCE': 'RECEIPT'
+        'CUSTOMER_ADVANCE': 'RECEIPT',
+        'CUSTOMER_ADVANCE_RECEIPT': 'RECEIPT'
     };
     const voucherType = vTypeMap[transactionType] || 'JOURNAL';
 

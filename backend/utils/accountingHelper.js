@@ -176,8 +176,22 @@ async function processSalePosting(tx, sale, userId, payments = null) {
     // 1. Group items by Category and calculate granular totals
     const categoryGroups = {};
     const gstGroups = {}; // { "3.00": { tax: 0 }, "18.00": { tax: 0 } }
+    let advanceRedemptions = 0;
+
+    console.log(`[Finance] Processing ${items.length} items for #${invoiceNumber}`);
 
     for (const item of items) {
+      const prodName = (item.product?.name || item.name || '').toUpperCase();
+      const productTouch = (item.productTouch || '').toString().toUpperCase();
+
+      // Detect Advance Redemption Line Item
+      if (prodName === 'ADVANCE' || productTouch === 'ADVANCE' || prodName.includes('ADVANCE REDEMPTION')) {
+        const val = Math.abs(parseFloat(item.total || item.grandTotal || 0));
+        console.log(`[Finance] Detected Advance Item: ${prodName}, Amount: ${val}`);
+        advanceRedemptions += val;
+        continue;
+      }
+
       const catId = item.product?.categoryId || 1;
       if (!categoryGroups[catId]) {
         categoryGroups[catId] = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, categoryId: catId };
@@ -189,6 +203,8 @@ async function processSalePosting(tx, sale, userId, payments = null) {
       let stone = parseFloat(item.stoneCharges || item.stoneValue || 0);
       const tax = parseFloat(item.taxAmount || 0);
 
+      console.log(`[Finance] Item: ${prodName}, Total: ${total}, Tax: ${tax}`);
+
       // CRITICAL: For MRP items, making charge can be negative if (Rate * Wt) > MRP.
       // We must cap Making and Stone at [0, Total] and let Metal be the remainder.
       // This ensures (Metal + Making + Stone) ALWAYS equals Total (before tax).
@@ -199,7 +215,7 @@ async function processSalePosting(tx, sale, userId, payments = null) {
 
       // Metal is the remainder to ensure (Metal + Making + Stone) === Total
       const metal = parseFloat((total - making - stone).toFixed(2));
-      const rate = parseFloat(item.taxRate || 0).toFixed(2);
+      const rate = (parseFloat(item.taxRate || 0) || 0).toFixed(2);
 
       categoryGroups[catId].metal += metal;
       categoryGroups[catId].making += making;
@@ -213,18 +229,27 @@ async function processSalePosting(tx, sale, userId, payments = null) {
     // 2. Identify Hallmarking in Other Charges
     if (sale.otherChargeDetails && Array.isArray(sale.otherChargeDetails)) {
       for (const charge of sale.otherChargeDetails) {
-        const amt = parseFloat(charge.amount || 0);
+        const amtRaw = parseFloat(charge.amount || charge.total || 0);
+        const amt = Math.abs(amtRaw);
         const tax = parseFloat(charge.gstAmount || charge.gst || 0);
-        const rate = parseFloat(charge.gstPercent || 0).toFixed(2);
+        const rate = (parseFloat(charge.gstPercent || 0) || 0).toFixed(2);
+
+        // Detect Redemption in Other Charges
+        const chargeName = (charge.name || '').toUpperCase();
+        if (charge.isRedemption || charge.voucherType === 'ADVANCE' || chargeName.includes('REDEMPTION') || chargeName.includes('ADVANCE')) {
+           console.log(`[Finance] Detected Redemption in Other Charges: ${charge.name}, Amount: ${amt}`);
+           advanceRedemptions += amt;
+           continue;
+        }
 
         if (tax > 0) {
           if (!gstGroups[rate]) gstGroups[rate] = { tax: 0 };
           gstGroups[rate].tax += tax;
         }
 
-        if (amt > 0) {
+        if (amtRaw > 0) {
           // Detect Hallmarking
-          const isHallmarking = charge.name && (charge.name.toLowerCase().includes('hallmark') || charge.name.toLowerCase().includes('huid'));
+          const isHallmarking = chargeName.includes('HALLMARK') || chargeName.includes('HUID');
           const role = isHallmarking ? 'HALLMARKING_INCOME' : (charge.role || 'OTHER_CHARGES');
 
           const l = await FinancePostingEngine.resolveLedger(tx, 'SALES', role, charge.categoryId).catch(() =>
@@ -232,7 +257,7 @@ async function processSalePosting(tx, sale, userId, payments = null) {
           ).catch(() => charge.ledgerId ? { id: charge.ledgerId } : null);
 
           if (l && l.id) {
-            entries.push({ ledgerId: l.id, side: 'CREDIT', amount: amt, description: `Charge: ${charge.name}` });
+            entries.push({ ledgerId: l.id, side: 'CREDIT', amount: amtRaw, description: `Charge: ${charge.name}` });
           }
         }
       }
@@ -281,6 +306,32 @@ async function processSalePosting(tx, sale, userId, payments = null) {
       }
     }
 
+    // 4.2 Debits (Advance Redemptions from Line Items)
+    if (advanceRedemptions > 0) {
+      console.log(`[Finance] Total Advance Redemptions to Debit: ${advanceRedemptions}`);
+      const l = await FinancePostingEngine.resolveLedger(tx, 'CUSTOMER_ADVANCE', 'ADVANCE_LIABILITY').catch(() =>
+        FinancePostingEngine.resolvePartyLedger(tx, 'Customer Advances', 'Current Liabilities')
+      );
+      entries.push({ 
+        ledgerId: l.id, 
+        side: 'DEBIT', 
+        amount: parseFloat(advanceRedemptions.toFixed(2)), 
+        description: `Advance Settled in Sale (#${invoiceNumber})` 
+      });
+    }
+
+    const totalDr = parseFloat(entries.filter(e => e.side === 'DEBIT').reduce((s, e) => s + e.amount, 0).toFixed(2));
+    const totalCr = parseFloat(entries.filter(e => e.side === 'CREDIT').reduce((s, e) => s + e.amount, 0).toFixed(2));
+    
+    console.log(`[Finance] VOUCHER BREAKDOWN for #${invoiceNumber}:`);
+    console.log(`[Finance]   Debits : ₹${totalDr}`);
+    console.log(`[Finance]   Credits: ₹${totalCr}`);
+    console.log(`[Finance]   Diff   : ₹${(totalDr - totalCr).toFixed(2)}`);
+    
+    if (Math.abs(totalDr - totalCr) > 0.02) {
+      console.error(`[Finance] ALERT: Unbalanced Voucher generated for #${invoiceNumber}! Diff: ${totalDr - totalCr}`);
+    }
+
     // 5. Round Off (Credit/Debit)
     if (Math.abs(parseFloat(roundOffAmount)) > 0.001) {
       const rl = await FinancePostingEngine.resolveLedger(tx, 'SALES', 'ROUND_OFF');
@@ -321,11 +372,29 @@ async function processSalePosting(tx, sale, userId, payments = null) {
           if (amt <= 0 && p.mode !== 'CONVERT_TO_ADVANCE') continue;
           paymentTotal += amt;
 
+          const modeRaw = (p.mode || 'CASH').toUpperCase();
+          const mode = modeRaw.toLowerCase();
+
+          if (modeRaw === 'ADVANCE') {
+            const l = await FinancePostingEngine.resolveLedger(tx, 'CUSTOMER_ADVANCE', 'ADVANCE_LIABILITY').catch(() =>
+                FinancePostingEngine.resolvePartyLedger(tx, 'Customer Advances', 'Current Liabilities')
+            );
+            entries.push({ ledgerId: l.id, side: 'DEBIT', amount: amt, description: `Advance Redeemed (#${invoiceNumber})` });
+            continue;
+          }
+
+          if (modeRaw === 'SCHEME') {
+            const l = await FinancePostingEngine.resolveLedger(tx, 'SCHEME_REGISTRATION', 'SCHEME_LIABILITY').catch(() =>
+                FinancePostingEngine.resolvePartyLedger(tx, 'Scheme Deposits', 'Current Liabilities')
+            );
+            entries.push({ ledgerId: l.id, side: 'DEBIT', amount: amt, description: `Scheme Redeemed (#${invoiceNumber})` });
+            continue;
+          }
+
           let role = 'CASH';
           let defaultLedger = 'Cash';
           let defaultGroup = 'Cash-in-Hand';
 
-          const mode = (p.mode || 'CASH').toLowerCase();
           if (mode.includes('bank') || mode.includes('card') || mode.includes('upi') || mode.includes('online')) {
             role = 'BANK';
             defaultLedger = p.bankName || 'Bank Account';

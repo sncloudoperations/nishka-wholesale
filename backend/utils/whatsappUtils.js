@@ -16,7 +16,7 @@ exports.sendTemplateMessage = async (type, mobile, data, branchId = null) => {
         }
 
         const settings = await prisma.whatsAppSetting.findFirst({
-            where: { branchId: branchId || null }
+            where: { branchId: branchId ? parseInt(branchId) : null }
         });
         if (!settings || !settings.isActive || !settings.apiKey) {
             console.log('WhatsApp: Global integration is inactive or missing API key');

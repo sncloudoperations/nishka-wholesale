@@ -6,9 +6,10 @@ const { postTransaction } = require('../services/dynamicPostingService');
 // Get all customer advances
 exports.getAllAdvances = async (req, res) => {
     try {
-        const { status, branchId } = req.query;
+        const { status, branchId, customerId } = req.query;
         const where = {};
         if (status) where.status = status;
+        if (customerId) where.customerId = parseInt(customerId);
 
         // Branch Filtering Logic
         if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
@@ -171,7 +172,7 @@ exports.finalizeAdvance = async (req, res) => {
                 data: {
                     status: 'OPEN',
                     paidAmount: totalPaid,
-                    balanceAmount: parseFloat(advance.advanceAmount) - totalPaid,
+                    balanceAmount: totalPaid, // The customer's redeemable balance is what they actually paid
                     remarks: notes || advance.remarks
                 },
                 include: { customer: true }
@@ -208,36 +209,14 @@ exports.finalizeAdvance = async (req, res) => {
             for (const p of payments) {
                 if (parseFloat(p.amount) <= 0 || (p.mode || '').toUpperCase() === 'CREDIT') continue;
 
-                let role = 'CASH';
-                let defaultLedger = 'Cash';
-                let defaultGroup = 'Cash-in-Hand';
-
-                const mode = (p.mode || 'CASH').toUpperCase();
-                if (mode.includes('ONLINE') || mode.includes('BANK') || mode.includes('CARD') || mode.includes('UPI') || mode.includes('CHEQUE')) {
-                    role = 'BANK';
-                    defaultLedger = 'Bank Account';
-                    defaultGroup = 'Bank Accounts';
-
-                    if (p.bankId) {
-                        const bank = await tx.bank.findUnique({ where: { id: parseInt(p.bankId) } });
-                        if (bank) defaultLedger = bank.name;
-                    }
-                }
-
-                const assetLedger = await getLedgerByRole(tx, 'PAYMENT', role, defaultLedger, defaultGroup);
-                const customerLedger = await ensureLedger(tx, updatedAdvance.customer?.name || 'Walk-in Customer', 'Sundry Debtors');
-
-                await postVoucher(tx, {
-                    type: 'RECEIPT',
-                    date: paymentDate ? new Date(paymentDate) : new Date(),
+                // Use postTransaction for cleaner, dynamic logic
+                await postTransaction(tx, 'CUSTOMER_ADVANCE_RECEIPT', {
+                    ...p,
                     amount: parseFloat(p.amount),
-                    narration: `Advance Payment via ${p.mode} for ${updatedAdvance.advanceNumber}`,
-                    reference: updatedAdvance.advanceNumber,
-                    createdBy: userId
-                }, [
-                    { ledgerId: assetLedger.id, type: 'DEBIT', amount: parseFloat(p.amount) },
-                    { ledgerId: customerLedger.id, type: 'CREDIT', amount: parseFloat(p.amount) }
-                ]);
+                    customer: updatedAdvance.customer,
+                    advanceNumber: updatedAdvance.advanceNumber,
+                    paymentDate: paymentDate ? new Date(paymentDate) : new Date()
+                }, userId, updatedAdvance.advanceNumber, `Advance Payment [${p.mode}] - ${updatedAdvance.advanceNumber}`);
             }
 
             return updatedAdvance;

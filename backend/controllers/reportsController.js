@@ -9,7 +9,7 @@ exports.getSalesReports = async (req, res) => {
   }
 
   try {
-    const where = {};
+    const where = { status: 'COMPLETED' };
     if (branchId) where.branchId = parseInt(branchId);
     if (startDate && endDate) {
       where.saleDate = {
@@ -120,7 +120,7 @@ exports.getStockMovementRegister = async (req, res) => {
 
       // Sales
       const sales = await prisma.saleItem.findMany({
-        where: { productId: pId, sale: { saleDate: { lt: beforeDate }, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
+        where: { productId: pId, sale: { saleDate: { lt: beforeDate }, status: 'COMPLETED', ...(bId ? { branchId: bId } : {}) } },
         include: { sale: { select: { isReturn: true } } }
       });
       const saleOut = sales.reduce((sum, item) => sum + (item.sale.isReturn ? 0 : item.quantity), 0);
@@ -215,7 +215,7 @@ exports.getStockMovementRegister = async (req, res) => {
 
     // Sales
     const sItems = await prisma.saleItem.findMany({
-      where: { productId: pId, sale: { saleDate: { gte: start, lte: end }, status: { not: 'cancelled' }, ...(bId ? { branchId: bId } : {}) } },
+      where: { productId: pId, sale: { saleDate: { gte: start, lte: end }, status: 'COMPLETED', ...(bId ? { branchId: bId } : {}) } },
       include: { sale: { include: { customer: true } } }
     });
     sItems.forEach(item => {
@@ -471,7 +471,7 @@ exports.getStockSummary = async (req, res) => {
         include: { purchase: { select: { purchaseDate: true } } }
       }),
       prisma.saleItem.findMany({
-        where: { productId: { in: productIds }, sale: { saleDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        where: { productId: { in: productIds }, sale: { saleDate: { lte: end }, status: 'COMPLETED', ...commonWhere } },
         include: { sale: { select: { saleDate: true, isReturn: true } } }
       }),
       prisma.stockTransferItem.findMany({
@@ -483,11 +483,11 @@ exports.getStockSummary = async (req, res) => {
         include: { transfer: { select: { transferDate: true } } }
       }),
       prisma.purchaseReturnItem.findMany({
-        where: { productId: { in: productIds }, purchaseReturn: { returnDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        where: { productId: { in: productIds }, purchaseReturn: { returnDate: { lte: end }, status: 'COMPLETED', ...commonWhere } },
         include: { purchaseReturn: { select: { returnDate: true } } }
       }),
       prisma.deliveryChallanItem.findMany({
-        where: { productId: { in: productIds }, challan: { challanDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        where: { productId: { in: productIds }, challan: { challanDate: { lte: end }, status: 'COMPLETED', ...commonWhere } },
         include: { challan: { select: { challanDate: true } } }
       }),
       prisma.productionIssueItem.findMany({
@@ -628,7 +628,7 @@ exports.getStockValueReport = async (req, res) => {
         include: { purchase: { select: { purchaseDate: true } } }
       }),
       prisma.saleItem.findMany({
-        where: { productId: { in: productIds }, sale: { saleDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        where: { productId: { in: productIds }, sale: { saleDate: { lte: end }, status: 'COMPLETED', ...commonWhere } },
         include: { sale: { select: { saleDate: true, isReturn: true } } }
       }),
       prisma.stockTransferItem.findMany({
@@ -640,11 +640,11 @@ exports.getStockValueReport = async (req, res) => {
         include: { transfer: { select: { transferDate: true } } }
       }),
       prisma.purchaseReturnItem.findMany({
-        where: { productId: { in: productIds }, purchaseReturn: { returnDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        where: { productId: { in: productIds }, purchaseReturn: { returnDate: { lte: end }, status: 'COMPLETED', ...commonWhere } },
         include: { purchaseReturn: { select: { returnDate: true } } }
       }),
       prisma.deliveryChallanItem.findMany({
-        where: { productId: { in: productIds }, challan: { challanDate: { lte: end }, status: { not: 'cancelled' }, ...commonWhere } },
+        where: { productId: { in: productIds }, challan: { challanDate: { lte: end }, status: 'COMPLETED', ...commonWhere } },
         include: { challan: { select: { challanDate: true } } }
       }),
       prisma.productionIssueItem.findMany({
@@ -823,7 +823,7 @@ exports.getCategoryStockRegister = async (req, res) => {
 
     // Sales
     const sales = await prisma.saleItem.findMany({
-      where: { sale: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      where: { sale: { status: 'COMPLETED', ...bWhere } },
       select: { productId: true, quantity: true, grossWeight: true, stoneWeight: true, netWeight: true, sale: { select: { saleDate: true, isReturn: true } } }
     });
     sales.forEach(i => {
@@ -1025,7 +1025,7 @@ exports.getCategoryStockRegister = async (req, res) => {
 // Category Wise Salesman Performance Report
 exports.getSalesmanCategoryPerformance = async (req, res) => {
   try {
-    const { startDate, endDate, empCode, branchId } = req.query;
+    const { startDate, endDate, empCode, branchId, categoryId } = req.query;
 
     const start = startDate ? new Date(startDate) : new Date(0);
     const end = endDate ? new Date(endDate) : new Date();
@@ -1037,8 +1037,11 @@ exports.getSalesmanCategoryPerformance = async (req, res) => {
       queryBranchId = req.user.branchId;
     }
 
-    const bId = queryBranchId && queryBranchId !== 'all' ? parseInt(queryBranchId) : null;
-    const branchFilter = bId ? { branchId: bId } : {};
+    const bFilter = (queryBranchId && queryBranchId !== 'all') 
+      ? (queryBranchId.toString().includes(',') 
+          ? { branchId: { in: queryBranchId.toString().split(',').map(id => parseInt(id.trim())) } } 
+          : { branchId: parseInt(queryBranchId) })
+      : {};
 
     // Build user filter
     const userFilter = {};
@@ -1055,7 +1058,14 @@ exports.getSalesmanCategoryPerformance = async (req, res) => {
       select: { id: true, name: true, employeeProfile: { select: { employeeCode: true } } }
     });
 
+    const cFilter = (categoryId && categoryId.trim() !== '')
+      ? (categoryId.toString().includes(',')
+          ? { id: { in: categoryId.toString().split(',').map(id => parseInt(id.trim())) } }
+          : { id: parseInt(categoryId) })
+      : {};
+
     const categories = await prisma.category.findMany({
+      where: cFilter,
       select: { id: true, name: true },
       orderBy: { id: 'asc' }
     });
@@ -1066,9 +1076,9 @@ exports.getSalesmanCategoryPerformance = async (req, res) => {
     const sales = await prisma.sale.findMany({
       where: {
         saleDate: { gte: start, lte: end },
-        status: { not: 'cancelled' },
+        status: 'COMPLETED',
         salesmanId: { in: userIds },
-        ...branchFilter
+        ...bFilter
       },
       select: {
         id: true,
@@ -1154,8 +1164,12 @@ exports.getSalesmanCategoryPerformance = async (req, res) => {
       };
     });
 
-    // Sort by name
-    finalReport.sort((a, b) => a.salesmanName.localeCompare(b.salesmanName));
+    // Sort by Total Net Sale Amount (Descending)
+    finalReport.sort((a, b) => {
+      const totalA = Object.values(a.categories).reduce((sum, c) => sum + (c.netSaleAmt || 0), 0);
+      const totalB = Object.values(b.categories).reduce((sum, c) => sum + (c.netSaleAmt || 0), 0);
+      return totalB - totalA;
+    });
 
     res.json({
       categories,

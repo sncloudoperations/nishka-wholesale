@@ -111,10 +111,16 @@ const TableSearchableSelect = ({
     const updateDropdownPosition = React.useCallback(() => {
         if (isOpen && (variant === 'grid' || fixed) && wrapperRef.current) {
             const rect = wrapperRef.current.getBoundingClientRect();
-            setDropdownPosition({
-                top: rect.bottom,
-                left: rect.left,
-                width: rect.width
+            setDropdownPosition(prev => {
+                // Use Math.round to avoid sub-pixel jitter during scrolling
+                const top = Math.round(rect.bottom);
+                const left = Math.round(rect.left);
+                const width = Math.round(rect.width);
+
+                if (prev.top === top && prev.left === left && prev.width === width) {
+                    return prev; 
+                }
+                return { top, left, width };
             });
         }
     }, [isOpen, variant, fixed]);
@@ -144,6 +150,14 @@ const TableSearchableSelect = ({
             updateDropdownPosition();
         }
     }, [isOpen, updateDropdownPosition]);
+
+    React.useEffect(() => {
+        if (isOpen && inputRef.current) {
+            setTimeout(() => {
+                inputRef.current?.focus();
+            }, 50);
+        }
+    }, [isOpen]);
 
     const filteredOptions = apiEndpoint
         ? apiOptions
@@ -250,7 +264,11 @@ const TableSearchableSelect = ({
                                 return (
                                     <div
                                         key={getValue(opt)}
-                                        onClick={() => handleSelect(opt)}
+                                        onMouseDown={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            handleSelect(opt);
+                                        }}
                                         className={`px-4 py-2 text-[13px] cursor-pointer transition-all grid gap-4 items-center ${isSelected
                                             ? 'font-bold bg-slate-100'
                                             : 'hover:bg-[#f8fafc] text-[#334155] font-medium'

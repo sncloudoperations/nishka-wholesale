@@ -37,6 +37,21 @@ exports.sendMessage = async (req, res) => {
         attachmentUrl = `/uploads/chat/${req.file.filename}`;
     }
 
+    // Security check: Prevent regular users from spoofing system message cards
+    if (message) {
+        try {
+            const parsed = JSON.parse(message);
+            if (parsed && typeof parsed === 'object' && parsed.__type) {
+                const blockedTypes = ['VOUCHER_REDEMPTION_OTP', 'EDIT_REQUEST', 'BARCODE_EDIT_REQUEST'];
+                if (blockedTypes.includes(parsed.__type)) {
+                    return res.status(403).json({ error: 'Forbidden: Cannot send reserved system message payloads manually.' });
+                }
+            }
+        } catch (e) {
+            // Not a JSON message, let it pass normally as plain text
+        }
+    }
+
     try {
         const chatMessage = await prisma.chatMessage.create({
             data: {

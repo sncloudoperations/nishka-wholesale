@@ -763,6 +763,11 @@ export type SuspiciousTransactionReport = $Result.DefaultSelection<Prisma.$Suspi
  * 
  */
 export type AMLAuditLog = $Result.DefaultSelection<Prisma.$AMLAuditLogPayload>
+/**
+ * Model VoucherOtpRequest
+ * 
+ */
+export type VoucherOtpRequest = $Result.DefaultSelection<Prisma.$VoucherOtpRequestPayload>
 
 /**
  * Enums
@@ -2414,6 +2419,16 @@ export class PrismaClient<
     * ```
     */
   get aMLAuditLog(): Prisma.AMLAuditLogDelegate<ExtArgs>;
+
+  /**
+   * `prisma.voucherOtpRequest`: Exposes CRUD operations for the **VoucherOtpRequest** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more VoucherOtpRequests
+    * const voucherOtpRequests = await prisma.voucherOtpRequest.findMany()
+    * ```
+    */
+  get voucherOtpRequest(): Prisma.VoucherOtpRequestDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -3033,7 +3048,8 @@ export namespace Prisma {
     CustomerKYC: 'CustomerKYC',
     AMLTransactionCheck: 'AMLTransactionCheck',
     SuspiciousTransactionReport: 'SuspiciousTransactionReport',
-    AMLAuditLog: 'AMLAuditLog'
+    AMLAuditLog: 'AMLAuditLog',
+    VoucherOtpRequest: 'VoucherOtpRequest'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3050,7 +3066,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     meta: {
-      modelProps: 'user' | 'branch' | 'calculationProfile' | 'moduleFormula' | 'order' | 'orderItem' | 'companyProfile' | 'taxFreeTransaction' | 'planetConfig' | 'state' | 'processType' | 'customer' | 'touristCustomer' | 'supplier' | 'category' | 'subCategory' | 'product' | 'brand' | 'productStock' | 'purchase' | 'purchaseItem' | 'sale' | 'saleItem' | 'saleEditRequest' | 'posEditRequest' | 'expense' | 'payment' | 'quotation' | 'quotationItem' | 'stockTransfer' | 'stockTransferItem' | 'barcodeSetting' | 'posterTemplate' | 'employeeProfile' | 'biometricMachine' | 'biometricLog' | 'designation' | 'department' | 'attendance' | 'leaveRequest' | 'leaveType' | 'payroll' | 'lead' | 'cRMStage' | 'deal' | 'cRMTask' | 'missPunchRequest' | 'salaryAdvance' | 'accountGroup' | 'ledger' | 'branchLedgerBalance' | 'transactionPosting' | 'voucher' | 'journalEntry' | 'financialYear' | 'gSTSettings' | 'deliveryChallan' | 'deliveryChallanItem' | 'bank' | 'whatsAppSetting' | 'whatsAppLog' | 'terminal' | 'systemSetting' | 'chatMessage' | 'notification' | 'metalPrice' | 'productModel' | 'purchaseType' | 'transactionType' | 'oldGoldPurchase' | 'oldGoldItem' | 'oldGoldSale' | 'oldGoldSaleItem' | 'stockApproval' | 'stockApprovalItem' | 'approvalVoucher' | 'approvalVoucherItem' | 'barcodeMaster' | 'barcodeReversal' | 'barcodeHistory' | 'barcodeEditRequest' | 'stockLedger' | 'labelTemplate' | 'labelElement' | 'weighingScaleSetting' | 'tDS' | 'purchaseReturn' | 'purchaseReturnItem' | 'stoneType' | 'stoneCut' | 'stoneColor' | 'stoneClarity' | 'stoneMaster' | 'purchaseItemStone' | 'barcodeStone' | 'saleItemStone' | 'purchaseItemPlatinum' | 'barcodePlatinum' | 'otherCharge' | 'noteItem' | 'sqlQueryLog' | 'integrationConfig' | 'syncHistory' | 'stickyNote' | 'voucherSequence' | 'wholesalePriceLevel' | 'wholesaleRateMaster' | 'wholesaleInvoice' | 'wholesaleInvoiceItem' | 'posLegacySaleItem' | 'posLegacySale' | 'posLegacyPayment' | 'stockVerification' | 'stockVerificationItem' | 'advancePlanMaster' | 'customerAdvance' | 'jobCard' | 'productionIssue' | 'productionIssueItem' | 'productionReceipt' | 'productionReceiptItem' | 'meltingVoucher' | 'meltingVoucherItem' | 'stoneSettingVoucher' | 'polishingVoucher' | 'schemeMaster' | 'schemeRegistration' | 'schemeEMI' | 'schemeCancellationRequest' | 'customerFeedback' | 'module' | 'stockReceipt' | 'stockReceiptItem' | 'stockReceiptStone' | 'onlineSale' | 'onlineSaleItem' | 'onlineSaleReceive' | 'onlineSaleReceiveItem' | 'onlineSaleReceiveStone' | 'customerRepair' | 'hallmarkIssue' | 'hallmarkIssueItem' | 'hallmarkReceipt' | 'hallmarkReceiptItem' | 'customerRepairItem' | 'externalIntegration' | 'customerKYC' | 'aMLTransactionCheck' | 'suspiciousTransactionReport' | 'aMLAuditLog'
+      modelProps: 'user' | 'branch' | 'calculationProfile' | 'moduleFormula' | 'order' | 'orderItem' | 'companyProfile' | 'taxFreeTransaction' | 'planetConfig' | 'state' | 'processType' | 'customer' | 'touristCustomer' | 'supplier' | 'category' | 'subCategory' | 'product' | 'brand' | 'productStock' | 'purchase' | 'purchaseItem' | 'sale' | 'saleItem' | 'saleEditRequest' | 'posEditRequest' | 'expense' | 'payment' | 'quotation' | 'quotationItem' | 'stockTransfer' | 'stockTransferItem' | 'barcodeSetting' | 'posterTemplate' | 'employeeProfile' | 'biometricMachine' | 'biometricLog' | 'designation' | 'department' | 'attendance' | 'leaveRequest' | 'leaveType' | 'payroll' | 'lead' | 'cRMStage' | 'deal' | 'cRMTask' | 'missPunchRequest' | 'salaryAdvance' | 'accountGroup' | 'ledger' | 'branchLedgerBalance' | 'transactionPosting' | 'voucher' | 'journalEntry' | 'financialYear' | 'gSTSettings' | 'deliveryChallan' | 'deliveryChallanItem' | 'bank' | 'whatsAppSetting' | 'whatsAppLog' | 'terminal' | 'systemSetting' | 'chatMessage' | 'notification' | 'metalPrice' | 'productModel' | 'purchaseType' | 'transactionType' | 'oldGoldPurchase' | 'oldGoldItem' | 'oldGoldSale' | 'oldGoldSaleItem' | 'stockApproval' | 'stockApprovalItem' | 'approvalVoucher' | 'approvalVoucherItem' | 'barcodeMaster' | 'barcodeReversal' | 'barcodeHistory' | 'barcodeEditRequest' | 'stockLedger' | 'labelTemplate' | 'labelElement' | 'weighingScaleSetting' | 'tDS' | 'purchaseReturn' | 'purchaseReturnItem' | 'stoneType' | 'stoneCut' | 'stoneColor' | 'stoneClarity' | 'stoneMaster' | 'purchaseItemStone' | 'barcodeStone' | 'saleItemStone' | 'purchaseItemPlatinum' | 'barcodePlatinum' | 'otherCharge' | 'noteItem' | 'sqlQueryLog' | 'integrationConfig' | 'syncHistory' | 'stickyNote' | 'voucherSequence' | 'wholesalePriceLevel' | 'wholesaleRateMaster' | 'wholesaleInvoice' | 'wholesaleInvoiceItem' | 'posLegacySaleItem' | 'posLegacySale' | 'posLegacyPayment' | 'stockVerification' | 'stockVerificationItem' | 'advancePlanMaster' | 'customerAdvance' | 'jobCard' | 'productionIssue' | 'productionIssueItem' | 'productionReceipt' | 'productionReceiptItem' | 'meltingVoucher' | 'meltingVoucherItem' | 'stoneSettingVoucher' | 'polishingVoucher' | 'schemeMaster' | 'schemeRegistration' | 'schemeEMI' | 'schemeCancellationRequest' | 'customerFeedback' | 'module' | 'stockReceipt' | 'stockReceiptItem' | 'stockReceiptStone' | 'onlineSale' | 'onlineSaleItem' | 'onlineSaleReceive' | 'onlineSaleReceiveItem' | 'onlineSaleReceiveStone' | 'customerRepair' | 'hallmarkIssue' | 'hallmarkIssueItem' | 'hallmarkReceipt' | 'hallmarkReceiptItem' | 'customerRepairItem' | 'externalIntegration' | 'customerKYC' | 'aMLTransactionCheck' | 'suspiciousTransactionReport' | 'aMLAuditLog' | 'voucherOtpRequest'
       txIsolationLevel: Prisma.TransactionIsolationLevel
     },
     model: {
@@ -12954,6 +12970,72 @@ export namespace Prisma {
           }
         }
       }
+      VoucherOtpRequest: {
+        payload: Prisma.$VoucherOtpRequestPayload<ExtArgs>
+        fields: Prisma.VoucherOtpRequestFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.VoucherOtpRequestFindUniqueArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$VoucherOtpRequestPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.VoucherOtpRequestFindUniqueOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$VoucherOtpRequestPayload>
+          }
+          findFirst: {
+            args: Prisma.VoucherOtpRequestFindFirstArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$VoucherOtpRequestPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.VoucherOtpRequestFindFirstOrThrowArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$VoucherOtpRequestPayload>
+          }
+          findMany: {
+            args: Prisma.VoucherOtpRequestFindManyArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$VoucherOtpRequestPayload>[]
+          }
+          create: {
+            args: Prisma.VoucherOtpRequestCreateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$VoucherOtpRequestPayload>
+          }
+          createMany: {
+            args: Prisma.VoucherOtpRequestCreateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          delete: {
+            args: Prisma.VoucherOtpRequestDeleteArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$VoucherOtpRequestPayload>
+          }
+          update: {
+            args: Prisma.VoucherOtpRequestUpdateArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$VoucherOtpRequestPayload>
+          }
+          deleteMany: {
+            args: Prisma.VoucherOtpRequestDeleteManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          updateMany: {
+            args: Prisma.VoucherOtpRequestUpdateManyArgs<ExtArgs>,
+            result: Prisma.BatchPayload
+          }
+          upsert: {
+            args: Prisma.VoucherOtpRequestUpsertArgs<ExtArgs>,
+            result: $Utils.PayloadToResult<Prisma.$VoucherOtpRequestPayload>
+          }
+          aggregate: {
+            args: Prisma.VoucherOtpRequestAggregateArgs<ExtArgs>,
+            result: $Utils.Optional<AggregateVoucherOtpRequest>
+          }
+          groupBy: {
+            args: Prisma.VoucherOtpRequestGroupByArgs<ExtArgs>,
+            result: $Utils.Optional<VoucherOtpRequestGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.VoucherOtpRequestCountArgs<ExtArgs>,
+            result: $Utils.Optional<VoucherOtpRequestCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -13168,6 +13250,8 @@ export namespace Prisma {
     receivedRepairs: number
     issuedHallmarks: number
     receivedHallmarks: number
+    voucherOtpRequestsRequested: number
+    voucherOtpRequestsVerified: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -13226,6 +13310,8 @@ export namespace Prisma {
     receivedRepairs?: boolean | UserCountOutputTypeCountReceivedRepairsArgs
     issuedHallmarks?: boolean | UserCountOutputTypeCountIssuedHallmarksArgs
     receivedHallmarks?: boolean | UserCountOutputTypeCountReceivedHallmarksArgs
+    voucherOtpRequestsRequested?: boolean | UserCountOutputTypeCountVoucherOtpRequestsRequestedArgs
+    voucherOtpRequestsVerified?: boolean | UserCountOutputTypeCountVoucherOtpRequestsVerifiedArgs
   }
 
   // Custom InputTypes
@@ -13681,6 +13767,22 @@ export namespace Prisma {
   }
 
 
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountVoucherOtpRequestsRequestedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VoucherOtpRequestWhereInput
+  }
+
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountVoucherOtpRequestsVerifiedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VoucherOtpRequestWhereInput
+  }
+
+
 
   /**
    * Count Type BranchCountOutputType
@@ -13743,6 +13845,8 @@ export namespace Prisma {
     deals: number
     crmTasks: number
     customerFeedback: number
+    allowedAdvancePlans: number
+    voucherOtpRequests: number
   }
 
   export type BranchCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -13802,6 +13906,8 @@ export namespace Prisma {
     deals?: boolean | BranchCountOutputTypeCountDealsArgs
     crmTasks?: boolean | BranchCountOutputTypeCountCrmTasksArgs
     customerFeedback?: boolean | BranchCountOutputTypeCountCustomerFeedbackArgs
+    allowedAdvancePlans?: boolean | BranchCountOutputTypeCountAllowedAdvancePlansArgs
+    voucherOtpRequests?: boolean | BranchCountOutputTypeCountVoucherOtpRequestsArgs
   }
 
   // Custom InputTypes
@@ -14265,6 +14371,22 @@ export namespace Prisma {
   }
 
 
+  /**
+   * BranchCountOutputType without action
+   */
+  export type BranchCountOutputTypeCountAllowedAdvancePlansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AdvancePlanMasterWhereInput
+  }
+
+
+  /**
+   * BranchCountOutputType without action
+   */
+  export type BranchCountOutputTypeCountVoucherOtpRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VoucherOtpRequestWhereInput
+  }
+
+
 
   /**
    * Count Type CalculationProfileCountOutputType
@@ -14396,6 +14518,7 @@ export namespace Prisma {
     customerFeedback: number
     repairs: number
     approvalVouchers: number
+    voucherOtpRequests: number
   }
 
   export type CustomerCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -14412,6 +14535,7 @@ export namespace Prisma {
     customerFeedback?: boolean | CustomerCountOutputTypeCountCustomerFeedbackArgs
     repairs?: boolean | CustomerCountOutputTypeCountRepairsArgs
     approvalVouchers?: boolean | CustomerCountOutputTypeCountApprovalVouchersArgs
+    voucherOtpRequests?: boolean | CustomerCountOutputTypeCountVoucherOtpRequestsArgs
   }
 
   // Custom InputTypes
@@ -14528,6 +14652,14 @@ export namespace Prisma {
    */
   export type CustomerCountOutputTypeCountApprovalVouchersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ApprovalVoucherWhereInput
+  }
+
+
+  /**
+   * CustomerCountOutputType without action
+   */
+  export type CustomerCountOutputTypeCountVoucherOtpRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VoucherOtpRequestWhereInput
   }
 
 
@@ -15993,11 +16125,13 @@ export namespace Prisma {
   export type BankCountOutputType = {
     branches: number
     companyProfiles: number
+    payments: number
   }
 
   export type BankCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     branches?: boolean | BankCountOutputTypeCountBranchesArgs
     companyProfiles?: boolean | BankCountOutputTypeCountCompanyProfilesArgs
+    payments?: boolean | BankCountOutputTypeCountPaymentsArgs
   }
 
   // Custom InputTypes
@@ -16026,6 +16160,14 @@ export namespace Prisma {
    */
   export type BankCountOutputTypeCountCompanyProfilesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CompanyProfileWhereInput
+  }
+
+
+  /**
+   * BankCountOutputType without action
+   */
+  export type BankCountOutputTypeCountPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PaymentWhereInput
   }
 
 
@@ -17077,10 +17219,12 @@ export namespace Prisma {
    */
 
   export type AdvancePlanMasterCountOutputType = {
+    allowedBranches: number
     advances: number
   }
 
   export type AdvancePlanMasterCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    allowedBranches?: boolean | AdvancePlanMasterCountOutputTypeCountAllowedBranchesArgs
     advances?: boolean | AdvancePlanMasterCountOutputTypeCountAdvancesArgs
   }
 
@@ -17094,6 +17238,14 @@ export namespace Prisma {
      * Select specific fields to fetch from the AdvancePlanMasterCountOutputType
      */
     select?: AdvancePlanMasterCountOutputTypeSelect<ExtArgs> | null
+  }
+
+
+  /**
+   * AdvancePlanMasterCountOutputType without action
+   */
+  export type AdvancePlanMasterCountOutputTypeCountAllowedBranchesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BranchWhereInput
   }
 
 
@@ -17386,10 +17538,12 @@ export namespace Prisma {
 
   export type SchemeRegistrationCountOutputType = {
     emis: number
+    payments: number
   }
 
   export type SchemeRegistrationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     emis?: boolean | SchemeRegistrationCountOutputTypeCountEmisArgs
+    payments?: boolean | SchemeRegistrationCountOutputTypeCountPaymentsArgs
   }
 
   // Custom InputTypes
@@ -17410,6 +17564,14 @@ export namespace Prisma {
    */
   export type SchemeRegistrationCountOutputTypeCountEmisArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SchemeEMIWhereInput
+  }
+
+
+  /**
+   * SchemeRegistrationCountOutputType without action
+   */
+  export type SchemeRegistrationCountOutputTypeCountPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PaymentWhereInput
   }
 
 
@@ -18127,6 +18289,8 @@ export namespace Prisma {
     receivedRepairs?: boolean | User$receivedRepairsArgs<ExtArgs>
     issuedHallmarks?: boolean | User$issuedHallmarksArgs<ExtArgs>
     receivedHallmarks?: boolean | User$receivedHallmarksArgs<ExtArgs>
+    voucherOtpRequestsRequested?: boolean | User$voucherOtpRequestsRequestedArgs<ExtArgs>
+    voucherOtpRequestsVerified?: boolean | User$voucherOtpRequestsVerifiedArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -18208,6 +18372,8 @@ export namespace Prisma {
     receivedRepairs?: boolean | User$receivedRepairsArgs<ExtArgs>
     issuedHallmarks?: boolean | User$issuedHallmarksArgs<ExtArgs>
     receivedHallmarks?: boolean | User$receivedHallmarksArgs<ExtArgs>
+    voucherOtpRequestsRequested?: boolean | User$voucherOtpRequestsRequestedArgs<ExtArgs>
+    voucherOtpRequestsVerified?: boolean | User$voucherOtpRequestsVerifiedArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -18272,6 +18438,8 @@ export namespace Prisma {
       receivedRepairs: Prisma.$CustomerRepairPayload<ExtArgs>[]
       issuedHallmarks: Prisma.$HallmarkIssuePayload<ExtArgs>[]
       receivedHallmarks: Prisma.$HallmarkReceiptPayload<ExtArgs>[]
+      voucherOtpRequestsRequested: Prisma.$VoucherOtpRequestPayload<ExtArgs>[]
+      voucherOtpRequestsVerified: Prisma.$VoucherOtpRequestPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -18769,6 +18937,10 @@ export namespace Prisma {
     issuedHallmarks<T extends User$issuedHallmarksArgs<ExtArgs> = {}>(args?: Subset<T, User$issuedHallmarksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HallmarkIssuePayload<ExtArgs>, T, 'findMany'> | Null>;
 
     receivedHallmarks<T extends User$receivedHallmarksArgs<ExtArgs> = {}>(args?: Subset<T, User$receivedHallmarksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HallmarkReceiptPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    voucherOtpRequestsRequested<T extends User$voucherOtpRequestsRequestedArgs<ExtArgs> = {}>(args?: Subset<T, User$voucherOtpRequestsRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    voucherOtpRequestsVerified<T extends User$voucherOtpRequestsVerifiedArgs<ExtArgs> = {}>(args?: Subset<T, User$voucherOtpRequestsVerifiedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -20314,6 +20486,48 @@ export namespace Prisma {
 
 
   /**
+   * User.voucherOtpRequestsRequested
+   */
+  export type User$voucherOtpRequestsRequestedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    where?: VoucherOtpRequestWhereInput
+    orderBy?: VoucherOtpRequestOrderByWithRelationInput | VoucherOtpRequestOrderByWithRelationInput[]
+    cursor?: VoucherOtpRequestWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VoucherOtpRequestScalarFieldEnum | VoucherOtpRequestScalarFieldEnum[]
+  }
+
+
+  /**
+   * User.voucherOtpRequestsVerified
+   */
+  export type User$voucherOtpRequestsVerifiedArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    where?: VoucherOtpRequestWhereInput
+    orderBy?: VoucherOtpRequestOrderByWithRelationInput | VoucherOtpRequestOrderByWithRelationInput[]
+    cursor?: VoucherOtpRequestWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VoucherOtpRequestScalarFieldEnum | VoucherOtpRequestScalarFieldEnum[]
+  }
+
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -20395,6 +20609,8 @@ export namespace Prisma {
     barcodePrinter: string | null
     insuranceLogoUrl: string | null
     planetTaxEnabled: boolean | null
+    oldAutoCalculation: boolean | null
+    settlementApproval: boolean | null
   }
 
   export type BranchMaxAggregateOutputType = {
@@ -20425,6 +20641,8 @@ export namespace Prisma {
     barcodePrinter: string | null
     insuranceLogoUrl: string | null
     planetTaxEnabled: boolean | null
+    oldAutoCalculation: boolean | null
+    settlementApproval: boolean | null
   }
 
   export type BranchCountAggregateOutputType = {
@@ -20456,6 +20674,8 @@ export namespace Prisma {
     barcodePrinter: number
     insuranceLogoUrl: number
     planetTaxEnabled: number
+    oldAutoCalculation: number
+    settlementApproval: number
     _all: number
   }
 
@@ -20514,6 +20734,8 @@ export namespace Prisma {
     barcodePrinter?: true
     insuranceLogoUrl?: true
     planetTaxEnabled?: true
+    oldAutoCalculation?: true
+    settlementApproval?: true
   }
 
   export type BranchMaxAggregateInputType = {
@@ -20544,6 +20766,8 @@ export namespace Prisma {
     barcodePrinter?: true
     insuranceLogoUrl?: true
     planetTaxEnabled?: true
+    oldAutoCalculation?: true
+    settlementApproval?: true
   }
 
   export type BranchCountAggregateInputType = {
@@ -20575,6 +20799,8 @@ export namespace Prisma {
     barcodePrinter?: true
     insuranceLogoUrl?: true
     planetTaxEnabled?: true
+    oldAutoCalculation?: true
+    settlementApproval?: true
     _all?: true
   }
 
@@ -20693,6 +20919,8 @@ export namespace Prisma {
     barcodePrinter: string | null
     insuranceLogoUrl: string | null
     planetTaxEnabled: boolean | null
+    oldAutoCalculation: boolean | null
+    settlementApproval: boolean
     _count: BranchCountAggregateOutputType | null
     _avg: BranchAvgAggregateOutputType | null
     _sum: BranchSumAggregateOutputType | null
@@ -20743,6 +20971,8 @@ export namespace Prisma {
     barcodePrinter?: boolean
     insuranceLogoUrl?: boolean
     planetTaxEnabled?: boolean
+    oldAutoCalculation?: boolean
+    settlementApproval?: boolean
     calculationProfile?: boolean | Branch$calculationProfileArgs<ExtArgs>
     advancePlans?: boolean | Branch$advancePlansArgs<ExtArgs>
     barcodes?: boolean | Branch$barcodesArgs<ExtArgs>
@@ -20805,6 +21035,8 @@ export namespace Prisma {
     deals?: boolean | Branch$dealsArgs<ExtArgs>
     crmTasks?: boolean | Branch$crmTasksArgs<ExtArgs>
     customerFeedback?: boolean | Branch$customerFeedbackArgs<ExtArgs>
+    allowedAdvancePlans?: boolean | Branch$allowedAdvancePlansArgs<ExtArgs>
+    voucherOtpRequests?: boolean | Branch$voucherOtpRequestsArgs<ExtArgs>
     _count?: boolean | BranchCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["branch"]>
 
@@ -20837,6 +21069,8 @@ export namespace Prisma {
     barcodePrinter?: boolean
     insuranceLogoUrl?: boolean
     planetTaxEnabled?: boolean
+    oldAutoCalculation?: boolean
+    settlementApproval?: boolean
   }
 
   export type BranchInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -20902,6 +21136,8 @@ export namespace Prisma {
     deals?: boolean | Branch$dealsArgs<ExtArgs>
     crmTasks?: boolean | Branch$crmTasksArgs<ExtArgs>
     customerFeedback?: boolean | Branch$customerFeedbackArgs<ExtArgs>
+    allowedAdvancePlans?: boolean | Branch$allowedAdvancePlansArgs<ExtArgs>
+    voucherOtpRequests?: boolean | Branch$voucherOtpRequestsArgs<ExtArgs>
     _count?: boolean | BranchCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -20971,6 +21207,8 @@ export namespace Prisma {
       deals: Prisma.$DealPayload<ExtArgs>[]
       crmTasks: Prisma.$CRMTaskPayload<ExtArgs>[]
       customerFeedback: Prisma.$CustomerFeedbackPayload<ExtArgs>[]
+      allowedAdvancePlans: Prisma.$AdvancePlanMasterPayload<ExtArgs>[]
+      voucherOtpRequests: Prisma.$VoucherOtpRequestPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -21001,6 +21239,8 @@ export namespace Prisma {
       barcodePrinter: string | null
       insuranceLogoUrl: string | null
       planetTaxEnabled: boolean | null
+      oldAutoCalculation: boolean | null
+      settlementApproval: boolean
     }, ExtArgs["result"]["branch"]>
     composites: {}
   }
@@ -21490,6 +21730,10 @@ export namespace Prisma {
 
     customerFeedback<T extends Branch$customerFeedbackArgs<ExtArgs> = {}>(args?: Subset<T, Branch$customerFeedbackArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerFeedbackPayload<ExtArgs>, T, 'findMany'> | Null>;
 
+    allowedAdvancePlans<T extends Branch$allowedAdvancePlansArgs<ExtArgs> = {}>(args?: Subset<T, Branch$allowedAdvancePlansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdvancePlanMasterPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    voucherOtpRequests<T extends Branch$voucherOtpRequestsArgs<ExtArgs> = {}>(args?: Subset<T, Branch$voucherOtpRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
+
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -21546,6 +21790,8 @@ export namespace Prisma {
     readonly barcodePrinter: FieldRef<"Branch", 'String'>
     readonly insuranceLogoUrl: FieldRef<"Branch", 'String'>
     readonly planetTaxEnabled: FieldRef<"Branch", 'Boolean'>
+    readonly oldAutoCalculation: FieldRef<"Branch", 'Boolean'>
+    readonly settlementApproval: FieldRef<"Branch", 'Boolean'>
   }
     
 
@@ -23126,6 +23372,48 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CustomerFeedbackScalarFieldEnum | CustomerFeedbackScalarFieldEnum[]
+  }
+
+
+  /**
+   * Branch.allowedAdvancePlans
+   */
+  export type Branch$allowedAdvancePlansArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdvancePlanMaster
+     */
+    select?: AdvancePlanMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AdvancePlanMasterInclude<ExtArgs> | null
+    where?: AdvancePlanMasterWhereInput
+    orderBy?: AdvancePlanMasterOrderByWithRelationInput | AdvancePlanMasterOrderByWithRelationInput[]
+    cursor?: AdvancePlanMasterWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AdvancePlanMasterScalarFieldEnum | AdvancePlanMasterScalarFieldEnum[]
+  }
+
+
+  /**
+   * Branch.voucherOtpRequests
+   */
+  export type Branch$voucherOtpRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    where?: VoucherOtpRequestWhereInput
+    orderBy?: VoucherOtpRequestOrderByWithRelationInput | VoucherOtpRequestOrderByWithRelationInput[]
+    cursor?: VoucherOtpRequestWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VoucherOtpRequestScalarFieldEnum | VoucherOtpRequestScalarFieldEnum[]
   }
 
 
@@ -32611,6 +32899,7 @@ export namespace Prisma {
     customerFeedback?: boolean | Customer$customerFeedbackArgs<ExtArgs>
     repairs?: boolean | Customer$repairsArgs<ExtArgs>
     approvalVouchers?: boolean | Customer$approvalVouchersArgs<ExtArgs>
+    voucherOtpRequests?: boolean | Customer$voucherOtpRequestsArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["customer"]>
 
@@ -32651,6 +32940,7 @@ export namespace Prisma {
     customerFeedback?: boolean | Customer$customerFeedbackArgs<ExtArgs>
     repairs?: boolean | Customer$repairsArgs<ExtArgs>
     approvalVouchers?: boolean | Customer$approvalVouchersArgs<ExtArgs>
+    voucherOtpRequests?: boolean | Customer$voucherOtpRequestsArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -32673,6 +32963,7 @@ export namespace Prisma {
       customerFeedback: Prisma.$CustomerFeedbackPayload<ExtArgs>[]
       repairs: Prisma.$CustomerRepairPayload<ExtArgs>[]
       approvalVouchers: Prisma.$ApprovalVoucherPayload<ExtArgs>[]
+      voucherOtpRequests: Prisma.$VoucherOtpRequestPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -33087,6 +33378,8 @@ export namespace Prisma {
     repairs<T extends Customer$repairsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$repairsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerRepairPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     approvalVouchers<T extends Customer$approvalVouchersArgs<ExtArgs> = {}>(args?: Subset<T, Customer$approvalVouchersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ApprovalVoucherPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    voucherOtpRequests<T extends Customer$voucherOtpRequestsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$voucherOtpRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -33747,6 +34040,27 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ApprovalVoucherScalarFieldEnum | ApprovalVoucherScalarFieldEnum[]
+  }
+
+
+  /**
+   * Customer.voucherOtpRequests
+   */
+  export type Customer$voucherOtpRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    where?: VoucherOtpRequestWhereInput
+    orderBy?: VoucherOtpRequestOrderByWithRelationInput | VoucherOtpRequestOrderByWithRelationInput[]
+    cursor?: VoucherOtpRequestWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VoucherOtpRequestScalarFieldEnum | VoucherOtpRequestScalarFieldEnum[]
   }
 
 
@@ -45142,6 +45456,7 @@ export namespace Prisma {
     salesmanId: number
     incentiveAmount: number
     oldGoldAmount: number
+    redeemedVouchers: number
     transactionTypeId: number
     taxableAmount: number
     cgstAmount: number
@@ -45362,6 +45677,7 @@ export namespace Prisma {
     salesmanId?: true
     incentiveAmount?: true
     oldGoldAmount?: true
+    redeemedVouchers?: true
     transactionTypeId?: true
     taxableAmount?: true
     cgstAmount?: true
@@ -45503,6 +45819,7 @@ export namespace Prisma {
     salesmanId: number | null
     incentiveAmount: Decimal
     oldGoldAmount: Decimal
+    redeemedVouchers: JsonValue | null
     transactionTypeId: number | null
     taxableAmount: Decimal
     cgstAmount: Decimal
@@ -45576,6 +45893,7 @@ export namespace Prisma {
     salesmanId?: boolean
     incentiveAmount?: boolean
     oldGoldAmount?: boolean
+    redeemedVouchers?: boolean
     transactionTypeId?: boolean
     taxableAmount?: boolean
     cgstAmount?: boolean
@@ -45642,6 +45960,7 @@ export namespace Prisma {
     salesmanId?: boolean
     incentiveAmount?: boolean
     oldGoldAmount?: boolean
+    redeemedVouchers?: boolean
     transactionTypeId?: boolean
     taxableAmount?: boolean
     cgstAmount?: boolean
@@ -45727,6 +46046,7 @@ export namespace Prisma {
       salesmanId: number | null
       incentiveAmount: Prisma.Decimal
       oldGoldAmount: Prisma.Decimal
+      redeemedVouchers: Prisma.JsonValue | null
       transactionTypeId: number | null
       taxableAmount: Prisma.Decimal
       cgstAmount: Prisma.Decimal
@@ -46193,6 +46513,7 @@ export namespace Prisma {
     readonly salesmanId: FieldRef<"Sale", 'Int'>
     readonly incentiveAmount: FieldRef<"Sale", 'Decimal'>
     readonly oldGoldAmount: FieldRef<"Sale", 'Decimal'>
+    readonly redeemedVouchers: FieldRef<"Sale", 'Json'>
     readonly transactionTypeId: FieldRef<"Sale", 'Int'>
     readonly taxableAmount: FieldRef<"Sale", 'Decimal'>
     readonly cgstAmount: FieldRef<"Sale", 'Decimal'>
@@ -51206,8 +51527,10 @@ export namespace Prisma {
     saleId: number | null
     supplierId: number | null
     branchId: number | null
+    bankId: number | null
     quotationId: number | null
     customerAdvanceId: number | null
+    schemeRegistrationId: number | null
   }
 
   export type PaymentSumAggregateOutputType = {
@@ -51217,8 +51540,10 @@ export namespace Prisma {
     saleId: number | null
     supplierId: number | null
     branchId: number | null
+    bankId: number | null
     quotationId: number | null
     customerAdvanceId: number | null
+    schemeRegistrationId: number | null
   }
 
   export type PaymentMinAggregateOutputType = {
@@ -51235,8 +51560,10 @@ export namespace Prisma {
     saleId: number | null
     supplierId: number | null
     branchId: number | null
+    bankId: number | null
     quotationId: number | null
     customerAdvanceId: number | null
+    schemeRegistrationId: number | null
   }
 
   export type PaymentMaxAggregateOutputType = {
@@ -51253,8 +51580,10 @@ export namespace Prisma {
     saleId: number | null
     supplierId: number | null
     branchId: number | null
+    bankId: number | null
     quotationId: number | null
     customerAdvanceId: number | null
+    schemeRegistrationId: number | null
   }
 
   export type PaymentCountAggregateOutputType = {
@@ -51271,8 +51600,10 @@ export namespace Prisma {
     saleId: number
     supplierId: number
     branchId: number
+    bankId: number
     quotationId: number
     customerAdvanceId: number
+    schemeRegistrationId: number
     _all: number
   }
 
@@ -51284,8 +51615,10 @@ export namespace Prisma {
     saleId?: true
     supplierId?: true
     branchId?: true
+    bankId?: true
     quotationId?: true
     customerAdvanceId?: true
+    schemeRegistrationId?: true
   }
 
   export type PaymentSumAggregateInputType = {
@@ -51295,8 +51628,10 @@ export namespace Prisma {
     saleId?: true
     supplierId?: true
     branchId?: true
+    bankId?: true
     quotationId?: true
     customerAdvanceId?: true
+    schemeRegistrationId?: true
   }
 
   export type PaymentMinAggregateInputType = {
@@ -51313,8 +51648,10 @@ export namespace Prisma {
     saleId?: true
     supplierId?: true
     branchId?: true
+    bankId?: true
     quotationId?: true
     customerAdvanceId?: true
+    schemeRegistrationId?: true
   }
 
   export type PaymentMaxAggregateInputType = {
@@ -51331,8 +51668,10 @@ export namespace Prisma {
     saleId?: true
     supplierId?: true
     branchId?: true
+    bankId?: true
     quotationId?: true
     customerAdvanceId?: true
+    schemeRegistrationId?: true
   }
 
   export type PaymentCountAggregateInputType = {
@@ -51349,8 +51688,10 @@ export namespace Prisma {
     saleId?: true
     supplierId?: true
     branchId?: true
+    bankId?: true
     quotationId?: true
     customerAdvanceId?: true
+    schemeRegistrationId?: true
     _all?: true
   }
 
@@ -51454,8 +51795,10 @@ export namespace Prisma {
     saleId: number | null
     supplierId: number | null
     branchId: number
+    bankId: number | null
     quotationId: number | null
     customerAdvanceId: number | null
+    schemeRegistrationId: number | null
     _count: PaymentCountAggregateOutputType | null
     _avg: PaymentAvgAggregateOutputType | null
     _sum: PaymentSumAggregateOutputType | null
@@ -51491,10 +51834,14 @@ export namespace Prisma {
     saleId?: boolean
     supplierId?: boolean
     branchId?: boolean
+    bankId?: boolean
     quotationId?: boolean
     customerAdvanceId?: boolean
+    schemeRegistrationId?: boolean
     branch?: boolean | BranchDefaultArgs<ExtArgs>
+    bank?: boolean | Payment$bankArgs<ExtArgs>
     customerAdvance?: boolean | Payment$customerAdvanceArgs<ExtArgs>
+    schemeRegistration?: boolean | Payment$schemeRegistrationArgs<ExtArgs>
     customer?: boolean | Payment$customerArgs<ExtArgs>
     quotation?: boolean | Payment$quotationArgs<ExtArgs>
     sale?: boolean | Payment$saleArgs<ExtArgs>
@@ -51517,13 +51864,17 @@ export namespace Prisma {
     saleId?: boolean
     supplierId?: boolean
     branchId?: boolean
+    bankId?: boolean
     quotationId?: boolean
     customerAdvanceId?: boolean
+    schemeRegistrationId?: boolean
   }
 
   export type PaymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     branch?: boolean | BranchDefaultArgs<ExtArgs>
+    bank?: boolean | Payment$bankArgs<ExtArgs>
     customerAdvance?: boolean | Payment$customerAdvanceArgs<ExtArgs>
+    schemeRegistration?: boolean | Payment$schemeRegistrationArgs<ExtArgs>
     customer?: boolean | Payment$customerArgs<ExtArgs>
     quotation?: boolean | Payment$quotationArgs<ExtArgs>
     sale?: boolean | Payment$saleArgs<ExtArgs>
@@ -51537,7 +51888,9 @@ export namespace Prisma {
     name: "Payment"
     objects: {
       branch: Prisma.$BranchPayload<ExtArgs>
+      bank: Prisma.$BankPayload<ExtArgs> | null
       customerAdvance: Prisma.$CustomerAdvancePayload<ExtArgs> | null
+      schemeRegistration: Prisma.$SchemeRegistrationPayload<ExtArgs> | null
       customer: Prisma.$CustomerPayload<ExtArgs> | null
       quotation: Prisma.$QuotationPayload<ExtArgs> | null
       sale: Prisma.$SalePayload<ExtArgs> | null
@@ -51558,8 +51911,10 @@ export namespace Prisma {
       saleId: number | null
       supplierId: number | null
       branchId: number
+      bankId: number | null
       quotationId: number | null
       customerAdvanceId: number | null
+      schemeRegistrationId: number | null
     }, ExtArgs["result"]["payment"]>
     composites: {}
   }
@@ -51927,7 +52282,11 @@ export namespace Prisma {
 
     branch<T extends BranchDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BranchDefaultArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
 
+    bank<T extends Payment$bankArgs<ExtArgs> = {}>(args?: Subset<T, Payment$bankArgs<ExtArgs>>): Prisma__BankClient<$Result.GetResult<Prisma.$BankPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
     customerAdvance<T extends Payment$customerAdvanceArgs<ExtArgs> = {}>(args?: Subset<T, Payment$customerAdvanceArgs<ExtArgs>>): Prisma__CustomerAdvanceClient<$Result.GetResult<Prisma.$CustomerAdvancePayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
+    schemeRegistration<T extends Payment$schemeRegistrationArgs<ExtArgs> = {}>(args?: Subset<T, Payment$schemeRegistrationArgs<ExtArgs>>): Prisma__SchemeRegistrationClient<$Result.GetResult<Prisma.$SchemeRegistrationPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
     customer<T extends Payment$customerArgs<ExtArgs> = {}>(args?: Subset<T, Payment$customerArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
@@ -51980,8 +52339,10 @@ export namespace Prisma {
     readonly saleId: FieldRef<"Payment", 'Int'>
     readonly supplierId: FieldRef<"Payment", 'Int'>
     readonly branchId: FieldRef<"Payment", 'Int'>
+    readonly bankId: FieldRef<"Payment", 'Int'>
     readonly quotationId: FieldRef<"Payment", 'Int'>
     readonly customerAdvanceId: FieldRef<"Payment", 'Int'>
+    readonly schemeRegistrationId: FieldRef<"Payment", 'Int'>
   }
     
 
@@ -52294,6 +52655,22 @@ export namespace Prisma {
 
 
   /**
+   * Payment.bank
+   */
+  export type Payment$bankArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Bank
+     */
+    select?: BankSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BankInclude<ExtArgs> | null
+    where?: BankWhereInput
+  }
+
+
+  /**
    * Payment.customerAdvance
    */
   export type Payment$customerAdvanceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -52306,6 +52683,22 @@ export namespace Prisma {
      */
     include?: CustomerAdvanceInclude<ExtArgs> | null
     where?: CustomerAdvanceWhereInput
+  }
+
+
+  /**
+   * Payment.schemeRegistration
+   */
+  export type Payment$schemeRegistrationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SchemeRegistration
+     */
+    select?: SchemeRegistrationSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SchemeRegistrationInclude<ExtArgs> | null
+    where?: SchemeRegistrationWhereInput
   }
 
 
@@ -86513,6 +86906,7 @@ export namespace Prisma {
     updatedAt?: boolean
     branches?: boolean | Bank$branchesArgs<ExtArgs>
     companyProfiles?: boolean | Bank$companyProfilesArgs<ExtArgs>
+    payments?: boolean | Bank$paymentsArgs<ExtArgs>
     _count?: boolean | BankCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["bank"]>
 
@@ -86531,6 +86925,7 @@ export namespace Prisma {
   export type BankInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     branches?: boolean | Bank$branchesArgs<ExtArgs>
     companyProfiles?: boolean | Bank$companyProfilesArgs<ExtArgs>
+    payments?: boolean | Bank$paymentsArgs<ExtArgs>
     _count?: boolean | BankCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -86540,6 +86935,7 @@ export namespace Prisma {
     objects: {
       branches: Prisma.$BranchPayload<ExtArgs>[]
       companyProfiles: Prisma.$CompanyProfilePayload<ExtArgs>[]
+      payments: Prisma.$PaymentPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -86919,6 +87315,8 @@ export namespace Prisma {
     branches<T extends Bank$branchesArgs<ExtArgs> = {}>(args?: Subset<T, Bank$branchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     companyProfiles<T extends Bank$companyProfilesArgs<ExtArgs> = {}>(args?: Subset<T, Bank$companyProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyProfilePayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    payments<T extends Bank$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, Bank$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -87307,6 +87705,27 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CompanyProfileScalarFieldEnum | CompanyProfileScalarFieldEnum[]
+  }
+
+
+  /**
+   * Bank.payments
+   */
+  export type Bank$paymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payment
+     */
+    select?: PaymentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: PaymentInclude<ExtArgs> | null
+    where?: PaymentWhereInput
+    orderBy?: PaymentOrderByWithRelationInput | PaymentOrderByWithRelationInput[]
+    cursor?: PaymentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PaymentScalarFieldEnum | PaymentScalarFieldEnum[]
   }
 
 
@@ -106673,6 +107092,11 @@ export namespace Prisma {
     purchaseCost: Decimal | null
     touch: Decimal | null
     stoneCharge: Decimal | null
+    metalCost: Decimal | null
+    makingCost: Decimal | null
+    stoneCost: Decimal | null
+    platinumCost: Decimal | null
+    otherCost: Decimal | null
     mcPercent: Decimal | null
     mcPerGram: Decimal | null
     pieceRate: Decimal | null
@@ -106699,6 +107123,11 @@ export namespace Prisma {
     purchaseCost: Decimal | null
     touch: Decimal | null
     stoneCharge: Decimal | null
+    metalCost: Decimal | null
+    makingCost: Decimal | null
+    stoneCost: Decimal | null
+    platinumCost: Decimal | null
+    otherCost: Decimal | null
     mcPercent: Decimal | null
     mcPerGram: Decimal | null
     pieceRate: Decimal | null
@@ -106730,6 +107159,11 @@ export namespace Prisma {
     touch: Decimal | null
     touchCode: string | null
     stoneCharge: Decimal | null
+    metalCost: Decimal | null
+    makingCost: Decimal | null
+    stoneCost: Decimal | null
+    platinumCost: Decimal | null
+    otherCost: Decimal | null
     priceSpec: string | null
     mcPercent: Decimal | null
     mcPerGram: Decimal | null
@@ -106769,6 +107203,11 @@ export namespace Prisma {
     touch: Decimal | null
     touchCode: string | null
     stoneCharge: Decimal | null
+    metalCost: Decimal | null
+    makingCost: Decimal | null
+    stoneCost: Decimal | null
+    platinumCost: Decimal | null
+    otherCost: Decimal | null
     priceSpec: string | null
     mcPercent: Decimal | null
     mcPerGram: Decimal | null
@@ -106808,6 +107247,11 @@ export namespace Prisma {
     touch: number
     touchCode: number
     stoneCharge: number
+    metalCost: number
+    makingCost: number
+    stoneCost: number
+    platinumCost: number
+    otherCost: number
     priceSpec: number
     mcPercent: number
     mcPerGram: number
@@ -106844,6 +107288,11 @@ export namespace Prisma {
     purchaseCost?: true
     touch?: true
     stoneCharge?: true
+    metalCost?: true
+    makingCost?: true
+    stoneCost?: true
+    platinumCost?: true
+    otherCost?: true
     mcPercent?: true
     mcPerGram?: true
     pieceRate?: true
@@ -106870,6 +107319,11 @@ export namespace Prisma {
     purchaseCost?: true
     touch?: true
     stoneCharge?: true
+    metalCost?: true
+    makingCost?: true
+    stoneCost?: true
+    platinumCost?: true
+    otherCost?: true
     mcPercent?: true
     mcPerGram?: true
     pieceRate?: true
@@ -106901,6 +107355,11 @@ export namespace Prisma {
     touch?: true
     touchCode?: true
     stoneCharge?: true
+    metalCost?: true
+    makingCost?: true
+    stoneCost?: true
+    platinumCost?: true
+    otherCost?: true
     priceSpec?: true
     mcPercent?: true
     mcPerGram?: true
@@ -106940,6 +107399,11 @@ export namespace Prisma {
     touch?: true
     touchCode?: true
     stoneCharge?: true
+    metalCost?: true
+    makingCost?: true
+    stoneCost?: true
+    platinumCost?: true
+    otherCost?: true
     priceSpec?: true
     mcPercent?: true
     mcPerGram?: true
@@ -106979,6 +107443,11 @@ export namespace Prisma {
     touch?: true
     touchCode?: true
     stoneCharge?: true
+    metalCost?: true
+    makingCost?: true
+    stoneCost?: true
+    platinumCost?: true
+    otherCost?: true
     priceSpec?: true
     mcPercent?: true
     mcPerGram?: true
@@ -107105,6 +107574,11 @@ export namespace Prisma {
     touch: Decimal | null
     touchCode: string | null
     stoneCharge: Decimal | null
+    metalCost: Decimal | null
+    makingCost: Decimal | null
+    stoneCost: Decimal | null
+    platinumCost: Decimal | null
+    otherCost: Decimal | null
     priceSpec: string | null
     mcPercent: Decimal | null
     mcPerGram: Decimal | null
@@ -107163,6 +107637,11 @@ export namespace Prisma {
     touch?: boolean
     touchCode?: boolean
     stoneCharge?: boolean
+    metalCost?: boolean
+    makingCost?: boolean
+    stoneCost?: boolean
+    platinumCost?: boolean
+    otherCost?: boolean
     priceSpec?: boolean
     mcPercent?: boolean
     mcPerGram?: boolean
@@ -107220,6 +107699,11 @@ export namespace Prisma {
     touch?: boolean
     touchCode?: boolean
     stoneCharge?: boolean
+    metalCost?: boolean
+    makingCost?: boolean
+    stoneCost?: boolean
+    platinumCost?: boolean
+    otherCost?: boolean
     priceSpec?: boolean
     mcPercent?: boolean
     mcPerGram?: boolean
@@ -107302,6 +107786,11 @@ export namespace Prisma {
       touch: Prisma.Decimal | null
       touchCode: string | null
       stoneCharge: Prisma.Decimal | null
+      metalCost: Prisma.Decimal | null
+      makingCost: Prisma.Decimal | null
+      stoneCost: Prisma.Decimal | null
+      platinumCost: Prisma.Decimal | null
+      otherCost: Prisma.Decimal | null
       priceSpec: string | null
       mcPercent: Prisma.Decimal | null
       mcPerGram: Prisma.Decimal | null
@@ -107765,6 +108254,11 @@ export namespace Prisma {
     readonly touch: FieldRef<"BarcodeMaster", 'Decimal'>
     readonly touchCode: FieldRef<"BarcodeMaster", 'String'>
     readonly stoneCharge: FieldRef<"BarcodeMaster", 'Decimal'>
+    readonly metalCost: FieldRef<"BarcodeMaster", 'Decimal'>
+    readonly makingCost: FieldRef<"BarcodeMaster", 'Decimal'>
+    readonly stoneCost: FieldRef<"BarcodeMaster", 'Decimal'>
+    readonly platinumCost: FieldRef<"BarcodeMaster", 'Decimal'>
+    readonly otherCost: FieldRef<"BarcodeMaster", 'Decimal'>
     readonly priceSpec: FieldRef<"BarcodeMaster", 'String'>
     readonly mcPercent: FieldRef<"BarcodeMaster", 'Decimal'>
     readonly mcPerGram: FieldRef<"BarcodeMaster", 'Decimal'>
@@ -150973,6 +151467,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     branch?: boolean | AdvancePlanMaster$branchArgs<ExtArgs>
+    allowedBranches?: boolean | AdvancePlanMaster$allowedBranchesArgs<ExtArgs>
     advances?: boolean | AdvancePlanMaster$advancesArgs<ExtArgs>
     _count?: boolean | AdvancePlanMasterCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["advancePlanMaster"]>
@@ -150991,6 +151486,7 @@ export namespace Prisma {
 
   export type AdvancePlanMasterInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     branch?: boolean | AdvancePlanMaster$branchArgs<ExtArgs>
+    allowedBranches?: boolean | AdvancePlanMaster$allowedBranchesArgs<ExtArgs>
     advances?: boolean | AdvancePlanMaster$advancesArgs<ExtArgs>
     _count?: boolean | AdvancePlanMasterCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -151000,6 +151496,7 @@ export namespace Prisma {
     name: "AdvancePlanMaster"
     objects: {
       branch: Prisma.$BranchPayload<ExtArgs> | null
+      allowedBranches: Prisma.$BranchPayload<ExtArgs>[]
       advances: Prisma.$CustomerAdvancePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -151379,6 +151876,8 @@ export namespace Prisma {
 
     branch<T extends AdvancePlanMaster$branchArgs<ExtArgs> = {}>(args?: Subset<T, AdvancePlanMaster$branchArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
+    allowedBranches<T extends AdvancePlanMaster$allowedBranchesArgs<ExtArgs> = {}>(args?: Subset<T, AdvancePlanMaster$allowedBranchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findMany'> | Null>;
+
     advances<T extends AdvancePlanMaster$advancesArgs<ExtArgs> = {}>(args?: Subset<T, AdvancePlanMaster$advancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerAdvancePayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
@@ -151742,6 +152241,27 @@ export namespace Prisma {
      */
     include?: BranchInclude<ExtArgs> | null
     where?: BranchWhereInput
+  }
+
+
+  /**
+   * AdvancePlanMaster.allowedBranches
+   */
+  export type AdvancePlanMaster$allowedBranchesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Branch
+     */
+    select?: BranchSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: BranchInclude<ExtArgs> | null
+    where?: BranchWhereInput
+    orderBy?: BranchOrderByWithRelationInput | BranchOrderByWithRelationInput[]
+    cursor?: BranchWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BranchScalarFieldEnum | BranchScalarFieldEnum[]
   }
 
 
@@ -164409,6 +164929,7 @@ export namespace Prisma {
     closeOtp?: boolean
     closeOtpExpiresAt?: boolean
     emis?: boolean | SchemeRegistration$emisArgs<ExtArgs>
+    payments?: boolean | SchemeRegistration$paymentsArgs<ExtArgs>
     branch?: boolean | BranchDefaultArgs<ExtArgs>
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     salesman?: boolean | SchemeRegistration$salesmanArgs<ExtArgs>
@@ -164450,6 +164971,7 @@ export namespace Prisma {
 
   export type SchemeRegistrationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     emis?: boolean | SchemeRegistration$emisArgs<ExtArgs>
+    payments?: boolean | SchemeRegistration$paymentsArgs<ExtArgs>
     branch?: boolean | BranchDefaultArgs<ExtArgs>
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     salesman?: boolean | SchemeRegistration$salesmanArgs<ExtArgs>
@@ -164462,6 +164984,7 @@ export namespace Prisma {
     name: "SchemeRegistration"
     objects: {
       emis: Prisma.$SchemeEMIPayload<ExtArgs>[]
+      payments: Prisma.$PaymentPayload<ExtArgs>[]
       branch: Prisma.$BranchPayload<ExtArgs>
       customer: Prisma.$CustomerPayload<ExtArgs>
       salesman: Prisma.$UserPayload<ExtArgs> | null
@@ -164864,6 +165387,8 @@ export namespace Prisma {
 
     emis<T extends SchemeRegistration$emisArgs<ExtArgs> = {}>(args?: Subset<T, SchemeRegistration$emisArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SchemeEMIPayload<ExtArgs>, T, 'findMany'> | Null>;
 
+    payments<T extends SchemeRegistration$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, SchemeRegistration$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, 'findMany'> | Null>;
+
     branch<T extends BranchDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BranchDefaultArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
 
     customer<T extends CustomerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerDefaultArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
@@ -165258,6 +165783,27 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SchemeEMIScalarFieldEnum | SchemeEMIScalarFieldEnum[]
+  }
+
+
+  /**
+   * SchemeRegistration.payments
+   */
+  export type SchemeRegistration$paymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payment
+     */
+    select?: PaymentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: PaymentInclude<ExtArgs> | null
+    where?: PaymentWhereInput
+    orderBy?: PaymentOrderByWithRelationInput | PaymentOrderByWithRelationInput[]
+    cursor?: PaymentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PaymentScalarFieldEnum | PaymentScalarFieldEnum[]
   }
 
 
@@ -190386,6 +190932,1138 @@ export namespace Prisma {
 
 
   /**
+   * Model VoucherOtpRequest
+   */
+
+  export type AggregateVoucherOtpRequest = {
+    _count: VoucherOtpRequestCountAggregateOutputType | null
+    _avg: VoucherOtpRequestAvgAggregateOutputType | null
+    _sum: VoucherOtpRequestSumAggregateOutputType | null
+    _min: VoucherOtpRequestMinAggregateOutputType | null
+    _max: VoucherOtpRequestMaxAggregateOutputType | null
+  }
+
+  export type VoucherOtpRequestAvgAggregateOutputType = {
+    id: number | null
+    customerId: number | null
+    branchId: number | null
+    requestedById: number | null
+    verifiedById: number | null
+    amount: Decimal | null
+    weight: Decimal | null
+    metalRate: Decimal | null
+  }
+
+  export type VoucherOtpRequestSumAggregateOutputType = {
+    id: number | null
+    customerId: number | null
+    branchId: number | null
+    requestedById: number | null
+    verifiedById: number | null
+    amount: Decimal | null
+    weight: Decimal | null
+    metalRate: Decimal | null
+  }
+
+  export type VoucherOtpRequestMinAggregateOutputType = {
+    id: number | null
+    customerId: number | null
+    branchId: number | null
+    requestedById: number | null
+    verifiedById: number | null
+    status: string | null
+    otp: string | null
+    expiresAt: Date | null
+    amount: Decimal | null
+    weight: Decimal | null
+    metalRate: Decimal | null
+    dueDate: Date | null
+    planName: string | null
+    identifiers: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type VoucherOtpRequestMaxAggregateOutputType = {
+    id: number | null
+    customerId: number | null
+    branchId: number | null
+    requestedById: number | null
+    verifiedById: number | null
+    status: string | null
+    otp: string | null
+    expiresAt: Date | null
+    amount: Decimal | null
+    weight: Decimal | null
+    metalRate: Decimal | null
+    dueDate: Date | null
+    planName: string | null
+    identifiers: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type VoucherOtpRequestCountAggregateOutputType = {
+    id: number
+    customerId: number
+    branchId: number
+    requestedById: number
+    verifiedById: number
+    status: number
+    otp: number
+    expiresAt: number
+    amount: number
+    weight: number
+    metalRate: number
+    dueDate: number
+    planName: number
+    identifiers: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type VoucherOtpRequestAvgAggregateInputType = {
+    id?: true
+    customerId?: true
+    branchId?: true
+    requestedById?: true
+    verifiedById?: true
+    amount?: true
+    weight?: true
+    metalRate?: true
+  }
+
+  export type VoucherOtpRequestSumAggregateInputType = {
+    id?: true
+    customerId?: true
+    branchId?: true
+    requestedById?: true
+    verifiedById?: true
+    amount?: true
+    weight?: true
+    metalRate?: true
+  }
+
+  export type VoucherOtpRequestMinAggregateInputType = {
+    id?: true
+    customerId?: true
+    branchId?: true
+    requestedById?: true
+    verifiedById?: true
+    status?: true
+    otp?: true
+    expiresAt?: true
+    amount?: true
+    weight?: true
+    metalRate?: true
+    dueDate?: true
+    planName?: true
+    identifiers?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type VoucherOtpRequestMaxAggregateInputType = {
+    id?: true
+    customerId?: true
+    branchId?: true
+    requestedById?: true
+    verifiedById?: true
+    status?: true
+    otp?: true
+    expiresAt?: true
+    amount?: true
+    weight?: true
+    metalRate?: true
+    dueDate?: true
+    planName?: true
+    identifiers?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type VoucherOtpRequestCountAggregateInputType = {
+    id?: true
+    customerId?: true
+    branchId?: true
+    requestedById?: true
+    verifiedById?: true
+    status?: true
+    otp?: true
+    expiresAt?: true
+    amount?: true
+    weight?: true
+    metalRate?: true
+    dueDate?: true
+    planName?: true
+    identifiers?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type VoucherOtpRequestAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VoucherOtpRequest to aggregate.
+     */
+    where?: VoucherOtpRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VoucherOtpRequests to fetch.
+     */
+    orderBy?: VoucherOtpRequestOrderByWithRelationInput | VoucherOtpRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: VoucherOtpRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VoucherOtpRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VoucherOtpRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned VoucherOtpRequests
+    **/
+    _count?: true | VoucherOtpRequestCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: VoucherOtpRequestAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: VoucherOtpRequestSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: VoucherOtpRequestMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: VoucherOtpRequestMaxAggregateInputType
+  }
+
+  export type GetVoucherOtpRequestAggregateType<T extends VoucherOtpRequestAggregateArgs> = {
+        [P in keyof T & keyof AggregateVoucherOtpRequest]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateVoucherOtpRequest[P]>
+      : GetScalarType<T[P], AggregateVoucherOtpRequest[P]>
+  }
+
+
+
+
+  export type VoucherOtpRequestGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VoucherOtpRequestWhereInput
+    orderBy?: VoucherOtpRequestOrderByWithAggregationInput | VoucherOtpRequestOrderByWithAggregationInput[]
+    by: VoucherOtpRequestScalarFieldEnum[] | VoucherOtpRequestScalarFieldEnum
+    having?: VoucherOtpRequestScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: VoucherOtpRequestCountAggregateInputType | true
+    _avg?: VoucherOtpRequestAvgAggregateInputType
+    _sum?: VoucherOtpRequestSumAggregateInputType
+    _min?: VoucherOtpRequestMinAggregateInputType
+    _max?: VoucherOtpRequestMaxAggregateInputType
+  }
+
+  export type VoucherOtpRequestGroupByOutputType = {
+    id: number
+    customerId: number
+    branchId: number
+    requestedById: number
+    verifiedById: number | null
+    status: string
+    otp: string
+    expiresAt: Date
+    amount: Decimal | null
+    weight: Decimal | null
+    metalRate: Decimal | null
+    dueDate: Date | null
+    planName: string | null
+    identifiers: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: VoucherOtpRequestCountAggregateOutputType | null
+    _avg: VoucherOtpRequestAvgAggregateOutputType | null
+    _sum: VoucherOtpRequestSumAggregateOutputType | null
+    _min: VoucherOtpRequestMinAggregateOutputType | null
+    _max: VoucherOtpRequestMaxAggregateOutputType | null
+  }
+
+  type GetVoucherOtpRequestGroupByPayload<T extends VoucherOtpRequestGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<VoucherOtpRequestGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof VoucherOtpRequestGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], VoucherOtpRequestGroupByOutputType[P]>
+            : GetScalarType<T[P], VoucherOtpRequestGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type VoucherOtpRequestSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    customerId?: boolean
+    branchId?: boolean
+    requestedById?: boolean
+    verifiedById?: boolean
+    status?: boolean
+    otp?: boolean
+    expiresAt?: boolean
+    amount?: boolean
+    weight?: boolean
+    metalRate?: boolean
+    dueDate?: boolean
+    planName?: boolean
+    identifiers?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    branch?: boolean | BranchDefaultArgs<ExtArgs>
+    requestedBy?: boolean | UserDefaultArgs<ExtArgs>
+    verifiedBy?: boolean | VoucherOtpRequest$verifiedByArgs<ExtArgs>
+  }, ExtArgs["result"]["voucherOtpRequest"]>
+
+  export type VoucherOtpRequestSelectScalar = {
+    id?: boolean
+    customerId?: boolean
+    branchId?: boolean
+    requestedById?: boolean
+    verifiedById?: boolean
+    status?: boolean
+    otp?: boolean
+    expiresAt?: boolean
+    amount?: boolean
+    weight?: boolean
+    metalRate?: boolean
+    dueDate?: boolean
+    planName?: boolean
+    identifiers?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type VoucherOtpRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    branch?: boolean | BranchDefaultArgs<ExtArgs>
+    requestedBy?: boolean | UserDefaultArgs<ExtArgs>
+    verifiedBy?: boolean | VoucherOtpRequest$verifiedByArgs<ExtArgs>
+  }
+
+
+  export type $VoucherOtpRequestPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "VoucherOtpRequest"
+    objects: {
+      customer: Prisma.$CustomerPayload<ExtArgs>
+      branch: Prisma.$BranchPayload<ExtArgs>
+      requestedBy: Prisma.$UserPayload<ExtArgs>
+      verifiedBy: Prisma.$UserPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      customerId: number
+      branchId: number
+      requestedById: number
+      verifiedById: number | null
+      status: string
+      otp: string
+      expiresAt: Date
+      amount: Prisma.Decimal | null
+      weight: Prisma.Decimal | null
+      metalRate: Prisma.Decimal | null
+      dueDate: Date | null
+      planName: string | null
+      identifiers: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["voucherOtpRequest"]>
+    composites: {}
+  }
+
+
+  type VoucherOtpRequestGetPayload<S extends boolean | null | undefined | VoucherOtpRequestDefaultArgs> = $Result.GetResult<Prisma.$VoucherOtpRequestPayload, S>
+
+  type VoucherOtpRequestCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<VoucherOtpRequestFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: VoucherOtpRequestCountAggregateInputType | true
+    }
+
+  export interface VoucherOtpRequestDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['VoucherOtpRequest'], meta: { name: 'VoucherOtpRequest' } }
+    /**
+     * Find zero or one VoucherOtpRequest that matches the filter.
+     * @param {VoucherOtpRequestFindUniqueArgs} args - Arguments to find a VoucherOtpRequest
+     * @example
+     * // Get one VoucherOtpRequest
+     * const voucherOtpRequest = await prisma.voucherOtpRequest.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUnique<T extends VoucherOtpRequestFindUniqueArgs<ExtArgs>>(
+      args: SelectSubset<T, VoucherOtpRequestFindUniqueArgs<ExtArgs>>
+    ): Prisma__VoucherOtpRequestClient<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'findUnique'> | null, null, ExtArgs>
+
+    /**
+     * Find one VoucherOtpRequest that matches the filter or throw an error  with `error.code='P2025'` 
+     *     if no matches were found.
+     * @param {VoucherOtpRequestFindUniqueOrThrowArgs} args - Arguments to find a VoucherOtpRequest
+     * @example
+     * // Get one VoucherOtpRequest
+     * const voucherOtpRequest = await prisma.voucherOtpRequest.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findUniqueOrThrow<T extends VoucherOtpRequestFindUniqueOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, VoucherOtpRequestFindUniqueOrThrowArgs<ExtArgs>>
+    ): Prisma__VoucherOtpRequestClient<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'findUniqueOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find the first VoucherOtpRequest that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VoucherOtpRequestFindFirstArgs} args - Arguments to find a VoucherOtpRequest
+     * @example
+     * // Get one VoucherOtpRequest
+     * const voucherOtpRequest = await prisma.voucherOtpRequest.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirst<T extends VoucherOtpRequestFindFirstArgs<ExtArgs>>(
+      args?: SelectSubset<T, VoucherOtpRequestFindFirstArgs<ExtArgs>>
+    ): Prisma__VoucherOtpRequestClient<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'findFirst'> | null, null, ExtArgs>
+
+    /**
+     * Find the first VoucherOtpRequest that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VoucherOtpRequestFindFirstOrThrowArgs} args - Arguments to find a VoucherOtpRequest
+     * @example
+     * // Get one VoucherOtpRequest
+     * const voucherOtpRequest = await prisma.voucherOtpRequest.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+    **/
+    findFirstOrThrow<T extends VoucherOtpRequestFindFirstOrThrowArgs<ExtArgs>>(
+      args?: SelectSubset<T, VoucherOtpRequestFindFirstOrThrowArgs<ExtArgs>>
+    ): Prisma__VoucherOtpRequestClient<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'findFirstOrThrow'>, never, ExtArgs>
+
+    /**
+     * Find zero or more VoucherOtpRequests that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VoucherOtpRequestFindManyArgs=} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all VoucherOtpRequests
+     * const voucherOtpRequests = await prisma.voucherOtpRequest.findMany()
+     * 
+     * // Get first 10 VoucherOtpRequests
+     * const voucherOtpRequests = await prisma.voucherOtpRequest.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const voucherOtpRequestWithIdOnly = await prisma.voucherOtpRequest.findMany({ select: { id: true } })
+     * 
+    **/
+    findMany<T extends VoucherOtpRequestFindManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, VoucherOtpRequestFindManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'findMany'>>
+
+    /**
+     * Create a VoucherOtpRequest.
+     * @param {VoucherOtpRequestCreateArgs} args - Arguments to create a VoucherOtpRequest.
+     * @example
+     * // Create one VoucherOtpRequest
+     * const VoucherOtpRequest = await prisma.voucherOtpRequest.create({
+     *   data: {
+     *     // ... data to create a VoucherOtpRequest
+     *   }
+     * })
+     * 
+    **/
+    create<T extends VoucherOtpRequestCreateArgs<ExtArgs>>(
+      args: SelectSubset<T, VoucherOtpRequestCreateArgs<ExtArgs>>
+    ): Prisma__VoucherOtpRequestClient<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'create'>, never, ExtArgs>
+
+    /**
+     * Create many VoucherOtpRequests.
+     *     @param {VoucherOtpRequestCreateManyArgs} args - Arguments to create many VoucherOtpRequests.
+     *     @example
+     *     // Create many VoucherOtpRequests
+     *     const voucherOtpRequest = await prisma.voucherOtpRequest.createMany({
+     *       data: {
+     *         // ... provide data here
+     *       }
+     *     })
+     *     
+    **/
+    createMany<T extends VoucherOtpRequestCreateManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, VoucherOtpRequestCreateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a VoucherOtpRequest.
+     * @param {VoucherOtpRequestDeleteArgs} args - Arguments to delete one VoucherOtpRequest.
+     * @example
+     * // Delete one VoucherOtpRequest
+     * const VoucherOtpRequest = await prisma.voucherOtpRequest.delete({
+     *   where: {
+     *     // ... filter to delete one VoucherOtpRequest
+     *   }
+     * })
+     * 
+    **/
+    delete<T extends VoucherOtpRequestDeleteArgs<ExtArgs>>(
+      args: SelectSubset<T, VoucherOtpRequestDeleteArgs<ExtArgs>>
+    ): Prisma__VoucherOtpRequestClient<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'delete'>, never, ExtArgs>
+
+    /**
+     * Update one VoucherOtpRequest.
+     * @param {VoucherOtpRequestUpdateArgs} args - Arguments to update one VoucherOtpRequest.
+     * @example
+     * // Update one VoucherOtpRequest
+     * const voucherOtpRequest = await prisma.voucherOtpRequest.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    update<T extends VoucherOtpRequestUpdateArgs<ExtArgs>>(
+      args: SelectSubset<T, VoucherOtpRequestUpdateArgs<ExtArgs>>
+    ): Prisma__VoucherOtpRequestClient<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'update'>, never, ExtArgs>
+
+    /**
+     * Delete zero or more VoucherOtpRequests.
+     * @param {VoucherOtpRequestDeleteManyArgs} args - Arguments to filter VoucherOtpRequests to delete.
+     * @example
+     * // Delete a few VoucherOtpRequests
+     * const { count } = await prisma.voucherOtpRequest.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+    **/
+    deleteMany<T extends VoucherOtpRequestDeleteManyArgs<ExtArgs>>(
+      args?: SelectSubset<T, VoucherOtpRequestDeleteManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VoucherOtpRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VoucherOtpRequestUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many VoucherOtpRequests
+     * const voucherOtpRequest = await prisma.voucherOtpRequest.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+    **/
+    updateMany<T extends VoucherOtpRequestUpdateManyArgs<ExtArgs>>(
+      args: SelectSubset<T, VoucherOtpRequestUpdateManyArgs<ExtArgs>>
+    ): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one VoucherOtpRequest.
+     * @param {VoucherOtpRequestUpsertArgs} args - Arguments to update or create a VoucherOtpRequest.
+     * @example
+     * // Update or create a VoucherOtpRequest
+     * const voucherOtpRequest = await prisma.voucherOtpRequest.upsert({
+     *   create: {
+     *     // ... data to create a VoucherOtpRequest
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the VoucherOtpRequest we want to update
+     *   }
+     * })
+    **/
+    upsert<T extends VoucherOtpRequestUpsertArgs<ExtArgs>>(
+      args: SelectSubset<T, VoucherOtpRequestUpsertArgs<ExtArgs>>
+    ): Prisma__VoucherOtpRequestClient<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'upsert'>, never, ExtArgs>
+
+    /**
+     * Count the number of VoucherOtpRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VoucherOtpRequestCountArgs} args - Arguments to filter VoucherOtpRequests to count.
+     * @example
+     * // Count the number of VoucherOtpRequests
+     * const count = await prisma.voucherOtpRequest.count({
+     *   where: {
+     *     // ... the filter for the VoucherOtpRequests we want to count
+     *   }
+     * })
+    **/
+    count<T extends VoucherOtpRequestCountArgs>(
+      args?: Subset<T, VoucherOtpRequestCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], VoucherOtpRequestCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a VoucherOtpRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VoucherOtpRequestAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends VoucherOtpRequestAggregateArgs>(args: Subset<T, VoucherOtpRequestAggregateArgs>): Prisma.PrismaPromise<GetVoucherOtpRequestAggregateType<T>>
+
+    /**
+     * Group by VoucherOtpRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VoucherOtpRequestGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends VoucherOtpRequestGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: VoucherOtpRequestGroupByArgs['orderBy'] }
+        : { orderBy?: VoucherOtpRequestGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, VoucherOtpRequestGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetVoucherOtpRequestGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the VoucherOtpRequest model
+   */
+  readonly fields: VoucherOtpRequestFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for VoucherOtpRequest.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__VoucherOtpRequestClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: 'PrismaPromise';
+
+    customer<T extends CustomerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerDefaultArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    branch<T extends BranchDefaultArgs<ExtArgs> = {}>(args?: Subset<T, BranchDefaultArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    requestedBy<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
+
+    verifiedBy<T extends VoucherOtpRequest$verifiedByArgs<ExtArgs> = {}>(args?: Subset<T, VoucherOtpRequest$verifiedByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>;
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>;
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>;
+  }
+
+
+
+  /**
+   * Fields of the VoucherOtpRequest model
+   */ 
+  interface VoucherOtpRequestFieldRefs {
+    readonly id: FieldRef<"VoucherOtpRequest", 'Int'>
+    readonly customerId: FieldRef<"VoucherOtpRequest", 'Int'>
+    readonly branchId: FieldRef<"VoucherOtpRequest", 'Int'>
+    readonly requestedById: FieldRef<"VoucherOtpRequest", 'Int'>
+    readonly verifiedById: FieldRef<"VoucherOtpRequest", 'Int'>
+    readonly status: FieldRef<"VoucherOtpRequest", 'String'>
+    readonly otp: FieldRef<"VoucherOtpRequest", 'String'>
+    readonly expiresAt: FieldRef<"VoucherOtpRequest", 'DateTime'>
+    readonly amount: FieldRef<"VoucherOtpRequest", 'Decimal'>
+    readonly weight: FieldRef<"VoucherOtpRequest", 'Decimal'>
+    readonly metalRate: FieldRef<"VoucherOtpRequest", 'Decimal'>
+    readonly dueDate: FieldRef<"VoucherOtpRequest", 'DateTime'>
+    readonly planName: FieldRef<"VoucherOtpRequest", 'String'>
+    readonly identifiers: FieldRef<"VoucherOtpRequest", 'String'>
+    readonly createdAt: FieldRef<"VoucherOtpRequest", 'DateTime'>
+    readonly updatedAt: FieldRef<"VoucherOtpRequest", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+
+  /**
+   * VoucherOtpRequest findUnique
+   */
+  export type VoucherOtpRequestFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which VoucherOtpRequest to fetch.
+     */
+    where: VoucherOtpRequestWhereUniqueInput
+  }
+
+
+  /**
+   * VoucherOtpRequest findUniqueOrThrow
+   */
+  export type VoucherOtpRequestFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which VoucherOtpRequest to fetch.
+     */
+    where: VoucherOtpRequestWhereUniqueInput
+  }
+
+
+  /**
+   * VoucherOtpRequest findFirst
+   */
+  export type VoucherOtpRequestFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which VoucherOtpRequest to fetch.
+     */
+    where?: VoucherOtpRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VoucherOtpRequests to fetch.
+     */
+    orderBy?: VoucherOtpRequestOrderByWithRelationInput | VoucherOtpRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VoucherOtpRequests.
+     */
+    cursor?: VoucherOtpRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VoucherOtpRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VoucherOtpRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VoucherOtpRequests.
+     */
+    distinct?: VoucherOtpRequestScalarFieldEnum | VoucherOtpRequestScalarFieldEnum[]
+  }
+
+
+  /**
+   * VoucherOtpRequest findFirstOrThrow
+   */
+  export type VoucherOtpRequestFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which VoucherOtpRequest to fetch.
+     */
+    where?: VoucherOtpRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VoucherOtpRequests to fetch.
+     */
+    orderBy?: VoucherOtpRequestOrderByWithRelationInput | VoucherOtpRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VoucherOtpRequests.
+     */
+    cursor?: VoucherOtpRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VoucherOtpRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VoucherOtpRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VoucherOtpRequests.
+     */
+    distinct?: VoucherOtpRequestScalarFieldEnum | VoucherOtpRequestScalarFieldEnum[]
+  }
+
+
+  /**
+   * VoucherOtpRequest findMany
+   */
+  export type VoucherOtpRequestFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which VoucherOtpRequests to fetch.
+     */
+    where?: VoucherOtpRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VoucherOtpRequests to fetch.
+     */
+    orderBy?: VoucherOtpRequestOrderByWithRelationInput | VoucherOtpRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing VoucherOtpRequests.
+     */
+    cursor?: VoucherOtpRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VoucherOtpRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VoucherOtpRequests.
+     */
+    skip?: number
+    distinct?: VoucherOtpRequestScalarFieldEnum | VoucherOtpRequestScalarFieldEnum[]
+  }
+
+
+  /**
+   * VoucherOtpRequest create
+   */
+  export type VoucherOtpRequestCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    /**
+     * The data needed to create a VoucherOtpRequest.
+     */
+    data: XOR<VoucherOtpRequestCreateInput, VoucherOtpRequestUncheckedCreateInput>
+  }
+
+
+  /**
+   * VoucherOtpRequest createMany
+   */
+  export type VoucherOtpRequestCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many VoucherOtpRequests.
+     */
+    data: VoucherOtpRequestCreateManyInput | VoucherOtpRequestCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+
+  /**
+   * VoucherOtpRequest update
+   */
+  export type VoucherOtpRequestUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    /**
+     * The data needed to update a VoucherOtpRequest.
+     */
+    data: XOR<VoucherOtpRequestUpdateInput, VoucherOtpRequestUncheckedUpdateInput>
+    /**
+     * Choose, which VoucherOtpRequest to update.
+     */
+    where: VoucherOtpRequestWhereUniqueInput
+  }
+
+
+  /**
+   * VoucherOtpRequest updateMany
+   */
+  export type VoucherOtpRequestUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update VoucherOtpRequests.
+     */
+    data: XOR<VoucherOtpRequestUpdateManyMutationInput, VoucherOtpRequestUncheckedUpdateManyInput>
+    /**
+     * Filter which VoucherOtpRequests to update
+     */
+    where?: VoucherOtpRequestWhereInput
+  }
+
+
+  /**
+   * VoucherOtpRequest upsert
+   */
+  export type VoucherOtpRequestUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    /**
+     * The filter to search for the VoucherOtpRequest to update in case it exists.
+     */
+    where: VoucherOtpRequestWhereUniqueInput
+    /**
+     * In case the VoucherOtpRequest found by the `where` argument doesn't exist, create a new VoucherOtpRequest with this data.
+     */
+    create: XOR<VoucherOtpRequestCreateInput, VoucherOtpRequestUncheckedCreateInput>
+    /**
+     * In case the VoucherOtpRequest was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<VoucherOtpRequestUpdateInput, VoucherOtpRequestUncheckedUpdateInput>
+  }
+
+
+  /**
+   * VoucherOtpRequest delete
+   */
+  export type VoucherOtpRequestDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+    /**
+     * Filter which VoucherOtpRequest to delete.
+     */
+    where: VoucherOtpRequestWhereUniqueInput
+  }
+
+
+  /**
+   * VoucherOtpRequest deleteMany
+   */
+  export type VoucherOtpRequestDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VoucherOtpRequests to delete
+     */
+    where?: VoucherOtpRequestWhereInput
+  }
+
+
+  /**
+   * VoucherOtpRequest.verifiedBy
+   */
+  export type VoucherOtpRequest$verifiedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+
+  /**
+   * VoucherOtpRequest without action
+   */
+  export type VoucherOtpRequestDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VoucherOtpRequest
+     */
+    select?: VoucherOtpRequestSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: VoucherOtpRequestInclude<ExtArgs> | null
+  }
+
+
+
+  /**
    * Enums
    */
 
@@ -190450,7 +192128,9 @@ export namespace Prisma {
     insuranceLimit: 'insuranceLimit',
     barcodePrinter: 'barcodePrinter',
     insuranceLogoUrl: 'insuranceLogoUrl',
-    planetTaxEnabled: 'planetTaxEnabled'
+    planetTaxEnabled: 'planetTaxEnabled',
+    oldAutoCalculation: 'oldAutoCalculation',
+    settlementApproval: 'settlementApproval'
   };
 
   export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
@@ -190825,6 +192505,7 @@ export namespace Prisma {
     salesmanId: 'salesmanId',
     incentiveAmount: 'incentiveAmount',
     oldGoldAmount: 'oldGoldAmount',
+    redeemedVouchers: 'redeemedVouchers',
     transactionTypeId: 'transactionTypeId',
     taxableAmount: 'taxableAmount',
     cgstAmount: 'cgstAmount',
@@ -190955,8 +192636,10 @@ export namespace Prisma {
     saleId: 'saleId',
     supplierId: 'supplierId',
     branchId: 'branchId',
+    bankId: 'bankId',
     quotationId: 'quotationId',
-    customerAdvanceId: 'customerAdvanceId'
+    customerAdvanceId: 'customerAdvanceId',
+    schemeRegistrationId: 'schemeRegistrationId'
   };
 
   export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
@@ -191878,6 +193561,11 @@ export namespace Prisma {
     touch: 'touch',
     touchCode: 'touchCode',
     stoneCharge: 'stoneCharge',
+    metalCost: 'metalCost',
+    makingCost: 'makingCost',
+    stoneCost: 'stoneCost',
+    platinumCost: 'platinumCost',
+    otherCost: 'otherCost',
     priceSpec: 'priceSpec',
     mcPercent: 'mcPercent',
     mcPerGram: 'mcPerGram',
@@ -193507,6 +195195,28 @@ export namespace Prisma {
   export type AMLAuditLogScalarFieldEnum = (typeof AMLAuditLogScalarFieldEnum)[keyof typeof AMLAuditLogScalarFieldEnum]
 
 
+  export const VoucherOtpRequestScalarFieldEnum: {
+    id: 'id',
+    customerId: 'customerId',
+    branchId: 'branchId',
+    requestedById: 'requestedById',
+    verifiedById: 'verifiedById',
+    status: 'status',
+    otp: 'otp',
+    expiresAt: 'expiresAt',
+    amount: 'amount',
+    weight: 'weight',
+    metalRate: 'metalRate',
+    dueDate: 'dueDate',
+    planName: 'planName',
+    identifiers: 'identifiers',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type VoucherOtpRequestScalarFieldEnum = (typeof VoucherOtpRequestScalarFieldEnum)[keyof typeof VoucherOtpRequestScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -193753,6 +195463,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairListRelationFilter
     issuedHallmarks?: HallmarkIssueListRelationFilter
     receivedHallmarks?: HallmarkReceiptListRelationFilter
+    voucherOtpRequestsRequested?: VoucherOtpRequestListRelationFilter
+    voucherOtpRequestsVerified?: VoucherOtpRequestListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -193830,6 +195542,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairOrderByRelationAggregateInput
     issuedHallmarks?: HallmarkIssueOrderByRelationAggregateInput
     receivedHallmarks?: HallmarkReceiptOrderByRelationAggregateInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestOrderByRelationAggregateInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -193910,6 +195624,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairListRelationFilter
     issuedHallmarks?: HallmarkIssueListRelationFilter
     receivedHallmarks?: HallmarkReceiptListRelationFilter
+    voucherOtpRequestsRequested?: VoucherOtpRequestListRelationFilter
+    voucherOtpRequestsVerified?: VoucherOtpRequestListRelationFilter
   }, "id" | "username">
 
   export type UserOrderByWithAggregationInput = {
@@ -193992,6 +195708,8 @@ export namespace Prisma {
     barcodePrinter?: StringNullableFilter<"Branch"> | string | null
     insuranceLogoUrl?: StringNullableFilter<"Branch"> | string | null
     planetTaxEnabled?: BoolNullableFilter<"Branch"> | boolean | null
+    oldAutoCalculation?: BoolNullableFilter<"Branch"> | boolean | null
+    settlementApproval?: BoolFilter<"Branch"> | boolean
     calculationProfile?: XOR<CalculationProfileNullableRelationFilter, CalculationProfileWhereInput> | null
     advancePlans?: AdvancePlanMasterListRelationFilter
     barcodes?: BarcodeMasterListRelationFilter
@@ -194054,6 +195772,8 @@ export namespace Prisma {
     deals?: DealListRelationFilter
     crmTasks?: CRMTaskListRelationFilter
     customerFeedback?: CustomerFeedbackListRelationFilter
+    allowedAdvancePlans?: AdvancePlanMasterListRelationFilter
+    voucherOtpRequests?: VoucherOtpRequestListRelationFilter
   }
 
   export type BranchOrderByWithRelationInput = {
@@ -194085,6 +195805,8 @@ export namespace Prisma {
     barcodePrinter?: SortOrderInput | SortOrder
     insuranceLogoUrl?: SortOrderInput | SortOrder
     planetTaxEnabled?: SortOrderInput | SortOrder
+    oldAutoCalculation?: SortOrderInput | SortOrder
+    settlementApproval?: SortOrder
     calculationProfile?: CalculationProfileOrderByWithRelationInput
     advancePlans?: AdvancePlanMasterOrderByRelationAggregateInput
     barcodes?: BarcodeMasterOrderByRelationAggregateInput
@@ -194147,6 +195869,8 @@ export namespace Prisma {
     deals?: DealOrderByRelationAggregateInput
     crmTasks?: CRMTaskOrderByRelationAggregateInput
     customerFeedback?: CustomerFeedbackOrderByRelationAggregateInput
+    allowedAdvancePlans?: AdvancePlanMasterOrderByRelationAggregateInput
+    voucherOtpRequests?: VoucherOtpRequestOrderByRelationAggregateInput
   }
 
   export type BranchWhereUniqueInput = Prisma.AtLeast<{
@@ -194181,6 +195905,8 @@ export namespace Prisma {
     barcodePrinter?: StringNullableFilter<"Branch"> | string | null
     insuranceLogoUrl?: StringNullableFilter<"Branch"> | string | null
     planetTaxEnabled?: BoolNullableFilter<"Branch"> | boolean | null
+    oldAutoCalculation?: BoolNullableFilter<"Branch"> | boolean | null
+    settlementApproval?: BoolFilter<"Branch"> | boolean
     calculationProfile?: XOR<CalculationProfileNullableRelationFilter, CalculationProfileWhereInput> | null
     advancePlans?: AdvancePlanMasterListRelationFilter
     barcodes?: BarcodeMasterListRelationFilter
@@ -194243,6 +195969,8 @@ export namespace Prisma {
     deals?: DealListRelationFilter
     crmTasks?: CRMTaskListRelationFilter
     customerFeedback?: CustomerFeedbackListRelationFilter
+    allowedAdvancePlans?: AdvancePlanMasterListRelationFilter
+    voucherOtpRequests?: VoucherOtpRequestListRelationFilter
   }, "id">
 
   export type BranchOrderByWithAggregationInput = {
@@ -194274,6 +196002,8 @@ export namespace Prisma {
     barcodePrinter?: SortOrderInput | SortOrder
     insuranceLogoUrl?: SortOrderInput | SortOrder
     planetTaxEnabled?: SortOrderInput | SortOrder
+    oldAutoCalculation?: SortOrderInput | SortOrder
+    settlementApproval?: SortOrder
     _count?: BranchCountOrderByAggregateInput
     _avg?: BranchAvgOrderByAggregateInput
     _max?: BranchMaxOrderByAggregateInput
@@ -194313,6 +196043,8 @@ export namespace Prisma {
     barcodePrinter?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     insuranceLogoUrl?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     planetTaxEnabled?: BoolNullableWithAggregatesFilter<"Branch"> | boolean | null
+    oldAutoCalculation?: BoolNullableWithAggregatesFilter<"Branch"> | boolean | null
+    settlementApproval?: BoolWithAggregatesFilter<"Branch"> | boolean
   }
 
   export type CalculationProfileWhereInput = {
@@ -195073,6 +196805,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackListRelationFilter
     repairs?: CustomerRepairListRelationFilter
     approvalVouchers?: ApprovalVoucherListRelationFilter
+    voucherOtpRequests?: VoucherOtpRequestListRelationFilter
   }
 
   export type CustomerOrderByWithRelationInput = {
@@ -195109,6 +196842,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackOrderByRelationAggregateInput
     repairs?: CustomerRepairOrderByRelationAggregateInput
     approvalVouchers?: ApprovalVoucherOrderByRelationAggregateInput
+    voucherOtpRequests?: VoucherOtpRequestOrderByRelationAggregateInput
   }
 
   export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -195148,6 +196882,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackListRelationFilter
     repairs?: CustomerRepairListRelationFilter
     approvalVouchers?: ApprovalVoucherListRelationFilter
+    voucherOtpRequests?: VoucherOtpRequestListRelationFilter
   }, "id" | "phone">
 
   export type CustomerOrderByWithAggregationInput = {
@@ -196320,6 +198055,7 @@ export namespace Prisma {
     salesmanId?: IntNullableFilter<"Sale"> | number | null
     incentiveAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: JsonNullableFilter<"Sale">
     transactionTypeId?: IntNullableFilter<"Sale"> | number | null
     taxableAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
@@ -196385,6 +198121,7 @@ export namespace Prisma {
     salesmanId?: SortOrderInput | SortOrder
     incentiveAmount?: SortOrder
     oldGoldAmount?: SortOrder
+    redeemedVouchers?: SortOrderInput | SortOrder
     transactionTypeId?: SortOrderInput | SortOrder
     taxableAmount?: SortOrder
     cgstAmount?: SortOrder
@@ -196453,6 +198190,7 @@ export namespace Prisma {
     salesmanId?: IntNullableFilter<"Sale"> | number | null
     incentiveAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: JsonNullableFilter<"Sale">
     transactionTypeId?: IntNullableFilter<"Sale"> | number | null
     taxableAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
@@ -196518,6 +198256,7 @@ export namespace Prisma {
     salesmanId?: SortOrderInput | SortOrder
     incentiveAmount?: SortOrder
     oldGoldAmount?: SortOrder
+    redeemedVouchers?: SortOrderInput | SortOrder
     transactionTypeId?: SortOrderInput | SortOrder
     taxableAmount?: SortOrder
     cgstAmount?: SortOrder
@@ -196580,6 +198319,7 @@ export namespace Prisma {
     salesmanId?: IntNullableWithAggregatesFilter<"Sale"> | number | null
     incentiveAmount?: DecimalWithAggregatesFilter<"Sale"> | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalWithAggregatesFilter<"Sale"> | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: JsonNullableWithAggregatesFilter<"Sale">
     transactionTypeId?: IntNullableWithAggregatesFilter<"Sale"> | number | null
     taxableAmount?: DecimalWithAggregatesFilter<"Sale"> | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalWithAggregatesFilter<"Sale"> | Decimal | DecimalJsLike | number | string
@@ -197075,10 +198815,14 @@ export namespace Prisma {
     saleId?: IntNullableFilter<"Payment"> | number | null
     supplierId?: IntNullableFilter<"Payment"> | number | null
     branchId?: IntFilter<"Payment"> | number
+    bankId?: IntNullableFilter<"Payment"> | number | null
     quotationId?: IntNullableFilter<"Payment"> | number | null
     customerAdvanceId?: IntNullableFilter<"Payment"> | number | null
+    schemeRegistrationId?: IntNullableFilter<"Payment"> | number | null
     branch?: XOR<BranchRelationFilter, BranchWhereInput>
+    bank?: XOR<BankNullableRelationFilter, BankWhereInput> | null
     customerAdvance?: XOR<CustomerAdvanceNullableRelationFilter, CustomerAdvanceWhereInput> | null
+    schemeRegistration?: XOR<SchemeRegistrationNullableRelationFilter, SchemeRegistrationWhereInput> | null
     customer?: XOR<CustomerNullableRelationFilter, CustomerWhereInput> | null
     quotation?: XOR<QuotationNullableRelationFilter, QuotationWhereInput> | null
     sale?: XOR<SaleNullableRelationFilter, SaleWhereInput> | null
@@ -197100,10 +198844,14 @@ export namespace Prisma {
     saleId?: SortOrderInput | SortOrder
     supplierId?: SortOrderInput | SortOrder
     branchId?: SortOrder
+    bankId?: SortOrderInput | SortOrder
     quotationId?: SortOrderInput | SortOrder
     customerAdvanceId?: SortOrderInput | SortOrder
+    schemeRegistrationId?: SortOrderInput | SortOrder
     branch?: BranchOrderByWithRelationInput
+    bank?: BankOrderByWithRelationInput
     customerAdvance?: CustomerAdvanceOrderByWithRelationInput
+    schemeRegistration?: SchemeRegistrationOrderByWithRelationInput
     customer?: CustomerOrderByWithRelationInput
     quotation?: QuotationOrderByWithRelationInput
     sale?: SaleOrderByWithRelationInput
@@ -197128,10 +198876,14 @@ export namespace Prisma {
     saleId?: IntNullableFilter<"Payment"> | number | null
     supplierId?: IntNullableFilter<"Payment"> | number | null
     branchId?: IntFilter<"Payment"> | number
+    bankId?: IntNullableFilter<"Payment"> | number | null
     quotationId?: IntNullableFilter<"Payment"> | number | null
     customerAdvanceId?: IntNullableFilter<"Payment"> | number | null
+    schemeRegistrationId?: IntNullableFilter<"Payment"> | number | null
     branch?: XOR<BranchRelationFilter, BranchWhereInput>
+    bank?: XOR<BankNullableRelationFilter, BankWhereInput> | null
     customerAdvance?: XOR<CustomerAdvanceNullableRelationFilter, CustomerAdvanceWhereInput> | null
+    schemeRegistration?: XOR<SchemeRegistrationNullableRelationFilter, SchemeRegistrationWhereInput> | null
     customer?: XOR<CustomerNullableRelationFilter, CustomerWhereInput> | null
     quotation?: XOR<QuotationNullableRelationFilter, QuotationWhereInput> | null
     sale?: XOR<SaleNullableRelationFilter, SaleWhereInput> | null
@@ -197153,8 +198905,10 @@ export namespace Prisma {
     saleId?: SortOrderInput | SortOrder
     supplierId?: SortOrderInput | SortOrder
     branchId?: SortOrder
+    bankId?: SortOrderInput | SortOrder
     quotationId?: SortOrderInput | SortOrder
     customerAdvanceId?: SortOrderInput | SortOrder
+    schemeRegistrationId?: SortOrderInput | SortOrder
     _count?: PaymentCountOrderByAggregateInput
     _avg?: PaymentAvgOrderByAggregateInput
     _max?: PaymentMaxOrderByAggregateInput
@@ -197179,8 +198933,10 @@ export namespace Prisma {
     saleId?: IntNullableWithAggregatesFilter<"Payment"> | number | null
     supplierId?: IntNullableWithAggregatesFilter<"Payment"> | number | null
     branchId?: IntWithAggregatesFilter<"Payment"> | number
+    bankId?: IntNullableWithAggregatesFilter<"Payment"> | number | null
     quotationId?: IntNullableWithAggregatesFilter<"Payment"> | number | null
     customerAdvanceId?: IntNullableWithAggregatesFilter<"Payment"> | number | null
+    schemeRegistrationId?: IntNullableWithAggregatesFilter<"Payment"> | number | null
   }
 
   export type QuotationWhereInput = {
@@ -200303,6 +202059,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Bank"> | Date | string
     branches?: BranchListRelationFilter
     companyProfiles?: CompanyProfileListRelationFilter
+    payments?: PaymentListRelationFilter
   }
 
   export type BankOrderByWithRelationInput = {
@@ -200317,6 +202074,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     branches?: BranchOrderByRelationAggregateInput
     companyProfiles?: CompanyProfileOrderByRelationAggregateInput
+    payments?: PaymentOrderByRelationAggregateInput
   }
 
   export type BankWhereUniqueInput = Prisma.AtLeast<{
@@ -200334,6 +202092,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Bank"> | Date | string
     branches?: BranchListRelationFilter
     companyProfiles?: CompanyProfileListRelationFilter
+    payments?: PaymentListRelationFilter
   }, "id" | "name">
 
   export type BankOrderByWithAggregationInput = {
@@ -202041,6 +203800,11 @@ export namespace Prisma {
     touch?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     touchCode?: StringNullableFilter<"BarcodeMaster"> | string | null
     stoneCharge?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    metalCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    makingCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    otherCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     priceSpec?: StringNullableFilter<"BarcodeMaster"> | string | null
     mcPercent?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
@@ -202097,6 +203861,11 @@ export namespace Prisma {
     touch?: SortOrderInput | SortOrder
     touchCode?: SortOrderInput | SortOrder
     stoneCharge?: SortOrderInput | SortOrder
+    metalCost?: SortOrderInput | SortOrder
+    makingCost?: SortOrderInput | SortOrder
+    stoneCost?: SortOrderInput | SortOrder
+    platinumCost?: SortOrderInput | SortOrder
+    otherCost?: SortOrderInput | SortOrder
     priceSpec?: SortOrderInput | SortOrder
     mcPercent?: SortOrderInput | SortOrder
     mcPerGram?: SortOrderInput | SortOrder
@@ -202157,6 +203926,11 @@ export namespace Prisma {
     touch?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     touchCode?: StringNullableFilter<"BarcodeMaster"> | string | null
     stoneCharge?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    metalCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    makingCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    otherCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     priceSpec?: StringNullableFilter<"BarcodeMaster"> | string | null
     mcPercent?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
@@ -202213,6 +203987,11 @@ export namespace Prisma {
     touch?: SortOrderInput | SortOrder
     touchCode?: SortOrderInput | SortOrder
     stoneCharge?: SortOrderInput | SortOrder
+    metalCost?: SortOrderInput | SortOrder
+    makingCost?: SortOrderInput | SortOrder
+    stoneCost?: SortOrderInput | SortOrder
+    platinumCost?: SortOrderInput | SortOrder
+    otherCost?: SortOrderInput | SortOrder
     priceSpec?: SortOrderInput | SortOrder
     mcPercent?: SortOrderInput | SortOrder
     mcPerGram?: SortOrderInput | SortOrder
@@ -202260,6 +204039,11 @@ export namespace Prisma {
     touch?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     touchCode?: StringNullableWithAggregatesFilter<"BarcodeMaster"> | string | null
     stoneCharge?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    metalCost?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    makingCost?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    otherCost?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     priceSpec?: StringNullableWithAggregatesFilter<"BarcodeMaster"> | string | null
     mcPercent?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: DecimalNullableWithAggregatesFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
@@ -207085,6 +208869,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"AdvancePlanMaster"> | Date | string
     updatedAt?: DateTimeFilter<"AdvancePlanMaster"> | Date | string
     branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+    allowedBranches?: BranchListRelationFilter
     advances?: CustomerAdvanceListRelationFilter
   }
 
@@ -207099,6 +208884,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     branch?: BranchOrderByWithRelationInput
+    allowedBranches?: BranchOrderByRelationAggregateInput
     advances?: CustomerAdvanceOrderByRelationAggregateInput
   }
 
@@ -207116,6 +208902,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"AdvancePlanMaster"> | Date | string
     updatedAt?: DateTimeFilter<"AdvancePlanMaster"> | Date | string
     branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+    allowedBranches?: BranchListRelationFilter
     advances?: CustomerAdvanceListRelationFilter
   }, "id" | "planName">
 
@@ -208281,6 +210068,7 @@ export namespace Prisma {
     closeOtp?: StringNullableFilter<"SchemeRegistration"> | string | null
     closeOtpExpiresAt?: DateTimeNullableFilter<"SchemeRegistration"> | Date | string | null
     emis?: SchemeEMIListRelationFilter
+    payments?: PaymentListRelationFilter
     branch?: XOR<BranchRelationFilter, BranchWhereInput>
     customer?: XOR<CustomerRelationFilter, CustomerWhereInput>
     salesman?: XOR<UserNullableRelationFilter, UserWhereInput> | null
@@ -208318,6 +210106,7 @@ export namespace Prisma {
     closeOtp?: SortOrderInput | SortOrder
     closeOtpExpiresAt?: SortOrderInput | SortOrder
     emis?: SchemeEMIOrderByRelationAggregateInput
+    payments?: PaymentOrderByRelationAggregateInput
     branch?: BranchOrderByWithRelationInput
     customer?: CustomerOrderByWithRelationInput
     salesman?: UserOrderByWithRelationInput
@@ -208358,6 +210147,7 @@ export namespace Prisma {
     closeOtp?: StringNullableFilter<"SchemeRegistration"> | string | null
     closeOtpExpiresAt?: DateTimeNullableFilter<"SchemeRegistration"> | Date | string | null
     emis?: SchemeEMIListRelationFilter
+    payments?: PaymentListRelationFilter
     branch?: XOR<BranchRelationFilter, BranchWhereInput>
     customer?: XOR<CustomerRelationFilter, CustomerWhereInput>
     salesman?: XOR<UserNullableRelationFilter, UserWhereInput> | null
@@ -210808,6 +212598,127 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"AMLAuditLog"> | Date | string
   }
 
+  export type VoucherOtpRequestWhereInput = {
+    AND?: VoucherOtpRequestWhereInput | VoucherOtpRequestWhereInput[]
+    OR?: VoucherOtpRequestWhereInput[]
+    NOT?: VoucherOtpRequestWhereInput | VoucherOtpRequestWhereInput[]
+    id?: IntFilter<"VoucherOtpRequest"> | number
+    customerId?: IntFilter<"VoucherOtpRequest"> | number
+    branchId?: IntFilter<"VoucherOtpRequest"> | number
+    requestedById?: IntFilter<"VoucherOtpRequest"> | number
+    verifiedById?: IntNullableFilter<"VoucherOtpRequest"> | number | null
+    status?: StringFilter<"VoucherOtpRequest"> | string
+    otp?: StringFilter<"VoucherOtpRequest"> | string
+    expiresAt?: DateTimeFilter<"VoucherOtpRequest"> | Date | string
+    amount?: DecimalNullableFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    weight?: DecimalNullableFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    metalRate?: DecimalNullableFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    dueDate?: DateTimeNullableFilter<"VoucherOtpRequest"> | Date | string | null
+    planName?: StringNullableFilter<"VoucherOtpRequest"> | string | null
+    identifiers?: StringNullableFilter<"VoucherOtpRequest"> | string | null
+    createdAt?: DateTimeFilter<"VoucherOtpRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"VoucherOtpRequest"> | Date | string
+    customer?: XOR<CustomerRelationFilter, CustomerWhereInput>
+    branch?: XOR<BranchRelationFilter, BranchWhereInput>
+    requestedBy?: XOR<UserRelationFilter, UserWhereInput>
+    verifiedBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+  }
+
+  export type VoucherOtpRequestOrderByWithRelationInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    branchId?: SortOrder
+    requestedById?: SortOrder
+    verifiedById?: SortOrderInput | SortOrder
+    status?: SortOrder
+    otp?: SortOrder
+    expiresAt?: SortOrder
+    amount?: SortOrderInput | SortOrder
+    weight?: SortOrderInput | SortOrder
+    metalRate?: SortOrderInput | SortOrder
+    dueDate?: SortOrderInput | SortOrder
+    planName?: SortOrderInput | SortOrder
+    identifiers?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    customer?: CustomerOrderByWithRelationInput
+    branch?: BranchOrderByWithRelationInput
+    requestedBy?: UserOrderByWithRelationInput
+    verifiedBy?: UserOrderByWithRelationInput
+  }
+
+  export type VoucherOtpRequestWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: VoucherOtpRequestWhereInput | VoucherOtpRequestWhereInput[]
+    OR?: VoucherOtpRequestWhereInput[]
+    NOT?: VoucherOtpRequestWhereInput | VoucherOtpRequestWhereInput[]
+    customerId?: IntFilter<"VoucherOtpRequest"> | number
+    branchId?: IntFilter<"VoucherOtpRequest"> | number
+    requestedById?: IntFilter<"VoucherOtpRequest"> | number
+    verifiedById?: IntNullableFilter<"VoucherOtpRequest"> | number | null
+    status?: StringFilter<"VoucherOtpRequest"> | string
+    otp?: StringFilter<"VoucherOtpRequest"> | string
+    expiresAt?: DateTimeFilter<"VoucherOtpRequest"> | Date | string
+    amount?: DecimalNullableFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    weight?: DecimalNullableFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    metalRate?: DecimalNullableFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    dueDate?: DateTimeNullableFilter<"VoucherOtpRequest"> | Date | string | null
+    planName?: StringNullableFilter<"VoucherOtpRequest"> | string | null
+    identifiers?: StringNullableFilter<"VoucherOtpRequest"> | string | null
+    createdAt?: DateTimeFilter<"VoucherOtpRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"VoucherOtpRequest"> | Date | string
+    customer?: XOR<CustomerRelationFilter, CustomerWhereInput>
+    branch?: XOR<BranchRelationFilter, BranchWhereInput>
+    requestedBy?: XOR<UserRelationFilter, UserWhereInput>
+    verifiedBy?: XOR<UserNullableRelationFilter, UserWhereInput> | null
+  }, "id">
+
+  export type VoucherOtpRequestOrderByWithAggregationInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    branchId?: SortOrder
+    requestedById?: SortOrder
+    verifiedById?: SortOrderInput | SortOrder
+    status?: SortOrder
+    otp?: SortOrder
+    expiresAt?: SortOrder
+    amount?: SortOrderInput | SortOrder
+    weight?: SortOrderInput | SortOrder
+    metalRate?: SortOrderInput | SortOrder
+    dueDate?: SortOrderInput | SortOrder
+    planName?: SortOrderInput | SortOrder
+    identifiers?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: VoucherOtpRequestCountOrderByAggregateInput
+    _avg?: VoucherOtpRequestAvgOrderByAggregateInput
+    _max?: VoucherOtpRequestMaxOrderByAggregateInput
+    _min?: VoucherOtpRequestMinOrderByAggregateInput
+    _sum?: VoucherOtpRequestSumOrderByAggregateInput
+  }
+
+  export type VoucherOtpRequestScalarWhereWithAggregatesInput = {
+    AND?: VoucherOtpRequestScalarWhereWithAggregatesInput | VoucherOtpRequestScalarWhereWithAggregatesInput[]
+    OR?: VoucherOtpRequestScalarWhereWithAggregatesInput[]
+    NOT?: VoucherOtpRequestScalarWhereWithAggregatesInput | VoucherOtpRequestScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"VoucherOtpRequest"> | number
+    customerId?: IntWithAggregatesFilter<"VoucherOtpRequest"> | number
+    branchId?: IntWithAggregatesFilter<"VoucherOtpRequest"> | number
+    requestedById?: IntWithAggregatesFilter<"VoucherOtpRequest"> | number
+    verifiedById?: IntNullableWithAggregatesFilter<"VoucherOtpRequest"> | number | null
+    status?: StringWithAggregatesFilter<"VoucherOtpRequest"> | string
+    otp?: StringWithAggregatesFilter<"VoucherOtpRequest"> | string
+    expiresAt?: DateTimeWithAggregatesFilter<"VoucherOtpRequest"> | Date | string
+    amount?: DecimalNullableWithAggregatesFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    weight?: DecimalNullableWithAggregatesFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    metalRate?: DecimalNullableWithAggregatesFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    dueDate?: DateTimeNullableWithAggregatesFilter<"VoucherOtpRequest"> | Date | string | null
+    planName?: StringNullableWithAggregatesFilter<"VoucherOtpRequest"> | string | null
+    identifiers?: StringNullableWithAggregatesFilter<"VoucherOtpRequest"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"VoucherOtpRequest"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"VoucherOtpRequest"> | Date | string
+  }
+
   export type UserCreateInput = {
     username: string
     password: string
@@ -210881,6 +212792,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -210957,6 +212870,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUpdateInput = {
@@ -211032,6 +212947,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -211108,6 +213025,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -211193,6 +213112,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -211255,6 +213176,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateInput = {
@@ -211286,6 +213209,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -211345,6 +213270,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUpdateInput = {
@@ -211372,6 +213299,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -211434,6 +213363,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateInput = {
@@ -211465,6 +213396,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -211524,6 +213457,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchCreateManyInput = {
@@ -211555,6 +213490,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
   }
 
   export type BranchUpdateManyMutationInput = {
@@ -211582,6 +213519,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type BranchUncheckedUpdateManyInput = {
@@ -211613,6 +213552,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type CalculationProfileCreateInput = {
@@ -212403,6 +214344,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateInput = {
@@ -212437,6 +214379,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUpdateInput = {
@@ -212470,6 +214413,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateInput = {
@@ -212504,6 +214448,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerCreateManyInput = {
@@ -213822,6 +215767,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -213885,6 +215831,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -213941,6 +215888,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -214004,6 +215952,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -214064,6 +216013,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -214114,6 +216064,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -214166,6 +216117,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -214691,7 +216643,9 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branch: BranchCreateNestedOneWithoutPaymentsInput
+    bank?: BankCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeRegistration?: SchemeRegistrationCreateNestedOneWithoutPaymentsInput
     customer?: CustomerCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     sale?: SaleCreateNestedOneWithoutPaymentsInput
@@ -214713,8 +216667,10 @@ export namespace Prisma {
     saleId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
     schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
@@ -214728,7 +216684,9 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneRequiredWithoutPaymentsNestedInput
+    bank?: BankUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeRegistration?: SchemeRegistrationUpdateOneWithoutPaymentsNestedInput
     customer?: CustomerUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     sale?: SaleUpdateOneWithoutPaymentsNestedInput
@@ -214750,8 +216708,10 @@ export namespace Prisma {
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
     schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
@@ -214769,8 +216729,10 @@ export namespace Prisma {
     saleId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
   }
 
   export type PaymentUpdateManyMutationInput = {
@@ -214798,8 +216760,10 @@ export namespace Prisma {
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type QuotationCreateInput = {
@@ -218160,6 +220124,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     branches?: BranchCreateNestedManyWithoutDefaultBankInput
     companyProfiles?: CompanyProfileCreateNestedManyWithoutBankInput
+    payments?: PaymentCreateNestedManyWithoutBankInput
   }
 
   export type BankUncheckedCreateInput = {
@@ -218174,6 +220139,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     branches?: BranchUncheckedCreateNestedManyWithoutDefaultBankInput
     companyProfiles?: CompanyProfileUncheckedCreateNestedManyWithoutBankInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutBankInput
   }
 
   export type BankUpdateInput = {
@@ -218187,6 +220153,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branches?: BranchUpdateManyWithoutDefaultBankNestedInput
     companyProfiles?: CompanyProfileUpdateManyWithoutBankNestedInput
+    payments?: PaymentUpdateManyWithoutBankNestedInput
   }
 
   export type BankUncheckedUpdateInput = {
@@ -218201,6 +220168,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branches?: BranchUncheckedUpdateManyWithoutDefaultBankNestedInput
     companyProfiles?: CompanyProfileUncheckedUpdateManyWithoutBankNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutBankNestedInput
   }
 
   export type BankCreateManyInput = {
@@ -220001,6 +221969,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -220053,6 +222026,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -220094,6 +222072,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -220146,6 +222129,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -220193,6 +222181,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -220226,6 +222219,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -220261,6 +222259,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -225915,6 +227918,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branch?: BranchCreateNestedOneWithoutAdvancePlansInput
+    allowedBranches?: BranchCreateNestedManyWithoutAllowedAdvancePlansInput
     advances?: CustomerAdvanceCreateNestedManyWithoutAdvancePlanInput
   }
 
@@ -225928,6 +227932,7 @@ export namespace Prisma {
     branchId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedAdvancePlansInput
     advances?: CustomerAdvanceUncheckedCreateNestedManyWithoutAdvancePlanInput
   }
 
@@ -225940,6 +227945,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutAdvancePlansNestedInput
+    allowedBranches?: BranchUpdateManyWithoutAllowedAdvancePlansNestedInput
     advances?: CustomerAdvanceUpdateManyWithoutAdvancePlanNestedInput
   }
 
@@ -225953,6 +227959,7 @@ export namespace Prisma {
     branchId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedAdvancePlansNestedInput
     advances?: CustomerAdvanceUncheckedUpdateManyWithoutAdvancePlanNestedInput
   }
 
@@ -227138,6 +229145,7 @@ export namespace Prisma {
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
     emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+    payments?: PaymentCreateNestedManyWithoutSchemeRegistrationInput
     branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
     customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
     salesman?: UserCreateNestedOneWithoutSchemeSalesInput
@@ -227175,6 +229183,7 @@ export namespace Prisma {
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
     emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutSchemeRegistrationInput
   }
 
   export type SchemeRegistrationUpdateInput = {
@@ -227203,6 +229212,7 @@ export namespace Prisma {
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+    payments?: PaymentUpdateManyWithoutSchemeRegistrationNestedInput
     branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
     customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
     salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
@@ -227240,6 +229250,7 @@ export namespace Prisma {
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutSchemeRegistrationNestedInput
   }
 
   export type SchemeRegistrationCreateManyInput = {
@@ -229860,6 +231871,132 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type VoucherOtpRequestCreateInput = {
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutVoucherOtpRequestsInput
+    branch: BranchCreateNestedOneWithoutVoucherOtpRequestsInput
+    requestedBy: UserCreateNestedOneWithoutVoucherOtpRequestsRequestedInput
+    verifiedBy?: UserCreateNestedOneWithoutVoucherOtpRequestsVerifiedInput
+  }
+
+  export type VoucherOtpRequestUncheckedCreateInput = {
+    id?: number
+    customerId: number
+    branchId: number
+    requestedById: number
+    verifiedById?: number | null
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VoucherOtpRequestUpdateInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutVoucherOtpRequestsNestedInput
+    branch?: BranchUpdateOneRequiredWithoutVoucherOtpRequestsNestedInput
+    requestedBy?: UserUpdateOneRequiredWithoutVoucherOtpRequestsRequestedNestedInput
+    verifiedBy?: UserUpdateOneWithoutVoucherOtpRequestsVerifiedNestedInput
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    customerId?: IntFieldUpdateOperationsInput | number
+    branchId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    verifiedById?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VoucherOtpRequestCreateManyInput = {
+    id?: number
+    customerId: number
+    branchId: number
+    requestedById: number
+    verifiedById?: number | null
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VoucherOtpRequestUpdateManyMutationInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    customerId?: IntFieldUpdateOperationsInput | number
+    branchId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    verifiedById?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -230228,6 +232365,12 @@ export namespace Prisma {
     none?: HallmarkReceiptWhereInput
   }
 
+  export type VoucherOtpRequestListRelationFilter = {
+    every?: VoucherOtpRequestWhereInput
+    some?: VoucherOtpRequestWhereInput
+    none?: VoucherOtpRequestWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -230394,6 +232537,10 @@ export namespace Prisma {
   }
 
   export type HallmarkReceiptOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type VoucherOtpRequestOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -230929,6 +233076,8 @@ export namespace Prisma {
     barcodePrinter?: SortOrder
     insuranceLogoUrl?: SortOrder
     planetTaxEnabled?: SortOrder
+    oldAutoCalculation?: SortOrder
+    settlementApproval?: SortOrder
   }
 
   export type BranchAvgOrderByAggregateInput = {
@@ -230972,6 +233121,8 @@ export namespace Prisma {
     barcodePrinter?: SortOrder
     insuranceLogoUrl?: SortOrder
     planetTaxEnabled?: SortOrder
+    oldAutoCalculation?: SortOrder
+    settlementApproval?: SortOrder
   }
 
   export type BranchMinOrderByAggregateInput = {
@@ -231002,6 +233153,8 @@ export namespace Prisma {
     barcodePrinter?: SortOrder
     insuranceLogoUrl?: SortOrder
     planetTaxEnabled?: SortOrder
+    oldAutoCalculation?: SortOrder
+    settlementApproval?: SortOrder
   }
 
   export type BranchSumOrderByAggregateInput = {
@@ -232659,6 +234812,7 @@ export namespace Prisma {
     salesmanId?: SortOrder
     incentiveAmount?: SortOrder
     oldGoldAmount?: SortOrder
+    redeemedVouchers?: SortOrder
     transactionTypeId?: SortOrder
     taxableAmount?: SortOrder
     cgstAmount?: SortOrder
@@ -233189,6 +235343,11 @@ export namespace Prisma {
     isNot?: CustomerAdvanceWhereInput | null
   }
 
+  export type SchemeRegistrationNullableRelationFilter = {
+    is?: SchemeRegistrationWhereInput | null
+    isNot?: SchemeRegistrationWhereInput | null
+  }
+
   export type QuotationNullableRelationFilter = {
     is?: QuotationWhereInput | null
     isNot?: QuotationWhereInput | null
@@ -233223,8 +235382,10 @@ export namespace Prisma {
     saleId?: SortOrder
     supplierId?: SortOrder
     branchId?: SortOrder
+    bankId?: SortOrder
     quotationId?: SortOrder
     customerAdvanceId?: SortOrder
+    schemeRegistrationId?: SortOrder
   }
 
   export type PaymentAvgOrderByAggregateInput = {
@@ -233234,8 +235395,10 @@ export namespace Prisma {
     saleId?: SortOrder
     supplierId?: SortOrder
     branchId?: SortOrder
+    bankId?: SortOrder
     quotationId?: SortOrder
     customerAdvanceId?: SortOrder
+    schemeRegistrationId?: SortOrder
   }
 
   export type PaymentMaxOrderByAggregateInput = {
@@ -233252,8 +235415,10 @@ export namespace Prisma {
     saleId?: SortOrder
     supplierId?: SortOrder
     branchId?: SortOrder
+    bankId?: SortOrder
     quotationId?: SortOrder
     customerAdvanceId?: SortOrder
+    schemeRegistrationId?: SortOrder
   }
 
   export type PaymentMinOrderByAggregateInput = {
@@ -233270,8 +235435,10 @@ export namespace Prisma {
     saleId?: SortOrder
     supplierId?: SortOrder
     branchId?: SortOrder
+    bankId?: SortOrder
     quotationId?: SortOrder
     customerAdvanceId?: SortOrder
+    schemeRegistrationId?: SortOrder
   }
 
   export type PaymentSumOrderByAggregateInput = {
@@ -233281,8 +235448,10 @@ export namespace Prisma {
     saleId?: SortOrder
     supplierId?: SortOrder
     branchId?: SortOrder
+    bankId?: SortOrder
     quotationId?: SortOrder
     customerAdvanceId?: SortOrder
+    schemeRegistrationId?: SortOrder
   }
 
   export type QuotationCountOrderByAggregateInput = {
@@ -236628,6 +238797,11 @@ export namespace Prisma {
     touch?: SortOrder
     touchCode?: SortOrder
     stoneCharge?: SortOrder
+    metalCost?: SortOrder
+    makingCost?: SortOrder
+    stoneCost?: SortOrder
+    platinumCost?: SortOrder
+    otherCost?: SortOrder
     priceSpec?: SortOrder
     mcPercent?: SortOrder
     mcPerGram?: SortOrder
@@ -236662,6 +238836,11 @@ export namespace Prisma {
     purchaseCost?: SortOrder
     touch?: SortOrder
     stoneCharge?: SortOrder
+    metalCost?: SortOrder
+    makingCost?: SortOrder
+    stoneCost?: SortOrder
+    platinumCost?: SortOrder
+    otherCost?: SortOrder
     mcPercent?: SortOrder
     mcPerGram?: SortOrder
     pieceRate?: SortOrder
@@ -236693,6 +238872,11 @@ export namespace Prisma {
     touch?: SortOrder
     touchCode?: SortOrder
     stoneCharge?: SortOrder
+    metalCost?: SortOrder
+    makingCost?: SortOrder
+    stoneCost?: SortOrder
+    platinumCost?: SortOrder
+    otherCost?: SortOrder
     priceSpec?: SortOrder
     mcPercent?: SortOrder
     mcPerGram?: SortOrder
@@ -236732,6 +238916,11 @@ export namespace Prisma {
     touch?: SortOrder
     touchCode?: SortOrder
     stoneCharge?: SortOrder
+    metalCost?: SortOrder
+    makingCost?: SortOrder
+    stoneCost?: SortOrder
+    platinumCost?: SortOrder
+    otherCost?: SortOrder
     priceSpec?: SortOrder
     mcPercent?: SortOrder
     mcPerGram?: SortOrder
@@ -236766,6 +238955,11 @@ export namespace Prisma {
     purchaseCost?: SortOrder
     touch?: SortOrder
     stoneCharge?: SortOrder
+    metalCost?: SortOrder
+    makingCost?: SortOrder
+    stoneCost?: SortOrder
+    platinumCost?: SortOrder
+    otherCost?: SortOrder
     mcPercent?: SortOrder
     mcPerGram?: SortOrder
     pieceRate?: SortOrder
@@ -242960,6 +245154,85 @@ export namespace Prisma {
     userId?: SortOrder
   }
 
+  export type VoucherOtpRequestCountOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    branchId?: SortOrder
+    requestedById?: SortOrder
+    verifiedById?: SortOrder
+    status?: SortOrder
+    otp?: SortOrder
+    expiresAt?: SortOrder
+    amount?: SortOrder
+    weight?: SortOrder
+    metalRate?: SortOrder
+    dueDate?: SortOrder
+    planName?: SortOrder
+    identifiers?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VoucherOtpRequestAvgOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    branchId?: SortOrder
+    requestedById?: SortOrder
+    verifiedById?: SortOrder
+    amount?: SortOrder
+    weight?: SortOrder
+    metalRate?: SortOrder
+  }
+
+  export type VoucherOtpRequestMaxOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    branchId?: SortOrder
+    requestedById?: SortOrder
+    verifiedById?: SortOrder
+    status?: SortOrder
+    otp?: SortOrder
+    expiresAt?: SortOrder
+    amount?: SortOrder
+    weight?: SortOrder
+    metalRate?: SortOrder
+    dueDate?: SortOrder
+    planName?: SortOrder
+    identifiers?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VoucherOtpRequestMinOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    branchId?: SortOrder
+    requestedById?: SortOrder
+    verifiedById?: SortOrder
+    status?: SortOrder
+    otp?: SortOrder
+    expiresAt?: SortOrder
+    amount?: SortOrder
+    weight?: SortOrder
+    metalRate?: SortOrder
+    dueDate?: SortOrder
+    planName?: SortOrder
+    identifiers?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type VoucherOtpRequestSumOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    branchId?: SortOrder
+    requestedById?: SortOrder
+    verifiedById?: SortOrder
+    amount?: SortOrder
+    weight?: SortOrder
+    metalRate?: SortOrder
+  }
+
   export type AttendanceCreateNestedManyWithoutUserInput = {
     create?: XOR<AttendanceCreateWithoutUserInput, AttendanceUncheckedCreateWithoutUserInput> | AttendanceCreateWithoutUserInput[] | AttendanceUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutUserInput | AttendanceCreateOrConnectWithoutUserInput[]
@@ -243356,6 +245629,20 @@ export namespace Prisma {
     connect?: HallmarkReceiptWhereUniqueInput | HallmarkReceiptWhereUniqueInput[]
   }
 
+  export type VoucherOtpRequestCreateNestedManyWithoutRequestedByInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutRequestedByInput, VoucherOtpRequestUncheckedCreateWithoutRequestedByInput> | VoucherOtpRequestCreateWithoutRequestedByInput[] | VoucherOtpRequestUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutRequestedByInput | VoucherOtpRequestCreateOrConnectWithoutRequestedByInput[]
+    createMany?: VoucherOtpRequestCreateManyRequestedByInputEnvelope
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+  }
+
+  export type VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutVerifiedByInput, VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput> | VoucherOtpRequestCreateWithoutVerifiedByInput[] | VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutVerifiedByInput | VoucherOtpRequestCreateOrConnectWithoutVerifiedByInput[]
+    createMany?: VoucherOtpRequestCreateManyVerifiedByInputEnvelope
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+  }
+
   export type AttendanceUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<AttendanceCreateWithoutUserInput, AttendanceUncheckedCreateWithoutUserInput> | AttendanceCreateWithoutUserInput[] | AttendanceUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutUserInput | AttendanceCreateOrConnectWithoutUserInput[]
@@ -243744,6 +246031,20 @@ export namespace Prisma {
     connectOrCreate?: HallmarkReceiptCreateOrConnectWithoutReceivedByInput | HallmarkReceiptCreateOrConnectWithoutReceivedByInput[]
     createMany?: HallmarkReceiptCreateManyReceivedByInputEnvelope
     connect?: HallmarkReceiptWhereUniqueInput | HallmarkReceiptWhereUniqueInput[]
+  }
+
+  export type VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutRequestedByInput, VoucherOtpRequestUncheckedCreateWithoutRequestedByInput> | VoucherOtpRequestCreateWithoutRequestedByInput[] | VoucherOtpRequestUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutRequestedByInput | VoucherOtpRequestCreateOrConnectWithoutRequestedByInput[]
+    createMany?: VoucherOtpRequestCreateManyRequestedByInputEnvelope
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+  }
+
+  export type VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutVerifiedByInput, VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput> | VoucherOtpRequestCreateWithoutVerifiedByInput[] | VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutVerifiedByInput | VoucherOtpRequestCreateOrConnectWithoutVerifiedByInput[]
+    createMany?: VoucherOtpRequestCreateManyVerifiedByInputEnvelope
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -244571,6 +246872,34 @@ export namespace Prisma {
     deleteMany?: HallmarkReceiptScalarWhereInput | HallmarkReceiptScalarWhereInput[]
   }
 
+  export type VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutRequestedByInput, VoucherOtpRequestUncheckedCreateWithoutRequestedByInput> | VoucherOtpRequestCreateWithoutRequestedByInput[] | VoucherOtpRequestUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutRequestedByInput | VoucherOtpRequestCreateOrConnectWithoutRequestedByInput[]
+    upsert?: VoucherOtpRequestUpsertWithWhereUniqueWithoutRequestedByInput | VoucherOtpRequestUpsertWithWhereUniqueWithoutRequestedByInput[]
+    createMany?: VoucherOtpRequestCreateManyRequestedByInputEnvelope
+    set?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    disconnect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    delete?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    update?: VoucherOtpRequestUpdateWithWhereUniqueWithoutRequestedByInput | VoucherOtpRequestUpdateWithWhereUniqueWithoutRequestedByInput[]
+    updateMany?: VoucherOtpRequestUpdateManyWithWhereWithoutRequestedByInput | VoucherOtpRequestUpdateManyWithWhereWithoutRequestedByInput[]
+    deleteMany?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
+  }
+
+  export type VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutVerifiedByInput, VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput> | VoucherOtpRequestCreateWithoutVerifiedByInput[] | VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutVerifiedByInput | VoucherOtpRequestCreateOrConnectWithoutVerifiedByInput[]
+    upsert?: VoucherOtpRequestUpsertWithWhereUniqueWithoutVerifiedByInput | VoucherOtpRequestUpsertWithWhereUniqueWithoutVerifiedByInput[]
+    createMany?: VoucherOtpRequestCreateManyVerifiedByInputEnvelope
+    set?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    disconnect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    delete?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    update?: VoucherOtpRequestUpdateWithWhereUniqueWithoutVerifiedByInput | VoucherOtpRequestUpdateWithWhereUniqueWithoutVerifiedByInput[]
+    updateMany?: VoucherOtpRequestUpdateManyWithWhereWithoutVerifiedByInput | VoucherOtpRequestUpdateManyWithWhereWithoutVerifiedByInput[]
+    deleteMany?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
+  }
+
   export type IntFieldUpdateOperationsInput = {
     set?: number
     increment?: number
@@ -245358,6 +247687,34 @@ export namespace Prisma {
     deleteMany?: HallmarkReceiptScalarWhereInput | HallmarkReceiptScalarWhereInput[]
   }
 
+  export type VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutRequestedByInput, VoucherOtpRequestUncheckedCreateWithoutRequestedByInput> | VoucherOtpRequestCreateWithoutRequestedByInput[] | VoucherOtpRequestUncheckedCreateWithoutRequestedByInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutRequestedByInput | VoucherOtpRequestCreateOrConnectWithoutRequestedByInput[]
+    upsert?: VoucherOtpRequestUpsertWithWhereUniqueWithoutRequestedByInput | VoucherOtpRequestUpsertWithWhereUniqueWithoutRequestedByInput[]
+    createMany?: VoucherOtpRequestCreateManyRequestedByInputEnvelope
+    set?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    disconnect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    delete?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    update?: VoucherOtpRequestUpdateWithWhereUniqueWithoutRequestedByInput | VoucherOtpRequestUpdateWithWhereUniqueWithoutRequestedByInput[]
+    updateMany?: VoucherOtpRequestUpdateManyWithWhereWithoutRequestedByInput | VoucherOtpRequestUpdateManyWithWhereWithoutRequestedByInput[]
+    deleteMany?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutVerifiedByInput, VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput> | VoucherOtpRequestCreateWithoutVerifiedByInput[] | VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutVerifiedByInput | VoucherOtpRequestCreateOrConnectWithoutVerifiedByInput[]
+    upsert?: VoucherOtpRequestUpsertWithWhereUniqueWithoutVerifiedByInput | VoucherOtpRequestUpsertWithWhereUniqueWithoutVerifiedByInput[]
+    createMany?: VoucherOtpRequestCreateManyVerifiedByInputEnvelope
+    set?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    disconnect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    delete?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    update?: VoucherOtpRequestUpdateWithWhereUniqueWithoutVerifiedByInput | VoucherOtpRequestUpdateWithWhereUniqueWithoutVerifiedByInput[]
+    updateMany?: VoucherOtpRequestUpdateManyWithWhereWithoutVerifiedByInput | VoucherOtpRequestUpdateManyWithWhereWithoutVerifiedByInput[]
+    deleteMany?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
+  }
+
   export type CalculationProfileCreateNestedOneWithoutBranchesInput = {
     create?: XOR<CalculationProfileCreateWithoutBranchesInput, CalculationProfileUncheckedCreateWithoutBranchesInput>
     connectOrCreate?: CalculationProfileCreateOrConnectWithoutBranchesInput
@@ -245784,6 +248141,19 @@ export namespace Prisma {
     connect?: CustomerFeedbackWhereUniqueInput | CustomerFeedbackWhereUniqueInput[]
   }
 
+  export type AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput = {
+    create?: XOR<AdvancePlanMasterCreateWithoutAllowedBranchesInput, AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput> | AdvancePlanMasterCreateWithoutAllowedBranchesInput[] | AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput[]
+    connectOrCreate?: AdvancePlanMasterCreateOrConnectWithoutAllowedBranchesInput | AdvancePlanMasterCreateOrConnectWithoutAllowedBranchesInput[]
+    connect?: AdvancePlanMasterWhereUniqueInput | AdvancePlanMasterWhereUniqueInput[]
+  }
+
+  export type VoucherOtpRequestCreateNestedManyWithoutBranchInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutBranchInput, VoucherOtpRequestUncheckedCreateWithoutBranchInput> | VoucherOtpRequestCreateWithoutBranchInput[] | VoucherOtpRequestUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutBranchInput | VoucherOtpRequestCreateOrConnectWithoutBranchInput[]
+    createMany?: VoucherOtpRequestCreateManyBranchInputEnvelope
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+  }
+
   export type AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput = {
     create?: XOR<AdvancePlanMasterCreateWithoutBranchInput, AdvancePlanMasterUncheckedCreateWithoutBranchInput> | AdvancePlanMasterCreateWithoutBranchInput[] | AdvancePlanMasterUncheckedCreateWithoutBranchInput[]
     connectOrCreate?: AdvancePlanMasterCreateOrConnectWithoutBranchInput | AdvancePlanMasterCreateOrConnectWithoutBranchInput[]
@@ -246190,6 +248560,19 @@ export namespace Prisma {
     connectOrCreate?: CustomerFeedbackCreateOrConnectWithoutBranchInput | CustomerFeedbackCreateOrConnectWithoutBranchInput[]
     createMany?: CustomerFeedbackCreateManyBranchInputEnvelope
     connect?: CustomerFeedbackWhereUniqueInput | CustomerFeedbackWhereUniqueInput[]
+  }
+
+  export type AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput = {
+    create?: XOR<AdvancePlanMasterCreateWithoutAllowedBranchesInput, AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput> | AdvancePlanMasterCreateWithoutAllowedBranchesInput[] | AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput[]
+    connectOrCreate?: AdvancePlanMasterCreateOrConnectWithoutAllowedBranchesInput | AdvancePlanMasterCreateOrConnectWithoutAllowedBranchesInput[]
+    connect?: AdvancePlanMasterWhereUniqueInput | AdvancePlanMasterWhereUniqueInput[]
+  }
+
+  export type VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutBranchInput, VoucherOtpRequestUncheckedCreateWithoutBranchInput> | VoucherOtpRequestCreateWithoutBranchInput[] | VoucherOtpRequestUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutBranchInput | VoucherOtpRequestCreateOrConnectWithoutBranchInput[]
+    createMany?: VoucherOtpRequestCreateManyBranchInputEnvelope
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
   }
 
   export type NullableDecimalFieldUpdateOperationsInput = {
@@ -247046,6 +249429,33 @@ export namespace Prisma {
     deleteMany?: CustomerFeedbackScalarWhereInput | CustomerFeedbackScalarWhereInput[]
   }
 
+  export type AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput = {
+    create?: XOR<AdvancePlanMasterCreateWithoutAllowedBranchesInput, AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput> | AdvancePlanMasterCreateWithoutAllowedBranchesInput[] | AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput[]
+    connectOrCreate?: AdvancePlanMasterCreateOrConnectWithoutAllowedBranchesInput | AdvancePlanMasterCreateOrConnectWithoutAllowedBranchesInput[]
+    upsert?: AdvancePlanMasterUpsertWithWhereUniqueWithoutAllowedBranchesInput | AdvancePlanMasterUpsertWithWhereUniqueWithoutAllowedBranchesInput[]
+    set?: AdvancePlanMasterWhereUniqueInput | AdvancePlanMasterWhereUniqueInput[]
+    disconnect?: AdvancePlanMasterWhereUniqueInput | AdvancePlanMasterWhereUniqueInput[]
+    delete?: AdvancePlanMasterWhereUniqueInput | AdvancePlanMasterWhereUniqueInput[]
+    connect?: AdvancePlanMasterWhereUniqueInput | AdvancePlanMasterWhereUniqueInput[]
+    update?: AdvancePlanMasterUpdateWithWhereUniqueWithoutAllowedBranchesInput | AdvancePlanMasterUpdateWithWhereUniqueWithoutAllowedBranchesInput[]
+    updateMany?: AdvancePlanMasterUpdateManyWithWhereWithoutAllowedBranchesInput | AdvancePlanMasterUpdateManyWithWhereWithoutAllowedBranchesInput[]
+    deleteMany?: AdvancePlanMasterScalarWhereInput | AdvancePlanMasterScalarWhereInput[]
+  }
+
+  export type VoucherOtpRequestUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutBranchInput, VoucherOtpRequestUncheckedCreateWithoutBranchInput> | VoucherOtpRequestCreateWithoutBranchInput[] | VoucherOtpRequestUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutBranchInput | VoucherOtpRequestCreateOrConnectWithoutBranchInput[]
+    upsert?: VoucherOtpRequestUpsertWithWhereUniqueWithoutBranchInput | VoucherOtpRequestUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: VoucherOtpRequestCreateManyBranchInputEnvelope
+    set?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    disconnect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    delete?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    update?: VoucherOtpRequestUpdateWithWhereUniqueWithoutBranchInput | VoucherOtpRequestUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: VoucherOtpRequestUpdateManyWithWhereWithoutBranchInput | VoucherOtpRequestUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
+  }
+
   export type AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput = {
     create?: XOR<AdvancePlanMasterCreateWithoutBranchInput, AdvancePlanMasterUncheckedCreateWithoutBranchInput> | AdvancePlanMasterCreateWithoutBranchInput[] | AdvancePlanMasterUncheckedCreateWithoutBranchInput[]
     connectOrCreate?: AdvancePlanMasterCreateOrConnectWithoutBranchInput | AdvancePlanMasterCreateOrConnectWithoutBranchInput[]
@@ -247858,6 +250268,33 @@ export namespace Prisma {
     deleteMany?: CustomerFeedbackScalarWhereInput | CustomerFeedbackScalarWhereInput[]
   }
 
+  export type AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput = {
+    create?: XOR<AdvancePlanMasterCreateWithoutAllowedBranchesInput, AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput> | AdvancePlanMasterCreateWithoutAllowedBranchesInput[] | AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput[]
+    connectOrCreate?: AdvancePlanMasterCreateOrConnectWithoutAllowedBranchesInput | AdvancePlanMasterCreateOrConnectWithoutAllowedBranchesInput[]
+    upsert?: AdvancePlanMasterUpsertWithWhereUniqueWithoutAllowedBranchesInput | AdvancePlanMasterUpsertWithWhereUniqueWithoutAllowedBranchesInput[]
+    set?: AdvancePlanMasterWhereUniqueInput | AdvancePlanMasterWhereUniqueInput[]
+    disconnect?: AdvancePlanMasterWhereUniqueInput | AdvancePlanMasterWhereUniqueInput[]
+    delete?: AdvancePlanMasterWhereUniqueInput | AdvancePlanMasterWhereUniqueInput[]
+    connect?: AdvancePlanMasterWhereUniqueInput | AdvancePlanMasterWhereUniqueInput[]
+    update?: AdvancePlanMasterUpdateWithWhereUniqueWithoutAllowedBranchesInput | AdvancePlanMasterUpdateWithWhereUniqueWithoutAllowedBranchesInput[]
+    updateMany?: AdvancePlanMasterUpdateManyWithWhereWithoutAllowedBranchesInput | AdvancePlanMasterUpdateManyWithWhereWithoutAllowedBranchesInput[]
+    deleteMany?: AdvancePlanMasterScalarWhereInput | AdvancePlanMasterScalarWhereInput[]
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutBranchInput, VoucherOtpRequestUncheckedCreateWithoutBranchInput> | VoucherOtpRequestCreateWithoutBranchInput[] | VoucherOtpRequestUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutBranchInput | VoucherOtpRequestCreateOrConnectWithoutBranchInput[]
+    upsert?: VoucherOtpRequestUpsertWithWhereUniqueWithoutBranchInput | VoucherOtpRequestUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: VoucherOtpRequestCreateManyBranchInputEnvelope
+    set?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    disconnect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    delete?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    update?: VoucherOtpRequestUpdateWithWhereUniqueWithoutBranchInput | VoucherOtpRequestUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: VoucherOtpRequestUpdateManyWithWhereWithoutBranchInput | VoucherOtpRequestUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
+  }
+
   export type ModuleFormulaCreateNestedManyWithoutProfileInput = {
     create?: XOR<ModuleFormulaCreateWithoutProfileInput, ModuleFormulaUncheckedCreateWithoutProfileInput> | ModuleFormulaCreateWithoutProfileInput[] | ModuleFormulaUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: ModuleFormulaCreateOrConnectWithoutProfileInput | ModuleFormulaCreateOrConnectWithoutProfileInput[]
@@ -248261,6 +250698,13 @@ export namespace Prisma {
     connect?: ApprovalVoucherWhereUniqueInput | ApprovalVoucherWhereUniqueInput[]
   }
 
+  export type VoucherOtpRequestCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutCustomerInput, VoucherOtpRequestUncheckedCreateWithoutCustomerInput> | VoucherOtpRequestCreateWithoutCustomerInput[] | VoucherOtpRequestUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutCustomerInput | VoucherOtpRequestCreateOrConnectWithoutCustomerInput[]
+    createMany?: VoucherOtpRequestCreateManyCustomerInputEnvelope
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+  }
+
   export type CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput = {
     create?: XOR<CustomerAdvanceCreateWithoutCustomerInput, CustomerAdvanceUncheckedCreateWithoutCustomerInput> | CustomerAdvanceCreateWithoutCustomerInput[] | CustomerAdvanceUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: CustomerAdvanceCreateOrConnectWithoutCustomerInput | CustomerAdvanceCreateOrConnectWithoutCustomerInput[]
@@ -248350,6 +250794,13 @@ export namespace Prisma {
     connectOrCreate?: ApprovalVoucherCreateOrConnectWithoutCustomerInput | ApprovalVoucherCreateOrConnectWithoutCustomerInput[]
     createMany?: ApprovalVoucherCreateManyCustomerInputEnvelope
     connect?: ApprovalVoucherWhereUniqueInput | ApprovalVoucherWhereUniqueInput[]
+  }
+
+  export type VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutCustomerInput, VoucherOtpRequestUncheckedCreateWithoutCustomerInput> | VoucherOtpRequestCreateWithoutCustomerInput[] | VoucherOtpRequestUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutCustomerInput | VoucherOtpRequestCreateOrConnectWithoutCustomerInput[]
+    createMany?: VoucherOtpRequestCreateManyCustomerInputEnvelope
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
   }
 
   export type BranchUpdateOneWithoutCustomersNestedInput = {
@@ -248554,6 +251005,20 @@ export namespace Prisma {
     deleteMany?: ApprovalVoucherScalarWhereInput | ApprovalVoucherScalarWhereInput[]
   }
 
+  export type VoucherOtpRequestUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutCustomerInput, VoucherOtpRequestUncheckedCreateWithoutCustomerInput> | VoucherOtpRequestCreateWithoutCustomerInput[] | VoucherOtpRequestUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutCustomerInput | VoucherOtpRequestCreateOrConnectWithoutCustomerInput[]
+    upsert?: VoucherOtpRequestUpsertWithWhereUniqueWithoutCustomerInput | VoucherOtpRequestUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: VoucherOtpRequestCreateManyCustomerInputEnvelope
+    set?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    disconnect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    delete?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    update?: VoucherOtpRequestUpdateWithWhereUniqueWithoutCustomerInput | VoucherOtpRequestUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: VoucherOtpRequestUpdateManyWithWhereWithoutCustomerInput | VoucherOtpRequestUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
+  }
+
   export type CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput = {
     create?: XOR<CustomerAdvanceCreateWithoutCustomerInput, CustomerAdvanceUncheckedCreateWithoutCustomerInput> | CustomerAdvanceCreateWithoutCustomerInput[] | CustomerAdvanceUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: CustomerAdvanceCreateOrConnectWithoutCustomerInput | CustomerAdvanceCreateOrConnectWithoutCustomerInput[]
@@ -248734,6 +251199,20 @@ export namespace Prisma {
     update?: ApprovalVoucherUpdateWithWhereUniqueWithoutCustomerInput | ApprovalVoucherUpdateWithWhereUniqueWithoutCustomerInput[]
     updateMany?: ApprovalVoucherUpdateManyWithWhereWithoutCustomerInput | ApprovalVoucherUpdateManyWithWhereWithoutCustomerInput[]
     deleteMany?: ApprovalVoucherScalarWhereInput | ApprovalVoucherScalarWhereInput[]
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<VoucherOtpRequestCreateWithoutCustomerInput, VoucherOtpRequestUncheckedCreateWithoutCustomerInput> | VoucherOtpRequestCreateWithoutCustomerInput[] | VoucherOtpRequestUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutCustomerInput | VoucherOtpRequestCreateOrConnectWithoutCustomerInput[]
+    upsert?: VoucherOtpRequestUpsertWithWhereUniqueWithoutCustomerInput | VoucherOtpRequestUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: VoucherOtpRequestCreateManyCustomerInputEnvelope
+    set?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    disconnect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    delete?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+    update?: VoucherOtpRequestUpdateWithWhereUniqueWithoutCustomerInput | VoucherOtpRequestUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: VoucherOtpRequestUpdateManyWithWhereWithoutCustomerInput | VoucherOtpRequestUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
   }
 
   export type TaxFreeTransactionCreateNestedManyWithoutTouristInput = {
@@ -251492,10 +253971,22 @@ export namespace Prisma {
     connect?: BranchWhereUniqueInput
   }
 
+  export type BankCreateNestedOneWithoutPaymentsInput = {
+    create?: XOR<BankCreateWithoutPaymentsInput, BankUncheckedCreateWithoutPaymentsInput>
+    connectOrCreate?: BankCreateOrConnectWithoutPaymentsInput
+    connect?: BankWhereUniqueInput
+  }
+
   export type CustomerAdvanceCreateNestedOneWithoutPaymentsInput = {
     create?: XOR<CustomerAdvanceCreateWithoutPaymentsInput, CustomerAdvanceUncheckedCreateWithoutPaymentsInput>
     connectOrCreate?: CustomerAdvanceCreateOrConnectWithoutPaymentsInput
     connect?: CustomerAdvanceWhereUniqueInput
+  }
+
+  export type SchemeRegistrationCreateNestedOneWithoutPaymentsInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutPaymentsInput, SchemeRegistrationUncheckedCreateWithoutPaymentsInput>
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutPaymentsInput
+    connect?: SchemeRegistrationWhereUniqueInput
   }
 
   export type CustomerCreateNestedOneWithoutPaymentsInput = {
@@ -251544,6 +254035,16 @@ export namespace Prisma {
     update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutPaymentsInput, BranchUpdateWithoutPaymentsInput>, BranchUncheckedUpdateWithoutPaymentsInput>
   }
 
+  export type BankUpdateOneWithoutPaymentsNestedInput = {
+    create?: XOR<BankCreateWithoutPaymentsInput, BankUncheckedCreateWithoutPaymentsInput>
+    connectOrCreate?: BankCreateOrConnectWithoutPaymentsInput
+    upsert?: BankUpsertWithoutPaymentsInput
+    disconnect?: BankWhereInput | boolean
+    delete?: BankWhereInput | boolean
+    connect?: BankWhereUniqueInput
+    update?: XOR<XOR<BankUpdateToOneWithWhereWithoutPaymentsInput, BankUpdateWithoutPaymentsInput>, BankUncheckedUpdateWithoutPaymentsInput>
+  }
+
   export type CustomerAdvanceUpdateOneWithoutPaymentsNestedInput = {
     create?: XOR<CustomerAdvanceCreateWithoutPaymentsInput, CustomerAdvanceUncheckedCreateWithoutPaymentsInput>
     connectOrCreate?: CustomerAdvanceCreateOrConnectWithoutPaymentsInput
@@ -251552,6 +254053,16 @@ export namespace Prisma {
     delete?: CustomerAdvanceWhereInput | boolean
     connect?: CustomerAdvanceWhereUniqueInput
     update?: XOR<XOR<CustomerAdvanceUpdateToOneWithWhereWithoutPaymentsInput, CustomerAdvanceUpdateWithoutPaymentsInput>, CustomerAdvanceUncheckedUpdateWithoutPaymentsInput>
+  }
+
+  export type SchemeRegistrationUpdateOneWithoutPaymentsNestedInput = {
+    create?: XOR<SchemeRegistrationCreateWithoutPaymentsInput, SchemeRegistrationUncheckedCreateWithoutPaymentsInput>
+    connectOrCreate?: SchemeRegistrationCreateOrConnectWithoutPaymentsInput
+    upsert?: SchemeRegistrationUpsertWithoutPaymentsInput
+    disconnect?: SchemeRegistrationWhereInput | boolean
+    delete?: SchemeRegistrationWhereInput | boolean
+    connect?: SchemeRegistrationWhereUniqueInput
+    update?: XOR<XOR<SchemeRegistrationUpdateToOneWithWhereWithoutPaymentsInput, SchemeRegistrationUpdateWithoutPaymentsInput>, SchemeRegistrationUncheckedUpdateWithoutPaymentsInput>
   }
 
   export type CustomerUpdateOneWithoutPaymentsNestedInput = {
@@ -253628,6 +256139,13 @@ export namespace Prisma {
     connect?: CompanyProfileWhereUniqueInput | CompanyProfileWhereUniqueInput[]
   }
 
+  export type PaymentCreateNestedManyWithoutBankInput = {
+    create?: XOR<PaymentCreateWithoutBankInput, PaymentUncheckedCreateWithoutBankInput> | PaymentCreateWithoutBankInput[] | PaymentUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutBankInput | PaymentCreateOrConnectWithoutBankInput[]
+    createMany?: PaymentCreateManyBankInputEnvelope
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+  }
+
   export type BranchUncheckedCreateNestedManyWithoutDefaultBankInput = {
     create?: XOR<BranchCreateWithoutDefaultBankInput, BranchUncheckedCreateWithoutDefaultBankInput> | BranchCreateWithoutDefaultBankInput[] | BranchUncheckedCreateWithoutDefaultBankInput[]
     connectOrCreate?: BranchCreateOrConnectWithoutDefaultBankInput | BranchCreateOrConnectWithoutDefaultBankInput[]
@@ -253640,6 +256158,13 @@ export namespace Prisma {
     connectOrCreate?: CompanyProfileCreateOrConnectWithoutBankInput | CompanyProfileCreateOrConnectWithoutBankInput[]
     createMany?: CompanyProfileCreateManyBankInputEnvelope
     connect?: CompanyProfileWhereUniqueInput | CompanyProfileWhereUniqueInput[]
+  }
+
+  export type PaymentUncheckedCreateNestedManyWithoutBankInput = {
+    create?: XOR<PaymentCreateWithoutBankInput, PaymentUncheckedCreateWithoutBankInput> | PaymentCreateWithoutBankInput[] | PaymentUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutBankInput | PaymentCreateOrConnectWithoutBankInput[]
+    createMany?: PaymentCreateManyBankInputEnvelope
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
   }
 
   export type BranchUpdateManyWithoutDefaultBankNestedInput = {
@@ -253670,6 +256195,20 @@ export namespace Prisma {
     deleteMany?: CompanyProfileScalarWhereInput | CompanyProfileScalarWhereInput[]
   }
 
+  export type PaymentUpdateManyWithoutBankNestedInput = {
+    create?: XOR<PaymentCreateWithoutBankInput, PaymentUncheckedCreateWithoutBankInput> | PaymentCreateWithoutBankInput[] | PaymentUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutBankInput | PaymentCreateOrConnectWithoutBankInput[]
+    upsert?: PaymentUpsertWithWhereUniqueWithoutBankInput | PaymentUpsertWithWhereUniqueWithoutBankInput[]
+    createMany?: PaymentCreateManyBankInputEnvelope
+    set?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    disconnect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    delete?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    update?: PaymentUpdateWithWhereUniqueWithoutBankInput | PaymentUpdateWithWhereUniqueWithoutBankInput[]
+    updateMany?: PaymentUpdateManyWithWhereWithoutBankInput | PaymentUpdateManyWithWhereWithoutBankInput[]
+    deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
+  }
+
   export type BranchUncheckedUpdateManyWithoutDefaultBankNestedInput = {
     create?: XOR<BranchCreateWithoutDefaultBankInput, BranchUncheckedCreateWithoutDefaultBankInput> | BranchCreateWithoutDefaultBankInput[] | BranchUncheckedCreateWithoutDefaultBankInput[]
     connectOrCreate?: BranchCreateOrConnectWithoutDefaultBankInput | BranchCreateOrConnectWithoutDefaultBankInput[]
@@ -253696,6 +256235,20 @@ export namespace Prisma {
     update?: CompanyProfileUpdateWithWhereUniqueWithoutBankInput | CompanyProfileUpdateWithWhereUniqueWithoutBankInput[]
     updateMany?: CompanyProfileUpdateManyWithWhereWithoutBankInput | CompanyProfileUpdateManyWithWhereWithoutBankInput[]
     deleteMany?: CompanyProfileScalarWhereInput | CompanyProfileScalarWhereInput[]
+  }
+
+  export type PaymentUncheckedUpdateManyWithoutBankNestedInput = {
+    create?: XOR<PaymentCreateWithoutBankInput, PaymentUncheckedCreateWithoutBankInput> | PaymentCreateWithoutBankInput[] | PaymentUncheckedCreateWithoutBankInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutBankInput | PaymentCreateOrConnectWithoutBankInput[]
+    upsert?: PaymentUpsertWithWhereUniqueWithoutBankInput | PaymentUpsertWithWhereUniqueWithoutBankInput[]
+    createMany?: PaymentCreateManyBankInputEnvelope
+    set?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    disconnect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    delete?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    update?: PaymentUpdateWithWhereUniqueWithoutBankInput | PaymentUpdateWithWhereUniqueWithoutBankInput[]
+    updateMany?: PaymentUpdateManyWithWhereWithoutBankInput | PaymentUpdateManyWithWhereWithoutBankInput[]
+    deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
   }
 
   export type BranchCreateNestedOneWithoutWhatsappSettingInput = {
@@ -257146,11 +259699,23 @@ export namespace Prisma {
     connect?: BranchWhereUniqueInput
   }
 
+  export type BranchCreateNestedManyWithoutAllowedAdvancePlansInput = {
+    create?: XOR<BranchCreateWithoutAllowedAdvancePlansInput, BranchUncheckedCreateWithoutAllowedAdvancePlansInput> | BranchCreateWithoutAllowedAdvancePlansInput[] | BranchUncheckedCreateWithoutAllowedAdvancePlansInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutAllowedAdvancePlansInput | BranchCreateOrConnectWithoutAllowedAdvancePlansInput[]
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+  }
+
   export type CustomerAdvanceCreateNestedManyWithoutAdvancePlanInput = {
     create?: XOR<CustomerAdvanceCreateWithoutAdvancePlanInput, CustomerAdvanceUncheckedCreateWithoutAdvancePlanInput> | CustomerAdvanceCreateWithoutAdvancePlanInput[] | CustomerAdvanceUncheckedCreateWithoutAdvancePlanInput[]
     connectOrCreate?: CustomerAdvanceCreateOrConnectWithoutAdvancePlanInput | CustomerAdvanceCreateOrConnectWithoutAdvancePlanInput[]
     createMany?: CustomerAdvanceCreateManyAdvancePlanInputEnvelope
     connect?: CustomerAdvanceWhereUniqueInput | CustomerAdvanceWhereUniqueInput[]
+  }
+
+  export type BranchUncheckedCreateNestedManyWithoutAllowedAdvancePlansInput = {
+    create?: XOR<BranchCreateWithoutAllowedAdvancePlansInput, BranchUncheckedCreateWithoutAllowedAdvancePlansInput> | BranchCreateWithoutAllowedAdvancePlansInput[] | BranchUncheckedCreateWithoutAllowedAdvancePlansInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutAllowedAdvancePlansInput | BranchCreateOrConnectWithoutAllowedAdvancePlansInput[]
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
   }
 
   export type CustomerAdvanceUncheckedCreateNestedManyWithoutAdvancePlanInput = {
@@ -257170,6 +259735,19 @@ export namespace Prisma {
     update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutAdvancePlansInput, BranchUpdateWithoutAdvancePlansInput>, BranchUncheckedUpdateWithoutAdvancePlansInput>
   }
 
+  export type BranchUpdateManyWithoutAllowedAdvancePlansNestedInput = {
+    create?: XOR<BranchCreateWithoutAllowedAdvancePlansInput, BranchUncheckedCreateWithoutAllowedAdvancePlansInput> | BranchCreateWithoutAllowedAdvancePlansInput[] | BranchUncheckedCreateWithoutAllowedAdvancePlansInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutAllowedAdvancePlansInput | BranchCreateOrConnectWithoutAllowedAdvancePlansInput[]
+    upsert?: BranchUpsertWithWhereUniqueWithoutAllowedAdvancePlansInput | BranchUpsertWithWhereUniqueWithoutAllowedAdvancePlansInput[]
+    set?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    disconnect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    delete?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    update?: BranchUpdateWithWhereUniqueWithoutAllowedAdvancePlansInput | BranchUpdateWithWhereUniqueWithoutAllowedAdvancePlansInput[]
+    updateMany?: BranchUpdateManyWithWhereWithoutAllowedAdvancePlansInput | BranchUpdateManyWithWhereWithoutAllowedAdvancePlansInput[]
+    deleteMany?: BranchScalarWhereInput | BranchScalarWhereInput[]
+  }
+
   export type CustomerAdvanceUpdateManyWithoutAdvancePlanNestedInput = {
     create?: XOR<CustomerAdvanceCreateWithoutAdvancePlanInput, CustomerAdvanceUncheckedCreateWithoutAdvancePlanInput> | CustomerAdvanceCreateWithoutAdvancePlanInput[] | CustomerAdvanceUncheckedCreateWithoutAdvancePlanInput[]
     connectOrCreate?: CustomerAdvanceCreateOrConnectWithoutAdvancePlanInput | CustomerAdvanceCreateOrConnectWithoutAdvancePlanInput[]
@@ -257182,6 +259760,19 @@ export namespace Prisma {
     update?: CustomerAdvanceUpdateWithWhereUniqueWithoutAdvancePlanInput | CustomerAdvanceUpdateWithWhereUniqueWithoutAdvancePlanInput[]
     updateMany?: CustomerAdvanceUpdateManyWithWhereWithoutAdvancePlanInput | CustomerAdvanceUpdateManyWithWhereWithoutAdvancePlanInput[]
     deleteMany?: CustomerAdvanceScalarWhereInput | CustomerAdvanceScalarWhereInput[]
+  }
+
+  export type BranchUncheckedUpdateManyWithoutAllowedAdvancePlansNestedInput = {
+    create?: XOR<BranchCreateWithoutAllowedAdvancePlansInput, BranchUncheckedCreateWithoutAllowedAdvancePlansInput> | BranchCreateWithoutAllowedAdvancePlansInput[] | BranchUncheckedCreateWithoutAllowedAdvancePlansInput[]
+    connectOrCreate?: BranchCreateOrConnectWithoutAllowedAdvancePlansInput | BranchCreateOrConnectWithoutAllowedAdvancePlansInput[]
+    upsert?: BranchUpsertWithWhereUniqueWithoutAllowedAdvancePlansInput | BranchUpsertWithWhereUniqueWithoutAllowedAdvancePlansInput[]
+    set?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    disconnect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    delete?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    connect?: BranchWhereUniqueInput | BranchWhereUniqueInput[]
+    update?: BranchUpdateWithWhereUniqueWithoutAllowedAdvancePlansInput | BranchUpdateWithWhereUniqueWithoutAllowedAdvancePlansInput[]
+    updateMany?: BranchUpdateManyWithWhereWithoutAllowedAdvancePlansInput | BranchUpdateManyWithWhereWithoutAllowedAdvancePlansInput[]
+    deleteMany?: BranchScalarWhereInput | BranchScalarWhereInput[]
   }
 
   export type CustomerAdvanceUncheckedUpdateManyWithoutAdvancePlanNestedInput = {
@@ -258223,6 +260814,13 @@ export namespace Prisma {
     connect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
   }
 
+  export type PaymentCreateNestedManyWithoutSchemeRegistrationInput = {
+    create?: XOR<PaymentCreateWithoutSchemeRegistrationInput, PaymentUncheckedCreateWithoutSchemeRegistrationInput> | PaymentCreateWithoutSchemeRegistrationInput[] | PaymentUncheckedCreateWithoutSchemeRegistrationInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutSchemeRegistrationInput | PaymentCreateOrConnectWithoutSchemeRegistrationInput[]
+    createMany?: PaymentCreateManySchemeRegistrationInputEnvelope
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+  }
+
   export type BranchCreateNestedOneWithoutSchemeRegistrationsInput = {
     create?: XOR<BranchCreateWithoutSchemeRegistrationsInput, BranchUncheckedCreateWithoutSchemeRegistrationsInput>
     connectOrCreate?: BranchCreateOrConnectWithoutSchemeRegistrationsInput
@@ -258254,6 +260852,13 @@ export namespace Prisma {
     connect?: SchemeEMIWhereUniqueInput | SchemeEMIWhereUniqueInput[]
   }
 
+  export type PaymentUncheckedCreateNestedManyWithoutSchemeRegistrationInput = {
+    create?: XOR<PaymentCreateWithoutSchemeRegistrationInput, PaymentUncheckedCreateWithoutSchemeRegistrationInput> | PaymentCreateWithoutSchemeRegistrationInput[] | PaymentUncheckedCreateWithoutSchemeRegistrationInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutSchemeRegistrationInput | PaymentCreateOrConnectWithoutSchemeRegistrationInput[]
+    createMany?: PaymentCreateManySchemeRegistrationInputEnvelope
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+  }
+
   export type SchemeEMIUpdateManyWithoutRegistrationNestedInput = {
     create?: XOR<SchemeEMICreateWithoutRegistrationInput, SchemeEMIUncheckedCreateWithoutRegistrationInput> | SchemeEMICreateWithoutRegistrationInput[] | SchemeEMIUncheckedCreateWithoutRegistrationInput[]
     connectOrCreate?: SchemeEMICreateOrConnectWithoutRegistrationInput | SchemeEMICreateOrConnectWithoutRegistrationInput[]
@@ -258266,6 +260871,20 @@ export namespace Prisma {
     update?: SchemeEMIUpdateWithWhereUniqueWithoutRegistrationInput | SchemeEMIUpdateWithWhereUniqueWithoutRegistrationInput[]
     updateMany?: SchemeEMIUpdateManyWithWhereWithoutRegistrationInput | SchemeEMIUpdateManyWithWhereWithoutRegistrationInput[]
     deleteMany?: SchemeEMIScalarWhereInput | SchemeEMIScalarWhereInput[]
+  }
+
+  export type PaymentUpdateManyWithoutSchemeRegistrationNestedInput = {
+    create?: XOR<PaymentCreateWithoutSchemeRegistrationInput, PaymentUncheckedCreateWithoutSchemeRegistrationInput> | PaymentCreateWithoutSchemeRegistrationInput[] | PaymentUncheckedCreateWithoutSchemeRegistrationInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutSchemeRegistrationInput | PaymentCreateOrConnectWithoutSchemeRegistrationInput[]
+    upsert?: PaymentUpsertWithWhereUniqueWithoutSchemeRegistrationInput | PaymentUpsertWithWhereUniqueWithoutSchemeRegistrationInput[]
+    createMany?: PaymentCreateManySchemeRegistrationInputEnvelope
+    set?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    disconnect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    delete?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    update?: PaymentUpdateWithWhereUniqueWithoutSchemeRegistrationInput | PaymentUpdateWithWhereUniqueWithoutSchemeRegistrationInput[]
+    updateMany?: PaymentUpdateManyWithWhereWithoutSchemeRegistrationInput | PaymentUpdateManyWithWhereWithoutSchemeRegistrationInput[]
+    deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
   }
 
   export type BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput = {
@@ -258314,6 +260933,20 @@ export namespace Prisma {
     update?: SchemeEMIUpdateWithWhereUniqueWithoutRegistrationInput | SchemeEMIUpdateWithWhereUniqueWithoutRegistrationInput[]
     updateMany?: SchemeEMIUpdateManyWithWhereWithoutRegistrationInput | SchemeEMIUpdateManyWithWhereWithoutRegistrationInput[]
     deleteMany?: SchemeEMIScalarWhereInput | SchemeEMIScalarWhereInput[]
+  }
+
+  export type PaymentUncheckedUpdateManyWithoutSchemeRegistrationNestedInput = {
+    create?: XOR<PaymentCreateWithoutSchemeRegistrationInput, PaymentUncheckedCreateWithoutSchemeRegistrationInput> | PaymentCreateWithoutSchemeRegistrationInput[] | PaymentUncheckedCreateWithoutSchemeRegistrationInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutSchemeRegistrationInput | PaymentCreateOrConnectWithoutSchemeRegistrationInput[]
+    upsert?: PaymentUpsertWithWhereUniqueWithoutSchemeRegistrationInput | PaymentUpsertWithWhereUniqueWithoutSchemeRegistrationInput[]
+    createMany?: PaymentCreateManySchemeRegistrationInputEnvelope
+    set?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    disconnect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    delete?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    update?: PaymentUpdateWithWhereUniqueWithoutSchemeRegistrationInput | PaymentUpdateWithWhereUniqueWithoutSchemeRegistrationInput[]
+    updateMany?: PaymentUpdateManyWithWhereWithoutSchemeRegistrationInput | PaymentUpdateManyWithWhereWithoutSchemeRegistrationInput[]
+    deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
   }
 
   export type PaymentCreateNestedOneWithoutSchemeEmisInput = {
@@ -259548,6 +262181,64 @@ export namespace Prisma {
     update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutExternalIntegrationsInput, BranchUpdateWithoutExternalIntegrationsInput>, BranchUncheckedUpdateWithoutExternalIntegrationsInput>
   }
 
+  export type CustomerCreateNestedOneWithoutVoucherOtpRequestsInput = {
+    create?: XOR<CustomerCreateWithoutVoucherOtpRequestsInput, CustomerUncheckedCreateWithoutVoucherOtpRequestsInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutVoucherOtpRequestsInput
+    connect?: CustomerWhereUniqueInput
+  }
+
+  export type BranchCreateNestedOneWithoutVoucherOtpRequestsInput = {
+    create?: XOR<BranchCreateWithoutVoucherOtpRequestsInput, BranchUncheckedCreateWithoutVoucherOtpRequestsInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutVoucherOtpRequestsInput
+    connect?: BranchWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutVoucherOtpRequestsRequestedInput = {
+    create?: XOR<UserCreateWithoutVoucherOtpRequestsRequestedInput, UserUncheckedCreateWithoutVoucherOtpRequestsRequestedInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVoucherOtpRequestsRequestedInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutVoucherOtpRequestsVerifiedInput = {
+    create?: XOR<UserCreateWithoutVoucherOtpRequestsVerifiedInput, UserUncheckedCreateWithoutVoucherOtpRequestsVerifiedInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVoucherOtpRequestsVerifiedInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type CustomerUpdateOneRequiredWithoutVoucherOtpRequestsNestedInput = {
+    create?: XOR<CustomerCreateWithoutVoucherOtpRequestsInput, CustomerUncheckedCreateWithoutVoucherOtpRequestsInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutVoucherOtpRequestsInput
+    upsert?: CustomerUpsertWithoutVoucherOtpRequestsInput
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutVoucherOtpRequestsInput, CustomerUpdateWithoutVoucherOtpRequestsInput>, CustomerUncheckedUpdateWithoutVoucherOtpRequestsInput>
+  }
+
+  export type BranchUpdateOneRequiredWithoutVoucherOtpRequestsNestedInput = {
+    create?: XOR<BranchCreateWithoutVoucherOtpRequestsInput, BranchUncheckedCreateWithoutVoucherOtpRequestsInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutVoucherOtpRequestsInput
+    upsert?: BranchUpsertWithoutVoucherOtpRequestsInput
+    connect?: BranchWhereUniqueInput
+    update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutVoucherOtpRequestsInput, BranchUpdateWithoutVoucherOtpRequestsInput>, BranchUncheckedUpdateWithoutVoucherOtpRequestsInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutVoucherOtpRequestsRequestedNestedInput = {
+    create?: XOR<UserCreateWithoutVoucherOtpRequestsRequestedInput, UserUncheckedCreateWithoutVoucherOtpRequestsRequestedInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVoucherOtpRequestsRequestedInput
+    upsert?: UserUpsertWithoutVoucherOtpRequestsRequestedInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutVoucherOtpRequestsRequestedInput, UserUpdateWithoutVoucherOtpRequestsRequestedInput>, UserUncheckedUpdateWithoutVoucherOtpRequestsRequestedInput>
+  }
+
+  export type UserUpdateOneWithoutVoucherOtpRequestsVerifiedNestedInput = {
+    create?: XOR<UserCreateWithoutVoucherOtpRequestsVerifiedInput, UserUncheckedCreateWithoutVoucherOtpRequestsVerifiedInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVoucherOtpRequestsVerifiedInput
+    upsert?: UserUpsertWithoutVoucherOtpRequestsVerifiedInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutVoucherOtpRequestsVerifiedInput, UserUpdateWithoutVoucherOtpRequestsVerifiedInput>, UserUncheckedUpdateWithoutVoucherOtpRequestsVerifiedInput>
+  }
+
   export type NestedIntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -259993,6 +262684,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -260044,6 +262740,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -260094,6 +262795,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -260145,6 +262851,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -261108,6 +263819,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -261169,6 +263881,7 @@ export namespace Prisma {
     branchId: number
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -261434,6 +264147,7 @@ export namespace Prisma {
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
     emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+    payments?: PaymentCreateNestedManyWithoutSchemeRegistrationInput
     branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
     customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
     scheme: SchemeMasterCreateNestedOneWithoutRegistrationsInput
@@ -261469,6 +264183,7 @@ export namespace Prisma {
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
     emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutSchemeRegistrationInput
   }
 
   export type SchemeRegistrationCreateOrConnectWithoutSalesmanInput = {
@@ -261803,6 +264518,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -261864,6 +264581,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutUsersInput = {
@@ -261895,6 +264614,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -261953,6 +264674,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutUsersInput = {
@@ -262666,6 +265389,96 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type VoucherOtpRequestCreateWithoutRequestedByInput = {
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutVoucherOtpRequestsInput
+    branch: BranchCreateNestedOneWithoutVoucherOtpRequestsInput
+    verifiedBy?: UserCreateNestedOneWithoutVoucherOtpRequestsVerifiedInput
+  }
+
+  export type VoucherOtpRequestUncheckedCreateWithoutRequestedByInput = {
+    id?: number
+    customerId: number
+    branchId: number
+    verifiedById?: number | null
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VoucherOtpRequestCreateOrConnectWithoutRequestedByInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    create: XOR<VoucherOtpRequestCreateWithoutRequestedByInput, VoucherOtpRequestUncheckedCreateWithoutRequestedByInput>
+  }
+
+  export type VoucherOtpRequestCreateManyRequestedByInputEnvelope = {
+    data: VoucherOtpRequestCreateManyRequestedByInput | VoucherOtpRequestCreateManyRequestedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type VoucherOtpRequestCreateWithoutVerifiedByInput = {
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutVoucherOtpRequestsInput
+    branch: BranchCreateNestedOneWithoutVoucherOtpRequestsInput
+    requestedBy: UserCreateNestedOneWithoutVoucherOtpRequestsRequestedInput
+  }
+
+  export type VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput = {
+    id?: number
+    customerId: number
+    branchId: number
+    requestedById: number
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VoucherOtpRequestCreateOrConnectWithoutVerifiedByInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    create: XOR<VoucherOtpRequestCreateWithoutVerifiedByInput, VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput>
+  }
+
+  export type VoucherOtpRequestCreateManyVerifiedByInputEnvelope = {
+    data: VoucherOtpRequestCreateManyVerifiedByInput | VoucherOtpRequestCreateManyVerifiedByInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AttendanceUpsertWithWhereUniqueWithoutUserInput = {
     where: AttendanceWhereUniqueInput
     update: XOR<AttendanceUpdateWithoutUserInput, AttendanceUncheckedUpdateWithoutUserInput>
@@ -262762,6 +265575,11 @@ export namespace Prisma {
     touch?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     touchCode?: StringNullableFilter<"BarcodeMaster"> | string | null
     stoneCharge?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    metalCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    makingCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
+    otherCost?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     priceSpec?: StringNullableFilter<"BarcodeMaster"> | string | null
     mcPercent?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: DecimalNullableFilter<"BarcodeMaster"> | Decimal | DecimalJsLike | number | string | null
@@ -263572,6 +266390,7 @@ export namespace Prisma {
     salesmanId?: IntNullableFilter<"Sale"> | number | null
     incentiveAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: JsonNullableFilter<"Sale">
     transactionTypeId?: IntNullableFilter<"Sale"> | number | null
     taxableAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFilter<"Sale"> | Decimal | DecimalJsLike | number | string
@@ -264032,6 +266851,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -264093,6 +266914,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutUsersInput = {
@@ -264124,6 +266947,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -264182,6 +267007,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type VoucherUpsertWithWhereUniqueWithoutCreatorInput = {
@@ -264672,6 +267499,60 @@ export namespace Prisma {
     categoryId?: IntNullableFilter<"HallmarkReceipt"> | number | null
   }
 
+  export type VoucherOtpRequestUpsertWithWhereUniqueWithoutRequestedByInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    update: XOR<VoucherOtpRequestUpdateWithoutRequestedByInput, VoucherOtpRequestUncheckedUpdateWithoutRequestedByInput>
+    create: XOR<VoucherOtpRequestCreateWithoutRequestedByInput, VoucherOtpRequestUncheckedCreateWithoutRequestedByInput>
+  }
+
+  export type VoucherOtpRequestUpdateWithWhereUniqueWithoutRequestedByInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    data: XOR<VoucherOtpRequestUpdateWithoutRequestedByInput, VoucherOtpRequestUncheckedUpdateWithoutRequestedByInput>
+  }
+
+  export type VoucherOtpRequestUpdateManyWithWhereWithoutRequestedByInput = {
+    where: VoucherOtpRequestScalarWhereInput
+    data: XOR<VoucherOtpRequestUpdateManyMutationInput, VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByInput>
+  }
+
+  export type VoucherOtpRequestScalarWhereInput = {
+    AND?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
+    OR?: VoucherOtpRequestScalarWhereInput[]
+    NOT?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
+    id?: IntFilter<"VoucherOtpRequest"> | number
+    customerId?: IntFilter<"VoucherOtpRequest"> | number
+    branchId?: IntFilter<"VoucherOtpRequest"> | number
+    requestedById?: IntFilter<"VoucherOtpRequest"> | number
+    verifiedById?: IntNullableFilter<"VoucherOtpRequest"> | number | null
+    status?: StringFilter<"VoucherOtpRequest"> | string
+    otp?: StringFilter<"VoucherOtpRequest"> | string
+    expiresAt?: DateTimeFilter<"VoucherOtpRequest"> | Date | string
+    amount?: DecimalNullableFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    weight?: DecimalNullableFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    metalRate?: DecimalNullableFilter<"VoucherOtpRequest"> | Decimal | DecimalJsLike | number | string | null
+    dueDate?: DateTimeNullableFilter<"VoucherOtpRequest"> | Date | string | null
+    planName?: StringNullableFilter<"VoucherOtpRequest"> | string | null
+    identifiers?: StringNullableFilter<"VoucherOtpRequest"> | string | null
+    createdAt?: DateTimeFilter<"VoucherOtpRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"VoucherOtpRequest"> | Date | string
+  }
+
+  export type VoucherOtpRequestUpsertWithWhereUniqueWithoutVerifiedByInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    update: XOR<VoucherOtpRequestUpdateWithoutVerifiedByInput, VoucherOtpRequestUncheckedUpdateWithoutVerifiedByInput>
+    create: XOR<VoucherOtpRequestCreateWithoutVerifiedByInput, VoucherOtpRequestUncheckedCreateWithoutVerifiedByInput>
+  }
+
+  export type VoucherOtpRequestUpdateWithWhereUniqueWithoutVerifiedByInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    data: XOR<VoucherOtpRequestUpdateWithoutVerifiedByInput, VoucherOtpRequestUncheckedUpdateWithoutVerifiedByInput>
+  }
+
+  export type VoucherOtpRequestUpdateManyWithWhereWithoutVerifiedByInput = {
+    where: VoucherOtpRequestScalarWhereInput
+    data: XOR<VoucherOtpRequestUpdateManyMutationInput, VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByInput>
+  }
+
   export type CalculationProfileCreateWithoutBranchesInput = {
     name: string
     description?: string | null
@@ -264704,6 +267585,7 @@ export namespace Prisma {
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    allowedBranches?: BranchCreateNestedManyWithoutAllowedAdvancePlansInput
     advances?: CustomerAdvanceCreateNestedManyWithoutAdvancePlanInput
   }
 
@@ -264716,6 +267598,7 @@ export namespace Prisma {
     isActive?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedAdvancePlansInput
     advances?: CustomerAdvanceUncheckedCreateNestedManyWithoutAdvancePlanInput
   }
 
@@ -264742,6 +267625,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -264793,6 +267681,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -265002,6 +267895,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     companyProfiles?: CompanyProfileCreateNestedManyWithoutBankInput
+    payments?: PaymentCreateNestedManyWithoutBankInput
   }
 
   export type BankUncheckedCreateWithoutBranchesInput = {
@@ -265015,6 +267909,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     companyProfiles?: CompanyProfileUncheckedCreateNestedManyWithoutBankInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutBankInput
   }
 
   export type BankCreateOrConnectWithoutBranchesInput = {
@@ -265075,6 +267970,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutBranchInput = {
@@ -265108,6 +268004,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutBranchInput = {
@@ -265512,7 +268409,9 @@ export namespace Prisma {
     paymentDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
+    bank?: BankCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeRegistration?: SchemeRegistrationCreateNestedOneWithoutPaymentsInput
     customer?: CustomerCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     sale?: SaleCreateNestedOneWithoutPaymentsInput
@@ -265533,8 +268432,10 @@ export namespace Prisma {
     customerId?: number | null
     saleId?: number | null
     supplierId?: number | null
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
     schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
@@ -265941,6 +268842,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -266002,6 +268904,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -266126,6 +269029,7 @@ export namespace Prisma {
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
     emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+    payments?: PaymentCreateNestedManyWithoutSchemeRegistrationInput
     customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
     salesman?: UserCreateNestedOneWithoutSchemeSalesInput
     scheme: SchemeMasterCreateNestedOneWithoutRegistrationsInput
@@ -266161,6 +269065,7 @@ export namespace Prisma {
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
     emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutSchemeRegistrationInput
   }
 
   export type SchemeRegistrationCreateOrConnectWithoutBranchInput = {
@@ -266503,6 +269408,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutBranchInput = {
@@ -266578,6 +269485,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutBranchInput = {
@@ -267852,6 +270761,81 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type AdvancePlanMasterCreateWithoutAllowedBranchesInput = {
+    planName: string
+    advanceFrom: Decimal | DecimalJsLike | number | string
+    advanceTo: Decimal | DecimalJsLike | number | string
+    days: number
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutAdvancePlansInput
+    advances?: CustomerAdvanceCreateNestedManyWithoutAdvancePlanInput
+  }
+
+  export type AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput = {
+    id?: number
+    planName: string
+    advanceFrom: Decimal | DecimalJsLike | number | string
+    advanceTo: Decimal | DecimalJsLike | number | string
+    days: number
+    isActive?: boolean
+    branchId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    advances?: CustomerAdvanceUncheckedCreateNestedManyWithoutAdvancePlanInput
+  }
+
+  export type AdvancePlanMasterCreateOrConnectWithoutAllowedBranchesInput = {
+    where: AdvancePlanMasterWhereUniqueInput
+    create: XOR<AdvancePlanMasterCreateWithoutAllowedBranchesInput, AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput>
+  }
+
+  export type VoucherOtpRequestCreateWithoutBranchInput = {
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutVoucherOtpRequestsInput
+    requestedBy: UserCreateNestedOneWithoutVoucherOtpRequestsRequestedInput
+    verifiedBy?: UserCreateNestedOneWithoutVoucherOtpRequestsVerifiedInput
+  }
+
+  export type VoucherOtpRequestUncheckedCreateWithoutBranchInput = {
+    id?: number
+    customerId: number
+    requestedById: number
+    verifiedById?: number | null
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VoucherOtpRequestCreateOrConnectWithoutBranchInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    create: XOR<VoucherOtpRequestCreateWithoutBranchInput, VoucherOtpRequestUncheckedCreateWithoutBranchInput>
+  }
+
+  export type VoucherOtpRequestCreateManyBranchInputEnvelope = {
+    data: VoucherOtpRequestCreateManyBranchInput | VoucherOtpRequestCreateManyBranchInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CalculationProfileUpsertWithoutBranchesInput = {
     update: XOR<CalculationProfileUpdateWithoutBranchesInput, CalculationProfileUncheckedUpdateWithoutBranchesInput>
     create: XOR<CalculationProfileCreateWithoutBranchesInput, CalculationProfileUncheckedCreateWithoutBranchesInput>
@@ -268086,6 +271070,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     companyProfiles?: CompanyProfileUpdateManyWithoutBankNestedInput
+    payments?: PaymentUpdateManyWithoutBankNestedInput
   }
 
   export type BankUncheckedUpdateWithoutBranchesInput = {
@@ -268099,6 +271084,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     companyProfiles?: CompanyProfileUncheckedUpdateManyWithoutBankNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutBankNestedInput
   }
 
   export type BranchLedgerBalanceUpsertWithWhereUniqueWithoutBranchInput = {
@@ -268455,8 +271441,10 @@ export namespace Prisma {
     saleId?: IntNullableFilter<"Payment"> | number | null
     supplierId?: IntNullableFilter<"Payment"> | number | null
     branchId?: IntFilter<"Payment"> | number
+    bankId?: IntNullableFilter<"Payment"> | number | null
     quotationId?: IntNullableFilter<"Payment"> | number | null
     customerAdvanceId?: IntNullableFilter<"Payment"> | number | null
+    schemeRegistrationId?: IntNullableFilter<"Payment"> | number | null
   }
 
   export type PolishingVoucherUpsertWithWhereUniqueWithoutBranchInput = {
@@ -269498,6 +272486,38 @@ export namespace Prisma {
     data: XOR<CustomerFeedbackUpdateManyMutationInput, CustomerFeedbackUncheckedUpdateManyWithoutBranchInput>
   }
 
+  export type AdvancePlanMasterUpsertWithWhereUniqueWithoutAllowedBranchesInput = {
+    where: AdvancePlanMasterWhereUniqueInput
+    update: XOR<AdvancePlanMasterUpdateWithoutAllowedBranchesInput, AdvancePlanMasterUncheckedUpdateWithoutAllowedBranchesInput>
+    create: XOR<AdvancePlanMasterCreateWithoutAllowedBranchesInput, AdvancePlanMasterUncheckedCreateWithoutAllowedBranchesInput>
+  }
+
+  export type AdvancePlanMasterUpdateWithWhereUniqueWithoutAllowedBranchesInput = {
+    where: AdvancePlanMasterWhereUniqueInput
+    data: XOR<AdvancePlanMasterUpdateWithoutAllowedBranchesInput, AdvancePlanMasterUncheckedUpdateWithoutAllowedBranchesInput>
+  }
+
+  export type AdvancePlanMasterUpdateManyWithWhereWithoutAllowedBranchesInput = {
+    where: AdvancePlanMasterScalarWhereInput
+    data: XOR<AdvancePlanMasterUpdateManyMutationInput, AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesInput>
+  }
+
+  export type VoucherOtpRequestUpsertWithWhereUniqueWithoutBranchInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    update: XOR<VoucherOtpRequestUpdateWithoutBranchInput, VoucherOtpRequestUncheckedUpdateWithoutBranchInput>
+    create: XOR<VoucherOtpRequestCreateWithoutBranchInput, VoucherOtpRequestUncheckedCreateWithoutBranchInput>
+  }
+
+  export type VoucherOtpRequestUpdateWithWhereUniqueWithoutBranchInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    data: XOR<VoucherOtpRequestUpdateWithoutBranchInput, VoucherOtpRequestUncheckedUpdateWithoutBranchInput>
+  }
+
+  export type VoucherOtpRequestUpdateManyWithWhereWithoutBranchInput = {
+    where: VoucherOtpRequestScalarWhereInput
+    data: XOR<VoucherOtpRequestUpdateManyMutationInput, VoucherOtpRequestUncheckedUpdateManyWithoutBranchInput>
+  }
+
   export type ModuleFormulaCreateWithoutProfileInput = {
     moduleName: string
     formulas: JsonNullValueInput | InputJsonValue
@@ -269548,6 +272568,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -269609,6 +272631,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCalculationProfileInput = {
@@ -269639,6 +272663,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -269698,6 +272724,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCalculationProfileInput = {
@@ -269786,6 +272814,8 @@ export namespace Prisma {
     barcodePrinter?: StringNullableFilter<"Branch"> | string | null
     insuranceLogoUrl?: StringNullableFilter<"Branch"> | string | null
     planetTaxEnabled?: BoolNullableFilter<"Branch"> | boolean | null
+    oldAutoCalculation?: BoolNullableFilter<"Branch"> | boolean | null
+    settlementApproval?: BoolFilter<"Branch"> | boolean
   }
 
   export type CalculationProfileCreateWithoutFormulasInput = {
@@ -269867,6 +272897,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -269928,6 +272960,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutOrdersInput = {
@@ -269959,6 +272993,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -270017,6 +273053,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutOrdersInput = {
@@ -270049,6 +273087,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -270110,6 +273150,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutReceivedOrdersInput = {
@@ -270141,6 +273183,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -270199,6 +273243,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutReceivedOrdersInput = {
@@ -270265,6 +273311,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -270326,6 +273374,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutOrdersInput = {
@@ -270357,6 +273407,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -270415,6 +273467,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUpsertWithoutReceivedOrdersInput = {
@@ -270453,6 +273507,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -270514,6 +273570,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutReceivedOrdersInput = {
@@ -270545,6 +273603,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -270603,6 +273663,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type OrderItemUpsertWithWhereUniqueWithoutOrderInput = {
@@ -270862,6 +273924,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branches?: BranchCreateNestedManyWithoutDefaultBankInput
+    payments?: PaymentCreateNestedManyWithoutBankInput
   }
 
   export type BankUncheckedCreateWithoutCompanyProfilesInput = {
@@ -270875,6 +273938,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branches?: BranchUncheckedCreateNestedManyWithoutDefaultBankInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutBankInput
   }
 
   export type BankCreateOrConnectWithoutCompanyProfilesInput = {
@@ -270937,6 +274001,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branches?: BranchUpdateManyWithoutDefaultBankNestedInput
+    payments?: PaymentUpdateManyWithoutBankNestedInput
   }
 
   export type BankUncheckedUpdateWithoutCompanyProfilesInput = {
@@ -270950,6 +274015,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branches?: BranchUncheckedUpdateManyWithoutDefaultBankNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutBankNestedInput
   }
 
   export type LabelTemplateUpsertWithoutCompanyProfilesInput = {
@@ -271043,6 +274109,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -271105,6 +274172,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -271212,6 +274280,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -271274,6 +274343,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -271388,6 +274458,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -271449,6 +274521,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCustomersInput = {
@@ -271480,6 +274554,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -271538,6 +274614,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCustomersInput = {
@@ -271765,7 +274843,9 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branch: BranchCreateNestedOneWithoutPaymentsInput
+    bank?: BankCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeRegistration?: SchemeRegistrationCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     sale?: SaleCreateNestedOneWithoutPaymentsInput
     supplier?: SupplierCreateNestedOneWithoutPaymentsInput
@@ -271785,8 +274865,10 @@ export namespace Prisma {
     saleId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
     schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
@@ -271870,6 +274952,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -271931,6 +275014,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -272002,6 +275086,7 @@ export namespace Prisma {
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
     emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+    payments?: PaymentCreateNestedManyWithoutSchemeRegistrationInput
     branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
     salesman?: UserCreateNestedOneWithoutSchemeSalesInput
     scheme: SchemeMasterCreateNestedOneWithoutRegistrationsInput
@@ -272037,6 +275122,7 @@ export namespace Prisma {
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
     emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutSchemeRegistrationInput
   }
 
   export type SchemeRegistrationCreateOrConnectWithoutCustomerInput = {
@@ -272282,6 +275368,51 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type VoucherOtpRequestCreateWithoutCustomerInput = {
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch: BranchCreateNestedOneWithoutVoucherOtpRequestsInput
+    requestedBy: UserCreateNestedOneWithoutVoucherOtpRequestsRequestedInput
+    verifiedBy?: UserCreateNestedOneWithoutVoucherOtpRequestsVerifiedInput
+  }
+
+  export type VoucherOtpRequestUncheckedCreateWithoutCustomerInput = {
+    id?: number
+    branchId: number
+    requestedById: number
+    verifiedById?: number | null
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VoucherOtpRequestCreateOrConnectWithoutCustomerInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    create: XOR<VoucherOtpRequestCreateWithoutCustomerInput, VoucherOtpRequestUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type VoucherOtpRequestCreateManyCustomerInputEnvelope = {
+    data: VoucherOtpRequestCreateManyCustomerInput | VoucherOtpRequestCreateManyCustomerInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BranchUpsertWithoutCustomersInput = {
     update: XOR<BranchUpdateWithoutCustomersInput, BranchUncheckedUpdateWithoutCustomersInput>
     create: XOR<BranchCreateWithoutCustomersInput, BranchUncheckedCreateWithoutCustomersInput>
@@ -272318,6 +275449,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -272379,6 +275512,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCustomersInput = {
@@ -272410,6 +275545,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -272468,6 +275605,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type WholesalePriceLevelUpsertWithoutCustomersInput = {
@@ -272708,6 +275847,22 @@ export namespace Prisma {
     data: XOR<ApprovalVoucherUpdateManyMutationInput, ApprovalVoucherUncheckedUpdateManyWithoutCustomerInput>
   }
 
+  export type VoucherOtpRequestUpsertWithWhereUniqueWithoutCustomerInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    update: XOR<VoucherOtpRequestUpdateWithoutCustomerInput, VoucherOtpRequestUncheckedUpdateWithoutCustomerInput>
+    create: XOR<VoucherOtpRequestCreateWithoutCustomerInput, VoucherOtpRequestUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type VoucherOtpRequestUpdateWithWhereUniqueWithoutCustomerInput = {
+    where: VoucherOtpRequestWhereUniqueInput
+    data: XOR<VoucherOtpRequestUpdateWithoutCustomerInput, VoucherOtpRequestUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type VoucherOtpRequestUpdateManyWithWhereWithoutCustomerInput = {
+    where: VoucherOtpRequestScalarWhereInput
+    data: XOR<VoucherOtpRequestUpdateManyMutationInput, VoucherOtpRequestUncheckedUpdateManyWithoutCustomerInput>
+  }
+
   export type TaxFreeTransactionCreateWithoutTouristInput = {
     totalAmount: Decimal | DecimalJsLike | number | string
     vatAmount: Decimal | DecimalJsLike | number | string
@@ -272780,7 +275935,9 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branch: BranchCreateNestedOneWithoutPaymentsInput
+    bank?: BankCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeRegistration?: SchemeRegistrationCreateNestedOneWithoutPaymentsInput
     customer?: CustomerCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     sale?: SaleCreateNestedOneWithoutPaymentsInput
@@ -272800,8 +275957,10 @@ export namespace Prisma {
     customerId?: number | null
     saleId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
     schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
@@ -273823,6 +276982,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -273884,6 +277045,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutAllowedCategoriesInput = {
@@ -273915,6 +277078,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -273973,6 +277138,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutAllowedCategoriesInput = {
@@ -274665,6 +277832,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -274726,6 +277895,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutProductsInput = {
@@ -274757,6 +277928,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -274815,6 +277988,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutProductsInput = {
@@ -274835,6 +278010,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -274885,6 +278065,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -275817,6 +279002,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -275878,6 +279065,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutProductsInput = {
@@ -275909,6 +279098,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -275967,6 +279158,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BarcodeMasterUpsertWithWhereUniqueWithoutProductInput = {
@@ -276901,6 +280094,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -276962,6 +280157,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutProductStocksInput = {
@@ -276993,6 +280190,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -277051,6 +280250,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutProductStocksInput = {
@@ -277222,6 +280423,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -277283,6 +280486,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutProductStocksInput = {
@@ -277314,6 +280519,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -277372,6 +280579,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type ProductUpsertWithoutStocksInput = {
@@ -277521,6 +280730,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -277571,6 +280785,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -277634,6 +280853,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -277695,6 +280916,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutPurchasesInput = {
@@ -277726,6 +280949,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -277784,6 +281009,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutPurchasesInput = {
@@ -278071,6 +281298,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -278132,6 +281361,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutPurchasesInput = {
@@ -278163,6 +281394,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -278221,6 +281454,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type PurchaseTypeUpsertWithoutPurchasesInput = {
@@ -278390,6 +281625,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -278440,6 +281680,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -278550,6 +281795,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutLockedItemsInput = {
@@ -278625,6 +281872,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutLockedItemsInput = {
@@ -278983,6 +282232,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLockedItemsInput = {
@@ -279058,6 +282309,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type ProductUpsertWithoutPurchaseItemsInput = {
@@ -279334,6 +282587,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -279385,6 +282643,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -279432,7 +282695,9 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branch: BranchCreateNestedOneWithoutPaymentsInput
+    bank?: BankCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeRegistration?: SchemeRegistrationCreateNestedOneWithoutPaymentsInput
     customer?: CustomerCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     supplier?: SupplierCreateNestedOneWithoutPaymentsInput
@@ -279452,8 +282717,10 @@ export namespace Prisma {
     customerId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
     schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
@@ -279492,6 +282759,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -279553,6 +282822,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSalesInput = {
@@ -279584,6 +282855,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -279642,6 +282915,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSalesInput = {
@@ -279679,6 +282954,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutSalesInput = {
@@ -279712,6 +282988,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutSalesInput = {
@@ -279791,6 +283068,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutSalesInput = {
@@ -279866,6 +283145,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutSalesInput = {
@@ -280171,6 +283452,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -280232,6 +283515,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSalesInput = {
@@ -280263,6 +283548,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -280321,6 +283608,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutSalesInput = {
@@ -280364,6 +283653,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutSalesInput = {
@@ -280397,6 +283687,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type UserUpsertWithoutSalesInput = {
@@ -280482,6 +283773,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSalesInput = {
@@ -280557,6 +283850,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type TerminalUpsertWithoutSalesInput = {
@@ -280840,6 +284135,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -280902,6 +284198,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -280954,6 +284251,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -281005,6 +284307,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -281238,6 +284545,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -281300,6 +284608,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -281358,6 +284667,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -281409,6 +284723,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -281541,6 +284860,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutEditRequestsApprovedInput = {
@@ -281616,6 +284937,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutEditRequestsApprovedInput = {
@@ -281695,6 +285018,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutEditRequestsRequestedInput = {
@@ -281770,6 +285095,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutEditRequestsRequestedInput = {
@@ -281798,6 +285125,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -281860,6 +285188,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -281982,6 +285311,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEditRequestsApprovedInput = {
@@ -282057,6 +285388,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUpsertWithoutEditRequestsRequestedInput = {
@@ -282142,6 +285475,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEditRequestsRequestedInput = {
@@ -282217,6 +285552,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type SaleUpsertWithoutEditRequestsInput = {
@@ -282251,6 +285588,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -282313,6 +285651,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -282419,6 +285758,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutPosEditRequestsApprovedInput = {
@@ -282494,6 +285835,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutPosEditRequestsApprovedInput = {
@@ -282573,6 +285916,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutPosEditRequestsRequestedInput = {
@@ -282648,6 +285993,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutPosEditRequestsRequestedInput = {
@@ -282680,6 +286027,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -282741,6 +286090,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutPosEditRequestsInput = {
@@ -282772,6 +286123,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -282830,6 +286183,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutPosEditRequestsInput = {
@@ -282920,6 +286275,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPosEditRequestsApprovedInput = {
@@ -282995,6 +286352,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUpsertWithoutPosEditRequestsRequestedInput = {
@@ -283080,6 +286439,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPosEditRequestsRequestedInput = {
@@ -283155,6 +286516,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BranchUpsertWithoutPosEditRequestsInput = {
@@ -283193,6 +286556,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -283254,6 +286619,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutPosEditRequestsInput = {
@@ -283285,6 +286652,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -283343,6 +286712,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchCreateWithoutExpensesInput = {
@@ -283370,6 +286741,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -283431,6 +286804,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutExpensesInput = {
@@ -283462,6 +286837,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -283520,6 +286897,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutExpensesInput = {
@@ -283563,6 +286942,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -283624,6 +287005,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutExpensesInput = {
@@ -283655,6 +287038,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -283713,6 +287098,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchCreateWithoutPaymentsInput = {
@@ -283740,6 +287127,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -283801,6 +287190,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutPaymentsInput = {
@@ -283832,6 +287223,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -283890,11 +287283,45 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutPaymentsInput = {
     where: BranchWhereUniqueInput
     create: XOR<BranchCreateWithoutPaymentsInput, BranchUncheckedCreateWithoutPaymentsInput>
+  }
+
+  export type BankCreateWithoutPaymentsInput = {
+    name: string
+    accountNumber?: string | null
+    ifscCode?: string | null
+    branchName?: string | null
+    address?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branches?: BranchCreateNestedManyWithoutDefaultBankInput
+    companyProfiles?: CompanyProfileCreateNestedManyWithoutBankInput
+  }
+
+  export type BankUncheckedCreateWithoutPaymentsInput = {
+    id?: number
+    name: string
+    accountNumber?: string | null
+    ifscCode?: string | null
+    branchName?: string | null
+    address?: string | null
+    isActive?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branches?: BranchUncheckedCreateNestedManyWithoutDefaultBankInput
+    companyProfiles?: CompanyProfileUncheckedCreateNestedManyWithoutBankInput
+  }
+
+  export type BankCreateOrConnectWithoutPaymentsInput = {
+    where: BankWhereUniqueInput
+    create: XOR<BankCreateWithoutPaymentsInput, BankUncheckedCreateWithoutPaymentsInput>
   }
 
   export type CustomerAdvanceCreateWithoutPaymentsInput = {
@@ -283949,6 +287376,76 @@ export namespace Prisma {
     create: XOR<CustomerAdvanceCreateWithoutPaymentsInput, CustomerAdvanceUncheckedCreateWithoutPaymentsInput>
   }
 
+  export type SchemeRegistrationCreateWithoutPaymentsInput = {
+    accountNumber: string
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bankAccountNo?: string | null
+    bankBranch?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    guardianName?: string | null
+    guardianRelation?: string | null
+    idProofNumber?: string | null
+    idProofType?: string | null
+    idProofUrl?: string | null
+    isMinor?: boolean
+    nomineeName?: string | null
+    nomineePhone?: string | null
+    nomineeRelation?: string | null
+    customerPhotoUrl?: string | null
+    closeOtp?: string | null
+    closeOtpExpiresAt?: Date | string | null
+    emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+    branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
+    customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
+    salesman?: UserCreateNestedOneWithoutSchemeSalesInput
+    scheme: SchemeMasterCreateNestedOneWithoutRegistrationsInput
+  }
+
+  export type SchemeRegistrationUncheckedCreateWithoutPaymentsInput = {
+    id?: number
+    accountNumber: string
+    customerId: number
+    schemeId: number
+    startDate?: Date | string
+    status?: string
+    totalPaidAmount?: Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: Decimal | DecimalJsLike | number | string
+    remarks?: string | null
+    branchId: number
+    salesmanId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bankAccountNo?: string | null
+    bankBranch?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    guardianName?: string | null
+    guardianRelation?: string | null
+    idProofNumber?: string | null
+    idProofType?: string | null
+    idProofUrl?: string | null
+    isMinor?: boolean
+    nomineeName?: string | null
+    nomineePhone?: string | null
+    nomineeRelation?: string | null
+    customerPhotoUrl?: string | null
+    closeOtp?: string | null
+    closeOtpExpiresAt?: Date | string | null
+    emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+  }
+
+  export type SchemeRegistrationCreateOrConnectWithoutPaymentsInput = {
+    where: SchemeRegistrationWhereUniqueInput
+    create: XOR<SchemeRegistrationCreateWithoutPaymentsInput, SchemeRegistrationUncheckedCreateWithoutPaymentsInput>
+  }
+
   export type CustomerCreateWithoutPaymentsInput = {
     name: string
     phone?: string | null
@@ -283979,6 +287476,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutPaymentsInput = {
@@ -284012,6 +287510,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutPaymentsInput = {
@@ -284084,6 +287583,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -284146,6 +287646,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -284314,6 +287815,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -284375,6 +287878,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutPaymentsInput = {
@@ -284406,6 +287911,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -284464,6 +287971,46 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BankUpsertWithoutPaymentsInput = {
+    update: XOR<BankUpdateWithoutPaymentsInput, BankUncheckedUpdateWithoutPaymentsInput>
+    create: XOR<BankCreateWithoutPaymentsInput, BankUncheckedCreateWithoutPaymentsInput>
+    where?: BankWhereInput
+  }
+
+  export type BankUpdateToOneWithWhereWithoutPaymentsInput = {
+    where?: BankWhereInput
+    data: XOR<BankUpdateWithoutPaymentsInput, BankUncheckedUpdateWithoutPaymentsInput>
+  }
+
+  export type BankUpdateWithoutPaymentsInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    ifscCode?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branches?: BranchUpdateManyWithoutDefaultBankNestedInput
+    companyProfiles?: CompanyProfileUpdateManyWithoutBankNestedInput
+  }
+
+  export type BankUncheckedUpdateWithoutPaymentsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    accountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    ifscCode?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branches?: BranchUncheckedUpdateManyWithoutDefaultBankNestedInput
+    companyProfiles?: CompanyProfileUncheckedUpdateManyWithoutBankNestedInput
   }
 
   export type CustomerAdvanceUpsertWithoutPaymentsInput = {
@@ -284524,6 +288071,82 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SchemeRegistrationUpsertWithoutPaymentsInput = {
+    update: XOR<SchemeRegistrationUpdateWithoutPaymentsInput, SchemeRegistrationUncheckedUpdateWithoutPaymentsInput>
+    create: XOR<SchemeRegistrationCreateWithoutPaymentsInput, SchemeRegistrationUncheckedCreateWithoutPaymentsInput>
+    where?: SchemeRegistrationWhereInput
+  }
+
+  export type SchemeRegistrationUpdateToOneWithWhereWithoutPaymentsInput = {
+    where?: SchemeRegistrationWhereInput
+    data: XOR<SchemeRegistrationUpdateWithoutPaymentsInput, SchemeRegistrationUncheckedUpdateWithoutPaymentsInput>
+  }
+
+  export type SchemeRegistrationUpdateWithoutPaymentsInput = {
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankAccountNo?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    guardianName?: NullableStringFieldUpdateOperationsInput | string | null
+    guardianRelation?: NullableStringFieldUpdateOperationsInput | string | null
+    idProofNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    idProofType?: NullableStringFieldUpdateOperationsInput | string | null
+    idProofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    isMinor?: BoolFieldUpdateOperationsInput | boolean
+    nomineeName?: NullableStringFieldUpdateOperationsInput | string | null
+    nomineePhone?: NullableStringFieldUpdateOperationsInput | string | null
+    nomineeRelation?: NullableStringFieldUpdateOperationsInput | string | null
+    customerPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
+    closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+    branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
+    salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
+    scheme?: SchemeMasterUpdateOneRequiredWithoutRegistrationsNestedInput
+  }
+
+  export type SchemeRegistrationUncheckedUpdateWithoutPaymentsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accountNumber?: StringFieldUpdateOperationsInput | string
+    customerId?: IntFieldUpdateOperationsInput | number
+    schemeId?: IntFieldUpdateOperationsInput | number
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: StringFieldUpdateOperationsInput | string
+    totalPaidAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalGoldWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bankAccountNo?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    guardianName?: NullableStringFieldUpdateOperationsInput | string | null
+    guardianRelation?: NullableStringFieldUpdateOperationsInput | string | null
+    idProofNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    idProofType?: NullableStringFieldUpdateOperationsInput | string | null
+    idProofUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    isMinor?: BoolFieldUpdateOperationsInput | boolean
+    nomineeName?: NullableStringFieldUpdateOperationsInput | string | null
+    nomineePhone?: NullableStringFieldUpdateOperationsInput | string | null
+    nomineeRelation?: NullableStringFieldUpdateOperationsInput | string | null
+    customerPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
+    closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+  }
+
   export type CustomerUpsertWithoutPaymentsInput = {
     update: XOR<CustomerUpdateWithoutPaymentsInput, CustomerUncheckedUpdateWithoutPaymentsInput>
     create: XOR<CustomerCreateWithoutPaymentsInput, CustomerUncheckedCreateWithoutPaymentsInput>
@@ -284565,6 +288188,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutPaymentsInput = {
@@ -284598,6 +288222,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type QuotationUpsertWithoutPaymentsInput = {
@@ -284682,6 +288307,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -284744,6 +288370,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -284881,7 +288508,9 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branch: BranchCreateNestedOneWithoutPaymentsInput
+    bank?: BankCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeRegistration?: SchemeRegistrationCreateNestedOneWithoutPaymentsInput
     customer?: CustomerCreateNestedOneWithoutPaymentsInput
     sale?: SaleCreateNestedOneWithoutPaymentsInput
     supplier?: SupplierCreateNestedOneWithoutPaymentsInput
@@ -284902,7 +288531,9 @@ export namespace Prisma {
     saleId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
     schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
@@ -284941,6 +288572,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -285002,6 +288635,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutQuotationsInput = {
@@ -285033,6 +288668,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -285091,6 +288728,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutQuotationsInput = {
@@ -285128,6 +288767,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutQuotationsInput = {
@@ -285161,6 +288801,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutQuotationsInput = {
@@ -285253,6 +288894,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -285314,6 +288957,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutQuotationsInput = {
@@ -285345,6 +288990,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -285403,6 +289050,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutQuotationsInput = {
@@ -285446,6 +289095,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutQuotationsInput = {
@@ -285479,6 +289129,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type QuotationItemUpsertWithWhereUniqueWithoutQuotationInput = {
@@ -285925,6 +289576,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutApprovedTransfersInput = {
@@ -286000,6 +289653,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutApprovedTransfersInput = {
@@ -286079,6 +289734,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutCreatedTransfersInput = {
@@ -286154,6 +289811,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutCreatedTransfersInput = {
@@ -286186,6 +289845,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -286247,6 +289908,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutOutgoingTransfersInput = {
@@ -286278,6 +289941,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -286336,6 +290001,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutOutgoingTransfersInput = {
@@ -286415,6 +290082,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutReceivedTransfersInput = {
@@ -286490,6 +290159,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutReceivedTransfersInput = {
@@ -286522,6 +290193,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -286583,6 +290256,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutIncomingTransfersInput = {
@@ -286614,6 +290289,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -286672,6 +290349,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutIncomingTransfersInput = {
@@ -286817,6 +290496,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutApprovedTransfersInput = {
@@ -286892,6 +290573,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUpsertWithoutCreatedTransfersInput = {
@@ -286977,6 +290660,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCreatedTransfersInput = {
@@ -287052,6 +290737,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BranchUpsertWithoutOutgoingTransfersInput = {
@@ -287090,6 +290777,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -287151,6 +290840,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutOutgoingTransfersInput = {
@@ -287182,6 +290873,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -287240,6 +290933,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutReceivedTransfersInput = {
@@ -287325,6 +291020,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReceivedTransfersInput = {
@@ -287400,6 +291097,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BranchUpsertWithoutIncomingTransfersInput = {
@@ -287438,6 +291137,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -287499,6 +291200,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutIncomingTransfersInput = {
@@ -287530,6 +291233,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -287588,6 +291293,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type StockTransferItemUpsertWithWhereUniqueWithoutTransferInput = {
@@ -287999,6 +291706,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -288060,6 +291769,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutBarcodeSettingInput = {
@@ -288091,6 +291802,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -288149,6 +291862,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutBarcodeSettingInput = {
@@ -288192,6 +291907,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -288253,6 +291970,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutBarcodeSettingInput = {
@@ -288284,6 +292003,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -288342,6 +292063,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type DepartmentCreateWithoutEmployeesInput = {
@@ -288452,6 +292175,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeProfileInput = {
@@ -288527,6 +292252,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeProfileInput = {
@@ -288665,6 +292392,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeProfileInput = {
@@ -288740,6 +292469,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BiometricLogCreateWithoutMachineInput = {
@@ -288796,6 +292527,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -288857,6 +292590,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutBiometricMachinesInput = {
@@ -288888,6 +292623,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -288946,6 +292683,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutBiometricMachinesInput = {
@@ -289005,6 +292744,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -289066,6 +292807,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutBiometricMachinesInput = {
@@ -289097,6 +292840,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -289155,6 +292900,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BiometricMachineCreateWithoutLogsInput = {
@@ -289259,6 +293006,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutBiometricLogsInput = {
@@ -289334,6 +293083,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutBiometricLogsInput = {
@@ -289460,6 +293211,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBiometricLogsInput = {
@@ -289535,6 +293288,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type EmployeeProfileCreateWithoutDesignationInput = {
@@ -289783,6 +293538,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutAttendanceInput = {
@@ -289858,6 +293615,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutAttendanceInput = {
@@ -289948,6 +293707,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAttendanceInput = {
@@ -290023,6 +293784,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserCreateWithoutApprovedLeavesInput = {
@@ -290097,6 +293860,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutApprovedLeavesInput = {
@@ -290172,6 +293937,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutApprovedLeavesInput = {
@@ -290277,6 +294044,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutLeaveRequestsInput = {
@@ -290352,6 +294121,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutLeaveRequestsInput = {
@@ -290442,6 +294213,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutApprovedLeavesInput = {
@@ -290517,6 +294290,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type LeaveTypeUpsertWithoutRequestsInput = {
@@ -290634,6 +294409,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -290709,6 +294486,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type LeaveRequestCreateWithoutLeaveTypeInput = {
@@ -290834,6 +294613,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutPayrollsInput = {
@@ -290909,6 +294690,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutPayrollsInput = {
@@ -291110,6 +294893,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPayrollsInput = {
@@ -291185,6 +294970,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type VoucherUpsertWithoutPayrollsInput = {
@@ -291382,6 +295169,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -291443,6 +295232,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutLeadsInput = {
@@ -291474,6 +295265,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -291532,6 +295325,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutLeadsInput = {
@@ -291611,6 +295406,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutLeadsInput = {
@@ -291686,6 +295483,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutLeadsInput = {
@@ -291761,6 +295560,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -291822,6 +295623,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutLeadsInput = {
@@ -291853,6 +295656,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -291911,6 +295716,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutLeadsInput = {
@@ -291996,6 +295803,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLeadsInput = {
@@ -292071,6 +295880,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type DealCreateWithoutCrmStageInput = {
@@ -292190,6 +296001,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -292251,6 +296064,8 @@ export namespace Prisma {
     leads?: LeadCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutDealsInput = {
@@ -292282,6 +296097,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -292340,6 +296157,8 @@ export namespace Prisma {
     leads?: LeadUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutDealsInput = {
@@ -292419,6 +296238,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutDealsInput = {
@@ -292494,6 +296315,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutDealsInput = {
@@ -292637,6 +296460,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -292698,6 +296523,8 @@ export namespace Prisma {
     leads?: LeadUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutDealsInput = {
@@ -292729,6 +296556,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -292787,6 +296616,8 @@ export namespace Prisma {
     leads?: LeadUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutDealsInput = {
@@ -292872,6 +296703,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutDealsInput = {
@@ -292947,6 +296780,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type LeadUpsertWithoutDealsInput = {
@@ -293070,6 +296905,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -293131,6 +296968,8 @@ export namespace Prisma {
     leads?: LeadCreateNestedManyWithoutBranchInput
     deals?: DealCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCrmTasksInput = {
@@ -293162,6 +297001,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -293220,6 +297061,8 @@ export namespace Prisma {
     leads?: LeadUncheckedCreateNestedManyWithoutBranchInput
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCrmTasksInput = {
@@ -293299,6 +297142,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutCrmTasksInput = {
@@ -293374,6 +297219,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutCrmTasksInput = {
@@ -293511,6 +297358,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -293572,6 +297421,8 @@ export namespace Prisma {
     leads?: LeadUpdateManyWithoutBranchNestedInput
     deals?: DealUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCrmTasksInput = {
@@ -293603,6 +297454,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -293661,6 +297514,8 @@ export namespace Prisma {
     leads?: LeadUncheckedUpdateManyWithoutBranchNestedInput
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutCrmTasksInput = {
@@ -293746,6 +297601,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCrmTasksInput = {
@@ -293821,6 +297678,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type DealUpsertWithoutTasksInput = {
@@ -294001,6 +297860,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutReviewedMissPunchesInput = {
@@ -294076,6 +297937,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutReviewedMissPunchesInput = {
@@ -294155,6 +298018,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutMissPunchRequestsInput = {
@@ -294230,6 +298095,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutMissPunchRequestsInput = {
@@ -294320,6 +298187,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReviewedMissPunchesInput = {
@@ -294395,6 +298264,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUpsertWithoutMissPunchRequestsInput = {
@@ -294480,6 +298351,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMissPunchRequestsInput = {
@@ -294555,6 +298428,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserCreateWithoutApprovedAdvancesInput = {
@@ -294629,6 +298504,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutApprovedAdvancesInput = {
@@ -294704,6 +298581,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutApprovedAdvancesInput = {
@@ -294821,6 +298700,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutSalaryAdvancesInput = {
@@ -294896,6 +298777,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutSalaryAdvancesInput = {
@@ -295058,6 +298941,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutApprovedAdvancesInput = {
@@ -295133,6 +299018,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type PayrollUpsertWithoutSalaryAdvancesInput = {
@@ -295262,6 +299149,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSalaryAdvancesInput = {
@@ -295337,6 +299226,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type VoucherUpsertWithoutSalaryAdvancesInput = {
@@ -296130,6 +300021,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -296191,6 +300084,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutLedgerBalancesInput = {
@@ -296222,6 +300117,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -296280,6 +300177,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutLedgerBalancesInput = {
@@ -296365,6 +300264,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -296426,6 +300327,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutLedgerBalancesInput = {
@@ -296457,6 +300360,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -296515,6 +300420,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type LedgerUpsertWithoutBranchBalancesInput = {
@@ -296918,6 +300825,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -296979,6 +300888,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutVouchersInput = {
@@ -297010,6 +300921,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -297068,6 +300981,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutVouchersInput = {
@@ -297147,6 +301062,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutVouchersInput = {
@@ -297222,6 +301139,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutVouchersInput = {
@@ -297365,6 +301284,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -297426,6 +301347,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutVouchersInput = {
@@ -297457,6 +301380,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -297515,6 +301440,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutVouchersInput = {
@@ -297600,6 +301527,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutVouchersInput = {
@@ -297675,6 +301604,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type TDSUpsertWithoutVouchersInput = {
@@ -298074,6 +302005,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -298135,6 +302068,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCurrentFinancialYearInput = {
@@ -298165,6 +302100,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -298224,6 +302161,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCurrentFinancialYearInput = {
@@ -298277,6 +302216,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -298338,6 +302279,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutChallansInput = {
@@ -298369,6 +302312,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -298427,6 +302372,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutChallansInput = {
@@ -298464,6 +302411,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutChallansInput = {
@@ -298497,6 +302445,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutChallansInput = {
@@ -298565,6 +302514,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -298626,6 +302577,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutChallansInput = {
@@ -298657,6 +302610,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -298715,6 +302670,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutChallansInput = {
@@ -298758,6 +302715,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutChallansInput = {
@@ -298791,6 +302749,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type DeliveryChallanItemUpsertWithWhereUniqueWithoutChallanInput = {
@@ -299194,6 +303153,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -299255,6 +303216,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutDefaultBankInput = {
@@ -299285,6 +303248,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -299344,6 +303309,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutDefaultBankInput = {
@@ -299423,6 +303390,55 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PaymentCreateWithoutBankInput = {
+    type: string
+    amount: Decimal | DecimalJsLike | number | string
+    mode?: string
+    reference?: string | null
+    description?: string | null
+    paymentDate?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch: BranchCreateNestedOneWithoutPaymentsInput
+    customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeRegistration?: SchemeRegistrationCreateNestedOneWithoutPaymentsInput
+    customer?: CustomerCreateNestedOneWithoutPaymentsInput
+    quotation?: QuotationCreateNestedOneWithoutPaymentsInput
+    sale?: SaleCreateNestedOneWithoutPaymentsInput
+    supplier?: SupplierCreateNestedOneWithoutPaymentsInput
+    schemeEmis?: SchemeEMICreateNestedManyWithoutPaymentInput
+  }
+
+  export type PaymentUncheckedCreateWithoutBankInput = {
+    id?: number
+    type: string
+    amount: Decimal | DecimalJsLike | number | string
+    mode?: string
+    reference?: string | null
+    description?: string | null
+    paymentDate?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customerId?: number | null
+    saleId?: number | null
+    supplierId?: number | null
+    branchId: number
+    quotationId?: number | null
+    customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
+    schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
+  }
+
+  export type PaymentCreateOrConnectWithoutBankInput = {
+    where: PaymentWhereUniqueInput
+    create: XOR<PaymentCreateWithoutBankInput, PaymentUncheckedCreateWithoutBankInput>
+  }
+
+  export type PaymentCreateManyBankInputEnvelope = {
+    data: PaymentCreateManyBankInput | PaymentCreateManyBankInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BranchUpsertWithWhereUniqueWithoutDefaultBankInput = {
     where: BranchWhereUniqueInput
     update: XOR<BranchUpdateWithoutDefaultBankInput, BranchUncheckedUpdateWithoutDefaultBankInput>
@@ -299488,6 +303504,22 @@ export namespace Prisma {
     defaultConv?: DecimalFilter<"CompanyProfile"> | Decimal | DecimalJsLike | number | string
   }
 
+  export type PaymentUpsertWithWhereUniqueWithoutBankInput = {
+    where: PaymentWhereUniqueInput
+    update: XOR<PaymentUpdateWithoutBankInput, PaymentUncheckedUpdateWithoutBankInput>
+    create: XOR<PaymentCreateWithoutBankInput, PaymentUncheckedCreateWithoutBankInput>
+  }
+
+  export type PaymentUpdateWithWhereUniqueWithoutBankInput = {
+    where: PaymentWhereUniqueInput
+    data: XOR<PaymentUpdateWithoutBankInput, PaymentUncheckedUpdateWithoutBankInput>
+  }
+
+  export type PaymentUpdateManyWithWhereWithoutBankInput = {
+    where: PaymentScalarWhereInput
+    data: XOR<PaymentUpdateManyMutationInput, PaymentUncheckedUpdateManyWithoutBankInput>
+  }
+
   export type BranchCreateWithoutWhatsappSettingInput = {
     name: string
     type?: string
@@ -299513,6 +303545,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -299574,6 +303608,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutWhatsappSettingInput = {
@@ -299605,6 +303641,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -299663,6 +303701,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutWhatsappSettingInput = {
@@ -299706,6 +303746,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -299767,6 +303809,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutWhatsappSettingInput = {
@@ -299798,6 +303842,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -299856,6 +303902,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type SaleCreateWithoutTerminalInput = {
@@ -299879,6 +303927,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -299941,6 +303990,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -300010,6 +304060,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -300071,6 +304123,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutTerminalsInput = {
@@ -300102,6 +304156,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -300160,6 +304216,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutTerminalsInput = {
@@ -300239,6 +304297,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutTerminalsInput = {
@@ -300314,6 +304374,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutTerminalsInput = {
@@ -300373,6 +304435,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -300434,6 +304498,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutTerminalsInput = {
@@ -300465,6 +304531,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -300523,6 +304591,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithWhereUniqueWithoutTerminalsInput = {
@@ -300613,6 +304683,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutReceivedMessagesInput = {
@@ -300688,6 +304760,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutReceivedMessagesInput = {
@@ -300767,6 +304841,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -300842,6 +304918,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -300932,6 +305010,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReceivedMessagesInput = {
@@ -301007,6 +305087,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUpsertWithoutSentMessagesInput = {
@@ -301092,6 +305174,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -301167,6 +305251,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserCreateWithoutNotificationsInput = {
@@ -301241,6 +305327,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -301316,6 +305404,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -301406,6 +305496,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -301481,6 +305573,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BarcodeMasterCreateWithoutDesignInput = {
@@ -301496,6 +305590,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -301546,6 +305645,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -301734,6 +305838,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -301795,6 +305901,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutModelsInput = {
@@ -301826,6 +305934,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -301884,6 +305994,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutModelsInput = {
@@ -301992,6 +306104,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -302053,6 +306167,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutAllowedModelsInput = {
@@ -302084,6 +306200,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -302142,6 +306260,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutAllowedModelsInput = {
@@ -302503,6 +306623,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -302564,6 +306686,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutModelsInput = {
@@ -302595,6 +306719,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -302653,6 +306779,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BrandUpsertWithoutModelsInput = {
@@ -303094,6 +307222,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -303156,6 +307285,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -303308,6 +307438,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -303369,6 +307501,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutOldGoldPurchasesInput = {
@@ -303400,6 +307534,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -303458,6 +307594,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutOldGoldPurchasesInput = {
@@ -303495,6 +307633,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutOldGoldPurchasesInput = {
@@ -303528,6 +307667,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutOldGoldPurchasesInput = {
@@ -303587,6 +307727,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -303648,6 +307790,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutOldGoldPurchasesInput = {
@@ -303679,6 +307823,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -303737,6 +307883,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutOldGoldPurchasesInput = {
@@ -303780,6 +307928,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutOldGoldPurchasesInput = {
@@ -303813,6 +307962,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CategoryCreateWithoutOldGoldItemsInput = {
@@ -304029,6 +308179,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -304090,6 +308242,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutOldGoldSalesInput = {
@@ -304121,6 +308275,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -304179,6 +308335,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutOldGoldSalesInput = {
@@ -304216,6 +308374,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutOldGoldSalesInput = {
@@ -304249,6 +308408,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutOldGoldSalesInput = {
@@ -304360,6 +308520,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -304421,6 +308583,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutOldGoldSalesInput = {
@@ -304452,6 +308616,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -304510,6 +308676,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutOldGoldSalesInput = {
@@ -304553,6 +308721,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutOldGoldSalesInput = {
@@ -304586,6 +308755,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type SupplierUpsertWithoutOldGoldSalesInput = {
@@ -304729,6 +308899,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -304780,6 +308955,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -304918,6 +309098,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -304969,6 +309154,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -305021,6 +309211,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -305082,6 +309274,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutStockApprovalsInput = {
@@ -305113,6 +309307,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -305171,6 +309367,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutStockApprovalsInput = {
@@ -305208,6 +309406,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutStockApprovalsInput = {
@@ -305241,6 +309440,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutStockApprovalsInput = {
@@ -305365,6 +309565,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -305426,6 +309628,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutStockApprovalsInput = {
@@ -305457,6 +309661,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -305515,6 +309721,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutStockApprovalsInput = {
@@ -305558,6 +309766,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutStockApprovalsInput = {
@@ -305591,6 +309800,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type SupplierUpsertWithoutStockApprovalsInput = {
@@ -306028,6 +310238,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -306089,6 +310301,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutApprovalVouchersInput = {
@@ -306120,6 +310334,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -306178,6 +310394,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutApprovalVouchersInput = {
@@ -306215,6 +310433,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutApprovalVouchersInput = {
@@ -306248,6 +310467,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutApprovalVouchersInput = {
@@ -306386,6 +310606,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -306447,6 +310669,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutApprovalVouchersInput = {
@@ -306478,6 +310702,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -306536,6 +310762,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutApprovalVouchersInput = {
@@ -306579,6 +310807,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutApprovalVouchersInput = {
@@ -306612,6 +310841,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type SupplierUpsertWithoutApprovalVouchersInput = {
@@ -306910,6 +311140,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -306971,6 +311203,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutBarcodesInput = {
@@ -307002,6 +311236,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     barcodeSetting?: BarcodeSettingUncheckedCreateNestedOneWithoutBranchInput
@@ -307060,6 +311296,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutBarcodesInput = {
@@ -307139,6 +311377,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutCreatedBarcodesInput = {
@@ -307214,6 +311454,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutCreatedBarcodesInput = {
@@ -307365,6 +311607,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutLockedBarcodesInput = {
@@ -307440,6 +311684,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutLockedBarcodesInput = {
@@ -307766,6 +312012,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -307828,6 +312075,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -308201,6 +312449,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -308262,6 +312512,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutBarcodesInput = {
@@ -308293,6 +312545,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     barcodeSetting?: BarcodeSettingUncheckedUpdateOneWithoutBranchNestedInput
@@ -308351,6 +312605,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutCreatedBarcodesInput = {
@@ -308436,6 +312692,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCreatedBarcodesInput = {
@@ -308511,6 +312769,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type ProductModelUpsertWithoutBarcodeMastersInput = {
@@ -308674,6 +312934,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLockedBarcodesInput = {
@@ -308749,6 +313011,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type ProductUpsertWithoutBarcodesInput = {
@@ -309105,6 +313369,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -309167,6 +313432,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -309415,6 +313681,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -309476,6 +313744,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutBarcodeReversalsInput = {
@@ -309507,6 +313777,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeSetting?: BarcodeSettingUncheckedCreateNestedOneWithoutBranchInput
@@ -309565,6 +313837,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutBarcodeReversalsInput = {
@@ -309716,6 +313990,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutBarcodeReversalsInput = {
@@ -309791,6 +314067,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutBarcodeReversalsInput = {
@@ -309834,6 +314112,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -309895,6 +314175,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutBarcodeReversalsInput = {
@@ -309926,6 +314208,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeSetting?: BarcodeSettingUncheckedUpdateOneWithoutBranchNestedInput
@@ -309984,6 +314268,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type ProductModelUpsertWithoutBarcodeReversalsInput = {
@@ -310147,6 +314433,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBarcodeReversalsInput = {
@@ -310222,6 +314510,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BarcodeMasterCreateWithoutHistoryInput = {
@@ -310237,6 +314527,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -310288,6 +314583,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -310392,6 +314692,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutBarcodeHistoryInput = {
@@ -310467,6 +314769,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutBarcodeHistoryInput = {
@@ -310498,6 +314802,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -310549,6 +314858,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -310659,6 +314973,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBarcodeHistoryInput = {
@@ -310734,6 +315050,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BarcodeMasterCreateWithoutEditRequestsInput = {
@@ -310749,6 +315067,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -310800,6 +315123,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -310904,6 +315232,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutBarcodeEditRequestsRequestedInput = {
@@ -310979,6 +315309,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutBarcodeEditRequestsRequestedInput = {
@@ -311058,6 +315390,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutBarcodeEditRequestsApprovedInput = {
@@ -311133,6 +315467,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutBarcodeEditRequestsApprovedInput = {
@@ -311164,6 +315500,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -311215,6 +315556,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -311325,6 +315671,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBarcodeEditRequestsRequestedInput = {
@@ -311400,6 +315748,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUpsertWithoutBarcodeEditRequestsApprovedInput = {
@@ -311485,6 +315835,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBarcodeEditRequestsApprovedInput = {
@@ -311560,6 +315912,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BarcodeMasterCreateWithoutStockLedgerInput = {
@@ -311575,6 +315929,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -311626,6 +315985,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -311682,6 +316046,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -311733,6 +316102,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -312076,6 +316450,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -312137,6 +316513,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutWeighingScaleSettingInput = {
@@ -312168,6 +316546,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -312226,6 +316606,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutWeighingScaleSettingInput = {
@@ -312269,6 +316651,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -312330,6 +316714,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutWeighingScaleSettingInput = {
@@ -312361,6 +316747,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -312419,6 +316807,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type NoteItemCreateWithoutTdsRuleInput = {
@@ -312769,6 +317159,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -312819,6 +317214,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -312882,6 +317282,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -312943,6 +317345,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutPurchaseReturnsInput = {
@@ -312974,6 +317378,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -313032,6 +317438,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutPurchaseReturnsInput = {
@@ -313296,6 +317704,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -313357,6 +317767,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutPurchaseReturnsInput = {
@@ -313388,6 +317800,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -313446,6 +317860,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type PurchaseUpsertWithoutPurchaseReturnsInput = {
@@ -313661,6 +318077,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -313712,6 +318133,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -313944,6 +318370,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -313995,6 +318426,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -315091,6 +319527,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -315142,6 +319583,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -315238,6 +319684,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -315289,6 +319740,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -315749,6 +320205,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -315800,6 +320261,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -315856,6 +320322,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -315907,6 +320378,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -316537,6 +321013,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutSqlQueryLogsInput = {
@@ -316612,6 +321090,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutSqlQueryLogsInput = {
@@ -316702,6 +321182,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSqlQueryLogsInput = {
@@ -316777,6 +321259,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type SyncHistoryCreateWithoutConfigInput = {
@@ -316953,6 +321437,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutNotesInput = {
@@ -317028,6 +321514,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutNotesInput = {
@@ -317118,6 +321606,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotesInput = {
@@ -317193,6 +321683,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BranchCreateWithoutSequencesInput = {
@@ -317220,6 +321712,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -317281,6 +321775,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSequencesInput = {
@@ -317312,6 +321808,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -317370,6 +321868,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSequencesInput = {
@@ -317413,6 +321913,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -317474,6 +321976,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSequencesInput = {
@@ -317505,6 +322009,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -317563,6 +322069,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerCreateWithoutPriceLevelInput = {
@@ -317595,6 +322103,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutPriceLevelInput = {
@@ -317628,6 +322137,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutPriceLevelInput = {
@@ -317847,6 +322357,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -317908,6 +322420,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutWholesaleInvoicesInput = {
@@ -317939,6 +322453,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -317997,6 +322513,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutWholesaleInvoicesInput = {
@@ -318034,6 +322552,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutWholesaleInvoicesInput = {
@@ -318067,6 +322586,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutWholesaleInvoicesInput = {
@@ -318198,6 +322718,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutWholesaleSalesInput = {
@@ -318273,6 +322795,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutWholesaleSalesInput = {
@@ -318383,6 +322907,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -318444,6 +322970,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutWholesaleInvoicesInput = {
@@ -318475,6 +323003,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -318533,6 +323063,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutWholesaleInvoicesInput = {
@@ -318576,6 +323108,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutWholesaleInvoicesInput = {
@@ -318609,6 +323142,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type WholesalePriceLevelUpsertWithoutInvoicesInput = {
@@ -318758,6 +323292,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWholesaleSalesInput = {
@@ -318833,6 +323369,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type WholesaleInvoiceItemUpsertWithWhereUniqueWithoutInvoiceInput = {
@@ -319268,6 +323806,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -319329,6 +323869,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutStockVerificationsInput = {
@@ -319360,6 +323902,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -319418,6 +323962,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutStockVerificationsInput = {
@@ -319497,6 +324043,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutVerifiedStockVerificationsInput = {
@@ -319572,6 +324120,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutVerifiedStockVerificationsInput = {
@@ -319658,6 +324208,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -319719,6 +324271,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutStockVerificationsInput = {
@@ -319750,6 +324304,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -319808,6 +324364,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutVerifiedStockVerificationsInput = {
@@ -319893,6 +324451,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutVerifiedStockVerificationsInput = {
@@ -319968,6 +324528,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type StockVerificationItemUpsertWithWhereUniqueWithoutVerificationInput = {
@@ -320355,6 +324917,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
@@ -320416,6 +324980,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutAdvancePlansInput = {
@@ -320447,6 +325013,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
     barcodeSetting?: BarcodeSettingUncheckedCreateNestedOneWithoutBranchInput
@@ -320505,11 +325073,203 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutAdvancePlansInput = {
     where: BranchWhereUniqueInput
     create: XOR<BranchCreateWithoutAdvancePlansInput, BranchUncheckedCreateWithoutAdvancePlansInput>
+  }
+
+  export type BranchCreateWithoutAllowedAdvancePlansInput = {
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: Date | string
+    ownGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: string | null
+    insuranceLogoUrl?: string | null
+    planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
+    advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
+    barcodeSetting?: BarcodeSettingCreateNestedOneWithoutBranchInput
+    biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
+    currentFinancialYear?: FinancialYearCreateNestedOneWithoutBranchesInput
+    defaultBank?: BankCreateNestedOneWithoutBranchesInput
+    ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    customers?: CustomerCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutBranchInput
+    challans?: DeliveryChallanCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutBranchInput
+    oldGoldSales?: OldGoldSaleCreateNestedManyWithoutBranchInput
+    orders?: OrderCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderCreateNestedManyWithoutTargetBranchInput
+    payments?: PaymentCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherCreateNestedManyWithoutBranchInput
+    models?: ProductModelCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnCreateNestedManyWithoutBranchInput
+    quotations?: QuotationCreateNestedManyWithoutBranchInput
+    sales?: SaleCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferCreateNestedManyWithoutToBranchInput
+    stockVerifications?: StockVerificationCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherCreateNestedManyWithoutBranchInput
+    terminals?: TerminalCreateNestedManyWithoutBranchInput
+    users?: UserCreateNestedManyWithoutBranchInput
+    vouchers?: VoucherCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingCreateNestedOneWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelCreateNestedManyWithoutAllowedBranchesInput
+    destinationStockReceipts?: StockReceiptCreateNestedManyWithoutBranchInput
+    sourceStockReceipts?: StockReceiptCreateNestedManyWithoutFromBranchInput
+    outgoingOnlineSales?: OnlineSaleCreateNestedManyWithoutFromBranchInput
+    incomingOnlineSales?: OnlineSaleCreateNestedManyWithoutToBranchInput
+    destinationOnlineReceipts?: OnlineSaleReceiveCreateNestedManyWithoutBranchInput
+    sourceOnlineReceipts?: OnlineSaleReceiveCreateNestedManyWithoutFromBranchInput
+    customerRepairs?: CustomerRepairCreateNestedManyWithoutBranchInput
+    hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
+    hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
+    approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
+    externalIntegrations?: ExternalIntegrationCreateNestedManyWithoutBranchInput
+    whatsappSetting?: WhatsAppSettingCreateNestedOneWithoutBranchInput
+    posEditRequests?: PosEditRequestCreateNestedManyWithoutBranchInput
+    leads?: LeadCreateNestedManyWithoutBranchInput
+    deals?: DealCreateNestedManyWithoutBranchInput
+    crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
+    customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchUncheckedCreateWithoutAllowedAdvancePlansInput = {
+    id?: number
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    defaultBankId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    currentFinancialYearId?: number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
+    billDate?: Date | string
+    ownGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: string | null
+    insuranceLogoUrl?: string | null
+    planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
+    advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
+    barcodeSetting?: BarcodeSettingUncheckedCreateNestedOneWithoutBranchInput
+    biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    customers?: CustomerUncheckedCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutBranchInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutBranchInput
+    oldGoldSales?: OldGoldSaleUncheckedCreateNestedManyWithoutBranchInput
+    orders?: OrderUncheckedCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderUncheckedCreateNestedManyWithoutTargetBranchInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    models?: ProductModelUncheckedCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockUncheckedCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseUncheckedCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutBranchInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutBranchInput
+    sales?: SaleUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferUncheckedCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferUncheckedCreateNestedManyWithoutToBranchInput
+    stockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutBranchInput
+    users?: UserUncheckedCreateNestedManyWithoutBranchInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceUncheckedCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedCreateNestedOneWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    destinationStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutBranchInput
+    sourceStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutFromBranchInput
+    outgoingOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutFromBranchInput
+    incomingOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutToBranchInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutBranchInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutFromBranchInput
+    customerRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutBranchInput
+    hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
+    hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
+    approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
+    externalIntegrations?: ExternalIntegrationUncheckedCreateNestedManyWithoutBranchInput
+    whatsappSetting?: WhatsAppSettingUncheckedCreateNestedOneWithoutBranchInput
+    posEditRequests?: PosEditRequestUncheckedCreateNestedManyWithoutBranchInput
+    leads?: LeadUncheckedCreateNestedManyWithoutBranchInput
+    deals?: DealUncheckedCreateNestedManyWithoutBranchInput
+    crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
+    customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
+  }
+
+  export type BranchCreateOrConnectWithoutAllowedAdvancePlansInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutAllowedAdvancePlansInput, BranchUncheckedCreateWithoutAllowedAdvancePlansInput>
   }
 
   export type CustomerAdvanceCreateWithoutAdvancePlanInput = {
@@ -320605,6 +325365,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -320666,6 +325428,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutAdvancePlansInput = {
@@ -320697,6 +325461,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
     barcodeSetting?: BarcodeSettingUncheckedUpdateOneWithoutBranchNestedInput
@@ -320755,6 +325521,24 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUpsertWithWhereUniqueWithoutAllowedAdvancePlansInput = {
+    where: BranchWhereUniqueInput
+    update: XOR<BranchUpdateWithoutAllowedAdvancePlansInput, BranchUncheckedUpdateWithoutAllowedAdvancePlansInput>
+    create: XOR<BranchCreateWithoutAllowedAdvancePlansInput, BranchUncheckedCreateWithoutAllowedAdvancePlansInput>
+  }
+
+  export type BranchUpdateWithWhereUniqueWithoutAllowedAdvancePlansInput = {
+    where: BranchWhereUniqueInput
+    data: XOR<BranchUpdateWithoutAllowedAdvancePlansInput, BranchUncheckedUpdateWithoutAllowedAdvancePlansInput>
+  }
+
+  export type BranchUpdateManyWithWhereWithoutAllowedAdvancePlansInput = {
+    where: BranchScalarWhereInput
+    data: XOR<BranchUpdateManyMutationInput, BranchUncheckedUpdateManyWithoutAllowedAdvancePlansInput>
   }
 
   export type CustomerAdvanceUpsertWithWhereUniqueWithoutAdvancePlanInput = {
@@ -320782,6 +325566,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branch?: BranchCreateNestedOneWithoutAdvancePlansInput
+    allowedBranches?: BranchCreateNestedManyWithoutAllowedAdvancePlansInput
   }
 
   export type AdvancePlanMasterUncheckedCreateWithoutAdvancesInput = {
@@ -320794,6 +325579,7 @@ export namespace Prisma {
     branchId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    allowedBranches?: BranchUncheckedCreateNestedManyWithoutAllowedAdvancePlansInput
   }
 
   export type AdvancePlanMasterCreateOrConnectWithoutAdvancesInput = {
@@ -320826,6 +325612,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -320887,6 +325675,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCustomerAdvancesInput = {
@@ -320918,6 +325708,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -320976,6 +325768,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCustomerAdvancesInput = {
@@ -321013,6 +325807,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutCustomerAdvancesInput = {
@@ -321046,6 +325841,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutCustomerAdvancesInput = {
@@ -321125,6 +325921,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutCustomerAdvancesInput = {
@@ -321200,6 +325998,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutCustomerAdvancesInput = {
@@ -321217,6 +326017,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branch: BranchCreateNestedOneWithoutPaymentsInput
+    bank?: BankCreateNestedOneWithoutPaymentsInput
+    schemeRegistration?: SchemeRegistrationCreateNestedOneWithoutPaymentsInput
     customer?: CustomerCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     sale?: SaleCreateNestedOneWithoutPaymentsInput
@@ -321238,7 +326040,9 @@ export namespace Prisma {
     saleId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
+    schemeRegistrationId?: number | null
     schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
   }
 
@@ -321272,6 +326076,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneWithoutAdvancePlansNestedInput
+    allowedBranches?: BranchUpdateManyWithoutAllowedAdvancePlansNestedInput
   }
 
   export type AdvancePlanMasterUncheckedUpdateWithoutAdvancesInput = {
@@ -321284,6 +326089,7 @@ export namespace Prisma {
     branchId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedAdvancePlansNestedInput
   }
 
   export type BranchUpsertWithoutCustomerAdvancesInput = {
@@ -321322,6 +326128,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -321383,6 +326191,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCustomerAdvancesInput = {
@@ -321414,6 +326224,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -321472,6 +326284,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutCustomerAdvancesInput = {
@@ -321515,6 +326329,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutCustomerAdvancesInput = {
@@ -321548,6 +326363,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type UserUpsertWithoutCustomerAdvancesInput = {
@@ -321633,6 +326449,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCustomerAdvancesInput = {
@@ -321708,6 +326526,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type PaymentUpsertWithWhereUniqueWithoutCustomerAdvanceInput = {
@@ -321751,6 +326571,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -321812,6 +326634,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutJobCardsInput = {
@@ -321843,6 +326667,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -321901,6 +326727,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutJobCardsInput = {
@@ -322305,6 +327133,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -322366,6 +327196,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutJobCardsInput = {
@@ -322397,6 +327229,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -322455,6 +327289,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type ProductModelUpsertWithoutJobCardsInput = {
@@ -322672,6 +327508,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -322733,6 +327571,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutProductionIssuesInput = {
@@ -322764,6 +327604,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -322822,6 +327664,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutProductionIssuesInput = {
@@ -322965,6 +327809,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutWorkerIssuesInput = {
@@ -323040,6 +327886,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutWorkerIssuesInput = {
@@ -323153,6 +328001,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -323214,6 +328064,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutProductionIssuesInput = {
@@ -323245,6 +328097,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -323303,6 +328157,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutIssuesInput = {
@@ -323464,6 +328320,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkerIssuesInput = {
@@ -323539,6 +328397,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type ProductionIssueItemUpsertWithWhereUniqueWithoutIssueInput = {
@@ -324020,6 +328880,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -324081,6 +328943,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutProductionReceiptsInput = {
@@ -324112,6 +328976,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -324170,6 +329036,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutProductionReceiptsInput = {
@@ -324329,6 +329197,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutWorkerReceiptsInput = {
@@ -324404,6 +329274,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutWorkerReceiptsInput = {
@@ -324476,6 +329348,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -324537,6 +329411,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutProductionReceiptsInput = {
@@ -324568,6 +329444,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -324626,6 +329504,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type ProductionIssueUpsertWithoutReceiptsInput = {
@@ -324803,6 +329683,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkerReceiptsInput = {
@@ -324878,6 +329760,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type ProductionReceiptItemUpsertWithWhereUniqueWithoutReceiptInput = {
@@ -325261,6 +330145,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -325322,6 +330208,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutMeltingVouchersInput = {
@@ -325353,6 +330241,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -325411,6 +330301,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutMeltingVouchersInput = {
@@ -325536,6 +330428,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutWorkerMeltingInput = {
@@ -325611,6 +330505,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutWorkerMeltingInput = {
@@ -325679,6 +330575,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -325740,6 +330638,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutMeltingVouchersInput = {
@@ -325771,6 +330671,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -325829,6 +330731,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutMeltingEntriesInput = {
@@ -325966,6 +330870,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkerMeltingInput = {
@@ -326041,6 +330947,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type MeltingVoucherItemUpsertWithWhereUniqueWithoutMeltingInput = {
@@ -326424,6 +331332,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -326485,6 +331395,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutStoneSettingVouchersInput = {
@@ -326516,6 +331428,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -326574,6 +331488,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutStoneSettingVouchersInput = {
@@ -326699,6 +331615,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutWorkerSettingInput = {
@@ -326774,6 +331692,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutWorkerSettingInput = {
@@ -326817,6 +331737,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -326878,6 +331800,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutStoneSettingVouchersInput = {
@@ -326909,6 +331833,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -326967,6 +331893,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutSettingEntriesInput = {
@@ -327104,6 +332032,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkerSettingInput = {
@@ -327179,6 +332109,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BranchCreateWithoutPolishingVouchersInput = {
@@ -327206,6 +332138,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -327267,6 +332201,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutPolishingVouchersInput = {
@@ -327298,6 +332234,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -327356,6 +332294,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutPolishingVouchersInput = {
@@ -327481,6 +332421,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutWorkerPolishingInput = {
@@ -327556,6 +332498,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutWorkerPolishingInput = {
@@ -327599,6 +332543,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -327660,6 +332606,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutPolishingVouchersInput = {
@@ -327691,6 +332639,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -327749,6 +332699,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutPolishingEntriesInput = {
@@ -327886,6 +332838,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWorkerPolishingInput = {
@@ -327961,6 +332915,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BranchCreateWithoutSchemesInput = {
@@ -327988,6 +332944,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -328049,6 +333007,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSchemesInput = {
@@ -328080,6 +333040,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -328138,6 +333100,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSchemesInput = {
@@ -328171,6 +333135,7 @@ export namespace Prisma {
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
     emis?: SchemeEMICreateNestedManyWithoutRegistrationInput
+    payments?: PaymentCreateNestedManyWithoutSchemeRegistrationInput
     branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
     customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
     salesman?: UserCreateNestedOneWithoutSchemeSalesInput
@@ -328206,6 +333171,7 @@ export namespace Prisma {
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
     emis?: SchemeEMIUncheckedCreateNestedManyWithoutRegistrationInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutSchemeRegistrationInput
   }
 
   export type SchemeRegistrationCreateOrConnectWithoutSchemeInput = {
@@ -328254,6 +333220,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -328315,6 +333283,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSchemesInput = {
@@ -328346,6 +333316,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -328404,6 +333376,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type SchemeRegistrationUpsertWithWhereUniqueWithoutSchemeInput = {
@@ -328463,6 +333437,55 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PaymentCreateWithoutSchemeRegistrationInput = {
+    type: string
+    amount: Decimal | DecimalJsLike | number | string
+    mode?: string
+    reference?: string | null
+    description?: string | null
+    paymentDate?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch: BranchCreateNestedOneWithoutPaymentsInput
+    bank?: BankCreateNestedOneWithoutPaymentsInput
+    customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    customer?: CustomerCreateNestedOneWithoutPaymentsInput
+    quotation?: QuotationCreateNestedOneWithoutPaymentsInput
+    sale?: SaleCreateNestedOneWithoutPaymentsInput
+    supplier?: SupplierCreateNestedOneWithoutPaymentsInput
+    schemeEmis?: SchemeEMICreateNestedManyWithoutPaymentInput
+  }
+
+  export type PaymentUncheckedCreateWithoutSchemeRegistrationInput = {
+    id?: number
+    type: string
+    amount: Decimal | DecimalJsLike | number | string
+    mode?: string
+    reference?: string | null
+    description?: string | null
+    paymentDate?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customerId?: number | null
+    saleId?: number | null
+    supplierId?: number | null
+    branchId: number
+    bankId?: number | null
+    quotationId?: number | null
+    customerAdvanceId?: number | null
+    schemeEmis?: SchemeEMIUncheckedCreateNestedManyWithoutPaymentInput
+  }
+
+  export type PaymentCreateOrConnectWithoutSchemeRegistrationInput = {
+    where: PaymentWhereUniqueInput
+    create: XOR<PaymentCreateWithoutSchemeRegistrationInput, PaymentUncheckedCreateWithoutSchemeRegistrationInput>
+  }
+
+  export type PaymentCreateManySchemeRegistrationInputEnvelope = {
+    data: PaymentCreateManySchemeRegistrationInput | PaymentCreateManySchemeRegistrationInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BranchCreateWithoutSchemeRegistrationsInput = {
     name: string
     type?: string
@@ -328488,6 +333511,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -328549,6 +333574,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSchemeRegistrationsInput = {
@@ -328580,6 +333607,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -328638,6 +333667,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSchemeRegistrationsInput = {
@@ -328675,6 +333706,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutSchemeRegistrationsInput = {
@@ -328708,6 +333740,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutSchemeRegistrationsInput = {
@@ -328787,6 +333820,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutSchemeSalesInput = {
@@ -328862,6 +333897,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutSchemeSalesInput = {
@@ -328933,6 +333970,22 @@ export namespace Prisma {
     data: XOR<SchemeEMIUpdateManyMutationInput, SchemeEMIUncheckedUpdateManyWithoutRegistrationInput>
   }
 
+  export type PaymentUpsertWithWhereUniqueWithoutSchemeRegistrationInput = {
+    where: PaymentWhereUniqueInput
+    update: XOR<PaymentUpdateWithoutSchemeRegistrationInput, PaymentUncheckedUpdateWithoutSchemeRegistrationInput>
+    create: XOR<PaymentCreateWithoutSchemeRegistrationInput, PaymentUncheckedCreateWithoutSchemeRegistrationInput>
+  }
+
+  export type PaymentUpdateWithWhereUniqueWithoutSchemeRegistrationInput = {
+    where: PaymentWhereUniqueInput
+    data: XOR<PaymentUpdateWithoutSchemeRegistrationInput, PaymentUncheckedUpdateWithoutSchemeRegistrationInput>
+  }
+
+  export type PaymentUpdateManyWithWhereWithoutSchemeRegistrationInput = {
+    where: PaymentScalarWhereInput
+    data: XOR<PaymentUpdateManyMutationInput, PaymentUncheckedUpdateManyWithoutSchemeRegistrationInput>
+  }
+
   export type BranchUpsertWithoutSchemeRegistrationsInput = {
     update: XOR<BranchUpdateWithoutSchemeRegistrationsInput, BranchUncheckedUpdateWithoutSchemeRegistrationsInput>
     create: XOR<BranchCreateWithoutSchemeRegistrationsInput, BranchUncheckedCreateWithoutSchemeRegistrationsInput>
@@ -328969,6 +334022,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -329030,6 +334085,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSchemeRegistrationsInput = {
@@ -329061,6 +334118,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -329119,6 +334178,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutSchemeRegistrationsInput = {
@@ -329162,6 +334223,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutSchemeRegistrationsInput = {
@@ -329195,6 +334257,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type UserUpsertWithoutSchemeSalesInput = {
@@ -329280,6 +334343,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSchemeSalesInput = {
@@ -329355,6 +334420,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type SchemeMasterUpsertWithoutRegistrationsInput = {
@@ -329421,7 +334488,9 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     branch: BranchCreateNestedOneWithoutPaymentsInput
+    bank?: BankCreateNestedOneWithoutPaymentsInput
     customerAdvance?: CustomerAdvanceCreateNestedOneWithoutPaymentsInput
+    schemeRegistration?: SchemeRegistrationCreateNestedOneWithoutPaymentsInput
     customer?: CustomerCreateNestedOneWithoutPaymentsInput
     quotation?: QuotationCreateNestedOneWithoutPaymentsInput
     sale?: SaleCreateNestedOneWithoutPaymentsInput
@@ -329442,8 +334511,10 @@ export namespace Prisma {
     saleId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
   }
 
   export type PaymentCreateOrConnectWithoutSchemeEmisInput = {
@@ -329476,6 +334547,7 @@ export namespace Prisma {
     customerPhotoUrl?: string | null
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
+    payments?: PaymentCreateNestedManyWithoutSchemeRegistrationInput
     branch: BranchCreateNestedOneWithoutSchemeRegistrationsInput
     customer: CustomerCreateNestedOneWithoutSchemeRegistrationsInput
     salesman?: UserCreateNestedOneWithoutSchemeSalesInput
@@ -329512,6 +334584,7 @@ export namespace Prisma {
     customerPhotoUrl?: string | null
     closeOtp?: string | null
     closeOtpExpiresAt?: Date | string | null
+    payments?: PaymentUncheckedCreateNestedManyWithoutSchemeRegistrationInput
   }
 
   export type SchemeRegistrationCreateOrConnectWithoutEmisInput = {
@@ -329571,7 +334644,9 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneRequiredWithoutPaymentsNestedInput
+    bank?: BankUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeRegistration?: SchemeRegistrationUpdateOneWithoutPaymentsNestedInput
     customer?: CustomerUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     sale?: SaleUpdateOneWithoutPaymentsNestedInput
@@ -329592,8 +334667,10 @@ export namespace Prisma {
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type SchemeRegistrationUpsertWithoutEmisInput = {
@@ -329632,6 +334709,7 @@ export namespace Prisma {
     customerPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payments?: PaymentUpdateManyWithoutSchemeRegistrationNestedInput
     branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
     customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
     salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
@@ -329668,6 +334746,7 @@ export namespace Prisma {
     customerPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payments?: PaymentUncheckedUpdateManyWithoutSchemeRegistrationNestedInput
   }
 
   export type SchemeCancellationRequestUpsertWithWhereUniqueWithoutEmiInput = {
@@ -329758,6 +334837,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutSchemeCancelApprovedInput = {
@@ -329833,6 +334914,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutSchemeCancelApprovedInput = {
@@ -329912,6 +334995,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutSchemeCancelRequestedInput = {
@@ -329987,6 +335072,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutSchemeCancelRequestedInput = {
@@ -330113,6 +335200,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSchemeCancelApprovedInput = {
@@ -330188,6 +335277,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUpsertWithoutSchemeCancelRequestedInput = {
@@ -330273,6 +335364,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSchemeCancelRequestedInput = {
@@ -330348,6 +335441,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type SchemeEMIUpsertWithoutCancellationRequestsInput = {
@@ -330417,6 +335512,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -330478,6 +335575,8 @@ export namespace Prisma {
     leads?: LeadCreateNestedManyWithoutBranchInput
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCustomerFeedbackInput = {
@@ -330509,6 +335608,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -330567,6 +335668,8 @@ export namespace Prisma {
     leads?: LeadUncheckedCreateNestedManyWithoutBranchInput
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCustomerFeedbackInput = {
@@ -330604,6 +335707,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutCustomerFeedbackInput = {
@@ -330637,6 +335741,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutCustomerFeedbackInput = {
@@ -330665,6 +335770,7 @@ export namespace Prisma {
     cancelReason?: string | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -330727,6 +335833,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -330838,6 +335945,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutCollectedFeedbackInput = {
@@ -330913,6 +336022,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutCollectedFeedbackInput = {
@@ -330992,6 +336103,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutSalesmanFeedbackInput = {
@@ -331067,6 +336180,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutSalesmanFeedbackInput = {
@@ -331110,6 +336225,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -331171,6 +336288,8 @@ export namespace Prisma {
     leads?: LeadUpdateManyWithoutBranchNestedInput
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCustomerFeedbackInput = {
@@ -331202,6 +336321,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -331260,6 +336381,8 @@ export namespace Prisma {
     leads?: LeadUncheckedUpdateManyWithoutBranchNestedInput
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type CustomerUpsertWithoutCustomerFeedbackInput = {
@@ -331303,6 +336426,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutCustomerFeedbackInput = {
@@ -331336,6 +336460,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type SaleUpsertWithoutCustomerFeedbackInput = {
@@ -331370,6 +336495,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -331432,6 +336558,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -331549,6 +336676,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCollectedFeedbackInput = {
@@ -331624,6 +336753,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUpsertWithoutSalesmanFeedbackInput = {
@@ -331709,6 +336840,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSalesmanFeedbackInput = {
@@ -331784,6 +336917,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BranchCreateWithoutDestinationStockReceiptsInput = {
@@ -331811,6 +336946,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -331872,6 +337009,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutDestinationStockReceiptsInput = {
@@ -331903,6 +337042,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -331961,6 +337102,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutDestinationStockReceiptsInput = {
@@ -331993,6 +337136,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -332054,6 +337199,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSourceStockReceiptsInput = {
@@ -332085,6 +337232,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -332143,6 +337292,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSourceStockReceiptsInput = {
@@ -332268,6 +337419,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutReceivedStockReceiptsInput = {
@@ -332343,6 +337496,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutReceivedStockReceiptsInput = {
@@ -332501,6 +337656,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -332562,6 +337719,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutDestinationStockReceiptsInput = {
@@ -332593,6 +337752,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -332651,6 +337812,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUpsertWithoutSourceStockReceiptsInput = {
@@ -332689,6 +337852,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -332750,6 +337915,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSourceStockReceiptsInput = {
@@ -332781,6 +337948,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -332839,6 +338008,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutStockReceiptsInput = {
@@ -332976,6 +338147,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReceivedStockReceiptsInput = {
@@ -333051,6 +338224,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type SupplierUpsertWithoutStockReceiptsInput = {
@@ -333891,6 +339066,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutApprovedOnlineSalesInput = {
@@ -333966,6 +339143,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutApprovedOnlineSalesInput = {
@@ -334045,6 +339224,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutCreatedOnlineSalesInput = {
@@ -334120,6 +339301,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutCreatedOnlineSalesInput = {
@@ -334152,6 +339335,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -334213,6 +339398,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutOutgoingOnlineSalesInput = {
@@ -334244,6 +339431,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -334302,6 +339491,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutOutgoingOnlineSalesInput = {
@@ -334381,6 +339572,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutReceivedOnlineSalesInput = {
@@ -334456,6 +339649,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutReceivedOnlineSalesInput = {
@@ -334488,6 +339683,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -334549,6 +339746,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutIncomingOnlineSalesInput = {
@@ -334580,6 +339779,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -334638,6 +339839,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutIncomingOnlineSalesInput = {
@@ -334783,6 +339986,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutApprovedOnlineSalesInput = {
@@ -334858,6 +340063,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUpsertWithoutCreatedOnlineSalesInput = {
@@ -334943,6 +340150,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCreatedOnlineSalesInput = {
@@ -335018,6 +340227,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BranchUpsertWithoutOutgoingOnlineSalesInput = {
@@ -335056,6 +340267,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -335117,6 +340330,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutOutgoingOnlineSalesInput = {
@@ -335148,6 +340363,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -335206,6 +340423,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutReceivedOnlineSalesInput = {
@@ -335291,6 +340510,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReceivedOnlineSalesInput = {
@@ -335366,6 +340587,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type BranchUpsertWithoutIncomingOnlineSalesInput = {
@@ -335404,6 +340627,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -335465,6 +340690,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutIncomingOnlineSalesInput = {
@@ -335496,6 +340723,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -335554,6 +340783,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type OnlineSaleItemUpsertWithWhereUniqueWithoutTransferInput = {
@@ -335965,6 +341196,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -336026,6 +341259,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutDestinationOnlineReceiptsInput = {
@@ -336057,6 +341292,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -336115,6 +341352,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutDestinationOnlineReceiptsInput = {
@@ -336147,6 +341386,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -336208,6 +341449,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutSourceOnlineReceiptsInput = {
@@ -336239,6 +341482,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -336297,6 +341542,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutSourceOnlineReceiptsInput = {
@@ -336422,6 +341669,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutOnlineSaleReceivesInput = {
@@ -336497,6 +341746,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutOnlineSaleReceivesInput = {
@@ -336655,6 +341906,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -336716,6 +341969,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutDestinationOnlineReceiptsInput = {
@@ -336747,6 +342002,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -336805,6 +342062,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUpsertWithoutSourceOnlineReceiptsInput = {
@@ -336843,6 +342102,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -336904,6 +342165,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutSourceOnlineReceiptsInput = {
@@ -336935,6 +342198,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -336993,6 +342258,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type JobCardUpsertWithoutOnlineReceiptsInput = {
@@ -337130,6 +342397,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOnlineSaleReceivesInput = {
@@ -337205,6 +342474,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type SupplierUpsertWithoutOnlineReceiptsInput = {
@@ -338003,6 +343274,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutRepairsInput = {
@@ -338036,6 +343308,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutRepairsInput = {
@@ -338068,6 +343341,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -338129,6 +343404,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCustomerRepairsInput = {
@@ -338160,6 +343437,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -338218,6 +343497,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCustomerRepairsInput = {
@@ -338297,6 +343578,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutReceivedRepairsInput = {
@@ -338372,6 +343655,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutReceivedRepairsInput = {
@@ -338459,6 +343744,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutRepairsInput = {
@@ -338492,6 +343778,7 @@ export namespace Prisma {
     wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type BranchUpsertWithoutCustomerRepairsInput = {
@@ -338530,6 +343817,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -338591,6 +343880,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCustomerRepairsInput = {
@@ -338622,6 +343913,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -338680,6 +343973,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type UserUpsertWithoutReceivedRepairsInput = {
@@ -338765,6 +344060,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReceivedRepairsInput = {
@@ -338840,6 +344137,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type CustomerRepairItemUpsertWithWhereUniqueWithoutRepairInput = {
@@ -338902,6 +344201,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -338963,6 +344264,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutHallmarkIssuesInput = {
@@ -338994,6 +344297,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -339052,6 +344357,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutHallmarkIssuesInput = {
@@ -339183,6 +344490,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveCreateNestedManyWithoutReceivedByInput
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutIssuedHallmarksInput = {
@@ -339258,6 +344567,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutReceivedByInput
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutIssuedHallmarksInput = {
@@ -339405,6 +344716,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -339466,6 +344779,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutHallmarkIssuesInput = {
@@ -339497,6 +344812,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -339555,6 +344872,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type SupplierUpsertWithoutHallmarkIssueInput = {
@@ -339698,6 +345017,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveUpdateManyWithoutReceivedByNestedInput
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutIssuedHallmarksInput = {
@@ -339773,6 +345094,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveUncheckedUpdateManyWithoutReceivedByNestedInput
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type HallmarkIssueItemUpsertWithWhereUniqueWithoutIssueInput = {
@@ -340036,6 +345359,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -340097,6 +345422,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutHallmarkReceiptsInput = {
@@ -340128,6 +345455,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -340186,6 +345515,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutHallmarkReceiptsInput = {
@@ -340359,6 +345690,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveCreateNestedManyWithoutReceivedByInput
     receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserUncheckedCreateWithoutReceivedHallmarksInput = {
@@ -340434,6 +345767,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutReceivedByInput
     receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
     issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
   }
 
   export type UserCreateOrConnectWithoutReceivedHallmarksInput = {
@@ -340542,6 +345877,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -340603,6 +345940,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutHallmarkReceiptsInput = {
@@ -340634,6 +345973,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -340692,6 +346033,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type SupplierUpsertWithoutHallmarkReceiptInput = {
@@ -340883,6 +346226,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveUpdateManyWithoutReceivedByNestedInput
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReceivedHallmarksInput = {
@@ -340958,6 +346303,8 @@ export namespace Prisma {
     onlineSaleReceives?: OnlineSaleReceiveUncheckedUpdateManyWithoutReceivedByNestedInput
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type HallmarkReceiptItemUpsertWithWhereUniqueWithoutReceiptInput = {
@@ -341253,6 +346600,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -341314,6 +346663,8 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutExternalIntegrationsInput = {
@@ -341345,6 +346696,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -341403,6 +346756,8 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutBranchInput
     crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutExternalIntegrationsInput = {
@@ -341446,6 +346801,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -341507,6 +346864,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutExternalIntegrationsInput = {
@@ -341538,6 +346897,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -341596,6 +346957,1188 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type CustomerCreateWithoutVoucherOtpRequestsInput = {
+    name: string
+    phone?: string | null
+    email?: string | null
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    pincode?: string | null
+    gstin?: string | null
+    partyType?: string
+    area?: string | null
+    nationality?: string | null
+    community?: string | null
+    language?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutCustomersInput
+    priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    challans?: DeliveryChallanCreateNestedManyWithoutCustomerInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutCustomerInput
+    oldGoldSales?: OldGoldSaleCreateNestedManyWithoutCustomerInput
+    payments?: PaymentCreateNestedManyWithoutCustomerInput
+    quotations?: QuotationCreateNestedManyWithoutCustomerInput
+    sales?: SaleCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutCustomerInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
+    customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
+    repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
+    approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutVoucherOtpRequestsInput = {
+    id?: number
+    name: string
+    phone?: string | null
+    email?: string | null
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    pincode?: string | null
+    gstin?: string | null
+    partyType?: string
+    area?: string | null
+    nationality?: string | null
+    community?: string | null
+    language?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchId?: number | null
+    priceLevelId?: number | null
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutCustomerInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutCustomerInput
+    oldGoldSales?: OldGoldSaleUncheckedCreateNestedManyWithoutCustomerInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutCustomerInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutCustomerInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
+    customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
+    repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
+    approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutVoucherOtpRequestsInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutVoucherOtpRequestsInput, CustomerUncheckedCreateWithoutVoucherOtpRequestsInput>
+  }
+
+  export type BranchCreateWithoutVoucherOtpRequestsInput = {
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: Date | string
+    ownGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: string | null
+    insuranceLogoUrl?: string | null
+    planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
+    calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
+    advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutBranchInput
+    barcodeSetting?: BarcodeSettingCreateNestedOneWithoutBranchInput
+    biometricMachines?: BiometricMachineCreateNestedManyWithoutBranchInput
+    currentFinancialYear?: FinancialYearCreateNestedOneWithoutBranchesInput
+    defaultBank?: BankCreateNestedOneWithoutBranchesInput
+    ledgerBalances?: BranchLedgerBalanceCreateNestedManyWithoutBranchInput
+    customers?: CustomerCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutBranchInput
+    challans?: DeliveryChallanCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutBranchInput
+    oldGoldSales?: OldGoldSaleCreateNestedManyWithoutBranchInput
+    orders?: OrderCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderCreateNestedManyWithoutTargetBranchInput
+    payments?: PaymentCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherCreateNestedManyWithoutBranchInput
+    models?: ProductModelCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnCreateNestedManyWithoutBranchInput
+    quotations?: QuotationCreateNestedManyWithoutBranchInput
+    sales?: SaleCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferCreateNestedManyWithoutToBranchInput
+    stockVerifications?: StockVerificationCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherCreateNestedManyWithoutBranchInput
+    terminals?: TerminalCreateNestedManyWithoutBranchInput
+    users?: UserCreateNestedManyWithoutBranchInput
+    vouchers?: VoucherCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingCreateNestedOneWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelCreateNestedManyWithoutAllowedBranchesInput
+    destinationStockReceipts?: StockReceiptCreateNestedManyWithoutBranchInput
+    sourceStockReceipts?: StockReceiptCreateNestedManyWithoutFromBranchInput
+    outgoingOnlineSales?: OnlineSaleCreateNestedManyWithoutFromBranchInput
+    incomingOnlineSales?: OnlineSaleCreateNestedManyWithoutToBranchInput
+    destinationOnlineReceipts?: OnlineSaleReceiveCreateNestedManyWithoutBranchInput
+    sourceOnlineReceipts?: OnlineSaleReceiveCreateNestedManyWithoutFromBranchInput
+    customerRepairs?: CustomerRepairCreateNestedManyWithoutBranchInput
+    hallmarkIssues?: HallmarkIssueCreateNestedManyWithoutBranchInput
+    hallmarkReceipts?: HallmarkReceiptCreateNestedManyWithoutBranchInput
+    approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutBranchInput
+    products?: ProductCreateNestedManyWithoutBranchInput
+    externalIntegrations?: ExternalIntegrationCreateNestedManyWithoutBranchInput
+    whatsappSetting?: WhatsAppSettingCreateNestedOneWithoutBranchInput
+    posEditRequests?: PosEditRequestCreateNestedManyWithoutBranchInput
+    leads?: LeadCreateNestedManyWithoutBranchInput
+    deals?: DealCreateNestedManyWithoutBranchInput
+    crmTasks?: CRMTaskCreateNestedManyWithoutBranchInput
+    customerFeedback?: CustomerFeedbackCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterCreateNestedManyWithoutAllowedBranchesInput
+  }
+
+  export type BranchUncheckedCreateWithoutVoucherOtpRequestsInput = {
+    id?: number
+    name: string
+    type?: string
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    isActive?: boolean
+    cashLimit?: Decimal | DecimalJsLike | number | string
+    refundLimit?: Decimal | DecimalJsLike | number | string
+    state?: string | null
+    country?: string | null
+    currencySymbol?: string | null
+    defaultBankId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    storeNumber?: string | null
+    gstin?: string | null
+    currentFinancialYearId?: number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: number | null
+    billDate?: Date | string
+    ownGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: string | null
+    insuranceLogoUrl?: string | null
+    planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
+    advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
+    barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
+    barcodeSetting?: BarcodeSettingUncheckedCreateNestedOneWithoutBranchInput
+    biometricMachines?: BiometricMachineUncheckedCreateNestedManyWithoutBranchInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedCreateNestedManyWithoutBranchInput
+    customers?: CustomerUncheckedCreateNestedManyWithoutBranchInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutBranchInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutBranchInput
+    expenses?: ExpenseUncheckedCreateNestedManyWithoutBranchInput
+    jobCards?: JobCardUncheckedCreateNestedManyWithoutBranchInput
+    meltingVouchers?: MeltingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutBranchInput
+    oldGoldSales?: OldGoldSaleUncheckedCreateNestedManyWithoutBranchInput
+    orders?: OrderUncheckedCreateNestedManyWithoutBranchInput
+    receivedOrders?: OrderUncheckedCreateNestedManyWithoutTargetBranchInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutBranchInput
+    polishingVouchers?: PolishingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    models?: ProductModelUncheckedCreateNestedManyWithoutBranchInput
+    productStocks?: ProductStockUncheckedCreateNestedManyWithoutBranchInput
+    productionIssues?: ProductionIssueUncheckedCreateNestedManyWithoutBranchInput
+    productionReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutBranchInput
+    purchases?: PurchaseUncheckedCreateNestedManyWithoutBranchInput
+    purchaseReturns?: PurchaseReturnUncheckedCreateNestedManyWithoutBranchInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutBranchInput
+    sales?: SaleUncheckedCreateNestedManyWithoutBranchInput
+    schemes?: SchemeMasterUncheckedCreateNestedManyWithoutBranchInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutBranchInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutBranchInput
+    outgoingTransfers?: StockTransferUncheckedCreateNestedManyWithoutFromBranchInput
+    incomingTransfers?: StockTransferUncheckedCreateNestedManyWithoutToBranchInput
+    stockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutBranchInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedCreateNestedManyWithoutBranchInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutBranchInput
+    users?: UserUncheckedCreateNestedManyWithoutBranchInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutBranchInput
+    sequences?: VoucherSequenceUncheckedCreateNestedManyWithoutBranchInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedCreateNestedOneWithoutBranchInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutBranchInput
+    allowedCategories?: CategoryUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    allowedModels?: ProductModelUncheckedCreateNestedManyWithoutAllowedBranchesInput
+    destinationStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutBranchInput
+    sourceStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutFromBranchInput
+    outgoingOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutFromBranchInput
+    incomingOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutToBranchInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutBranchInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutFromBranchInput
+    customerRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutBranchInput
+    hallmarkIssues?: HallmarkIssueUncheckedCreateNestedManyWithoutBranchInput
+    hallmarkReceipts?: HallmarkReceiptUncheckedCreateNestedManyWithoutBranchInput
+    approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutBranchInput
+    products?: ProductUncheckedCreateNestedManyWithoutBranchInput
+    externalIntegrations?: ExternalIntegrationUncheckedCreateNestedManyWithoutBranchInput
+    whatsappSetting?: WhatsAppSettingUncheckedCreateNestedOneWithoutBranchInput
+    posEditRequests?: PosEditRequestUncheckedCreateNestedManyWithoutBranchInput
+    leads?: LeadUncheckedCreateNestedManyWithoutBranchInput
+    deals?: DealUncheckedCreateNestedManyWithoutBranchInput
+    crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutBranchInput
+    customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutBranchInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutAllowedBranchesInput
+  }
+
+  export type BranchCreateOrConnectWithoutVoucherOtpRequestsInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutVoucherOtpRequestsInput, BranchUncheckedCreateWithoutVoucherOtpRequestsInput>
+  }
+
+  export type UserCreateWithoutVoucherOtpRequestsRequestedInput = {
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutSalesmanInput
+    deals?: DealCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileCreateNestedOneWithoutUserInput
+    leads?: LeadCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    payrolls?: PayrollCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceCreateNestedManyWithoutUserInput
+    sales?: SaleCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
+    posEditRequestsApproved?: PosEditRequestCreateNestedManyWithoutAdminInput
+    posEditRequestsRequested?: PosEditRequestCreateNestedManyWithoutRequestedByInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
+    notes?: StickyNoteCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
+    verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    vouchers?: VoucherCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestCreateNestedManyWithoutRequestedByInput
+    receivedStockReceipts?: StockReceiptCreateNestedManyWithoutReceivedByInput
+    createdOnlineSales?: OnlineSaleCreateNestedManyWithoutCreatedByInput
+    approvedOnlineSales?: OnlineSaleCreateNestedManyWithoutApprovedByInput
+    receivedOnlineSales?: OnlineSaleCreateNestedManyWithoutReceivedByInput
+    onlineSaleReceives?: OnlineSaleReceiveCreateNestedManyWithoutReceivedByInput
+    receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
+    issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
+    receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestCreateNestedManyWithoutVerifiedByInput
+  }
+
+  export type UserUncheckedCreateWithoutVoucherOtpRequestsRequestedInput = {
+    id?: number
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    branchId?: number | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogUncheckedCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageUncheckedCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutSalesmanInput
+    deals?: DealUncheckedCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileUncheckedCreateNestedOneWithoutUserInput
+    leads?: LeadUncheckedCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestUncheckedCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestUncheckedCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    payrolls?: PayrollUncheckedCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueUncheckedCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemUncheckedCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutUserInput
+    sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    posEditRequestsApproved?: PosEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    posEditRequestsRequested?: PosEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
+    notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceUncheckedCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    receivedStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    createdOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutCreatedByInput
+    approvedOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutApprovedByInput
+    receivedOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutReceivedByInput
+    onlineSaleReceives?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutReceivedByInput
+    receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
+    issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
+    receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedCreateNestedManyWithoutVerifiedByInput
+  }
+
+  export type UserCreateOrConnectWithoutVoucherOtpRequestsRequestedInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutVoucherOtpRequestsRequestedInput, UserUncheckedCreateWithoutVoucherOtpRequestsRequestedInput>
+  }
+
+  export type UserCreateWithoutVoucherOtpRequestsVerifiedInput = {
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutSalesmanInput
+    deals?: DealCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileCreateNestedOneWithoutUserInput
+    leads?: LeadCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestCreateNestedManyWithoutUserInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    payrolls?: PayrollCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceCreateNestedManyWithoutUserInput
+    sales?: SaleCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestCreateNestedManyWithoutRequestedByInput
+    posEditRequestsApproved?: PosEditRequestCreateNestedManyWithoutAdminInput
+    posEditRequestsRequested?: PosEditRequestCreateNestedManyWithoutRequestedByInput
+    schemeSales?: SchemeRegistrationCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogCreateNestedManyWithoutUserInput
+    notes?: StickyNoteCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferCreateNestedManyWithoutCreatedByInput
+    verifiedStockVerifications?: StockVerificationCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherCreateNestedManyWithoutWorkerInput
+    branch?: BranchCreateNestedOneWithoutUsersInput
+    vouchers?: VoucherCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestCreateNestedManyWithoutRequestedByInput
+    receivedStockReceipts?: StockReceiptCreateNestedManyWithoutReceivedByInput
+    createdOnlineSales?: OnlineSaleCreateNestedManyWithoutCreatedByInput
+    approvedOnlineSales?: OnlineSaleCreateNestedManyWithoutApprovedByInput
+    receivedOnlineSales?: OnlineSaleCreateNestedManyWithoutReceivedByInput
+    onlineSaleReceives?: OnlineSaleReceiveCreateNestedManyWithoutReceivedByInput
+    receivedRepairs?: CustomerRepairCreateNestedManyWithoutReceivedByInput
+    issuedHallmarks?: HallmarkIssueCreateNestedManyWithoutIssuedByInput
+    receivedHallmarks?: HallmarkReceiptCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestCreateNestedManyWithoutRequestedByInput
+  }
+
+  export type UserUncheckedCreateWithoutVoucherOtpRequestsVerifiedInput = {
+    id?: number
+    username: string
+    password: string
+    role?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    weekOffDay?: number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: string | null
+    branchId?: number | null
+    incentivePercentage?: Decimal | DecimalJsLike | number | string
+    profileImage?: string | null
+    isOnline?: boolean
+    lastSeen?: Date | string | null
+    lastSessionId?: string | null
+    themeColor?: string | null
+    isActive?: boolean
+    attendance?: AttendanceUncheckedCreateNestedManyWithoutUserInput
+    barcodeHistory?: BarcodeHistoryUncheckedCreateNestedManyWithoutUserInput
+    createdBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutCreatedByInput
+    lockedBarcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutLockedByInput
+    barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutReversalByInput
+    biometricLogs?: BiometricLogUncheckedCreateNestedManyWithoutUserInput
+    crmTasks?: CRMTaskUncheckedCreateNestedManyWithoutAssignedUserInput
+    receivedMessages?: ChatMessageUncheckedCreateNestedManyWithoutReceiverInput
+    sentMessages?: ChatMessageUncheckedCreateNestedManyWithoutSenderInput
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutSalesmanInput
+    deals?: DealUncheckedCreateNestedManyWithoutAssignedUserInput
+    employeeProfile?: EmployeeProfileUncheckedCreateNestedOneWithoutUserInput
+    leads?: LeadUncheckedCreateNestedManyWithoutAssignedUserInput
+    approvedLeaves?: LeaveRequestUncheckedCreateNestedManyWithoutApprovedByInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutUserInput
+    workerMelting?: MeltingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    reviewedMissPunches?: MissPunchRequestUncheckedCreateNestedManyWithoutReviewerInput
+    missPunchRequests?: MissPunchRequestUncheckedCreateNestedManyWithoutUserInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    payrolls?: PayrollUncheckedCreateNestedManyWithoutUserInput
+    workerPolishing?: PolishingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    workerIssues?: ProductionIssueUncheckedCreateNestedManyWithoutWorkerInput
+    workerReceipts?: ProductionReceiptUncheckedCreateNestedManyWithoutWorkerInput
+    lockedItems?: PurchaseItemUncheckedCreateNestedManyWithoutLockedByInput
+    approvedAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutApproverInput
+    salaryAdvances?: SalaryAdvanceUncheckedCreateNestedManyWithoutUserInput
+    sales?: SaleUncheckedCreateNestedManyWithoutSalesmanInput
+    editRequestsApproved?: SaleEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    editRequestsRequested?: SaleEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    posEditRequestsApproved?: PosEditRequestUncheckedCreateNestedManyWithoutAdminInput
+    posEditRequestsRequested?: PosEditRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    schemeSales?: SchemeRegistrationUncheckedCreateNestedManyWithoutSalesmanInput
+    sqlQueryLogs?: SqlQueryLogUncheckedCreateNestedManyWithoutUserInput
+    notes?: StickyNoteUncheckedCreateNestedManyWithoutUserInput
+    receivedTransfers?: StockTransferUncheckedCreateNestedManyWithoutReceivedByInput
+    approvedTransfers?: StockTransferUncheckedCreateNestedManyWithoutApprovedByInput
+    createdTransfers?: StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+    verifiedStockVerifications?: StockVerificationUncheckedCreateNestedManyWithoutVerifiedByInput
+    workerSetting?: StoneSettingVoucherUncheckedCreateNestedManyWithoutWorkerInput
+    vouchers?: VoucherUncheckedCreateNestedManyWithoutCreatorInput
+    wholesaleSales?: WholesaleInvoiceUncheckedCreateNestedManyWithoutSalesmanInput
+    terminals?: TerminalUncheckedCreateNestedManyWithoutUsersInput
+    collectedFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutEmployeeInput
+    salesmanFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutSalesmanInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutAdminInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedCreateNestedManyWithoutRequestedByInput
+    receivedStockReceipts?: StockReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    createdOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutCreatedByInput
+    approvedOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutApprovedByInput
+    receivedOnlineSales?: OnlineSaleUncheckedCreateNestedManyWithoutReceivedByInput
+    onlineSaleReceives?: OnlineSaleReceiveUncheckedCreateNestedManyWithoutReceivedByInput
+    receivedRepairs?: CustomerRepairUncheckedCreateNestedManyWithoutReceivedByInput
+    issuedHallmarks?: HallmarkIssueUncheckedCreateNestedManyWithoutIssuedByInput
+    receivedHallmarks?: HallmarkReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  }
+
+  export type UserCreateOrConnectWithoutVoucherOtpRequestsVerifiedInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutVoucherOtpRequestsVerifiedInput, UserUncheckedCreateWithoutVoucherOtpRequestsVerifiedInput>
+  }
+
+  export type CustomerUpsertWithoutVoucherOtpRequestsInput = {
+    update: XOR<CustomerUpdateWithoutVoucherOtpRequestsInput, CustomerUncheckedUpdateWithoutVoucherOtpRequestsInput>
+    create: XOR<CustomerCreateWithoutVoucherOtpRequestsInput, CustomerUncheckedCreateWithoutVoucherOtpRequestsInput>
+    where?: CustomerWhereInput
+  }
+
+  export type CustomerUpdateToOneWithWhereWithoutVoucherOtpRequestsInput = {
+    where?: CustomerWhereInput
+    data: XOR<CustomerUpdateWithoutVoucherOtpRequestsInput, CustomerUncheckedUpdateWithoutVoucherOtpRequestsInput>
+  }
+
+  export type CustomerUpdateWithoutVoucherOtpRequestsInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    pincode?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: StringFieldUpdateOperationsInput | string
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    community?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutCustomersNestedInput
+    priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutCustomerNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutCustomerNestedInput
+    oldGoldSales?: OldGoldSaleUpdateManyWithoutCustomerNestedInput
+    payments?: PaymentUpdateManyWithoutCustomerNestedInput
+    quotations?: QuotationUpdateManyWithoutCustomerNestedInput
+    sales?: SaleUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutCustomerNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
+    customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
+    repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
+    approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutVoucherOtpRequestsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    pincode?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: StringFieldUpdateOperationsInput | string
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    community?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    priceLevelId?: NullableIntFieldUpdateOperationsInput | number | null
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutCustomerNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutCustomerNestedInput
+    oldGoldSales?: OldGoldSaleUncheckedUpdateManyWithoutCustomerNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutCustomerNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutCustomerNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
+    customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
+    repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
+    approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type BranchUpsertWithoutVoucherOtpRequestsInput = {
+    update: XOR<BranchUpdateWithoutVoucherOtpRequestsInput, BranchUncheckedUpdateWithoutVoucherOtpRequestsInput>
+    create: XOR<BranchCreateWithoutVoucherOtpRequestsInput, BranchUncheckedCreateWithoutVoucherOtpRequestsInput>
+    where?: BranchWhereInput
+  }
+
+  export type BranchUpdateToOneWithWhereWithoutVoucherOtpRequestsInput = {
+    where?: BranchWhereInput
+    data: XOR<BranchUpdateWithoutVoucherOtpRequestsInput, BranchUncheckedUpdateWithoutVoucherOtpRequestsInput>
+  }
+
+  export type BranchUpdateWithoutVoucherOtpRequestsInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    ownGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
+    insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
+    advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
+    barcodeSetting?: BarcodeSettingUpdateOneWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
+    currentFinancialYear?: FinancialYearUpdateOneWithoutBranchesNestedInput
+    defaultBank?: BankUpdateOneWithoutBranchesNestedInput
+    ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    customers?: CustomerUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutBranchNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutBranchNestedInput
+    oldGoldSales?: OldGoldSaleUpdateManyWithoutBranchNestedInput
+    orders?: OrderUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUpdateManyWithoutTargetBranchNestedInput
+    payments?: PaymentUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUpdateManyWithoutBranchNestedInput
+    models?: ProductModelUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUpdateManyWithoutBranchNestedInput
+    sales?: SaleUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUpdateManyWithoutToBranchNestedInput
+    stockVerifications?: StockVerificationUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUpdateManyWithoutBranchNestedInput
+    users?: UserUpdateManyWithoutBranchNestedInput
+    vouchers?: VoucherUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUpdateOneWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUpdateManyWithoutAllowedBranchesNestedInput
+    destinationStockReceipts?: StockReceiptUpdateManyWithoutBranchNestedInput
+    sourceStockReceipts?: StockReceiptUpdateManyWithoutFromBranchNestedInput
+    outgoingOnlineSales?: OnlineSaleUpdateManyWithoutFromBranchNestedInput
+    incomingOnlineSales?: OnlineSaleUpdateManyWithoutToBranchNestedInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUpdateManyWithoutBranchNestedInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUpdateManyWithoutFromBranchNestedInput
+    customerRepairs?: CustomerRepairUpdateManyWithoutBranchNestedInput
+    hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
+    hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
+    approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
+    externalIntegrations?: ExternalIntegrationUpdateManyWithoutBranchNestedInput
+    whatsappSetting?: WhatsAppSettingUpdateOneWithoutBranchNestedInput
+    posEditRequests?: PosEditRequestUpdateManyWithoutBranchNestedInput
+    leads?: LeadUpdateManyWithoutBranchNestedInput
+    deals?: DealUpdateManyWithoutBranchNestedInput
+    crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
+    customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutVoucherOtpRequestsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBankId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    ownGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
+    insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
+    advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
+    barcodeSetting?: BarcodeSettingUncheckedUpdateOneWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    customers?: CustomerUncheckedUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutBranchNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    oldGoldSales?: OldGoldSaleUncheckedUpdateManyWithoutBranchNestedInput
+    orders?: OrderUncheckedUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUncheckedUpdateManyWithoutTargetBranchNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    models?: ProductModelUncheckedUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUncheckedUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutBranchNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUncheckedUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUncheckedUpdateManyWithoutToBranchNestedInput
+    stockVerifications?: StockVerificationUncheckedUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutBranchNestedInput
+    users?: UserUncheckedUpdateManyWithoutBranchNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUncheckedUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedUpdateOneWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    destinationStockReceipts?: StockReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    sourceStockReceipts?: StockReceiptUncheckedUpdateManyWithoutFromBranchNestedInput
+    outgoingOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutFromBranchNestedInput
+    incomingOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutToBranchNestedInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUncheckedUpdateManyWithoutBranchNestedInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUncheckedUpdateManyWithoutFromBranchNestedInput
+    customerRepairs?: CustomerRepairUncheckedUpdateManyWithoutBranchNestedInput
+    hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
+    hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
+    externalIntegrations?: ExternalIntegrationUncheckedUpdateManyWithoutBranchNestedInput
+    whatsappSetting?: WhatsAppSettingUncheckedUpdateOneWithoutBranchNestedInput
+    posEditRequests?: PosEditRequestUncheckedUpdateManyWithoutBranchNestedInput
+    leads?: LeadUncheckedUpdateManyWithoutBranchNestedInput
+    deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
+    crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
+    customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+  }
+
+  export type UserUpsertWithoutVoucherOtpRequestsRequestedInput = {
+    update: XOR<UserUpdateWithoutVoucherOtpRequestsRequestedInput, UserUncheckedUpdateWithoutVoucherOtpRequestsRequestedInput>
+    create: XOR<UserCreateWithoutVoucherOtpRequestsRequestedInput, UserUncheckedCreateWithoutVoucherOtpRequestsRequestedInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutVoucherOtpRequestsRequestedInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutVoucherOtpRequestsRequestedInput, UserUncheckedUpdateWithoutVoucherOtpRequestsRequestedInput>
+  }
+
+  export type UserUpdateWithoutVoucherOtpRequestsRequestedInput = {
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUpdateOneWithoutUserNestedInput
+    leads?: LeadUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUpdateManyWithoutUserNestedInput
+    sales?: SaleUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
+    posEditRequestsApproved?: PosEditRequestUpdateManyWithoutAdminNestedInput
+    posEditRequestsRequested?: PosEditRequestUpdateManyWithoutRequestedByNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
+    verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    vouchers?: VoucherUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUpdateManyWithoutRequestedByNestedInput
+    receivedStockReceipts?: StockReceiptUpdateManyWithoutReceivedByNestedInput
+    createdOnlineSales?: OnlineSaleUpdateManyWithoutCreatedByNestedInput
+    approvedOnlineSales?: OnlineSaleUpdateManyWithoutApprovedByNestedInput
+    receivedOnlineSales?: OnlineSaleUpdateManyWithoutReceivedByNestedInput
+    onlineSaleReceives?: OnlineSaleReceiveUpdateManyWithoutReceivedByNestedInput
+    receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
+    issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
+    receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutVoucherOtpRequestsRequestedInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUncheckedUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUncheckedUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUncheckedUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUncheckedUpdateOneWithoutUserNestedInput
+    leads?: LeadUncheckedUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUncheckedUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUncheckedUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUncheckedUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUncheckedUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUncheckedUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUncheckedUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutUserNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    posEditRequestsApproved?: PosEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    posEditRequestsRequested?: PosEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUncheckedUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    receivedStockReceipts?: StockReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    createdOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+    approvedOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutApprovedByNestedInput
+    receivedOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutReceivedByNestedInput
+    onlineSaleReceives?: OnlineSaleReceiveUncheckedUpdateManyWithoutReceivedByNestedInput
+    receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
+    issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
+    receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
+  }
+
+  export type UserUpsertWithoutVoucherOtpRequestsVerifiedInput = {
+    update: XOR<UserUpdateWithoutVoucherOtpRequestsVerifiedInput, UserUncheckedUpdateWithoutVoucherOtpRequestsVerifiedInput>
+    create: XOR<UserCreateWithoutVoucherOtpRequestsVerifiedInput, UserUncheckedCreateWithoutVoucherOtpRequestsVerifiedInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutVoucherOtpRequestsVerifiedInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutVoucherOtpRequestsVerifiedInput, UserUncheckedUpdateWithoutVoucherOtpRequestsVerifiedInput>
+  }
+
+  export type UserUpdateWithoutVoucherOtpRequestsVerifiedInput = {
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUpdateOneWithoutUserNestedInput
+    leads?: LeadUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUpdateManyWithoutUserNestedInput
+    sales?: SaleUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUpdateManyWithoutRequestedByNestedInput
+    posEditRequestsApproved?: PosEditRequestUpdateManyWithoutAdminNestedInput
+    posEditRequestsRequested?: PosEditRequestUpdateManyWithoutRequestedByNestedInput
+    schemeSales?: SchemeRegistrationUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUpdateManyWithoutCreatedByNestedInput
+    verifiedStockVerifications?: StockVerificationUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUpdateManyWithoutWorkerNestedInput
+    branch?: BranchUpdateOneWithoutUsersNestedInput
+    vouchers?: VoucherUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUpdateManyWithoutRequestedByNestedInput
+    receivedStockReceipts?: StockReceiptUpdateManyWithoutReceivedByNestedInput
+    createdOnlineSales?: OnlineSaleUpdateManyWithoutCreatedByNestedInput
+    approvedOnlineSales?: OnlineSaleUpdateManyWithoutApprovedByNestedInput
+    receivedOnlineSales?: OnlineSaleUpdateManyWithoutReceivedByNestedInput
+    onlineSaleReceives?: OnlineSaleReceiveUpdateManyWithoutReceivedByNestedInput
+    receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
+    issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
+    receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutVoucherOtpRequestsVerifiedInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    weekOffDay?: NullableIntFieldUpdateOperationsInput | number | null
+    allowedModules?: NullableJsonNullValueInput | InputJsonValue
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    incentivePercentage?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    isOnline?: BoolFieldUpdateOperationsInput | boolean
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSessionId?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    attendance?: AttendanceUncheckedUpdateManyWithoutUserNestedInput
+    barcodeHistory?: BarcodeHistoryUncheckedUpdateManyWithoutUserNestedInput
+    createdBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutCreatedByNestedInput
+    lockedBarcodes?: BarcodeMasterUncheckedUpdateManyWithoutLockedByNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutReversalByNestedInput
+    biometricLogs?: BiometricLogUncheckedUpdateManyWithoutUserNestedInput
+    crmTasks?: CRMTaskUncheckedUpdateManyWithoutAssignedUserNestedInput
+    receivedMessages?: ChatMessageUncheckedUpdateManyWithoutReceiverNestedInput
+    sentMessages?: ChatMessageUncheckedUpdateManyWithoutSenderNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutSalesmanNestedInput
+    deals?: DealUncheckedUpdateManyWithoutAssignedUserNestedInput
+    employeeProfile?: EmployeeProfileUncheckedUpdateOneWithoutUserNestedInput
+    leads?: LeadUncheckedUpdateManyWithoutAssignedUserNestedInput
+    approvedLeaves?: LeaveRequestUncheckedUpdateManyWithoutApprovedByNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutUserNestedInput
+    workerMelting?: MeltingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    reviewedMissPunches?: MissPunchRequestUncheckedUpdateManyWithoutReviewerNestedInput
+    missPunchRequests?: MissPunchRequestUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    payrolls?: PayrollUncheckedUpdateManyWithoutUserNestedInput
+    workerPolishing?: PolishingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    workerIssues?: ProductionIssueUncheckedUpdateManyWithoutWorkerNestedInput
+    workerReceipts?: ProductionReceiptUncheckedUpdateManyWithoutWorkerNestedInput
+    lockedItems?: PurchaseItemUncheckedUpdateManyWithoutLockedByNestedInput
+    approvedAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutApproverNestedInput
+    salaryAdvances?: SalaryAdvanceUncheckedUpdateManyWithoutUserNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutSalesmanNestedInput
+    editRequestsApproved?: SaleEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    editRequestsRequested?: SaleEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    barcodeEditRequestsApproved?: BarcodeEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    barcodeEditRequestsRequested?: BarcodeEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    posEditRequestsApproved?: PosEditRequestUncheckedUpdateManyWithoutAdminNestedInput
+    posEditRequestsRequested?: PosEditRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    schemeSales?: SchemeRegistrationUncheckedUpdateManyWithoutSalesmanNestedInput
+    sqlQueryLogs?: SqlQueryLogUncheckedUpdateManyWithoutUserNestedInput
+    notes?: StickyNoteUncheckedUpdateManyWithoutUserNestedInput
+    receivedTransfers?: StockTransferUncheckedUpdateManyWithoutReceivedByNestedInput
+    approvedTransfers?: StockTransferUncheckedUpdateManyWithoutApprovedByNestedInput
+    createdTransfers?: StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+    verifiedStockVerifications?: StockVerificationUncheckedUpdateManyWithoutVerifiedByNestedInput
+    workerSetting?: StoneSettingVoucherUncheckedUpdateManyWithoutWorkerNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutCreatorNestedInput
+    wholesaleSales?: WholesaleInvoiceUncheckedUpdateManyWithoutSalesmanNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutUsersNestedInput
+    collectedFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutEmployeeNestedInput
+    salesmanFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutSalesmanNestedInput
+    schemeCancelApproved?: SchemeCancellationRequestUncheckedUpdateManyWithoutAdminNestedInput
+    schemeCancelRequested?: SchemeCancellationRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    receivedStockReceipts?: StockReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    createdOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+    approvedOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutApprovedByNestedInput
+    receivedOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutReceivedByNestedInput
+    onlineSaleReceives?: OnlineSaleReceiveUncheckedUpdateManyWithoutReceivedByNestedInput
+    receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
+    issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
+    receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
   }
 
   export type AttendanceCreateManyUserInput = {
@@ -341635,6 +348178,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -341673,6 +348221,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -342036,6 +348589,7 @@ export namespace Prisma {
     branchId: number
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -342540,6 +349094,42 @@ export namespace Prisma {
     categoryId?: number | null
   }
 
+  export type VoucherOtpRequestCreateManyRequestedByInput = {
+    id?: number
+    customerId: number
+    branchId: number
+    verifiedById?: number | null
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VoucherOtpRequestCreateManyVerifiedByInput = {
+    id?: number
+    customerId: number
+    branchId: number
+    requestedById: number
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type AttendanceUpdateWithoutUserInput = {
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     checkIn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -342605,6 +349195,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -342656,6 +349251,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -342702,6 +349302,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -342734,6 +349339,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -342785,6 +349395,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -342831,6 +349446,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -343834,6 +350454,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -343895,6 +350516,7 @@ export namespace Prisma {
     branchId?: IntFieldUpdateOperationsInput | number
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -343954,6 +350576,7 @@ export namespace Prisma {
     branchId?: IntFieldUpdateOperationsInput | number
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -344213,6 +350836,7 @@ export namespace Prisma {
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+    payments?: PaymentUpdateManyWithoutSchemeRegistrationNestedInput
     branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
     customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
     scheme?: SchemeMasterUpdateOneRequiredWithoutRegistrationsNestedInput
@@ -344248,6 +350872,7 @@ export namespace Prisma {
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutSchemeRegistrationNestedInput
   }
 
   export type SchemeRegistrationUncheckedUpdateManyWithoutSalesmanInput = {
@@ -345455,6 +352080,112 @@ export namespace Prisma {
     categoryId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
+  export type VoucherOtpRequestUpdateWithoutRequestedByInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutVoucherOtpRequestsNestedInput
+    branch?: BranchUpdateOneRequiredWithoutVoucherOtpRequestsNestedInput
+    verifiedBy?: UserUpdateOneWithoutVoucherOtpRequestsVerifiedNestedInput
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateWithoutRequestedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    customerId?: IntFieldUpdateOperationsInput | number
+    branchId?: IntFieldUpdateOperationsInput | number
+    verifiedById?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    customerId?: IntFieldUpdateOperationsInput | number
+    branchId?: IntFieldUpdateOperationsInput | number
+    verifiedById?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VoucherOtpRequestUpdateWithoutVerifiedByInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutVoucherOtpRequestsNestedInput
+    branch?: BranchUpdateOneRequiredWithoutVoucherOtpRequestsNestedInput
+    requestedBy?: UserUpdateOneRequiredWithoutVoucherOtpRequestsRequestedNestedInput
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateWithoutVerifiedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    customerId?: IntFieldUpdateOperationsInput | number
+    branchId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    customerId?: IntFieldUpdateOperationsInput | number
+    branchId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type AdvancePlanMasterCreateManyBranchInput = {
     id?: number
     planName: string
@@ -345485,6 +352216,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -345714,8 +352450,10 @@ export namespace Prisma {
     customerId?: number | null
     saleId?: number | null
     supplierId?: number | null
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
   }
 
   export type PolishingVoucherCreateManyBranchInput = {
@@ -345874,6 +352612,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -346475,6 +353214,24 @@ export namespace Prisma {
     collectedAt?: Date | string
   }
 
+  export type VoucherOtpRequestCreateManyBranchInput = {
+    id?: number
+    customerId: number
+    requestedById: number
+    verifiedById?: number | null
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type AdvancePlanMasterUpdateWithoutBranchInput = {
     planName?: StringFieldUpdateOperationsInput | string
     advanceFrom?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -346483,6 +353240,7 @@ export namespace Prisma {
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    allowedBranches?: BranchUpdateManyWithoutAllowedAdvancePlansNestedInput
     advances?: CustomerAdvanceUpdateManyWithoutAdvancePlanNestedInput
   }
 
@@ -346495,6 +353253,7 @@ export namespace Prisma {
     isActive?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    allowedBranches?: BranchUncheckedUpdateManyWithoutAllowedAdvancePlansNestedInput
     advances?: CustomerAdvanceUncheckedUpdateManyWithoutAdvancePlanNestedInput
   }
 
@@ -346522,6 +353281,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -346573,6 +353337,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -346619,6 +353388,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -346787,6 +353561,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutBranchInput = {
@@ -346820,6 +353595,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateManyWithoutBranchInput = {
@@ -347281,7 +354057,9 @@ export namespace Prisma {
     paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bank?: BankUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeRegistration?: SchemeRegistrationUpdateOneWithoutPaymentsNestedInput
     customer?: CustomerUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     sale?: SaleUpdateOneWithoutPaymentsNestedInput
@@ -347302,8 +354080,10 @@ export namespace Prisma {
     customerId?: NullableIntFieldUpdateOperationsInput | number | null
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
     schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
@@ -347320,8 +354100,10 @@ export namespace Prisma {
     customerId?: NullableIntFieldUpdateOperationsInput | number | null
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type PolishingVoucherUpdateWithoutBranchInput = {
@@ -347769,6 +354551,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -347830,6 +354613,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -347889,6 +354673,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -348008,6 +354793,7 @@ export namespace Prisma {
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+    payments?: PaymentUpdateManyWithoutSchemeRegistrationNestedInput
     customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
     salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
     scheme?: SchemeMasterUpdateOneRequiredWithoutRegistrationsNestedInput
@@ -348043,6 +354829,7 @@ export namespace Prisma {
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutSchemeRegistrationNestedInput
   }
 
   export type SchemeRegistrationUncheckedUpdateManyWithoutBranchInput = {
@@ -348442,6 +355229,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutBranchInput = {
@@ -348517,6 +355306,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutBranchInput = {
@@ -349939,6 +356730,96 @@ export namespace Prisma {
     collectedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AdvancePlanMasterUpdateWithoutAllowedBranchesInput = {
+    planName?: StringFieldUpdateOperationsInput | string
+    advanceFrom?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    advanceTo?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    days?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutAdvancePlansNestedInput
+    advances?: CustomerAdvanceUpdateManyWithoutAdvancePlanNestedInput
+  }
+
+  export type AdvancePlanMasterUncheckedUpdateWithoutAllowedBranchesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    planName?: StringFieldUpdateOperationsInput | string
+    advanceFrom?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    advanceTo?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    days?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    advances?: CustomerAdvanceUncheckedUpdateManyWithoutAdvancePlanNestedInput
+  }
+
+  export type AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    planName?: StringFieldUpdateOperationsInput | string
+    advanceFrom?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    advanceTo?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    days?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VoucherOtpRequestUpdateWithoutBranchInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutVoucherOtpRequestsNestedInput
+    requestedBy?: UserUpdateOneRequiredWithoutVoucherOtpRequestsRequestedNestedInput
+    verifiedBy?: UserUpdateOneWithoutVoucherOtpRequestsVerifiedNestedInput
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateWithoutBranchInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    customerId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    verifiedById?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateManyWithoutBranchInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    customerId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    verifiedById?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ModuleFormulaCreateManyProfileInput = {
     id?: number
     moduleName: string
@@ -349975,6 +356856,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
   }
 
   export type ModuleFormulaUpdateWithoutProfileInput = {
@@ -350025,6 +356908,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
@@ -350086,6 +356971,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCalculationProfileInput = {
@@ -350116,6 +357003,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -350175,6 +357064,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutCalculationProfileInput = {
@@ -350205,6 +357096,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type OrderItemCreateManyOrderInput = {
@@ -350373,8 +357266,10 @@ export namespace Prisma {
     saleId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
   }
 
   export type QuotationCreateManyCustomerInput = {
@@ -350419,6 +357314,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -350565,6 +357461,24 @@ export namespace Prisma {
     boardRate?: Decimal | DecimalJsLike | number | string
     remarks?: string | null
     status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type VoucherOtpRequestCreateManyCustomerInput = {
+    id?: number
+    branchId: number
+    requestedById: number
+    verifiedById?: number | null
+    status?: string
+    otp: string
+    expiresAt: Date | string
+    amount?: Decimal | DecimalJsLike | number | string | null
+    weight?: Decimal | DecimalJsLike | number | string | null
+    metalRate?: Decimal | DecimalJsLike | number | string | null
+    dueDate?: Date | string | null
+    planName?: string | null
+    identifiers?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -350796,7 +357710,9 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneRequiredWithoutPaymentsNestedInput
+    bank?: BankUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeRegistration?: SchemeRegistrationUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     sale?: SaleUpdateOneWithoutPaymentsNestedInput
     supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
@@ -350816,8 +357732,10 @@ export namespace Prisma {
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
     schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
@@ -350834,8 +357752,10 @@ export namespace Prisma {
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type QuotationUpdateWithoutCustomerInput = {
@@ -350916,6 +357836,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -350977,6 +357898,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -351036,6 +357958,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -351091,6 +358014,7 @@ export namespace Prisma {
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+    payments?: PaymentUpdateManyWithoutSchemeRegistrationNestedInput
     branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
     salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
     scheme?: SchemeMasterUpdateOneRequiredWithoutRegistrationsNestedInput
@@ -351126,6 +358050,7 @@ export namespace Prisma {
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutSchemeRegistrationNestedInput
   }
 
   export type SchemeRegistrationUncheckedUpdateManyWithoutCustomerInput = {
@@ -351432,6 +358357,59 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type VoucherOtpRequestUpdateWithoutCustomerInput = {
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneRequiredWithoutVoucherOtpRequestsNestedInput
+    requestedBy?: UserUpdateOneRequiredWithoutVoucherOtpRequestsRequestedNestedInput
+    verifiedBy?: UserUpdateOneWithoutVoucherOtpRequestsVerifiedNestedInput
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateWithoutCustomerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    branchId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    verifiedById?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VoucherOtpRequestUncheckedUpdateManyWithoutCustomerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    branchId?: IntFieldUpdateOperationsInput | number
+    requestedById?: IntFieldUpdateOperationsInput | number
+    verifiedById?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    otp?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    weight?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalRate?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    planName?: NullableStringFieldUpdateOperationsInput | string | null
+    identifiers?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type TaxFreeTransactionCreateManyTouristInput = {
     id?: number
     invoiceId: number
@@ -351488,8 +358466,10 @@ export namespace Prisma {
     customerId?: number | null
     saleId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
   }
 
   export type PurchaseCreateManySupplierInput = {
@@ -351665,7 +358645,9 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneRequiredWithoutPaymentsNestedInput
+    bank?: BankUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeRegistration?: SchemeRegistrationUpdateOneWithoutPaymentsNestedInput
     customer?: CustomerUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     sale?: SaleUpdateOneWithoutPaymentsNestedInput
@@ -351685,8 +358667,10 @@ export namespace Prisma {
     customerId?: NullableIntFieldUpdateOperationsInput | number | null
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
     schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
@@ -351703,8 +358687,10 @@ export namespace Prisma {
     customerId?: NullableIntFieldUpdateOperationsInput | number | null
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type PurchaseUpdateWithoutSupplierInput = {
@@ -352739,6 +359725,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -352800,6 +359788,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutAllowedCategoriesInput = {
@@ -352831,6 +359821,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -352889,6 +359881,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutAllowedCategoriesInput = {
@@ -352920,6 +359914,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type HallmarkIssueUpdateWithoutCategoryInput = {
@@ -353285,6 +360281,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -353605,6 +360606,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -353655,6 +360661,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -353701,6 +360712,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -355020,6 +362036,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -355101,6 +362122,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -355151,6 +362177,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -355197,6 +362228,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -355387,6 +362423,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -355445,6 +362486,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -355495,6 +362541,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -355541,6 +362592,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -355653,6 +362709,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -355685,8 +362746,10 @@ export namespace Prisma {
     customerId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
   }
 
   export type SaleEditRequestCreateManySaleInput = {
@@ -355770,6 +362833,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -355821,6 +362889,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -355867,6 +362940,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -355896,7 +362974,9 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneRequiredWithoutPaymentsNestedInput
+    bank?: BankUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeRegistration?: SchemeRegistrationUpdateOneWithoutPaymentsNestedInput
     customer?: CustomerUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
@@ -355916,8 +362996,10 @@ export namespace Prisma {
     customerId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
     schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
@@ -355934,8 +363016,10 @@ export namespace Prisma {
     customerId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type SaleEditRequestUpdateWithoutSaleInput = {
@@ -356266,7 +363350,9 @@ export namespace Prisma {
     saleId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
   }
 
   export type QuotationItemCreateManyQuotationInput = {
@@ -356291,7 +363377,9 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneRequiredWithoutPaymentsNestedInput
+    bank?: BankUpdateOneWithoutPaymentsNestedInput
     customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeRegistration?: SchemeRegistrationUpdateOneWithoutPaymentsNestedInput
     customer?: CustomerUpdateOneWithoutPaymentsNestedInput
     sale?: SaleUpdateOneWithoutPaymentsNestedInput
     supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
@@ -356312,7 +363400,9 @@ export namespace Prisma {
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
     schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
@@ -356330,7 +363420,9 @@ export namespace Prisma {
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type QuotationItemUpdateWithoutQuotationInput = {
@@ -357753,6 +364845,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
   }
 
   export type BranchUpdateWithoutCurrentFinancialYearInput = {
@@ -357780,6 +364874,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -357841,6 +364937,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCurrentFinancialYearInput = {
@@ -357871,6 +364969,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -357930,6 +365030,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutCurrentFinancialYearInput = {
@@ -357960,6 +365062,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type DeliveryChallanItemCreateManyChallanInput = {
@@ -358021,6 +365125,8 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean | null
+    oldAutoCalculation?: boolean | null
+    settlementApproval?: boolean
   }
 
   export type CompanyProfileCreateManyBankInput = {
@@ -358052,6 +365158,25 @@ export namespace Prisma {
     defaultConv?: Decimal | DecimalJsLike | number | string
   }
 
+  export type PaymentCreateManyBankInput = {
+    id?: number
+    type: string
+    amount: Decimal | DecimalJsLike | number | string
+    mode?: string
+    reference?: string | null
+    description?: string | null
+    paymentDate?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customerId?: number | null
+    saleId?: number | null
+    supplierId?: number | null
+    branchId: number
+    quotationId?: number | null
+    customerAdvanceId?: number | null
+    schemeRegistrationId?: number | null
+  }
+
   export type BranchUpdateWithoutDefaultBankInput = {
     name?: StringFieldUpdateOperationsInput | string
     type?: StringFieldUpdateOperationsInput | string
@@ -358077,6 +365202,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -358138,6 +365265,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutDefaultBankInput = {
@@ -358168,6 +365297,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -358227,6 +365358,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutDefaultBankInput = {
@@ -358257,6 +365390,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type CompanyProfileUpdateWithoutBankInput = {
@@ -358345,6 +365480,64 @@ export namespace Prisma {
     defaultConv?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
   }
 
+  export type PaymentUpdateWithoutBankInput = {
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    mode?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneRequiredWithoutPaymentsNestedInput
+    customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    schemeRegistration?: SchemeRegistrationUpdateOneWithoutPaymentsNestedInput
+    customer?: CustomerUpdateOneWithoutPaymentsNestedInput
+    quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
+    sale?: SaleUpdateOneWithoutPaymentsNestedInput
+    supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
+    schemeEmis?: SchemeEMIUpdateManyWithoutPaymentNestedInput
+  }
+
+  export type PaymentUncheckedUpdateWithoutBankInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    mode?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customerId?: NullableIntFieldUpdateOperationsInput | number | null
+    saleId?: NullableIntFieldUpdateOperationsInput | number | null
+    supplierId?: NullableIntFieldUpdateOperationsInput | number | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    quotationId?: NullableIntFieldUpdateOperationsInput | number | null
+    customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
+  }
+
+  export type PaymentUncheckedUpdateManyWithoutBankInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    mode?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customerId?: NullableIntFieldUpdateOperationsInput | number | null
+    saleId?: NullableIntFieldUpdateOperationsInput | number | null
+    supplierId?: NullableIntFieldUpdateOperationsInput | number | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    quotationId?: NullableIntFieldUpdateOperationsInput | number | null
+    customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
   export type SaleCreateManyTerminalInput = {
     id?: number
     invoiceNumber: string
@@ -358370,6 +365563,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: number | null
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
@@ -358419,6 +365613,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -358481,6 +365676,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -358540,6 +365736,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     transactionTypeId?: NullableIntFieldUpdateOperationsInput | number | null
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -358640,6 +365837,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutTerminalsInput = {
@@ -358715,6 +365914,8 @@ export namespace Prisma {
     receivedRepairs?: CustomerRepairUncheckedUpdateManyWithoutReceivedByNestedInput
     issuedHallmarks?: HallmarkIssueUncheckedUpdateManyWithoutIssuedByNestedInput
     receivedHallmarks?: HallmarkReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+    voucherOtpRequestsRequested?: VoucherOtpRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+    voucherOtpRequestsVerified?: VoucherOtpRequestUncheckedUpdateManyWithoutVerifiedByNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutTerminalsInput = {
@@ -358755,6 +365956,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -358882,6 +366088,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -358932,6 +366143,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -358978,6 +366194,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -359160,6 +366381,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -359221,6 +366444,8 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutAllowedModelsInput = {
@@ -359252,6 +366477,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -359310,6 +366537,8 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
     crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    allowedAdvancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutAllowedModelsInput = {
@@ -359341,6 +366570,8 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type ProductUpdateWithoutProductModelsInput = {
@@ -359917,6 +367148,7 @@ export namespace Prisma {
     salesmanId?: number | null
     incentiveAmount?: Decimal | DecimalJsLike | number | string
     oldGoldAmount?: Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: Decimal | DecimalJsLike | number | string
     cgstAmount?: Decimal | DecimalJsLike | number | string
     sgstAmount?: Decimal | DecimalJsLike | number | string
@@ -360103,6 +367335,7 @@ export namespace Prisma {
     cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -360165,6 +367398,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -360224,6 +367458,7 @@ export namespace Prisma {
     salesmanId?: NullableIntFieldUpdateOperationsInput | number | null
     incentiveAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     oldGoldAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    redeemedVouchers?: NullableJsonNullValueInput | InputJsonValue
     taxableAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     cgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     sgstAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -361375,6 +368610,11 @@ export namespace Prisma {
     touch?: Decimal | DecimalJsLike | number | string | null
     touchCode?: string | null
     stoneCharge?: Decimal | DecimalJsLike | number | string | null
+    metalCost?: Decimal | DecimalJsLike | number | string | null
+    makingCost?: Decimal | DecimalJsLike | number | string | null
+    stoneCost?: Decimal | DecimalJsLike | number | string | null
+    platinumCost?: Decimal | DecimalJsLike | number | string | null
+    otherCost?: Decimal | DecimalJsLike | number | string | null
     priceSpec?: string | null
     mcPercent?: Decimal | DecimalJsLike | number | string | null
     mcPerGram?: Decimal | DecimalJsLike | number | string | null
@@ -361426,6 +368666,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -361476,6 +368721,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -361522,6 +368772,11 @@ export namespace Prisma {
     touch?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     touchCode?: NullableStringFieldUpdateOperationsInput | string | null
     stoneCharge?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    metalCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    makingCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    stoneCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    platinumCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceSpec?: NullableStringFieldUpdateOperationsInput | string | null
     mcPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     mcPerGram?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -362223,6 +369478,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutPriceLevelInput = {
@@ -362256,6 +369512,7 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateManyWithoutPriceLevelInput = {
@@ -362681,6 +369938,224 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type BranchUpdateWithoutAllowedAdvancePlansInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    ownGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
+    insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
+    calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
+    advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUpdateManyWithoutBranchNestedInput
+    barcodeSetting?: BarcodeSettingUpdateOneWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUpdateManyWithoutBranchNestedInput
+    currentFinancialYear?: FinancialYearUpdateOneWithoutBranchesNestedInput
+    defaultBank?: BankUpdateOneWithoutBranchesNestedInput
+    ledgerBalances?: BranchLedgerBalanceUpdateManyWithoutBranchNestedInput
+    customers?: CustomerUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutBranchNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutBranchNestedInput
+    oldGoldSales?: OldGoldSaleUpdateManyWithoutBranchNestedInput
+    orders?: OrderUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUpdateManyWithoutTargetBranchNestedInput
+    payments?: PaymentUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUpdateManyWithoutBranchNestedInput
+    models?: ProductModelUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUpdateManyWithoutBranchNestedInput
+    sales?: SaleUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUpdateManyWithoutToBranchNestedInput
+    stockVerifications?: StockVerificationUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUpdateManyWithoutBranchNestedInput
+    users?: UserUpdateManyWithoutBranchNestedInput
+    vouchers?: VoucherUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUpdateOneWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUpdateManyWithoutAllowedBranchesNestedInput
+    destinationStockReceipts?: StockReceiptUpdateManyWithoutBranchNestedInput
+    sourceStockReceipts?: StockReceiptUpdateManyWithoutFromBranchNestedInput
+    outgoingOnlineSales?: OnlineSaleUpdateManyWithoutFromBranchNestedInput
+    incomingOnlineSales?: OnlineSaleUpdateManyWithoutToBranchNestedInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUpdateManyWithoutBranchNestedInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUpdateManyWithoutFromBranchNestedInput
+    customerRepairs?: CustomerRepairUpdateManyWithoutBranchNestedInput
+    hallmarkIssues?: HallmarkIssueUpdateManyWithoutBranchNestedInput
+    hallmarkReceipts?: HallmarkReceiptUpdateManyWithoutBranchNestedInput
+    approvalVouchers?: ApprovalVoucherUpdateManyWithoutBranchNestedInput
+    products?: ProductUpdateManyWithoutBranchNestedInput
+    externalIntegrations?: ExternalIntegrationUpdateManyWithoutBranchNestedInput
+    whatsappSetting?: WhatsAppSettingUpdateOneWithoutBranchNestedInput
+    posEditRequests?: PosEditRequestUpdateManyWithoutBranchNestedInput
+    leads?: LeadUpdateManyWithoutBranchNestedInput
+    deals?: DealUpdateManyWithoutBranchNestedInput
+    crmTasks?: CRMTaskUpdateManyWithoutBranchNestedInput
+    customerFeedback?: CustomerFeedbackUpdateManyWithoutBranchNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutAllowedAdvancePlansInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBankId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    ownGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
+    insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
+    advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
+    barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
+    barcodeSetting?: BarcodeSettingUncheckedUpdateOneWithoutBranchNestedInput
+    biometricMachines?: BiometricMachineUncheckedUpdateManyWithoutBranchNestedInput
+    ledgerBalances?: BranchLedgerBalanceUncheckedUpdateManyWithoutBranchNestedInput
+    customers?: CustomerUncheckedUpdateManyWithoutBranchNestedInput
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutBranchNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutBranchNestedInput
+    expenses?: ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+    jobCards?: JobCardUncheckedUpdateManyWithoutBranchNestedInput
+    meltingVouchers?: MeltingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    oldGoldSales?: OldGoldSaleUncheckedUpdateManyWithoutBranchNestedInput
+    orders?: OrderUncheckedUpdateManyWithoutBranchNestedInput
+    receivedOrders?: OrderUncheckedUpdateManyWithoutTargetBranchNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutBranchNestedInput
+    polishingVouchers?: PolishingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    models?: ProductModelUncheckedUpdateManyWithoutBranchNestedInput
+    productStocks?: ProductStockUncheckedUpdateManyWithoutBranchNestedInput
+    productionIssues?: ProductionIssueUncheckedUpdateManyWithoutBranchNestedInput
+    productionReceipts?: ProductionReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    purchases?: PurchaseUncheckedUpdateManyWithoutBranchNestedInput
+    purchaseReturns?: PurchaseReturnUncheckedUpdateManyWithoutBranchNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutBranchNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutBranchNestedInput
+    schemes?: SchemeMasterUncheckedUpdateManyWithoutBranchNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutBranchNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutBranchNestedInput
+    outgoingTransfers?: StockTransferUncheckedUpdateManyWithoutFromBranchNestedInput
+    incomingTransfers?: StockTransferUncheckedUpdateManyWithoutToBranchNestedInput
+    stockVerifications?: StockVerificationUncheckedUpdateManyWithoutBranchNestedInput
+    stoneSettingVouchers?: StoneSettingVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    terminals?: TerminalUncheckedUpdateManyWithoutBranchNestedInput
+    users?: UserUncheckedUpdateManyWithoutBranchNestedInput
+    vouchers?: VoucherUncheckedUpdateManyWithoutBranchNestedInput
+    sequences?: VoucherSequenceUncheckedUpdateManyWithoutBranchNestedInput
+    weighingScaleSetting?: WeighingScaleSettingUncheckedUpdateOneWithoutBranchNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutBranchNestedInput
+    allowedCategories?: CategoryUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    allowedModels?: ProductModelUncheckedUpdateManyWithoutAllowedBranchesNestedInput
+    destinationStockReceipts?: StockReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    sourceStockReceipts?: StockReceiptUncheckedUpdateManyWithoutFromBranchNestedInput
+    outgoingOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutFromBranchNestedInput
+    incomingOnlineSales?: OnlineSaleUncheckedUpdateManyWithoutToBranchNestedInput
+    destinationOnlineReceipts?: OnlineSaleReceiveUncheckedUpdateManyWithoutBranchNestedInput
+    sourceOnlineReceipts?: OnlineSaleReceiveUncheckedUpdateManyWithoutFromBranchNestedInput
+    customerRepairs?: CustomerRepairUncheckedUpdateManyWithoutBranchNestedInput
+    hallmarkIssues?: HallmarkIssueUncheckedUpdateManyWithoutBranchNestedInput
+    hallmarkReceipts?: HallmarkReceiptUncheckedUpdateManyWithoutBranchNestedInput
+    approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutBranchNestedInput
+    products?: ProductUncheckedUpdateManyWithoutBranchNestedInput
+    externalIntegrations?: ExternalIntegrationUncheckedUpdateManyWithoutBranchNestedInput
+    whatsappSetting?: WhatsAppSettingUncheckedUpdateOneWithoutBranchNestedInput
+    posEditRequests?: PosEditRequestUncheckedUpdateManyWithoutBranchNestedInput
+    leads?: LeadUncheckedUpdateManyWithoutBranchNestedInput
+    deals?: DealUncheckedUpdateManyWithoutBranchNestedInput
+    crmTasks?: CRMTaskUncheckedUpdateManyWithoutBranchNestedInput
+    customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutBranchNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
+  }
+
+  export type BranchUncheckedUpdateManyWithoutAllowedAdvancePlansInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    cashLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    refundLimit?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    currencySymbol?: NullableStringFieldUpdateOperationsInput | string | null
+    defaultBankId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    storeNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    currentFinancialYearId?: NullableIntFieldUpdateOperationsInput | number | null
+    invoiceSettings?: NullableJsonNullValueInput | InputJsonValue
+    calculationProfileId?: NullableIntFieldUpdateOperationsInput | number | null
+    billDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    ownGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    otherGoldCashPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    finessDeductPercent?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    insuranceLimit?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
+    insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    planetTaxEnabled?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    settlementApproval?: BoolFieldUpdateOperationsInput | boolean
+  }
+
   export type CustomerAdvanceUpdateWithoutAdvancePlanInput = {
     advanceNumber?: StringFieldUpdateOperationsInput | string
     advanceDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -362765,7 +370240,9 @@ export namespace Prisma {
     saleId?: number | null
     supplierId?: number | null
     branchId: number
+    bankId?: number | null
     quotationId?: number | null
+    schemeRegistrationId?: number | null
   }
 
   export type PaymentUpdateWithoutCustomerAdvanceInput = {
@@ -362778,6 +370255,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     branch?: BranchUpdateOneRequiredWithoutPaymentsNestedInput
+    bank?: BankUpdateOneWithoutPaymentsNestedInput
+    schemeRegistration?: SchemeRegistrationUpdateOneWithoutPaymentsNestedInput
     customer?: CustomerUpdateOneWithoutPaymentsNestedInput
     quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
     sale?: SaleUpdateOneWithoutPaymentsNestedInput
@@ -362799,7 +370278,9 @@ export namespace Prisma {
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
     schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
   }
 
@@ -362817,7 +370298,9 @@ export namespace Prisma {
     saleId?: NullableIntFieldUpdateOperationsInput | number | null
     supplierId?: NullableIntFieldUpdateOperationsInput | number | null
     branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
     quotationId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeRegistrationId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type MeltingVoucherCreateManyJobCardInput = {
@@ -363480,6 +370963,7 @@ export namespace Prisma {
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emis?: SchemeEMIUpdateManyWithoutRegistrationNestedInput
+    payments?: PaymentUpdateManyWithoutSchemeRegistrationNestedInput
     branch?: BranchUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
     customer?: CustomerUpdateOneRequiredWithoutSchemeRegistrationsNestedInput
     salesman?: UserUpdateOneWithoutSchemeSalesNestedInput
@@ -363515,6 +370999,7 @@ export namespace Prisma {
     closeOtp?: NullableStringFieldUpdateOperationsInput | string | null
     closeOtpExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emis?: SchemeEMIUncheckedUpdateManyWithoutRegistrationNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutSchemeRegistrationNestedInput
   }
 
   export type SchemeRegistrationUncheckedUpdateManyWithoutSchemeInput = {
@@ -363563,6 +371048,25 @@ export namespace Prisma {
     status?: string
   }
 
+  export type PaymentCreateManySchemeRegistrationInput = {
+    id?: number
+    type: string
+    amount: Decimal | DecimalJsLike | number | string
+    mode?: string
+    reference?: string | null
+    description?: string | null
+    paymentDate?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customerId?: number | null
+    saleId?: number | null
+    supplierId?: number | null
+    branchId: number
+    bankId?: number | null
+    quotationId?: number | null
+    customerAdvanceId?: number | null
+  }
+
   export type SchemeEMIUpdateWithoutRegistrationInput = {
     emiNumber?: IntFieldUpdateOperationsInput | number
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
@@ -363607,6 +371111,64 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     receiptNumber?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type PaymentUpdateWithoutSchemeRegistrationInput = {
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    mode?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneRequiredWithoutPaymentsNestedInput
+    bank?: BankUpdateOneWithoutPaymentsNestedInput
+    customerAdvance?: CustomerAdvanceUpdateOneWithoutPaymentsNestedInput
+    customer?: CustomerUpdateOneWithoutPaymentsNestedInput
+    quotation?: QuotationUpdateOneWithoutPaymentsNestedInput
+    sale?: SaleUpdateOneWithoutPaymentsNestedInput
+    supplier?: SupplierUpdateOneWithoutPaymentsNestedInput
+    schemeEmis?: SchemeEMIUpdateManyWithoutPaymentNestedInput
+  }
+
+  export type PaymentUncheckedUpdateWithoutSchemeRegistrationInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    mode?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customerId?: NullableIntFieldUpdateOperationsInput | number | null
+    saleId?: NullableIntFieldUpdateOperationsInput | number | null
+    supplierId?: NullableIntFieldUpdateOperationsInput | number | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
+    quotationId?: NullableIntFieldUpdateOperationsInput | number | null
+    customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
+    schemeEmis?: SchemeEMIUncheckedUpdateManyWithoutPaymentNestedInput
+  }
+
+  export type PaymentUncheckedUpdateManyWithoutSchemeRegistrationInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    type?: StringFieldUpdateOperationsInput | string
+    amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    mode?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customerId?: NullableIntFieldUpdateOperationsInput | number | null
+    saleId?: NullableIntFieldUpdateOperationsInput | number | null
+    supplierId?: NullableIntFieldUpdateOperationsInput | number | null
+    branchId?: IntFieldUpdateOperationsInput | number
+    bankId?: NullableIntFieldUpdateOperationsInput | number | null
+    quotationId?: NullableIntFieldUpdateOperationsInput | number | null
+    customerAdvanceId?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type SchemeCancellationRequestCreateManyEmiInput = {
@@ -365155,6 +372717,10 @@ export namespace Prisma {
      * @deprecated Use AMLAuditLogDefaultArgs instead
      */
     export type AMLAuditLogArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = AMLAuditLogDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use VoucherOtpRequestDefaultArgs instead
+     */
+    export type VoucherOtpRequestArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = VoucherOtpRequestDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

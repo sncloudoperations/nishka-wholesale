@@ -119,6 +119,7 @@ model Branch {
   barcodePrinter            String?
   insuranceLogoUrl          String?
   planetTaxEnabled          Boolean?              @default(false)
+  oldAutoCalculation        Boolean?              @default(false)
   
   calculationProfile        CalculationProfile?   @relation(fields: [calculationProfileId], references: [id])
   advancePlans              AdvancePlanMaster[]
@@ -182,6 +183,7 @@ model Branch {
   deals                     Deal[]
   crmTasks                  CRMTask[]
   customerFeedback          CustomerFeedback[]
+  allowedAdvancePlans       AdvancePlanMaster[]   @relation("AdvancePlanAllowedBranches")
 }
 
 model CalculationProfile {
@@ -605,6 +607,7 @@ model Sale {
   salesmanId          Int?
   incentiveAmount     Decimal            @default(0) @db.Decimal(10, 2)
   oldGoldAmount       Decimal            @default(0) @db.Decimal(15, 2)
+  redeemedVouchers    Json?
   transactionTypeId   Int?
   taxableAmount       Decimal            @default(0) @db.Decimal(10, 2)
   cgstAmount          Decimal            @default(0) @db.Decimal(10, 2)
@@ -751,10 +754,14 @@ model Payment {
   saleId            Int?
   supplierId        Int?
   branchId          Int
+  bankId            Int?
   quotationId       Int?
-  customerAdvanceId Int?
-  branch            Branch           @relation(fields: [branchId], references: [id])
-  customerAdvance   CustomerAdvance? @relation(fields: [customerAdvanceId], references: [id])
+  customerAdvanceId    Int?
+  schemeRegistrationId Int?
+  branch               Branch              @relation(fields: [branchId], references: [id])
+  bank                 Bank?               @relation(fields: [bankId], references: [id])
+  customerAdvance      CustomerAdvance?    @relation(fields: [customerAdvanceId], references: [id])
+  schemeRegistration   SchemeRegistration? @relation(fields: [schemeRegistrationId], references: [id])
   customer          Customer?        @relation(fields: [customerId], references: [id])
   quotation         Quotation?       @relation(fields: [quotationId], references: [id])
   sale              Sale?            @relation(fields: [saleId], references: [id])
@@ -1360,6 +1367,7 @@ model Bank {
   updatedAt       DateTime         @updatedAt
   branches        Branch[]
   companyProfiles CompanyProfile[]
+  payments        Payment[]
 }
 
 model WhatsAppSetting {
@@ -1683,6 +1691,11 @@ model BarcodeMaster {
   touch            Decimal?            @db.Decimal(10, 3)
   touchCode        String?
   stoneCharge      Decimal?            @default(0) @db.Decimal(10, 2)
+  metalCost        Decimal?            @default(0) @db.Decimal(15, 2)
+  makingCost       Decimal?            @default(0) @db.Decimal(15, 2)
+  stoneCost        Decimal?            @default(0) @db.Decimal(15, 2)
+  platinumCost     Decimal?            @default(0) @db.Decimal(15, 2)
+  otherCost        Decimal?            @default(0) @db.Decimal(15, 2)
   priceSpec        String?
   mcPercent        Decimal?            @default(0) @db.Decimal(5, 2)
   mcPerGram        Decimal?            @default(0) @db.Decimal(10, 2)
@@ -2632,8 +2645,9 @@ model AdvancePlanMaster {
   branchId    Int?
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
-  branch      Branch?           @relation(fields: [branchId], references: [id])
-  advances    CustomerAdvance[]
+  branch          Branch?           @relation(fields: [branchId], references: [id])
+  allowedBranches Branch[]          @relation("AdvancePlanAllowedBranches")
+  advances        CustomerAdvance[]
 }
 
 model CustomerAdvance {
@@ -2877,6 +2891,7 @@ model SchemeRegistration {
   nomineeRelation  String?
   customerPhotoUrl String?
   emis             SchemeEMI[]
+  payments         Payment[]
   branch           Branch       @relation(fields: [branchId], references: [id])
   customer         Customer     @relation(fields: [customerId], references: [id])
   salesman         User?        @relation(fields: [salesmanId], references: [id])

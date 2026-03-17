@@ -381,20 +381,21 @@ h2 {
 
 /* Custom Professional Scrollbar */
 .thin-scrollbar::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
   /* Slightly wider for visibility */
-  height: 8px;
+  height: 10px;
 }
 
 .thin-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+  background: #f1f5f9; /* slate-100 */
+  border-radius: 10px;
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb {
   background: #94a3b8;
-  /* slate-400 (was 300) */
+  /* slate-400 */
   border-radius: 20px;
-  border: 1px solid transparent;
+  border: 2px solid #f1f5f9;
   /* Padding around thumb */
   background-clip: content-box;
 }

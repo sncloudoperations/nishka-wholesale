@@ -3,12 +3,13 @@ import React, { useState, useEffect } from 'react';
 import { FiPlus, FiTrash2, FiX } from 'react-icons/fi';
 import { FaBalanceScale, FaMoneyBillWave, FaExchangeAlt } from 'react-icons/fa';
 import { useTheme } from '@/context/ThemeContext';
+import TableSearchableSelect from '@/components/TableSearchableSelect';
 
-export default function OldGoldModal({ isOpen, onClose, onSave, initialItems = [], initialMode = 'EXCHANGE', boardRate = 0 }) {
+export default function OldGoldModal({ isOpen, onClose, onSave, initialItems = [], initialMode = 'EXCHANGE', boardRate = 0, products = [] }) {
     const { theme } = useTheme();
     const primary = theme?.primaryColor || '#2563eb';
 
-    const emptyRow = () => ({ description: '', grossWeight: '', stoneWeight: '', netWeight: '', touch: '', rate: boardRate || 0, amount: 0, pureWeight: 0 });
+    const emptyRow = () => ({ productId: '', description: '', grossWeight: '', stoneWeight: '', netWeight: '', touch: '', rate: boardRate || 0, amount: 0, pureWeight: 0 });
 
     const [mode, setMode] = useState(initialMode); // 'EXCHANGE' | 'CASH'
     const [rows, setRows] = useState(initialItems?.length > 0 ? initialItems : [emptyRow()]);
@@ -22,6 +23,7 @@ export default function OldGoldModal({ isOpen, onClose, onSave, initialItems = [
 
     const addRow = () => {
         setRows(prev => [...prev, {
+            productId: '',
             description: '',
             grossWeight: '',
             stoneWeight: '',
@@ -70,6 +72,7 @@ export default function OldGoldModal({ isOpen, onClose, onSave, initialItems = [
     const totalNetWeight = rows.reduce((acc, r) => acc + (parseFloat(r.netWeight) || 0), 0);
 
     const isExchange = mode === 'EXCHANGE';
+    const oldGoldProducts = products.filter(p => p.isOldStock === true);
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
@@ -121,6 +124,7 @@ export default function OldGoldModal({ isOpen, onClose, onSave, initialItems = [
                     <table className="w-full text-left border-collapse">
                         <thead className="sticky top-0 z-10">
                             <tr style={{ backgroundColor: `${primary}08` }}>
+                                <th className="p-2 text-[10px] font-black text-slate-400 uppercase tracking-wider w-48">Product</th>
                                 <th className="p-2 text-[10px] font-black text-slate-400 uppercase tracking-wider">Description</th>
                                 <th className="p-2 text-[10px] font-black text-slate-400 uppercase tracking-wider text-right w-24">Gross Wt</th>
                                 <th className="p-2 text-[10px] font-black text-slate-400 uppercase tracking-wider text-right w-24">Stone Wt</th>
@@ -135,6 +139,41 @@ export default function OldGoldModal({ isOpen, onClose, onSave, initialItems = [
                             {rows.map((row, i) => (
                                 <tr key={i} className="border-b border-slate-100 hover:bg-slate-50/50 transition-colors">
                                     <td className="p-2">
+                                        <div className="h-9 w-full">
+                                            <TableSearchableSelect
+                                                options={oldGoldProducts}
+                                                value={row.productId || ''}
+                                                onChange={(val, opt) => {
+                                                    setRows(prev => {
+                                                        const newRows = [...prev];
+                                                        const r = { ...newRows[i], productId: val };
+                                                        if (opt) {
+                                                            r.description = opt.name || r.description;
+                                                            r.touch = opt.touch || opt.baseTouch || r.touch;
+                                                            
+                                                            const gWt = parseFloat(r.grossWeight || 0);
+                                                            const sWt = parseFloat(r.stoneWeight || 0);
+                                                            const nWt = Math.max(0, gWt - sWt);
+                                                            const touch = parseFloat(r.touch || 0);
+                                                            r.pureWeight = ((nWt * touch) / 100).toFixed(3);
+                                                        }
+                                                        newRows[i] = r;
+                                                        return newRows;
+                                                    });
+                                                }}
+                                                placeholder="Select Product"
+                                                labelField="name"
+                                                valueField="id"
+                                                columns={[
+                                                    { label: 'Product Name', key: 'name', width: '200px' },
+                                                    { label: 'Category', key: 'category.name', width: '120px' }
+                                                ]}
+                                                variant="compact"
+                                                fixed={true}
+                                            />
+                                        </div>
+                                    </td>
+                                    <td className="p-2">
                                         <input
                                             className="w-full h-9 text-xs border border-slate-200 rounded-lg px-2 font-bold outline-none transition-all focus:ring-1"
                                             style={{ '--tw-ring-color': primary }}
@@ -142,7 +181,7 @@ export default function OldGoldModal({ isOpen, onClose, onSave, initialItems = [
                                             onBlur={e => e.target.style.borderColor = ''}
                                             value={row.description}
                                             onChange={(e) => updateRow(i, 'description', e.target.value)}
-                                            placeholder="e.g. Old Chain, Ring..."
+                                            placeholder="Notes / Desc."
                                         />
                                     </td>
                                     {['grossWeight', 'stoneWeight'].map(field => (

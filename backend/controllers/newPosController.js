@@ -6,6 +6,7 @@ const StockService = require('../services/stockService');
 const JewelleryValuationEngine = require('../utils/jewelleryValuationEngine');
 const FinancePostingEngine = require('../utils/financePostingEngine');
 const VoucherPostingService = require('../services/voucherPostingService');
+const { getIO } = require('../utils/socket');
 
 // Helper to record history
 const recordBarcodeHistory = async (tx, barcodeId, action, details, userId) => {
@@ -182,6 +183,20 @@ exports.createSale = async (req, res) => {
             const rOff = parseFloat(req.body.roundOffAmount || 0) || 0;
             const finalTotal = totalAmount + rOff;
 
+            // --- Robust Validation ---
+            const isReturn = transType.name.toLowerCase().includes('return');
+            if (!isReturn) {
+                if (finalTotal < 0) {
+                    throw new Error(`Invalid Grand Total: ${finalTotal}. Redemptions cannot exceed the bill value.`);
+                }
+                
+                // Ensure at least one valid board rate or specific rate was used
+                const validRateItems = items.filter(i => (parseFloat(i.boardRate) > 0 || parseFloat(boardRate) > 0 || (i.productId && metalPrices.some(mp => mp.purity === i.purity))));
+                if (validRateItems.length === 0 && processedItems.every(pi => pi.total === 0)) {
+                   throw new Error("Board Rate or Metal Rate is required for all products in a sale.");
+                }
+            }
+
             let sale;
             const saleData = {
                 customerId: customerId ? parseInt(customerId) : null,
@@ -218,8 +233,8 @@ exports.createSale = async (req, res) => {
 
                 if (!existingSale) throw new Error("Existing sale not found");
 
-                // If editing a COMPLETED sale, we must REVERT previous impacts (Stock & Accounts)
-                if (existingSale.status === 'COMPLETED') {
+                // If editing a COMPLETED or APPROVED sale, we must REVERT previous impacts (Stock & Accounts)
+                if (existingSale.status === 'COMPLETED' || existingSale.status === 'APPROVED') {
 
                     // 1. Revert Stock
                     const oldIsReturn = existingSale.transactionType?.name === 'Sales Return';
@@ -231,12 +246,14 @@ exports.createSale = async (req, res) => {
                         });
                     }
 
-                    // 2. Revert Payments & Vouchers
-                    await tx.payment.deleteMany({ where: { saleId: existingId } });
-                    await tx.voucher.updateMany({
-                        where: { reference: existingSale.invoiceNumber },
-                        data: { status: 'CANCELLED', reference: `${existingSale.invoiceNumber}-REV-${Date.now()}` }
-                    });
+                    // 2. Revert Payments & Vouchers (Only if COMPLETED, as APPROVED might not have payments yet)
+                    if (existingSale.status === 'COMPLETED') {
+                        await tx.payment.deleteMany({ where: { saleId: existingId } });
+                        await tx.voucher.updateMany({
+                            where: { reference: existingSale.invoiceNumber },
+                            data: { status: 'CANCELLED', reference: `${existingSale.invoiceNumber}-REV-${Date.now()}` }
+                        });
+                    }
                 }
 
                 // Unlock previous barcodes before updating
@@ -354,8 +371,8 @@ exports.createSale = async (req, res) => {
                 }
             }
 
-            // 5. Stock & Ledger Impact (ONLY IF COMPLETED)
-            if (saleStatus === 'COMPLETED') {
+            // 5. Stock & Ledger Impact (ONLY IF COMPLETED or APPROVED)
+            if (saleStatus === 'COMPLETED' || saleStatus === 'APPROVED') {
                 await processStockAndLedger(tx, sale, processedItems, transType, req.user?.id || 1);
             }
 
@@ -506,6 +523,29 @@ exports.finalizeSale = async (req, res) => {
             });
 
             const finalDiscount = parseFloat(discountAmount || 0);
+
+            // Revert previous impact if moving from APPROVED to COMPLETED to avoid double deduction
+            if (sale.status === 'APPROVED') {
+                const oldIsReturn = sale.transactionType?.name === 'Sales Return';
+                const oldInvoiceNumber = sale.invoiceNumber;
+
+                // 1. Revert Stock
+                for (const item of sale.items) {
+                    await tx.productStock.upsert({
+                        where: { branchId_productId: { branchId: sale.branchId, productId: item.productId } },
+                        update: { quantity: oldIsReturn ? { decrement: item.quantity } : { increment: item.quantity } },
+                        create: { branchId: sale.branchId, productId: item.productId, quantity: oldIsReturn ? -item.quantity : item.quantity }
+                    });
+                }
+
+                // 2. Revert Ledger Postings (Journal Entries)
+                // We use the temporary invoiceNumber that was used during Approval
+                if (oldInvoiceNumber) {
+                    await tx.journalEntry.deleteMany({
+                        where: { voucher: { reference: oldInvoiceNumber } }
+                    });
+                }
+            }
 
             // Calculate total paid from multi-payment or single
             let totalPaid = parseFloat(paidAmount || 0);
@@ -1154,6 +1194,423 @@ exports.getSaleById = async (req, res) => {
 
         res.json(sale);
     } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+const NodeCache = require('node-cache');
+const redemptionOtpStore = new NodeCache({ stdTTL: 600, checkperiod: 60 });
+const whatsappUtils = require('../utils/whatsappUtils');
+
+/**
+ * Handle redemption of advances and schemes during sale finalization
+ */
+async function processRedemptions(tx, sale, redemptions, userId) {
+    if (!redemptions || !Array.isArray(redemptions)) return;
+
+    for (const v of redemptions) {
+        try {
+            if (v.type === 'advance') {
+                const advance = await tx.customerAdvance.findUnique({ where: { id: parseInt(v.id) } });
+                if (!advance) {
+                    console.warn(`[Redemption] Advance ID ${v.id} not found`);
+                    continue;
+                }
+
+                const redemptionAmount = parseFloat(v.amount || 0);
+                if (redemptionAmount <= 0) continue;
+
+                // Create a Payment record linked to the advance to track usage
+                await tx.payment.create({
+                    data: {
+                        type: 'DEBIT',
+                        amount: redemptionAmount,
+                        mode: 'SALE_REDEMPTION',
+                        reference: sale.invoiceNumber,
+                        paymentDate: new Date(),
+                        customerId: sale.customerId,
+                        customerAdvanceId: advance.id,
+                        branchId: sale.branchId,
+                        description: `Redeemed against Sale Invoice #${sale.invoiceNumber}`
+                    }
+                });
+
+                // Update advance balance
+                // balanceAmount represents the redeemable portion
+                const newBalanceAmount = parseFloat(advance.balanceAmount || 0) - redemptionAmount;
+
+                await tx.customerAdvance.update({
+                    where: { id: advance.id },
+                    data: {
+                        balanceAmount: newBalanceAmount,
+                        status: newBalanceAmount <= 0.01 ? 'CLOSED' : 'OPEN',
+                        remarks: (advance.remarks || '') + ` | Redeemed ₹${redemptionAmount} against INV ${sale.invoiceNumber}`
+                    }
+                });
+            } else if (v.type === 'scheme') {
+                const reg = await tx.schemeRegistration.findUnique({ where: { id: parseInt(v.id) } });
+                if (!reg) {
+                    console.warn(`[Redemption] Scheme Registration ID ${v.id} not found`);
+                    continue;
+                }
+
+                const redemptionAmount = parseFloat(v.amount || 0);
+
+                // Create a Payment record for scheme usage
+                await tx.payment.create({
+                    data: {
+                        type: 'DEBIT',
+                        amount: redemptionAmount,
+                        mode: 'SCHEME_REDEMPTION',
+                        reference: sale.invoiceNumber,
+                        paymentDate: new Date(),
+                        customerId: sale.customerId,
+                        schemeRegistrationId: reg.id,
+                        branchId: sale.branchId,
+                        description: `Scheme Redemption: ${reg.accountNumber} against INV ${sale.invoiceNumber}`
+                    }
+                });
+
+                // Close the scheme registration
+                await tx.schemeRegistration.update({
+                    where: { id: reg.id },
+                    data: {
+                        status: 'CLOSED',
+                        remarks: (reg.remarks || '') + ` | Fully Redeemed against Sale Invoice #${sale.invoiceNumber}`
+                    }
+                });
+            }
+        } catch (err) {
+            console.error(`[Redemption Error] Failed to process voucher ${v.id}:`, err);
+            throw new Error(`Failed to process voucher redemption: ${err.message}`);
+        }
+    }
+}
+
+// Generate OTP for Voucher Redemption
+exports.generateRedemptionOtp = async (req, res) => {
+    try {
+        const { customerId } = req.body;
+        
+        if (!customerId) return res.status(400).json({ error: 'Customer ID is required' });
+
+        const customer = await prisma.customer.findUnique({
+            where: { id: parseInt(customerId) }
+        });
+
+        if (!customer) return res.status(404).json({ error: 'Customer not found' });
+
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+        const branchId = parseInt(req.body.branchId || req.user.branchId || 1); 
+        const forceManagementCheck = req.body.forceManagement === true;
+        const selectedManagementUserId = req.body.selectedManagementUserId ? parseInt(req.body.selectedManagementUserId) : null;
+        
+        const key = String(customer.id).trim();
+        redemptionOtpStore.set(key, { otp, expiresAt });
+        console.log(`[OTP DEBUG] Generated OTP for key: ${key}, OTP: ${otp}, ExpiresAt: ${new Date(expiresAt).toISOString()}`);
+
+        // Create persistent record for history
+        const otpRequest = await prisma.voucherOtpRequest.create({
+            data: {
+                customerId: parseInt(customerId),
+                branchId: parseInt(branchId),
+                requestedById: req.user.id,
+                status: 'PENDING',
+                otp: otp,
+                expiresAt: new Date(expiresAt),
+                amount: req.body.summary?.totalRedeemedAmount ? parseFloat(req.body.summary.totalRedeemedAmount) : null,
+                weight: req.body.summary?.totalRedeemedWeight ? parseFloat(req.body.summary.totalRedeemedWeight) : null,
+                metalRate: req.body.summary?.metalRate ? parseFloat(req.body.summary.metalRate) : null,
+                dueDate: req.body.summary?.dueDate ? new Date(req.body.summary.dueDate) : null,
+                planName: req.body.summary?.planName || null,
+                identifiers: req.body.summary?.redemptionIdentifiers || null
+            }
+        });
+
+        if (!customer.phone || forceManagementCheck) {
+            let userWhereClause = { branchId: parseInt(branchId) };
+            
+            let managementUsers = [];
+            
+            if (selectedManagementUserId) {
+                // Fetch specific user if provided
+                const specificUser = await prisma.user.findUnique({
+                    where: { id: parseInt(selectedManagementUserId) },
+                    select: { id: true, name: true, username: true }
+                });
+                if (specificUser) managementUsers = [specificUser];
+            } else {
+                // Broad search for HO/Branch Management ONLY
+                managementUsers = await prisma.user.findMany({
+                    where: {
+                        branchId: { in: [parseInt(branchId), 1] },
+                        employeeProfile: {
+                            department: {
+                                name: {
+                                    equals: 'Management',
+                                    mode: 'insensitive'
+                                }
+                            }
+                        }
+                    },
+                    select: { id: true, name: true, username: true }
+                });
+            }
+
+            console.log(`[OTP DEBUG] Found ${managementUsers.length} management users. IDs:`, managementUsers.map(u => u.id));
+
+            if (managementUsers.length === 0) {
+                console.log(`[OTP DEBUG] Found 0 potential approvers for branch ${branchId}. selectedManagementUserId: ${selectedManagementUserId}`);
+                const reason = forceManagementCheck ? "You chose to send OTP to management, but no Management users exist in this branch." : "Customer has no phone number, and no Management users exist in this branch to receive the OTP."
+                return res.status(400).json({ error: reason });
+            }
+
+            // Fetch Branch Name
+            const branch = await prisma.branch.findUnique({
+                where: { id: branchId },
+                select: { name: true }
+            });
+
+            // Create Internal Chat Messages containing the OTP
+            const chatMessages = managementUsers.map(mgmtUser => ({
+                senderId: req.user.id,
+                receiverId: mgmtUser.id,
+                message: JSON.stringify({
+                    __type: 'VOUCHER_REDEMPTION_OTP',
+                    requestId: otpRequest.id,
+                    customerName: customer.name,
+                    otp: otp,
+                    expiresAt: expiresAt,
+                    metalRate: req.body.summary?.metalRate || null,
+                    branchName: branch?.name || 'Main Branch',
+                    advanceDate: req.body.summary?.advanceDate || null,
+                    ...(req.body.summary || {})
+                }),
+                isRead: false,
+                createdAt: new Date()
+            }));
+
+            await prisma.chatMessage.createMany({
+                data: chatMessages
+            });
+
+            console.log(`[OTP DEBUG] Created ${chatMessages.length} chat messages for managers.`);
+
+            // Emit socket events for real-time delivery
+            try {
+                const io = getIO();
+                console.log(`[OTP DEBUG] Found ${managementUsers.length} management users. IDs:`, managementUsers.map(u => u.id));
+
+                // Notify each receiver
+                chatMessages.forEach(msg => {
+                    io.to(`user_${msg.receiverId}`).emit("receive_message", {
+                        ...msg,
+                        id: Date.now() + Math.random(), // Temporary ID for UI
+                        isRead: false
+                    });
+                    console.log(`[OTP DEBUG] Emitted socket event to user_${msg.receiverId}`);
+                });
+
+                // ALSO notify the sender themselves so their chat window updates immediately
+                io.to(`user_${req.user.id}`).emit("receive_message", {
+                    ...chatMessages[0], // Use one of the messages as template
+                    receiverId: chatMessages[0].receiverId, // Specifically show who it was sent to
+                    id: Date.now() + Math.random(),
+                    isRead: true // Sender's own sent message is "read" by them
+                });
+                console.log(`[OTP DEBUG] Emitted socket event back to sender user_${req.user.id}`);
+            } catch (socketErr) {
+                console.warn("[OTP SOCKET ERROR] Failed to emit socket event:", socketErr.message);
+            }
+
+            return res.json({ message: forceManagementCheck ? 'OTP sent internally to Management chat as requested.' : 'Customer has no phone number. OTP sent internally to Management chat.' });
+        }
+
+        // Customer has phone, proceed with WhatsApp
+        await whatsappUtils.sendTemplateMessage('schemeCloseOtp', customer.phone, {
+            customer_name: customer.name,
+            account_number: 'Voucher Redemption',
+            otp: otp
+        }, branchId);
+
+        res.json({ message: 'OTP sent successfully to customer whatsapp' });
+    } catch (error) {
+        console.error('Generate Redemption OTP Error:', error);
+        res.status(500).json({ error: error.message || 'Error executing OTP generation' });
+    }
+};
+
+// Verify OTP for Voucher Redemption
+exports.verifyRedemptionOtp = async (req, res) => {
+    try {
+        const { customerId, otp } = req.body;
+        console.log(`[OTP DEBUG] Verify attempt for customer: ${customerId}, OTP: ${otp}`);
+
+        if (!customerId || !otp) {
+            return res.status(400).json({ error: 'Customer ID and OTP are required' });
+        }
+
+        const parsedCustomerId = parseInt(customerId);
+        if (isNaN(parsedCustomerId)) {
+            return res.status(400).json({ error: 'Invalid Customer ID format' });
+        }
+
+        const key = String(customerId).trim();
+        const record = redemptionOtpStore.get(key);
+        
+        if (!record) {
+            console.log(`[OTP DEBUG] No record found in store for key: ${key}. Keys present:`, redemptionOtpStore.keys());
+            return res.status(400).json({ error: 'Invalid or expired OTP' });
+        }
+
+        // Safe logging for debugging
+        const expiryInfo = record.expiresAt ? new Date(record.expiresAt).toISOString() : 'MISSING';
+        console.log(`[OTP DEBUG] Record found: Expected=${record.otp}, Received=${otp}, ExpiresAt=${expiryInfo}`);
+
+        if (!record.expiresAt || Date.now() > record.expiresAt) {
+            console.log(`[OTP DEBUG] OTP expired for key: ${key}`);
+            redemptionOtpStore.delete(key);
+            return res.status(400).json({ error: 'OTP has expired' });
+        }
+
+        if (String(record.otp) !== String(otp)) {
+            console.log(`[OTP DEBUG] OTP mismatch for key: ${key}`);
+            return res.status(400).json({ error: 'Incorrect OTP' });
+        }
+
+        // OTP Valid - Persistent mapping
+        try {
+            const latestRequest = await prisma.voucherOtpRequest.findFirst({
+                where: {
+                    customerId: parsedCustomerId,
+                    otp: String(otp),
+                    status: 'PENDING'
+                },
+                orderBy: { createdAt: 'desc' }
+            });
+
+            if (latestRequest) {
+                const verifiedById = req.user?.id || null;
+                await prisma.voucherOtpRequest.update({
+                    where: { id: latestRequest.id },
+                    data: {
+                        status: 'VERIFIED',
+                        verifiedById: verifiedById
+                    }
+                });
+            }
+        } catch (dbErr) {
+            console.error('[OTP DB ERROR] Failed to update request status:', dbErr);
+            // We still proceed since the in-memory check passed
+        }
+
+        // Clean up
+        console.log(`[OTP DEBUG] Success for key: ${key}`);
+        redemptionOtpStore.delete(key);
+        res.json({ success: true, message: 'OTP verified successfully' });
+    } catch (error) {
+        console.error('Verify Redemption OTP Error:', error);
+        res.status(500).json({ 
+            error: 'Internal Server Error during OTP verification',
+            details: process.env.NODE_ENV === 'development' ? error.message : undefined 
+        });
+    }
+};
+
+exports.getManagementUsers = async (req, res) => {
+    try {
+        const { branchId } = req.params;
+        const managementUsers = await prisma.user.findMany({
+            where: {
+                branchId: { in: [parseInt(branchId), 1] },
+                employeeProfile: {
+                    department: {
+                        name: {
+                            equals: 'Management',
+                            mode: 'insensitive'
+                        }
+                    }
+                }
+            },
+            select: { 
+                id: true, 
+                name: true, 
+                username: true, 
+                role: true,
+                profileImage: true
+            }
+        });
+
+        res.json(managementUsers);
+    } catch (error) {
+        console.error("Error fetching management users:", error);
+        res.status(500).json({ error: "Failed to fetch management users" });
+    }
+};
+
+exports.getOtpApprovalHistory = async (req, res) => {
+    try {
+        const { status, dateFrom, dateTo, search, branchId } = req.query;
+        const user = req.user;
+
+        const where = {};
+
+        // Role-based scoping
+        if (user.role !== 'admin') {
+            where.requestedById = user.id;
+        } else if (user.branchId) {
+            where.branchId = parseInt(user.branchId);
+        } else if (branchId) {
+            where.branchId = parseInt(branchId);
+        }
+
+        if (status && status !== 'ALL') {
+            where.status = status;
+        }
+
+        if (dateFrom || dateTo) {
+            where.createdAt = {};
+            if (dateFrom) where.createdAt.gte = new Date(dateFrom);
+            if (dateTo) {
+                const end = new Date(dateTo);
+                end.setHours(23, 59, 59, 999);
+                where.createdAt.lte = end;
+            }
+        }
+
+        if (search) {
+            where.OR = [
+                { customer: { name: { contains: search, mode: 'insensitive' } } },
+                { identifiers: { contains: search, mode: 'insensitive' } }
+            ];
+        }
+
+        const records = await prisma.voucherOtpRequest.findMany({
+            where,
+            orderBy: { createdAt: 'desc' },
+            include: {
+                customer: { select: { id: true, name: true } },
+                requestedBy: { select: { id: true, name: true, username: true } },
+                verifiedBy: { select: { id: true, name: true, username: true } },
+                branch: { select: { id: true, name: true } }
+            }
+        });
+
+        // HIDDEN OTP: EXCLUDE FROM RESPONSE & HANDLE EXPIRED STATUS ON THE FLY
+        const now = new Date();
+        const safeRecords = records.map(rec => {
+            let status = rec.status;
+            if (status === 'PENDING' && new Date(rec.expiresAt) < now) {
+                status = 'EXPIRED';
+            }
+            const { otp, ...rest } = rec;
+            return { ...rest, status };
+        });
+
+        res.json(safeRecords);
+    } catch (error) {
+        console.error('getOtpApprovalHistory error:', error);
         res.status(500).json({ error: error.message });
     }
 };

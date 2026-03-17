@@ -3,9 +3,9 @@ import api from '@/lib/api';
 import {
     FiSearch, FiCalendar, FiFilter, FiClock, FiCheckCircle,
     FiXCircle, FiAlertCircle, FiRefreshCw, FiChevronLeft, FiFileText,
-    FiUser, FiShield
+    FiUser, FiShield, FiKey
 } from 'react-icons/fi';
-import { MdEditNote } from 'react-icons/md';
+import { MdEditNote, MdOutlineVpnKey } from 'react-icons/md';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-toastify';
 import Link from 'next/link';
@@ -14,7 +14,7 @@ import moment from 'moment';
 const STATUS_OPTIONS = [
     { label: 'All', value: 'ALL' },
     { label: 'Pending', value: 'PENDING' },
-    { label: 'Approved', value: 'APPROVED' },
+    { label: 'Approved/Verified', value: 'APPROVED' }, // Shared label
     { label: 'Rejected', value: 'REJECTED' },
     { label: 'Consumed', value: 'CONSUMED' },
 ];
@@ -22,11 +22,19 @@ const STATUS_OPTIONS = [
 const STATUS_BADGE = {
     PENDING: { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', icon: FiAlertCircle },
     APPROVED: { bg: 'bg-green-50', text: 'text-green-700', border: 'border-green-200', icon: FiCheckCircle },
+    VERIFIED: { bg: 'bg-green-50', text: 'text-green-700', border: 'border-green-200', icon: FiCheckCircle },
     REJECTED: { bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200', icon: FiXCircle },
     CONSUMED: { bg: 'bg-slate-50', text: 'text-slate-600', border: 'border-slate-200', icon: FiCheckCircle },
+    EXPIRED: { bg: 'bg-slate-50', text: 'text-slate-400', border: 'border-slate-200', icon: FiClock },
 };
 
+const TABS = [
+    { id: 'EDITS', label: 'Invoice Edits', icon: FiFileText },
+    { id: 'OTPS', label: 'Voucher OTPs', icon: FiKey },
+];
+
 export default function ApprovalHistory() {
+    const [activeTab, setActiveTab] = useState('EDITS');
     const [records, setRecords] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filters, setFilters] = useState({
@@ -38,18 +46,31 @@ export default function ApprovalHistory() {
 
     useEffect(() => {
         fetchHistory();
-    }, []);
+    }, [activeTab]);
 
-    const fetchHistory = async (override) => {
+    const fetchHistory = async (overrideFilters) => {
         setLoading(true);
         try {
-            const f = override || filters;
+            const f = overrideFilters || filters;
             const params = new URLSearchParams();
-            if (f.status && f.status !== 'ALL') params.append('status', f.status);
+            
+            // Map 'APPROVED' filter to 'VERIFIED' if in OTPS tab
+            let statusFilter = f.status;
+            if (activeTab === 'OTPS' && statusFilter === 'APPROVED') {
+                params.append('status', 'VERIFIED');
+            } else if (statusFilter && statusFilter !== 'ALL') {
+                params.append('status', statusFilter);
+            }
+
             if (f.dateFrom) params.append('dateFrom', f.dateFrom);
             if (f.dateTo) params.append('dateTo', f.dateTo);
             if (f.search) params.append('search', f.search);
-            const { data } = await api.get(`/sales/approval-history?${params.toString()}`);
+
+            const endpoint = activeTab === 'OTPS' 
+                ? '/new-pos/sales/otp-approval-history' 
+                : '/sales/approval-history';
+
+            const { data } = await api.get(`${endpoint}?${params.toString()}`);
             setRecords(data);
         } catch (err) {
             console.error(err);
@@ -101,38 +122,58 @@ export default function ApprovalHistory() {
                                 <MdEditNote className="text-amber-500" size={26} />
                                 Approval History
                             </h1>
-                            <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mt-0.5">
-                                Invoice edit request log
+                            <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mt-0.5 text-ellipsis overflow-hidden whitespace-nowrap max-w-[300px]">
+                                {activeTab === 'EDITS' ? 'Invoice edit request log' : 'Voucher OTP approval log'}
                             </p>
                         </div>
                     </div>
 
-                    <button
-                        onClick={() => fetchHistory()}
-                        disabled={loading}
-                        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 font-bold text-sm hover:shadow-sm transition-all active:scale-95 disabled:opacity-50"
-                    >
-                        <FiRefreshCw className={loading ? 'animate-spin' : ''} size={15} />
-                        Refresh
-                    </button>
+                    <div className="flex items-center gap-3">
+                        {/* Tabs */}
+                        <div className="bg-white p-1 rounded-2xl border border-slate-200 flex shadow-sm">
+                            {TABS.map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                                        activeTab === tab.id 
+                                        ? 'bg-slate-900 text-white shadow-md' 
+                                        : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'
+                                    }`}
+                                >
+                                    <tab.icon size={14} />
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        <button
+                            onClick={() => fetchHistory()}
+                            disabled={loading}
+                            className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 font-bold text-sm hover:shadow-sm transition-all active:scale-95 disabled:opacity-50"
+                        >
+                            <FiRefreshCw className={loading ? 'animate-spin' : ''} size={15} />
+                            Refresh
+                        </button>
+                    </div>
                 </div>
 
                 {/* Filters */}
-                <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mb-6">
+                <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mb-6 transition-all">
                     <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
 
-                        {/* Invoice Search */}
+                        {/* Search */}
                         <div className="space-y-1.5">
                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                                <FiSearch size={10} /> Invoice No.
+                                <FiSearch size={10} /> {activeTab === 'EDITS' ? 'Invoice No.' : 'Customer / ID'}
                             </label>
                             <input
                                 type="text"
                                 name="search"
                                 value={filters.search}
                                 onChange={handleChange}
-                                placeholder="Search invoice..."
-                                className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-amber-400/20 transition-all"
+                                placeholder={activeTab === 'EDITS' ? "Search invoice..." : "Search customer/vouchers..."}
+                                className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-amber-400/20 transition-all placeholder:text-slate-300"
                             />
                         </div>
 
@@ -203,8 +244,13 @@ export default function ApprovalHistory() {
                 {/* Summary Pills */}
                 <div className="flex gap-3 mb-5 flex-wrap">
                     {STATUS_OPTIONS.filter(o => o.value !== 'ALL').map(opt => {
-                        const count = records.filter(r => r.status === opt.value).length;
-                        const cfg = STATUS_BADGE[opt.value];
+                        // Special handling for OTPS verified vs APPROVED
+                        const count = records.filter(r => {
+                            if (activeTab === 'OTPS' && opt.value === 'APPROVED') return r.status === 'VERIFIED';
+                            return r.status === opt.value;
+                        }).length;
+                        const cfg = STATUS_BADGE[opt.value === 'APPROVED' && activeTab === 'OTPS' ? 'VERIFIED' : opt.value];
+                        if (!cfg) return null;
                         return (
                             <div key={opt.value} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${cfg.bg} ${cfg.text} ${cfg.border}`}>
                                 {opt.label}: <span className="font-black">{count}</span>
@@ -217,24 +263,42 @@ export default function ApprovalHistory() {
                 </div>
 
                 {/* History Table */}
-                <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden min-h-[400px]">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left">
                             <thead className="bg-slate-50 border-b border-slate-100 uppercase text-[10px] tracking-widest font-black text-slate-400">
-                                <tr>
-                                    <th className="px-6 py-5">Status</th>
-                                    <th className="px-6 py-5">Invoice No.</th>
-                                    <th className="px-6 py-5">Customer</th>
-                                    <th className="px-6 py-5">
-                                        <span className="flex items-center gap-1.5"><FiUser size={10} /> Requested By</span>
-                                    </th>
-                                    <th className="px-6 py-5">
-                                        <span className="flex items-center gap-1.5"><FiShield size={10} /> Admin</span>
-                                    </th>
-                                    <th className="px-6 py-5">Reason</th>
-                                    <th className="px-6 py-5">Admin Note</th>
-                                    <th className="px-6 py-5 text-right">Date & Time</th>
-                                </tr>
+                                {activeTab === 'EDITS' ? (
+                                    <tr>
+                                        <th className="px-6 py-5">Status</th>
+                                        <th className="px-6 py-5">Invoice No.</th>
+                                        <th className="px-6 py-5">Customer</th>
+                                        <th className="px-6 py-5">
+                                            <span className="flex items-center gap-1.5"><FiUser size={10} /> Requested By</span>
+                                        </th>
+                                        <th className="px-6 py-5">
+                                            <span className="flex items-center gap-1.5"><FiShield size={10} /> Admin</span>
+                                        </th>
+                                        <th className="px-6 py-5">Reason</th>
+                                        <th className="px-6 py-5">Admin Note</th>
+                                        <th className="px-6 py-5 text-right">Date & Time</th>
+                                    </tr>
+                                ) : (
+                                    <tr>
+                                        <th className="px-6 py-5">Status</th>
+                                        <th className="px-6 py-5">Customer</th>
+                                        <th className="px-6 py-5">Amount & Weight</th>
+                                        <th className="px-6 py-5">Advance Rate</th>
+                                        <th className="px-6 py-5">Plan & Due Date</th>
+                                        <th className="px-6 py-5">
+                                            <span className="flex items-center gap-1.5"><FiUser size={10} /> Requested By</span>
+                                        </th>
+                                        <th className="px-6 py-5">
+                                            <span className="flex items-center gap-1.5"><FiShield size={10} /> Approver</span>
+                                        </th>
+                                        <th className="px-6 py-5">Voucher IDs</th>
+                                        <th className="px-6 py-5 text-right">Requested At</th>
+                                    </tr>
+                                )}
                             </thead>
                             <tbody className="divide-y divide-slate-50 text-sm">
                                 {loading ? (
@@ -248,9 +312,9 @@ export default function ApprovalHistory() {
                                     <tr>
                                         <td colSpan="8" className="py-20 text-center">
                                             <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100">
-                                                <MdEditNote className="text-slate-300" size={28} />
+                                                {activeTab === 'EDITS' ? <MdEditNote className="text-slate-300" size={28} /> : <MdOutlineVpnKey className="text-slate-300" size={28} />}
                                             </div>
-                                            <p className="text-slate-400 font-bold italic">No approval records found</p>
+                                            <p className="text-slate-400 font-bold italic">No {activeTab.toLowerCase()} records found</p>
                                             <p className="text-slate-300 text-xs mt-1">Try adjusting your filters</p>
                                         </td>
                                     </tr>
@@ -259,46 +323,102 @@ export default function ApprovalHistory() {
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <StatusBadge status={rec.status} />
                                         </td>
-                                        <td className="px-6 py-4">
-                                            <span className="font-black text-slate-800 text-xs tracking-tight group-hover:text-amber-600 transition-colors">
-                                                {rec.sale?.invoiceNumber || '—'}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className="text-slate-600 font-semibold text-xs">
-                                                {rec.sale?.customer?.name || 'Walk-in'}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                                                    <FiUser size={10} className="text-blue-500" />
-                                                </div>
-                                                <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
-                                                    {rec.requestedBy?.name || rec.requestedBy?.username || '—'}
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
-                                                    <FiShield size={10} className="text-purple-500" />
-                                                </div>
-                                                <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
-                                                    {rec.admin?.name || rec.admin?.username || '—'}
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 max-w-[180px]">
-                                            <p className="text-slate-500 text-xs leading-relaxed line-clamp-2 italic">
-                                                {rec.reason || <span className="not-italic text-slate-300">No reason</span>}
-                                            </p>
-                                        </td>
-                                        <td className="px-6 py-4 max-w-[180px]">
-                                            <p className="text-slate-500 text-xs leading-relaxed line-clamp-2">
-                                                {rec.adminNote || <span className="text-slate-300">—</span>}
-                                            </p>
-                                        </td>
+                                        
+                                        {activeTab === 'EDITS' ? (
+                                            <>
+                                                <td className="px-6 py-4">
+                                                    <span className="font-black text-slate-800 text-xs tracking-tight group-hover:text-amber-600 transition-colors">
+                                                        {rec.sale?.invoiceNumber || '—'}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className="text-slate-600 font-semibold text-xs">
+                                                        {rec.sale?.customer?.name || 'Walk-in'}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                                                            <FiUser size={10} className="text-blue-500" />
+                                                        </div>
+                                                        <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
+                                                            {rec.requestedBy?.name || rec.requestedBy?.username || '—'}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+                                                            <FiShield size={10} className="text-purple-500" />
+                                                        </div>
+                                                        <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
+                                                            {rec.admin?.name || rec.admin?.username || '—'}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4 max-w-[180px]">
+                                                    <p className="text-slate-500 text-xs leading-relaxed line-clamp-2 italic">
+                                                        {rec.reason || <span className="not-italic text-slate-300">No reason</span>}
+                                                    </p>
+                                                </td>
+                                                <td className="px-6 py-4 max-w-[180px]">
+                                                    <p className="text-slate-500 text-xs leading-relaxed line-clamp-2">
+                                                        {rec.adminNote || <span className="text-slate-300">—</span>}
+                                                    </p>
+                                                </td>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <td className="px-6 py-4">
+                                                    <span className="text-slate-800 font-black text-xs">
+                                                        {rec.customer?.name || 'Walk-in'}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex flex-col">
+                                                        <span className="text-slate-800 font-black text-xs">₹{parseFloat(rec.amount || 0).toLocaleString()}</span>
+                                                        <span className="text-slate-400 text-[10px] font-bold uppercase tracking-tight">{parseFloat(rec.weight || 0).toFixed(3)}g</span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className="text-slate-800 font-black text-xs">
+                                                        {rec.metalRate ? `₹${parseFloat(rec.metalRate).toLocaleString()}` : '—'}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex flex-col">
+                                                        <span className="text-blue-600 font-black text-xs truncate max-w-[100px]">{rec.planName || '—'}</span>
+                                                        <span className="text-red-500 text-[10px] font-bold">{rec.dueDate ? moment(rec.dueDate).format('DD/MM/YYYY') : '—'}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                                                            <FiUser size={10} className="text-blue-500" />
+                                                        </div>
+                                                        <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
+                                                            {rec.requestedBy?.name || rec.requestedBy?.username || '—'}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                                                            <FiShield size={10} className="text-green-500" />
+                                                        </div>
+                                                        <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
+                                                            {rec.verifiedBy?.name || rec.verifiedBy?.username || <span className="text-slate-300">Pending</span>}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4 max-w-[180px]">
+                                                    <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tight leading-relaxed line-clamp-2">
+                                                        {rec.identifiers || <span className="text-slate-300">No IDs</span>}
+                                                    </p>
+                                                </td>
+                                            </>
+                                        )}
+
                                         <td className="px-6 py-4 text-right whitespace-nowrap">
                                             <div className="flex flex-col items-end">
                                                 <span className="text-slate-800 font-black text-xs">
@@ -317,10 +437,10 @@ export default function ApprovalHistory() {
                     </div>
 
                     {/* Footer */}
-                    {records.length > 0 && (
+                    {!loading && records.length > 0 && (
                         <div className="px-6 py-4 border-t border-slate-100 flex justify-between items-center bg-slate-50/50">
                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                                Showing {records.length} record{records.length !== 1 ? 's' : ''}
+                                Showing {records.length} {activeTab.toLowerCase()} record{records.length !== 1 ? 's' : ''}
                             </p>
                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-green-400 inline-block"></span>

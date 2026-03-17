@@ -22,13 +22,24 @@ exports.markAsRead = async (req, res) => {
     const userId = req.user.id;
 
     try {
-        await prisma.notification.update({
-            where: { id: parseInt(id), userId },
+        const numericId = parseInt(id);
+        if (isNaN(numericId)) {
+            return res.status(400).json({ error: 'Invalid notification ID' });
+        }
+
+        // Use updateMany to avoid throwing if record doesn't exist (e.g. already deleted)
+        const result = await prisma.notification.updateMany({
+            where: { id: numericId, userId },
             data: { isRead: true }
         });
-        res.json({ message: 'Notification marked as read' });
+
+        res.json({ 
+            message: 'Notification marked as read',
+            count: result.count 
+        });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.error('Error marking notification as read:', error);
+        res.status(500).json({ error: 'Failed to mark notification as read' });
     }
 };
 

@@ -155,7 +155,9 @@ exports.Prisma.BranchScalarFieldEnum = {
   insuranceLimit: 'insuranceLimit',
   barcodePrinter: 'barcodePrinter',
   insuranceLogoUrl: 'insuranceLogoUrl',
-  planetTaxEnabled: 'planetTaxEnabled'
+  planetTaxEnabled: 'planetTaxEnabled',
+  oldAutoCalculation: 'oldAutoCalculation',
+  settlementApproval: 'settlementApproval'
 };
 
 exports.Prisma.CalculationProfileScalarFieldEnum = {
@@ -470,6 +472,7 @@ exports.Prisma.SaleScalarFieldEnum = {
   salesmanId: 'salesmanId',
   incentiveAmount: 'incentiveAmount',
   oldGoldAmount: 'oldGoldAmount',
+  redeemedVouchers: 'redeemedVouchers',
   transactionTypeId: 'transactionTypeId',
   taxableAmount: 'taxableAmount',
   cgstAmount: 'cgstAmount',
@@ -585,8 +588,10 @@ exports.Prisma.PaymentScalarFieldEnum = {
   saleId: 'saleId',
   supplierId: 'supplierId',
   branchId: 'branchId',
+  bankId: 'bankId',
   quotationId: 'quotationId',
-  customerAdvanceId: 'customerAdvanceId'
+  customerAdvanceId: 'customerAdvanceId',
+  schemeRegistrationId: 'schemeRegistrationId'
 };
 
 exports.Prisma.QuotationScalarFieldEnum = {
@@ -1355,6 +1360,11 @@ exports.Prisma.BarcodeMasterScalarFieldEnum = {
   touch: 'touch',
   touchCode: 'touchCode',
   stoneCharge: 'stoneCharge',
+  metalCost: 'metalCost',
+  makingCost: 'makingCost',
+  stoneCost: 'stoneCost',
+  platinumCost: 'platinumCost',
+  otherCost: 'otherCost',
   priceSpec: 'priceSpec',
   mcPercent: 'mcPercent',
   mcPerGram: 'mcPerGram',
@@ -2765,6 +2775,25 @@ exports.Prisma.AMLAuditLogScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.VoucherOtpRequestScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  branchId: 'branchId',
+  requestedById: 'requestedById',
+  verifiedById: 'verifiedById',
+  status: 'status',
+  otp: 'otp',
+  expiresAt: 'expiresAt',
+  amount: 'amount',
+  weight: 'weight',
+  metalRate: 'metalRate',
+  dueDate: 'dueDate',
+  planName: 'planName',
+  identifiers: 'identifiers',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2954,7 +2983,8 @@ exports.Prisma.ModelName = {
   CustomerKYC: 'CustomerKYC',
   AMLTransactionCheck: 'AMLTransactionCheck',
   SuspiciousTransactionReport: 'SuspiciousTransactionReport',
-  AMLAuditLog: 'AMLAuditLog'
+  AMLAuditLog: 'AMLAuditLog',
+  VoucherOtpRequest: 'VoucherOtpRequest'
 };
 
 /**

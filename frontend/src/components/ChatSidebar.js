@@ -254,6 +254,183 @@ function SchemeCancelCard({ payload, currentUserId }) {
 }
 
 // ──────────────────────────────────────────────────────────────────────
+// VoucherRedemptionOtpCard — shown for VOUCHER_REDEMPTION_OTP chat messages
+// ──────────────────────────────────────────────────────────────────────
+function VoucherRedemptionOtpCard({ payload, isSender, isReceiver }) {
+    const { theme } = useTheme();
+    const [timeLeft, setTimeLeft] = useState('');
+    const [isExpired, setIsExpired] = useState(false);
+
+    useEffect(() => {
+        if (!payload.expiresAt) return;
+
+        const updateTimer = () => {
+            const now = moment();
+            const expiration = moment(payload.expiresAt);
+            const diff = expiration.diff(now);
+
+            if (diff <= 0) {
+                setTimeLeft('00:00');
+                setIsExpired(true);
+            } else {
+                const duration = moment.duration(diff);
+                const minutes = Math.floor(duration.asMinutes());
+                const seconds = duration.seconds();
+                setTimeLeft(`${minutes}:${seconds < 10 ? '0' : ''}${seconds}`);
+                setIsExpired(false);
+            }
+        };
+
+        updateTimer();
+        const timer = setInterval(updateTimer, 1000);
+        return () => clearInterval(timer);
+    }, [payload.expiresAt]);
+
+    return (
+        <div className={`my-1 p-4 border rounded-2xl min-w-[280px] shadow-sm transition-all duration-300 ${isExpired ? 'bg-slate-50 border-slate-300 opacity-60' : 'bg-white border-slate-200'}`}>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${!isExpired && 'animate-pulse'}`} style={{ backgroundColor: isExpired ? '#e2e8f0' : `${theme.primaryColor}20` }}>
+                        <IoDocumentTextOutline style={{ color: isExpired ? '#64748b' : theme.primaryColor }} className="text-base font-black" />
+                    </div>
+                    <div>
+                        <span className="text-[12px] font-black uppercase tracking-widest leading-none block" style={{ color: isExpired ? '#64748b' : theme.primaryColor }}>Redemption Ticket</span>
+                        <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block mt-0.5">{isExpired ? 'Transaction Expired' : 'Action Required'}</span>
+                    </div>
+                </div>
+                {timeLeft && (
+                    <div className={`px-2.5 py-1 rounded-full text-[10px] font-black font-mono border ${isExpired ? 'bg-red-50 text-red-500 border-red-200' : 'bg-slate-50 text-slate-500 border-slate-200'}`}>
+                        {timeLeft}
+                    </div>
+                )}
+            </div>
+            
+            {/* Details Section */}
+            <div className="space-y-3">
+                {/* Customer Info */}
+                <div className="flex items-center gap-2 px-1">
+                    <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                        <IoPersonCircleOutline size={20} />
+                    </div>
+                    <div>
+                        <p className="text-[11px] font-black text-slate-800 leading-none">{payload.customerName}</p>
+                        <p className="text-[9px] text-slate-500 font-bold mt-0.5">{payload.customerPhone || 'Verified Customer'}</p>
+                    </div>
+                </div>
+
+                {/* Branch & Date Info */}
+                <div className="grid grid-cols-2 gap-2">
+                    <div className="bg-slate-50/80 p-2 rounded-xl border border-slate-100">
+                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">Branch</span>
+                        <p className="text-[10px] font-bold text-slate-700 truncate">{payload.branchName || 'Head Office'}</p>
+                    </div>
+                    <div className="bg-slate-50/80 p-2 rounded-xl border border-slate-100">
+                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">Adv. Date</span>
+                        <p className="text-[10px] font-bold text-slate-700">{payload.advanceDate ? moment(payload.advanceDate).format('DD MMM YYYY') : '—'}</p>
+                    </div>
+                </div>
+
+                {/* Plan & Identifiers */}
+                <div className="bg-slate-50/50 p-2 rounded-xl border border-slate-100 border-dashed">
+                    <div className="flex justify-between items-center mb-1">
+                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Plan: <span className="text-blue-600">{payload.planName || 'Standard'}</span></span>
+                        <span className="text-[8px] font-black text-red-400 uppercase tracking-widest">{payload.dueDate ? `Due: ${moment(payload.dueDate).format('DD/MM/YY')}` : ''}</span>
+                    </div>
+                    <p className="text-[9px] font-bold text-slate-600 font-mono break-all">{payload.redemptionIdentifiers || 'Multiple Documents'}</p>
+                </div>
+
+                {/* Metal & Amount Stats */}
+                <div className="grid grid-cols-2 gap-2">
+                    <div className="bg-white p-2 rounded-xl border border-slate-100 shadow-sm flex flex-col items-center">
+                        <span className="text-[8px] font-black text-slate-400 uppercase mb-0.5">Weight</span>
+                        <p className="text-xs font-black text-slate-800">{payload.totalRedeemedWeight || '—'}g</p>
+                    </div>
+                    <div className="bg-white p-2 rounded-xl border border-slate-100 shadow-sm flex flex-col items-center">
+                        <span className="text-[8px] font-black text-slate-400 uppercase mb-0.5">Purity</span>
+                        <p className="text-xs font-black text-blue-600">{payload.purityName || payload.purity || '—'}</p>
+                    </div>
+                </div>
+
+                {/* Rate Comparison Card */}
+                <div className="bg-slate-900 rounded-2xl p-3 text-white shadow-lg overflow-hidden relative group">
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-white/5 rounded-full -mr-6 -mt-6"></div>
+                    
+                    <div className="flex justify-between items-end relative z-10">
+                        <div className="space-y-2">
+                            <div>
+                                <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">Booking Rate</span>
+                                <p className="text-xs font-black">₹{parseFloat(payload.metalRate || 0).toLocaleString('en-IN')}</p>
+                            </div>
+                            <div>
+                                <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">Current Rate</span>
+                                <p className="text-xs font-black text-blue-300">₹{parseFloat(payload.currentMetalRate || 0).toLocaleString('en-IN')}</p>
+                            </div>
+                        </div>
+
+                        <div className="text-right">
+                            <div className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-tighter mb-2 ${((parseFloat(payload.metalRate || 0)) - (parseFloat(payload.currentMetalRate || 0))) >= 0 ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 'bg-red-500/20 text-red-300 border border-red-500/30'}`}>
+                                {((parseFloat(payload.metalRate || 0)) - (parseFloat(payload.currentMetalRate || 0))) >= 0 ? '+' : ''}
+                                {((parseFloat(payload.metalRate || 0)) - (parseFloat(payload.currentMetalRate || 0))).toFixed(0)} Diff
+                            </div>
+                            
+                            <div className="space-y-0.5">
+                                <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest block">Customer Benefit</span>
+                                <p className={`text-sm font-black ${((parseFloat(payload.metalRate || 0)) - (parseFloat(payload.currentMetalRate || 0))) >= 0 ? 'text-green-400' : 'text-red-300'}`}>
+                                    ₹{Math.abs(((parseFloat(payload.metalRate || 0)) - (parseFloat(payload.currentMetalRate || 0))) * parseFloat(payload.totalRedeemedWeight || 0)).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Final Amount */}
+                <div className="py-2.5 px-4 rounded-xl flex items-center justify-between border shadow-sm" style={{ backgroundColor: `${theme.primaryColor}08`, borderColor: `${theme.primaryColor}20` }}>
+                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Total Redemption</span>
+                    <span className="text-lg font-black" style={{ color: theme.primaryColor }}>₹{parseFloat(payload.totalRedeemedAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                </div>
+            </div>
+
+            {/* OTP Section */}
+            <div className="mt-4 pt-4 border-t border-slate-100">
+                <div className="relative py-4 rounded-2xl border-2 flex flex-col items-center justify-center overflow-hidden transition-all" 
+                     style={{ 
+                         borderColor: isExpired ? '#cbd5e1' : `${theme.primaryColor}40`, 
+                         backgroundColor: isExpired ? '#f8fafc' : `${theme.primaryColor}05`,
+                         boxShadow: isExpired ? 'none' : `inset 0 2px 4px ${theme.primaryColor}10` 
+                     }}>
+                    
+                    <p className="text-[9px] font-black uppercase tracking-[0.2em] mb-2 opacity-60" style={{ color: isExpired ? '#64748b' : theme.primaryColor }}>
+                        {isExpired ? 'TOKEN EXPIRED' : 'AUTHORIZATION CODE'}
+                    </p>
+                    
+                    {isReceiver ? (
+                        <div className={`text-2xl font-black tracking-[0.25em] font-mono select-all transition-all ${isExpired ? 'opacity-20 blur-[1px]' : ''}`} style={{ color: isExpired ? '#64748b' : theme.primaryColor }}>
+                            {isExpired ? '000000' : payload.otp}
+                        </div>
+                    ) : (
+                        <div className="flex flex-col items-center gap-1.5">
+                            <div className="text-xl font-black tracking-[0.4em] font-mono opacity-20 select-none pointer-events-none" style={{ color: isExpired ? '#64748b' : theme.primaryColor }}>
+                                ● ● ● ● ● ●
+                            </div>
+                            <span className="text-[8px] font-black text-slate-400 uppercase tracking-tighter">{isExpired ? 'Verification Failed' : 'Security Mask Active'}</span>
+                        </div>
+                    )}
+
+                    {isExpired && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-slate-50/40 backdrop-blur-[1px]">
+                             <div className="rotate-[-8deg] border-2 border-red-500 text-red-500 px-3 py-1 rounded-lg font-black text-[10px] uppercase tracking-widest shadow-sm bg-white">Closed</div>
+                        </div>
+                    )}
+                </div>
+                <p className="text-[8px] text-center text-slate-400 mt-2.5 font-bold uppercase tracking-widest">{isExpired ? 'Request another OTP to continue' : 'Please verify within 10 minutes'}</p>
+            </div>
+        </div>
+    );
+}
+
+
+// ──────────────────────────────────────────────────────────────────────
 // PosEditRequestCard — shown to admins for POS_EDIT_REQUEST chat messages
 // ──────────────────────────────────────────────────────────────────────
 function PosEditRequestCard({ payload, currentUserId }) {
@@ -380,8 +557,15 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
         const socket = getSocket();
         if (socket) {
             socket.on('receive_message', (data) => {
-                if (selectedUser && selectedUser.id === data.senderId) {
-                    setMessages(prev => [...prev, data]);
+                // Update if:
+                // 1. We received a message from the person we are chatting with
+                // 2. We sent a message to the person we are chatting with (useful for multi-device or UI sync)
+                if (selectedUser && (selectedUser.id === data.senderId || selectedUser.id === data.receiverId)) {
+                    setMessages(prev => {
+                        // Avoid duplicates
+                        if (prev.some(m => m.id === data.id)) return prev;
+                        return [...prev, data];
+                    });
                 }
                 fetchConversations();
             });
@@ -662,7 +846,7 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
 
                                     <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-[#efeae2] relative" style={{ backgroundImage: "url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png')", backgroundBlendMode: 'overlay' }}>
                                         {(isSearching ? searchResults : messages).map((msg, idx) => {
-                                            const isMe = msg.senderId === user?.id;
+                                            const isMe = msg.senderId == user?.id;
                                             return (
                                                 <div
                                                     key={idx}
@@ -702,12 +886,21 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
                                                         )}
                                                         <div className="relative break-words min-w-[60px]">
                                                             {msg.message && (() => {
-                                                                // Try to parse as EDIT_REQUEST payload
+                                                                // Try to parse as JSON payload
                                                                 let parsed = null;
-                                                                try {
+                                                                 try {
                                                                     const j = JSON.parse(msg.message);
-                                                                    if (j.__type === 'EDIT_REQUEST' || j.__type === 'BARCODE_EDIT_REQUEST' || j.__type === 'SCHEME_CANCEL_REQUEST' || j.__type === 'POS_EDIT_REQUEST') parsed = j;
+                                                                    if (j.__type === 'EDIT_REQUEST' || j.__type === 'BARCODE_EDIT_REQUEST' || j.__type === 'SCHEME_CANCEL_REQUEST' || j.__type === 'POS_EDIT_REQUEST' || j.__type === 'VOUCHER_REDEMPTION_OTP') parsed = j;
                                                                 } catch { /* plain text */ }
+
+                                                                if (parsed && parsed.__type === 'VOUCHER_REDEMPTION_OTP') {
+                                                                    return <VoucherRedemptionOtpCard 
+                                                                        key={msg.id} 
+                                                                        payload={parsed} 
+                                                                        isSender={isMe} 
+                                                                        isReceiver={msg.receiverId == user?.id}
+                                                                    />;
+                                                                }
 
                                                                 if (parsed && user?.role === 'admin') {
                                                                     // Admin action card
@@ -749,14 +942,16 @@ const ChatSidebar = ({ isOpen, onClose, targetUserId }) => {
                                                                     }
                                                                 }
                                                                 // Regular user or non-edit message
-                                                                const displayText = parsed
+                                                                    const displayText = parsed
                                                                     ? (parsed.__type === 'EDIT_REQUEST'
                                                                         ? `Edit request for Invoice ${parsed.invoiceNumber} — ${parsed.reason || ''}`
                                                                         : parsed.__type === 'BARCODE_EDIT_REQUEST'
                                                                             ? `Edit request for Barcode ${parsed.barcodeNo || parsed.barcodeId} — ${parsed.reason || ''}`
                                                                             : parsed.__type === 'POS_EDIT_REQUEST'
                                                                                 ? `Edit request for POS Item ${parsed.barcodeNo} — ${parsed.reason || ''}`
-                                                                                : `Cancellation request for Receipt ${parsed.receiptNumber} — ${parsed.reason || ''}`)
+                                                                                : parsed.__type === 'VOUCHER_REDEMPTION_OTP'
+                                                                                    ? `Voucher Redemption OTP for ${parsed.customerName}`
+                                                                                    : `Cancellation request for Receipt ${parsed.receiptNumber} — ${parsed.reason || ''}`)
                                                                     : msg.message;
                                                                 return <p className="leading-5 whitespace-pre-wrap">{displayText}</p>;
                                                             })()}

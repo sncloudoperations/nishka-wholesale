@@ -10,26 +10,27 @@ exports.getAllAdvancePlans = async (req, res) => {
         // Non-admins see global plans (branchId: null) AND their own branch plans.
         // Admins/HEAD_OFFICE see all or filter by branchId query.
         if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+            const userBranchId = parseInt(req.user.branchId);
             where.OR = [
                 { branchId: null },
-                { branchId: req.user.branchId }
+                { branchId: userBranchId },
+                { allowedBranches: { some: { id: userBranchId } } }
             ];
         } else if (branchId) {
-            where.branchId = parseInt(branchId);
+            const bId = parseInt(branchId);
+            where.OR = [
+                { branchId: bId },
+                { allowedBranches: { some: { id: bId } } }
+            ];
         }
 
         const plans = await prisma.advancePlanMaster.findMany({
             where,
             include: {
-                branch: {
-                    select: {
-                        name: true
-                    }
-                }
+                branch: { select: { name: true } },
+                allowedBranches: { select: { id: true, name: true } }
             },
-            orderBy: {
-                createdAt: 'desc'
-            }
+            orderBy: { createdAt: 'desc' }
         });
         res.json(plans);
     } catch (error) {
@@ -67,14 +68,14 @@ exports.createAdvancePlan = async (req, res) => {
                 advanceTo: parseFloat(advanceTo),
                 days: parseInt(days),
                 isActive: isActive !== undefined ? isActive : true,
-                branchId: branchId ? parseInt(branchId) : null
+                branchId: branchId ? parseInt(branchId) : null,
+                allowedBranches: {
+                    connect: Array.isArray(req.body.branchIds) ? req.body.branchIds.map(id => ({ id: parseInt(id) })) : []
+                }
             },
             include: {
-                branch: {
-                    select: {
-                        name: true
-                    }
-                }
+                branch: { select: { name: true } },
+                allowedBranches: { select: { id: true, name: true } }
             }
         });
         res.status(201).json(plan);
@@ -102,14 +103,14 @@ exports.updateAdvancePlan = async (req, res) => {
                 advanceTo: parseFloat(advanceTo),
                 days: parseInt(days),
                 isActive,
-                branchId: branchId ? parseInt(branchId) : null
+                branchId: branchId ? parseInt(branchId) : null,
+                allowedBranches: {
+                    set: Array.isArray(req.body.branchIds) ? req.body.branchIds.map(id => ({ id: parseInt(id) })) : []
+                }
             },
             include: {
-                branch: {
-                    select: {
-                        name: true
-                    }
-                }
+                branch: { select: { name: true } },
+                allowedBranches: { select: { id: true, name: true } }
             }
         });
         res.json(plan);

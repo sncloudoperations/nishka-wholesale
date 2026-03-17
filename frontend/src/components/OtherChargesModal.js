@@ -81,7 +81,8 @@ export default function OtherChargesModal({ isOpen, onClose, onSave, initialChar
     };
 
     const handleSave = () => {
-        const validRows = rows.filter(r => r.chargeId && r.total > 0);
+        // Allow rows that ARE redemptions OR have a valid chargeId and non-zero total
+        const validRows = rows.filter(r => r.isRedemption || (r.chargeId && Math.abs(r.total) > 0));
         const totalAmount = validRows.reduce((sum, r) => sum + r.total, 0);
         onSave(validRows, totalAmount);
         onClose();
@@ -121,16 +122,22 @@ export default function OtherChargesModal({ isOpen, onClose, onSave, initialChar
                             {rows.map((row, i) => (
                                 <tr key={i} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/50">
                                     <td className="p-2">
-                                        <select
-                                            className="w-full h-8 text-xs border border-slate-200 rounded px-2 font-bold focus:border-slate-400 outline-none"
-                                            value={row.chargeId}
-                                            onChange={(e) => updateRow(i, 'chargeId', e.target.value)}
-                                        >
-                                            <option value="">Select Charge...</option>
-                                            {availableCharges.map(c => (
-                                                <option key={c.id} value={c.id}>{c.name}</option>
-                                            ))}
-                                        </select>
+                                        {row.isRedemption ? (
+                                            <div className="w-full h-8 flex items-center px-2 text-xs font-black text-primary bg-indigo-50 rounded border border-indigo-100">
+                                                {row.name}
+                                            </div>
+                                        ) : (
+                                            <select
+                                                className="w-full h-8 text-xs border border-slate-200 rounded px-2 font-bold focus:border-slate-400 outline-none"
+                                                value={row.chargeId}
+                                                onChange={(e) => updateRow(i, 'chargeId', e.target.value)}
+                                            >
+                                                <option value="">Select Charge...</option>
+                                                {availableCharges.map(c => (
+                                                    <option key={c.id} value={c.id}>{c.name}</option>
+                                                ))}
+                                            </select>
+                                        )}
                                     </td>
                                     <td className="p-2">
                                         <input className="w-full h-8 bg-slate-50 border-0 rounded px-2 text-xs font-mono" value={row.hsn} readOnly />
@@ -146,9 +153,10 @@ export default function OtherChargesModal({ isOpen, onClose, onSave, initialChar
                                     <td className="p-2">
                                         <input
                                             type="number"
-                                            className="w-full h-8 border border-slate-200 rounded px-2 text-right text-xs font-bold focus:border-slate-400 outline-none"
-                                            value={row.rate}
+                                            className={`w-full h-8 border border-slate-200 rounded px-2 text-right text-xs font-bold focus:border-slate-400 outline-none ${row.isRedemption ? 'bg-slate-50 cursor-not-allowed' : ''}`}
+                                            value={row.rate || row.amount}
                                             onChange={(e) => updateRow(i, 'rate', e.target.value)}
+                                            readOnly={row.isRedemption}
                                         />
                                     </td>
                                     <td className="p-2 text-right text-xs font-bold text-slate-600">

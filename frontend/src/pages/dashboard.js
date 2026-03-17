@@ -30,6 +30,9 @@ export default function Dashboard() {
   const [data, setData] = useState(null);
 
   useEffect(() => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    if (!token) return; // Prevent unauthorized requests before redirection
+
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       const parsed = JSON.parse(storedUser);
@@ -52,7 +55,7 @@ export default function Dashboard() {
       const res = await api.get('/branches');
       setBranches(res.data);
     } catch (err) {
-      console.error('Failed to fetch branches', err);
+      console.error('Failed to fetch branches:', err.message || err);
     }
   };
 
@@ -86,7 +89,7 @@ export default function Dashboard() {
         setInvoiceSettings(compRes.data.invoiceSettings);
       }
     } catch (err) {
-      console.error('Failed to fetch company profile', err);
+      console.error('Failed to fetch company profile:', err.message || err);
     }
   };
 
@@ -97,7 +100,7 @@ export default function Dashboard() {
       });
       setData(res.data);
     } catch (err) {
-      console.error('Failed to fetch dashboard stats', err);
+      console.error('Failed to fetch dashboard stats:', err.message || err);
     } finally {
       setLoading(false);
     }

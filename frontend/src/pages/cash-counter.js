@@ -187,15 +187,20 @@ export default function CashCounter() {
                 res = await api.post(`/customer-advances/${selectedDraft.id}/finalize`, payload);
                 toast.success(`Advance Finalized! Number: ${res.data.advanceNumber}`);
             } else {
-                // Calculate pro-rata discounts for items
-                const totalNetWeight = selectedDraft.items.reduce((sum, item) => sum + parseFloat(item.netWeight || 0), 0);
+                // Calculate pro-rata discounts for items based on Amount (more robust for mixed items)
                 const finalizedItems = selectedDraft.items.map(item => {
-                    const itemNetWeight = parseFloat(item.netWeight || 0);
-                    const itemDiscount = totalNetWeight > 0 ? (parseFloat(totalDiscount) * (itemNetWeight / totalNetWeight)) : 0;
+                    const itemTotal = parseFloat(item.total || 0) + parseFloat(item.taxAmount || 0);
+                    const discountFraction = originalTotal > 0 ? (itemTotal / originalTotal) : 0;
+                    const itemDiscountInclusive = parseFloat(totalDiscount) * discountFraction;
+                    
+                    // Derive tax-exclusive discount (Approximate)
+                    const taxRate = parseFloat(item.taxRate || 3) / 100;
+                    const itemDiscountExclusive = itemDiscountInclusive / (1 + taxRate);
+
                     return {
                         ...item,
-                        discountAmount: itemDiscount,
-                        finalAmount: parseFloat(item.total) - itemDiscount
+                        discountAmount: itemDiscountExclusive,
+                        finalAmount: parseFloat(item.total) - itemDiscountExclusive
                     };
                 });
 
@@ -215,7 +220,7 @@ export default function CashCounter() {
                 toast.success(`Bill Finalized! Invoice: ${finalSaleData?.invoiceNumber}`);
 
                 // Trigger Automatic Print
-                if (autoPrint && finalSaleData) {
+                if (finalSaleData) {
                     setPrintSaleData(finalSaleData);
                     setShouldPrint(true);
                 }
@@ -708,6 +713,22 @@ export default function CashCounter() {
                                         </div>
                                     </div>
                                 </div>
+                                {balanceRemaining > 0 && (
+                                    <div className="mt-4 px-6 py-3 bg-red-50 border border-red-100 rounded-2xl flex items-center justify-between group animate-pulse">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center">
+                                                <FaExclamationCircle size={14} />
+                                            </div>
+                                            <div>
+                                                <div className="text-[10px] font-black text-red-600 uppercase tracking-widest leading-none mb-1">Payment Required</div>
+                                                <div className="text-[9px] text-red-400 font-bold">Please settle the remaining balance to finalize</div>
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <div className="text-[14px] font-black text-red-600 leading-none">₹{balanceRemaining.toLocaleString()}</div>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
 

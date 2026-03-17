@@ -93,10 +93,41 @@ export default function CustomerAdvance() {
         if (formData.purity) {
             const rateObj = boardRates.find(r => r.purity === formData.purity && r.metalType === 'GOLD');
             if (rateObj) {
-                setFormData(prev => ({ ...prev, goldRate: rateObj.rate }));
+                const newRate = rateObj.rate;
+                setFormData(prev => {
+                    const updates = calculateFromWeight(prev.bookingWeight, newRate, prev.bookingPercentage);
+                    return { ...prev, goldRate: newRate, ...updates };
+                });
             }
         }
     }, [formData.purity, boardRates]);
+
+    // Calculate values based on weight or amount
+    const calculateFromWeight = (weight, rate, percentage) => {
+        if (!weight || !rate || !percentage) return {};
+        const w = parseFloat(weight);
+        const r = parseFloat(rate);
+        const p = parseFloat(percentage);
+        const amount = (w * r) * (p / 100);
+        const actualWt = amount / r;
+        return {
+            advanceAmount: amount.toFixed(2),
+            actualWeight: actualWt.toFixed(3)
+        };
+    };
+
+    const calculateFromAmount = (amount, rate, percentage) => {
+        if (!amount || !rate || !percentage) return {};
+        const a = parseFloat(amount);
+        const r = parseFloat(rate);
+        const p = parseFloat(percentage);
+        const weight = a / (r * (p / 100));
+        const actualWt = a / r;
+        return {
+            bookingWeight: weight.toFixed(3),
+            actualWeight: actualWt.toFixed(3)
+        };
+    };
 
     useEffect(() => {
         if (formData.advancePlanId) {
@@ -106,27 +137,17 @@ export default function CustomerAdvance() {
                 const dDate = addDays(startDate, plan.days);
                 setDueDate(format(dDate, 'dd-MM-yyyy'));
 
-                // If weight and rate are present, calculate amount
+                const percentage = parseFloat(plan.advanceFrom) || 0;
+                setFormData(prev => ({ ...prev, bookingPercentage: percentage }));
+
+                // If values exist, refresh calculation
                 if (formData.bookingWeight && formData.goldRate) {
-                    const weight = parseFloat(formData.bookingWeight);
-                    const rate = parseFloat(formData.goldRate);
-                    const percentage = parseFloat(plan.advanceFrom) || 0;
-                    const amount = (weight * rate) * (percentage / 100);
-
-                    // Actual Weight = Advance Amount / Board Rate
-                    // Using the rounded amount for precision consistency with UI
-                    const actualWt = amount / rate;
-
-                    setFormData(prev => ({
-                        ...prev,
-                        bookingPercentage: percentage,
-                        advanceAmount: amount.toFixed(2),
-                        actualWeight: actualWt.toFixed(3)
-                    }));
+                    const updates = calculateFromWeight(formData.bookingWeight, formData.goldRate, percentage);
+                    setFormData(prev => ({ ...prev, ...updates }));
                 }
             }
         }
-    }, [formData.advancePlanId, formData.bookingWeight, formData.goldRate, formData.advanceDate, plans]);
+    }, [formData.advancePlanId, formData.advanceDate, plans]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -310,7 +331,11 @@ export default function CustomerAdvance() {
                                             className="w-full px-4 py-2.5 bg-white border-2 border-slate-200 rounded-xl text-lg font-black text-slate-800 focus:border-primary focus:outline-none transition-all"
                                             placeholder="0.000"
                                             value={formData.bookingWeight}
-                                            onChange={e => setFormData({ ...formData, bookingWeight: e.target.value })}
+                                            onChange={e => {
+                                                const val = e.target.value;
+                                                const updates = calculateFromWeight(val, formData.goldRate, formData.bookingPercentage);
+                                                setFormData({ ...formData, bookingWeight: val, ...updates });
+                                            }}
                                         />
                                     </div>
                                     <div className="space-y-2">
@@ -334,8 +359,19 @@ export default function CustomerAdvance() {
                                         <p className="text-2xl font-black text-primary">{formData.bookingPercentage || 0}%</p>
                                     </div>
                                     <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
-                                        <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">Advance Amount</p>
-                                        <p className="text-2xl font-black text-emerald-700">{theme.companyProfile?.currencySymbol || '₹'}{formData.advanceAmount || '0.00'}</p>
+                                        <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">Advance Amount ({theme.companyProfile?.currencySymbol || '₹'})</p>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            className="w-full bg-transparent text-2xl font-black text-emerald-700 focus:outline-none"
+                                            value={formData.advanceAmount}
+                                            onChange={e => {
+                                                const val = e.target.value;
+                                                const updates = calculateFromAmount(val, formData.goldRate, formData.bookingPercentage);
+                                                setFormData({ ...formData, advanceAmount: val, ...updates });
+                                            }}
+                                            placeholder="0.00"
+                                        />
                                     </div>
                                 </div>
 

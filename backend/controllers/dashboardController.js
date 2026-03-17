@@ -21,10 +21,11 @@ exports.getDashboardStats = async (req, res) => {
         today.setHours(0, 0, 0, 0);
 
         const parsedBranchId = branchId && !isNaN(parseInt(branchId)) && branchId !== 'all' ? parseInt(branchId) : undefined;
-        const where = parsedBranchId ? { branchId: parsedBranchId } : {};
+        const baseWhere = parsedBranchId ? { branchId: parsedBranchId } : {};
+        const activeWhere = { ...baseWhere, status: 'COMPLETED' };
         const isStaff = !isAdmin && !isHeadOffice;
 
-        const customerWhere = { ...where };
+        const customerWhere = { ...baseWhere };
         if (parsedBranchId) {
             customerWhere.sales = { some: { branchId: parsedBranchId } };
         } else {
@@ -40,10 +41,10 @@ exports.getDashboardStats = async (req, res) => {
             recentSales, fastMovingRaw, usersWithDates, categoryDataRaw
         ] = await Promise.all([
             // 1. Sales Metrics
-            prisma.sale.aggregate({ where, _sum: { totalAmount: true } }).catch(() => ({ _sum: { totalAmount: 0 } })),
-            prisma.sale.aggregate({ where: { ...where, saleDate: { gte: today } }, _sum: { totalAmount: true } }).catch(() => ({ _sum: { totalAmount: 0 } })),
-            prisma.sale.count({ where: { ...where, saleDate: { gte: today } } }).catch(() => 0),
-            prisma.sale.count({ where }).catch(() => 0),
+            prisma.sale.aggregate({ where: activeWhere, _sum: { totalAmount: true } }).catch(() => ({ _sum: { totalAmount: 0 } })),
+            prisma.sale.aggregate({ where: { ...activeWhere, saleDate: { gte: today } }, _sum: { totalAmount: true } }).catch(() => ({ _sum: { totalAmount: 0 } })),
+            prisma.sale.count({ where: { ...activeWhere, saleDate: { gte: today } } }).catch(() => 0),
+            prisma.sale.count({ where: activeWhere }).catch(() => 0),
 
             // 2. Inventory Metrics
             prisma.product.count().catch(() => 0),
@@ -51,25 +52,25 @@ exports.getDashboardStats = async (req, res) => {
             prisma.productStock.findMany({ where: { branchId: parsedBranchId }, orderBy: { quantity: 'asc' }, take: 5, include: { product: true } }).catch(() => []),
 
             // 3. Customer Metrics
-            prisma.customer.count({ where }).catch(() => 0),
-            prisma.customer.count({ where: customerWhere }).catch(() => 0),
+            prisma.customer.count({ where: baseWhere }).catch(() => 0),
+            prisma.customer.count({ where: { ...customerWhere, ...baseWhere } }).catch(() => 0),
 
             // 4. Financial Summary
-            prisma.payment.aggregate({ where: { ...where, type: 'receipt' }, _sum: { amount: true } }).catch(() => ({ _sum: { amount: 0 } })),
-            prisma.expense.aggregate({ where, _sum: { amount: true } }).catch(() => ({ _sum: { amount: 0 } })),
-            prisma.purchase.aggregate({ where, _sum: { totalAmount: true } }).catch(() => ({ _sum: { totalAmount: 0 } })),
+            prisma.payment.aggregate({ where: { ...baseWhere, type: 'receipt' }, _sum: { amount: true } }).catch(() => ({ _sum: { amount: 0 } })),
+            prisma.expense.aggregate({ where: baseWhere, _sum: { amount: true } }).catch(() => ({ _sum: { amount: 0 } })),
+            prisma.purchase.aggregate({ where: activeWhere, _sum: { totalAmount: true } }).catch(() => ({ _sum: { totalAmount: 0 } })),
 
             // 5. Recent Sales
-            prisma.sale.findMany({ where, take: 5, orderBy: { saleDate: 'desc' }, include: { customer: true, items: { include: { product: true } } } }).catch(() => []),
+            prisma.sale.findMany({ where: activeWhere, take: 5, orderBy: { saleDate: 'desc' }, include: { customer: true, items: { include: { product: true } } } }).catch(() => []),
 
             // 6. Fast Moving Products (Raw)
-            prisma.saleItem.groupBy({ by: ['productId'], _sum: { quantity: true }, where: { sale: where }, orderBy: { _sum: { quantity: 'desc' } }, take: 5 }).catch(() => []),
+            prisma.saleItem.groupBy({ by: ['productId'], _sum: { quantity: true }, where: { sale: activeWhere }, orderBy: { _sum: { quantity: 'desc' } }, take: 5 }).catch(() => []),
 
             // 7. Today's Celebrations (Raw Users)
             prisma.user.findMany({ where: { employeeProfile: { isNot: null } }, select: { id: true, name: true, profileImage: true, branch: { select: { name: true } }, employeeProfile: { select: { dob: true, joiningDate: true, weddingDate: true, designation: { select: { name: true } } } } } }).catch(() => []),
 
             // 8. Category-wise Sales (Raw)
-            prisma.saleItem.groupBy({ by: ['productId'], where: { sale: where }, _sum: { total: true, quantity: true } }).catch(() => [])
+            prisma.saleItem.groupBy({ by: ['productId'], where: { sale: activeWhere }, _sum: { total: true, quantity: true } }).catch(() => [])
         ]);
 
         // Post-process metrics
@@ -198,7 +199,7 @@ exports.getSalesDashboardStats = async (req, res) => {
             branchId = req.user.branchId;
         }
         const parsedBranchId = branchId && !isNaN(parseInt(branchId)) && branchId !== 'all' ? parseInt(branchId) : undefined;
-        const where = { status: { not: 'cancelled' } };
+        const where = { status: 'COMPLETED' };
         if (parsedBranchId) where.branchId = parsedBranchId;
 
         if (startDate && endDate) {
@@ -482,7 +483,7 @@ exports.getSalesDashboardStats = async (req, res) => {
 exports.getBranchPerformanceStats = async (req, res) => {
     const { startDate, endDate } = req.query;
     try {
-        const where = { status: { not: 'cancelled' } };
+        const where = { status: 'COMPLETED' };
         if (startDate && endDate) {
             where.saleDate = { gte: new Date(startDate), lte: new Date(endDate) };
         }

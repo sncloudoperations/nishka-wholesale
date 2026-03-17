@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { FiMaximize2, FiMinimize2, FiPlus, FiTrash2, FiEdit2, FiTruck, FiMapPin, FiPhone, FiBox, FiSearch, FiCheck, FiLoader, FiMaximize, FiMinimize } from 'react-icons/fi';
@@ -251,8 +251,9 @@ export default function Suppliers() {
         </div>
       </div>
 
-      <div className="table-container card">
-        <table className="table-modern">
+      <div className="card shadow-lg border-0 overflow-hidden rounded-[2rem] flex-1 flex flex-col bg-white">
+        <div className="table-container flex-1 overflow-auto">
+          <table className="table-modern w-full">
           <thead>
             <tr>
               <th>Supplier Name</th>
@@ -289,6 +290,7 @@ export default function Suppliers() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {showModal && (

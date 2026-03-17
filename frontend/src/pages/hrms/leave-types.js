@@ -68,11 +68,11 @@ export default function LeaveTypes() {
     if (loading) return <div className="p-8">Loading...</div>;
 
     return (
-        <div className="p-6 max-w-6xl mx-auto space-y-6">
-            <div className="flex justify-between items-center">
+        <div className="flex flex-col h-[calc(100vh-245px)] bg-slate-50 p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 flex-shrink-0">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Leave Types Master</h1>
-                    <p className="text-slate-500 text-sm mt-1">Manage leave categories and limits</p>
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight italic">Leave Types Master</h1>
+                    <p className="text-slate-500 text-sm mt-1 font-medium">Manage leave categories and limits</p>
                 </div>
                 <button
                     onClick={() => {
@@ -80,22 +80,22 @@ export default function LeaveTypes() {
                         setForm({ name: '', isPaid: true, monthlyLimit: 0, color: '#3B82F6' });
                         setIsModalOpen(true);
                     }}
-                    className="flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-lg font-bold hover:bg-primary-dark transition shadow-sm"
+                    className="btn bg-primary text-white shadow-lg transition-transform active:scale-95 flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold hover:brightness-110"
                 >
-                    <FiPlus /> Add New Type
+                    <FiPlus className="text-lg" /> Add Leave Type
                 </button>
             </div>
 
             {/* List Table */}
-            <div className="card shadow-md border border-slate-200">
-                <div className="table-container">
-                    <table className="table-modern">
+            <div className="card shadow-lg border-0 overflow-hidden rounded-[2rem] flex-1 flex flex-col bg-white">
+                <div className="table-container flex-1 overflow-auto">
+                    <table className="table-modern w-full">
                         <thead>
                             <tr>
-                                <th style={{ width: '40%' }}>Name</th>
-                                <th style={{ width: '20%' }}>Payment Status</th>
-                                <th style={{ width: '20%' }}>Monthly Limit</th>
-                                <th className="text-right" style={{ width: '20%' }}>Actions</th>
+                                <th>Name</th>
+                                <th>Payment Status</th>
+                                <th>Monthly Limit</th>
+                                <th className="text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -123,14 +123,14 @@ export default function LeaveTypes() {
                                         <div className="flex justify-end gap-2">
                                             <button
                                                 onClick={() => handleEdit(t)}
-                                                className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                                                className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                                                 title="Edit"
                                             >
                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                             </button>
                                             <button
                                                 onClick={() => handleDelete(t.id)}
-                                                className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                                                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                                                 title="Delete"
                                             >
                                                 <FiTrash2 size={16} />

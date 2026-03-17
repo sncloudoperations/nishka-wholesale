@@ -111,6 +111,42 @@ export default function Layout({ children }) {
     } catch (error) { console.error(error); }
   };
 
+  // Global socket listener for OTP notifications
+  useEffect(() => {
+    const socket = initSocket(user?.id);
+    if (socket && user) {
+      const handleReceiveMessage = (data) => {
+        try {
+          // If it's an OTP message and I am the receiver
+          if (data.message && data.receiverId == user.id) {
+            const parsed = JSON.parse(data.message);
+            if (parsed.__type === 'VOUCHER_REDEMPTION_OTP') {
+              // toast.info(`New Redemption OTP Request for ${parsed.customerName}`, {
+              //   onClick: () => setIsChatOpen(true)
+              // });
+              // Using a cleaner toast
+              const toastId = `otp_${parsed.requestId}_${Date.now()}`;
+              toast.info(
+                <div onClick={() => { setIsChatOpen(true); setTargetChatUser(data.senderId); }}>
+                  <p className="font-bold text-xs uppercase tracking-tight">Redemption OTP Request</p>
+                  <p className="text-[10px] opacity-80">Customer: {parsed.customerName}</p>
+                  <p className="text-[9px] mt-1 text-blue-600 font-bold underline">Open Chat to Approve</p>
+                </div>,
+                { toastId, className: 'cursor-pointer' }
+              );
+            }
+          }
+        } catch (e) {
+          // Not a JSON message or other error, ignore
+        }
+        fetchUnreadCount(); // Refresh unread count globally
+      };
+
+      socket.on('receive_message', handleReceiveMessage);
+      return () => socket.off('receive_message', handleReceiveMessage);
+    }
+  }, [user]);
+
   const handleLogout = () => {
     disconnectSocket();
     closeAllTabs();
@@ -120,7 +156,7 @@ export default function Layout({ children }) {
   };
 
   return (
-    <div className={`h-screen bg-gray-50 font-sans flex flex-col relative ${isFullscreen ? 'overflow-auto' : 'overflow-hidden'}`}>
+    <div className={`h-screen bg-gray-50 font-sans flex flex-col relative overflow-hidden`}>
       <Head>
         <title>{theme.companyProfile?.companyName || 'Jewellery Management System'}</title>
       </Head>
@@ -285,7 +321,7 @@ export default function Layout({ children }) {
         </div>
       )}
 
-      <main className={`flex-1 overflow-hidden transition-all duration-300 relative ${isFullscreen ? 'bg-white' : ''}`}>
+      <main className={`flex-1 overflow-y-auto thin-scrollbar transition-all duration-300 relative ${isFullscreen ? 'bg-white' : ''}`}>
         <div className={`${isFullscreen ? (isModuleFullscreen ? 'p-0 h-full' : 'p-0 pb-10 h-full') : (router.pathname === '/dashboard' && theme.companyProfile?.showOnlyLogoOnDashboard ? 'p-0 h-full flex-1 w-full max-w-none' : 'p-4 md:p-6 pb-12 max-w-[1920px]')} mx-auto min-h-full flex flex-col`}>
           {children}
         </div>

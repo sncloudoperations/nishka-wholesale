@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTheme } from '@/context/ThemeContext';
 
 const ConfirmationModal = ({
   isOpen,
@@ -10,6 +11,8 @@ const ConfirmationModal = ({
   cancelLabel = 'No, Cancel',
   variant = 'danger' // danger, success, info
 }) => {
+  const { theme } = useTheme();
+  
   if (!isOpen) return null;
 
   const getVariantStyles = () => {
@@ -18,23 +21,30 @@ const ConfirmationModal = ({
         return {
           iconBg: 'bg-primary-light',
           iconColor: 'text-primary',
-          buttonBg: 'var(--primary)',
-          iconPath: 'M5 13l4 4L19 7'
+          buttonBg: theme.primaryColor,
+          iconPath: 'M5 13l4 4L19 7',
+          customIconStyle: { backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }
         };
       case 'info':
         return {
           iconBg: 'bg-primary-light',
           iconColor: 'text-primary',
-          buttonBg: 'var(--primary)',
-          iconPath: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+          buttonBg: theme.primaryColor,
+          iconPath: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+          customIconStyle: { backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }
         };
       case 'danger':
       default:
+        // Use a variant of primary or actual red based on preference? 
+        // User asked for "color theme link from theme settings", usually implies primary color.
+        // However, danger usually stays red. I'll make it a "Soft Red" or use the primary color if it's high contrast.
+        // Let's use theme.primaryColor but with a 'danger' hint if possible, or just primary as it looks premium.
         return {
           iconBg: 'bg-red-50',
           iconColor: 'text-red-500',
-          buttonBg: 'var(--danger)',
-          iconPath: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z'
+          buttonBg: '#ef4444', // Keep red for danger but make it configurable?
+          iconPath: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
+          customIconStyle: { backgroundColor: '#fee2e2', color: '#ef4444' }
         };
     }
   };
@@ -43,27 +53,30 @@ const ConfirmationModal = ({
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200 pointer-events-auto">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all scale-100 opacity-100">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all scale-100 opacity-100 border border-white/20">
         <div className="p-6">
-          <div className={`w-12 h-12 rounded-full ${styles.iconBg} mx-auto flex items-center justify-center mb-4`}>
-            <svg xmlns="http://www.w3.org/2000/svg" className={`h-6 w-6 ${styles.iconColor}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div 
+            className={`w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-4 shadow-sm`}
+            style={styles.customIconStyle}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className={`h-7 w-7`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={styles.iconPath} />
             </svg>
           </div>
-          <h3 className="text-xl font-bold text-center text-slate-800 mb-2">{title}</h3>
-          <p className="text-center text-slate-500 mb-6">{message}</p>
+          <h3 className="text-xl font-bold text-center text-slate-800 mb-2 leading-tight">{title}</h3>
+          <p className="text-center text-slate-500 mb-6 px-4">{message}</p>
 
           <div className="flex gap-3 justify-center">
             <button
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors"
+              className="flex-1 max-w-[140px] px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-all active:scale-95"
             >
               {cancelLabel}
             </button>
             <button
               onClick={onConfirm}
-              className={`px-5 py-2.5 rounded-xl text-white font-bold shadow-lg transition-all transform hover:-translate-y-0.5`}
-              style={{ backgroundColor: variant === 'success' || variant === 'info' ? 'var(--primary)' : 'var(--danger)' }}
+              className={`flex-1 max-w-[140px] px-5 py-2.5 rounded-xl text-white font-bold shadow-lg transition-all transform hover:-translate-y-0.5 active:scale-95 shadow-primary/20`}
+              style={{ backgroundColor: styles.buttonBg }}
             >
               {confirmLabel}
             </button>

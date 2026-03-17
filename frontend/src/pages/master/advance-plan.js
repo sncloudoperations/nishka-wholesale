@@ -28,7 +28,7 @@ export default function AdvancePlanMaster() {
         advanceTo: '',
         days: '',
         isActive: true,
-        branchId: ''
+        branchIds: []
     });
 
     const fetchPlans = async () => {
@@ -76,7 +76,7 @@ export default function AdvancePlanMaster() {
             advanceTo: '',
             days: '',
             isActive: true,
-            branchId: ''
+            branchIds: []
         });
         setEditingPlan(null);
     };
@@ -114,7 +114,7 @@ export default function AdvancePlanMaster() {
             advanceTo: plan.advanceTo,
             days: plan.days,
             isActive: plan.isActive,
-            branchId: plan.branchId || ''
+            branchIds: plan.allowedBranches?.map(b => b.id) || []
         });
         setIsModalOpen(true);
     };
@@ -146,7 +146,7 @@ export default function AdvancePlanMaster() {
             ...filteredPlans.map(plan => [
                 plan.id,
                 plan.planName,
-                plan.branch?.name || 'GLOBAL',
+                plan.allowedBranches?.length > 0 ? plan.allowedBranches.map(b => b.name).join(' | ') : 'GLOBAL',
                 plan.advanceFrom,
                 plan.advanceTo,
                 plan.days,
@@ -261,10 +261,20 @@ export default function AdvancePlanMaster() {
                                             <td className="px-6 py-4">
                                                 <div className="font-bold text-slate-800">{plan.planName}</div>
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <span className={`px-2 py-1 rounded-md text-[10px] font-bold uppercase ${plan.branch ? 'bg-blue-50 text-blue-600 border border-blue-100' : 'bg-slate-50 text-slate-500 border border-slate-100'}`}>
-                                                    {plan.branch?.name || 'Global'}
-                                                </span>
+                                             <td className="px-6 py-4">
+                                                <div className="flex flex-wrap gap-1">
+                                                    {plan.allowedBranches?.length > 0 ? (
+                                                        plan.allowedBranches.map(b => (
+                                                            <span key={b.id} className="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase bg-blue-50 text-blue-600 border border-blue-100">
+                                                                {b.name}
+                                                            </span>
+                                                        ))
+                                                    ) : (
+                                                        <span className="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase bg-slate-50 text-slate-500 border border-slate-100">
+                                                            Global
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </td>
                                             <td className="px-6 py-4 text-center font-mono text-slate-600">
                                                 {plan.advanceFrom}%
@@ -344,12 +354,13 @@ export default function AdvancePlanMaster() {
 
                             <div className="space-y-2">
                                 <label className="text-xs font-black uppercase tracking-wider text-slate-400">
-                                    Branch (Optional)
+                                    Branches (Optional)
                                 </label>
                                 <SearchableSelect
+                                    multiple={true}
                                     options={branches.map(b => ({ label: b.name, value: b.id }))}
-                                    value={formData.branchId}
-                                    onChange={(val) => setFormData({ ...formData, branchId: val })}
+                                    value={formData.branchIds}
+                                    onChange={(val) => setFormData({ ...formData, branchIds: val })}
                                     placeholder="Global (All Branches)"
                                 />
                             </div>

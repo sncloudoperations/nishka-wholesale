@@ -249,17 +249,24 @@ export default function MyProfile() {
 
                 {/* Right Column: Mini Stats */}
                 <div className="space-y-8">
-                    <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white shadow-xl relative overflow-hidden">
-                        <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
+                    <div 
+                        className="rounded-[2.5rem] p-8 text-white shadow-xl relative overflow-hidden transition-all duration-500"
+                        style={{ 
+                            background: theme.gradientType === 'linear' 
+                                ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor || theme.primaryColor})`
+                                : theme.primaryColor 
+                        }}
+                    >
+                        <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
                         <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
-                            <FiActivity className="text-primary" style={{ color: theme.primaryColor }} /> System Access
+                            <FiActivity className="text-white" /> System Access
                         </h3>
                         <div className="space-y-6">
                             <div>
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Allowed Modules</p>
                                 <div className="flex flex-wrap gap-2">
                                     {(profile.allowedModules || []).slice(0, 6).map(mod => (
-                                        <span key={mod} className="px-3 py-1 bg-white/10 hover:bg-white/20 transition-colors rounded-full text-[10px] font-bold border border-white/5 uppercase tracking-tight">
+                                        <span key={mod} className="px-3 py-1 bg-black/10 hover:bg-black/20 transition-colors rounded-full text-[10px] font-bold border border-white/10 uppercase tracking-tight">
                                             {mod.includes(':') ? mod.split(':')[1] : mod}
                                         </span>
                                     ))}
@@ -275,9 +282,9 @@ export default function MyProfile() {
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Authorized Terminals</p>
                                 <div className="space-y-2">
                                     {(profile.terminals || []).map(t => (
-                                        <div key={t.id} className="flex items-center justify-between text-xs font-bold text-slate-300 bg-white/5 p-2 rounded-xl">
+                                        <div key={t.id} className="flex items-center justify-between text-xs font-bold text-white/90 bg-black/10 p-2 rounded-xl">
                                             <span>{t.name}</span>
-                                            <span className="text-[9px] text-slate-500 font-mono">{t.terminalCode}</span>
+                                            <span className="text-[9px] text-white/50 font-mono">{t.terminalCode}</span>
                                         </div>
                                     ))}
                                     {(!profile.terminals || profile.terminals.length === 0) && <p className="text-xs text-slate-600 italic">No terminals assigned</p>}

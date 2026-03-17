@@ -285,7 +285,11 @@ const SearchableSelect = ({
                                 return (
                                     <div
                                         key={getValue(opt)}
-                                        onClick={() => handleSelect(opt)}
+                                        onMouseDown={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            handleSelect(opt);
+                                        }}
                                         className={`px-3 py-2 text-xs sm:text-sm cursor-pointer transition-all flex items-center justify-between gap-3 ${isSelected
                                             ? 'font-bold'
                                             : 'hover:bg-slate-100 text-slate-700 font-medium'

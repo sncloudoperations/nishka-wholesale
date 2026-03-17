@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const reportsController = require('../controllers/reportsController');
 const stockReportController = require('../controllers/stockReportController');
+const analyticsController = require('../controllers/saleAnalyticsController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 router.use(authMiddleware);
@@ -15,5 +16,10 @@ router.get('/stock-register', reportsController.getCategoryStockRegister);
 router.get('/stock-balance', stockReportController.getStockBalance);
 router.get('/stock-value', reportsController.getStockValueReport);
 router.get('/salesman-category-performance', reportsController.getSalesmanCategoryPerformance);
+
+// Analytics Reports
+router.get('/analytics/diamond-carat', analyticsController.getDiamondCaratReport);
+router.get('/analytics/performance', analyticsController.getPerformanceReport);
+router.get('/analytics/gp', analyticsController.getGPReport);
 
 module.exports = router;

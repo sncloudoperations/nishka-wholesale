@@ -239,7 +239,7 @@ export default function SkuEnquiry() {
     return (
         <div 
             ref={moduleRef}
-            className={`flex flex-col ${isModuleFullscreen ? 'h-screen p-6 overflow-auto bg-slate-50' : 'h-[calc(100vh-245px)] px-4 sm:px-6 mb-6'} bg-white rounded-3xl shadow-xl border border-slate-100 transition-all duration-500`}
+            className={`flex flex-col ${isModuleFullscreen ? 'h-screen p-6 overflow-y-auto thin-scrollbar bg-slate-50' : 'h-[calc(100vh-230px)] px-4 sm:px-6 mb-6 overflow-y-auto thin-scrollbar'} bg-white rounded-3xl shadow-xl border border-slate-100 transition-all duration-500`}
         >
             <Head>
                 <title>SKU Enquiry | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>

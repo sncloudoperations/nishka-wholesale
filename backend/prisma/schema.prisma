@@ -84,6 +84,8 @@ model User {
   receivedRepairs            CustomerRepair[]            @relation("RepairReceiver")
   issuedHallmarks            HallmarkIssue[]             @relation("HallmarkIssuer")
   receivedHallmarks          HallmarkReceipt[]           @relation("HallmarkReceiver")
+  voucherOtpRequestsRequested VoucherOtpRequest[]         @relation("OtpRequestedBy")
+  voucherOtpRequestsVerified  VoucherOtpRequest[]         @relation("OtpVerifiedBy")
 }
 
 model Branch {
@@ -119,6 +121,8 @@ model Branch {
   barcodePrinter            String?
   insuranceLogoUrl          String?
   planetTaxEnabled          Boolean?              @default(false)
+  oldAutoCalculation        Boolean?              @default(false)
+  settlementApproval        Boolean               @default(true)
   
   calculationProfile        CalculationProfile?   @relation(fields: [calculationProfileId], references: [id])
   advancePlans              AdvancePlanMaster[]
@@ -182,6 +186,8 @@ model Branch {
   deals                     Deal[]
   crmTasks                  CRMTask[]
   customerFeedback          CustomerFeedback[]
+  allowedAdvancePlans       AdvancePlanMaster[]   @relation("AdvancePlanAllowedBranches")
+  voucherOtpRequests        VoucherOtpRequest[]
 }
 
 model CalculationProfile {
@@ -344,6 +350,7 @@ model Customer {
   customerFeedback    CustomerFeedback[]
   repairs             CustomerRepair[]
   approvalVouchers    ApprovalVoucher[]
+  voucherOtpRequests  VoucherOtpRequest[]
 
   @@index([branchId])
 }
@@ -605,6 +612,7 @@ model Sale {
   salesmanId          Int?
   incentiveAmount     Decimal            @default(0) @db.Decimal(10, 2)
   oldGoldAmount       Decimal            @default(0) @db.Decimal(15, 2)
+  redeemedVouchers    Json?
   transactionTypeId   Int?
   taxableAmount       Decimal            @default(0) @db.Decimal(10, 2)
   cgstAmount          Decimal            @default(0) @db.Decimal(10, 2)
@@ -751,10 +759,14 @@ model Payment {
   saleId            Int?
   supplierId        Int?
   branchId          Int
+  bankId            Int?
   quotationId       Int?
-  customerAdvanceId Int?
-  branch            Branch           @relation(fields: [branchId], references: [id])
-  customerAdvance   CustomerAdvance? @relation(fields: [customerAdvanceId], references: [id])
+  customerAdvanceId    Int?
+  schemeRegistrationId Int?
+  branch               Branch              @relation(fields: [branchId], references: [id])
+  bank                 Bank?               @relation(fields: [bankId], references: [id])
+  customerAdvance      CustomerAdvance?    @relation(fields: [customerAdvanceId], references: [id])
+  schemeRegistration   SchemeRegistration? @relation(fields: [schemeRegistrationId], references: [id])
   customer          Customer?        @relation(fields: [customerId], references: [id])
   quotation         Quotation?       @relation(fields: [quotationId], references: [id])
   sale              Sale?            @relation(fields: [saleId], references: [id])
@@ -1360,6 +1372,7 @@ model Bank {
   updatedAt       DateTime         @updatedAt
   branches        Branch[]
   companyProfiles CompanyProfile[]
+  payments        Payment[]
 }
 
 model WhatsAppSetting {
@@ -2637,8 +2650,9 @@ model AdvancePlanMaster {
   branchId    Int?
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
-  branch      Branch?           @relation(fields: [branchId], references: [id])
-  advances    CustomerAdvance[]
+  branch          Branch?           @relation(fields: [branchId], references: [id])
+  allowedBranches Branch[]          @relation("AdvancePlanAllowedBranches")
+  advances        CustomerAdvance[]
 }
 
 model CustomerAdvance {
@@ -2882,6 +2896,7 @@ model SchemeRegistration {
   nomineeRelation  String?
   customerPhotoUrl String?
   emis             SchemeEMI[]
+  payments         Payment[]
   branch           Branch       @relation(fields: [branchId], references: [id])
   customer         Customer     @relation(fields: [customerId], references: [id])
   salesman         User?        @relation(fields: [salesmanId], references: [id])
@@ -3354,4 +3369,32 @@ model AMLAuditLog {
   details   String?
   ipAddress String?
   createdAt DateTime @default(now())
+}
+
+model VoucherOtpRequest {
+  id            Int      @id @default(autoincrement())
+  customerId    Int
+  branchId      Int
+  requestedById Int
+  verifiedById  Int?
+  status        String   @default("PENDING") // PENDING, VERIFIED, EXPIRED
+  otp           String
+  expiresAt     DateTime
+  amount        Decimal? @db.Decimal(15, 2)
+  weight        Decimal? @db.Decimal(10, 3)
+  metalRate     Decimal? @db.Decimal(15, 2)
+  dueDate       DateTime?
+  planName      String?
+  identifiers   String?  // e.g. "ADV-2026-0001, SCH-500"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  customer    Customer @relation(fields: [customerId], references: [id])
+  branch      Branch   @relation(fields: [branchId], references: [id])
+  requestedBy User     @relation("OtpRequestedBy", fields: [requestedById], references: [id])
+  verifiedBy  User?    @relation("OtpVerifiedBy", fields: [verifiedById], references: [id])
+
+  @@index([customerId])
+  @@index([branchId])
+  @@index([status])
 }

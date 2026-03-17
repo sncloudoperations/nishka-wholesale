@@ -2,11 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import Head from 'next/head';
 import api from '@/lib/api';
 import {
-    FiPrinter, FiDownload, FiCalendar, FiSearch, FiRefreshCw
+    FiPrinter, FiDownload, FiCalendar, FiSearch, FiRefreshCw, FiFilter
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
 import { useTheme } from '@/context/ThemeContext';
+import MultiSearchableSelect from '@/components/MultiSearchableSelect';
 
 const categoryColors = [
     { bg: 'bg-gradient-to-r from-[#b68a35] to-[#d6af53]', text: 'text-white' }, // Gold-ish
@@ -24,12 +25,14 @@ export default function CategoryWiseSalesmanPerformance() {
     const [reportData, setReportData] = useState([]);
     const [categories, setCategories] = useState([]);
     const [branches, setBranches] = useState([]);
-    const [selectedBranch, setSelectedBranch] = useState('');
+    const [selectedBranch, setSelectedBranch] = useState([]);
+    const [selectedCategories, setSelectedCategories] = useState([]);
     const [startDate, setStartDate] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]);
     const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
     const [empCodeFilter, setEmpCodeFilter] = useState('');
     const [loading, setLoading] = useState(false);
     const [user, setUser] = useState(null);
+    const [masterCategories, setMasterCategories] = useState([]);
     const componentRef = useRef();
 
     useEffect(() => {
@@ -38,7 +41,7 @@ export default function CategoryWiseSalesmanPerformance() {
             const u = JSON.parse(storedUser);
             setUser(u);
             if (u.role !== 'admin' && u.branchType !== 'HEAD_OFFICE') {
-                setSelectedBranch(u.branchId?.toString() || '');
+                setSelectedBranch([u.branchId?.toString()]);
             }
         }
         fetchInitialData();
@@ -46,9 +49,16 @@ export default function CategoryWiseSalesmanPerformance() {
 
     const fetchInitialData = async () => {
         try {
-            const branchRes = await api.get('/branches');
+            const [branchRes, catRes] = await Promise.all([
+                api.get('/branches'),
+                api.get('/categories')
+            ]);
             setBranches(branchRes.data);
-            fetchReport(); // Auto fetch on load
+            // We don't set categories here because the report fetch will return the categories it found
+            // But we need a full list of categories for the multi-select filter
+            // Let's create a separate state for master categories
+            setMasterCategories(catRes.data);
+            fetchReport(); 
         } catch (err) {
             console.error(err);
             toast.error("Failed to load initial data");
@@ -60,7 +70,8 @@ export default function CategoryWiseSalesmanPerformance() {
             setLoading(true);
             const { data } = await api.get('/reports/salesman-category-performance', {
                 params: {
-                    branchId: selectedBranch,
+                    branchId: selectedBranch.join(','),
+                    categoryId: selectedCategories.join(','),
                     startDate,
                     endDate,
                     empCode: empCodeFilter
@@ -211,18 +222,31 @@ export default function CategoryWiseSalesmanPerformance() {
                     />
                 </div>
                 {(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE') && (
-                    <div className="flex flex-col gap-1 w-[180px]">
-                        <label className="text-[10px] font-bold text-slate-500 uppercase">Branch</label>
-                        <select
-                            className="w-full px-3 py-2 border border-slate-300 rounded text-sm focus:outline-none focus:border-primary"
+                    <div className="flex flex-col gap-1 w-[200px]">
+                        <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">
+                            <FiFilter size={10} /> Branch
+                        </label>
+                        <MultiSearchableSelect
+                            options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
                             value={selectedBranch}
-                            onChange={e => setSelectedBranch(e.target.value)}
-                        >
-                            <option value="all">All Branches</option>
-                            {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                        </select>
+                            onChange={setSelectedBranch}
+                            placeholder="All Branches"
+                            className="text-xs font-bold"
+                        />
                     </div>
                 )}
+                <div className="flex flex-col gap-1 w-[200px]">
+                    <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">
+                        <FiFilter size={10} /> Category
+                    </label>
+                    <MultiSearchableSelect
+                        options={masterCategories.map(c => ({ value: c.id.toString(), label: c.name }))}
+                        value={selectedCategories}
+                        onChange={setSelectedCategories}
+                        placeholder="All Categories"
+                        className="text-xs font-bold"
+                    />
+                </div>
                 <button
                     onClick={fetchReport}
                     disabled={loading}
@@ -256,6 +280,7 @@ export default function CategoryWiseSalesmanPerformance() {
                                     </th>
                                 );
                             })}
+                            <th className="bg-primary text-white px-4 py-1 text-center font-bold text-[13px] sticky right-0 z-20 shadow-[-2px_0_10px_rgba(0,0,0,0.2)]">Summary</th>
                         </tr>
                         <tr className="bg-primary-dark text-white text-[11px] uppercase tracking-wider">
                             <th className="px-2 py-1.5 border-r border-white/20 font-medium sticky left-0 bg-primary-dark z-10">Sales Man Name</th>
@@ -271,6 +296,7 @@ export default function CategoryWiseSalesmanPerformance() {
                                     </React.Fragment>
                                 );
                             })}
+                            <th className="px-4 py-1.5 text-right font-black uppercase text-[10px] tracking-widest bg-primary sticky right-0 z-20 shadow-[-2px_0_5px_rgba(0,0,0,0.1)]">Grand Total (INR)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -287,50 +313,64 @@ export default function CategoryWiseSalesmanPerformance() {
                                 </td>
                             </tr>
                         ) : (
-                            reportData.map((row, idx) => (
-                                <tr key={row.salesmanId} className={`border-b border-slate-200 text-[12px] ${idx % 2 === 0 ? 'bg-[#f8f9fa]' : 'bg-white'} hover:bg-slate-100 transition-colors`}>
-                                    <td className={`px-2 py-2 font-semibold text-slate-700 border-r border-slate-200 sticky left-0 z-10 ${idx % 2 === 0 ? 'bg-[#f8f9fa]' : 'bg-white'}`}>
-                                        {row.salesmanName}
-                                    </td>
-                                    <td className="px-2 py-2 text-slate-600 border-r border-slate-200">
-                                        {row.empCode || '-'}
-                                    </td>
-                                    {categories.map((cat) => {
-                                        const catData = row.categories[cat.id];
-                                        if (!catData) {
-                                            return (
-                                                <React.Fragment key={`data-empty-${cat.id}`}>
-                                                    <td className="px-2 py-2 text-right">0.000</td>
-                                                    <td className="px-2 py-2 text-right">0.000</td>
-                                                    <td className="px-2 py-2 text-right">0.000</td>
-                                                    <td className="px-2 py-2 text-center border-r border-slate-200">0</td>
-                                                </React.Fragment>
-                                            )
-                                        }
-                                        const isAmt = isAmountCategory(cat.name);
-                                        const salesVal = isAmt ? formatCurrency(catData.salesAmt) : formatWeight(catData.salesWt);
-                                        const returnVal = isAmt ? formatCurrency(catData.returnAmt) : formatWeight(catData.returnWt);
-                                        const netVal = isAmt ? formatCurrency(catData.netSaleAmt) : formatWeight(catData.netSaleWt);
+                                        reportData.map((row, idx) => {
+                                        const salesmanTotalAmt = Object.values(row.categories).reduce((sum, c) => sum + (c.netSaleAmt || 0), 0);
+                                        const salesmanTotalWt = Object.values(row.categories).reduce((sum, c) => sum + (c.netSaleWt || 0), 0);
 
                                         return (
-                                            <React.Fragment key={`data-${cat.id}`}>
-                                                <td className="px-2 py-2 text-right text-slate-700 font-mono">
-                                                    {salesVal}
+                                            <tr key={row.salesmanId} className={`border-b border-slate-200 text-[12px] ${idx % 2 === 0 ? 'bg-[#f8f9fa]' : 'bg-white'} hover:bg-slate-100 transition-colors`}>
+                                                <td className={`px-3 py-2.5 font-black text-slate-800 border-r border-slate-200 sticky left-0 z-10 ${idx % 2 === 0 ? 'bg-[#f8f9fa]' : 'bg-white'} shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]`}>
+                                                    {row.salesmanName}
                                                 </td>
-                                                <td className="px-2 py-2 text-right text-red-600 font-mono">
-                                                    {returnVal}
+                                                <td className="px-3 py-2.5 text-slate-600 border-r border-slate-200 font-bold uppercase tracking-tighter">
+                                                    {row.empCode || '-'}
                                                 </td>
-                                                <td className={`px-2 py-2 text-right font-bold font-mono ${catData.netSaleWt > 0 || catData.netSaleAmt > 0 ? 'text-emerald-700' : 'text-slate-700'}`}>
-                                                    {netVal}
+                                                {categories.map((cat) => {
+                                                    const catData = row.categories[cat.id];
+                                                    if (!catData) {
+                                                        return (
+                                                            <React.Fragment key={`data-empty-${cat.id}`}>
+                                                                <td className="px-3 py-2.5 text-right"></td>
+                                                                <td className="px-3 py-2.5 text-right"></td>
+                                                                <td className="px-3 py-2.5 text-right"></td>
+                                                                <td className="px-3 py-2.5 text-center border-r border-slate-200"></td>
+                                                            </React.Fragment>
+                                                        )
+                                                    }
+                                                    const isAmt = isAmountCategory(cat.name);
+                                                    const salesVal = isAmt 
+                                                        ? (catData.salesAmt > 0 ? formatCurrency(catData.salesAmt) : '') 
+                                                        : (catData.salesWt > 0 ? formatWeight(catData.salesWt) : '');
+                                                    const returnVal = isAmt 
+                                                        ? (catData.returnAmt > 0 ? formatCurrency(catData.returnAmt) : '') 
+                                                        : (catData.returnWt > 0 ? formatWeight(catData.returnWt) : '');
+                                                    const netVal = isAmt 
+                                                        ? (catData.netSaleAmt > 0 ? formatCurrency(catData.netSaleAmt) : '') 
+                                                        : (catData.netSaleWt > 0 ? formatWeight(catData.netSaleWt) : '');
+
+                                                    return (
+                                                        <React.Fragment key={`data-${cat.id}`}>
+                                                            <td className="px-3 py-2.5 text-right text-slate-600 font-bold">
+                                                                {salesVal}
+                                                            </td>
+                                                            <td className="px-3 py-2.5 text-right text-red-500 font-bold">
+                                                                {returnVal}
+                                                            </td>
+                                                            <td className={`px-3 py-2.5 text-right font-black ${catData.netSaleWt > 0 || catData.netSaleAmt > 0 ? 'text-emerald-600' : 'text-slate-700'}`}>
+                                                                {netVal}
+                                                            </td>
+                                                            <td className="px-3 py-2.5 text-center border-r border-slate-100 font-black text-slate-400">
+                                                                {catData.bills > 0 ? catData.bills : ''}
+                                                            </td>
+                                                        </React.Fragment>
+                                                    );
+                                                })}
+                                                <td className="px-4 py-2.5 text-right font-black text-primary bg-primary/5 border-l border-primary/10">
+                                                    ₹{formatCurrency(salesmanTotalAmt)}
                                                 </td>
-                                                <td className="px-2 py-2 text-center border-r border-slate-200 font-medium text-slate-500">
-                                                    {catData.bills}
-                                                </td>
-                                            </React.Fragment>
+                                            </tr>
                                         );
-                                    })}
-                                </tr>
-                            ))
+                                    })
                         )}
                     </tbody>
                 </table>

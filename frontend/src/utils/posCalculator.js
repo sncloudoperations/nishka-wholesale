@@ -88,17 +88,21 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
         mcPerGramValue = rate995.times(mcPure);
         currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
     } else {
-        // Manual Making Charge logic
+        // Manual Making Charge logic - ADDITIVE (Standard industry behavior)
         if (item.makingChargeFixed && parseFloat(item.makingChargeFixed) > 0) {
             // Piece Rate / Fixed
-            mcPerGramValue = new Decimal(item.makingChargeFixed);
-        } else if (item.makingChargePercent && parseFloat(item.makingChargePercent) > 0) {
+            mcPerGramValue = mcPerGramValue.plus(item.makingChargeFixed);
+        }
+        
+        if (item.makingChargePercent && parseFloat(item.makingChargePercent) > 0) {
             // Percentage: Metal Amount * MC%
-            mcPerGramValue = metalValue.times(item.makingChargePercent).div(100);
-        } else {
+            mcPerGramValue = mcPerGramValue.plus(metalValue.times(item.makingChargePercent).div(100));
+        }
+
+        if (parseFloat(item.makingChargePerGram || item.makingCharge || 0) > 0) {
             // Per Gram
             const mcManual = new Decimal(item.makingChargePerGram || item.makingCharge || 0);
-            mcPerGramValue = mcManual.times(netWeight);
+            mcPerGramValue = mcPerGramValue.plus(mcManual.times(netWeight));
         }
         currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
     }

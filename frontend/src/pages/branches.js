@@ -299,7 +299,8 @@ export default function Branches() {
     cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0],
     ownGoldCashPercent: '', otherGoldCashPercent: '', finessDeductPercent: '',
     insuranceLimit: '', barcodePrinter: '', insuranceLogo: null, insuranceLogoUrl: '',
-    planetTaxEnabled: false
+    planetTaxEnabled: false,
+    oldAutoCalculation: false
   });
   const [editingId, setEditingId] = useState(null);
   const [expandedBranches, setExpandedBranches] = useState({});
@@ -413,7 +414,9 @@ export default function Branches() {
       cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0],
       ownGoldCashPercent: '', otherGoldCashPercent: '', finessDeductPercent: '',
       insuranceLimit: '', barcodePrinter: '', insuranceLogo: null, insuranceLogoUrl: '',
-      planetTaxEnabled: false
+      planetTaxEnabled: false,
+      oldAutoCalculation: false,
+      settlementApproval: true
     });
     setActiveTab('basic');
     setCurrentStep(0);
@@ -450,7 +453,9 @@ export default function Branches() {
       barcodePrinter: branch.barcodePrinter || '',
       insuranceLogoUrl: branch.insuranceLogoUrl || '',
       insuranceLogo: null,
-      planetTaxEnabled: branch.planetTaxEnabled || false
+      planetTaxEnabled: branch.planetTaxEnabled || false,
+      oldAutoCalculation: branch.oldAutoCalculation || false,
+      settlementApproval: branch.settlementApproval !== false // Default to true
     });
     setActiveTab('basic');
     setCurrentStep(0);
@@ -1044,22 +1049,56 @@ export default function Branches() {
                     </p>
                   </div>
 
-                  <div className="col-span-2 md:col-span-1 flex items-center pt-5">
-                    <label className="flex items-center gap-3 cursor-pointer group">
-                      <div className={`w-12 h-6 rounded-full transition-all relative ${formData.isActive ? 'shadow-lg' : 'bg-slate-200'}`} style={formData.isActive ? { backgroundColor: theme.primaryColor } : {}}>
-                        <div 
-                          className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform duration-300 ${formData.isActive ? 'translate-x-6' : ''}`}
-                        ></div>
-                        <input
-                          type="checkbox"
-                          className="sr-only"
-                          checked={formData.isActive}
-                          onChange={e => setFormData({ ...formData, isActive: e.target.checked })}
-                        />
-                      </div>
-                      <span className="text-xs font-black text-slate-700 uppercase tracking-tighter">Active Status</span>
-                    </label>
-                  </div>
+                    <div className="col-span-2 md:col-span-1 flex items-center pt-5">
+                      <label className="flex items-center gap-3 cursor-pointer group">
+                        <div className={`w-12 h-6 rounded-full transition-all relative ${formData.oldAutoCalculation ? 'shadow-lg' : 'bg-slate-200'}`} style={formData.oldAutoCalculation ? { backgroundColor: theme.primaryColor } : {}}>
+                          <div 
+                            className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform duration-300 ${formData.oldAutoCalculation ? 'translate-x-6' : ''}`}
+                          ></div>
+                          <input
+                            type="checkbox"
+                            className="sr-only"
+                            checked={formData.oldAutoCalculation}
+                            onChange={e => setFormData({ ...formData, oldAutoCalculation: e.target.checked })}
+                          />
+                        </div>
+                        <span className="text-xs font-black text-slate-700 uppercase tracking-tighter">Old Auto Calculation</span>
+                      </label>
+                    </div>
+
+                    <div className="col-span-2 md:col-span-1 flex items-center pt-5">
+                      <label className="flex items-center gap-3 cursor-pointer group">
+                        <div className={`w-12 h-6 rounded-full transition-all relative ${formData.settlementApproval ? 'shadow-lg' : 'bg-slate-200'}`} style={formData.settlementApproval ? { backgroundColor: theme.primaryColor } : {}}>
+                          <div 
+                            className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform duration-300 ${formData.settlementApproval ? 'translate-x-6' : ''}`}
+                          ></div>
+                          <input
+                            type="checkbox"
+                            className="sr-only"
+                            checked={formData.settlementApproval}
+                            onChange={e => setFormData({ ...formData, settlementApproval: e.target.checked })}
+                          />
+                        </div>
+                        <span className="text-xs font-black text-slate-700 uppercase tracking-tighter">Settlement Approval</span>
+                      </label>
+                    </div>
+
+                    <div className="col-span-2 md:col-span-1 flex items-center pt-5">
+                      <label className="flex items-center gap-3 cursor-pointer group">
+                        <div className={`w-12 h-6 rounded-full transition-all relative ${formData.isActive ? 'shadow-lg' : 'bg-slate-200'}`} style={formData.isActive ? { backgroundColor: theme.primaryColor } : {}}>
+                          <div 
+                            className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform duration-300 ${formData.isActive ? 'translate-x-6' : ''}`}
+                          ></div>
+                          <input
+                            type="checkbox"
+                            className="sr-only"
+                            checked={formData.isActive}
+                            onChange={e => setFormData({ ...formData, isActive: e.target.checked })}
+                          />
+                        </div>
+                        <span className="text-xs font-black text-slate-700 uppercase tracking-tighter">Active Status</span>
+                      </label>
+                    </div>
                 </div>
               )}
 

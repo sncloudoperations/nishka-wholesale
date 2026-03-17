@@ -40,6 +40,28 @@ const FinancePostingEngine = {
             });
         }
 
+        // 2024-03-15: Smart Fallback for standard roles
+        // If 'TAX_CGST' fails for SALES, try 'TAX_CGST_OUTPUT'.
+        // If 'TAX_CGST_OUTPUT' fails for SALES, try 'TAX_CGST'.
+        if (!rule) {
+            let fallbackRole = null;
+            if (transactionType === 'SALES') {
+                fallbackRole = role.endsWith('_OUTPUT') ? role.replace('_OUTPUT', '') : `${role}_OUTPUT`;
+            } else if (transactionType === 'PURCHASE') {
+                fallbackRole = role.endsWith('_INPUT') ? role.replace('_INPUT', '') : `${role}_INPUT`;
+            }
+
+            if (fallbackRole) {
+                console.log(`[Finance Engine] Primary mapping [${transactionType} -> ${role}] not found. Trying fallback role: ${fallbackRole}`);
+                rule = await client.transactionPosting.findFirst({
+                    where: {
+                        transactionType, role: fallbackRole, categoryId: null
+                    },
+                    include: { ledger: true }
+                });
+            }
+        }
+
         if (!rule || !rule.ledger) {
             const catInfo = categoryId ? ` for Category ID ${categoryId}` : '';
             throw new Error(`Finance Posting Error: Missing ledger mapping for [${transactionType} -> ${role}]${catInfo}. Please configure in Finance Posting Setup.`);

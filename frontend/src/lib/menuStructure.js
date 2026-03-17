@@ -7,7 +7,7 @@ import {
   FiLock, FiMessageSquare, FiMonitor, FiSearch, FiPercent, FiHexagon, FiTrendingUp, FiTrendingDown, FiServer,
   FiZap, FiTool, FiGift, FiUserPlus, FiUser, FiGlobe
 } from 'react-icons/fi';
-import { TbBarcode, TbReportAnalytics, TbReceipt, TbHammer, TbChartInfographic } from 'react-icons/tb';
+import { TbBarcode, TbReportAnalytics, TbReceipt, TbHammer, TbChartInfographic, TbDiamond } from 'react-icons/tb';
 
 export const MENU_STRUCTURE = [
   {
@@ -275,8 +275,20 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Statutory Reports', icon: FiClipboard,
+        name: 'Analytics Reports', icon: TbChartInfographic,
         items: [
+          { name: 'Diamond Carat-wise', icon: TbDiamond, path: '/reports/diamond-analytics' },
+          { name: 'Item/Product Performance', icon: TbReportAnalytics, path: '/reports/product-performance' },
+          { name: 'GP Collected Analysis', icon: FiTrendingUp, path: '/reports/gp-analytics' },
+        ]
+      },
+      {
+        name: 'Tax Reports', icon: FiPercent,
+        items: [
+          { name: 'Sales GST Report', icon: FiPercent, path: '/reports/sales-gst' },
+          { name: 'Sales Return GST', icon: FiPercent, path: '/reports/sales-return-gst' },
+          { name: 'Purchase GST', icon: FiPercent, path: '/reports/purchase-gst' },
+          { name: 'Purchase Return GST', icon: FiPercent, path: '/reports/purchase-return-gst' },
           { name: 'GSTR-1', icon: FiFileText, path: '/reports/gstr-1' },
           { name: 'GSTR-2', icon: FiFileText, path: '/reports/gstr-2' },
           { name: 'GSTR-3B', icon: FiPieChart, path: '/reports/gstr-3b' },

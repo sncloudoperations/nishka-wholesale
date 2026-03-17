@@ -106,10 +106,11 @@ exports.enrollCustomer = async (req, res) => {
 // Get Registrations
 exports.getAllRegistrations = async (req, res) => {
     try {
-        const { branchId, status, search, id } = req.query;
+        const { branchId, status, search, id, customerId } = req.query;
         const where = {};
         if (id) where.id = parseInt(id);
         if (status) where.status = status;
+        if (customerId) where.customerId = parseInt(customerId);
 
         if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
             where.branchId = req.user.branchId;

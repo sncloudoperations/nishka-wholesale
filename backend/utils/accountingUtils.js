@@ -12,23 +12,32 @@ function evaluateFormula(formula, context) {
 
     // 1. Replace variables from context
     Object.keys(context).forEach(key => {
-        const value = parseFloat(context[key]) || 0;
-        // Use word boundary to avoid replacing partial names (e.g., 'tax' in 'taxAmount')
+        const val = context[key];
+        let replacement;
+        
+        if (typeof val === 'number') {
+            replacement = val;
+        } else if (typeof val === 'string') {
+            replacement = JSON.stringify(val); 
+        } else if (typeof val === 'boolean') {
+            replacement = val ? 'true' : 'false';
+        } else {
+            const parsed = parseFloat(val);
+            replacement = isNaN(parsed) ? 0 : parsed;
+        }
+        
         const regex = new RegExp(`\\b${key}\\b`, 'g');
-        expression = expression.replace(regex, value);
+        expression = expression.replace(regex, replacement);
     });
 
-    // 2. Security: Strip anything that isn't a number, operator, or parenthesis
-    // Allowed: 0-9, ., +, -, *, /, (, ), space
-    const sanitized = expression.replace(/[^0-9.\s\(\)\+\-\*\/]/g, '');
+    // 2. Security: allow numbers, operators, logic, quotes, and words (for true/false)
+    const sanitized = expression.replace(/[^0-9.\s\(\)\+\-\*\/\!\=\>\<\|\&\"\'\w]/g, '');
 
     try {
-        // Use Function constructor for a slightly safer evaluation than eval()
-        // but still limited by our strict regex sanitizer above.
         const result = new Function(`return ${sanitized}`)();
-        return typeof result === 'number' && !isNaN(result) ? result : null;
+        return result;
     } catch (err) {
-        console.error(`Formula Evaluation Error [${formula}]:`, err.message);
+        console.error(`Formula Evaluation Error [${formula}]:`, err.message, `| Sanity: ${sanitized}`);
         return null;
     }
 }

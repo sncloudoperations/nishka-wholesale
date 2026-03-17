@@ -45,7 +45,7 @@ exports.getGSTR1 = async (req, res) => {
 
         const where = {
             saleDate: dateFilter,
-            status: 'completed', // Only completed sales
+            status: 'COMPLETED', // Only completed sales
         };
 
         if (branchId) where.branchId = parseInt(branchId);
@@ -179,7 +179,7 @@ exports.getGSTR3B = async (req, res) => {
 
         const where = {
             saleDate: dateFilter,
-            status: 'completed'
+            status: 'COMPLETED'
         };
         if (branchId) where.branchId = parseInt(branchId);
 
@@ -254,7 +254,7 @@ exports.getHSNSummary = async (req, res) => {
         const where = {
             sale: {
                 saleDate: dateFilter,
-                status: 'completed'
+                status: 'COMPLETED'
             }
         };
         if (branchId) where.sale.branchId = parseInt(branchId);
@@ -320,5 +320,795 @@ exports.getHSNSummary = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Failed to fetch HSN Summary' });
+    }
+};
+
+exports.getDetailedSalesGSTReport = async (req, res) => {
+    try {
+        const { startDate, endDate, branchId, categoryId, productId } = req.query;
+        
+        const dateFilter = (startDate && endDate) ? {
+            gte: startOfDay(new Date(startDate)),
+            lte: endOfDay(new Date(endDate))
+        } : undefined;
+
+        const where = {
+            sale: {
+                status: 'COMPLETED',
+                ...(branchId && branchId !== 'all' ? { branchId: parseInt(branchId) } : {}),
+                ...(dateFilter ? { saleDate: dateFilter } : {})
+            },
+            ...(productId ? { productId: parseInt(productId) } : {}),
+            ...(categoryId ? { 
+                product: { 
+                    categoryId: categoryId.toString().includes(',') 
+                        ? { in: categoryId.toString().split(',').map(id => parseInt(id.trim())) } 
+                        : parseInt(categoryId) 
+                } 
+            } : {})
+        };
+
+        const company = await prisma.companyProfile.findFirst();
+        const companyState = company?.state?.toLowerCase() || '';
+
+        const saleItems = await prisma.saleItem.findMany({
+            where,
+            include: {
+                sale: {
+                    include: {
+                        customer: true,
+                        branch: true,
+                        payments: true
+                    }
+                },
+                product: {
+                    include: {
+                        category: true
+                    }
+                }
+            },
+            orderBy: {
+                sale: {
+                    saleDate: 'asc'
+                }
+            }
+        });
+
+        const report = saleItems.map(item => {
+            const sale = item.sale || {};
+            const customer = sale.customer || {};
+            const product = item.product || {};
+            const itemTotal = Number(item.total || 0);
+            const taxAmount = Number(item.taxAmount || 0);
+            const customerState = customer?.state?.toLowerCase() || companyState;
+            const isLocal = customerState === companyState;
+
+            // Split tax into components
+            const cgst = isLocal ? taxAmount / 2 : 0;
+            const sgst = isLocal ? taxAmount / 2 : 0;
+            const igst = isLocal ? 0 : taxAmount;
+
+            // Calculate Metal Value
+            const netWt = Number(item.netWeight || 0);
+            const rate = Number(item.metalRate || 0);
+            const metalValue = netWt * rate;
+            
+            // Making charges
+            const makingCharge = Number(item.makingCharge || 0);
+            let totalMaking = 0;
+            if (item.makingChargeType === 'per_gram') {
+                totalMaking = makingCharge * netWt;
+            } else {
+                totalMaking = makingCharge;
+            }
+
+            // Payment Breakdown
+            const payments = sale.payments || [];
+            let cashAmt = 0;
+            let cardAmt = 0;
+            let otherAmt = 0;
+
+            if (payments.length > 0) {
+                // If there are specific payments, we'll pro-rata them for this item based on item's total share of the sale
+                // Or simply sum them if we just want the sale's payment details.
+                // Usually for GST report, we show the payment breakdown of the INVOICE.
+                // Since this is an item-wise report, we'll show the payment modes associated with the sale.
+                payments.forEach(p => {
+                    const m = (p.mode || 'CASH').toUpperCase();
+                    if (m === 'CASH') cashAmt += Number(p.amount || 0);
+                    else if (m === 'CARD' || m === 'CREDIT_CARD' || m === 'DEBIT_CARD') cardAmt += Number(p.amount || 0);
+                    else otherAmt += Number(p.amount || 0);
+                });
+
+                // Pro-rata mapping (Simplified: if sale has multiple items, the total payments might exceed item total)
+                // However, users usually want to see how much of the INVOICE was cash/card.
+                // If we show it per item, it might be confusing if we just sum.
+                // Let's pro-rata it so the sum of cash/card columns matches the item total.
+                const saleTotal = Number(sale.totalAmount || 1);
+                const itemShare = itemTotal / saleTotal;
+                cashAmt = cashAmt * itemShare;
+                cardAmt = cardAmt * itemShare;
+                otherAmt = otherAmt * itemShare;
+            } else {
+                // Fallback to sale.paymentMethod if no detailed payments
+                const m = (sale.paymentMethod || 'CASH').toUpperCase();
+                if (m === 'CASH') cashAmt = itemTotal;
+                else if (m === 'CARD') cardAmt = itemTotal;
+                else otherAmt = itemTotal;
+            }
+
+            return {
+                category: product?.category?.name || 'Uncategorized',
+                billDate: sale.saleDate || new Date(),
+                invoiceNumber: sale.invoiceNumber || 'N/A',
+                customerName: customer?.name || 'Walk-in Customer',
+                mobileNum: customer?.phone || '',
+                gstin: customer?.gstin || '',
+                hsnCode: product?.hsnCode || '',
+                item: product?.name || '',
+                grossWeight: Number(item.grossWeight || 0),
+                platinum: 0,
+                stoneWeight: Number(item.stoneWeight || 0),
+                netWeight: netWt,
+                metalValue: metalValue,
+                stoneCharges: Number(item.stoneCharges || 0),
+                totalMaking: totalMaking,
+                billGrossAmc: itemTotal - taxAmount,
+                discount: Number(item.discountAmount || 0),
+                roundOff: Number(sale.roundOffAmount || 0),
+                netAmount: itemTotal,
+                gstPercentage: Number(item.taxRate || 0),
+                sgst: sgst,
+                cgst: cgst,
+                igst: igst,
+                cashAmount: cashAmt,
+                cardAmount: cardAmt,
+                otherAmount: otherAmt,
+                billNetPay: itemTotal,
+                stateName: customer?.state || '',
+                stateCode: customer?.state || '', // Using same for now if code not separate
+                billStatus: sale.status || 'UNKNOWN',
+                documentNumber: (sale.invoiceNumber || '').split('-').pop() || '',
+                billType: sale.isB2B ? 'B2B' : 'B2C',
+                paymentMethod: sale.paymentMethod || 'N/A'
+            };
+        });
+
+        const { groupBy } = req.query;
+        if (groupBy === 'category') {
+            const grouped = {};
+            report.forEach(item => {
+                const cat = item.category;
+                const hsn = item.hsnCode || 'N/A';
+                const cust = item.customerName || 'Walk-in';
+                const key = `${cat}_${hsn}_${cust}`;
+
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        category: cat,
+                        hsnCode: hsn,
+                        customerName: cust,
+                        mobileNum: item.mobileNum,
+                        gstin: item.gstin,
+                        itemCount: 0,
+                        grossWeight: 0,
+                        stoneWeight: 0,
+                        netWeight: 0,
+                        metalValue: 0,
+                        stoneCharges: 0,
+                        totalMaking: 0,
+                        billGrossAmc: 0,
+                        discount: 0,
+                        netAmount: 0,
+                        sgst: 0,
+                        cgst: 0,
+                        igst: 0,
+                        cashAmount: 0,
+                        cardAmount: 0,
+                        otherAmount: 0,
+                        billNetPay: 0
+                    };
+                }
+                const g = grouped[key];
+                g.itemCount += 1;
+                g.grossWeight += item.grossWeight;
+                g.stoneWeight += item.stoneWeight;
+                g.netWeight += item.netWeight;
+                g.metalValue += item.metalValue;
+                g.stoneCharges += item.stoneCharges;
+                g.totalMaking += item.totalMaking;
+                g.billGrossAmc += item.billGrossAmc;
+                g.discount += item.discount;
+                g.netAmount += item.netAmount;
+                g.sgst += item.sgst;
+                g.cgst += item.cgst;
+                g.igst += item.igst;
+                g.cashAmount += item.cashAmount;
+                g.cardAmount += item.cardAmount;
+                g.otherAmount += item.otherAmount;
+                g.billNetPay += item.billNetPay;
+            });
+
+            return res.json(Object.values(grouped).map(g => ({
+                ...g,
+                grossWeight: Number((g.grossWeight || 0).toFixed(3)),
+                stoneWeight: Number((g.stoneWeight || 0).toFixed(3)),
+                netWeight: Number((g.netWeight || 0).toFixed(3)),
+                metalValue: Number((g.metalValue || 0).toFixed(2)),
+                stoneCharges: Number((g.stoneCharges || 0).toFixed(2)),
+                totalMaking: Number((g.totalMaking || 0).toFixed(2)),
+                billGrossAmc: Number((g.billGrossAmc || 0).toFixed(2)),
+                discount: Number((g.discount || 0).toFixed(2)),
+                roundOff: Number((g.roundOff || 0).toFixed(2)),
+                netAmount: Number((g.netAmount || 0).toFixed(2)),
+                sgst: Number((g.sgst || 0).toFixed(2)),
+                cgst: Number((g.cgst || 0).toFixed(2)),
+                igst: Number((g.igst || 0).toFixed(2)),
+                cashAmount: Number((g.cashAmount || 0).toFixed(2)),
+                cardAmount: Number((g.cardAmount || 0).toFixed(2)),
+                otherAmount: Number((g.otherAmount || 0).toFixed(2)),
+                billNetPay: Number((g.billNetPay || 0).toFixed(2))
+            })));
+        }
+
+        res.json(report);
+    } catch (error) {
+        console.error('Detailed Sales GST Report Error:', error);
+        res.status(500).json({ error: 'Failed to generate detailed sales GST report: ' + error.message });
+    }
+};
+
+exports.getDetailedSalesReturnGSTReport = async (req, res) => {
+    try {
+        const { startDate, endDate, branchId, categoryId, productId } = req.query;
+        
+        const dateFilter = (startDate && endDate) ? {
+            gte: startOfDay(new Date(startDate)),
+            lte: endOfDay(new Date(endDate))
+        } : undefined;
+
+        const where = {
+            sale: {
+                status: 'COMPLETED',
+                isReturn: true,
+                ...(branchId && branchId !== 'all' ? { branchId: parseInt(branchId) } : {}),
+                ...(dateFilter ? { saleDate: dateFilter } : {})
+            },
+            ...(productId ? { productId: parseInt(productId) } : {}),
+            ...(categoryId ? { 
+                product: { 
+                    categoryId: categoryId.toString().includes(',') 
+                        ? { in: categoryId.toString().split(',').map(id => parseInt(id.trim())) } 
+                        : parseInt(categoryId) 
+                } 
+            } : {})
+        };
+
+        const company = await prisma.companyProfile.findFirst();
+        const companyState = company?.state?.toLowerCase() || '';
+
+        const saleItems = await prisma.saleItem.findMany({
+            where,
+            include: {
+                sale: {
+                    include: {
+                        customer: true,
+                        branch: true,
+                        payments: true
+                    }
+                },
+                product: {
+                    include: {
+                        category: true
+                    }
+                }
+            },
+            orderBy: {
+                sale: {
+                    saleDate: 'asc'
+                }
+            }
+        });
+
+        const report = saleItems.map(item => {
+            const sale = item.sale || {};
+            const customer = sale.customer || {};
+            const product = item.product || {};
+            const itemTotal = Math.abs(Number(item.total || 0));
+            const taxAmount = Math.abs(Number(item.taxAmount || 0));
+            const customerState = customer?.state?.toLowerCase() || companyState;
+            const isLocal = customerState === companyState;
+
+            const cgst = isLocal ? taxAmount / 2 : 0;
+            const sgst = isLocal ? taxAmount / 2 : 0;
+            const igst = isLocal ? 0 : taxAmount;
+
+            const netWt = Math.abs(Number(item.netWeight || 0));
+            const rate = Number(item.metalRate || 0);
+            const metalValue = netWt * rate;
+            
+            const makingCharge = Number(item.makingCharge || 0);
+            let totalMaking = 0;
+            if (item.makingChargeType === 'per_gram') {
+                totalMaking = makingCharge * netWt;
+            } else {
+                totalMaking = makingCharge;
+            }
+
+            // Payment Breakdown (Absolute values for returns)
+            const payments = sale.payments || [];
+            let cashAmt = 0;
+            let cardAmt = 0;
+            let otherAmt = 0;
+
+            if (payments.length > 0) {
+                payments.forEach(p => {
+                    const m = (p.mode || 'CASH').toUpperCase();
+                    if (m === 'CASH') cashAmt += Math.abs(Number(p.amount || 0));
+                    else if (m === 'CARD' || m === 'CREDIT_CARD' || m === 'DEBIT_CARD') cardAmt += Math.abs(Number(p.amount || 0));
+                    else otherAmt += Math.abs(Number(p.amount || 0));
+                });
+                const saleTotal = Math.abs(Number(sale.totalAmount || 1));
+                const itemShare = itemTotal / (saleTotal || 1);
+                cashAmt = cashAmt * itemShare;
+                cardAmt = cardAmt * itemShare;
+                otherAmt = otherAmt * itemShare;
+            } else {
+                const m = (sale.paymentMethod || 'CASH').toUpperCase();
+                if (m === 'CASH') cashAmt = itemTotal;
+                else if (m === 'CARD') cardAmt = itemTotal;
+                else otherAmt = itemTotal;
+            }
+
+            return {
+                category: product?.category?.name || 'Uncategorized',
+                billDate: sale.saleDate || new Date(),
+                invoiceNumber: sale.invoiceNumber || 'N/A',
+                customerName: customer?.name || 'Walk-in Customer',
+                mobileNum: customer?.phone || '',
+                gstin: customer?.gstin || '',
+                hsnCode: product?.hsnCode || '',
+                item: product?.name || '',
+                grossWeight: Math.abs(Number(item.grossWeight || 0)),
+                stoneWeight: Math.abs(Number(item.stoneWeight || 0)),
+                netWeight: netWt,
+                metalValue: metalValue,
+                stoneCharges: Math.abs(Number(item.stoneCharges || 0)),
+                totalMaking: totalMaking,
+                billGrossAmc: itemTotal - taxAmount,
+                discount: Math.abs(Number(item.discountAmount || 0)),
+                netAmount: itemTotal,
+                gstPercentage: Number(item.taxRate || 0),
+                sgst: sgst,
+                cgst: cgst,
+                igst: igst,
+                cashAmount: cashAmt,
+                cardAmount: cardAmt,
+                otherAmount: otherAmt,
+                billNetPay: itemTotal,
+                billType: sale.isB2B ? 'B2B' : 'B2C'
+            };
+        });
+
+        const { groupBy } = req.query;
+        if (groupBy === 'category') {
+            const grouped = {};
+            report.forEach(item => {
+                const key = `${item.category}_${item.hsnCode || 'N/A'}_${item.customerName || 'Walk-in'}`;
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        category: item.category,
+                        hsnCode: item.hsnCode,
+                        customerName: item.customerName,
+                        mobileNum: item.mobileNum,
+                        gstin: item.gstin,
+                        itemCount: 0,
+                        grossWeight: 0,
+                        stoneWeight: 0,
+                        netWeight: 0,
+                        metalValue: 0,
+                        stoneCharges: 0,
+                        totalMaking: 0,
+                        billGrossAmc: 0,
+                        discount: 0,
+                        sgst: 0,
+                        cgst: 0,
+                        igst: 0,
+                        cashAmount: 0,
+                        cardAmount: 0,
+                        otherAmount: 0,
+                        billNetPay: 0
+                    };
+                }
+                const g = grouped[key];
+                g.itemCount += 1;
+                g.grossWeight += item.grossWeight;
+                g.stoneWeight += item.stoneWeight;
+                g.netWeight += item.netWeight;
+                g.metalValue += item.metalValue;
+                g.stoneCharges += item.stoneCharges;
+                g.totalMaking += item.totalMaking;
+                g.billGrossAmc += item.billGrossAmc;
+                g.discount += item.discount;
+                g.sgst += item.sgst;
+                g.cgst += item.cgst;
+                g.igst += item.igst;
+                g.cashAmount += item.cashAmount;
+                g.cardAmount += item.cardAmount;
+                g.otherAmount += item.otherAmount;
+                g.billNetPay += item.billNetPay;
+            });
+
+            return res.json(Object.values(grouped).map(g => ({
+                ...g,
+                grossWeight: Number(g.grossWeight.toFixed(3)),
+                stoneWeight: Number(g.stoneWeight.toFixed(3)),
+                netWeight: Number(g.netWeight.toFixed(3)),
+                metalValue: Number(g.metalValue.toFixed(2)),
+                billGrossAmc: Number(g.billGrossAmc.toFixed(2)),
+                sgst: Number(g.sgst.toFixed(2)),
+                cgst: Number(g.cgst.toFixed(2)),
+                igst: Number(g.igst.toFixed(2)),
+                cashAmount: Number(g.cashAmount.toFixed(2)),
+                cardAmount: Number(g.cardAmount.toFixed(2)),
+                otherAmount: Number(g.otherAmount.toFixed(2)),
+                billNetPay: Number(g.billNetPay.toFixed(2))
+            })));
+        }
+
+        res.json(report);
+    } catch (error) {
+        console.error('Detailed Sales Return GST Error:', error);
+        res.status(500).json({ error: 'Failed to generate report: ' + error.message });
+    }
+};
+
+exports.getDetailedPurchaseGSTReport = async (req, res) => {
+    try {
+        const { startDate, endDate, branchId, categoryId, productId } = req.query;
+        
+        const dateFilter = (startDate && endDate) ? {
+            gte: startOfDay(new Date(startDate)),
+            lte: endOfDay(new Date(endDate))
+        } : undefined;
+
+        const where = {
+            purchase: {
+                status: 'completed',
+                ...(branchId && branchId !== 'all' ? { branchId: parseInt(branchId) } : {}),
+                ...(dateFilter ? { purchaseDate: dateFilter } : {})
+            },
+            ...(productId ? { productId: parseInt(productId) } : {}),
+            ...(categoryId ? { 
+                product: { 
+                    categoryId: categoryId.toString().includes(',') 
+                        ? { in: categoryId.toString().split(',').map(id => parseInt(id.trim())) } 
+                        : parseInt(categoryId) 
+                } 
+            } : {})
+        };
+
+        const company = await prisma.companyProfile.findFirst();
+        const companyState = company?.state?.toLowerCase() || '';
+
+        const purchaseItems = await prisma.purchaseItem.findMany({
+            where,
+            include: {
+                purchase: {
+                    include: {
+                        supplier: true,
+                        branch: true
+                    }
+                },
+                product: {
+                    include: {
+                        category: true
+                    }
+                }
+            },
+            orderBy: { purchase: { purchaseDate: 'asc' } }
+        });
+
+        const report = purchaseItems.map(item => {
+            const purchase = item.purchase || {};
+            const supplier = purchase.supplier || {};
+            const product = item.product || {};
+            const itemTotal = Number(item.totalCost || 0);
+            const taxAmount = Number(item.taxAmount || 0);
+            const supplierState = supplier?.state?.toLowerCase() || companyState;
+            const isLocal = supplierState === companyState;
+
+            const cgst = isLocal ? taxAmount / 2 : 0;
+            const sgst = isLocal ? taxAmount / 2 : 0;
+            const igst = isLocal ? 0 : taxAmount;
+
+            const netWt = Number(item.netWeight || 0);
+            const rate = Number(item.boardRate || 0);
+            const metalValue = netWt * rate;
+            
+            const totalMaking = Number(item.makingCharges || 0) + Number(item.otherCharges || 0);
+
+            // Purchase payments are usually simplified in this schema (no split payments table linked same as sale)
+            // Using purchase.paymentMethod for breakdown
+            let cashAmt = 0;
+            let cardAmt = 0;
+            let otherAmt = 0;
+            const m = (purchase.paymentMethod || 'CASH').toUpperCase();
+            if (m === 'CASH') cashAmt = itemTotal + taxAmount;
+            else if (m === 'CARD' || m === 'BANK') cardAmt = itemTotal + taxAmount;
+            else otherAmt = itemTotal + taxAmount;
+
+            return {
+                category: product?.category?.name || 'Uncategorized',
+                billDate: purchase.purchaseDate || new Date(),
+                invoiceNumber: purchase.invoiceNumber || 'N/A',
+                customerName: supplier?.name || 'Walk-in Supplier',
+                mobileNum: supplier?.phone || '',
+                gstin: supplier?.gstNumber || '',
+                hsnCode: product?.hsnCode || '',
+                item: product?.name || '',
+                grossWeight: Number(item.grossWeight || 0),
+                stoneWeight: Number(item.stoneWeight || 0),
+                netWeight: netWt,
+                metalValue: metalValue,
+                stoneCharges: Number(item.stoneValue || 0),
+                totalMaking: totalMaking,
+                billGrossAmc: itemTotal, // TotalCost in purchaseItem is already taxable value
+                discount: 0,
+                netAmount: itemTotal + taxAmount,
+                gstPercentage: Number(item.taxPercent || 0),
+                sgst: sgst,
+                cgst: cgst,
+                igst: igst,
+                cashAmount: cashAmt,
+                cardAmount: cardAmt,
+                otherAmount: otherAmt,
+                billNetPay: itemTotal + taxAmount,
+                billType: supplier?.gstNumber ? 'B2B' : 'B2C'
+            };
+        });
+
+        const { groupBy } = req.query;
+        if (groupBy === 'category') {
+            const grouped = {};
+            report.forEach(item => {
+                const key = `${item.category}_${item.hsnCode || 'N/A'}_${item.customerName || 'Walk-in'}`;
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        category: item.category,
+                        hsnCode: item.hsnCode,
+                        customerName: item.customerName,
+                        mobileNum: item.mobileNum,
+                        gstin: item.gstin,
+                        itemCount: 0,
+                        grossWeight: 0,
+                        stoneWeight: 0,
+                        netWeight: 0,
+                        metalValue: 0,
+                        stoneCharges: 0,
+                        totalMaking: 0,
+                        billGrossAmc: 0,
+                        discount: 0,
+                        sgst: 0,
+                        cgst: 0,
+                        igst: 0,
+                        cashAmount: 0,
+                        cardAmount: 0,
+                        otherAmount: 0,
+                        billNetPay: 0
+                    };
+                }
+                const g = grouped[key];
+                g.itemCount += 1;
+                g.grossWeight += item.grossWeight;
+                g.stoneWeight += item.stoneWeight;
+                g.netWeight += item.netWeight;
+                g.metalValue += item.metalValue;
+                g.stoneCharges += item.stoneCharges;
+                g.totalMaking += item.totalMaking;
+                g.billGrossAmc += item.billGrossAmc;
+                g.discount += item.discount;
+                g.sgst += item.sgst;
+                g.cgst += item.cgst;
+                g.igst += item.igst;
+                g.cashAmount += item.cashAmount;
+                g.cardAmount += item.cardAmount;
+                g.otherAmount += item.otherAmount;
+                g.billNetPay += item.billNetPay;
+            });
+
+            return res.json(Object.values(grouped).map(g => ({
+                ...g,
+                grossWeight: Number(g.grossWeight.toFixed(3)),
+                stoneWeight: Number(g.stoneWeight.toFixed(3)),
+                netWeight: Number(g.netWeight.toFixed(3)),
+                metalValue: Number(g.metalValue.toFixed(2)),
+                billGrossAmc: Number(g.billGrossAmc.toFixed(2)),
+                sgst: Number(g.sgst.toFixed(2)),
+                cgst: Number(g.cgst.toFixed(2)),
+                igst: Number(g.igst.toFixed(2)),
+                cashAmount: Number(g.cashAmount.toFixed(2)),
+                cardAmount: Number(g.cardAmount.toFixed(2)),
+                otherAmount: Number(g.otherAmount.toFixed(2)),
+                billNetPay: Number(g.billNetPay.toFixed(2))
+            })));
+        }
+
+        res.json(report);
+    } catch (error) {
+        console.error('Detailed Purchase GST Error:', error);
+        res.status(500).json({ error: 'Failed to generate report: ' + error.message });
+    }
+};
+
+exports.getDetailedPurchaseReturnGSTReport = async (req, res) => {
+    try {
+        const { startDate, endDate, branchId, categoryId, productId } = req.query;
+        
+        const dateFilter = (startDate && endDate) ? {
+            gte: startOfDay(new Date(startDate)),
+            lte: endOfDay(new Date(endDate))
+        } : undefined;
+
+        const where = {
+            purchaseReturn: {
+                status: 'COMPLETED',
+                ...(branchId && branchId !== 'all' ? { branchId: parseInt(branchId) } : {}),
+                ...(dateFilter ? { returnDate: dateFilter } : {})
+            },
+            ...(productId ? { productId: parseInt(productId) } : {}),
+            ...(categoryId ? { 
+                product: { 
+                    categoryId: categoryId.toString().includes(',') 
+                        ? { in: categoryId.toString().split(',').map(id => parseInt(id.trim())) } 
+                        : parseInt(categoryId) 
+                } 
+            } : {})
+        };
+
+        const company = await prisma.companyProfile.findFirst();
+        const companyState = company?.state?.toLowerCase() || '';
+
+        const returnItems = await prisma.purchaseReturnItem.findMany({
+            where,
+            include: {
+                purchaseReturn: {
+                    include: {
+                        supplier: true,
+                        branch: true
+                    }
+                },
+                product: {
+                    include: {
+                        category: true
+                    }
+                }
+            },
+            orderBy: { purchaseReturn: { returnDate: 'asc' } }
+        });
+
+        const report = returnItems.map(item => {
+            const ret = item.purchaseReturn || {};
+            const supplier = ret.supplier || {};
+            const product = item.product || {};
+            const itemTotal = Number(item.totalCost || 0);
+            const taxAmount = Number(item.taxAmount || 0);
+            const supplierState = supplier?.state?.toLowerCase() || companyState;
+            const isLocal = supplierState === companyState;
+
+            const cgst = isLocal ? taxAmount / 2 : 0;
+            const sgst = isLocal ? taxAmount / 2 : 0;
+            const igst = isLocal ? 0 : taxAmount;
+
+            const netWt = Number(item.netWeight || 0);
+            
+            let cashAmt = 0;
+            let cardAmt = 0;
+            let otherAmt = 0;
+            const m = (ret.paymentMethod || 'NOTE').toUpperCase();
+            if (m === 'CASH') cashAmt = itemTotal + taxAmount;
+            else if (m === 'CARD') cardAmt = itemTotal + taxAmount;
+            else otherAmt = itemTotal + taxAmount;
+
+            return {
+                category: product?.category?.name || 'Uncategorized',
+                billDate: ret.returnDate || new Date(),
+                invoiceNumber: ret.returnNumber || 'N/A',
+                customerName: supplier?.name || 'Walk-in Supplier',
+                mobileNum: supplier?.phone || '',
+                gstin: supplier?.gstNumber || '',
+                hsnCode: product?.hsnCode || '',
+                item: product?.name || '',
+                grossWeight: Number(item.grossWeight || 0),
+                stoneWeight: Number(item.stoneWeight || 0),
+                netWeight: netWt,
+                metalValue: itemTotal - (Number(item.makingCharges || 0) + Number(item.stoneValue || 0)),
+                stoneCharges: Number(item.stoneValue || 0),
+                totalMaking: Number(item.makingCharges || 0),
+                billGrossAmc: itemTotal,
+                discount: 0,
+                netAmount: itemTotal + taxAmount,
+                gstPercentage: Number(item.taxPercent || 0),
+                sgst: sgst,
+                cgst: cgst,
+                igst: igst,
+                cashAmount: cashAmt,
+                cardAmount: cardAmt,
+                otherAmount: otherAmt,
+                billNetPay: itemTotal + taxAmount,
+                billType: supplier?.gstNumber ? 'B2B' : 'B2C'
+            };
+        });
+
+        const { groupBy } = req.query;
+        if (groupBy === 'category') {
+            const grouped = {};
+            report.forEach(item => {
+                const key = `${item.category}_${item.hsnCode || 'N/A'}_${item.customerName || 'Walk-in'}`;
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        category: item.category,
+                        hsnCode: item.hsnCode,
+                        customerName: item.customerName,
+                        mobileNum: item.mobileNum,
+                        gstin: item.gstin,
+                        itemCount: 0,
+                        grossWeight: 0,
+                        stoneWeight: 0,
+                        netWeight: 0,
+                        metalValue: 0,
+                        stoneCharges: 0,
+                        totalMaking: 0,
+                        billGrossAmc: 0,
+                        discount: 0,
+                        sgst: 0,
+                        cgst: 0,
+                        igst: 0,
+                        cashAmount: 0,
+                        cardAmount: 0,
+                        otherAmount: 0,
+                        billNetPay: 0
+                    };
+                }
+                const g = grouped[key];
+                g.itemCount += 1;
+                g.grossWeight += item.grossWeight;
+                g.stoneWeight += item.stoneWeight;
+                g.netWeight += item.netWeight;
+                g.metalValue += item.metalValue;
+                g.stoneCharges += item.stoneCharges;
+                g.totalMaking += item.totalMaking;
+                g.billGrossAmc += item.billGrossAmc;
+                g.discount += item.discount;
+                g.sgst += item.sgst;
+                g.cgst += item.cgst;
+                g.igst += item.igst;
+                g.cashAmount += item.cashAmount;
+                g.cardAmount += item.cardAmount;
+                g.otherAmount += item.otherAmount;
+                g.billNetPay += item.billNetPay;
+            });
+
+            return res.json(Object.values(grouped).map(g => ({
+                ...g,
+                grossWeight: Number(g.grossWeight.toFixed(3)),
+                stoneWeight: Number(g.stoneWeight.toFixed(3)),
+                netWeight: Number(g.netWeight.toFixed(3)),
+                metalValue: Number(g.metalValue.toFixed(2)),
+                billGrossAmc: Number(g.billGrossAmc.toFixed(2)),
+                sgst: Number(g.sgst.toFixed(2)),
+                cgst: Number(g.cgst.toFixed(2)),
+                igst: Number(g.igst.toFixed(2)),
+                cashAmount: Number(g.cashAmount.toFixed(2)),
+                cardAmount: Number(g.cardAmount.toFixed(2)),
+                otherAmount: Number(g.otherAmount.toFixed(2)),
+                billNetPay: Number(g.billNetPay.toFixed(2))
+            })));
+        }
+
+        res.json(report);
+    } catch (error) {
+        console.error('Detailed Purchase Return GST Error:', error);
+        res.status(500).json({ error: 'Failed to generate report: ' + error.message });
     }
 };

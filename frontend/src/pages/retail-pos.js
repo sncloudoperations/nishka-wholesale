@@ -18,12 +18,14 @@ import ConfirmationModal from '@/components/ConfirmationModal';
 import OtherChargesModal from '@/components/OtherChargesModal';
 import OldGoldModal from '@/components/pos/OldGoldModal';
 import BulkItemModal from '@/components/pos/BulkItemModal';
+import VoucherRedemptionModal from '@/components/pos/VoucherRedemptionModal';
 import PlatinumSplitupModal from '@/components/PlatinumSplitupModal';
 import {
     FaSave, FaEdit, FaTrash, FaBarcode, FaCalendarAlt, FaSync, FaTimes,
     FaPlus, FaPrint, FaCalculator, FaCog, FaLayerGroup, FaSearch,
     FaChevronDown, FaChevronUp, FaMapMarkerAlt, FaChartLine, FaUserTie,
-    FaUserCircle, FaWallet, FaPhone, FaUser, FaTag, FaEye, FaSearchPlus, FaCheckCircle, FaUndo, FaExclamationTriangle, FaGem, FaGlobe, FaExclamationCircle
+    FaUserCircle, FaWallet, FaPhone, FaUser, FaTag, FaEye, FaSearchPlus, FaCheckCircle, FaUndo, FaExclamationTriangle, FaGem, FaGlobe, FaExclamationCircle, FaSignOutAlt,
+    FaFileInvoice
 } from 'react-icons/fa';
 import { FiMaximize, FiMinimize, FiSend } from 'react-icons/fi';
 import { FaLock, FaUnlock, FaPaperPlane } from 'react-icons/fa';
@@ -106,6 +108,7 @@ export default function NewPOS() {
         makingCharge: '',
         stoneCharge: '',
         gstRate: '', // From Product
+        purity: '',  // For metal rate matching
         metalRate: '', // Calculated/Fetched
         barcodeNo: '', // Added for non-barcode stock tracking
 
@@ -139,6 +142,7 @@ export default function NewPOS() {
     const [totals, setTotals] = useState({
         qty: 0,
         grossWeight: 0, netWeight: 0, pureWeight: 0, stoneWeight: 0,
+        salesNetWeight: 0, returnNetWeight: 0,
         salesTaxable: 0, returnTaxable: 0,
         salesTax: 0, returnTax: 0,
         totalAmount: 0, totalTax: 0, grandTotal: 0,
@@ -164,10 +168,15 @@ export default function NewPOS() {
     const [oldGoldItems, setOldGoldItems] = useState([]);
     const [oldGoldMode, setOldGoldMode] = useState('EXCHANGE'); // 'EXCHANGE' | 'CASH'
     const [showOldGoldModal, setShowOldGoldModal] = useState(false);
+    const [showVoucherModal, setShowVoucherModal] = useState(false);
+    const [redeemedVouchers, setRedeemedVouchers] = useState({ advances: [], schemes: [] });
 
     const [company, setCompany] = useState(null);
     const [printData, setPrintData] = useState(null);
     const printRef = useRef();
+    const handlePrint = useReactToPrint({
+        content: () => printRef.current,
+    });
     const [approvedBarcodes, setApprovedBarcodes] = useState([]);
     const [isEditRequestModalOpen, setIsEditRequestModalOpen] = useState(false);
     const [editRequestData, setEditRequestData] = useState({ 
@@ -179,6 +188,7 @@ export default function NewPOS() {
         proposedRate: '',
         proposedMaking: null
     });
+    const [processing, setProcessing] = useState(false);
 
     useEffect(() => {
         const socket = getSocket();
@@ -346,6 +356,7 @@ export default function NewPOS() {
                 const savedHeader = localStorage.getItem('pos_header_draft');
                 const savedItems = localStorage.getItem('pos_items_draft');
                 const savedOtherCharges = localStorage.getItem('pos_other_charges_draft');
+                const savedOldGold = localStorage.getItem('pos_old_gold_draft');
 
                 if (savedHeader) {
                     const parsedHeader = JSON.parse(savedHeader);
@@ -380,6 +391,15 @@ export default function NewPOS() {
 
                 if (savedOtherCharges) {
                     setOtherCharges(JSON.parse(savedOtherCharges));
+                }
+
+                if (savedOldGold) {
+                    setOldGoldItems(JSON.parse(savedOldGold));
+                }
+
+                const savedVouchers = localStorage.getItem('pos_redeemed_vouchers_draft');
+                if (savedVouchers) {
+                    setRedeemedVouchers(JSON.parse(savedVouchers));
                 }
 
                 const savedCollapsed = localStorage.getItem('pos_header_collapsed');
@@ -482,7 +502,10 @@ export default function NewPOS() {
     useEffect(() => {
         if (!isRestored) return;
         localStorage.setItem('pos_header_draft', JSON.stringify(headerData));
+    }, [headerData, isRestored]);
 
+    useEffect(() => {
+        if (!isRestored) return;
         // Detect Return Mode & Update Estimate Status
         const selectedType = transactionTypes.find(t => t.id === headerData.transactionTypeId);
         setIsReturnMode(selectedType?.name?.trim().toLowerCase() === 'sales return');
@@ -492,7 +515,7 @@ export default function NewPOS() {
         if (headerData.isEstimate !== isActuallyEstimate) {
             setHeaderData(prev => ({ ...prev, isEstimate: isActuallyEstimate }));
         }
-    }, [headerData.transactionTypeId, isRestored, transactionTypes, headerData.isEstimate]);
+    }, [headerData.transactionTypeId, isRestored, transactionTypes]);
 
     useEffect(() => {
         if (!isRestored) return;
@@ -503,6 +526,16 @@ export default function NewPOS() {
         if (!isRestored) return;
         localStorage.setItem('pos_other_charges_draft', JSON.stringify(otherCharges));
     }, [otherCharges, isRestored]);
+
+    useEffect(() => {
+        if (!isRestored) return;
+        localStorage.setItem('pos_old_gold_draft', JSON.stringify(oldGoldItems));
+    }, [oldGoldItems, isRestored]);
+
+    useEffect(() => {
+        if (!isRestored) return;
+        localStorage.setItem('pos_redeemed_vouchers_draft', JSON.stringify(redeemedVouchers));
+    }, [redeemedVouchers, isRestored]);
 
     // Handle session abandonment (unloading tab)
     useEffect(() => {
@@ -574,7 +607,47 @@ export default function NewPOS() {
         const moduleFormulas = branch?.calculationProfile?.formulas?.find(f => f.moduleName === 'RETAIL')?.formulas || null;
 
         const platinumRate = metalPrices.find(m => m.purity?.toUpperCase().includes('PLATINUM') || m.purity?.toUpperCase() === 'PT950')?.rate || null;
-        const purityRate = metalPrices.find(r => r.purity === currentItem.purity)?.rate || null;
+        
+        // Priority 1: match by Purity name (e.g., "22K" or "22CT")
+        // Priority 2: match by numeric value of Product Touch (e.g., "91.6" matches "91.60")
+        // Priority 3: regex match for 22K/18K/24K etc.
+        const purityRate = metalPrices.find(r => {
+            const masterPurity = (r.purity || '').trim().toUpperCase();
+            let itemPurity = (currentItem.purity || '').trim().toUpperCase();
+            const itemTouch = (currentItem.productTouch || '').toString().trim();
+
+            // Fallback: Extract purity from name if missing
+            if (!itemPurity && currentItem.productName) {
+                const nameMatch = currentItem.productName.match(/(\d{2}K|\d{2}CT)/i);
+                if (nameMatch) itemPurity = nameMatch[0].toUpperCase();
+            }
+
+            // 1. Direct match
+            if (itemPurity && masterPurity === itemPurity) return true;
+            
+            // 2. Numeric match for touch (91.6 vs 91.60)
+            const norm = (s) => s.replace(/[^0-9.]/g, '');
+            const mNorm = norm(masterPurity);
+            const tNorm = norm(itemTouch);
+            if (mNorm && tNorm && parseFloat(mNorm) === parseFloat(tNorm)) return true;
+            
+            // 3. Pattern matching for "22K" vs "22 CT" vs "916"
+            const has22 = (str) => str.includes('22') || str.includes('916') || str.includes('91.6');
+            const has18 = (str) => str.includes('18') || str.includes('750') || str.includes('75');
+            const has24 = (str) => str.includes('24') || str.includes('999') || str.includes('99.9');
+
+            if (itemPurity) {
+                if (has22(itemPurity) && has22(masterPurity)) return true;
+                if (has18(itemPurity) && has18(masterPurity)) return true;
+                if (has24(itemPurity) && has24(masterPurity)) return true;
+            } else if (itemTouch) {
+                if (has22(itemTouch) && has22(masterPurity)) return true;
+                if (has18(itemTouch) && has18(masterPurity)) return true;
+                if (has24(itemTouch) && has24(masterPurity)) return true;
+            }
+
+            return false;
+        })?.rate || null;
 
         // Use the existing calculator utility
         const calc = calculateLineItemWithFormulas({
@@ -582,6 +655,7 @@ export default function NewPOS() {
             boardRate: sanitizedBoardRate,
             useTouchCalculation: currentItem.useTouchCalculation,
             specificMetalRate: currentItem.productName?.toUpperCase().includes('PLATINUM') ? platinumRate : purityRate,
+            purity: currentItem.purity, // Pass purity for the calculator/display
             platinumRate: platinumRate // Pass for nested platinum if any
         }, headerData.globalGstRate, isInterState, headerData.conv, moduleFormulas);
 
@@ -611,7 +685,7 @@ export default function NewPOS() {
             conv: headerData.conv,
             stoneCharge: calc.stoneCharge
         };
-    }, [currentItem, headerData.boardRate, headerData.globalGstRate, headerData.conv, branches, customers, headerData.branchId, headerData.customerId]);
+    }, [currentItem, headerData.boardRate, headerData.globalGstRate, headerData.conv, branches, customers, headerData.branchId, headerData.customerId, metalPrices]);
 
     const liveItem = calculatedCurrentItem();
 
@@ -632,9 +706,13 @@ export default function NewPOS() {
             if (item.isReturn) return item; // Skip recalculation for returns
 
             const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
-
-            // Match Purity Rate if available
-            const purityRate = metalPrices.find(r => r.purity === item.purity)?.rate;
+            
+            // Match Purity Rate if available (considering metal type for Platinum)
+            const rateObj = metalPrices.find(r => 
+                r.purity?.trim().toUpperCase() === item.purity?.trim().toUpperCase() &&
+                r.metalType?.trim().toUpperCase() === (item.metalType || (item.productName?.toUpperCase().includes('PLATINUM') ? 'PLATINUM' : 'GOLD')).trim().toUpperCase()
+            ) || metalPrices.find(r => r.purity?.trim().toUpperCase() === item.purity?.trim().toUpperCase());
+            const purityRate = rateObj?.rate;
 
             const calc = calculateLineItemWithFormulas({
                 ...item,
@@ -671,7 +749,7 @@ export default function NewPOS() {
                 stoneCharge: calc.stoneCharge
             };
         }));
-    }, [headerData.customerId, headerData.branchId, headerData.boardRate, headerData.conv, headerData.globalGstRate, branches, customers]); // Recalc on these changes
+    }, [headerData.customerId, headerData.branchId, headerData.boardRate, headerData.conv, headerData.globalGstRate, branches, customers, metalPrices]); // Recalc on these changes
 
     // Recalculate Grid Totals
     useEffect(() => {
@@ -702,6 +780,9 @@ export default function NewPOS() {
                 salesTaxable: acc.salesTaxable + (!isRet ? itemTaxable : 0),
                 returnTaxable: acc.returnTaxable + (isRet ? Math.abs(itemTaxable) : 0),
 
+                salesNetWeight: acc.salesNetWeight + (!isRet ? parseSafe(item.netWeight) : 0),
+                returnNetWeight: acc.returnNetWeight + (isRet ? parseSafe(item.netWeight) : 0),
+
                 salesTax: acc.salesTax + (!isRet ? itemTax : 0),
                 returnTax: acc.returnTax + (isRet ? Math.abs(itemTax) : 0),
 
@@ -716,12 +797,13 @@ export default function NewPOS() {
                 totalAmount: acc.totalAmount + itemTaxable,
                 grandTotal: acc.grandTotal + itemTotal,
                 totalMetalValue: acc.totalMetalValue + parseSafe(item.metalValue),
-                totalMakingCharge: acc.totalMakingCharge + (parseSafe(item.mcPerGramValue) * parseSafe(item.netWeight)),
+                totalMakingCharge: acc.totalMakingCharge + parseSafe(item.mcPerGramValue),
                 totalStoneCharge: acc.totalStoneCharge + parseSafe(item.stoneCharge),
                 isInterState: item.isInterState // Capture state for footer display logic
             };
         }, {
             qty: 0, grossWeight: 0, netWeight: 0, pureWeight: 0, stoneWeight: 0,
+            salesNetWeight: 0, returnNetWeight: 0,
             salesTaxable: 0, returnTaxable: 0,
             salesTax: 0, returnTax: 0,
             salesTotal: 0, returnTotal: 0, totalAmount: 0, totalTax: 0, grandTotal: 0,
@@ -736,8 +818,18 @@ export default function NewPOS() {
         newTotals.totalTax += otherTotals.tax;
         newTotals.grandTotal += otherTotals.total;
 
+        // Subtract voucher redemptions from balance due ONLY IF not already in other charges
+        // Since we now sync vouchers to other charges, they are handled in otherTotals above.
+        // We still keep the sum for display purposes if needed, but not for grandTotal deduction.
+        const voucherTotal = 
+            redeemedVouchers.advances.reduce((acc, v) => acc + parseSafe(v.amount), 0) +
+            redeemedVouchers.schemes.reduce((acc, v) => acc + parseSafe(v.total), 0);
+        
+        // newTotals.grandTotal -= voucherTotal; // REMOVED: Now handled via otherCharges
+        newTotals.voucherRedeemed = voucherTotal;
+
         setTotals(newTotals);
-    }, [items, otherCharges]);
+    }, [items, otherCharges, redeemedVouchers]);
 
 
     // --- Handlers ---
@@ -775,7 +867,23 @@ export default function NewPOS() {
 
     const handleCurrentItemChange = useCallback((e) => {
         const { name, value } = e.target;
-        setCurrentItem(prev => ({ ...prev, [name]: value }));
+        
+        // Mutual Exclusivity Logic for Making Charges
+        const makingFields = ['makingChargePercent', 'makingChargePerGram', 'makingChargeFixed', 'mrpRate', 'makingCharge'];
+        
+        if (makingFields.includes(name)) {
+            setCurrentItem(prev => ({
+                ...prev,
+                makingChargePercent: name === 'makingChargePercent' ? value : '',
+                makingChargePerGram: (name === 'makingChargePerGram' || name === 'makingCharge') ? value : '',
+                makingChargeFixed: name === 'makingChargeFixed' ? value : '',
+                mrpRate: name === 'mrpRate' ? value : '',
+                makingCharge: (name === 'makingCharge' || name === 'makingChargePerGram') ? value : '',
+                // If MRP is set, it usually implies a different calculation path, but we keep it exclusive here.
+            }));
+        } else {
+            setCurrentItem(prev => ({ ...prev, [name]: value }));
+        }
     }, []);
 
     const [nonBarcodeStock, setNonBarcodeStock] = useState([]);
@@ -833,19 +941,26 @@ export default function NewPOS() {
 
         const requestedQty = parseSafe(liveItem.quantity);
         const requestedWt = parseSafe(liveItem.grossWeight);
+        const requestedSt = parseSafe(liveItem.stoneWeight);
+        const requestedNetWt = parseSafe(liveItem.netWeight);
 
         // Case: No stock at all for this product
         if (!stockEntry) {
             if (requestedWt > 0) return { type: 'WT', available: 0, unit: 'g' };
-            if (requestedQty > 0) return { type: 'QTY', available: 0, unit: 'Pcs' };
+            if (requestedNetWt > 0) return { type: 'NET_WT', available: 0, unit: 'g' };
+            if (requestedSt > 0) return { type: 'ST', available: 0, unit: 'g' };
             return null;
         }
 
-        if (requestedQty > stockEntry.quantity) {
-            return { type: 'QTY', available: stockEntry.quantity, unit: 'Pcs' };
-        }
+        // Weight validations (Quantity/PCS validation removed as per request)
         if (requestedWt > stockEntry.grossWeight + 0.001) { // Small buffer for floats
             return { type: 'WT', available: stockEntry.grossWeight, unit: 'g' };
+        }
+        if (requestedNetWt > stockEntry.netWeight + 0.001) {
+            return { type: 'NET_WT', available: stockEntry.netWeight, unit: 'g' };
+        }
+        if (requestedSt > stockEntry.stoneWeight + 0.001) {
+            return { type: 'ST', available: stockEntry.stoneWeight, unit: 'g' };
         }
         return null;
     }, [liveItem, aggregatedStock]);
@@ -901,11 +1016,25 @@ export default function NewPOS() {
         const availableWt = stockEntry ? stockEntry.grossWeight : 0;
 
         if (requestedWt > availableWt + 0.001) {
-            return toast.error(`Weight exceeds available stock! Max available: ${availableWt.toFixed(3)}g`);
+            return toast.error(`Gross weight exceeds available stock! Max available: ${availableWt.toFixed(3)}g`);
+        }
+
+        const requestedNetWt = parseSafe(liveItem.netWeight);
+        const availableNetWt = stockEntry ? stockEntry.netWeight : 0;
+        if (requestedNetWt > availableNetWt + 0.001) {
+            return toast.error(`Net weight exceeds available stock! Max available: ${availableNetWt.toFixed(3)}g`);
+        }
+
+        const requestedSt = parseSafe(liveItem.stoneWeight);
+        const availableSt = stockEntry ? stockEntry.stoneWeight : 0;
+        if (requestedSt > availableSt + 0.001) {
+            return toast.error(`Stone weight exceeds available stock! Max available: ${availableSt.toFixed(3)}g`);
         }
 
         if (!liveItem.grossWeight) return toast.warning("Enter Weight");
-        if (!headerData.boardRate) return toast.warning("Enter Board Rate");
+        if (!headerData.boardRate || parseSafe(headerData.boardRate) <= 0) {
+             return toast.warning("Enter a valid Board Rate (> 0) to calculate item value.");
+        }
 
         // Add calculated item to grid
         setItems(prev => [...prev, {
@@ -925,6 +1054,7 @@ export default function NewPOS() {
             salesTouch: liveItem.salesTouch,     // Keep last touch
             makingCharge: '',
             stoneCharge: '',
+            purity: '',
             metalRate: '',
             barcodeNo: '',
             modelMakingSpec: '',
@@ -940,7 +1070,20 @@ export default function NewPOS() {
 
         setItems(prevItems => {
             const newItems = [...prevItems];
-            const updatedItem = { ...newItems[index], [name]: val };
+            let updatedItemData = { ...newItems[index], [name]: val };
+
+            // MUTUAL EXCLUSIVITY FOR MAKING CHARGES
+            // Fields: makingChargePercent, makingCharge, pieceRate, mrpValue
+            const makingFields = ['makingChargePercent', 'makingCharge', 'pieceRate', 'mrpValue'];
+            if (makingFields.includes(name) && (parseFloat(val) || 0) !== 0) {
+                makingFields.forEach(field => {
+                    if (field !== name) {
+                        updatedItemData[field] = 0;
+                    }
+                });
+            }
+
+            const updatedItem = updatedItemData;
 
             // Trigger Recalculation for this specific row
             const branchState = branches.find(b => b.id === parseInt(headerData.branchId))?.state;
@@ -996,16 +1139,77 @@ export default function NewPOS() {
         setItems(prev => prev.filter((_, i) => i !== index));
     };
 
+    const syncRedemptionsToOtherCharges = useCallback((redemptions) => {
+        setOtherCharges(prevCharges => {
+            // 1. Filter out existing redemption charges
+            const nonRedemptionCharges = (prevCharges || []).filter(c => !c.isRedemption);
+
+            // 2. Map new redemptions to "Other Charges" format
+            const newRedemptionCharges = [];
+
+            (redemptions.advances || []).forEach(adv => {
+                const bookingRate = parseSafe(adv.goldRate || 0);
+                const currentRate = parseSafe(headerData.boardRate || 0);
+                const rateDiff = currentRate - bookingRate;
+                const benefit = parseSafe(adv.weight || 0) * rateDiff;
+
+                newRedemptionCharges.push({
+                    name: `Redemption: ${adv.advanceNumber || adv.advanceNo || 'ADV'}`,
+                    quantity: 1,
+                    amount: -Math.abs(parseSafe(adv.amount || 0)),
+                    gstAmount: 0,
+                    total: -Math.abs(parseSafe(adv.amount || 0)),
+                    isRedemption: true,
+                    voucherType: 'ADVANCE',
+                    voucherId: adv.id,
+                    bookingRate,
+                    currentRate,
+                    rateDiff,
+                    benefit,
+                    weight: adv.weight
+                });
+            });
+
+            (redemptions.schemes || []).forEach(sch => {
+                newRedemptionCharges.push({
+                    name: `Redemption: ${sch.schemeNo || 'SCH'}`,
+                    quantity: 1,
+                    amount: -Math.abs(parseSafe(sch.total || 0)),
+                    gstAmount: 0,
+                    total: -Math.abs(parseSafe(sch.total || 0)),
+                    isRedemption: true,
+                    voucherType: 'SCHEME',
+                    voucherId: sch.id
+                });
+            });
+
+            return [...nonRedemptionCharges, ...newRedemptionCharges];
+        });
+    }, [headerData.boardRate]);
+
     const handleRemoveOtherCharge = (index) => {
+        const charge = otherCharges[index];
+        if (charge?.isRedemption) {
+            // Sync back to redeemedVouchers
+            setRedeemedVouchers(prev => ({
+                advances: charge.voucherType === 'ADVANCE' ? prev.advances.filter(a => a.id !== charge.voucherId) : prev.advances,
+                schemes: charge.voucherType === 'SCHEME' ? prev.schemes.filter(s => s.id !== charge.voucherId) : prev.schemes
+            }));
+        }
         setOtherCharges(prev => prev.filter((_, i) => i !== index));
     };
 
 
     const handleSave = async (overrideStatus = null) => {
         try {
+            setProcessing(true);
             if (!headerData.customerId) return toast.error("Select Customer");
             if (!headerData.salesmanId) return toast.error("Select Salesman");
             if (items.length === 0) return toast.error("No Items");
+
+            if (totals.grandTotal < 0 && !isReturnMode) {
+                return toast.error("Grand total cannot be negative for a sale. Redemptions cannot exceed the bill value.");
+            }
 
             // Planet Tax Free Validation
             if (headerData.isTaxFree) {
@@ -1030,7 +1234,8 @@ export default function NewPOS() {
                 otherChargeDetails: otherCharges,
                 oldGoldAmount,
                 oldGoldMode,
-                oldGoldData: oldGoldItems.length > 0 ? oldGoldItems : null
+                oldGoldData: oldGoldItems.length > 0 ? oldGoldItems : null,
+                redeemedVouchers: (redeemedVouchers.advances.length > 0 || redeemedVouchers.schemes.length > 0) ? redeemedVouchers : null
             };
 
             const res = await api.post('/new-pos/sales', payload);
@@ -1079,10 +1284,19 @@ export default function NewPOS() {
             localStorage.removeItem('pos_header_draft');
             localStorage.removeItem('pos_items_draft');
             localStorage.removeItem('pos_other_charges_draft');
+            localStorage.removeItem('pos_old_gold_draft');
+            localStorage.removeItem('pos_redeemed_vouchers_draft');
+            setRedeemedVouchers({ advances: [], schemes: [] });
 
             // Reset
             setItems([]);
             setOtherCharges([]);
+            
+            // Refresh stock to show reduced quantities for non-barcoded items
+            if (headerData.branchId) {
+                fetchNonBarcodeStock(headerData.branchId);
+            }
+
             setHeaderData(prev => ({
                 ...prev,
                 customerId: '',
@@ -1109,6 +1323,8 @@ export default function NewPOS() {
             console.error('POS Save Error:', error.response?.data || error.message);
             const errMsg = error.response?.data?.error || error.response?.data?.message || error.message || "Save Failed";
             toast.error(errMsg);
+        } finally {
+            setProcessing(false);
         }
     };
 
@@ -1172,6 +1388,9 @@ export default function NewPOS() {
         localStorage.removeItem('pos_header_draft');
         localStorage.removeItem('pos_items_draft');
         localStorage.removeItem('pos_other_charges_draft');
+        localStorage.removeItem('pos_old_gold_draft');
+        localStorage.removeItem('pos_redeemed_vouchers_draft');
+        setRedeemedVouchers({ advances: [], schemes: [] });
 
         toast.info("POS Session Cleared");
     };
@@ -1398,10 +1617,10 @@ export default function NewPOS() {
                 <div className={`px-3 py-3 bg-gray-50/50 border-b border-gray-200 transition-all duration-300 overflow-hidden ${headerCollapsed ? 'max-h-0 py-0 opacity-0' : 'max-h-[1000px] lg:max-h-[500px] opacity-100'}`}>
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4">
                         {/* Transaction Metadata Group */}
-                        <div className="col-span-12 grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
-                            <div className="col-span-12 sm:col-span-3">
-                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                                    <FaLayerGroup style={{ color: `${theme.primaryColor}b3` }} /> Voucher Type
+                        <div className="col-span-12 grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-12 gap-3 bg-white p-2 rounded-lg border border-gray-200 shadow-sm items-end">
+                            <div className="lg:col-span-3">
+                                <label className="text-[9px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 ml-1">
+                                    <FaLayerGroup size={10} style={{ color: `${theme.primaryColor}cc` }} /> Voucher Type
                                 </label>
                                 <div className="h-8">
                                     <SearchableSelect
@@ -1416,14 +1635,14 @@ export default function NewPOS() {
                                             });
                                         }}
                                         placeholder="Type"
-                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary rounded-md"
                                         fixed={true}
                                     />
                                 </div>
                             </div>
-                            <div className="col-span-12 sm:col-span-4">
-                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                                    <FaMapMarkerAlt className="text-primary/70" /> Branch
+                            <div className="lg:col-span-4">
+                                <label className="text-[9px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 ml-1">
+                                    <FaMapMarkerAlt size={10} className="text-primary/70" /> Branch
                                 </label>
                                 <div className="h-8">
                                     <SearchableSelect
@@ -1431,162 +1650,128 @@ export default function NewPOS() {
                                         value={headerData.branchId?.toString()}
                                         onChange={(val) => setHeaderData({ ...headerData, branchId: val })}
                                         placeholder="Branch"
-                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary rounded-md"
                                         disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
                                         fixed={true}
                                     />
                                 </div>
                             </div>
-                            <div className="col-span-6 sm:col-span-3">
-                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                                    <FaCalendarAlt className="text-primary/70" /> Date
+                            <div className="lg:col-span-3">
+                                <label className="text-[9px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 ml-1">
+                                    <FaCalendarAlt size={10} className="text-primary/70" /> Date
                                 </label>
-                                <input
-                                    type="date"
-                                    name="billDate"
-                                    value={headerData.billDate}
-                                    onChange={handleHeaderChange}
-                                    className="w-full bg-white border border-gray-300 rounded px-2 h-8 text-[11px] focus:ring-1 focus:ring-primary outline-none transition-shadow"
-                                />
+                                <div className="relative h-8">
+                                    <input
+                                        type="date"
+                                        name="billDate"
+                                        value={headerData.billDate}
+                                        onChange={handleHeaderChange}
+                                        className="w-full bg-white border border-gray-200 rounded-md px-2 h-8 text-xs focus:ring-1 focus:ring-primary outline-none transition-shadow"
+                                    />
+                                </div>
                             </div>
-                            <div className="col-span-6 sm:col-span-2">
-                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                                    <FaBarcode style={{ color: `${theme.primaryColor}b3` }} /> No.
+                            <div className="lg:col-span-2">
+                                <label className="text-[9px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5 mb-1 ml-1">
+                                    <FaBarcode size={10} style={{ color: `${theme.primaryColor}cc` }} /> No.
                                 </label>
-                                <div className="border rounded px-2 h-8 flex items-center text-[11px] font-bold font-mono justify-center sm:justify-start"
-                                     style={{ backgroundColor: `${theme.primaryColor}1a`, borderColor: `${theme.primaryColor}33`, color: theme.primaryColor }}>
-                                    {headerData.billSeries ? `${headerData.billSeries}/271` : '271'}
+                                <div className="border rounded-md px-3 h-8 flex items-center text-xs font-bold font-mono tracking-tight"
+                                     style={{ backgroundColor: `${theme.primaryColor}0d`, borderColor: `${theme.primaryColor}20`, color: theme.primaryColor }}>
+                                    {headerData.billSeries ? `${headerData.billSeries}/271` : 'MAIN/271'}
                                 </div>
                             </div>
                         </div>
 
 
-                        {/* People & Account Group (Themed Tonal) */}
-                        <div className="col-span-12 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 bg-indigo-50/30 p-3 rounded-lg border border-indigo-100/50 shadow-sm items-center">
-                            <div className="col-span-12 md:col-span-2">
-                                <label className="text-[10px] font-bold text-indigo-700/70 uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
-                                    <FaUserTie className="text-primary/70" /> Salesman
+                        {/* People & Account Group */}
+                        <div className="col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-3 p-2 bg-indigo-50/20 rounded-lg border border-indigo-100/50 items-center">
+                            <div className="lg:col-span-3">
+                                <label className="text-[9px] font-bold text-indigo-700/70 uppercase tracking-wider flex items-center gap-1.5 mb-1 ml-1">
+                                    <FaUserTie size={10} className="text-primary/70" /> Salesman
                                 </label>
-                                <div className="h-8 flex items-center gap-1.5">
-                                    <div className="flex-1 min-w-0">
+                                <div className="h-8 flex items-center gap-2">
+                                    <div className="flex-1">
                                         <SearchableSelect
                                             options={salesmen.map(s => ({ value: s.id, label: s.name }))}
                                             value={headerData.salesmanId}
                                             onChange={(val) => setHeaderData(prev => ({ ...prev, salesmanId: val }))}
                                             placeholder="Staff"
-                                            className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                            className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary rounded-md"
                                             fixed={true}
                                         />
                                     </div>
                                     {headerData.salesmanId && (() => {
                                         const sm = salesmen.find(s => s.id === parseInt(headerData.salesmanId));
                                         return (
-                                            <div key={headerData.salesmanId} className="flex-none w-7 h-7 rounded-full bg-white border border-indigo-200 flex items-center justify-center overflow-hidden shadow-xs animate-in zoom-in-75 duration-300 ring-2 ring-white ring-offset-1 ring-offset-indigo-50">
+                                            <div className="flex-none w-7 h-7 rounded-full bg-white border border-indigo-200 flex items-center justify-center overflow-hidden shadow-sm">
                                                 {sm?.profileImage ? (
-                                                    <img
-                                                        src={`${getServerUrl()}${sm.profileImage}`}
-                                                        alt={sm.name}
-                                                        className="w-full h-full object-cover"
-                                                        onError={(e) => {
-                                                            e.target.onerror = null;
-                                                            e.target.src = '';
-                                                            e.target.style.display = 'none';
-                                                            e.target.parentElement.innerHTML = `<span class="text-[10px] font-black text-indigo-600 bg-indigo-50 w-full h-full flex items-center justify-center uppercase">${sm?.name?.[0]}</span>`;
-                                                        }}
-                                                    />
+                                                    <img src={`${getServerUrl()}${sm.profileImage}`} alt="" className="w-full h-full object-cover" />
                                                 ) : (
-                                                    <span className="text-[10px] font-black text-indigo-600 bg-indigo-50 w-full h-full flex items-center justify-center uppercase">{sm?.name?.[0]}</span>
+                                                    <span className="text-[10px] font-black text-indigo-600 uppercase">{sm?.name?.[0]}</span>
                                                 )}
                                             </div>
                                         );
                                     })()}
                                 </div>
                             </div>
-                            <div className="col-span-12 md:col-span-3">
-                                <label className="text-[10px] font-bold text-indigo-700/70 uppercase tracking-wider flex items-center justify-between mb-1.5">
-                                    <span className="flex items-center gap-1.5"><FaUserCircle style={{ color: `${theme.primaryColor}b3` }} /> Party Account</span>
-                                    <button 
-                                        onClick={() => setIsCustomerModalOpen(true)} 
-                                        className="hover:opacity-80 text-[9px] font-bold tracking-tight bg-white px-1.5 py-0.5 rounded border shadow-xs transition-all"
-                                        style={{ color: theme.primaryColor, borderColor: `${theme.primaryColor}33` }}
-                                    >+ NEW</button>
+                            <div className="lg:col-span-3">
+                                <label className="text-[9px] font-bold text-indigo-700/70 uppercase tracking-wider flex items-center justify-between mb-1 ml-1">
+                                    <span className="flex items-center gap-1.5"><FaUserCircle size={10} /> Party Account</span>
+                                    <button onClick={() => setIsCustomerModalOpen(true)} className="text-[8px] font-bold bg-white px-1.5 py-0.5 rounded border shadow-xs">+ NEW</button>
                                 </label>
                                 <div className="h-8">
                                     <TableSearchableSelect
                                         options={customers}
                                         value={headerData.customerId}
-                                        onChange={(val, cust) => {
-                                            setHeaderData({ ...headerData, customerId: val, customerName: cust?.name || '' });
-                                        }}
+                                        onChange={(val, cust) => setHeaderData({ ...headerData, customerId: val, customerName: cust?.name || '' })}
                                         placeholder="Party (F4)..."
                                         labelField="name"
                                         valueField="id"
-                                        columns={[
-                                            { label: 'Name', key: 'name' },
-                                            { label: 'Contact', key: 'phone' }
-                                        ]}
-                                        className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary"
+                                        columns={[{ label: 'Name', key: 'name' }, { label: 'Contact', key: 'phone' }]}
+                                        className="text-xs h-8 min-h-[32px] rounded-md"
                                         fixed={true}
                                         dropdownWidth="350px"
                                     />
                                 </div>
                             </div>
-
-                            {/* Customer Identity Card (The "Blank Space" Utilizer) */}
-                            <div className="col-span-12 md:col-span-7">
+                            <div className="lg:col-span-6">
                                 {headerData.customerId ? (() => {
                                     const cust = customers.find(c => c.id === parseInt(headerData.customerId));
                                     return (
-                                        <div className="bg-white border border-indigo-200/60 rounded-lg p-2 flex items-center gap-3 md:gap-4 h-auto md:h-[58px] shadow-sm animate-in fade-in slide-in-from-right-2 duration-300">
-                                            {/* Avatar/Initial */}
-                                            <div className="flex-none w-8 h-8 md:w-10 md:h-10 rounded-full text-white flex items-center justify-center font-bold text-sm md:text-lg shadow-md border-2 border-white ring-2"
-                                                 style={{ backgroundColor: theme.primaryColor, ringColor: `${theme.primaryColor}1a` }}>
+                                        <div className="bg-white border border-indigo-100 rounded-lg p-1.5 flex items-center gap-3 h-10 shadow-sm">
+                                            <div className="w-7 h-7 rounded-full text-white flex items-center justify-center font-bold text-xs shadow-sm" style={{ backgroundColor: theme.primaryColor }}>
                                                 {cust?.name?.[0]?.toUpperCase() || 'C'}
                                             </div>
-
-                                            {/* Details Grid */}
-                                            <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-1">
-                                                <div className="col-span-1 sm:col-span-2">
-                                                    <div className="text-[11px] font-black truncate leading-tight flex items-center gap-1" style={{ color: theme.primaryColor }}>
-                                                        {cust?.name} <span className="text-[8px] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-tighter" style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor }}>{cust?.partyType || 'B2C'}</span>
+                                            <div className="flex-1 min-w-0 flex items-center justify-between pr-2">
+                                                <div className="min-w-0 pr-4">
+                                                    <div className="text-[10px] font-bold truncate flex items-center gap-1.5" style={{ color: theme.primaryColor }}>
+                                                        {cust?.name} 
+                                                        <span className="text-[7px] px-1 rounded-full font-bold uppercase tracking-tight" style={{ backgroundColor: `${theme.primaryColor}1a` }}>{cust?.partyType || 'B2C'}</span>
                                                     </div>
-                                                    <div className="flex flex-wrap items-center gap-2 md:gap-3 mt-0.5">
-                                                        <span className="flex items-center gap-1 text-[10px] text-gray-400 font-medium">
-                                                            <FaPhone className="text-[9px] text-indigo-400" /> {cust?.phone || '--'}
-                                                        </span>
-                                                        <span className="flex items-center gap-1 text-[10px] text-gray-400 font-medium truncate max-w-[120px]">
-                                                            <FaMapMarkerAlt className="text-[9px] text-primary/40" /> {cust?.city ? `${cust.city}, ${cust.state || ''}` : '--'}
-                                                        </span>
+                                                    <div className="flex items-center gap-2 text-[9px] text-gray-400 font-medium">
+                                                        <span>{cust?.phone || '--'}</span>
+                                                        <span className="opacity-30">|</span>
+                                                        <span className="truncate max-w-[120px]">{cust?.city || '--'}</span>
                                                     </div>
                                                 </div>
-                                                <div className="col-span-1 border-t sm:border-t-0 sm:border-l border-gray-100 pt-1 sm:pt-0 sm:pl-4 flex sm:flex-col justify-between sm:justify-center">
-                                                    <span className="text-[9px] text-gray-400 font-bold uppercase tracking-widest flex items-center gap-1">
-                                                        <FaWallet size={9} /> Balance
-                                                    </span>
-                                                    <span className="text-xs sm:text-sm font-black text-red-600 flex items-center gap-0.5">
-                                                        ₹0.00 <span className="text-[9px] font-bold opacity-80 mt-0.5">Dr</span>
-                                                    </span>
+                                                <div className="flex items-center gap-3 pl-4 border-l border-gray-100">
+                                                    <div className="text-right">
+                                                        <div className="text-[7px] text-gray-400 font-bold uppercase tracking-widest leading-none mb-1">Balance</div>
+                                                        <div className="text-[11px] font-black text-red-600 flex items-baseline gap-0.5 leading-none">
+                                                            ₹0.00 <span className="text-[8px] font-bold opacity-80 uppercase">Dr</span>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
-
-                                            {/* Secondary Tags/GST */}
-                                            {cust?.gstin && (
-                                                <div className="hidden sm:block flex-none border-l border-gray-100 pl-3">
-                                                    <div className="text-[8px] text-gray-400 font-bold uppercase mb-0.5">GSTIN</div>
-                                                    <div className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border" style={{ color: theme.primaryColor, backgroundColor: `${theme.primaryColor}1a`, borderColor: `${theme.primaryColor}33` }}>{cust.gstin}</div>
-                                                </div>
-                                            )}
                                         </div>
                                     );
                                 })() : (
-                                    <div className="bg-indigo-100/40 border border-dashed border-indigo-200 rounded-lg p-2 h-[58px] flex items-center justify-center">
-                                        <div className="flex items-center gap-2 text-indigo-400">
-                                            <FaUserCircle className="opacity-40" size={20} />
-                                            <span className="text-[10px] font-bold uppercase tracking-widest opacity-60">Party Profile Summary</span>
-                                        </div>
+                                    <div className="bg-indigo-50/50 border border-dashed border-indigo-100 rounded-lg h-10 flex items-center justify-center">
+                                        <span className="text-[9px] font-bold uppercase tracking-widest text-indigo-300">Party Profile Summary</span>
                                     </div>
                                 )}
                             </div>
+                        </div>
+
 
                             {/* PLANET TAX FREE SECTION */}
                             {(() => {
@@ -1732,726 +1917,565 @@ export default function NewPOS() {
                                                             value={headerData.touristData?.phone || ''}
                                                             onChange={(e) => setHeaderData({ ...headerData, touristData: { ...headerData.touristData, phone: e.target.value } })}
                                                         />
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
                                 );
                             })()}
-                        </div>
                     </div>
                 </div>
             </div>
+            {/* --- DATA GRID & SIDEBAR SIDE-BY-SIDE --- */}
+            <div className="flex-1 flex flex-col md:flex-row bg-white relative overflow-hidden">
+                {/* Left Side: Data Grid */}
+                <div className="flex-1 overflow-auto bg-white border-r border-gray-100">
+                    <div className="px-3 py-2 bg-gray-50/50 border-b border-gray-200 flex items-center gap-2">
+                        <div className="relative flex-1 max-w-md">
+                            <input
+                                ref={barcodeInputRef}
+                                onKeyDown={handleBarcodeKeyDown}
+                                className="w-full border border-gray-200 rounded-md pl-8 pr-2 h-8 text-[11px] outline-none focus:ring-1 focus:ring-primary transition-all shadow-sm"
+                                placeholder={isReturnMode ? "Invoice No (F2)..." : "Scan SKU (F2)..."}
+                            />
+                            <FaBarcode className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-300" size={11} />
+                        </div>
+                    </div>
+                    <table className="w-full text-left border-collapse min-w-[800px]">
+                        <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 sticky top-0 z-10 shadow-sm leading-none">
+                            <tr className="h-8">
+                                <th className="px-1 w-8 text-center bg-gray-100">#</th>
+                                <th className="px-2 font-semibold text-[11px]">Item Name</th>
+                                <th className="px-2 w-24 font-semibold text-[11px]">Barcode</th>
+                                <th className="px-2 w-10 text-center font-semibold text-[11px]">Qty</th>
+                                <th className="px-2 w-20 text-right font-semibold text-[11px]">G.Wt</th>
+                                <th className="px-2 w-24 text-center font-semibold text-[11px]">Price Spec</th>
+                                <th className="px-2 w-16 text-right font-semibold text-[11px]">Stone Chg</th>
+                                <th className="px-2 w-20 text-right font-semibold text-[11px]">N.Wt</th>
+                                <th className="px-2 w-20 text-right font-semibold text-[11px]">Taxable</th>
+                                <th className="px-2 w-16 text-right font-semibold text-[11px]">GST</th>
+                                <th className="px-2 w-28 text-right font-bold text-gray-800 text-[11px]">Total Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                            {/* Add Item Trigger Row */}
+                            <tr
+                                className="border-b cursor-pointer transition-all hover:opacity-90 relative group/entry"
+                                style={{ backgroundColor: `${theme.primaryColor}08`, borderColor: `${theme.primaryColor}15` }}
+                                onClick={() => setShowBulkItemModal(true)}
+                            >
+                                <td colSpan={11} className="py-2.5 px-4 relative">
+                                    <div className="flex items-center gap-2" style={{ color: theme.primaryColor }}>
+                                        <FaPlus size={10} className="font-black" />
+                                        <span className="text-[10px] font-black uppercase tracking-widest">Add Item / From Stock</span>
+                                    </div>
+                                    <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover/entry:opacity-100 transition-all duration-300">
+                                        <span className="text-[9px] font-medium text-gray-400 italic">Click to open item entry</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            {items.map((item, index) => {
+                                const isZeroVal = parseSafe(item.grandTotal) === 0 && !item.isReturn && item.productName !== 'ADVANCE';
+                                return (
+                                <React.Fragment key={index}>
+                                    <tr className={`hover:bg-gray-50/50 group transition-colors duration-200 ${isZeroVal ? 'bg-red-50 hover:bg-red-100/50' : ''}`}>
+                                        <td className="px-1 py-2">
+                                            <div className="flex items-center gap-2 px-1">
+                                                <button onClick={() => handleRemoveItem(index)} className="text-red-500 hover:text-red-700 transition-colors p-1" title="Remove"><FaTrash size={12} /></button>
+                                                <button 
+                                                    className="w-5 h-5 rounded-full flex items-center justify-center text-gray-400 hover:text-primary transition-colors" 
+                                                    onClick={() => toggleRow(index)}
+                                                    title="Expand Details"
+                                                >
+                                                    {expandedRows.has(index) ? <FaChevronUp size={11} /> : <FaChevronDown size={11} />}
+                                                </button>
+                                                <span className="text-[10px] font-bold text-gray-300 ml-1">{index + 1}</span>
+                                            </div>
+                                        </td>
+                                        <td className="px-2 py-2">
+                                            <div className="flex flex-col gap-1.5">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="flex flex-col">
+                                                        <div className="text-[12px] font-bold text-gray-800 flex items-center gap-2 leading-tight">
+                                                            {item.productName}
+                                                            <button 
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    const img = item.product?.imageUrl || item.imageUrl || item.product?.productModels?.[0]?.imageUrl || item.modelImageUrl;
+                                                                    if (img) setViewingImage(img);
+                                                                }}
+                                                                className="w-5 h-5 rounded-full flex items-center justify-center text-white transition-all hover:scale-110 active:scale-95 shadow-md flex-shrink-0"
+                                                                style={{ backgroundColor: theme.primaryColor }}
+                                                                title="View Details"
+                                                            >
+                                                                <FaEye size={10} />
+                                                            </button>
+                                                            {item.isReturn && <span className="text-[8px] bg-red-100 text-red-600 px-1 rounded font-black uppercase tracking-tighter">Return</span>}
+                                                        </div>
+                                                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                                            {(item.categoryName || item.product?.category?.name) && (
+                                                                <span className="text-[9px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold uppercase tracking-tighter border border-slate-200">
+                                                                    {item.categoryName || item.product?.category?.name}
+                                                                </span>
+                                                            )}
+                                                            {(item.modelName || item.product?.productModels?.[0]?.name) && (
+                                                                <span className="text-[9px] px-2 py-0.5 rounded-md bg-purple-50 text-purple-600 font-bold uppercase tracking-tighter border border-purple-100">
+                                                                    {(item.modelName || item.product?.productModels?.[0]?.name)} 
+                                                                    {(item.modelCode || item.product?.productModels?.[0]?.code) && ` / ${item.modelCode || item.product?.productModels?.[0]?.code}`}
+                                                                </span>
+                                                            )}
+                                                            <span className="text-[9px] px-2 py-0.5 rounded-md bg-amber-50 text-amber-600 font-bold uppercase tracking-tighter border border-amber-100">
+                                                                {item.purity || 'GOLD'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-2 text-[10px] font-mono text-gray-400">{item.barcode}</td>
+                                        <td className="px-2 text-center font-bold text-[11px] text-gray-600">{item.quantity}</td>
+                                        <td className="px-2 text-right font-mono font-bold text-[11px] text-gray-600">{Number(item.grossWeight || 0).toFixed(3)}</td>
+                                        <td className="px-2 text-center">
+                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-50 text-gray-500 uppercase tracking-tighter border border-gray-200">
+                                                {item.modelMakingSpec || item.purity || '-'}
+                                            </span>
+                                        </td>
+                                        <td className="px-2 text-right font-mono text-orange-600 font-bold text-[10px]">{Number(item.stoneCharge || 0).toFixed(0)}</td>
+                                        <td className="px-2 text-right font-mono font-bold text-[11px] text-gray-600">{Number(item.netWeight || 0).toFixed(3)}</td>
+                                        <td className="px-2 text-right font-mono text-gray-800 text-[11px] font-semibold">{Number(item.finalAmount || 0).toFixed(0)}</td>
+                                        <td className="px-2 text-right font-mono text-gray-500 text-[10px]">{Number(item.gstAmount || 0).toFixed(0)}</td>
+                                        <td className="px-2 text-right font-mono font-bold text-[12px]" style={{ color: theme.primaryColor }}>
+                                            {Number((item.finalAmount || 0) + (item.gstAmount || 0)).toFixed(0)}
+                                        </td>
+                                    </tr>                                    {expandedRows.has(index) && (
+                                        <tr className="bg-slate-50 border-b border-gray-200">
+                                            <td colSpan="11" className="px-12 py-1.5 bg-slate-50/80 border-b border-gray-200">
+                                                <div className="flex flex-col gap-1.5">
+                                                    {/* 3-Column Layout */}
+                                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                                        {/* Box 1: Metal Valuation Flow */}
+                                                        <div className="space-y-2 bg-white/30 p-2 rounded border border-gray-100 shadow-sm text-left">
+                                                            <div className="text-[9px] text-gray-400 font-black uppercase tracking-widest mb-1 border-b border-gray-100 pb-1 flex items-center gap-1.5">
+                                                                <div className="w-1 h-1 rounded-full bg-teal-400"></div>
+                                                                1. Metal Valuation Flow
+                                                            </div>
+                                                            <div className="grid grid-cols-2 gap-2">
+                                                                <div className="bg-orange-50 px-2 py-1.5 rounded border border-orange-100 flex flex-col gap-0.5">
+                                                                    <div className="text-[8px] text-orange-600 uppercase font-black leading-none">Stone Charge</div>
+                                                                    <div className="text-gray-900 font-bold text-[10px]">₹{Number(item.stoneCharge || 0).toFixed(2)}</div>
+                                                                </div>
+                                                                <div className="bg-blue-50 px-2 py-1.5 rounded border border-blue-100 flex flex-col gap-0.5">
+                                                                    <div className="text-[8px] text-blue-600 uppercase font-black leading-none">Purity / Touch</div>
+                                                                    <div className="text-gray-900 font-bold text-[10px]">{item.purity || 'GOLD'} ({item.productTouch}%)</div>
+                                                                </div>
+                                                                <div className="bg-green-50 px-2 py-1.5 rounded border border-green-100 flex flex-col gap-0.5">
+                                                                    <div className="text-[8px] text-green-700 uppercase font-black leading-none">Metal Rate</div>
+                                                                    <div className="text-gray-900 font-bold text-[10px]">₹{Number(item.metalRate || 0).toFixed(2)}</div>
+                                                                </div>
+                                                                <div className="bg-primary/5 px-2 py-1.5 rounded border border-primary/10 flex flex-col gap-0.5">
+                                                                    <div className="text-[8px] text-primary uppercase font-black leading-none">Metal Total Value</div>
+                                                                    <div className="text-gray-950 font-black text-[10px]">₹{Number(item.metalValue || (item.metalRate * item.netWeight)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
 
-            {/* --- ACTION BAR --- */}
-            {/* --- ACTION BAR --- */}
-            <div className="flex flex-col sm:flex-row items-center gap-2 px-3 py-2 bg-white border-b border-gray-200 shadow-sm z-10">
-                <div className="relative w-full sm:flex-1 sm:max-w-md">
-                    <input
-                        ref={barcodeInputRef}
-                        onKeyDown={handleBarcodeKeyDown}
-                        className="w-full border border-gray-300 rounded pl-8 pr-2 h-8 sm:h-7 text-xs outline-none transition-all"
-                        onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `1px ${theme.primaryColor}`; }}
-                        onBlur={(e) => { e.target.style.borderColor = '#d1d5db'; e.target.style.ring = 'none'; }}
-                        placeholder={isReturnMode ? "Invoice No (F2)..." : "Scan SKU (F2)..."}
-                    />
-                    <FaBarcode className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={12} />
+                                                        {/* Platinum Splitup Section */}
+                                                        {item.platinum && item.platinum.length > 0 && (
+                                                            <div className="bg-slate-50 p-2 rounded-lg border border-slate-200 mt-2 shadow-sm flex-1">
+                                                                <div className="text-[9px] text-slate-500 font-black uppercase mb-1.5 border-b border-slate-200 pb-1 flex items-center justify-between">
+                                                                    <div className="flex items-center gap-1.5">
+                                                                        <FaLayerGroup size={10} className="text-slate-400" /> Platinum Breakdown
+                                                                    </div>
+                                                                    <button 
+                                                                        className="bg-white border border-slate-200 px-1.5 py-0.5 rounded text-[8px] font-bold text-slate-600 hover:bg-slate-100 shadow-sm"
+                                                                        onClick={() => {
+                                                                            setCurrentItemIndex(index);
+                                                                            setShowPlatinumSplitupModal(true);
+                                                                        }}
+                                                                    >
+                                                                        EDIT
+                                                                    </button>
+                                                                </div>
+                                                                <div className="flex flex-col gap-1 max-h-24 overflow-y-auto pr-1 custom-scrollbar">
+                                                                    {item.platinum.map((plt, pIdx) => (
+                                                                        <div key={pIdx} className="grid grid-cols-12 gap-1 items-center bg-white border border-slate-100 p-1 rounded">
+                                                                            <div className="col-span-3 text-[9px] font-bold text-slate-700 truncate">{plt.purity || 'PT950'}</div>
+                                                                            <div className="col-span-3 text-[9px] font-mono text-slate-500 text-right">{Number(plt.weight || 0).toFixed(3)}g</div>
+                                                                            <div className="col-span-3 text-[9px] font-mono text-slate-500 text-right">@{Number(plt.rate || 0)}</div>
+                                                                            <div className="col-span-3 text-[9px] font-bold font-mono text-primary text-right">₹{Number(plt.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 0 })}</div>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                                <div className="flex justify-between items-center mt-1.5 pt-1 border-t border-slate-200">
+                                                                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Total Plt Value</span>
+                                                                    <span className="text-[10px] font-black text-slate-700">₹{item.platinum?.reduce((sum, p) => sum + (Number(p.amount) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+
+                                                        {/* Box 2: Making Configuration */}
+                                                        <div className="space-y-2 bg-orange-50/20 p-2 rounded border border-orange-100 shadow-sm flex flex-col items-stretch text-left">
+                                                            <div className="flex items-center justify-between border-b border-orange-100 pb-1 mb-1">
+                                                                <div className="text-[9px] text-orange-600 font-black uppercase tracking-widest flex items-center gap-1.5">
+                                                                    <div className="w-1 h-1 rounded-full bg-orange-400"></div>
+                                                                    2. Making Details
+                                                                </div>
+                                                                <div className="text-[7px] px-1.5 rounded-full bg-orange-100 text-orange-700 font-bold border border-orange-200 uppercase tracking-tighter">Standard</div>
+                                                            </div>
+                                                            <div className="grid grid-cols-2 gap-x-3 gap-y-2 flex-1">
+                                                                <div className="flex flex-col gap-1">
+                                                                    <span className="text-[8px] text-gray-500 uppercase font-black tracking-tighter">Making %</span>
+                                                                    <input
+                                                                        className="w-full h-7 border border-gray-200 rounded px-2 focus:ring-1 focus:ring-primary outline-none text-[11px] bg-white font-mono font-bold text-right shadow-sm"
+                                                                        value={item.makingChargePercent}
+                                                                        onChange={(e) => handleGridItemChange(index, { target: { name: 'makingChargePercent', value: e.target.value } })}
+                                                                        disabled={isGridFieldDisabled(item, 'MAKING')}
+                                                                    />
+                                                                </div>
+                                                                <div className="flex flex-col gap-1">
+                                                                    <span className="text-[8px] text-gray-500 uppercase font-black tracking-tighter">MC Per Gram</span>
+                                                                    <input
+                                                                        className="w-full h-7 border border-gray-200 rounded px-2 focus:ring-1 focus:ring-primary outline-none text-[11px] bg-white font-mono font-bold text-right shadow-sm"
+                                                                        value={item.makingCharge}
+                                                                        onChange={(e) => handleGridItemChange(index, { target: { name: 'makingCharge', value: e.target.value } })}
+                                                                        disabled={isGridFieldDisabled(item, 'MAKING')}
+                                                                    />
+                                                                </div>
+                                                                <div className="flex flex-col gap-1">
+                                                                    <span className="text-[8px] text-gray-500 uppercase font-black tracking-tighter">Fixed Piece</span>
+                                                                    <input
+                                                                        className="w-full h-7 border border-gray-200 rounded px-2 focus:ring-1 focus:ring-primary outline-none text-[11px] bg-white font-mono font-bold text-right shadow-sm"
+                                                                        value={item.pieceRate || 0}
+                                                                        onChange={(e) => handleGridItemChange(index, { target: { name: 'pieceRate', value: e.target.value } })}
+                                                                    />
+                                                                </div>
+                                                                <div className="flex flex-col gap-1 relative">
+                                                                    <div className="flex items-center justify-between">
+                                                                        <span className="text-[8px] text-gray-500 uppercase font-black tracking-tighter">MRP Rate</span>
+                                                                        <div className="flex items-center bg-gray-100 rounded px-0.5 gap-0.5 scale-75 origin-right">
+                                                                            <button 
+                                                                                className={`px-1 rounded text-[7px] font-bold ${(!item.mrpTaxType || item.mrpTaxType === 'INC') ? 'bg-white shadow-sm text-primary' : 'text-gray-400'}`}
+                                                                                onClick={() => handleGridItemChange(index, { target: { name: 'mrpTaxType', value: 'INC' } })}
+                                                                            >INC</button>
+                                                                            <button 
+                                                                                className={`px-1 rounded text-[7px] font-bold ${(item.mrpTaxType === 'EXC') ? 'bg-white shadow-sm text-primary' : 'text-gray-400'}`}
+                                                                                onClick={() => handleGridItemChange(index, { target: { name: 'mrpTaxType', value: 'EXC' } })}
+                                                                            >EXC</button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <input
+                                                                        className="w-full h-7 border border-gray-200 rounded px-2 focus:ring-1 focus:ring-primary outline-none text-[11px] bg-white font-mono font-bold text-right shadow-sm"
+                                                                        value={item.mrpValue || 0}
+                                                                        onChange={(e) => handleGridItemChange(index, { target: { name: 'mrpValue', value: e.target.value } })}
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Box 3: Final Integration & Summary */}
+                                                        <div className="space-y-2 flex flex-col">
+                                                            <div className="bg-blue-50/50 p-2 rounded border border-blue-100 shadow-sm flex-1 text-left">
+                                                                <div className="text-[9px] text-blue-600 font-black uppercase mb-1 border-b border-blue-100 pb-1 flex items-center gap-1.5">
+                                                                    <div className="w-1 h-1 rounded-full bg-blue-400"></div>
+                                                                    3. Valuation Summary
+                                                                </div>
+                                                                <div className="space-y-1.5">
+                                                                    <div className="flex justify-between items-center bg-teal-50/80 px-2 py-1.5 rounded border border-teal-100 shadow-sm">
+                                                                        <span className="text-[8px] text-teal-700 uppercase font-black">Final Making Charge</span>
+                                                                        <span className="text-gray-900 font-black text-[11px]">₹{Number((item.makingChargeAmount || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between items-center bg-white px-2 py-1.5 rounded border border-blue-100/30">
+                                                                        <span className="text-[8px] text-gray-400 uppercase font-black">Line Item Taxable</span>
+                                                                        <span className="text-gray-900 font-bold text-[11px]">₹{Number(item.finalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div className="bg-primary px-3 py-2 rounded-xl border border-primary shadow-lg text-white text-left">
+                                                                <div className="flex flex-col gap-1.5">
+                                                                    <div className="flex justify-between items-center">
+                                                                        <div className="text-[7px] text-white/70 uppercase font-bold tracking-widest leading-none">GST ({item.gstRate || 3}%)</div>
+                                                                        <div className="text-[10px] font-bold">₹{Number(item.gstAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                                                                    </div>
+                                                                    <div className="border-t border-white/20 pt-1 flex items-center justify-between">
+                                                                        <span className="text-[9px] text-white/80 uppercase font-black tracking-widest leading-none">Net Total (Incl. GST)</span>
+                                                                        <span className="text-[14px] font-black tracking-tight drop-shadow-sm">₹{Number(item.finalAmount + item.gstAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </React.Fragment>
+                                );
+                            })}
+                            {otherCharges.map((charge, cIndex) => (
+                                <tr key={`charge-${cIndex}`} className="italic hover:bg-gray-50/50">
+                                    <td className="px-1 text-center"><button onClick={() => handleRemoveOtherCharge(cIndex)} className="text-red-400 hover:text-red-600"><FaTrash size={9} /></button></td>
+                                    <td className="px-2 font-bold text-[11px] text-primary">
+                                        {charge.name}
+                                        {charge.isRedemption && charge.bookingRate > 0 && (
+                                            <div className="text-[8px] text-gray-400 font-medium">B.Rate: ₹{charge.bookingRate.toLocaleString()}</div>
+                                        )}
+                                    </td>
+                                    <td className="px-2 text-[10px] text-gray-400 uppercase">{charge.isRedemption ? charge.voucherType : 'Other'}</td>
+                                    <td className="px-2 text-center font-bold text-[11px]">{charge.quantity}</td>
+                                    <td className="px-2 text-right font-mono text-[11px] text-gray-400">---</td>
+                                    <td className="px-2 text-center">
+                                        {/* Rate Diff and Benefit display removed as per user request (moved to OTP card) */}
+                                        {!charge.isRedemption && <span className="text-gray-400">---</span>}
+                                    </td>
+                                    <td className="px-2 text-right font-mono text-gray-400">
+                                        {/* Benefit display removed as per user request (moved to OTP card) */}
+                                        ---
+                                    </td>
+                                    <td className="px-2 text-right font-mono text-gray-400">---</td>
+                                    <td className="px-2 text-right font-mono font-bold text-[11px]">{Number(charge.amount).toFixed(0)}</td>
+                                    <td className="px-2 text-right font-mono text-[10px] text-gray-400">{Number(charge.gstAmount).toFixed(0)}</td>
+                                    <td className="px-2 text-right font-mono font-black text-[12px] text-primary/80">{Number(charge.total).toFixed(0)}</td>
+                                </tr>
+                            ))}
+                            {oldGoldItems.map((og, ogIndex) => (
+                                <tr key={`og-${ogIndex}`} className="bg-amber-50/30 italic">
+                                    <td className="px-1 text-center"><button onClick={() => setOldGoldItems(prev => prev.filter((_, i) => i !== ogIndex))} className="text-red-400 hover:text-red-600"><FaTrash size={9} /></button></td>
+                                    <td className="px-2 font-bold text-[11px] text-amber-900">{og.description || 'Old Gold'}</td>
+                                    <td className="px-2 text-[10px] text-amber-600 uppercase">OLD GOLD</td>
+                                    <td className="px-2 text-center font-bold text-[11px]">1</td>
+                                    <td className="px-2 text-right font-mono text-[11px] text-amber-800">{Number(og.grossWeight).toFixed(3)}</td>
+                                    <td className="px-2 text-center text-amber-500">Exch</td>
+                                    <td className="px-2 text-right font-mono text-gray-400">---</td>
+                                    <td className="px-2 text-right font-mono text-amber-800">{Number(og.netWeight).toFixed(3)}</td>
+                                    <td className="px-2 text-right font-mono font-bold text-[11px] text-amber-900">-{Number(og.amount).toFixed(0)}</td>
+                                    <td className="px-2 text-right font-mono text-gray-400">---</td>
+                                    <td className="px-2 text-right font-mono font-black text-[12px] text-amber-900">-{Number(og.amount).toFixed(0)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
-                <div className="flex items-center gap-2 w-full sm:w-auto justify-end sm:ml-auto">
-                    <button
-                        onClick={() => setShowOtherChargesModal(true)}
-                        className="bg-indigo-50 text-indigo-600 px-4 h-7 rounded hover:bg-indigo-100 font-bold flex items-center gap-2 text-xs transition-colors border border-indigo-200"
-                        title="Add Service/Stone/Other Charges"
-                    >
-                        <FaLayerGroup size={11} /> CHARGES
-                    </button>
-                    <button
-                        onClick={() => setShowOldGoldModal(true)}
-                        className="px-4 h-7 rounded font-bold flex items-center gap-2 text-xs transition-all border"
-                        style={
-                            oldGoldItems.length > 0
-                                ? { backgroundColor: theme.primaryColor, color: 'white', borderColor: theme.primaryColor }
-                                : { backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor, borderColor: `${theme.primaryColor}40` }
-                        }
-                        title="Customer Old Gold Exchange"
-                    >
-                        <FaGem size={11} /> OLD GOLD{oldGoldItems.length > 0 ? ` (₹${oldGoldItems.reduce((s,o) => s + parseFloat(o.amount||0),0).toFixed(0)})` : ''}
-                    </button>
-                    <button
-                        onClick={handleReset}
-                        className="bg-red-50 text-red-600 px-4 h-7 rounded hover:bg-red-100 font-bold flex items-center gap-2 text-xs transition-colors border border-red-200"
-                    >
-                        <FaUndo size={11} /> RESET
-                    </button>
 
-                    {!headerData.isEstimate && (
+                {/* Right Side: Sidebar Action Buttons */}
+                <div className="w-full md:w-64 border-l border-gray-200 p-3 flex flex-col gap-3" style={{ backgroundColor: `${theme.primaryColor}05` }}>
+                    <div className="text-[10px] font-black uppercase tracking-[0.2em] mb-1" style={{ color: theme.primaryColor }}>Actions</div>
+                    <div className="grid grid-cols-2 gap-2 flex-1 items-start content-start">
+                        {/* Row 1 */}
+                        <button
+                            onClick={() => setShowOtherChargesModal(true)}
+                            disabled={processing}
+                            className="w-full aspect-square md:aspect-auto md:h-14 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-white border-l-4 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95 uppercase tracking-wider group"
+                            style={{ borderLeftColor: theme.primaryColor }}
+                        >
+                            <FaLayerGroup size={18} style={{ color: theme.primaryColor }} />
+                            <span className="text-[10px] font-bold text-gray-700">Charges</span>
+                        </button>
+                        <button
+                            onClick={() => setShowOldGoldModal(true)}
+                            disabled={processing}
+                            className="w-full aspect-square md:aspect-auto md:h-14 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-white border-l-4 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95 relative uppercase tracking-wider group"
+                            style={{ borderLeftColor: '#600000' }}
+                        >
+                            <FaGem size={18} style={{ color: '#600000' }} />
+                            <span className="text-[10px] font-bold text-gray-700">Old Gold</span>
+                            {oldGoldItems.length > 0 && <div className="absolute top-1 right-1 bg-yellow-400 text-black text-[8px] font-bold px-1.5 rounded-full shadow-sm">{oldGoldItems.length}</div>}
+                        </button>
+
+                        {/* Row 2 */}
+                        <button
+                            onClick={() => {
+                                if (!headerData.customerId) return toast.warning("Please select a customer first.");
+                                setShowVoucherModal(true);
+                            }}
+                            disabled={processing}
+                            className="w-full aspect-square md:aspect-auto md:h-14 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-white border-l-4 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95 uppercase tracking-wider group relative"
+                            style={{ borderLeftColor: theme.primaryColor }}
+                        >
+                            <FaLayerGroup size={18} style={{ color: theme.primaryColor }} />
+                            <span className="text-[10px] font-bold text-gray-700">Vouchers</span>
+                            {(redeemedVouchers.advances.length > 0 || redeemedVouchers.schemes.length > 0) && (
+                                <div className="absolute top-1 right-1 bg-green-500 text-white text-[8px] font-bold px-1.5 rounded-full shadow-sm animate-pulse">
+                                    {(redeemedVouchers.advances.length + redeemedVouchers.schemes.length)}
+                                </div>
+                            )}
+                        </button>
+                        <button
+                            onClick={handleReset}
+                            disabled={processing}
+                            className="w-full aspect-square md:aspect-auto md:h-14 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-white border-l-4 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95 uppercase tracking-wider group"
+                            style={{ borderLeftColor: theme.primaryColor }}
+                        >
+                            <FaUndo size={18} style={{ color: theme.primaryColor }} />
+                            <span className="text-[10px] font-bold text-gray-700">Reset</span>
+                        </button>
+
+                        {/* Row 3 */}
+                        <button
+                            onClick={() => setConfirmModal({
+                                isOpen: true,
+                                title: 'Save as Estimate',
+                                message: 'Do you want to save this transaction as a Sales Estimate? This will be available in the Sales Estimate section for future tracking.',
+                                onConfirm: () => handleSave('ESTIMATE'),
+                                variant: 'info',
+                                confirmLabel: 'Yes, Save'
+                            })}
+                            disabled={processing}
+                            className="w-full aspect-square md:aspect-auto md:h-14 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-white border-l-4 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95 uppercase tracking-wider group"
+                            style={{ borderLeftColor: theme.primaryColor }}
+                        >
+                            <FaFileInvoice size={18} style={{ color: theme.primaryColor }} />
+                            <span className="text-[10px] font-bold text-gray-700">Save Estimate</span>
+                        </button>
+                        <button
+                            onClick={() => setPrintData({ items, headerData, totals, company })}
+                            disabled={processing}
+                            className="w-full aspect-square md:aspect-auto md:h-14 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-white border-l-4 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95 uppercase tracking-wider group"
+                            style={{ borderLeftColor: theme.primaryColor }}
+                        >
+                            <FaPrint size={18} style={{ color: theme.primaryColor }} />
+                            <span className="text-[10px] font-bold text-gray-700">Print</span>
+                        </button>
+
+                        {/* Row 4 */}
                         <button
                             onClick={() => {
                                 setConfirmModal({
                                     isOpen: true,
                                     title: 'Approve & Complete Sale?',
-                                    message: 'This will deduct stock, post accounts, and complete the invoice immediately.',
+                                    message: 'This will deduct stock, post accounts, and complete calculations.',
                                     variant: 'success',
-                                    confirmLabel: 'Yes, Approve',
-                                    onConfirm: () => {
-                                        handleSave('APPROVED');
-                                        setConfirmModal(prev => ({ ...prev, isOpen: false }));
-                                    }
+                                    confirmLabel: 'Approve',
+                                    onConfirm: () => { handleSave('APPROVED'); setConfirmModal(prev => ({ ...prev, isOpen: false })); }
                                 });
                             }}
-                            className="px-4 h-7 rounded font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"
-                            style={{ backgroundColor: theme.primaryColor, color: 'white' }}
-                            onMouseEnter={e => e.target.style.opacity = '0.9'}
-                            onMouseLeave={e => e.target.style.opacity = '1'}
+                            disabled={processing}
+                            className="w-full aspect-square md:aspect-auto md:h-14 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-white border-l-4 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95 uppercase tracking-wider group"
+                            style={{ borderLeftColor: theme.primaryColor }}
                         >
-                            <FaCheckCircle size={11} /> APPROVE
+                            <FaCheckCircle size={18} style={{ color: theme.primaryColor }} />
+                            <span className="text-[10px] font-bold text-gray-700">Approve</span>
                         </button>
-                    )}
-                    <button
-                        onClick={() => {
-                            setConfirmModal({
-                                isOpen: true,
-                                title: 'Save Draft Sale?',
-                                message: 'This will save the current transaction as a draft. You can finalize it later from the Cash Counter.',
-                                variant: 'success',
-                                confirmLabel: 'Yes, Save',
-                                onConfirm: () => {
-                                    handleSave();
-                                    setConfirmModal(prev => ({ ...prev, isOpen: false }));
-                                }
-                            });
-                        }}
-                        className="px-4 h-7 rounded font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"
-                        style={{ backgroundColor: theme.primaryColor, color: 'white' }}
-                        onMouseEnter={e => e.target.style.opacity = '0.9'}
-                        onMouseLeave={e => e.target.style.opacity = '1'}
-                    >
-                        <FaSave size={11} /> SAVE
-                    </button>
-                    <button onClick={() => setPrintData({ items, headerData, totals, company })} className="bg-gray-800 text-white px-3 sm:px-4 h-8 sm:h-7 rounded hover:bg-gray-700 font-bold flex items-center gap-2 text-xs transition-colors shadow-sm"><FaPrint size={11} /> <span className="hidden sm:inline">PRINT</span></button>
+                        <button
+                            onClick={() => router.push('/dashboard')}
+                            disabled={processing}
+                            className="w-full aspect-square md:aspect-auto md:h-14 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-white border-l-4 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md active:scale-95 uppercase tracking-wider group"
+                            style={{ borderLeftColor: theme.primaryColor }}
+                        >
+                            <FaSignOutAlt size={18} style={{ color: theme.primaryColor }} />
+                            <span className="text-[10px] font-bold text-gray-700">Exit</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            {/* --- DATA GRID --- */}
-            <div className="flex-1 overflow-auto bg-white relative">
-                <table className="w-full text-left border-collapse min-w-[800px] sm:min-w-full">
-                    <thead className="bg-gray-50 text-gray-700 border-b border-gray-200 sticky top-0 z-10 shadow-sm leading-none">
-                        <tr className="h-8">
-                            <th className="px-1 sm:px-2 border-r border-gray-200 w-8 text-center bg-gray-100"></th>
-                            <th className="px-1 sm:px-2 border-r border-gray-200 w-8 sm:w-10 text-center font-semibold text-[10px] sm:text-[11px]">#</th>
-                            <th className="px-2 border-r border-gray-200 font-semibold text-[11px]">Item Name</th>
-                            <th className="px-2 border-r border-gray-200 w-24 font-semibold text-[11px]">Barcode</th>
-                            <th className="px-2 border-r border-gray-200 w-12 text-center font-semibold text-[11px]">Qty</th>
-                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">G.Wt</th>
-                            <th className="px-2 border-r border-gray-200 w-28 text-center font-semibold text-[11px]">Price Spec</th>
-                            <th className="px-2 border-r border-gray-200 w-16 text-right font-semibold text-[11px]">Stone Chg</th>
-                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">N.Wt</th>
-                            <th className="px-2 border-r border-gray-200 w-20 text-right font-semibold text-[11px]">Taxable</th>
-                            <th className="px-2 border-r border-gray-200 w-16 text-right font-semibold text-[11px]">GST</th>
-                            <th className="px-2 w-28 text-right font-bold text-gray-800 text-[11px]">Total Amount</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                        {/* Add Item Trigger Row */}
-                        <tr
-                            className="border-b cursor-pointer transition-all hover:opacity-90"
-                            style={{ backgroundColor: `${theme.primaryColor}10`, borderColor: `${theme.primaryColor}20` }}
-                            onClick={() => setShowBulkItemModal(true)}
-                        >
-                            <td colSpan={12} className="py-2 px-4">
-                                <div className="flex items-center gap-2" style={{ color: theme.primaryColor }}>
-                                    <span className="text-lg font-black">+</span>
-                                    <span className="text-[11px] font-black uppercase tracking-widest">Add Item</span>
-                                    <span className="ml-auto text-[10px] font-bold opacity-60">Click to open item entry</span>
-                                </div>
-                            </td>
-                        </tr>
-                        {items.map((item, index) => (
-                            <React.Fragment key={index}>
-                                <tr className="group border-b border-gray-100 min-h-[32px] transition-colors"
-                                    style={{ hover: { backgroundColor: `${theme.primaryColor}0d` } }}
-                                >
-                                    <td className="px-1 text-center group/btn relative">
-                                        <div className="flex items-center justify-center gap-1">
-                                            <button
-                                                onClick={() => handleRemoveItem(index)}
-                                                className="text-red-400 hover:text-red-600 transition-colors p-1"
-                                                title="Remove Item"
-                                            >
-                                                <FaTrash size={10} />
-                                            </button>
-                                            <div className="cursor-pointer text-gray-400 transition-colors" style={{ hover: { color: theme.primaryColor } }} onClick={() => toggleRow(index)}>
-                                                {expandedRows.has(index) ? <FaChevronUp size={10} /> : <FaChevronDown size={10} />}
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="px-1 text-center text-gray-400 text-[10px]">{index + 1}</td>
-                                    <td className="px-2 font-medium text-gray-800 text-xs py-1">
-                                        <div className="flex flex-col gap-0.5">
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-bold">{item.productName}</span>
-                                                {(item.modelImageUrl || item.productImageUrl || item.product?.productModels?.[0]?.imageUrl || item.product?.imageUrl) && (
-                                                    <button
-                                                        className="text-white shadow-sm transition-all p-1 rounded-full flex-shrink-0"
-                                                        style={{ backgroundColor: theme.primaryColor }}
-                                                        title="View Product Image"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            const img = item.modelImageUrl || item.productImageUrl || item.product?.productModels?.[0]?.imageUrl || item.product?.imageUrl;
-                                                            setViewingImage(img);
-                                                        }}
-                                                    >
-                                                        <FaEye size={10} />
-                                                    </button>
-                                                )}
-                                            </div>
-                                            {(item.categoryName || item.modelName || item.product?.category?.name || item.product?.productModels?.[0]?.name) && (
-                                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                                                    {(item.categoryName || item.product?.category?.name) && (
-                                                        <span className="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border border-slate-300 pointer-events-none">
-                                                            {item.categoryName || item.product?.category?.name}
-                                                        </span>
-                                                    )}
-                                                    {(item.modelName || item.product?.productModels?.[0]?.name) && (
-                                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border pointer-events-none"
-                                                              style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor, borderColor: `${theme.primaryColor}33` }}>
-                                                            {item.modelName || item.product?.productModels?.[0]?.name}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </td>
-                                    <td className="px-2 text-gray-500 font-mono text-[11px]">{item.barcode}</td>
-                                    <td className="px-2 text-center text-xs font-bold">{item.quantity}</td>
-                                    <td className="px-2 text-right font-mono text-xs">{Number(item.grossWeight).toFixed(3)}</td>
-                                    <td className="px-2 text-right font-mono text-[10px] bg-slate-50/50">
-                                        <div className="flex flex-col items-center leading-tight">
-                                            <span className="font-bold text-primary truncate max-w-[100px]">{item.modelMakingSpec || '-'}</span>
-                                        </div>
-                                    </td>
-                                    <td className="px-2 text-right font-mono font-bold text-orange-600 text-[11px]">
-                                        {Number(item.stoneCharge || 0).toFixed(0)}
-                                    </td>
-                                    <td className="px-2 text-right font-mono font-bold text-gray-700 text-xs">
-                                        {Number(item.netWeight).toFixed(3)}
-                                    </td>
-                                    <td className="px-2 text-right font-mono text-gray-800 text-[11px] font-semibold">
-                                        {parseSafe(item.finalAmount).toFixed(0)}
-                                    </td>
-                                    <td className="px-2 text-right font-mono text-gray-500 text-[10px]">
-                                        {parseSafe(item.gstAmount).toFixed(0)}
-                                    </td>
-                                    <td className="px-2 text-right font-black text-xs text-gray-950 bg-slate-50 border-l border-white/50">
-                                        <span>{Number(parseSafe(item.finalAmount) + parseSafe(item.gstAmount)).toFixed(0)}</span>
-                                    </td>
-                                </tr>
-                                {/* Expanded Details */}
-                                {expandedRows.has(index) && (
-                                    <tr className="bg-slate-50 border-b border-gray-200">
-                                        <td colSpan="12" className="px-12 py-1.5 bg-slate-50/80">
-                                            <div className="flex flex-col gap-1.5">
-                                                {/* Compact Detail Row */}
-                                                <div className="flex items-center gap-6 text-[10px] font-mono text-gray-500 border-b border-gray-200 pb-1">
-                                                    <div className="flex gap-1.5">
-                                                        <span className="text-gray-400 uppercase font-bold">Rate:</span>
-                                                        <span className="text-gray-900 font-bold">{Number(item.boardRate || headerData.boardRate).toFixed(0)}</span>
-                                                    </div>
-                                                    <div className="flex gap-1.5 border-l border-gray-200 pl-3">
-                                                        <span className="text-gray-400 uppercase font-bold">St.Wt:</span>
-                                                        <input
-                                                            name="stoneWeight"
-                                                            value={item.stoneWeight}
-                                                            onChange={(e) => handleGridItemChange(index, e)}
-                                                            className="w-12 h-4 border border-gray-300 rounded text-right px-1 outline-none"
-                                                            onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `1px ${theme.primaryColor}`; }}
-                                                            onBlur={(e) => { e.target.style.borderColor = '#d1d5db'; e.target.style.ring = 'none'; }}
-                                                            disabled={user?.role !== 'admin'}
-                                                        />
-                                                    </div>
-                                                    <div className="flex gap-1.5 border-l border-gray-200 pl-3">
-                                                        <span className="text-gray-400 uppercase font-bold">St.Amt:</span>
-                                                        <input
-                                                            name="stoneCharge"
-                                                            value={item.stoneCharge}
-                                                            onChange={(e) => handleGridItemChange(index, e)}
-                                                            className="w-14 h-4 border border-gray-300 rounded text-right px-1 outline-none transition-all"
-                                                            onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.ring = `1px ${theme.primaryColor}`; }}
-                                                            onBlur={(e) => { e.target.style.borderColor = '#d1d5db'; e.target.style.ring = 'none'; }}
-                                                            disabled={user?.role !== 'admin'}
-                                                        />
-                                                    </div>
-                                                    <div className="flex gap-1.5 border-l border-gray-200 pl-3 text-gray-400">
-                                                        <span className="uppercase font-bold">MC:</span>
-                                                        <span className="font-bold">₹{Number(item.makingCharge).toFixed(0)}</span>
-                                                    </div>
-                                                </div>
-
-                                                {/* Calculation Breakdown Grid - Rearranged to 3-column Layout */}
-                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                                    {/* Column 1: Metal Valuation Breakdown */}
-                                                    <div className="space-y-2 bg-white/30 p-2 rounded border border-gray-100 shadow-sm">
-                                                        <div className="text-[9px] text-gray-400 font-black uppercase tracking-widest mb-1 border-b border-gray-100 pb-1">1. Metal Valuation Flow</div>
-                                                        <div className="grid grid-cols-2 gap-3">
-                                                            <div className="bg-green-50 px-3 py-2 rounded-xl border border-green-200/50 shadow-sm transition-all hover:bg-green-100/50">
-                                                                <div className="text-[9px] text-green-700 uppercase font-black mb-1 flex items-center gap-1.5">
-                                                                    <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
-                                                                    Metal Rate (Tch: {item.productTouch})
-                                                                </div>
-                                                                <div className="flex items-center justify-between">
-                                                                    <div className="text-gray-900 font-bold text-xs">₹{Number(item.metalRate || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-                                                                    {user?.role !== 'admin' && !approvedBarcodes.includes(item.barcodeNo) && (
-                                                                        <button
-                                                                            onClick={() => {
-                                                                                setEditRequestData({ 
-                                                                                    barcodeNo: item.barcodeNo, 
-                                                                                    field: 'Metal Rate', 
-                                                                                    index, 
-                                                                                    reason: '', 
-                                                                                    proposedRate: item.metalRate,
-                                                                                    proposedMaking: null
-                                                                                });
-                                                                                setIsEditRequestModalOpen(true);
-                                                                            }}
-                                                                            className="p-1 rounded-md border border-green-200 bg-white text-green-400 hover:text-primary transition-all shadow-sm"
-                                                                            title="Request rate edit"
-                                                                        >
-                                                                            <FaLock size={10} />
-                                                                        </button>
-                                                                    )}
-                                                                    {approvedBarcodes.includes(item.barcodeNo) && (
-                                                                        <div className="p-1 text-green-600" title="Unlocked">
-                                                                            <FaUnlock size={10} />
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                            <div className="px-3 py-2 rounded-xl border transition-all shadow-sm hover:brightness-105"
-                                                                 style={{ backgroundColor: `${theme.primaryColor}1a`, borderColor: `${theme.primaryColor}33` }}>
-                                                                <div className="text-[9px] uppercase font-black mb-1 flex items-center gap-1.5" style={{ color: theme.primaryColor }}>
-                                                                    <div className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"></div>
-                                                                    Metal Total Value
-                                                                </div>
-                                                                <div className="text-gray-950 font-black text-xs">₹{Number(item.metalValue || (item.metalRate * item.netWeight)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-                                                            </div>
-                                                        </div>
-                                                        {item.useTouchCalculation && (
-                                                            <div className="bg-purple-50 px-2.5 py-1.5 rounded border border-purple-100 flex items-center justify-between text-[9px]">
-                                                                <div className="flex flex-col">
-                                                                    <span className="text-[7px] text-purple-600 font-black uppercase">MC Pure</span>
-                                                                    <span className="font-bold text-gray-800">{Number(item.mcPure || 0).toFixed(4)}</span>
-                                                                </div>
-                                                                <div className="h-4 w-px bg-purple-200" />
-                                                                <div className="flex flex-col text-right">
-                                                                    <span className="text-[7px] text-purple-600 font-black uppercase">Touch Diff %</span>
-                                                                    <span className="font-bold text-gray-800">{Number(item.mcPr || 0).toFixed(2)}%</span>
-                                                                </div>
-                                                            </div>
-                                                        )}
-                                                    </div>
-
-                                                    {/* Column 2: Making Charge Configuration */}
-                                                    <div className="space-y-3 p-3 rounded-2xl border shadow-sm flex flex-col transition-all"
-                                                         style={{ backgroundColor: `${theme.primaryColor}08`, borderColor: `${theme.primaryColor}15` }}>
-                                                        <div className="flex items-center justify-between border-b pb-2 mb-1"
-                                                             style={{ borderBottomColor: `${theme.primaryColor}20` }}>
-                                                            <div className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2"
-                                                                 style={{ color: theme.primaryColor }}>
-                                                                <div className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: theme.primaryColor }}></div>
-                                                                2. Making Details
-                                                            </div>
-                                                            <div className="text-[7px] px-2 py-0.5 rounded-full font-bold border uppercase"
-                                                                 style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor, borderColor: `${theme.primaryColor}30` }}>
-                                                                {item.useTouchCalculation ? 'Touch based' : (parseFloat(item.mrpRate) > 0 ? 'MRP Mode' : 'Standard')}
-                                                            </div>
-                                                        </div>
-                                                        <div className="grid grid-cols-2 gap-3 flex-1 px-1">
-                                                            <div className="flex flex-col gap-1.5">
-                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tight" style={{ color: `${theme.primaryColor}99` }}>Making %</span>
-                                                                <div className="relative group flex items-center gap-2">
-                                                                    <input
-                                                                        name="makingChargePercent"
-                                                                        value={item.makingChargePercent}
-                                                                        onChange={(e) => handleGridItemChange(index, e)}
-                                                                        className="flex-1 h-8 border border-gray-200 rounded-lg px-3 min-w-0 outline-none text-[12px] bg-white font-mono font-bold text-right shadow-inner transition-all disabled:bg-gray-50 disabled:text-gray-400"
-                                                                        style={{ focusRingColor: `${theme.primaryColor}40` }}
-                                                                        onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.boxShadow = `0 0 0 2px ${theme.primaryColor}20`; }}
-                                                                        onBlur={(e) => { e.target.style.borderColor = '#e5e7eb'; e.target.style.boxShadow = 'none'; }}
-                                                                        disabled={isGridFieldDisabled(item, 'MAKING')}
-                                                                        placeholder="0%"
-                                                                    />
-                                                                    {user?.role !== 'admin' && !approvedBarcodes.includes(item.barcodeNo) && !item.useTouchCalculation && (
-                                                                        <button
-                                                                            onClick={() => {
-                                                                                setEditRequestData({ 
-                                                                                    barcodeNo: item.barcodeNo, 
-                                                                                    field: 'Making Details', 
-                                                                                    index, 
-                                                                                    reason: '', 
-                                                                                    proposedRate: null,
-                                                                                    proposedMaking: {
-                                                                                        makingChargePercent: item.makingChargePercent,
-                                                                                        makingCharge: item.makingCharge,
-                                                                                        makingChargeFixed: item.makingChargeFixed
-                                                                                    }
-                                                                                });
-                                                                                setIsEditRequestModalOpen(true);
-                                                                            }}
-                                                                            className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-400 hover:text-primary hover:border-primary transition-all shadow-sm"
-                                                                            title="Request making edit"
-                                                                        >
-                                                                            <FaLock size={12} />
-                                                                        </button>
-                                                                    )}
-                                                                    {approvedBarcodes.includes(item.barcodeNo) && (
-                                                                        <div className="p-1.5 text-green-600" title="Unlocked">
-                                                                            <FaUnlock size={12} />
-                                                                        </div>
-                                                                    )}
-                                                                    <div className="absolute left-2 top-1/2 -translate-y-1/2 w-1 h-3 rounded-full transition-colors"
-                                                                         style={{ backgroundColor: `${theme.primaryColor}30` }}></div>
-                                                                </div>
-                                                            </div>
-                                                            <div className="flex flex-col gap-1.5">
-                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tight" style={{ color: `${theme.primaryColor}99` }}>MC Per Gram</span>
-                                                                <div className="relative group">
-                                                                    <input
-                                                                        name="makingCharge"
-                                                                        value={item.makingCharge}
-                                                                        onChange={(e) => handleGridItemChange(index, e)}
-                                                                        className="w-full h-8 border border-gray-200 rounded-lg px-3 outline-none text-[12px] bg-white font-mono font-bold text-right shadow-inner transition-all disabled:bg-gray-50 disabled:text-gray-400"
-                                                                        onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.boxShadow = `0 0 0 2px ${theme.primaryColor}20`; }}
-                                                                        onBlur={(e) => { e.target.style.borderColor = '#e5e7eb'; e.target.style.boxShadow = 'none'; }}
-                                                                        disabled={isGridFieldDisabled(item, 'MAKING')}
-                                                                        placeholder="0"
-                                                                    />
-                                                                    <div className="absolute left-2 top-1/2 -translate-y-1/2 w-1 h-3 rounded-full transition-colors"
-                                                                         style={{ backgroundColor: `${theme.primaryColor}30` }}></div>
-                                                                </div>
-                                                            </div>
-                                                            <div className="flex flex-col gap-1.5">
-                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tight" style={{ color: `${theme.primaryColor}99` }}>Fixed Piece</span>
-                                                                <div className="relative group">
-                                                                    <input
-                                                                        name="makingChargeFixed"
-                                                                        value={item.makingChargeFixed}
-                                                                        onChange={(e) => handleGridItemChange(index, e)}
-                                                                        className="w-full h-8 border border-gray-200 rounded-lg px-3 outline-none text-[12px] bg-white font-mono font-bold text-right shadow-inner transition-all disabled:bg-gray-50 disabled:text-gray-400"
-                                                                        onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.boxShadow = `0 0 0 2px ${theme.primaryColor}20`; }}
-                                                                        onBlur={(e) => { e.target.style.borderColor = '#e5e7eb'; e.target.style.boxShadow = 'none'; }}
-                                                                        disabled={isGridFieldDisabled(item, 'MAKING')}
-                                                                        placeholder="Fixed"
-                                                                    />
-                                                                    <div className="absolute left-2 top-1/2 -translate-y-1/2 w-1 h-3 rounded-full transition-colors"
-                                                                         style={{ backgroundColor: `${theme.primaryColor}30` }}></div>
-                                                                </div>
-                                                            </div>
-                                                            <div className="flex flex-col gap-1.5">
-                                                                <span className="text-[8px] text-gray-500 uppercase font-black tracking-tight" style={{ color: `${theme.primaryColor}99` }}>MRP Rate</span>
-                                                                <div className="flex items-center gap-1.5 group relative">
-                                                                    <input
-                                                                        name="mrpRate"
-                                                                        value={item.mrpRate}
-                                                                        onChange={(e) => handleGridItemChange(index, e)}
-                                                                        className="flex-1 h-8 border border-gray-200 rounded-lg px-3 min-w-0 outline-none text-[12px] bg-white font-mono font-bold text-right shadow-inner transition-all disabled:bg-gray-50 disabled:text-gray-400"
-                                                                        onFocus={(e) => { e.target.style.borderColor = theme.primaryColor; e.target.style.boxShadow = `0 0 0 2px ${theme.primaryColor}20`; }}
-                                                                        onBlur={(e) => { e.target.style.borderColor = '#e5e7eb'; e.target.style.boxShadow = 'none'; }}
-                                                                        disabled={isGridFieldDisabled(item, 'MAKING')}
-                                                                        placeholder="0.00"
-                                                                    />
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => handleGridItemChange(index, { target: { name: 'isMrpTaxInclusive', value: !item.isMrpTaxInclusive, type: 'checkbox', checked: !item.isMrpTaxInclusive } })}
-                                                                        className={`h-8 px-2 rounded-lg border font-black text-[8px] uppercase transition-all shadow-sm ${item.isMrpTaxInclusive ? 'text-white' : 'bg-white text-slate-400 border-gray-200 hover:bg-slate-50'}`}
-                                                                        style={item.isMrpTaxInclusive ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}
-                                                                        disabled={isGridFieldDisabled(item, 'MAKING')}
-                                                                    >
-                                                                        {item.isMrpTaxInclusive ? 'Incl' : 'Excl'}
-                                                                    </button>
-                                                                    <div className="absolute left-2 top-1/2 -translate-y-1/2 w-0.5 h-3 rounded-full transition-colors"
-                                                                         style={{ backgroundColor: `${theme.primaryColor}30` }}></div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Column 3: Final Integration & Summary */}
-                                                    <div className="space-y-3 flex flex-col">
-                                                        <div className="bg-blue-50/50 px-3 py-3 rounded-2xl border border-blue-100 shadow-sm flex-1 flex flex-col">
-                                                            <div className="text-[10px] text-blue-600 font-black uppercase mb-2 border-b border-blue-100/50 pb-2 flex items-center gap-2">
-                                                                <div className="w-2 h-2 rounded-full bg-blue-400"></div>
-                                                                3. Summary
-                                                            </div>
-                                                            <div className="space-y-2.5 flex-1">
-                                                                <div className="flex justify-between items-center bg-teal-50/80 px-3 py-2 rounded-xl border border-teal-100/50 shadow-sm transition-all hover:bg-teal-100/50">
-                                                                    <span className="text-[8px] text-teal-700 uppercase font-black">Final MC Value</span>
-                                                                    <span className="text-gray-900 font-black text-xs">₹{Number(item.mcPerGramValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                                                                </div>
-                                                                <div className="flex justify-between items-center bg-white px-3 py-2 rounded-xl border border-blue-100/30 shadow-sm">
-                                                                    <span className="text-[8px] text-gray-400 uppercase font-black">Net Taxable</span>
-                                                                    <span className="text-gray-900 font-bold text-xs">₹{Number(item.finalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div className="px-4 py-3 rounded-2xl shadow-xl text-white transform hover:scale-[1.02] transition-all" style={{ backgroundColor: theme.primaryColor, borderColor: theme.primaryColor, borderStyle: 'solid', borderWidth: '1px' }}>
-                                                            <div className="flex flex-col gap-2">
-                                                                <div className="flex justify-between items-center">
-                                                                    <div className="text-[8px] text-white/70 uppercase font-bold flex items-center gap-1.5">
-                                                                        <div className="w-1.5 h-1.5 rounded-full bg-white/40"></div>
-                                                                        GST ({item.gstRate}%)
-                                                                    </div>
-                                                                    <div className="text-[10px] font-bold">₹{Number(item.gstAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-                                                                </div>
-                                                                <div className="border-t border-white/20 pt-2 flex items-center justify-between">
-                                                                    <span className="text-[9px] text-white font-black uppercase tracking-[0.1em]">Grand Total</span>
-                                                                    <span className="text-[16px] font-black tracking-tight drop-shadow-sm">₹{(Number(item.finalAmount || 0) + Number(item.gstAmount || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                {/* Stones Table Section */}
-                                                {item.stones && item.stones.length > 0 && (
-                                                    <div className="mt-2 border border-gray-200 rounded overflow-hidden">
-                                                        <table className="w-full text-left border-collapse">
-                                                            <thead className="bg-slate-200/50 text-slate-500 font-bold uppercase tracking-tighter text-[8px]">
-                                                                <tr>
-                                                                    <th className="px-2 py-1">Stone</th>
-                                                                    <th className="px-2 py-1 text-right">Pcs</th>
-                                                                    <th className="px-2 py-1 text-right">Weight</th>
-                                                                    <th className="px-2 py-1 text-center">Unit</th>
-                                                                    <th className="px-2 py-1 text-right">Rate</th>
-                                                                    <th className="px-2 py-1 text-right">Amount</th>
-                                                                    <th className="px-2 py-1 text-left">Description</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody className="divide-y divide-slate-100 bg-white text-[9px]">
-                                                                {item.stones.map((st, sIndex) => (
-                                                                    <tr key={sIndex}>
-                                                                        <td className="px-2 py-1 font-bold text-slate-700">{st.stone?.name || 'Stone'}</td>
-                                                                        <td className="px-2 py-1 text-right">{st.pieces}</td>
-                                                                        <td className="px-2 py-1 text-right">{Number(st.weight).toFixed(3)}</td>
-                                                                        <td className="px-2 py-1 text-center text-slate-400 capitalize">{st.unit}</td>
-                                                                        <td className="px-2 py-1 text-right">₹{Number(st.rate).toFixed(0)}</td>
-                                                                        <td className="px-2 py-1 text-right font-bold" style={{ color: theme.primaryColor }}>₹{Number(st.amount).toFixed(0)}</td>
-                                                                        <td className="px-2 py-1 text-slate-400 truncate max-w-[100px]">{st.description}</td>
-                                                                    </tr>
-                                                                ))}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                )}
-
-                                                {/* Tax Footer */}
-                                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[10px] font-mono border-t border-gray-200 pt-1">
-                                                    <div className="flex flex-wrap gap-x-4 gap-y-1 items-center">
-                                                        <div className="text-gray-500">
-                                                            <span className="uppercase font-bold mr-1">GST ({item.gstRate}%):</span>
-                                                            <span className="font-bold tracking-tight" style={{ color: theme.primaryColor }}>₹{Number(item.gstAmount || 0).toFixed(2)}</span>
-                                                        </div>
-                                                        <div className="flex gap-3 text-gray-400 text-[9px] border-l border-gray-200 pl-3">
-                                                            {item.isInterState ? (
-                                                                <span style={{ color: theme.primaryColor }}>IGST: {Number(item.igstAmount || 0).toFixed(2)}</span>
-                                                            ) : (
-                                                                <>
-                                                                    <span>CGST: {Number(item.cgstAmount || 0).toFixed(2)}</span>
-                                                                    <span>SGST: {Number(item.sgstAmount || 0).toFixed(2)}</span>
-                                                                </>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                    <div className="text-[8px] sm:text-[9px] text-gray-400 uppercase italic">
-                                                        Formula: Metal + Making + Stone ({Number(item.stoneCharge || 0).toFixed(2)})
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                )}
-                            </React.Fragment>
-                        ))}
-
-                        {/* Other Charges Rows */}
-                        {otherCharges.map((charge, cIndex) => (
-                            <tr key={`charge-${cIndex}`} className="group border-b min-h-[32px] transition-colors italic"
-                                style={{ backgroundColor: `${theme.primaryColor}0d`, borderColor: `${theme.primaryColor}1a` }}>
-                                <td className="px-2 text-center relative" style={{ color: `${theme.primaryColor}99` }}>
-                                    <button
-                                        onClick={() => handleRemoveOtherCharge(cIndex)}
-                                        className="hidden group-hover:flex items-center justify-center text-red-500 bg-white shadow-md border border-red-100 w-5 h-5 rounded-full hover:scale-110 transition-transform mx-auto"
-                                    >
-                                        <FaTrash size={9} />
-                                    </button>
-                                    <span className="group-hover:hidden">
-                                        <FaCog size={10} className="animate-spin-slow" />
-                                    </span>
-                                </td>
-                                <td className="px-2 text-center text-indigo-300 text-[10px] uppercase font-bold">Chg</td>
-                                <td className="px-2 py-1">
-                                    <div className="flex flex-col gap-0.5">
-                                        <span className="font-bold text-xs tracking-tight" style={{ color: theme.primaryColor }}>{charge.name}</span>
-                                        <span className="text-[9px] font-bold uppercase tracking-tighter" style={{ color: `${theme.primaryColor}66` }}>Service / Other Charge</span>
-                                    </div>
-                                </td>
-                                <td className="px-2 text-indigo-400 font-mono text-[10px]">{charge.hsn || '--'}</td>
-                                <td className="px-2 text-center text-xs font-bold text-gray-700">{charge.quantity}</td>
-                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
-                                <td className="px-2 text-right font-mono text-indigo-600 font-bold text-[11px]">{Number(charge.rate).toFixed(0)}</td>
-                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
-                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
-                                <td className="px-2 text-right font-mono text-gray-700 font-bold text-[11px]">
-                                    {Number(charge.amount).toFixed(0)}
-                                </td>
-                                <td className="px-2 text-right font-mono text-indigo-500 font-bold text-[10px]">
-                                    {Number(charge.gstAmount).toFixed(0)}
-                                </td>
-                                <td className="px-2 text-right font-black relative group text-xs text-indigo-900 bg-indigo-50/40">
-                                    <span>{Number(charge.total).toFixed(0)}</span>
-                                </td>
-                            </tr>
-                        ))}
-
-                        {/* Old Gold Rows - shown like return lines */}
-                        {oldGoldItems.length > 0 && oldGoldItems.map((og, ogIndex) => (
-                            <tr key={`og-${ogIndex}`}
-                                className="group border-b min-h-[32px] transition-colors italic"
-                                style={{ backgroundColor: `${theme.primaryColor}08`, borderColor: `${theme.primaryColor}20` }}
-                            >
-                                {/* Delete on LEFT side */}
-                                <td className="px-2 text-center relative">
-                                    <button
-                                        onClick={() => setOldGoldItems(prev => prev.filter((_, i) => i !== ogIndex))}
-                                        className="hidden group-hover:flex items-center justify-center text-red-500 bg-white shadow-md border border-red-100 w-5 h-5 rounded-full hover:scale-110 transition-transform mx-auto"
-                                    >
-                                        <FaTrash size={9} />
-                                    </button>
-                                    <span className="group-hover:hidden" style={{ color: theme.primaryColor }}>
-                                        <FaGem size={10} />
-                                    </span>
-                                </td>
-                                <td className="px-2 text-center text-[10px] uppercase font-bold" style={{ color: `${theme.primaryColor}90` }}>
-                                    {oldGoldMode === 'EXCHANGE' ? 'Exch' : 'Cash'}
-                                </td>
-                                <td className="px-2 py-1" colSpan={2}>
-                                    <div className="flex flex-col gap-0.5">
-                                        <span className="font-bold text-xs tracking-tight" style={{ color: theme.primaryColor }}>
-                                            {og.description || 'Old Gold Item'}
-                                        </span>
-                                        <span className="text-[9px] font-bold uppercase tracking-tighter" style={{ color: `${theme.primaryColor}80` }}>
-                                            OLD GOLD — {oldGoldMode === 'EXCHANGE' ? 'Exchange (Bill Deduction)' : 'Cash Purchase'}
-                                        </span>
-                                    </div>
-                                </td>
-                                <td className="px-2 text-center text-xs font-bold text-gray-500">1</td>
-                                <td className="px-2 text-right font-mono text-gray-600 font-bold text-[11px]">
-                                    {Number(og.grossWeight || 0).toFixed(3)}
-                                </td>
-                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
-                                <td className="px-2 text-right font-mono text-gray-600 font-bold text-[11px]">
-                                    {Number(og.netWeight || 0).toFixed(3)}
-                                </td>
-                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
-                                <td className="px-2 text-right font-mono text-gray-400 text-[10px]">--</td>
-                                <td className="px-2 text-right font-mono font-bold text-[11px]" style={{ color: theme.primaryColor }}>
-                                    -{Number(og.amount || 0).toFixed(0)}
-                                </td>
-                                <td className="px-2 text-right font-black text-xs" style={{ backgroundColor: `${theme.primaryColor}10`, color: theme.primaryColor }}>
-                                    <span className="font-mono">-{Number(og.amount || 0).toFixed(0)}</span>
-                                </td>
-                            </tr>
-                        ))}
-
-                    </tbody >
-                </table >
-            </div >
-
             {/* --- FOOTER SECTION --- */}
-                <div className={`flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-4 py-3 overflow-hidden shadow-lg ${isFullscreen ? 'rounded-none mx-0 mb-0' : 'rounded-b-2xl mx-2 mb-2'}`} style={{ backgroundColor: theme.primaryColor, color: 'white', borderColor: `${theme.primaryColor}20` }}>
-                    <div className="flex flex-wrap gap-2 items-center mb-3 lg:mb-0">
-                        {/* Weights */}
-                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
-                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Gross</div>
-                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.grossWeight.toFixed(3)}</div>
-                        </div>
-                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
-                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Net</div>
-                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.netWeight.toFixed(3)}</div>
-                        </div>
-                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
-                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Stone</div>
-                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.stoneWeight.toFixed(3)}</div>
-                        </div>
-                        <div className="flex border border-white/20 rounded overflow-hidden h-8 border-yellow-400/30">
-                            <div className="bg-yellow-400/20 px-2 flex items-center border-r border-yellow-400/20 text-[9px] sm:text-[10px] font-bold text-yellow-100 uppercase">Pure</div>
-                            <div className="bg-yellow-400/10 px-2 flex items-center text-[11px] sm:text-[12px] font-black text-white min-w-[45px] sm:min-w-[50px] font-mono">{totals.pureWeight.toFixed(3)}</div>
-                        </div>
-
-                        {/* Taxable & GST */}
-                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
-                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">Taxable</div>
-                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[80px] sm:min-w-[90px] justify-end font-mono">₹{totals.salesTaxable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                        </div>
-
-                        {totals.returnTaxable > 0 && (
-                            <div className="flex border border-red-300 rounded overflow-hidden h-8">
-                                <div className="bg-red-500/30 px-2 flex items-center border-r border-red-300/30 text-[9px] sm:text-[10px] font-bold text-white uppercase">Return</div>
-                                <div className="bg-white/10 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[70px] sm:min-w-[80px] justify-end font-mono">-₹{totals.returnTaxable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+            <div className="border-t px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-6 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] z-20" style={{ backgroundColor: theme.primaryColor, borderColor: `${theme.primaryColor}Dark` }}>
+                {/* Left Section: Totals Grid */}
+                {(() => {
+                    const advanceTotal = redeemedVouchers.advances.reduce((sum, a) => sum + parseFloat(a.amount || 0), 0);
+                    const schemeTotal = redeemedVouchers.schemes.reduce((sum, s) => sum + parseFloat(s.total || 0), 0);
+                    const returnTotal = Math.abs(items.filter(i => i.isReturn).reduce((sum, i) => sum + parseFloat(i.grandTotal || 0), 0));
+                    const ogTotal = oldGoldMode === 'EXCHANGE' ? oldGoldItems.reduce((sum, o) => sum + parseFloat(o.amount || 0), 0) : 0;
+                    
+                    return (
+                        <div className="flex-1 grid grid-cols-2 lg:flex lg:flex-wrap gap-x-8 gap-y-4 w-full">
+                            <div className="flex flex-col items-start gap-0.5 min-w-16">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Gross</span>
+                                <span className="text-sm font-bold font-mono tracking-tight text-white">{totals.grossWeight?.toFixed(3) || "0.000"}</span>
                             </div>
-                        )}
+                            <div className="flex flex-col items-start gap-0.5 min-w-16">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-white/60 text-green-300">Sales WT</span>
+                                <span className="text-sm font-bold font-mono tracking-tight text-green-200">{totals.salesNetWeight?.toFixed(3) || "0.000"}</span>
+                            </div>
+                            <div className="flex flex-col items-start gap-0.5 min-w-16">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-white/60 text-red-300">Ret WT</span>
+                                <span className="text-sm font-bold font-mono tracking-tight text-red-200">{totals.returnNetWeight?.toFixed(3) || "0.000"}</span>
+                            </div>
+                            <div className="flex flex-col items-start gap-0.5 min-w-16">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Net WT</span>
+                                <span className="text-sm font-bold font-mono tracking-tight text-white">{totals.netWeight?.toFixed(3) || "0.000"}</span>
+                            </div>
+                            <div className="flex flex-col items-start gap-0.5 min-w-16">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Stone</span>
+                                <span className="text-sm font-bold font-mono tracking-tight text-white">{totals.stoneWeight?.toFixed(3) || "0.000"}</span>
+                            </div>
+                            <div className="flex flex-col items-start gap-0.5 min-w-16 border-r border-white/20 pr-8">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Pure</span>
+                                <span className="text-sm font-bold font-mono tracking-tight text-white">{totals.pureWeight?.toFixed(3) || "0.000"}</span>
+                            </div>
+                            
+                            <div className="flex flex-col items-start gap-0.5 min-w-20">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Taxable</span>
+                                <span className="text-sm font-bold font-mono tracking-tight text-white">₹{totals.salesTaxable.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                            </div>
+                            <div className="flex flex-col items-start gap-0.5 min-w-16 border-r border-white/20 pr-8 shadow-sm">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">GST</span>
+                                <span className="text-sm font-bold font-mono tracking-tight text-white">₹{totals.totalTax.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                            </div>
+                            
+                            <div className="flex flex-col items-start gap-0.5 min-w-20">
+                                <span className="text-[10px] font-bold uppercase tracking-widest text-white/60">Net Total</span>
+                                <span className="text-sm font-bold font-mono tracking-tight text-white">₹{totals.grandTotal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                            </div>
 
-                        <div className="flex border border-white/20 rounded overflow-hidden h-8">
-                            <div className="bg-white/10 px-2 flex items-center border-r border-white/10 text-[9px] sm:text-[10px] font-bold text-white/80 uppercase">
-                                {totals.totalIgst > 0 ? 'IGST' : 'GST'}
-                            </div>
-                            <div className="bg-white/5 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[60px] sm:min-w-[70px] justify-end font-mono">
-                                ₹{totals.totalTax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </div>
-                        </div>
-
-                        {/* Net Payable - High Contrast */}
-                        <div className="flex border border-white/40 rounded overflow-hidden h-8 shadow-lg ring-1 ring-white/20">
-                            <div className="bg-white/20 px-2 flex items-center border-r border-white/20 text-[9px] sm:text-[10px] font-bold uppercase text-white">
-                                Net
-                            </div>
-                            <div className="bg-white px-3 flex items-center text-[11px] font-bold font-mono" style={{ color: theme.primaryColor }}>
-                                ₹{totals.grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </div>
-                        </div>
-
-                        {/* Old Gold Deduction Display - only in EXCHANGE mode */}
-                        {oldGoldItems.length > 0 && oldGoldMode === 'EXCHANGE' && (() => {
-                            const ogAmt = oldGoldItems.reduce((s,o) => s + parseFloat(o.amount||0), 0);
-                            return (
-                                <div className="flex border border-yellow-300 rounded overflow-hidden h-8">
-                                    <div className="bg-yellow-400/30 px-2 flex items-center border-r border-yellow-300/30 text-[9px] sm:text-[10px] font-bold text-yellow-100 uppercase">Old Gold</div>
-                                    <div className="bg-yellow-300/10 px-2 flex items-center text-[11px] sm:text-[12px] font-bold text-white min-w-[70px] sm:min-w-[80px] justify-end font-mono">-₹{ogAmt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                            {/* Conditional Deductions */}
+                            {returnTotal > 0 && (
+                                <div className="flex flex-col items-start gap-0.5">
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-red-300">Return</span>
+                                    <span className="text-sm font-bold font-mono tracking-tight text-red-200">-₹{returnTotal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
                                 </div>
-                            );
-                        })()}
-                    </div>
+                            )}
+                            {ogTotal > 0 && (
+                                <div className="flex flex-col items-start gap-0.5">
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">Old Gold</span>
+                                    <span className="text-sm font-bold font-mono tracking-tight text-amber-200">-₹{ogTotal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                                </div>
+                            )}
+                            {advanceTotal > 0 && (
+                                <div className="flex flex-col items-start gap-0.5">
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-green-300">Advance</span>
+                                    <span className="text-sm font-bold font-mono tracking-tight text-green-200">-₹{advanceTotal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                                </div>
+                            )}
+                            {schemeTotal > 0 && (
+                                <div className="flex flex-col items-start gap-0.5">
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-purple-300">Scheme</span>
+                                    <span className="text-sm font-bold font-mono tracking-tight text-purple-200">-₹{schemeTotal.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                                </div>
+                            )}
+                        </div>
+                    );
+                })()}
 
-                    <div className="text-right flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-5 border-t border-white/10 pt-2 lg:pt-0 lg:border-t-0">
-                        {(() => {
-                            const ogDeduction = oldGoldMode === 'EXCHANGE'
-                                ? oldGoldItems.reduce((s, o) => s + parseFloat(o.amount || 0), 0)
-                                : 0;
-                            const netBalance = totals.grandTotal - ogDeduction;
-                            const isRefund = netBalance < 0;
-                            return (
-                                <>
-                                    <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest whitespace-nowrap text-white/60">
-                                        {isRefund ? 'Refund Due to Customer' : 'Net Balance Due'}
-                                    </div>
-                                    <div className="text-xl sm:text-2xl font-bold font-mono leading-none tracking-tight text-white drop-shadow-sm">
-                                        {isRefund ? '-' : ''}₹{Math.abs(netBalance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                    </div>
-                                </>
-                            );
-                        })()}
+                {/* Right Section: Large Total Box */}
+                <div className="w-full md:w-[320px] h-24 relative rounded-xl shadow-inner overflow-hidden flex items-center px-6 border-l-4 border-white/20" style={{ backgroundColor: 'rgba(0,0,0,0.15)' }}>
+                    <div className="absolute top-0 right-0 p-4 opacity-10 translate-x-4 -translate-y-4">
+                        <FaWallet size={80} className="text-white" />
+                    </div>
+                    
+                    <div className="flex flex-col justify-center relative z-10 w-full">
+                        <div className="flex items-center justify-between mb-0.5">
+                            <span className="text-[10px] font-black text-white/60 uppercase tracking-[0.2em]">Net Balance Due</span>
+                        </div>
+                        <div className="flex items-baseline gap-1 break-all">
+                            <span className="text-xl font-bold text-white/70">₹</span>
+                            <span className="text-4xl lg:text-5xl font-bold text-white font-mono tracking-tighter leading-none truncate">
+                                {(() => {
+                                    const ogDeduction = oldGoldMode === 'EXCHANGE' ? oldGoldItems.reduce((s, o) => s + parseFloat(o.amount || 0), 0) : 0;
+                                    
+                                    // Note: voucher redemptions are now baked into 'totals.grandTotal' via negative otherCharges.
+                                    // We only subtract Old Gold Exchange here if it's not already in grandTotal.
+                                    const netBalance = totals.grandTotal - ogDeduction;
+                                    return Math.abs(netBalance).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+                                })()}
+                            </span>
+                        </div>
                     </div>
                 </div>
+            </div>
+
 
 
             <CustomerModal
@@ -2602,6 +2626,7 @@ export default function NewPOS() {
                         initialItems={oldGoldItems}
                         initialMode={oldGoldMode}
                         boardRate={headerData.boardRate}
+                        products={products}
                     />
                 )
             }
@@ -2621,6 +2646,23 @@ export default function NewPOS() {
                         productOptions={productOptions}
                         aggregatedStock={aggregatedStock}
                         headerData={headerData}
+                    />
+                )
+            }
+            {
+                showVoucherModal && (
+                    <VoucherRedemptionModal
+                        isOpen={showVoucherModal}
+                        onClose={() => setShowVoucherModal(false)}
+                        customerId={headerData.customerId}
+                        branchId={headerData.branchId}
+                        requireApproval={branches.find(b => b.id.toString() === headerData.branchId?.toString())?.settlementApproval !== false}
+                        boardRate={headerData.boardRate}
+                        onSave={(redemptions) => {
+                            setRedeemedVouchers(redemptions);
+                            syncRedemptionsToOtherCharges(redemptions);
+                            toast.success("Voucher redemptions applied to bill");
+                        }}
                     />
                 )
             }
