@@ -26,7 +26,7 @@ const PreviewModal = ({ isOpen, onClose, zpl, width, height, dpmm = 8, shape, ba
 
             // If batch data is provided, generate ZPL from backend
             if (batchData && batchData.length > 0 && templateId) {
-                const { data } = await api.post('/label-template-routes/preview-batch', {
+                const { data } = await api.post('/label-templates/preview-batch', {
                     templateId,
                     batchData
                 });
@@ -42,7 +42,7 @@ const PreviewModal = ({ isOpen, onClose, zpl, width, height, dpmm = 8, shape, ba
             const heightInch = (height / 25.4).toFixed(2);
 
             // Use POST to avoid URL length limits
-            const response = await fetch(`http://api.labelary.com/v1/printers/${dpmm}dpmm/labels/${widthInch}x${heightInch}/0/`, {
+            const response = await fetch(`https://api.labelary.com/v1/printers/${dpmm}dpmm/labels/${widthInch}x${heightInch}/0/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: zplToPreview

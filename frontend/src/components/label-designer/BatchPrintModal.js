@@ -44,7 +44,7 @@ export default function BatchPrintModal({ isOpen, onClose, batchData }) {
         setGenerating(true);
         try {
             // 1. Get Batch ZPL from Backend
-            const { data: { zpl } } = await api.post('/label-template-routes/preview-batch', {
+            const { data: { zpl } } = await api.post('/label-templates/preview-batch', {
                 templateId: selectedTemplateId,
                 batchData
             });
@@ -58,7 +58,7 @@ export default function BatchPrintModal({ isOpen, onClose, batchData }) {
             const dpmm = template.printerDpi === 300 ? 12 : 8;
 
             // 3. Request PDF from Labelary
-            const response = await fetch(`http://api.labelary.com/v1/printers/${dpmm}dpmm/labels/${widthInch}x${heightInch}/0/`, {
+            const response = await fetch(`https://api.labelary.com/v1/printers/${dpmm}dpmm/labels/${widthInch}x${heightInch}/0/`, {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/pdf',

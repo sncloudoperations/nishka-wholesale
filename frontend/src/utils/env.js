@@ -32,11 +32,15 @@ export const getApiUrl = () => {
 
     // 2. Browser context fallback logic
     if (typeof window !== 'undefined') {
-        const { hostname, protocol, port } = window.location;
+        const { hostname } = window.location;
 
         // If on localhost or an IP, assume the backend is on port 5000 (standard dev port)
         if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.match(/^\d+\.\d+\.\d+\.\d+$/)) {
-            return `http://${hostname}:5000/api`;
+            // Standardize to 127.0.0.1 to avoid localhost vs 127.0.0.1 mismatches
+            const targetHost = (hostname === 'localhost') ? '127.0.0.1' : hostname;
+            const url = `http://${targetHost}:5000/api`;
+            console.log(`[Env] Backend API URL: ${url}`);
+            return url;
         }
 
         // For production VPS: if we're on a domain but NO API url is provided,
@@ -59,7 +63,8 @@ export const getSocketUrl = () => {
         
         // If on localhost or an IP, assume the backend is on port 5000
         if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.match(/^\d+\.\d+\.\d+\.\d+$/)) {
-            return `${protocol === 'https:' ? 'wss:' : 'http:'}//${hostname}:5000`;
+            const targetHost = (hostname === 'localhost') ? '127.0.0.1' : hostname;
+            return `${protocol === 'https:' ? 'wss:' : 'http:'}//${targetHost}:5000`;
         }
 
         // For production VPS: if we're on a domain but NO explicit socket URL is provided,
