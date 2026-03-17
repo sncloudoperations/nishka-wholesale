@@ -14519,6 +14519,8 @@ export namespace Prisma {
     repairs: number
     approvalVouchers: number
     voucherOtpRequests: number
+    amlChecks: number
+    suspiciousReports: number
   }
 
   export type CustomerCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -14536,6 +14538,8 @@ export namespace Prisma {
     repairs?: boolean | CustomerCountOutputTypeCountRepairsArgs
     approvalVouchers?: boolean | CustomerCountOutputTypeCountApprovalVouchersArgs
     voucherOtpRequests?: boolean | CustomerCountOutputTypeCountVoucherOtpRequestsArgs
+    amlChecks?: boolean | CustomerCountOutputTypeCountAmlChecksArgs
+    suspiciousReports?: boolean | CustomerCountOutputTypeCountSuspiciousReportsArgs
   }
 
   // Custom InputTypes
@@ -14660,6 +14664,22 @@ export namespace Prisma {
    */
   export type CustomerCountOutputTypeCountVoucherOtpRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: VoucherOtpRequestWhereInput
+  }
+
+
+  /**
+   * CustomerCountOutputType without action
+   */
+  export type CustomerCountOutputTypeCountAmlChecksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AMLTransactionCheckWhereInput
+  }
+
+
+  /**
+   * CustomerCountOutputType without action
+   */
+  export type CustomerCountOutputTypeCountSuspiciousReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SuspiciousTransactionReportWhereInput
   }
 
 
@@ -32900,6 +32920,9 @@ export namespace Prisma {
     repairs?: boolean | Customer$repairsArgs<ExtArgs>
     approvalVouchers?: boolean | Customer$approvalVouchersArgs<ExtArgs>
     voucherOtpRequests?: boolean | Customer$voucherOtpRequestsArgs<ExtArgs>
+    kyc?: boolean | Customer$kycArgs<ExtArgs>
+    amlChecks?: boolean | Customer$amlChecksArgs<ExtArgs>
+    suspiciousReports?: boolean | Customer$suspiciousReportsArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["customer"]>
 
@@ -32941,6 +32964,9 @@ export namespace Prisma {
     repairs?: boolean | Customer$repairsArgs<ExtArgs>
     approvalVouchers?: boolean | Customer$approvalVouchersArgs<ExtArgs>
     voucherOtpRequests?: boolean | Customer$voucherOtpRequestsArgs<ExtArgs>
+    kyc?: boolean | Customer$kycArgs<ExtArgs>
+    amlChecks?: boolean | Customer$amlChecksArgs<ExtArgs>
+    suspiciousReports?: boolean | Customer$suspiciousReportsArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -32964,6 +32990,9 @@ export namespace Prisma {
       repairs: Prisma.$CustomerRepairPayload<ExtArgs>[]
       approvalVouchers: Prisma.$ApprovalVoucherPayload<ExtArgs>[]
       voucherOtpRequests: Prisma.$VoucherOtpRequestPayload<ExtArgs>[]
+      kyc: Prisma.$CustomerKYCPayload<ExtArgs> | null
+      amlChecks: Prisma.$AMLTransactionCheckPayload<ExtArgs>[]
+      suspiciousReports: Prisma.$SuspiciousTransactionReportPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -33380,6 +33409,12 @@ export namespace Prisma {
     approvalVouchers<T extends Customer$approvalVouchersArgs<ExtArgs> = {}>(args?: Subset<T, Customer$approvalVouchersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ApprovalVoucherPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     voucherOtpRequests<T extends Customer$voucherOtpRequestsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$voucherOtpRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VoucherOtpRequestPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    kyc<T extends Customer$kycArgs<ExtArgs> = {}>(args?: Subset<T, Customer$kycArgs<ExtArgs>>): Prisma__CustomerKYCClient<$Result.GetResult<Prisma.$CustomerKYCPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
+
+    amlChecks<T extends Customer$amlChecksArgs<ExtArgs> = {}>(args?: Subset<T, Customer$amlChecksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AMLTransactionCheckPayload<ExtArgs>, T, 'findMany'> | Null>;
+
+    suspiciousReports<T extends Customer$suspiciousReportsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$suspiciousReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SuspiciousTransactionReportPayload<ExtArgs>, T, 'findMany'> | Null>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -34061,6 +34096,64 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: VoucherOtpRequestScalarFieldEnum | VoucherOtpRequestScalarFieldEnum[]
+  }
+
+
+  /**
+   * Customer.kyc
+   */
+  export type Customer$kycArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CustomerKYC
+     */
+    select?: CustomerKYCSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
+    where?: CustomerKYCWhereInput
+  }
+
+
+  /**
+   * Customer.amlChecks
+   */
+  export type Customer$amlChecksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AMLTransactionCheck
+     */
+    select?: AMLTransactionCheckSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
+    where?: AMLTransactionCheckWhereInput
+    orderBy?: AMLTransactionCheckOrderByWithRelationInput | AMLTransactionCheckOrderByWithRelationInput[]
+    cursor?: AMLTransactionCheckWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AMLTransactionCheckScalarFieldEnum | AMLTransactionCheckScalarFieldEnum[]
+  }
+
+
+  /**
+   * Customer.suspiciousReports
+   */
+  export type Customer$suspiciousReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SuspiciousTransactionReport
+     */
+    select?: SuspiciousTransactionReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
+    where?: SuspiciousTransactionReportWhereInput
+    orderBy?: SuspiciousTransactionReportOrderByWithRelationInput | SuspiciousTransactionReportOrderByWithRelationInput[]
+    cursor?: SuspiciousTransactionReportWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SuspiciousTransactionReportScalarFieldEnum | SuspiciousTransactionReportScalarFieldEnum[]
   }
 
 
@@ -187333,6 +187426,7 @@ export namespace Prisma {
     verifiedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["customerKYC"]>
 
   export type CustomerKYCSelectScalar = {
@@ -187352,10 +187446,16 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
+  export type CustomerKYCInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+  }
+
 
   export type $CustomerKYCPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "CustomerKYC"
-    objects: {}
+    objects: {
+      customer: Prisma.$CustomerPayload<ExtArgs>
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       customerId: number
@@ -187736,6 +187836,7 @@ export namespace Prisma {
   export interface Prisma__CustomerKYCClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: 'PrismaPromise';
 
+    customer<T extends CustomerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerDefaultArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, 'findUniqueOrThrow'> | Null, Null, ExtArgs>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -187793,6 +187894,10 @@ export namespace Prisma {
      */
     select?: CustomerKYCSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
+    /**
      * Filter, which CustomerKYC to fetch.
      */
     where: CustomerKYCWhereUniqueInput
@@ -187808,6 +187913,10 @@ export namespace Prisma {
      */
     select?: CustomerKYCSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
+    /**
      * Filter, which CustomerKYC to fetch.
      */
     where: CustomerKYCWhereUniqueInput
@@ -187822,6 +187931,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the CustomerKYC
      */
     select?: CustomerKYCSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
     /**
      * Filter, which CustomerKYC to fetch.
      */
@@ -187868,6 +187981,10 @@ export namespace Prisma {
      */
     select?: CustomerKYCSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
+    /**
      * Filter, which CustomerKYC to fetch.
      */
     where?: CustomerKYCWhereInput
@@ -187913,6 +188030,10 @@ export namespace Prisma {
      */
     select?: CustomerKYCSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
+    /**
      * Filter, which CustomerKYCS to fetch.
      */
     where?: CustomerKYCWhereInput
@@ -187953,6 +188074,10 @@ export namespace Prisma {
      */
     select?: CustomerKYCSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
+    /**
      * The data needed to create a CustomerKYC.
      */
     data: XOR<CustomerKYCCreateInput, CustomerKYCUncheckedCreateInput>
@@ -187979,6 +188104,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the CustomerKYC
      */
     select?: CustomerKYCSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
     /**
      * The data needed to update a CustomerKYC.
      */
@@ -188014,6 +188143,10 @@ export namespace Prisma {
      */
     select?: CustomerKYCSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
+    /**
      * The filter to search for the CustomerKYC to update in case it exists.
      */
     where: CustomerKYCWhereUniqueInput
@@ -188036,6 +188169,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the CustomerKYC
      */
     select?: CustomerKYCSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
     /**
      * Filter which CustomerKYC to delete.
      */
@@ -188062,6 +188199,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the CustomerKYC
      */
     select?: CustomerKYCSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerKYCInclude<ExtArgs> | null
   }
 
 
@@ -188340,6 +188481,7 @@ export namespace Prisma {
     approvedBy?: boolean
     approvedAt?: boolean
     createdAt?: boolean
+    customer?: boolean | AMLTransactionCheck$customerArgs<ExtArgs>
   }, ExtArgs["result"]["aMLTransactionCheck"]>
 
   export type AMLTransactionCheckSelectScalar = {
@@ -188357,10 +188499,16 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
+  export type AMLTransactionCheckInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | AMLTransactionCheck$customerArgs<ExtArgs>
+  }
+
 
   export type $AMLTransactionCheckPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AMLTransactionCheck"
-    objects: {}
+    objects: {
+      customer: Prisma.$CustomerPayload<ExtArgs> | null
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       transactionId: number
@@ -188739,6 +188887,7 @@ export namespace Prisma {
   export interface Prisma__AMLTransactionCheckClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: 'PrismaPromise';
 
+    customer<T extends AMLTransactionCheck$customerArgs<ExtArgs> = {}>(args?: Subset<T, AMLTransactionCheck$customerArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -188794,6 +188943,10 @@ export namespace Prisma {
      */
     select?: AMLTransactionCheckSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
+    /**
      * Filter, which AMLTransactionCheck to fetch.
      */
     where: AMLTransactionCheckWhereUniqueInput
@@ -188809,6 +188962,10 @@ export namespace Prisma {
      */
     select?: AMLTransactionCheckSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
+    /**
      * Filter, which AMLTransactionCheck to fetch.
      */
     where: AMLTransactionCheckWhereUniqueInput
@@ -188823,6 +188980,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the AMLTransactionCheck
      */
     select?: AMLTransactionCheckSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
     /**
      * Filter, which AMLTransactionCheck to fetch.
      */
@@ -188869,6 +189030,10 @@ export namespace Prisma {
      */
     select?: AMLTransactionCheckSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
+    /**
      * Filter, which AMLTransactionCheck to fetch.
      */
     where?: AMLTransactionCheckWhereInput
@@ -188914,6 +189079,10 @@ export namespace Prisma {
      */
     select?: AMLTransactionCheckSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
+    /**
      * Filter, which AMLTransactionChecks to fetch.
      */
     where?: AMLTransactionCheckWhereInput
@@ -188954,6 +189123,10 @@ export namespace Prisma {
      */
     select?: AMLTransactionCheckSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
+    /**
      * The data needed to create a AMLTransactionCheck.
      */
     data: XOR<AMLTransactionCheckCreateInput, AMLTransactionCheckUncheckedCreateInput>
@@ -188980,6 +189153,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the AMLTransactionCheck
      */
     select?: AMLTransactionCheckSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
     /**
      * The data needed to update a AMLTransactionCheck.
      */
@@ -189015,6 +189192,10 @@ export namespace Prisma {
      */
     select?: AMLTransactionCheckSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
+    /**
      * The filter to search for the AMLTransactionCheck to update in case it exists.
      */
     where: AMLTransactionCheckWhereUniqueInput
@@ -189038,6 +189219,10 @@ export namespace Prisma {
      */
     select?: AMLTransactionCheckSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
+    /**
      * Filter which AMLTransactionCheck to delete.
      */
     where: AMLTransactionCheckWhereUniqueInput
@@ -189056,6 +189241,22 @@ export namespace Prisma {
 
 
   /**
+   * AMLTransactionCheck.customer
+   */
+  export type AMLTransactionCheck$customerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Customer
+     */
+    select?: CustomerSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerInclude<ExtArgs> | null
+    where?: CustomerWhereInput
+  }
+
+
+  /**
    * AMLTransactionCheck without action
    */
   export type AMLTransactionCheckDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -189063,6 +189264,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the AMLTransactionCheck
      */
     select?: AMLTransactionCheckSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: AMLTransactionCheckInclude<ExtArgs> | null
   }
 
 
@@ -189297,6 +189502,7 @@ export namespace Prisma {
     reportedAt?: boolean
     status?: boolean
     createdAt?: boolean
+    customer?: boolean | SuspiciousTransactionReport$customerArgs<ExtArgs>
   }, ExtArgs["result"]["suspiciousTransactionReport"]>
 
   export type SuspiciousTransactionReportSelectScalar = {
@@ -189310,10 +189516,16 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
+  export type SuspiciousTransactionReportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | SuspiciousTransactionReport$customerArgs<ExtArgs>
+  }
+
 
   export type $SuspiciousTransactionReportPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SuspiciousTransactionReport"
-    objects: {}
+    objects: {
+      customer: Prisma.$CustomerPayload<ExtArgs> | null
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       transactionId: number
@@ -189688,6 +189900,7 @@ export namespace Prisma {
   export interface Prisma__SuspiciousTransactionReportClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: 'PrismaPromise';
 
+    customer<T extends SuspiciousTransactionReport$customerArgs<ExtArgs> = {}>(args?: Subset<T, SuspiciousTransactionReport$customerArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, 'findUniqueOrThrow'> | null, null, ExtArgs>;
 
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -189739,6 +189952,10 @@ export namespace Prisma {
      */
     select?: SuspiciousTransactionReportSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
+    /**
      * Filter, which SuspiciousTransactionReport to fetch.
      */
     where: SuspiciousTransactionReportWhereUniqueInput
@@ -189754,6 +189971,10 @@ export namespace Prisma {
      */
     select?: SuspiciousTransactionReportSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
+    /**
      * Filter, which SuspiciousTransactionReport to fetch.
      */
     where: SuspiciousTransactionReportWhereUniqueInput
@@ -189768,6 +189989,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the SuspiciousTransactionReport
      */
     select?: SuspiciousTransactionReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
     /**
      * Filter, which SuspiciousTransactionReport to fetch.
      */
@@ -189814,6 +190039,10 @@ export namespace Prisma {
      */
     select?: SuspiciousTransactionReportSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
+    /**
      * Filter, which SuspiciousTransactionReport to fetch.
      */
     where?: SuspiciousTransactionReportWhereInput
@@ -189859,6 +190088,10 @@ export namespace Prisma {
      */
     select?: SuspiciousTransactionReportSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
+    /**
      * Filter, which SuspiciousTransactionReports to fetch.
      */
     where?: SuspiciousTransactionReportWhereInput
@@ -189899,6 +190132,10 @@ export namespace Prisma {
      */
     select?: SuspiciousTransactionReportSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
+    /**
      * The data needed to create a SuspiciousTransactionReport.
      */
     data: XOR<SuspiciousTransactionReportCreateInput, SuspiciousTransactionReportUncheckedCreateInput>
@@ -189925,6 +190162,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the SuspiciousTransactionReport
      */
     select?: SuspiciousTransactionReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
     /**
      * The data needed to update a SuspiciousTransactionReport.
      */
@@ -189960,6 +190201,10 @@ export namespace Prisma {
      */
     select?: SuspiciousTransactionReportSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
+    /**
      * The filter to search for the SuspiciousTransactionReport to update in case it exists.
      */
     where: SuspiciousTransactionReportWhereUniqueInput
@@ -189983,6 +190228,10 @@ export namespace Prisma {
      */
     select?: SuspiciousTransactionReportSelect<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
+    /**
      * Filter which SuspiciousTransactionReport to delete.
      */
     where: SuspiciousTransactionReportWhereUniqueInput
@@ -190001,6 +190250,22 @@ export namespace Prisma {
 
 
   /**
+   * SuspiciousTransactionReport.customer
+   */
+  export type SuspiciousTransactionReport$customerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Customer
+     */
+    select?: CustomerSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: CustomerInclude<ExtArgs> | null
+    where?: CustomerWhereInput
+  }
+
+
+  /**
    * SuspiciousTransactionReport without action
    */
   export type SuspiciousTransactionReportDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -190008,6 +190273,10 @@ export namespace Prisma {
      * Select specific fields to fetch from the SuspiciousTransactionReport
      */
     select?: SuspiciousTransactionReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well.
+     */
+    include?: SuspiciousTransactionReportInclude<ExtArgs> | null
   }
 
 
@@ -196806,6 +197075,9 @@ export namespace Prisma {
     repairs?: CustomerRepairListRelationFilter
     approvalVouchers?: ApprovalVoucherListRelationFilter
     voucherOtpRequests?: VoucherOtpRequestListRelationFilter
+    kyc?: XOR<CustomerKYCNullableRelationFilter, CustomerKYCWhereInput> | null
+    amlChecks?: AMLTransactionCheckListRelationFilter
+    suspiciousReports?: SuspiciousTransactionReportListRelationFilter
   }
 
   export type CustomerOrderByWithRelationInput = {
@@ -196843,6 +197115,9 @@ export namespace Prisma {
     repairs?: CustomerRepairOrderByRelationAggregateInput
     approvalVouchers?: ApprovalVoucherOrderByRelationAggregateInput
     voucherOtpRequests?: VoucherOtpRequestOrderByRelationAggregateInput
+    kyc?: CustomerKYCOrderByWithRelationInput
+    amlChecks?: AMLTransactionCheckOrderByRelationAggregateInput
+    suspiciousReports?: SuspiciousTransactionReportOrderByRelationAggregateInput
   }
 
   export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -196883,6 +197158,9 @@ export namespace Prisma {
     repairs?: CustomerRepairListRelationFilter
     approvalVouchers?: ApprovalVoucherListRelationFilter
     voucherOtpRequests?: VoucherOtpRequestListRelationFilter
+    kyc?: XOR<CustomerKYCNullableRelationFilter, CustomerKYCWhereInput> | null
+    amlChecks?: AMLTransactionCheckListRelationFilter
+    suspiciousReports?: SuspiciousTransactionReportListRelationFilter
   }, "id" | "phone">
 
   export type CustomerOrderByWithAggregationInput = {
@@ -212300,6 +212578,7 @@ export namespace Prisma {
     verifiedAt?: DateTimeNullableFilter<"CustomerKYC"> | Date | string | null
     createdAt?: DateTimeFilter<"CustomerKYC"> | Date | string
     updatedAt?: DateTimeFilter<"CustomerKYC"> | Date | string
+    customer?: XOR<CustomerRelationFilter, CustomerWhereInput>
   }
 
   export type CustomerKYCOrderByWithRelationInput = {
@@ -212317,6 +212596,7 @@ export namespace Prisma {
     verifiedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    customer?: CustomerOrderByWithRelationInput
   }
 
   export type CustomerKYCWhereUniqueInput = Prisma.AtLeast<{
@@ -212337,6 +212617,7 @@ export namespace Prisma {
     verifiedAt?: DateTimeNullableFilter<"CustomerKYC"> | Date | string | null
     createdAt?: DateTimeFilter<"CustomerKYC"> | Date | string
     updatedAt?: DateTimeFilter<"CustomerKYC"> | Date | string
+    customer?: XOR<CustomerRelationFilter, CustomerWhereInput>
   }, "id" | "customerId">
 
   export type CustomerKYCOrderByWithAggregationInput = {
@@ -212397,6 +212678,7 @@ export namespace Prisma {
     approvedBy?: IntNullableFilter<"AMLTransactionCheck"> | number | null
     approvedAt?: DateTimeNullableFilter<"AMLTransactionCheck"> | Date | string | null
     createdAt?: DateTimeFilter<"AMLTransactionCheck"> | Date | string
+    customer?: XOR<CustomerNullableRelationFilter, CustomerWhereInput> | null
   }
 
   export type AMLTransactionCheckOrderByWithRelationInput = {
@@ -212412,6 +212694,7 @@ export namespace Prisma {
     approvedBy?: SortOrderInput | SortOrder
     approvedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
+    customer?: CustomerOrderByWithRelationInput
   }
 
   export type AMLTransactionCheckWhereUniqueInput = Prisma.AtLeast<{
@@ -212430,6 +212713,7 @@ export namespace Prisma {
     approvedBy?: IntNullableFilter<"AMLTransactionCheck"> | number | null
     approvedAt?: DateTimeNullableFilter<"AMLTransactionCheck"> | Date | string | null
     createdAt?: DateTimeFilter<"AMLTransactionCheck"> | Date | string
+    customer?: XOR<CustomerNullableRelationFilter, CustomerWhereInput> | null
   }, "id">
 
   export type AMLTransactionCheckOrderByWithAggregationInput = {
@@ -212482,6 +212766,7 @@ export namespace Prisma {
     reportedAt?: DateTimeNullableFilter<"SuspiciousTransactionReport"> | Date | string | null
     status?: StringFilter<"SuspiciousTransactionReport"> | string
     createdAt?: DateTimeFilter<"SuspiciousTransactionReport"> | Date | string
+    customer?: XOR<CustomerNullableRelationFilter, CustomerWhereInput> | null
   }
 
   export type SuspiciousTransactionReportOrderByWithRelationInput = {
@@ -212493,6 +212778,7 @@ export namespace Prisma {
     reportedAt?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
+    customer?: CustomerOrderByWithRelationInput
   }
 
   export type SuspiciousTransactionReportWhereUniqueInput = Prisma.AtLeast<{
@@ -212507,6 +212793,7 @@ export namespace Prisma {
     reportedAt?: DateTimeNullableFilter<"SuspiciousTransactionReport"> | Date | string | null
     status?: StringFilter<"SuspiciousTransactionReport"> | string
     createdAt?: DateTimeFilter<"SuspiciousTransactionReport"> | Date | string
+    customer?: XOR<CustomerNullableRelationFilter, CustomerWhereInput> | null
   }, "id">
 
   export type SuspiciousTransactionReportOrderByWithAggregationInput = {
@@ -214345,6 +214632,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateInput = {
@@ -214380,6 +214670,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUpdateInput = {
@@ -214414,6 +214707,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateInput = {
@@ -214449,6 +214745,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerCreateManyInput = {
@@ -231520,7 +231819,6 @@ export namespace Prisma {
   }
 
   export type CustomerKYCCreateInput = {
-    customerId: number
     fullName: string
     nationality: string
     emiratesId?: string | null
@@ -231533,6 +231831,7 @@ export namespace Prisma {
     verifiedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutKycInput
   }
 
   export type CustomerKYCUncheckedCreateInput = {
@@ -231553,7 +231852,6 @@ export namespace Prisma {
   }
 
   export type CustomerKYCUpdateInput = {
-    customerId?: IntFieldUpdateOperationsInput | number
     fullName?: StringFieldUpdateOperationsInput | string
     nationality?: StringFieldUpdateOperationsInput | string
     emiratesId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -231566,6 +231864,7 @@ export namespace Prisma {
     verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutKycNestedInput
   }
 
   export type CustomerKYCUncheckedUpdateInput = {
@@ -231603,7 +231902,6 @@ export namespace Prisma {
   }
 
   export type CustomerKYCUpdateManyMutationInput = {
-    customerId?: IntFieldUpdateOperationsInput | number
     fullName?: StringFieldUpdateOperationsInput | string
     nationality?: StringFieldUpdateOperationsInput | string
     emiratesId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -231638,7 +231936,6 @@ export namespace Prisma {
   export type AMLTransactionCheckCreateInput = {
     transactionId: number
     transactionType: string
-    customerId?: number | null
     transactionAmount: Decimal | DecimalJsLike | number | string
     riskScore: number
     flagged?: boolean
@@ -231647,6 +231944,7 @@ export namespace Prisma {
     approvedBy?: number | null
     approvedAt?: Date | string | null
     createdAt?: Date | string
+    customer?: CustomerCreateNestedOneWithoutAmlChecksInput
   }
 
   export type AMLTransactionCheckUncheckedCreateInput = {
@@ -231667,7 +231965,6 @@ export namespace Prisma {
   export type AMLTransactionCheckUpdateInput = {
     transactionId?: IntFieldUpdateOperationsInput | number
     transactionType?: StringFieldUpdateOperationsInput | string
-    customerId?: NullableIntFieldUpdateOperationsInput | number | null
     transactionAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     riskScore?: IntFieldUpdateOperationsInput | number
     flagged?: BoolFieldUpdateOperationsInput | boolean
@@ -231676,6 +231973,7 @@ export namespace Prisma {
     approvedBy?: NullableIntFieldUpdateOperationsInput | number | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneWithoutAmlChecksNestedInput
   }
 
   export type AMLTransactionCheckUncheckedUpdateInput = {
@@ -231711,7 +232009,6 @@ export namespace Prisma {
   export type AMLTransactionCheckUpdateManyMutationInput = {
     transactionId?: IntFieldUpdateOperationsInput | number
     transactionType?: StringFieldUpdateOperationsInput | string
-    customerId?: NullableIntFieldUpdateOperationsInput | number | null
     transactionAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     riskScore?: IntFieldUpdateOperationsInput | number
     flagged?: BoolFieldUpdateOperationsInput | boolean
@@ -231739,12 +232036,12 @@ export namespace Prisma {
 
   export type SuspiciousTransactionReportCreateInput = {
     transactionId: number
-    customerId?: number | null
     reportReason: string
     reported?: boolean
     reportedAt?: Date | string | null
     status?: string
     createdAt?: Date | string
+    customer?: CustomerCreateNestedOneWithoutSuspiciousReportsInput
   }
 
   export type SuspiciousTransactionReportUncheckedCreateInput = {
@@ -231760,12 +232057,12 @@ export namespace Prisma {
 
   export type SuspiciousTransactionReportUpdateInput = {
     transactionId?: IntFieldUpdateOperationsInput | number
-    customerId?: NullableIntFieldUpdateOperationsInput | number | null
     reportReason?: StringFieldUpdateOperationsInput | string
     reported?: BoolFieldUpdateOperationsInput | boolean
     reportedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneWithoutSuspiciousReportsNestedInput
   }
 
   export type SuspiciousTransactionReportUncheckedUpdateInput = {
@@ -231792,7 +232089,6 @@ export namespace Prisma {
 
   export type SuspiciousTransactionReportUpdateManyMutationInput = {
     transactionId?: IntFieldUpdateOperationsInput | number
-    customerId?: NullableIntFieldUpdateOperationsInput | number | null
     reportReason?: StringFieldUpdateOperationsInput | string
     reported?: BoolFieldUpdateOperationsInput | boolean
     reportedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -233742,6 +234038,31 @@ export namespace Prisma {
   export type WholesalePriceLevelNullableRelationFilter = {
     is?: WholesalePriceLevelWhereInput | null
     isNot?: WholesalePriceLevelWhereInput | null
+  }
+
+  export type CustomerKYCNullableRelationFilter = {
+    is?: CustomerKYCWhereInput | null
+    isNot?: CustomerKYCWhereInput | null
+  }
+
+  export type AMLTransactionCheckListRelationFilter = {
+    every?: AMLTransactionCheckWhereInput
+    some?: AMLTransactionCheckWhereInput
+    none?: AMLTransactionCheckWhereInput
+  }
+
+  export type SuspiciousTransactionReportListRelationFilter = {
+    every?: SuspiciousTransactionReportWhereInput
+    some?: SuspiciousTransactionReportWhereInput
+    none?: SuspiciousTransactionReportWhereInput
+  }
+
+  export type AMLTransactionCheckOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SuspiciousTransactionReportOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type CustomerCountOrderByAggregateInput = {
@@ -250701,6 +251022,26 @@ export namespace Prisma {
     connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
   }
 
+  export type CustomerKYCCreateNestedOneWithoutCustomerInput = {
+    create?: XOR<CustomerKYCCreateWithoutCustomerInput, CustomerKYCUncheckedCreateWithoutCustomerInput>
+    connectOrCreate?: CustomerKYCCreateOrConnectWithoutCustomerInput
+    connect?: CustomerKYCWhereUniqueInput
+  }
+
+  export type AMLTransactionCheckCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<AMLTransactionCheckCreateWithoutCustomerInput, AMLTransactionCheckUncheckedCreateWithoutCustomerInput> | AMLTransactionCheckCreateWithoutCustomerInput[] | AMLTransactionCheckUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: AMLTransactionCheckCreateOrConnectWithoutCustomerInput | AMLTransactionCheckCreateOrConnectWithoutCustomerInput[]
+    createMany?: AMLTransactionCheckCreateManyCustomerInputEnvelope
+    connect?: AMLTransactionCheckWhereUniqueInput | AMLTransactionCheckWhereUniqueInput[]
+  }
+
+  export type SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<SuspiciousTransactionReportCreateWithoutCustomerInput, SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput> | SuspiciousTransactionReportCreateWithoutCustomerInput[] | SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: SuspiciousTransactionReportCreateOrConnectWithoutCustomerInput | SuspiciousTransactionReportCreateOrConnectWithoutCustomerInput[]
+    createMany?: SuspiciousTransactionReportCreateManyCustomerInputEnvelope
+    connect?: SuspiciousTransactionReportWhereUniqueInput | SuspiciousTransactionReportWhereUniqueInput[]
+  }
+
   export type CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput = {
     create?: XOR<CustomerAdvanceCreateWithoutCustomerInput, CustomerAdvanceUncheckedCreateWithoutCustomerInput> | CustomerAdvanceCreateWithoutCustomerInput[] | CustomerAdvanceUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: CustomerAdvanceCreateOrConnectWithoutCustomerInput | CustomerAdvanceCreateOrConnectWithoutCustomerInput[]
@@ -250797,6 +251138,26 @@ export namespace Prisma {
     connectOrCreate?: VoucherOtpRequestCreateOrConnectWithoutCustomerInput | VoucherOtpRequestCreateOrConnectWithoutCustomerInput[]
     createMany?: VoucherOtpRequestCreateManyCustomerInputEnvelope
     connect?: VoucherOtpRequestWhereUniqueInput | VoucherOtpRequestWhereUniqueInput[]
+  }
+
+  export type CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput = {
+    create?: XOR<CustomerKYCCreateWithoutCustomerInput, CustomerKYCUncheckedCreateWithoutCustomerInput>
+    connectOrCreate?: CustomerKYCCreateOrConnectWithoutCustomerInput
+    connect?: CustomerKYCWhereUniqueInput
+  }
+
+  export type AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<AMLTransactionCheckCreateWithoutCustomerInput, AMLTransactionCheckUncheckedCreateWithoutCustomerInput> | AMLTransactionCheckCreateWithoutCustomerInput[] | AMLTransactionCheckUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: AMLTransactionCheckCreateOrConnectWithoutCustomerInput | AMLTransactionCheckCreateOrConnectWithoutCustomerInput[]
+    createMany?: AMLTransactionCheckCreateManyCustomerInputEnvelope
+    connect?: AMLTransactionCheckWhereUniqueInput | AMLTransactionCheckWhereUniqueInput[]
+  }
+
+  export type SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<SuspiciousTransactionReportCreateWithoutCustomerInput, SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput> | SuspiciousTransactionReportCreateWithoutCustomerInput[] | SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: SuspiciousTransactionReportCreateOrConnectWithoutCustomerInput | SuspiciousTransactionReportCreateOrConnectWithoutCustomerInput[]
+    createMany?: SuspiciousTransactionReportCreateManyCustomerInputEnvelope
+    connect?: SuspiciousTransactionReportWhereUniqueInput | SuspiciousTransactionReportWhereUniqueInput[]
   }
 
   export type BranchUpdateOneWithoutCustomersNestedInput = {
@@ -251015,6 +251376,44 @@ export namespace Prisma {
     deleteMany?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
   }
 
+  export type CustomerKYCUpdateOneWithoutCustomerNestedInput = {
+    create?: XOR<CustomerKYCCreateWithoutCustomerInput, CustomerKYCUncheckedCreateWithoutCustomerInput>
+    connectOrCreate?: CustomerKYCCreateOrConnectWithoutCustomerInput
+    upsert?: CustomerKYCUpsertWithoutCustomerInput
+    disconnect?: CustomerKYCWhereInput | boolean
+    delete?: CustomerKYCWhereInput | boolean
+    connect?: CustomerKYCWhereUniqueInput
+    update?: XOR<XOR<CustomerKYCUpdateToOneWithWhereWithoutCustomerInput, CustomerKYCUpdateWithoutCustomerInput>, CustomerKYCUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type AMLTransactionCheckUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<AMLTransactionCheckCreateWithoutCustomerInput, AMLTransactionCheckUncheckedCreateWithoutCustomerInput> | AMLTransactionCheckCreateWithoutCustomerInput[] | AMLTransactionCheckUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: AMLTransactionCheckCreateOrConnectWithoutCustomerInput | AMLTransactionCheckCreateOrConnectWithoutCustomerInput[]
+    upsert?: AMLTransactionCheckUpsertWithWhereUniqueWithoutCustomerInput | AMLTransactionCheckUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: AMLTransactionCheckCreateManyCustomerInputEnvelope
+    set?: AMLTransactionCheckWhereUniqueInput | AMLTransactionCheckWhereUniqueInput[]
+    disconnect?: AMLTransactionCheckWhereUniqueInput | AMLTransactionCheckWhereUniqueInput[]
+    delete?: AMLTransactionCheckWhereUniqueInput | AMLTransactionCheckWhereUniqueInput[]
+    connect?: AMLTransactionCheckWhereUniqueInput | AMLTransactionCheckWhereUniqueInput[]
+    update?: AMLTransactionCheckUpdateWithWhereUniqueWithoutCustomerInput | AMLTransactionCheckUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: AMLTransactionCheckUpdateManyWithWhereWithoutCustomerInput | AMLTransactionCheckUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: AMLTransactionCheckScalarWhereInput | AMLTransactionCheckScalarWhereInput[]
+  }
+
+  export type SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<SuspiciousTransactionReportCreateWithoutCustomerInput, SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput> | SuspiciousTransactionReportCreateWithoutCustomerInput[] | SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: SuspiciousTransactionReportCreateOrConnectWithoutCustomerInput | SuspiciousTransactionReportCreateOrConnectWithoutCustomerInput[]
+    upsert?: SuspiciousTransactionReportUpsertWithWhereUniqueWithoutCustomerInput | SuspiciousTransactionReportUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: SuspiciousTransactionReportCreateManyCustomerInputEnvelope
+    set?: SuspiciousTransactionReportWhereUniqueInput | SuspiciousTransactionReportWhereUniqueInput[]
+    disconnect?: SuspiciousTransactionReportWhereUniqueInput | SuspiciousTransactionReportWhereUniqueInput[]
+    delete?: SuspiciousTransactionReportWhereUniqueInput | SuspiciousTransactionReportWhereUniqueInput[]
+    connect?: SuspiciousTransactionReportWhereUniqueInput | SuspiciousTransactionReportWhereUniqueInput[]
+    update?: SuspiciousTransactionReportUpdateWithWhereUniqueWithoutCustomerInput | SuspiciousTransactionReportUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: SuspiciousTransactionReportUpdateManyWithWhereWithoutCustomerInput | SuspiciousTransactionReportUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: SuspiciousTransactionReportScalarWhereInput | SuspiciousTransactionReportScalarWhereInput[]
+  }
+
   export type CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput = {
     create?: XOR<CustomerAdvanceCreateWithoutCustomerInput, CustomerAdvanceUncheckedCreateWithoutCustomerInput> | CustomerAdvanceCreateWithoutCustomerInput[] | CustomerAdvanceUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: CustomerAdvanceCreateOrConnectWithoutCustomerInput | CustomerAdvanceCreateOrConnectWithoutCustomerInput[]
@@ -251209,6 +251608,44 @@ export namespace Prisma {
     update?: VoucherOtpRequestUpdateWithWhereUniqueWithoutCustomerInput | VoucherOtpRequestUpdateWithWhereUniqueWithoutCustomerInput[]
     updateMany?: VoucherOtpRequestUpdateManyWithWhereWithoutCustomerInput | VoucherOtpRequestUpdateManyWithWhereWithoutCustomerInput[]
     deleteMany?: VoucherOtpRequestScalarWhereInput | VoucherOtpRequestScalarWhereInput[]
+  }
+
+  export type CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput = {
+    create?: XOR<CustomerKYCCreateWithoutCustomerInput, CustomerKYCUncheckedCreateWithoutCustomerInput>
+    connectOrCreate?: CustomerKYCCreateOrConnectWithoutCustomerInput
+    upsert?: CustomerKYCUpsertWithoutCustomerInput
+    disconnect?: CustomerKYCWhereInput | boolean
+    delete?: CustomerKYCWhereInput | boolean
+    connect?: CustomerKYCWhereUniqueInput
+    update?: XOR<XOR<CustomerKYCUpdateToOneWithWhereWithoutCustomerInput, CustomerKYCUpdateWithoutCustomerInput>, CustomerKYCUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<AMLTransactionCheckCreateWithoutCustomerInput, AMLTransactionCheckUncheckedCreateWithoutCustomerInput> | AMLTransactionCheckCreateWithoutCustomerInput[] | AMLTransactionCheckUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: AMLTransactionCheckCreateOrConnectWithoutCustomerInput | AMLTransactionCheckCreateOrConnectWithoutCustomerInput[]
+    upsert?: AMLTransactionCheckUpsertWithWhereUniqueWithoutCustomerInput | AMLTransactionCheckUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: AMLTransactionCheckCreateManyCustomerInputEnvelope
+    set?: AMLTransactionCheckWhereUniqueInput | AMLTransactionCheckWhereUniqueInput[]
+    disconnect?: AMLTransactionCheckWhereUniqueInput | AMLTransactionCheckWhereUniqueInput[]
+    delete?: AMLTransactionCheckWhereUniqueInput | AMLTransactionCheckWhereUniqueInput[]
+    connect?: AMLTransactionCheckWhereUniqueInput | AMLTransactionCheckWhereUniqueInput[]
+    update?: AMLTransactionCheckUpdateWithWhereUniqueWithoutCustomerInput | AMLTransactionCheckUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: AMLTransactionCheckUpdateManyWithWhereWithoutCustomerInput | AMLTransactionCheckUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: AMLTransactionCheckScalarWhereInput | AMLTransactionCheckScalarWhereInput[]
+  }
+
+  export type SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<SuspiciousTransactionReportCreateWithoutCustomerInput, SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput> | SuspiciousTransactionReportCreateWithoutCustomerInput[] | SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: SuspiciousTransactionReportCreateOrConnectWithoutCustomerInput | SuspiciousTransactionReportCreateOrConnectWithoutCustomerInput[]
+    upsert?: SuspiciousTransactionReportUpsertWithWhereUniqueWithoutCustomerInput | SuspiciousTransactionReportUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: SuspiciousTransactionReportCreateManyCustomerInputEnvelope
+    set?: SuspiciousTransactionReportWhereUniqueInput | SuspiciousTransactionReportWhereUniqueInput[]
+    disconnect?: SuspiciousTransactionReportWhereUniqueInput | SuspiciousTransactionReportWhereUniqueInput[]
+    delete?: SuspiciousTransactionReportWhereUniqueInput | SuspiciousTransactionReportWhereUniqueInput[]
+    connect?: SuspiciousTransactionReportWhereUniqueInput | SuspiciousTransactionReportWhereUniqueInput[]
+    update?: SuspiciousTransactionReportUpdateWithWhereUniqueWithoutCustomerInput | SuspiciousTransactionReportUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: SuspiciousTransactionReportUpdateManyWithWhereWithoutCustomerInput | SuspiciousTransactionReportUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: SuspiciousTransactionReportScalarWhereInput | SuspiciousTransactionReportScalarWhereInput[]
   }
 
   export type TaxFreeTransactionCreateNestedManyWithoutTouristInput = {
@@ -262181,6 +262618,52 @@ export namespace Prisma {
     update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutExternalIntegrationsInput, BranchUpdateWithoutExternalIntegrationsInput>, BranchUncheckedUpdateWithoutExternalIntegrationsInput>
   }
 
+  export type CustomerCreateNestedOneWithoutKycInput = {
+    create?: XOR<CustomerCreateWithoutKycInput, CustomerUncheckedCreateWithoutKycInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutKycInput
+    connect?: CustomerWhereUniqueInput
+  }
+
+  export type CustomerUpdateOneRequiredWithoutKycNestedInput = {
+    create?: XOR<CustomerCreateWithoutKycInput, CustomerUncheckedCreateWithoutKycInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutKycInput
+    upsert?: CustomerUpsertWithoutKycInput
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutKycInput, CustomerUpdateWithoutKycInput>, CustomerUncheckedUpdateWithoutKycInput>
+  }
+
+  export type CustomerCreateNestedOneWithoutAmlChecksInput = {
+    create?: XOR<CustomerCreateWithoutAmlChecksInput, CustomerUncheckedCreateWithoutAmlChecksInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutAmlChecksInput
+    connect?: CustomerWhereUniqueInput
+  }
+
+  export type CustomerUpdateOneWithoutAmlChecksNestedInput = {
+    create?: XOR<CustomerCreateWithoutAmlChecksInput, CustomerUncheckedCreateWithoutAmlChecksInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutAmlChecksInput
+    upsert?: CustomerUpsertWithoutAmlChecksInput
+    disconnect?: CustomerWhereInput | boolean
+    delete?: CustomerWhereInput | boolean
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutAmlChecksInput, CustomerUpdateWithoutAmlChecksInput>, CustomerUncheckedUpdateWithoutAmlChecksInput>
+  }
+
+  export type CustomerCreateNestedOneWithoutSuspiciousReportsInput = {
+    create?: XOR<CustomerCreateWithoutSuspiciousReportsInput, CustomerUncheckedCreateWithoutSuspiciousReportsInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutSuspiciousReportsInput
+    connect?: CustomerWhereUniqueInput
+  }
+
+  export type CustomerUpdateOneWithoutSuspiciousReportsNestedInput = {
+    create?: XOR<CustomerCreateWithoutSuspiciousReportsInput, CustomerUncheckedCreateWithoutSuspiciousReportsInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutSuspiciousReportsInput
+    upsert?: CustomerUpsertWithoutSuspiciousReportsInput
+    disconnect?: CustomerWhereInput | boolean
+    delete?: CustomerWhereInput | boolean
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutSuspiciousReportsInput, CustomerUpdateWithoutSuspiciousReportsInput>, CustomerUncheckedUpdateWithoutSuspiciousReportsInput>
+  }
+
   export type CustomerCreateNestedOneWithoutVoucherOtpRequestsInput = {
     create?: XOR<CustomerCreateWithoutVoucherOtpRequestsInput, CustomerUncheckedCreateWithoutVoucherOtpRequestsInput>
     connectOrCreate?: CustomerCreateOrConnectWithoutVoucherOtpRequestsInput
@@ -267971,6 +268454,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutBranchInput = {
@@ -268005,6 +268491,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutBranchInput = {
@@ -275413,6 +275902,108 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type CustomerKYCCreateWithoutCustomerInput = {
+    fullName: string
+    nationality: string
+    emiratesId?: string | null
+    passportNumber?: string | null
+    dateOfBirth?: Date | string | null
+    riskLevel?: string
+    pepFlag?: boolean
+    sanctionsStatus?: string
+    verified?: boolean
+    verifiedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CustomerKYCUncheckedCreateWithoutCustomerInput = {
+    id?: number
+    fullName: string
+    nationality: string
+    emiratesId?: string | null
+    passportNumber?: string | null
+    dateOfBirth?: Date | string | null
+    riskLevel?: string
+    pepFlag?: boolean
+    sanctionsStatus?: string
+    verified?: boolean
+    verifiedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CustomerKYCCreateOrConnectWithoutCustomerInput = {
+    where: CustomerKYCWhereUniqueInput
+    create: XOR<CustomerKYCCreateWithoutCustomerInput, CustomerKYCUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type AMLTransactionCheckCreateWithoutCustomerInput = {
+    transactionId: number
+    transactionType: string
+    transactionAmount: Decimal | DecimalJsLike | number | string
+    riskScore: number
+    flagged?: boolean
+    reason?: string | null
+    status?: string
+    approvedBy?: number | null
+    approvedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AMLTransactionCheckUncheckedCreateWithoutCustomerInput = {
+    id?: number
+    transactionId: number
+    transactionType: string
+    transactionAmount: Decimal | DecimalJsLike | number | string
+    riskScore: number
+    flagged?: boolean
+    reason?: string | null
+    status?: string
+    approvedBy?: number | null
+    approvedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type AMLTransactionCheckCreateOrConnectWithoutCustomerInput = {
+    where: AMLTransactionCheckWhereUniqueInput
+    create: XOR<AMLTransactionCheckCreateWithoutCustomerInput, AMLTransactionCheckUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type AMLTransactionCheckCreateManyCustomerInputEnvelope = {
+    data: AMLTransactionCheckCreateManyCustomerInput | AMLTransactionCheckCreateManyCustomerInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SuspiciousTransactionReportCreateWithoutCustomerInput = {
+    transactionId: number
+    reportReason: string
+    reported?: boolean
+    reportedAt?: Date | string | null
+    status?: string
+    createdAt?: Date | string
+  }
+
+  export type SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput = {
+    id?: number
+    transactionId: number
+    reportReason: string
+    reported?: boolean
+    reportedAt?: Date | string | null
+    status?: string
+    createdAt?: Date | string
+  }
+
+  export type SuspiciousTransactionReportCreateOrConnectWithoutCustomerInput = {
+    where: SuspiciousTransactionReportWhereUniqueInput
+    create: XOR<SuspiciousTransactionReportCreateWithoutCustomerInput, SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type SuspiciousTransactionReportCreateManyCustomerInputEnvelope = {
+    data: SuspiciousTransactionReportCreateManyCustomerInput | SuspiciousTransactionReportCreateManyCustomerInput[]
+    skipDuplicates?: boolean
+  }
+
   export type BranchUpsertWithoutCustomersInput = {
     update: XOR<BranchUpdateWithoutCustomersInput, BranchUncheckedUpdateWithoutCustomersInput>
     create: XOR<BranchCreateWithoutCustomersInput, BranchUncheckedCreateWithoutCustomersInput>
@@ -275861,6 +276452,112 @@ export namespace Prisma {
   export type VoucherOtpRequestUpdateManyWithWhereWithoutCustomerInput = {
     where: VoucherOtpRequestScalarWhereInput
     data: XOR<VoucherOtpRequestUpdateManyMutationInput, VoucherOtpRequestUncheckedUpdateManyWithoutCustomerInput>
+  }
+
+  export type CustomerKYCUpsertWithoutCustomerInput = {
+    update: XOR<CustomerKYCUpdateWithoutCustomerInput, CustomerKYCUncheckedUpdateWithoutCustomerInput>
+    create: XOR<CustomerKYCCreateWithoutCustomerInput, CustomerKYCUncheckedCreateWithoutCustomerInput>
+    where?: CustomerKYCWhereInput
+  }
+
+  export type CustomerKYCUpdateToOneWithWhereWithoutCustomerInput = {
+    where?: CustomerKYCWhereInput
+    data: XOR<CustomerKYCUpdateWithoutCustomerInput, CustomerKYCUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type CustomerKYCUpdateWithoutCustomerInput = {
+    fullName?: StringFieldUpdateOperationsInput | string
+    nationality?: StringFieldUpdateOperationsInput | string
+    emiratesId?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    riskLevel?: StringFieldUpdateOperationsInput | string
+    pepFlag?: BoolFieldUpdateOperationsInput | boolean
+    sanctionsStatus?: StringFieldUpdateOperationsInput | string
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CustomerKYCUncheckedUpdateWithoutCustomerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    fullName?: StringFieldUpdateOperationsInput | string
+    nationality?: StringFieldUpdateOperationsInput | string
+    emiratesId?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    riskLevel?: StringFieldUpdateOperationsInput | string
+    pepFlag?: BoolFieldUpdateOperationsInput | boolean
+    sanctionsStatus?: StringFieldUpdateOperationsInput | string
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AMLTransactionCheckUpsertWithWhereUniqueWithoutCustomerInput = {
+    where: AMLTransactionCheckWhereUniqueInput
+    update: XOR<AMLTransactionCheckUpdateWithoutCustomerInput, AMLTransactionCheckUncheckedUpdateWithoutCustomerInput>
+    create: XOR<AMLTransactionCheckCreateWithoutCustomerInput, AMLTransactionCheckUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type AMLTransactionCheckUpdateWithWhereUniqueWithoutCustomerInput = {
+    where: AMLTransactionCheckWhereUniqueInput
+    data: XOR<AMLTransactionCheckUpdateWithoutCustomerInput, AMLTransactionCheckUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type AMLTransactionCheckUpdateManyWithWhereWithoutCustomerInput = {
+    where: AMLTransactionCheckScalarWhereInput
+    data: XOR<AMLTransactionCheckUpdateManyMutationInput, AMLTransactionCheckUncheckedUpdateManyWithoutCustomerInput>
+  }
+
+  export type AMLTransactionCheckScalarWhereInput = {
+    AND?: AMLTransactionCheckScalarWhereInput | AMLTransactionCheckScalarWhereInput[]
+    OR?: AMLTransactionCheckScalarWhereInput[]
+    NOT?: AMLTransactionCheckScalarWhereInput | AMLTransactionCheckScalarWhereInput[]
+    id?: IntFilter<"AMLTransactionCheck"> | number
+    transactionId?: IntFilter<"AMLTransactionCheck"> | number
+    transactionType?: StringFilter<"AMLTransactionCheck"> | string
+    customerId?: IntNullableFilter<"AMLTransactionCheck"> | number | null
+    transactionAmount?: DecimalFilter<"AMLTransactionCheck"> | Decimal | DecimalJsLike | number | string
+    riskScore?: IntFilter<"AMLTransactionCheck"> | number
+    flagged?: BoolFilter<"AMLTransactionCheck"> | boolean
+    reason?: StringNullableFilter<"AMLTransactionCheck"> | string | null
+    status?: StringFilter<"AMLTransactionCheck"> | string
+    approvedBy?: IntNullableFilter<"AMLTransactionCheck"> | number | null
+    approvedAt?: DateTimeNullableFilter<"AMLTransactionCheck"> | Date | string | null
+    createdAt?: DateTimeFilter<"AMLTransactionCheck"> | Date | string
+  }
+
+  export type SuspiciousTransactionReportUpsertWithWhereUniqueWithoutCustomerInput = {
+    where: SuspiciousTransactionReportWhereUniqueInput
+    update: XOR<SuspiciousTransactionReportUpdateWithoutCustomerInput, SuspiciousTransactionReportUncheckedUpdateWithoutCustomerInput>
+    create: XOR<SuspiciousTransactionReportCreateWithoutCustomerInput, SuspiciousTransactionReportUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type SuspiciousTransactionReportUpdateWithWhereUniqueWithoutCustomerInput = {
+    where: SuspiciousTransactionReportWhereUniqueInput
+    data: XOR<SuspiciousTransactionReportUpdateWithoutCustomerInput, SuspiciousTransactionReportUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type SuspiciousTransactionReportUpdateManyWithWhereWithoutCustomerInput = {
+    where: SuspiciousTransactionReportScalarWhereInput
+    data: XOR<SuspiciousTransactionReportUpdateManyMutationInput, SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerInput>
+  }
+
+  export type SuspiciousTransactionReportScalarWhereInput = {
+    AND?: SuspiciousTransactionReportScalarWhereInput | SuspiciousTransactionReportScalarWhereInput[]
+    OR?: SuspiciousTransactionReportScalarWhereInput[]
+    NOT?: SuspiciousTransactionReportScalarWhereInput | SuspiciousTransactionReportScalarWhereInput[]
+    id?: IntFilter<"SuspiciousTransactionReport"> | number
+    transactionId?: IntFilter<"SuspiciousTransactionReport"> | number
+    customerId?: IntNullableFilter<"SuspiciousTransactionReport"> | number | null
+    reportReason?: StringFilter<"SuspiciousTransactionReport"> | string
+    reported?: BoolFilter<"SuspiciousTransactionReport"> | boolean
+    reportedAt?: DateTimeNullableFilter<"SuspiciousTransactionReport"> | Date | string | null
+    status?: StringFilter<"SuspiciousTransactionReport"> | string
+    createdAt?: DateTimeFilter<"SuspiciousTransactionReport"> | Date | string
   }
 
   export type TaxFreeTransactionCreateWithoutTouristInput = {
@@ -282955,6 +283652,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutSalesInput = {
@@ -282989,6 +283689,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutSalesInput = {
@@ -283654,6 +284357,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutSalesInput = {
@@ -283688,6 +284394,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type UserUpsertWithoutSalesInput = {
@@ -287477,6 +288186,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutPaymentsInput = {
@@ -287511,6 +288223,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutPaymentsInput = {
@@ -288189,6 +288904,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutPaymentsInput = {
@@ -288223,6 +288941,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type QuotationUpsertWithoutPaymentsInput = {
@@ -288768,6 +289489,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutQuotationsInput = {
@@ -288802,6 +289526,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutQuotationsInput = {
@@ -289096,6 +289823,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutQuotationsInput = {
@@ -289130,6 +289860,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type QuotationItemUpsertWithWhereUniqueWithoutQuotationInput = {
@@ -302412,6 +303145,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutChallansInput = {
@@ -302446,6 +303182,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutChallansInput = {
@@ -302716,6 +303455,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutChallansInput = {
@@ -302750,6 +303492,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type DeliveryChallanItemUpsertWithWhereUniqueWithoutChallanInput = {
@@ -307634,6 +308379,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutOldGoldPurchasesInput = {
@@ -307668,6 +308416,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutOldGoldPurchasesInput = {
@@ -307929,6 +308680,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutOldGoldPurchasesInput = {
@@ -307963,6 +308717,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CategoryCreateWithoutOldGoldItemsInput = {
@@ -308375,6 +309132,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutOldGoldSalesInput = {
@@ -308409,6 +309169,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutOldGoldSalesInput = {
@@ -308722,6 +309485,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutOldGoldSalesInput = {
@@ -308756,6 +309522,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type SupplierUpsertWithoutOldGoldSalesInput = {
@@ -309407,6 +310176,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutStockApprovalsInput = {
@@ -309441,6 +310213,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutStockApprovalsInput = {
@@ -309767,6 +310542,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutStockApprovalsInput = {
@@ -309801,6 +310579,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type SupplierUpsertWithoutStockApprovalsInput = {
@@ -310434,6 +311215,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutApprovalVouchersInput = {
@@ -310468,6 +311252,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutApprovalVouchersInput = {
@@ -310808,6 +311595,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutApprovalVouchersInput = {
@@ -310842,6 +311632,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type SupplierUpsertWithoutApprovalVouchersInput = {
@@ -322104,6 +322897,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutPriceLevelInput = {
@@ -322138,6 +322934,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutPriceLevelInput = {
@@ -322553,6 +323352,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutWholesaleInvoicesInput = {
@@ -322587,6 +323389,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutWholesaleInvoicesInput = {
@@ -323109,6 +323914,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutWholesaleInvoicesInput = {
@@ -323143,6 +323951,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type WholesalePriceLevelUpsertWithoutInvoicesInput = {
@@ -325808,6 +326619,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutCustomerAdvancesInput = {
@@ -325842,6 +326656,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutCustomerAdvancesInput = {
@@ -326330,6 +327147,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutCustomerAdvancesInput = {
@@ -326364,6 +327184,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type UserUpsertWithoutCustomerAdvancesInput = {
@@ -333707,6 +334530,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutSchemeRegistrationsInput = {
@@ -333741,6 +334567,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutSchemeRegistrationsInput = {
@@ -334224,6 +335053,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutSchemeRegistrationsInput = {
@@ -334258,6 +335090,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type UserUpsertWithoutSchemeSalesInput = {
@@ -335708,6 +336543,9 @@ export namespace Prisma {
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutCustomerFeedbackInput = {
@@ -335742,6 +336580,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutCustomerFeedbackInput = {
@@ -336427,6 +337268,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutCustomerFeedbackInput = {
@@ -336461,6 +337305,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type SaleUpsertWithoutCustomerFeedbackInput = {
@@ -343275,6 +344122,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutRepairsInput = {
@@ -343309,6 +344159,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutRepairsInput = {
@@ -343745,6 +344598,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutRepairsInput = {
@@ -343779,6 +344635,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type BranchUpsertWithoutCustomerRepairsInput = {
@@ -346961,6 +347820,492 @@ export namespace Prisma {
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutBranchNestedInput
   }
 
+  export type CustomerCreateWithoutKycInput = {
+    name: string
+    phone?: string | null
+    email?: string | null
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    pincode?: string | null
+    gstin?: string | null
+    partyType?: string
+    area?: string | null
+    nationality?: string | null
+    community?: string | null
+    language?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutCustomersInput
+    priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    challans?: DeliveryChallanCreateNestedManyWithoutCustomerInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutCustomerInput
+    oldGoldSales?: OldGoldSaleCreateNestedManyWithoutCustomerInput
+    payments?: PaymentCreateNestedManyWithoutCustomerInput
+    quotations?: QuotationCreateNestedManyWithoutCustomerInput
+    sales?: SaleCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutCustomerInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
+    customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
+    repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
+    approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutKycInput = {
+    id?: number
+    name: string
+    phone?: string | null
+    email?: string | null
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    pincode?: string | null
+    gstin?: string | null
+    partyType?: string
+    area?: string | null
+    nationality?: string | null
+    community?: string | null
+    language?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchId?: number | null
+    priceLevelId?: number | null
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutCustomerInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutCustomerInput
+    oldGoldSales?: OldGoldSaleUncheckedCreateNestedManyWithoutCustomerInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutCustomerInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutCustomerInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
+    customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
+    repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
+    approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutKycInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutKycInput, CustomerUncheckedCreateWithoutKycInput>
+  }
+
+  export type CustomerUpsertWithoutKycInput = {
+    update: XOR<CustomerUpdateWithoutKycInput, CustomerUncheckedUpdateWithoutKycInput>
+    create: XOR<CustomerCreateWithoutKycInput, CustomerUncheckedCreateWithoutKycInput>
+    where?: CustomerWhereInput
+  }
+
+  export type CustomerUpdateToOneWithWhereWithoutKycInput = {
+    where?: CustomerWhereInput
+    data: XOR<CustomerUpdateWithoutKycInput, CustomerUncheckedUpdateWithoutKycInput>
+  }
+
+  export type CustomerUpdateWithoutKycInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    pincode?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: StringFieldUpdateOperationsInput | string
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    community?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutCustomersNestedInput
+    priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutCustomerNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutCustomerNestedInput
+    oldGoldSales?: OldGoldSaleUpdateManyWithoutCustomerNestedInput
+    payments?: PaymentUpdateManyWithoutCustomerNestedInput
+    quotations?: QuotationUpdateManyWithoutCustomerNestedInput
+    sales?: SaleUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutCustomerNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
+    customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
+    repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
+    approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutKycInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    pincode?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: StringFieldUpdateOperationsInput | string
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    community?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    priceLevelId?: NullableIntFieldUpdateOperationsInput | number | null
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutCustomerNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutCustomerNestedInput
+    oldGoldSales?: OldGoldSaleUncheckedUpdateManyWithoutCustomerNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutCustomerNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutCustomerNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
+    customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
+    repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
+    approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerCreateWithoutAmlChecksInput = {
+    name: string
+    phone?: string | null
+    email?: string | null
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    pincode?: string | null
+    gstin?: string | null
+    partyType?: string
+    area?: string | null
+    nationality?: string | null
+    community?: string | null
+    language?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutCustomersInput
+    priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    challans?: DeliveryChallanCreateNestedManyWithoutCustomerInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutCustomerInput
+    oldGoldSales?: OldGoldSaleCreateNestedManyWithoutCustomerInput
+    payments?: PaymentCreateNestedManyWithoutCustomerInput
+    quotations?: QuotationCreateNestedManyWithoutCustomerInput
+    sales?: SaleCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutCustomerInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
+    customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
+    repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
+    approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutAmlChecksInput = {
+    id?: number
+    name: string
+    phone?: string | null
+    email?: string | null
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    pincode?: string | null
+    gstin?: string | null
+    partyType?: string
+    area?: string | null
+    nationality?: string | null
+    community?: string | null
+    language?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchId?: number | null
+    priceLevelId?: number | null
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutCustomerInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutCustomerInput
+    oldGoldSales?: OldGoldSaleUncheckedCreateNestedManyWithoutCustomerInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutCustomerInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutCustomerInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
+    customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
+    repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
+    approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutAmlChecksInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutAmlChecksInput, CustomerUncheckedCreateWithoutAmlChecksInput>
+  }
+
+  export type CustomerUpsertWithoutAmlChecksInput = {
+    update: XOR<CustomerUpdateWithoutAmlChecksInput, CustomerUncheckedUpdateWithoutAmlChecksInput>
+    create: XOR<CustomerCreateWithoutAmlChecksInput, CustomerUncheckedCreateWithoutAmlChecksInput>
+    where?: CustomerWhereInput
+  }
+
+  export type CustomerUpdateToOneWithWhereWithoutAmlChecksInput = {
+    where?: CustomerWhereInput
+    data: XOR<CustomerUpdateWithoutAmlChecksInput, CustomerUncheckedUpdateWithoutAmlChecksInput>
+  }
+
+  export type CustomerUpdateWithoutAmlChecksInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    pincode?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: StringFieldUpdateOperationsInput | string
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    community?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutCustomersNestedInput
+    priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutCustomerNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutCustomerNestedInput
+    oldGoldSales?: OldGoldSaleUpdateManyWithoutCustomerNestedInput
+    payments?: PaymentUpdateManyWithoutCustomerNestedInput
+    quotations?: QuotationUpdateManyWithoutCustomerNestedInput
+    sales?: SaleUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutCustomerNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
+    customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
+    repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
+    approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutAmlChecksInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    pincode?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: StringFieldUpdateOperationsInput | string
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    community?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    priceLevelId?: NullableIntFieldUpdateOperationsInput | number | null
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutCustomerNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutCustomerNestedInput
+    oldGoldSales?: OldGoldSaleUncheckedUpdateManyWithoutCustomerNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutCustomerNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutCustomerNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
+    customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
+    repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
+    approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerCreateWithoutSuspiciousReportsInput = {
+    name: string
+    phone?: string | null
+    email?: string | null
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    pincode?: string | null
+    gstin?: string | null
+    partyType?: string
+    area?: string | null
+    nationality?: string | null
+    community?: string | null
+    language?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutCustomersInput
+    priceLevel?: WholesalePriceLevelCreateNestedOneWithoutCustomersInput
+    customerAdvances?: CustomerAdvanceCreateNestedManyWithoutCustomerInput
+    challans?: DeliveryChallanCreateNestedManyWithoutCustomerInput
+    oldGoldPurchases?: OldGoldPurchaseCreateNestedManyWithoutCustomerInput
+    oldGoldSales?: OldGoldSaleCreateNestedManyWithoutCustomerInput
+    payments?: PaymentCreateNestedManyWithoutCustomerInput
+    quotations?: QuotationCreateNestedManyWithoutCustomerInput
+    sales?: SaleCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationCreateNestedManyWithoutCustomerInput
+    stockApprovals?: StockApprovalCreateNestedManyWithoutCustomerInput
+    wholesaleInvoices?: WholesaleInvoiceCreateNestedManyWithoutPartyInput
+    customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
+    repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
+    approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutSuspiciousReportsInput = {
+    id?: number
+    name: string
+    phone?: string | null
+    email?: string | null
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    pincode?: string | null
+    gstin?: string | null
+    partyType?: string
+    area?: string | null
+    nationality?: string | null
+    community?: string | null
+    language?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branchId?: number | null
+    priceLevelId?: number | null
+    customerAdvances?: CustomerAdvanceUncheckedCreateNestedManyWithoutCustomerInput
+    challans?: DeliveryChallanUncheckedCreateNestedManyWithoutCustomerInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedCreateNestedManyWithoutCustomerInput
+    oldGoldSales?: OldGoldSaleUncheckedCreateNestedManyWithoutCustomerInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutCustomerInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutCustomerInput
+    sales?: SaleUncheckedCreateNestedManyWithoutCustomerInput
+    schemeRegistrations?: SchemeRegistrationUncheckedCreateNestedManyWithoutCustomerInput
+    stockApprovals?: StockApprovalUncheckedCreateNestedManyWithoutCustomerInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedCreateNestedManyWithoutPartyInput
+    customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
+    repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
+    approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutSuspiciousReportsInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutSuspiciousReportsInput, CustomerUncheckedCreateWithoutSuspiciousReportsInput>
+  }
+
+  export type CustomerUpsertWithoutSuspiciousReportsInput = {
+    update: XOR<CustomerUpdateWithoutSuspiciousReportsInput, CustomerUncheckedUpdateWithoutSuspiciousReportsInput>
+    create: XOR<CustomerCreateWithoutSuspiciousReportsInput, CustomerUncheckedCreateWithoutSuspiciousReportsInput>
+    where?: CustomerWhereInput
+  }
+
+  export type CustomerUpdateToOneWithWhereWithoutSuspiciousReportsInput = {
+    where?: CustomerWhereInput
+    data: XOR<CustomerUpdateWithoutSuspiciousReportsInput, CustomerUncheckedUpdateWithoutSuspiciousReportsInput>
+  }
+
+  export type CustomerUpdateWithoutSuspiciousReportsInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    pincode?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: StringFieldUpdateOperationsInput | string
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    community?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutCustomersNestedInput
+    priceLevel?: WholesalePriceLevelUpdateOneWithoutCustomersNestedInput
+    customerAdvances?: CustomerAdvanceUpdateManyWithoutCustomerNestedInput
+    challans?: DeliveryChallanUpdateManyWithoutCustomerNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUpdateManyWithoutCustomerNestedInput
+    oldGoldSales?: OldGoldSaleUpdateManyWithoutCustomerNestedInput
+    payments?: PaymentUpdateManyWithoutCustomerNestedInput
+    quotations?: QuotationUpdateManyWithoutCustomerNestedInput
+    sales?: SaleUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUpdateManyWithoutCustomerNestedInput
+    stockApprovals?: StockApprovalUpdateManyWithoutCustomerNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUpdateManyWithoutPartyNestedInput
+    customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
+    repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
+    approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutSuspiciousReportsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    pincode?: NullableStringFieldUpdateOperationsInput | string | null
+    gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    partyType?: StringFieldUpdateOperationsInput | string
+    area?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    community?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branchId?: NullableIntFieldUpdateOperationsInput | number | null
+    priceLevelId?: NullableIntFieldUpdateOperationsInput | number | null
+    customerAdvances?: CustomerAdvanceUncheckedUpdateManyWithoutCustomerNestedInput
+    challans?: DeliveryChallanUncheckedUpdateManyWithoutCustomerNestedInput
+    oldGoldPurchases?: OldGoldPurchaseUncheckedUpdateManyWithoutCustomerNestedInput
+    oldGoldSales?: OldGoldSaleUncheckedUpdateManyWithoutCustomerNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutCustomerNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutCustomerNestedInput
+    sales?: SaleUncheckedUpdateManyWithoutCustomerNestedInput
+    schemeRegistrations?: SchemeRegistrationUncheckedUpdateManyWithoutCustomerNestedInput
+    stockApprovals?: StockApprovalUncheckedUpdateManyWithoutCustomerNestedInput
+    wholesaleInvoices?: WholesaleInvoiceUncheckedUpdateManyWithoutPartyNestedInput
+    customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
+    repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
+    approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
   export type CustomerCreateWithoutVoucherOtpRequestsInput = {
     name: string
     phone?: string | null
@@ -346992,6 +348337,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutVoucherOtpRequestsInput = {
@@ -347026,6 +348374,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedCreateNestedManyWithoutCustomerInput
     repairs?: CustomerRepairUncheckedCreateNestedManyWithoutCustomerInput
     approvalVouchers?: ApprovalVoucherUncheckedCreateNestedManyWithoutCustomerInput
+    kyc?: CustomerKYCUncheckedCreateNestedOneWithoutCustomerInput
+    amlChecks?: AMLTransactionCheckUncheckedCreateNestedManyWithoutCustomerInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutVoucherOtpRequestsInput = {
@@ -347581,6 +348932,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutVoucherOtpRequestsInput = {
@@ -347615,6 +348969,9 @@ export namespace Prisma {
     customerFeedback?: CustomerFeedbackUncheckedUpdateManyWithoutCustomerNestedInput
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type BranchUpsertWithoutVoucherOtpRequestsInput = {
@@ -353562,6 +354919,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutBranchInput = {
@@ -353596,6 +354956,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateManyWithoutBranchInput = {
@@ -357483,6 +358846,30 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type AMLTransactionCheckCreateManyCustomerInput = {
+    id?: number
+    transactionId: number
+    transactionType: string
+    transactionAmount: Decimal | DecimalJsLike | number | string
+    riskScore: number
+    flagged?: boolean
+    reason?: string | null
+    status?: string
+    approvedBy?: number | null
+    approvedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type SuspiciousTransactionReportCreateManyCustomerInput = {
+    id?: number
+    transactionId: number
+    reportReason: string
+    reported?: boolean
+    reportedAt?: Date | string | null
+    status?: string
+    createdAt?: Date | string
+  }
+
   export type CustomerAdvanceUpdateWithoutCustomerInput = {
     advanceNumber?: StringFieldUpdateOperationsInput | string
     advanceDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -358408,6 +359795,76 @@ export namespace Prisma {
     identifiers?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AMLTransactionCheckUpdateWithoutCustomerInput = {
+    transactionId?: IntFieldUpdateOperationsInput | number
+    transactionType?: StringFieldUpdateOperationsInput | string
+    transactionAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    riskScore?: IntFieldUpdateOperationsInput | number
+    flagged?: BoolFieldUpdateOperationsInput | boolean
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    approvedBy?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AMLTransactionCheckUncheckedUpdateWithoutCustomerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    transactionId?: IntFieldUpdateOperationsInput | number
+    transactionType?: StringFieldUpdateOperationsInput | string
+    transactionAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    riskScore?: IntFieldUpdateOperationsInput | number
+    flagged?: BoolFieldUpdateOperationsInput | boolean
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    approvedBy?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AMLTransactionCheckUncheckedUpdateManyWithoutCustomerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    transactionId?: IntFieldUpdateOperationsInput | number
+    transactionType?: StringFieldUpdateOperationsInput | string
+    transactionAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    riskScore?: IntFieldUpdateOperationsInput | number
+    flagged?: BoolFieldUpdateOperationsInput | boolean
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    approvedBy?: NullableIntFieldUpdateOperationsInput | number | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SuspiciousTransactionReportUpdateWithoutCustomerInput = {
+    transactionId?: IntFieldUpdateOperationsInput | number
+    reportReason?: StringFieldUpdateOperationsInput | string
+    reported?: BoolFieldUpdateOperationsInput | boolean
+    reportedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SuspiciousTransactionReportUncheckedUpdateWithoutCustomerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    transactionId?: IntFieldUpdateOperationsInput | number
+    reportReason?: StringFieldUpdateOperationsInput | string
+    reported?: BoolFieldUpdateOperationsInput | boolean
+    reportedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    transactionId?: IntFieldUpdateOperationsInput | number
+    reportReason?: StringFieldUpdateOperationsInput | string
+    reported?: BoolFieldUpdateOperationsInput | boolean
+    reportedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type TaxFreeTransactionCreateManyTouristInput = {
@@ -369479,6 +370936,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutPriceLevelInput = {
@@ -369513,6 +370973,9 @@ export namespace Prisma {
     repairs?: CustomerRepairUncheckedUpdateManyWithoutCustomerNestedInput
     approvalVouchers?: ApprovalVoucherUncheckedUpdateManyWithoutCustomerNestedInput
     voucherOtpRequests?: VoucherOtpRequestUncheckedUpdateManyWithoutCustomerNestedInput
+    kyc?: CustomerKYCUncheckedUpdateOneWithoutCustomerNestedInput
+    amlChecks?: AMLTransactionCheckUncheckedUpdateManyWithoutCustomerNestedInput
+    suspiciousReports?: SuspiciousTransactionReportUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateManyWithoutPriceLevelInput = {

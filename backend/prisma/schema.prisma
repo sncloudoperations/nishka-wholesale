@@ -351,9 +351,14 @@ model Customer {
   repairs             CustomerRepair[]
   approvalVouchers    ApprovalVoucher[]
   voucherOtpRequests  VoucherOtpRequest[]
+  kyc                 CustomerKYC?
+  amlChecks           AMLTransactionCheck[]
+  suspiciousReports   SuspiciousTransactionReport[]
 
   @@index([branchId])
 }
+
+
 
 model TouristCustomer {
   id                  Int                  @id @default(autoincrement())
@@ -3334,6 +3339,8 @@ model CustomerKYC {
   verifiedAt      DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
+
+  customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
 }
 
 model AMLTransactionCheck {
@@ -3349,6 +3356,8 @@ model AMLTransactionCheck {
   approvedBy        Int?
   approvedAt        DateTime?
   createdAt         DateTime @default(now())
+
+  customer          Customer? @relation(fields: [customerId], references: [id])
 }
 
 model SuspiciousTransactionReport {
@@ -3360,6 +3369,8 @@ model SuspiciousTransactionReport {
   reportedAt    DateTime?
   status        String    @default("DRAFT")
   createdAt     DateTime  @default(now())
+
+  customer      Customer? @relation(fields: [customerId], references: [id])
 }
 
 model AMLAuditLog {

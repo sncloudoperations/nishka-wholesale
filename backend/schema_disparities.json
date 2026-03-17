@@ -1,0 +1,366 @@
+{
+  "aiController.js": {
+    "modelGuessed": "customerrepair",
+    "missingFromPrismaSchema": [
+      "message"
+    ]
+  },
+  "amlController.js": {
+    "modelGuessed": "amltransactioncheck",
+    "missingFromPrismaSchema": [
+      "action",
+      "amount",
+      "checkId",
+      "dateOfBirth",
+      "emiratesId",
+      "fullName",
+      "nationality",
+      "notes",
+      "passportNumber",
+      "pepFlag",
+      "reportReason",
+      "riskLevel",
+      "sanctionsStatus",
+      "strId",
+      "verified"
+    ]
+  },
+  "approvalController.js": {
+    "modelGuessed": "stockapproval",
+    "missingFromPrismaSchema": [
+      "boardRate",
+      "otherCharges",
+      "roundOffAmount",
+      "type"
+    ]
+  },
+  "authController.js": {
+    "modelGuessed": "user",
+    "missingFromPrismaSchema": [
+      "address",
+      "companyName",
+      "email",
+      "phone",
+      "terminalCode"
+    ]
+  },
+  "barcodeController.js": {
+    "modelGuessed": "barcodesetting",
+    "missingFromPrismaSchema": [
+      "adminId",
+      "adminNote",
+      "barcode",
+      "barcodeIds",
+      "barcodeNo",
+      "barcodes",
+      "lineId",
+      "priceSpec",
+      "purchaseId",
+      "reason",
+      "requestId",
+      "stoneCharge",
+      "stones",
+      "touch",
+      "type"
+    ]
+  },
+  "categoryController.js": {
+    "modelGuessed": "category",
+    "missingFromPrismaSchema": [
+      "allowedBranchIds"
+    ]
+  },
+  "companyController.js": {
+    "modelGuessed": "companyprofile",
+    "missingFromPrismaSchema": [
+      "removeDashboardImage",
+      "removeLogo"
+    ]
+  },
+  "crmController.js": {
+    "modelGuessed": "crmstage",
+    "missingFromPrismaSchema": [
+      "address",
+      "areaName",
+      "assignedTo",
+      "company",
+      "customerType",
+      "dateNotFixed",
+      "dealId",
+      "description",
+      "dueDate",
+      "email",
+      "gender",
+      "leadId",
+      "locationName",
+      "marriageDate",
+      "notes",
+      "phone",
+      "priority",
+      "religion",
+      "response",
+      "source",
+      "sourceOfAddress",
+      "stage",
+      "title",
+      "value",
+      "visitedDate",
+      "weightInGrams"
+    ]
+  },
+  "customerAdvanceController.js": {
+    "modelGuessed": "customeradvance",
+    "missingFromPrismaSchema": [
+      "notes",
+      "paymentDate",
+      "reference"
+    ]
+  },
+  "customerRepairController.js": {
+    "modelGuessed": "customerrepair",
+    "missingFromPrismaSchema": [
+      "paidAmount",
+      "paymentMethod"
+    ]
+  },
+  "financialYearController.js": {
+    "modelGuessed": "financialyear",
+    "missingFromPrismaSchema": [
+      "retainedEarningsLedgerId"
+    ]
+  },
+  "hallmarkController.js": {
+    "modelGuessed": "hallmarkissue",
+    "missingFromPrismaSchema": [
+      "hallmarkIssueId",
+      "receivedById",
+      "totalCharges"
+    ]
+  },
+  "labelTemplateController.js": {
+    "modelGuessed": "labeltemplate",
+    "missingFromPrismaSchema": [
+      "batchData",
+      "templateId"
+    ]
+  },
+  "newPosController.js": {
+    "modelGuessed": "sale",
+    "missingFromPrismaSchema": [
+      "oldGoldData",
+      "otp",
+      "paymentDetails",
+      "saleId"
+    ]
+  },
+  "noteController.js": {
+    "modelGuessed": "noteitem",
+    "missingFromPrismaSchema": [
+      "color",
+      "content",
+      "height",
+      "width",
+      "x",
+      "y"
+    ]
+  },
+  "planetController.js": {
+    "modelGuessed": "planetconfig",
+    "missingFromPrismaSchema": [
+      "dateOfBirth",
+      "email",
+      "fullName",
+      "gender",
+      "invoiceId",
+      "nationality",
+      "passportExpiry",
+      "passportNumber",
+      "phone",
+      "totalAmount",
+      "touristId"
+    ]
+  },
+  "posEditController.js": {
+    "modelGuessed": "poseditrequest",
+    "missingFromPrismaSchema": [
+      "decision"
+    ]
+  },
+  "productController.js": {
+    "modelGuessed": "productmodel",
+    "missingFromPrismaSchema": [
+      "barcode",
+      "baseTouch",
+      "categoryName",
+      "description",
+      "grossWeight",
+      "hasBarcode",
+      "hsnCode",
+      "huid",
+      "isOldStock",
+      "isTagWeightMandatory",
+      "isTaxInclusive",
+      "makingCharge",
+      "makingChargeType",
+      "maxDiscount",
+      "minDiscount",
+      "netWeight",
+      "price",
+      "purity",
+      "stoneCharges",
+      "stoneWeight",
+      "taxPercent",
+      "taxRate",
+      "taxType",
+      "unitQuantity",
+      "warranty"
+    ]
+  },
+  "productionController.js": {
+    "modelGuessed": "productionissue",
+    "missingFromPrismaSchema": [
+      "expectedWeight",
+      "inputWeight",
+      "issueId",
+      "jobCardNumber",
+      "mixMetalWeight",
+      "modelId",
+      "outputWeight",
+      "pureWeight",
+      "quantity",
+      "receiptNumber",
+      "targetDate",
+      "voucherNumber",
+      "wastage",
+      "wastageWeight"
+    ]
+  },
+  "productModelController.js": {
+    "modelGuessed": "productmodel",
+    "missingFromPrismaSchema": [
+      "allowedBranchIds // Extract allowedBranchIds"
+    ]
+  },
+  "purchaseController.js": {
+    "modelGuessed": "purchase",
+    "missingFromPrismaSchema": [
+      "supplierName"
+    ]
+  },
+  "quotationController.js": {
+    "modelGuessed": "quotation",
+    "missingFromPrismaSchema": [
+      "amount",
+      "method",
+      "reference"
+    ]
+  },
+  "saleEditController.js": {
+    "modelGuessed": "saleeditrequest",
+    "missingFromPrismaSchema": [
+      "customerId",
+      "decision",
+      "requestId",
+      "salesmanId"
+    ]
+  },
+  "schemeCancellationController.js": {
+    "modelGuessed": "schemecancellationrequest",
+    "missingFromPrismaSchema": [
+      "decision"
+    ]
+  },
+  "schemeRegistrationController.js": {
+    "modelGuessed": "schemeregistration",
+    "missingFromPrismaSchema": [
+      "goldRate",
+      "goldWeight",
+      "otp",
+      "registrationId"
+    ]
+  },
+  "stockApprovalController.js": {
+    "modelGuessed": "stockapproval",
+    "missingFromPrismaSchema": [
+      "returnItems"
+    ]
+  },
+  "stockVerificationController.js": {
+    "modelGuessed": "stockverification",
+    "missingFromPrismaSchema": [
+      "barcode",
+      "itemId",
+      "scannedGrossWt",
+      "scannedStoneWt",
+      "userId",
+      "verificationId"
+    ]
+  },
+  "stoneController.js": {
+    "modelGuessed": "stonetype",
+    "missingFromPrismaSchema": [
+      "caratRange",
+      "clarityId",
+      "colorId",
+      "cutId",
+      "defaultRate",
+      "description",
+      "typeId"
+    ]
+  },
+  "terminalController.js": {
+    "modelGuessed": "terminal",
+    "missingFromPrismaSchema": [
+      "isManual",
+      "terminalLock"
+    ]
+  },
+  "userController.js": {
+    "modelGuessed": "user",
+    "missingFromPrismaSchema": [
+      "accountNumber",
+      "address",
+      "bankName",
+      "basicSalary",
+      "biometricId",
+      "branchName",
+      "department",
+      "designation",
+      "dob",
+      "documents",
+      "email",
+      "email\r\n    // themeColor is already extracted above",
+      "employeeCode",
+      "familyDetails",
+      "ifscCode",
+      "joiningDate",
+      "labourRule",
+      "nationalId",
+      "terminalIds",
+      "weddingDate"
+    ]
+  },
+  "whatsappController.js": {
+    "modelGuessed": "whatsappsetting",
+    "missingFromPrismaSchema": [
+      "message",
+      "mobile"
+    ]
+  },
+  "wholesaleController.js": {
+    "modelGuessed": "wholesalepricelevel",
+    "missingFromPrismaSchema": [
+      "branchId",
+      "creditDays",
+      "dueDate",
+      "oldGoldAmount",
+      "oldGoldData",
+      "partyId",
+      "priceLevelId",
+      "rateMasterId",
+      "remarks",
+      "roundOff",
+      "salesmanId"
+    ]
+  }
+}

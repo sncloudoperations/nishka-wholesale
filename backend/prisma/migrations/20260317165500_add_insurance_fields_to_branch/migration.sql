@@ -1,0 +1,1 @@
+-- Migration empty because fields already existed in baseline_sync
