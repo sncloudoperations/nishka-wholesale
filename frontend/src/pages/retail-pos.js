@@ -41,6 +41,30 @@ export default function NewPOS() {
         return parseFloat(sanitized) || 0;
     };
 
+    /**
+     * Robust purity matching helper
+     */
+    const isPurityMatch = (p1, p2, touch1 = null, touch2 = null) => {
+        const s1 = (p1 || '').toString().trim().toUpperCase();
+        const s2 = (p2 || '').toString().trim().toUpperCase();
+        if (s1 && s2 && s1 === s2) return true;
+
+        const norm = (s) => (s || '').toString().replace(/[^0-9.]/g, '');
+        const m1 = norm(s1 || touch1);
+        const m2 = norm(s2 || touch2);
+        if (m1 && m2 && parseFloat(m1) === parseFloat(m2)) return true;
+
+        const has22 = (str) => str.includes('22') || str.includes('916') || str.includes('91.6');
+        const has18 = (str) => str.includes('18') || str.includes('750') || str.includes('75');
+        const has24 = (str) => str.includes('24') || str.includes('999') || str.includes('99.9');
+
+        if (has22(s1) && has22(s2)) return true;
+        if (has18(s1) && has18(s2)) return true;
+        if (has24(s1) && has24(s2)) return true;
+
+        return false;
+    };
+
     const router = useRouter();
     const { theme } = useTheme(); // Get Theme
     const { isFullscreen, toggleFullScreen } = useFullScreen();
@@ -603,60 +627,64 @@ export default function NewPOS() {
         const isInterState = (branchState && customerState && branchState.trim().toLowerCase() !== customerState.trim().toLowerCase());
 
         // Get custom formulas if branch has a profile for RETAIL
-        const branch = branches.find(b => b.id === parseInt(headerData.branchId));
+        const branchIds = (headerData.branchId || '').toString();
+        const branch = branches.find(b => b.id.toString() === branchIds);
         const moduleFormulas = branch?.calculationProfile?.formulas?.find(f => f.moduleName === 'RETAIL')?.formulas || null;
 
         const platinumRate = metalPrices.find(m => m.purity?.toUpperCase().includes('PLATINUM') || m.purity?.toUpperCase() === 'PT950')?.rate || null;
         
-        // Priority 1: match by Purity name (e.g., "22K" or "22CT")
-        // Priority 2: match by numeric value of Product Touch (e.g., "91.6" matches "91.60")
-        // Priority 3: regex match for 22K/18K/24K etc.
-        const purityRate = metalPrices.find(r => {
-            const masterPurity = (r.purity || '').trim().toUpperCase();
-            let itemPurity = (currentItem.purity || '').trim().toUpperCase();
-            const itemTouch = (currentItem.productTouch || '').toString().trim();
+        // Match Current Market Rate for purity
+        const marketRateObj = metalPrices.find(r => isPurityMatch(r.purity, currentItem.purity, null, currentItem.productTouch));
+        const marketRate = parseSafe(marketRateObj?.rate || sanitizedBoardRate);
 
-            // Fallback: Extract purity from name if missing
-            if (!itemPurity && currentItem.productName) {
-                const nameMatch = currentItem.productName.match(/(\d{2}K|\d{2}CT)/i);
-                if (nameMatch) itemPurity = nameMatch[0].toUpperCase();
+        // Calculate Effective Rate based on Advances
+        let effectiveRate = marketRate;
+        if (redeemedVouchers.advances.length > 0) {
+            // Create a temporary weight pool from redemptions, accounting for weights already "consumed" by other items in the bill
+            const tempPool = (redeemedVouchers.advances || []).map(adv => ({
+                ...adv,
+                remainingWeight: parseSafe(adv.weight)
+            }));
+
+            // Subract weight consumed by existing items in the bill (to get remaining weight for the preview)
+            items.forEach(it => {
+                let itWeightRem = parseSafe(it.netWeight);
+                tempPool.filter(adv => isPurityMatch(adv.purity, it.purity)).forEach(adv => {
+                    const take = Math.min(itWeightRem, adv.remainingWeight);
+                    adv.remainingWeight -= take;
+                    itWeightRem -= take;
+                });
+            });
+
+            // Now calculate for the current item
+            let itemWeightRemaining = parseSafe(netWeightVal);
+            let totalMetalValue = 0;
+            const matchingAdvances = tempPool.filter(adv => isPurityMatch(adv.purity, currentItem.purity));
+
+            matchingAdvances.forEach(adv => {
+                if (itemWeightRemaining <= 0 || adv.remainingWeight <= 0) return;
+                const takeWeight = Math.min(itemWeightRemaining, adv.remainingWeight);
+                const bookedRate = parseSafe(adv.goldRate);
+                const effectiveRateForSlice = Math.min(bookedRate, marketRate);
+                totalMetalValue += takeWeight * effectiveRateForSlice;
+                itemWeightRemaining -= takeWeight;
+                adv.remainingWeight -= takeWeight;
+            });
+
+            if (itemWeightRemaining > 0) {
+                totalMetalValue += itemWeightRemaining * marketRate;
             }
-
-            // 1. Direct match
-            if (itemPurity && masterPurity === itemPurity) return true;
-            
-            // 2. Numeric match for touch (91.6 vs 91.60)
-            const norm = (s) => s.replace(/[^0-9.]/g, '');
-            const mNorm = norm(masterPurity);
-            const tNorm = norm(itemTouch);
-            if (mNorm && tNorm && parseFloat(mNorm) === parseFloat(tNorm)) return true;
-            
-            // 3. Pattern matching for "22K" vs "22 CT" vs "916"
-            const has22 = (str) => str.includes('22') || str.includes('916') || str.includes('91.6');
-            const has18 = (str) => str.includes('18') || str.includes('750') || str.includes('75');
-            const has24 = (str) => str.includes('24') || str.includes('999') || str.includes('99.9');
-
-            if (itemPurity) {
-                if (has22(itemPurity) && has22(masterPurity)) return true;
-                if (has18(itemPurity) && has18(masterPurity)) return true;
-                if (has24(itemPurity) && has24(masterPurity)) return true;
-            } else if (itemTouch) {
-                if (has22(itemTouch) && has22(masterPurity)) return true;
-                if (has18(itemTouch) && has18(masterPurity)) return true;
-                if (has24(itemTouch) && has24(masterPurity)) return true;
-            }
-
-            return false;
-        })?.rate || null;
+            effectiveRate = netWeightVal > 0 ? (totalMetalValue / netWeightVal) : marketRate;
+        }
 
         // Use the existing calculator utility
         const calc = calculateLineItemWithFormulas({
             ...currentItem,
             boardRate: sanitizedBoardRate,
             useTouchCalculation: currentItem.useTouchCalculation,
-            specificMetalRate: currentItem.productName?.toUpperCase().includes('PLATINUM') ? platinumRate : purityRate,
-            purity: currentItem.purity, // Pass purity for the calculator/display
-            platinumRate: platinumRate // Pass for nested platinum if any
+            specificMetalRate: currentItem.productName?.toUpperCase().includes('PLATINUM') ? platinumRate : effectiveRate,
+            purity: currentItem.purity,
+            platinumRate: platinumRate
         }, headerData.globalGstRate, isInterState, headerData.conv, moduleFormulas);
 
         return {
@@ -685,7 +713,7 @@ export default function NewPOS() {
             conv: headerData.conv,
             stoneCharge: calc.stoneCharge
         };
-    }, [currentItem, headerData.boardRate, headerData.globalGstRate, headerData.conv, branches, customers, headerData.branchId, headerData.customerId, metalPrices]);
+    }, [currentItem, headerData.boardRate, headerData.globalGstRate, headerData.conv, branches, customers, headerData.branchId, headerData.customerId, metalPrices, redeemedVouchers]);
 
     const liveItem = calculatedCurrentItem();
 
@@ -702,24 +730,51 @@ export default function NewPOS() {
         const branch = branches.find(b => b.id === parseInt(headerData.branchId));
         const moduleFormulas = branch?.calculationProfile?.formulas?.find(f => f.moduleName === 'RETAIL')?.formulas || null;
 
+        // Weight Pool for Advances
+        const advancePool = (redeemedVouchers.advances || []).map(adv => ({
+            ...adv,
+            remainingWeight: parseSafe(adv.weight)
+        }));
+
         setItems(prevItems => prevItems.map(item => {
-            if (item.isReturn) return item; // Skip recalculation for returns
+            if (item.isReturn) return item; 
 
             const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
             
-            // Match Purity Rate if available (considering metal type for Platinum)
-            const rateObj = metalPrices.find(r => 
-                r.purity?.trim().toUpperCase() === item.purity?.trim().toUpperCase() &&
-                r.metalType?.trim().toUpperCase() === (item.metalType || (item.productName?.toUpperCase().includes('PLATINUM') ? 'PLATINUM' : 'GOLD')).trim().toUpperCase()
-            ) || metalPrices.find(r => r.purity?.trim().toUpperCase() === item.purity?.trim().toUpperCase());
-            const purityRate = rateObj?.rate;
+            // 1. Get Market Rate for this item's purity
+            const rateObj = metalPrices.find(r => isPurityMatch(r.purity, item.purity, null, item.productTouch));
+            const marketRate = parseSafe(rateObj?.rate || sanitizedBoardRate);
+
+            // 2. Calculate Effective Rate consuming weight pool
+            let itemWeightRemaining = parseSafe(item.netWeight);
+            let totalMetalValue = 0;
+
+            advancePool.filter(adv => isPurityMatch(adv.purity, item.purity)).forEach(adv => {
+                if (itemWeightRemaining <= 0 || adv.remainingWeight <= 0) return;
+
+                const takeWeight = Math.min(itemWeightRemaining, adv.remainingWeight);
+                const bookedRate = parseSafe(adv.goldRate);
+                
+                // Rule: Whichever is lower (Booked vs Market)
+                const effectiveRateForSlice = Math.min(bookedRate, marketRate);
+
+                totalMetalValue += takeWeight * effectiveRateForSlice;
+                itemWeightRemaining -= takeWeight;
+                adv.remainingWeight -= takeWeight;
+            });
+
+            if (itemWeightRemaining > 0) {
+                totalMetalValue += itemWeightRemaining * marketRate;
+            }
+
+            const effectiveRate = item.netWeight > 0 ? (totalMetalValue / item.netWeight) : marketRate;
 
             const calc = calculateLineItemWithFormulas({
                 ...item,
                 productTouch: item.productTouch,
                 boardRate: sanitizedBoardRate,
                 useTouchCalculation: item.useTouchCalculation,
-                specificMetalRate: purityRate
+                specificMetalRate: (item.metalType || (item.productName?.toUpperCase().includes('PLATINUM') ? 'PLATINUM' : 'GOLD')) === 'GOLD' ? effectiveRate : (rateObj?.rate || marketRate)
             }, headerData.globalGstRate, isInterState, headerData.conv, moduleFormulas);
 
             return {
@@ -732,14 +787,12 @@ export default function NewPOS() {
                 grandTotal: calc.grandTotal,
                 mcPerGramValue: calc.mcPerGramValue,
 
-                // Tax Breakdown
                 isInterState: calc.isInterState,
                 cgstAmount: calc.cgstAmount,
                 sgstAmount: calc.sgstAmount,
                 igstAmount: calc.igstAmount,
-                gstRate: item.gstRate, // Keep original item rate
+                gstRate: item.gstRate,
 
-                // New Detail Fields
                 gstLs: calc.gstLs,
                 rate995: calc.rate995,
                 metalValue: calc.metalValue,
@@ -749,7 +802,7 @@ export default function NewPOS() {
                 stoneCharge: calc.stoneCharge
             };
         }));
-    }, [headerData.customerId, headerData.branchId, headerData.boardRate, headerData.conv, headerData.globalGstRate, branches, customers, metalPrices]); // Recalc on these changes
+    }, [headerData.customerId, headerData.branchId, headerData.boardRate, headerData.conv, headerData.globalGstRate, branches, customers, metalPrices, redeemedVouchers]); // Recalc on these changes
 
     // Recalculate Grid Totals
     useEffect(() => {
@@ -2658,6 +2711,7 @@ export default function NewPOS() {
                         branchId={headerData.branchId}
                         requireApproval={branches.find(b => b.id.toString() === headerData.branchId?.toString())?.settlementApproval !== false}
                         boardRate={headerData.boardRate}
+                        appliedRedemptions={redeemedVouchers}
                         onSave={(redemptions) => {
                             setRedeemedVouchers(redemptions);
                             syncRedemptionsToOtherCharges(redemptions);

@@ -502,25 +502,25 @@ export default function JournalEntry() {
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-slate-50 border-b border-slate-200">
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Date</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Branch</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[15%]">Voucher No</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[40%]">Particulars</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[10%]">Actions</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[12%]">Date</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[10%] text-center">Branch</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[15%] text-center">Voucher No</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[43%]">Particulars / Narration</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount (₹)</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-center w-[5%]">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {historyLoading ? (
                                         <tr>
-                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400">
-                                                <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent mx-auto mb-3"></div>
-                                                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Syncing Registry...</span>
+                                            <td colSpan="6" className="px-6 py-16 text-center text-slate-400">
+                                                <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent mx-auto mb-4"></div>
+                                                <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Syncing Registry...</span>
                                             </td>
                                         </tr>
                                     ) : vouchers.length === 0 ? (
                                         <tr>
-                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
+                                            <td colSpan="6" className="px-6 py-16 text-center text-slate-400 font-bold uppercase tracking-widest text-xs">
                                                 No ledger activity found
                                             </td>
                                         </tr>
@@ -529,54 +529,56 @@ export default function JournalEntry() {
                                             <tr key={v.id} className="hover:bg-slate-50/50 transition-colors">
                                                 <td className="px-6 py-4">
                                                     <div className="flex flex-col">
-                                                        <span className="text-sm font-semibold text-slate-800 tracking-tight">
+                                                        <span className="text-sm font-bold text-slate-800 tracking-tight">
                                                             {new Date(v.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                                                         </span>
-                                                        <span className="text-[10px] font-medium text-slate-400 uppercase">
-                                                            {v.reference || '-'}
+                                                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+                                                            REF: {v.reference || '-'}
                                                         </span>
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4">
-                                                    <span className="text-sm font-bold text-slate-700">{v.branch?.name || '-'}</span>
+                                                <td className="px-6 py-4 text-center">
+                                                    <span className="text-sm font-semibold text-slate-600">{v.branch?.name || '-'}</span>
+                                                </td>
+                                                <td className="px-6 py-4 text-center">
+                                                    <span className="text-sm font-bold text-slate-900 font-mono bg-slate-100 px-2 py-1 rounded border border-slate-200">{v.voucherNumber}</span>
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <span className="text-sm font-bold text-slate-900">{v.voucherNumber}</span>
-                                                </td>
-                                                <td className="px-6 py-4">
-                                                    <div className="flex flex-col gap-1 max-w-sm">
-                                                        <div className="flex flex-wrap gap-1">
+                                                    <div className="flex flex-col gap-2 max-w-sm">
+                                                        <div className="flex flex-wrap gap-1.5">
                                                             {v.entries.map((e, idx) => (
-                                                                <span key={idx} className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${e.debitLedgerId ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-primary-light/10 text-primary border border-primary/20'}`}>
+                                                                <span key={idx} className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase border ${e.debitLedgerId ? 'bg-rose-50 text-rose-600 border-rose-100' : 'bg-primary-light/10 text-primary border-primary/20'}`}>
                                                                     {e.debitLedger?.name || e.creditLedger?.name}
                                                                 </span>
                                                             ))}
                                                         </div>
-                                                        <p className="text-[10px] font-medium text-slate-500 italic truncate" title={v.narration}>
-                                                            {v.narration}
-                                                        </p>
+                                                        {v.narration && (
+                                                            <p className="text-[11px] font-medium text-slate-500 italic truncate bg-slate-50 p-1 rounded" title={v.narration}>
+                                                                "{v.narration}"
+                                                            </p>
+                                                        )}
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4 text-right">
-                                                    <span className="text-sm font-bold text-slate-900 tabular-nums">
+                                                    <span className="text-base font-bold text-slate-900 font-mono tracking-tight">
                                                         ₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                     </span>
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <div className="flex items-center justify-center gap-2">
+                                                    <div className="flex items-center justify-center gap-1.5">
                                                         <button
                                                             onClick={() => setPrintVoucher(v)}
-                                                            className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary-light rounded transition-colors"
+                                                            className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-all"
                                                             title="Print Voucher"
                                                         >
-                                                            <FiPrinter size={14} />
+                                                            <FiPrinter size={15} />
                                                         </button>
                                                         <button
                                                             onClick={() => handleEdit(v)}
-                                                            className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary-light rounded transition-colors"
+                                                            className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
                                                             title="Adjustment / Edit"
                                                         >
-                                                            <FiEdit2 size={14} />
+                                                            <FiEdit2 size={15} />
                                                         </button>
                                                         <button
                                                             onClick={() => handleDeleteClick(v.id)}

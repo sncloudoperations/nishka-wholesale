@@ -8,20 +8,35 @@ import { evaluateFormula, applyModuleFormulas } from './formulaEvaluator';
 // Configure Decimal
 Decimal.set({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
 
+/**
+ * Safely parses a value into a Decimal instance.
+ * Handles cases like "." or empty strings which common in live data-binding.
+ */
+const parseDecimal = (val) => {
+    if (val === undefined || val === null || val === '') return new Decimal(0);
+    const s = val.toString().trim().replace(/,/g, '');
+    if (s === '.' || s === '-' || s === '-.') return new Decimal(0);
+    try {
+        return new Decimal(s);
+    } catch (e) {
+        return new Decimal(0);
+    }
+};
+
 export const calculateLineItem = (item, globalGstRate, isInterState = false, convRate = 99.5) => {
     // Inputs
-    const grossWeight = new Decimal(item.grossWeight || 0);
-    const stoneWeight = new Decimal(item.stoneWeight || 0);
-    const productTouch = new Decimal(item.productTouch || 0);
-    const salesTouch = new Decimal(item.salesTouch || 0);
-    const boardRate = new Decimal(item.boardRate || 0); // User Input (99.5 Rate Inclusive)
-    const gstRate = new Decimal(item.gitRate || item.gstRate || globalGstRate || 0); // Use Item GST or Global
+    const grossWeight = parseDecimal(item.grossWeight);
+    const stoneWeight = parseDecimal(item.stoneWeight);
+    const productTouch = parseDecimal(item.productTouch);
+    const salesTouch = parseDecimal(item.salesTouch);
+    const boardRate = parseDecimal(item.boardRate); // User Input (99.5 Rate Inclusive)
+    const gstRate = parseDecimal(item.gitRate || item.gstRate || globalGstRate); // Use Item GST or Global
 
-    const stoneCharge = new Decimal(item.stoneCharge || 0);
+    const stoneCharge = parseDecimal(item.stoneCharge);
 
     // Platinum Inputs
-    const platinumWeight = new Decimal(item.platinumWeight || 0);
-    const platinumRate = new Decimal(item.platinumRate || 0);
+    const platinumWeight = parseDecimal(item.platinumWeight);
+    const platinumRate = parseDecimal(item.platinumRate);
     const platinumValue = platinumWeight.times(platinumRate);
 
     // Formula 1: NetWeight = GrossWeight - StoneWeight
@@ -40,7 +55,7 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
     let metalRate;
     if (item.specificMetalRate && parseFloat(item.specificMetalRate) > 0) {
         // Direct Metal Rate from Purity Rate Master
-        metalRate = new Decimal(item.specificMetalRate);
+        metalRate = parseDecimal(item.specificMetalRate);
     } else {
         // Derived from 995Rate * (ProductTouch / 100)
         metalRate = rate995.times(productTouch).div(100);
@@ -59,7 +74,7 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
 
     if (item.mrpRate && parseFloat(item.mrpRate) > 0) {
         // MRP Mode
-        const mrp = new Decimal(item.mrpRate);
+        const mrp = parseDecimal(item.mrpRate);
         if (item.isMrpTaxInclusive !== false) {
             // MRP is Inclusive of Tax
             // FinalAmount = MRP / (1 + GST/100)
@@ -101,7 +116,7 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
 
         if (parseFloat(item.makingChargePerGram || item.makingCharge || 0) > 0) {
             // Per Gram
-            const mcManual = new Decimal(item.makingChargePerGram || item.makingCharge || 0);
+            const mcManual = parseDecimal(item.makingChargePerGram || item.makingCharge);
             mcPerGramValue = mcPerGramValue.plus(mcManual.times(netWeight));
         }
         currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);

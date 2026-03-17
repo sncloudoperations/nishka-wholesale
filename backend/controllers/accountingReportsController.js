@@ -598,96 +598,168 @@ exports.getGroupReport = async (req, res) => {
 // ==================== PROFIT & LOSS ====================
 
 // Helper to calculate Stock Value and Weight as of a date
+const parseBranchId = (id) => {
+  if (!id || id === 'null' || id === 'undefined' || id === '') return null;
+  const parsed = parseInt(id);
+  return isNaN(parsed) ? null : parsed;
+};
+
 const calculateStockData = async (date, branchId) => {
-  if (!date) return { value: 0, weight: 0, branches: {} };
+  try {
+    if (!date) return { value: 0, weight: 0, branches: {} };
 
-  // If specific branch filter is passed, we can add it to WHERE clauses
-  // But since we want breakdown (if branchId is null), we'll group by branchId.
-  // If branchId is present, we filter by it AND group by it (single group).
-
-  const branchFilterPurchase = branchId ? `AND p."branchId" = ${parseInt(branchId)}` : '';
-  const branchFilterSale = branchId ? `AND s."branchId" = ${parseInt(branchId)}` : '';
-  const branchFilterTransferIn = branchId ? `AND t."toBranchId" = ${parseInt(branchId)}` : '';
-  const branchFilterTransferOut = branchId ? `AND t."fromBranchId" = ${parseInt(branchId)}` : '';
-  const branchFilterChallan = branchId ? `AND c."branchId" = ${parseInt(branchId)}` : '';
+  const parsedBranchId = parseBranchId(branchId);
+  const params = parsedBranchId !== null ? [date, parsedBranchId] : [date];
 
   // 1. Purchases (ADD)
-  const purchases = await prisma.$queryRawUnsafe(`
-    SELECT 
-      p."branchId", 
-      SUM(pi.quantity * COALESCE(pr."costPrice", 0)) as value, 
-      SUM(pi.quantity * COALESCE(pr."netWeight", 0)) as weight
-    FROM "PurchaseItem" pi
-    JOIN "Purchase" p ON pi."purchaseId" = p.id
-    JOIN "Product" pr ON pi."productId" = pr.id
-    WHERE p."purchaseDate" <= $1 ${branchFilterPurchase}
-    GROUP BY p."branchId"
-  `, date);
+  const purchases = parsedBranchId !== null 
+    ? await prisma.$queryRawUnsafe(`
+        SELECT 
+          p."branchId", 
+          SUM(pi.quantity * COALESCE(pr."costPrice", 0)) as value, 
+          SUM(pi.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "PurchaseItem" pi
+        JOIN "Purchase" p ON pi."purchaseId" = p.id
+        JOIN "Product" pr ON pi."productId" = pr.id
+        WHERE p."purchaseDate" <= $1 AND p."branchId" = $2
+        GROUP BY p."branchId"
+      `, ...params)
+    : await prisma.$queryRawUnsafe(`
+        SELECT 
+          p."branchId", 
+          SUM(pi.quantity * COALESCE(pr."costPrice", 0)) as value, 
+          SUM(pi.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "PurchaseItem" pi
+        JOIN "Purchase" p ON pi."purchaseId" = p.id
+        JOIN "Product" pr ON pi."productId" = pr.id
+        WHERE p."purchaseDate" <= $1
+        GROUP BY p."branchId"
+      `, ...params);
 
   // 2. Sales (Normal) (SUBTRACT)
-  const sales = await prisma.$queryRawUnsafe(`
-    SELECT 
-      s."branchId", 
-      SUM(si.quantity * COALESCE(pr."costPrice", 0)) as value, 
-      SUM(si.quantity * COALESCE(pr."netWeight", 0)) as weight
-    FROM "SaleItem" si
-    JOIN "Sale" s ON si."saleId" = s.id
-    JOIN "Product" pr ON si."productId" = pr.id
-    WHERE s."saleDate" <= $1 AND s."isReturn" = false AND s."status" != 'cancelled' ${branchFilterSale}
-    GROUP BY s."branchId"
-  `, date);
+  const sales = parsedBranchId !== null
+    ? await prisma.$queryRawUnsafe(`
+        SELECT
+          s."branchId",
+          SUM(si.quantity * COALESCE(pr."costPrice", 0)) as value,
+          SUM(si.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "SaleItem" si
+        JOIN "Sale" s ON si."saleId" = s.id
+        JOIN "Product" pr ON si."productId" = pr.id
+        WHERE s."saleDate" <= $1 AND s."isReturn" = false AND s."status" != 'cancelled' AND s."branchId" = $2
+        GROUP BY s."branchId"
+      `, ...params)
+    : await prisma.$queryRawUnsafe(`
+        SELECT
+          s."branchId",
+          SUM(si.quantity * COALESCE(pr."costPrice", 0)) as value,
+          SUM(si.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "SaleItem" si
+        JOIN "Sale" s ON si."saleId" = s.id
+        JOIN "Product" pr ON si."productId" = pr.id
+        WHERE s."saleDate" <= $1 AND s."isReturn" = false AND s."status" != 'cancelled'
+        GROUP BY s."branchId"
+      `, ...params);
 
   // 3. Sales Returns (ADD)
-  const saleReturns = await prisma.$queryRawUnsafe(`
-    SELECT 
-      s."branchId", 
-      SUM(si.quantity * COALESCE(pr."costPrice", 0)) as value, 
-      SUM(si.quantity * COALESCE(pr."netWeight", 0)) as weight
-    FROM "SaleItem" si
-    JOIN "Sale" s ON si."saleId" = s.id
-    JOIN "Product" pr ON si."productId" = pr.id
-    WHERE s."saleDate" <= $1 AND s."isReturn" = true AND s."status" != 'cancelled' ${branchFilterSale}
-    GROUP BY s."branchId"
-  `, date);
+  const saleReturns = parsedBranchId !== null
+    ? await prisma.$queryRawUnsafe(`
+        SELECT
+          s."branchId",
+          SUM(si.quantity * COALESCE(pr."costPrice", 0)) as value,
+          SUM(si.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "SaleItem" si
+        JOIN "Sale" s ON si."saleId" = s.id
+        JOIN "Product" pr ON si."productId" = pr.id
+        WHERE s."saleDate" <= $1 AND s."isReturn" = true AND s."status" != 'cancelled' AND s."branchId" = $2
+        GROUP BY s."branchId"
+      `, ...params)
+    : await prisma.$queryRawUnsafe(`
+        SELECT
+          s."branchId",
+          SUM(si.quantity * COALESCE(pr."costPrice", 0)) as value,
+          SUM(si.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "SaleItem" si
+        JOIN "Sale" s ON si."saleId" = s.id
+        JOIN "Product" pr ON si."productId" = pr.id
+        WHERE s."saleDate" <= $1 AND s."isReturn" = true AND s."status" != 'cancelled'
+        GROUP BY s."branchId"
+      `, ...params);
 
   // 4. Transfers In (ADD)
-  const transfersIn = await prisma.$queryRawUnsafe(`
-    SELECT 
-      t."toBranchId" as "branchId", 
-      SUM(ti.quantity * COALESCE(pr."costPrice", 0)) as value, 
-      SUM(ti.quantity * COALESCE(pr."netWeight", 0)) as weight
-    FROM "StockTransferItem" ti
-    JOIN "StockTransfer" t ON ti."transferId" = t.id
-    JOIN "Product" pr ON ti."productId" = pr.id
-    WHERE t."transferDate" <= $1 AND t."status" = 'RECEIVED' ${branchFilterTransferIn}
-    GROUP BY t."toBranchId"
-  `, date);
+  const transfersIn = parsedBranchId !== null
+    ? await prisma.$queryRawUnsafe(`
+        SELECT
+          t."toBranchId" as "branchId",
+          SUM(ti.quantity * COALESCE(pr."costPrice", 0)) as value,
+          SUM(ti.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "StockTransferItem" ti
+        JOIN "StockTransfer" t ON ti."transferId" = t.id
+        JOIN "Product" pr ON ti."productId" = pr.id
+        WHERE t."transferDate" <= $1 AND t."status" = 'RECEIVED' AND t."toBranchId" = $2
+        GROUP BY t."toBranchId"
+      `, ...params)
+    : await prisma.$queryRawUnsafe(`
+        SELECT
+          t."toBranchId" as "branchId",
+          SUM(ti.quantity * COALESCE(pr."costPrice", 0)) as value,
+          SUM(ti.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "StockTransferItem" ti
+        JOIN "StockTransfer" t ON ti."transferId" = t.id
+        JOIN "Product" pr ON ti."productId" = pr.id
+        WHERE t."transferDate" <= $1 AND t."status" = 'RECEIVED'
+        GROUP BY t."toBranchId"
+      `, ...params);
 
   // 5. Transfers Out (SUBTRACT)
-  const transfersOut = await prisma.$queryRawUnsafe(`
-    SELECT 
-      t."fromBranchId" as "branchId", 
-      SUM(ti.quantity * COALESCE(pr."costPrice", 0)) as value, 
-      SUM(ti.quantity * COALESCE(pr."netWeight", 0)) as weight
-    FROM "StockTransferItem" ti
-    JOIN "StockTransfer" t ON ti."transferId" = t.id
-    JOIN "Product" pr ON ti."productId" = pr.id
-    WHERE t."transferDate" <= $1 AND t."status" != 'CANCELLED' ${branchFilterTransferOut}
-    GROUP BY t."fromBranchId"
-  `, date);
+  const transfersOut = parsedBranchId !== null
+    ? await prisma.$queryRawUnsafe(`
+        SELECT
+          t."fromBranchId" as "branchId",
+          SUM(ti.quantity * COALESCE(pr."costPrice", 0)) as value,
+          SUM(ti.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "StockTransferItem" ti
+        JOIN "StockTransfer" t ON ti."transferId" = t.id
+        JOIN "Product" pr ON ti."productId" = pr.id
+        WHERE t."transferDate" <= $1 AND t."status" != 'CANCELLED' AND t."fromBranchId" = $2
+        GROUP BY t."fromBranchId"
+      `, ...params)
+    : await prisma.$queryRawUnsafe(`
+        SELECT
+          t."fromBranchId" as "branchId",
+          SUM(ti.quantity * COALESCE(pr."costPrice", 0)) as value,
+          SUM(ti.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "StockTransferItem" ti
+        JOIN "StockTransfer" t ON ti."transferId" = t.id
+        JOIN "Product" pr ON ti."productId" = pr.id
+        WHERE t."transferDate" <= $1 AND t."status" != 'CANCELLED'
+        GROUP BY t."fromBranchId"
+      `, ...params);
 
   // 6. Challans (SUBTRACT)
-  const challans = await prisma.$queryRawUnsafe(`
-    SELECT 
-      c."branchId", 
-      SUM(ci.quantity * COALESCE(pr."costPrice", 0)) as value, 
-      SUM(ci.quantity * COALESCE(pr."netWeight", 0)) as weight
-    FROM "DeliveryChallanItem" ci
-    JOIN "DeliveryChallan" c ON ci."challanId" = c.id
-    JOIN "Product" pr ON ci."productId" = pr.id
-    WHERE c."challanDate" <= $1 AND c."status" != 'cancelled' ${branchFilterChallan}
-    GROUP BY c."branchId"
-  `, date);
+  const challans = parsedBranchId !== null
+    ? await prisma.$queryRawUnsafe(`
+        SELECT
+          c."branchId",
+          SUM(ci.quantity * COALESCE(pr."costPrice", 0)) as value,
+          SUM(ci.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "DeliveryChallanItem" ci
+        JOIN "DeliveryChallan" c ON ci."challanId" = c.id
+        JOIN "Product" pr ON ci."productId" = pr.id
+        WHERE c."challanDate" <= $1 AND c."status" != 'cancelled' AND c."branchId" = $2
+        GROUP BY c."branchId"
+      `, ...params)
+    : await prisma.$queryRawUnsafe(`
+        SELECT
+          c."branchId",
+          SUM(ci.quantity * COALESCE(pr."costPrice", 0)) as value,
+          SUM(ci.quantity * COALESCE(pr."netWeight", 0)) as weight
+        FROM "DeliveryChallanItem" ci
+        JOIN "DeliveryChallan" c ON ci."challanId" = c.id
+        JOIN "Product" pr ON ci."productId" = pr.id
+        WHERE c."challanDate" <= $1 AND c."status" != 'cancelled'
+        GROUP BY c."branchId"
+      `, ...params);
 
   const branches = {};
   let totalValue = 0;
@@ -722,7 +794,10 @@ const calculateStockData = async (date, branchId) => {
   processBatch(transfersOut, 'SUBTRACT');
   processBatch(challans, 'SUBTRACT');
 
-  return { value: totalValue, weight: totalWeight, branches };
+  } catch (err) {
+    console.error('[calculateStockData] Error:', err);
+    return { value: 0, weight: 0, branches: {} };
+  }
 };
 
 exports.getProfitLoss = async (req, res) => {
@@ -732,12 +807,18 @@ exports.getProfitLoss = async (req, res) => {
     if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
       branchId = req.user.branchId?.toString();
     }
-    // Start of day
-    const start = startDate ? new Date(startDate) : new Date(new Date().getFullYear(), 3, 1); // April 1st default
-    const end = endDate ? new Date(endDate) : new Date();
-    end.setHours(23, 59, 59, 999);
+    const branch = parseBranchId(branchId);
 
-    const branch = branchId ? parseInt(branchId) : null;
+    // Start of day
+    const startStr = startDate || (new Date().getFullYear()) + '-04-01'; // April 1st default
+    const start = new Date(startStr);
+    if (isNaN(start.getTime())) start.setTime(new Date(new Date().getFullYear(), 3, 1).getTime());
+    start.setHours(0, 0, 0, 0);
+
+    const endStr = endDate || new Date().toISOString().split('T')[0];
+    const end = new Date(endStr);
+    if (isNaN(end.getTime())) end.setTime(new Date().getTime());
+    end.setHours(23, 59, 59, 999);
 
     // 0. Fetch Active Branches (for columns)
     const allBranches = await prisma.branch.findMany({
@@ -964,10 +1045,12 @@ exports.getBalanceSheet = async (req, res) => {
     if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
       branchId = req.user.branchId?.toString();
     }
-    const date = asOfDate ? new Date(asOfDate) : new Date();
+    const dateStr = asOfDate || new Date().toISOString().split('T')[0];
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) date.setTime(new Date().getTime());
     date.setHours(23, 59, 59, 999);
 
-    const branch = branchId ? parseInt(branchId) : null;
+    const branch = parseBranchId(branchId);
 
     // 0. Fetch Active Branches for Columns
     const allBranches = await prisma.branch.findMany({
@@ -991,7 +1074,7 @@ exports.getBalanceSheet = async (req, res) => {
     const allLedgers = groups.flatMap(g => g.ledgers);
 
     for (const ledger of allLedgers) {
-      const result = await calculateClosingBalance(ledger.id, date, branch);
+      const result = await exports.calculateClosingBalance(ledger.id, date, branch);
       // result = { total, branches: { '1': 100, ... } }
 
       ledgerBalances[ledger.id] = {
@@ -1067,10 +1150,31 @@ exports.getBalanceSheet = async (req, res) => {
     const liabilitiesTree = buildTree(null, 'LIABILITIES');
     const equityTree = buildTree(null, 'EQUITY');
 
-    // 4. Calculate P&L (Retained Earnings) and Inject into Equity
-    // We need to calculate Net Profit (Income - Expense) up to this date
-    // reusing the helper which calculates from epoch to now.
-    const plResult = await getProfitLossData(date, branch); // Returns { netProfit, branches: {...} }
+    // 4. Calculate P&L (Retained Earnings) and Closing Stock
+    // Calculate Net Profit (Income - Expense) up to this date
+    const plResult = await getProfitLossData(date, branch); // Returns { netProfit, branches, closingStock }
+
+    // Inject Closing Stock into Assets
+    if (plResult.closingStock && plResult.closingStock.value > 0) {
+      assetsTree.push({
+        id: 'closing-stock-asset-group',
+        name: 'Closing Stock (Valuation)',
+        type: 'GROUP',
+        isGroup: true,
+        groupType: 'ASSETS',
+        total: plResult.closingStock.value,
+        amount: plResult.closingStock.value,
+        branches: plResult.closingStock.branches || {},
+        children: [{
+          id: 'closing-stock-asset-ledger',
+          name: 'Closing Stock Value',
+          type: 'LEDGER',
+          amount: plResult.closingStock.value,
+          branches: plResult.closingStock.branches || {},
+          isGroup: false
+        }]
+      });
+    }
 
     if (Math.abs(plResult.netProfit) > 0.01) {
       // Create a virtual "Retained Earnings" group or ledger
@@ -1094,9 +1198,9 @@ exports.getBalanceSheet = async (req, res) => {
       });
     }
 
-    const totalAssets = assetsTree.reduce((sum, item) => sum + item.total, 0);
-    const totalLiabilities = liabilitiesTree.reduce((sum, item) => sum + item.total, 0);
-    const totalEquity = equityTree.reduce((sum, item) => sum + item.total, 0);
+    const totalAssets = assetsTree.reduce((sum, item) => sum + parseFloat(item.total || 0), 0);
+    const totalLiabilities = liabilitiesTree.reduce((sum, item) => sum + parseFloat(item.total || 0), 0);
+    const totalEquity = equityTree.reduce((sum, item) => sum + parseFloat(item.total || 0), 0);
 
     // Calculate Totals for Branches
     const branchesTotalAssets = {};
@@ -1384,7 +1488,7 @@ exports.getMISReport = async (req, res) => {
     }
     const start = startDate ? new Date(startDate) : null;
     const end = endDate ? new Date(endDate) : new Date();
-    const branch = branchId ? parseInt(branchId) : null;
+    const branch = parseBranchId(branchId);
 
     // 1. Fetch All Groups and Ledgers with Branch Balances
     const groups = await prisma.accountGroup.findMany({
@@ -1504,87 +1608,73 @@ exports.getMISReport = async (req, res) => {
 // ==================== HELPER FUNCTIONS ====================
 
 async function getProfitLossData(asOfDate, branchId) {
-  const ledgers = await prisma.ledger.findMany({
-    where: {
-      isActive: true,
-      group: {
-        groupType: {
-          in: ['INCOME', 'EXPENSES']
+  try {
+    const branch = parseBranchId(branchId);
+    const ledgers = await prisma.ledger.findMany({
+      where: {
+        isActive: true,
+        group: {
+          groupType: {
+            in: ['INCOME', 'EXPENSES']
+          }
         }
+      },
+      include: {
+        group: true
       }
-    },
-    include: {
-      group: true
+    });
+
+    let totalIncome = 0;
+    let totalExpenses = 0;
+
+    // Branch-wise accumulation
+    const branchNP = {};
+
+    // Start from epoch
+    const start = new Date(0);
+
+    for (const ledger of ledgers) {
+      // Net change (Debit - Credit)
+      const change = await calculateNetChange(ledger.id, start, asOfDate, branchId);
+
+      // Total Logic
+      if (ledger.group.groupType === 'INCOME') {
+        totalIncome += Math.abs(change.total);
+      } else {
+        totalExpenses += Math.abs(change.total);
+      }
+
+      // Branch Logic
+      if (change.branches) {
+        Object.entries(change.branches).forEach(([bId, val]) => {
+          const contribution = -parseFloat(val || 0);
+
+          if (!branchNP[bId]) branchNP[bId] = 0;
+          branchNP[bId] += contribution;
+        });
+      }
     }
-  });
 
-  let totalIncome = 0;
-  let totalExpenses = 0;
+    // Include Closing Stock for Balance Sheet Asset recognition
+    const closingStock = await calculateStockData(asOfDate, branchId);
 
-  // Branch-wise accumulation
-  const branchNP = {};
-
-  // Start from epoch
-  const start = new Date(0);
-
-  for (const ledger of ledgers) {
-    // Net change (Debit - Credit)
-    const change = await calculateNetChange(ledger.id, start, asOfDate, branchId);
-
-    // Total Logic
-    if (ledger.group.groupType === 'INCOME') {
-      totalIncome += Math.abs(change.total);
-    } else {
-      totalExpenses += Math.abs(change.total);
-    }
-
-    // Branch Logic
-    // change.branches = { "1": val, "null": val }
-    if (change.branches) {
-      Object.entries(change.branches).forEach(([bId, val]) => {
-        // val is (Debit - Credit)
-        // If Income: we want Credit - Debit = -val
-        // If Expense: we want Debit - Credit = val
-
-        const incomeVal = ledger.group.groupType === 'INCOME' ? -val : 0;
-        const expenseVal = ledger.group.groupType === 'EXPENSES' ? val : 0;
-
-        if (!branchNP[bId]) branchNP[bId] = 0;
-
-        // Net Profit = Total Income - Total Expense
-        // So add incomeVal (positive impact), subtract expenseVal (negative impact)
-        // branchNP[bId] += (incomeVal - expenseVal);  <-- This is confusing. 
-        // Let's simplified: 
-        // NP contribution = (Income Credit - Income Debit) - (Expense Debit - Expense Credit)
-        // val = Debit - Credit.
-        // If Income: NP contribution = -(val)
-        // If Expense: NP contribution = -(val)
-
-        // Wait? 
-        // Expense: Debit - Credit > 0. It reduces NP. So contribution is -(val).
-        // Income: Credit - Debit > 0. val is -(Credit-Debit) < 0. So contribution is -(val) > 0.
-
-        // So in BOTH cases, the contribution to Net Profit is -val.
-        // Let's verify.
-        // Expense of 100. Debit=100. val=100. NP should reduce by 100. -val = -100. Correct.
-        // Income of 100. Credit=100. val=-100. NP should increase by 100. -val = 100. Correct.
-
-        branchNP[bId] += (-val);
-      });
-    }
+    return {
+      totalIncome,
+      totalExpenses,
+      netProfit: totalIncome - totalExpenses,
+      branchData: branchNP,
+      closingStock
+    };
+  } catch (err) {
+    console.error('[getProfitLossData] Error:', err);
+    throw err;
   }
-
-  return {
-    totalIncome,
-    totalExpenses,
-    netProfit: totalIncome - totalExpenses,
-    branchData: branchNP
-  };
 }
 
 async function calculateNetChange(ledgerId, startDate, endDate, branchId) {
-  if (branchId) {
-    const voucherFilter = { status: 'POSTED', branchId: parseInt(branchId) };
+  const branch = parseBranchId(branchId);
+  if (branch) {
+    const voucherFilter = { status: 'POSTED', branchId: branch };
 
     // Period Debit
     const debit = await prisma.journalEntry.aggregate({
@@ -1610,7 +1700,7 @@ async function calculateNetChange(ledgerId, startDate, endDate, branchId) {
       }
     });
 
-    const val = (debit._sum.amount || 0) - (credit._sum.amount || 0);
+    const val = parseFloat(debit._sum.amount || 0) - parseFloat(credit._sum.amount || 0);
     return { total: val, branches: { [branchId]: val } };
   }
 
@@ -1642,6 +1732,7 @@ async function calculateNetChange(ledgerId, startDate, endDate, branchId) {
 }
 
 exports.calculateClosingBalance = async function (ledgerId, asOfDate, branchId) {
+  const branch = parseBranchId(branchId);
   const ledger = await prisma.ledger.findUnique({
     where: { id: ledgerId },
     include: {
@@ -1651,8 +1742,8 @@ exports.calculateClosingBalance = async function (ledgerId, asOfDate, branchId) 
   if (!ledger) return { total: 0, branches: {} };
 
   // If specific branch filter is applied
-  if (branchId) {
-    const bId = parseInt(branchId);
+  if (branch) {
+    const bId = branch;
     const voucherFilter = { status: 'POSTED', branchId: bId };
 
     const debit = await prisma.journalEntry.aggregate({

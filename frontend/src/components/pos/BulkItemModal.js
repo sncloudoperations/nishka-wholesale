@@ -26,11 +26,31 @@ const BulkItemModal = ({
     productOptions,
     aggregatedStock,
     headerData,
+    metalPrices, // Added metalPrices prop
 }) => {
     const { theme } = useTheme();
     const primary = theme?.primaryColor || '#2563eb';
 
+    const [autoRateEnabled, setAutoRateEnabled] = React.useState(true);
+
     if (!isOpen) return null;
+
+    const findMetalRate = (purity) => {
+        if (!purity || !metalPrices || metalPrices.length === 0) return null;
+        const match = metalPrices.find(mp => 
+            mp.purity?.toString().toLowerCase() === purity.toString().toLowerCase()
+        );
+        return match ? match.rate : null;
+    };
+
+    React.useEffect(() => {
+        if (autoRateEnabled && currentItem.purity) {
+            const rate = findMetalRate(currentItem.purity);
+            if (rate) {
+                setCurrentItem(prev => ({ ...prev, specificMetalRate: rate }));
+            }
+        }
+    }, [autoRateEnabled]);
 
     const inStockInfo = currentItem.productName
         ? aggregatedStock?.find(s => s.productName === currentItem.productName)
@@ -47,9 +67,22 @@ const BulkItemModal = ({
                     <h3 className="font-bold text-base flex items-center gap-2" style={{ color: primary }}>
                         <FiPlus /> Add New Item
                     </h3>
-                    <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-400">
-                        <FiX size={18} />
-                    </button>
+                    <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2 bg-white/50 px-3 py-1 rounded-full border border-slate-200">
+                           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">Auto Rate Master</span>
+                           <button 
+                                onClick={() => setAutoRateEnabled(!autoRateEnabled)}
+                                className={`w-8 h-4 rounded-full relative transition-all duration-300 ${autoRateEnabled ? 'bg-primary' : 'bg-slate-300'}`}
+                           >
+                               <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full transition-all duration-300 ${autoRateEnabled ? 'left-4.5' : 'left-0.5'}`}
+                                    style={{ left: autoRateEnabled ? '18px' : '2px' }}
+                               ></div>
+                           </button>
+                        </div>
+                        <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-400">
+                            <FiX size={18} />
+                        </button>
+                    </div>
                 </div>
 
                 {/* Body */}
@@ -79,6 +112,9 @@ const BulkItemModal = ({
                                 
                                 if (opt.type === 'stock') {
                                     const s = opt.data || {};
+                                    const purity = s.purity || '';
+                                    const autoRate = autoRateEnabled ? findMetalRate(purity) : null;
+
                                     setCurrentItem(prev => ({
                                         ...prev,
                                         productId: s.productId || '', 
@@ -97,16 +133,20 @@ const BulkItemModal = ({
                                         stoneCharge: s.hasBarcode ? (s.stoneCharge || '') : '',
                                         makingCharge: s.makingCharge || s.productModels?.[0]?.makingChargePerGram || '',
                                         quantity: 1,
-                                        makingChargePercent: s.productModels?.[0]?.makingChargePercent || s.makingChargePercent || '',
-                                        makingChargePerGram: s.productModels?.[0]?.makingChargePerGram || s.makingChargePerGram || '',
-                                        makingChargeFixed: s.productModels?.[0]?.makingChargeFixed || s.makingChargeFixed || '',
-                                        mrpRate: s.productModels?.[0]?.mrpRate || s.mrpRate || '',
+                                        makingChargePercent: s.makingChargePercent || s.productModels?.[0]?.makingChargePercent || '',
+                                        makingChargePerGram: s.makingChargePerGram || s.productModels?.[0]?.makingChargePerGram || '',
+                                        makingChargeFixed: s.makingChargeFixed || s.productModels?.[0]?.makingChargeFixed || '',
+                                        mrpRate: s.mrpRate || s.productModels?.[0]?.mrpRate || '',
                                         isMrpTaxInclusive: s.productModels?.[0]?.isMrpTaxInclusive ?? true,
-                                        useTouchCalculation: s.productModels?.[0]?.useTouchCalculation ?? true,
-                                        purity: s.purity || '',
+                                        useTouchCalculation: false, // Default to Manual per user request
+                                        purity: purity,
+                                        specificMetalRate: autoRate || prev.specificMetalRate || ''
                                     }));
                                 } else {
                                     const prod = opt.data || {};
+                                    const purity = prod?.purity || '';
+                                    const autoRate = autoRateEnabled ? findMetalRate(purity) : null;
+
                                     setCurrentItem(prev => ({
                                         ...prev,
                                         productId: prod?.id || '', 
@@ -125,8 +165,9 @@ const BulkItemModal = ({
                                         makingChargeFixed: prod?.productModels?.[0]?.makingChargeFixed || '',
                                         mrpRate: prod?.productModels?.[0]?.mrpRate || '',
                                         isMrpTaxInclusive: prod?.productModels?.[0]?.isMrpTaxInclusive ?? true,
-                                        useTouchCalculation: prod?.productModels?.[0]?.useTouchCalculation ?? true,
-                                        purity: prod?.purity || '',
+                                        useTouchCalculation: false, // Default to Manual per user request
+                                        purity: purity,
+                                        specificMetalRate: autoRate || prev.specificMetalRate || ''
                                     }));
                                 }
                             }}
@@ -229,6 +270,13 @@ const BulkItemModal = ({
                                 onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; }}
                             />
                         </Field>
+                        <Field label="Specific Rate">
+                            <input name="specificMetalRate" value={currentItem.specificMetalRate} onChange={handleCurrentItemChange}
+                                className={inputCls} placeholder="Auto/Override"
+                                onFocus={e => { e.target.style.borderColor = primary; e.target.style.boxShadow = `0 0 0 2px ${primary}20`; }}
+                                onBlur={e => { e.target.style.borderColor = '#e2e8f0'; e.target.style.boxShadow = 'none'; }}
+                            />
+                        </Field>
                     </div>
 
                     {/* Row 3: Making Charges */}
@@ -296,7 +344,7 @@ const BulkItemModal = ({
                     <div className="grid grid-cols-6 gap-3 rounded-xl p-3 border"
                         style={{ borderColor: `${primary}20`, backgroundColor: `${primary}06` }}>
                         {[
-                            { label: 'Metal Rate', value: liveItem?.metalRate },
+                            { label: 'Applied Rate', value: liveItem?.metalRate },
                             { label: 'Metal Value', value: liveItem?.metalValue, highlight: true },
                             { label: 'Making Charge', value: liveItem?.mcPerGramValue },
                             { label: 'Taxable', value: liveItem?.finalAmount },

@@ -7,9 +7,16 @@ import api, { getServerUrl } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function VoucherRedemptionModal({ isOpen, onClose, onSave, customerId, branchId, requireApproval = true, boardRate = 0 }) {
+export default function VoucherRedemptionModal({ isOpen, onClose, onSave, customerId, branchId, requireApproval = true, boardRate = 0, appliedRedemptions = { advances: [], schemes: [] } }) {
     const { theme } = useTheme();
     const primary = theme?.primaryColor || '#2563eb';
+
+    const parseSafe = (val) => {
+        if (!val) return 0;
+        if (typeof val === 'number') return val;
+        const sanitized = val.toString().replace(/,/g, '');
+        return parseFloat(sanitized) || 0;
+    };
 
     const [activeTab, setActiveTab] = useState('advances'); // 'advances' | 'schemes'
     const [advances, setAdvances] = useState([]);
@@ -158,7 +165,8 @@ export default function VoucherRedemptionModal({ isOpen, onClose, onSave, custom
                         amount: amt,
                         advanceNumber: adv?.advanceNumber,
                         goldRate: adv?.goldRate || 0,
-                        weight: adv?.goldRate > 0 ? (amt / adv.goldRate) : 0
+                        weight: adv?.goldRate > 0 ? (amt / adv.goldRate) : 0,
+                        purity: adv?.purity
                     };
                 }),
             schemes: Object.entries(selectedRedemptions.schemes).map(([id, data]) => ({
@@ -370,40 +378,47 @@ export default function VoucherRedemptionModal({ isOpen, onClose, onSave, custom
                         </div>
                     ) : activeTab === 'advances' ? (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {advances.map(adv => (
-                                <div key={adv.id} className="bg-white rounded-xl border object-cover shadow-sm p-4 relative overflow-hidden transition-all hover:shadow-md"
-                                     style={{ borderColor: selectedRedemptions.advances[adv.id] > 0 ? primary : '#e2e8f0' }}>
+                                {advances.map(adv => {
+                                    const existingRedemption = appliedRedemptions?.advances?.find(a => a.id === adv.id)?.amount || 0;
+                                    const currentBalance = parseSafe(adv.balanceAmount) - parseSafe(existingRedemption);
                                     
-                                    {selectedRedemptions.advances[adv.id] > 0 && (
-                                        <div className="absolute top-0 right-0 w-16 h-16 overflow-hidden">
-                                            <div className="absolute top-3 -right-6 bg-green-500 text-white text-[8px] font-bold uppercase py-1 px-8 rotate-45 text-center shadow-sm">
-                                                Selected
+                                    return (
+                                        <div key={adv.id} className="bg-white rounded-xl border object-cover shadow-sm p-4 relative overflow-hidden transition-all hover:shadow-md"
+                                             style={{ borderColor: selectedRedemptions.advances[adv.id] > 0 ? primary : '#e2e8f0' }}>
+                                            
+                                            {selectedRedemptions.advances[adv.id] > 0 && (
+                                                <div className="absolute top-0 right-0 w-16 h-16 overflow-hidden">
+                                                    <div className="absolute top-3 -right-6 text-white text-[8px] font-bold uppercase py-1 px-8 rotate-45 text-center shadow-sm"
+                                                         style={{ backgroundColor: primary }}>
+                                                        Selected
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            <div className="flex justify-between items-start mb-2">
+                                                <div>
+                                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">#{adv.advanceNumber}</p>
+                                                    <p className="text-sm font-black text-slate-800">{new Date(adv.advanceDate).toLocaleDateString()}</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Balance</p>
+                                                    <p className="text-sm font-black text-green-600">₹{currentBalance.toLocaleString()}</p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    )}
 
-                                    <div className="flex justify-between items-start mb-2">
-                                        <div>
-                                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">#{adv.advanceNumber}</p>
-                                            <p className="text-sm font-black text-slate-800">{new Date(adv.advanceDate).toLocaleDateString()}</p>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Balance</p>
-                                            <p className="text-sm font-black text-green-600">₹{parseFloat(adv.balanceAmount).toLocaleString()}</p>
-                                        </div>
-                                    </div>
-
-                                    {/* Amount Details Layer */}
-                                    <div className="grid grid-cols-2 gap-2 mb-3 bg-slate-50/50 p-2 rounded-lg border border-slate-100 border-dashed">
-                                        <div>
-                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Original Paid</p>
-                                            <p className="text-[10px] font-bold text-slate-600">₹{parseFloat(adv.paidAmount || 0).toLocaleString()}</p>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Already Settled</p>
-                                            <p className="text-[10px] font-bold text-slate-600">₹{(parseFloat(adv.paidAmount || 0) - parseFloat(adv.balanceAmount)).toLocaleString()}</p>
-                                        </div>
-                                    </div>
+                                            {/* Amount Details Layer */}
+                                            <div className="grid grid-cols-2 gap-2 mb-3 bg-slate-50/50 p-2 rounded-lg border border-slate-100 border-dashed">
+                                                <div>
+                                                    <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Original Paid</p>
+                                                    <p className="text-[10px] font-bold text-slate-600">₹{parseFloat(adv.paidAmount || 0).toLocaleString()}</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Already Settled</p>
+                                                    <p className="text-[10px] font-bold text-slate-600">
+                                                        ₹{(parseSafe(adv.paidAmount) - currentBalance + parseSafe(selectedRedemptions.advances[adv.id])).toLocaleString()}
+                                                    </p>
+                                                </div>
+                                            </div>
 
                                     <div className="flex justify-between items-center mb-3">
                                         <div>
@@ -432,34 +447,39 @@ export default function VoucherRedemptionModal({ isOpen, onClose, onSave, custom
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex-1 relative">
-                                            <input 
-                                                type="number" 
-                                                value={selectedRedemptions.advances[adv.id] || ''}
-                                                onChange={(e) => {
-                                                    const val = parseFloat(e.target.value || 0);
-                                                    if (val > parseFloat(adv.balanceAmount)) {
-                                                        toast.error(`Amount cannot exceed balance of ₹${adv.balanceAmount}`);
-                                                        handleAdvanceChange(adv.id, adv.balanceAmount, adv.balanceAmount);
-                                                    } else {
-                                                        handleAdvanceChange(adv.id, e.target.value, adv.balanceAmount);
-                                                    }
-                                                }}
-                                                placeholder="Enter Amount"
-                                                className={`w-full border rounded-lg px-3 py-2 text-sm font-bold focus:ring-2 outline-none transition-all placeholder:font-medium placeholder:text-slate-300 ${selectedRedemptions.advances[adv.id] > 0 ? 'border-green-300 bg-green-50/30' : 'border-slate-200'}`}
-                                                style={{ '--tw-ring-color': `${primary}40` }}
-                                            />
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex-1 relative">
+                                                    <input 
+                                                        type="number" 
+                                                        value={selectedRedemptions.advances[adv.id] || ''}
+                                                        onChange={(e) => {
+                                                            const val = parseFloat(e.target.value || 0);
+                                                            if (val > currentBalance) {
+                                                                toast.error(`Amount cannot exceed balance of ₹${currentBalance}`);
+                                                                handleAdvanceChange(adv.id, currentBalance, currentBalance);
+                                                            } else {
+                                                                handleAdvanceChange(adv.id, e.target.value, currentBalance);
+                                                            }
+                                                        }}
+                                                        placeholder="Enter Amount"
+                                                        className={`w-full border rounded-lg px-3 py-2 text-sm font-bold focus:ring-2 outline-none transition-all placeholder:font-medium placeholder:text-slate-300 ${selectedRedemptions.advances[adv.id] > 0 ? '' : 'border-slate-200'}`}
+                                                        style={{ 
+                                                            '--tw-ring-color': `${primary}40`,
+                                                            borderColor: selectedRedemptions.advances[adv.id] > 0 ? primary : undefined,
+                                                            backgroundColor: selectedRedemptions.advances[adv.id] > 0 ? `${primary}08` : undefined
+                                                        }}
+                                                    />
+                                                </div>
+                                                <button 
+                                                    onClick={() => handleAdvanceChange(adv.id, currentBalance, currentBalance)}
+                                                    className="px-3 py-2 text-[9px] font-black uppercase tracking-wider rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 transition-colors"
+                                                >
+                                                    Full
+                                                </button>
+                                            </div>
                                         </div>
-                                        <button 
-                                            onClick={() => handleAdvanceChange(adv.id, adv.balanceAmount, adv.balanceAmount)}
-                                            className="px-3 py-2 text-[9px] font-black uppercase tracking-wider rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 transition-colors"
-                                        >
-                                            Full
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
+                                    );
+                                })}
                             {advances.length === 0 && (
                                 <div className="col-span-full py-12 flex flex-col items-center justify-center text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl">
                                     <FaPiggyBank size={32} className="mb-3 text-slate-300" />

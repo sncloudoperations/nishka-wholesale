@@ -198,9 +198,8 @@ export default function ReceiptVoucher() {
         (l.name.toLowerCase().includes('cash') || l.name.toLowerCase().includes('bank') || l.name.toLowerCase().includes('paytm') || l.name.toLowerCase().includes('upi'))
     );
 
-    const incomeLedgers = ledgers.filter(l =>
-        l.group?.groupType === 'INCOME' || l.group?.name === 'Sundry Debtors' || l.group?.name === 'Current Assets'
-    );
+    // Show ALL ledgers for the party/income side to ensure nothing is hidden
+    const incomeLedgers = ledgers;
 
     const isGlobal = user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE');
 
@@ -417,25 +416,25 @@ export default function ReceiptVoucher() {
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-slate-50 border-b border-slate-200">
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Date</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Branch</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[15%]">Voucher No</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[40%]">Transaction Path</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount Received</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[10%]">Actions</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[12%]">Date</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[10%]">Branch</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[15%] text-center">Voucher No</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[38%]">Transaction Detail</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount (₹)</th>
+                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-center w-[10%]">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {historyLoading ? (
                                         <tr>
-                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400">
-                                                <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent mx-auto mb-3"></div>
-                                                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Syncing Registry...</span>
+                                            <td colSpan="6" className="px-6 py-16 text-center text-slate-400">
+                                                <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent mx-auto mb-4"></div>
+                                                <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Syncing Registry...</span>
                                             </td>
                                         </tr>
                                     ) : vouchers.length === 0 ? (
                                         <tr>
-                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
+                                            <td colSpan="6" className="px-6 py-16 text-center text-slate-400 font-bold uppercase tracking-widest text-xs">
                                                 No receipt history detected
                                             </td>
                                         </tr>
@@ -447,44 +446,46 @@ export default function ReceiptVoucher() {
                                                 <tr key={v.id} className="hover:bg-slate-50/50 transition-colors group">
                                                     <td className="px-6 py-4">
                                                         <div className="flex flex-col">
-                                                            <span className="text-sm font-semibold text-slate-800 tracking-tight">
+                                                            <span className="text-sm font-bold text-slate-800 tracking-tight">
                                                                 {new Date(v.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                                                             </span>
-                                                            <span className="text-[10px] font-medium text-slate-400 uppercase">
-                                                                {v.reference || '-'}
+                                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
+                                                                REF: {v.reference || '-'}
                                                             </span>
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4">
-                                                        <span className="text-sm font-bold text-slate-700">{v.branch?.name || '-'}</span>
+                                                        <span className="text-sm font-semibold text-slate-600 outline-none">{v.branch?.name || '-'}</span>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-center">
+                                                        <span className="text-sm font-bold text-slate-900 font-mono bg-slate-100 px-2 py-1 rounded border border-slate-200">{v.voucherNumber}</span>
                                                     </td>
                                                     <td className="px-6 py-4">
-                                                        <span className="text-sm font-bold text-slate-900">{v.voucherNumber}</span>
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="flex flex-col gap-1">
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-primary-light/10 text-primary border border-primary/20 uppercase tracking-tighter">Debit:</span>
-                                                                <span className="text-[11px] font-bold text-slate-700">{debitEntry?.debitLedger?.name || 'Unknown'}</span>
+                                                        <div className="flex flex-col gap-2">
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary-light/10 text-primary border border-primary/20 uppercase tracking-wider w-12 text-center">DEBIT</span>
+                                                                <span className="text-sm font-bold text-slate-800">{debitEntry?.debitLedger?.name || 'Unknown'}</span>
                                                             </div>
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-50 text-red-600 border border-red-100 uppercase tracking-tighter">Credit:</span>
-                                                                <span className="text-[11px] font-bold text-slate-700">{creditEntry?.creditLedger?.name || 'Unknown'}</span>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-100 uppercase tracking-wider w-12 text-center">CREDIT</span>
+                                                                <span className="text-sm font-bold text-slate-800">{creditEntry?.creditLedger?.name || 'Unknown'}</span>
                                                             </div>
-                                                            <p className="text-[10px] font-medium text-slate-500 italic truncate max-w-sm mt-1" title={v.narration}>
-                                                                {v.narration}
-                                                            </p>
+                                                            {v.narration && (
+                                                                <p className="text-[11px] font-medium text-slate-500 italic truncate max-w-sm mt-1 bg-slate-50 p-1 rounded" title={v.narration}>
+                                                                    "{v.narration}"
+                                                                </p>
+                                                            )}
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4 text-right">
-                                                        <div className="flex flex-col items-end">
-                                                            <span className="text-sm font-bold text-slate-900 tabular-nums">
-                                                                ₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                        <div className="flex flex-col items-end gap-1.5">
+                                                            <span className="text-base font-bold text-slate-900 font-mono tracking-tight">
+                                                                ₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                             </span>
                                                             {v.status === 'CANCELLED' ? (
-                                                                <span className="mt-1 px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-[8px] font-bold uppercase tracking-widest ring-1 ring-red-200">Reversed</span>
+                                                                <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold uppercase tracking-widest border border-red-200">Reversed</span>
                                                             ) : (
-                                                                <span className="mt-1 px-1.5 py-0.5 rounded bg-primary-light text-primary text-[8px] font-bold uppercase tracking-widest ring-1 ring-primary/20">Received</span>
+                                                                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold uppercase tracking-widest border border-emerald-200">Received</span>
                                                             )}
                                                         </div>
                                                     </td>

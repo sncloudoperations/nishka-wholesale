@@ -334,93 +334,97 @@ export default function ChartOfAccounts() {
             {loading ? (
                 <div className="text-center py-12 text-slate-400">Loading...</div>
             ) : (
-                <div className="card shadow-md border border-slate-200">
-                    <div className="table-container">
+                <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div className="overflow-x-auto">
                         <table className="table-modern">
                             <thead>
                                 <tr>
-                                    <th style={{ width: '4%' }}>#</th>
-                                    <th style={{ width: '26%' }}>Ledger Name</th>
-                                    <th style={{ width: '18%' }}>Group</th>
-                                    <th style={{ width: '10%' }}>Type</th>
-                                    <th className="text-right" style={{ width: '13%' }}>Opening Balance</th>
-                                    <th className="text-right" style={{ width: '13%' }}>Current Balance</th>
-                                    <th className="text-center" style={{ width: '6%' }}>Dr/Cr</th>
-                                    <th className="text-center" style={{ width: '10%' }}>Actions</th>
+                                    <th style={{ width: '5%' }} className="text-center px-4">#</th>
+                                    <th style={{ width: '25%' }} className="px-4">Ledger Name</th>
+                                    <th style={{ width: '18%' }} className="px-4">Group</th>
+                                    <th style={{ width: '10%' }} className="text-center px-4">Type</th>
+                                    <th className="text-right px-4" style={{ width: '13%' }}>Opening Balance</th>
+                                    <th className="text-right px-4" style={{ width: '13%' }}>Current Balance</th>
+                                    <th className="text-center px-4" style={{ width: '6%' }}>Dr/Cr</th>
+                                    <th className="text-center px-4" style={{ width: '10%' }}>Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {filteredLedgers.length === 0 ? (
                                     <tr>
-                                        <td colSpan="8" className="text-center py-8 text-slate-400">
-                                            No ledgers found
+                                        <td colSpan="8" className="text-center py-12 text-slate-400 font-medium">
+                                            No ledgers found for "{searchTerm}"
                                         </td>
                                     </tr>
                                 ) : (
                                     filteredLedgers.map((ledger, index) => (
-                                        <tr key={ledger.id}>
-                                            <td className="text-slate-500">
+                                        <tr key={ledger.id} className="hover:bg-slate-50/50 transition-colors">
+                                            <td className="text-center text-slate-400 font-medium px-4">
                                                 {index + 1}
                                             </td>
-                                            <td className="font-semibold text-slate-800">
-                                                {ledger.name}
-                                                {ledger.description && (
-                                                    <div className="text-[10px] text-slate-500 font-normal mt-0">
-                                                        {ledger.description}
-                                                    </div>
-                                                )}
+                                            <td className="font-bold text-slate-800 px-4">
+                                                <div className="flex flex-col">
+                                                    <span>{ledger.name}</span>
+                                                    {ledger.description && (
+                                                        <span className="text-[10px] text-slate-400 font-normal mt-0.5 line-clamp-1">
+                                                            {ledger.description}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </td>
-                                            <td className="text-slate-600">
+                                            <td className="text-slate-600 px-4">
                                                 {ledger.group?.parent ? (
                                                     <div className="flex flex-col">
-                                                        <span className="font-medium">{ledger.group.name}</span>
-                                                        <span className="text-[10px] text-slate-400">{ledger.group.parent.name}</span>
+                                                        <span className="font-semibold text-slate-700">{ledger.group.name}</span>
+                                                        <span className="text-[10px] text-slate-400 uppercase tracking-wider">{ledger.group.parent.name}</span>
                                                     </div>
                                                 ) : (
-                                                    ledger.group?.name || '-'
+                                                    <span className="font-semibold text-slate-700">{ledger.group?.name || '-'}</span>
                                                 )}
                                             </td>
-                                            <td>
-                                                <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${ledger.group?.groupType === 'ASSETS' ? 'bg-blue-50 text-blue-700 border border-blue-100' :
+                                            <td className="text-center px-4">
+                                                <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                    ledger.group?.groupType === 'ASSETS' ? 'bg-blue-50 text-blue-700 border border-blue-100' :
                                                     ledger.group?.groupType === 'LIABILITIES' ? 'bg-red-50 text-red-700 border border-red-100' :
-                                                        ledger.group?.groupType === 'EQUITY' ? 'bg-purple-50 text-purple-700 border border-purple-100' :
-                                                            ledger.group?.groupType === 'INCOME' ? 'bg-primary-light/10 text-primary border border-primary/20' :
-                                                                ledger.group?.groupType === 'EXPENSES' ? 'bg-orange-50 text-orange-700 border border-orange-100' :
-                                                                    'bg-slate-50 text-slate-700'
-                                                    }`}>
+                                                    ledger.group?.groupType === 'EQUITY' ? 'bg-purple-50 text-purple-700 border border-purple-100' :
+                                                    ledger.group?.groupType === 'INCOME' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
+                                                    ledger.group?.groupType === 'EXPENSES' ? 'bg-orange-50 text-orange-700 border border-orange-100' :
+                                                    'bg-slate-50 text-slate-600 border border-slate-200'
+                                                }`}>
                                                     {ledger.group?.groupType || '-'}
                                                 </span>
                                             </td>
-                                            <td className="text-right font-mono text-slate-700">
+                                            <td className="text-right font-mono text-slate-600 font-medium px-4">
                                                 ₹{parseFloat(ledger.openingBalance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </td>
-                                            <td className="text-right font-mono font-semibold">
-                                                <span className={parseFloat(ledger.currentBalance || 0) >= 0 ? 'text-primary' : 'text-red-600'}>
+                                            <td className="text-right font-mono px-4">
+                                                <span className={`font-bold ${parseFloat(ledger.currentBalance || 0) >= 0 ? 'text-primary' : 'text-rose-600'}`}>
                                                     ₹{parseFloat(ledger.currentBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                 </span>
                                             </td>
-                                            <td className="text-center">
-                                                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${ledger.balanceType === 'DEBIT'
-                                                    ? 'bg-blue-50 text-blue-700 border border-blue-100'
-                                                    : 'bg-green-50 text-green-700 border border-green-100'
-                                                    }`}>
+                                            <td className="text-center px-4">
+                                                <span className={`inline-flex items-center justify-center w-6 h-6 rounded text-[10px] font-bold ${
+                                                    ledger.balanceType === 'DEBIT'
+                                                        ? 'bg-blue-50 text-blue-700 border border-blue-100'
+                                                        : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                                                }`}>
                                                     {ledger.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}
                                                 </span>
                                             </td>
-                                            <td className="text-center">
-                                                <div className="flex items-center justify-center gap-2">
+                                            <td className="text-center px-4">
+                                                <div className="flex items-center justify-center gap-1.5">
                                                     <button
                                                         onClick={() => handleEdit(ledger)}
-                                                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-                                                        title="Edit"
+                                                        className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                                                        title="Edit Ledger"
                                                     >
                                                         <FiEdit2 size={14} />
                                                     </button>
                                                     {!ledger.isSystem && (
                                                         <button
                                                             onClick={() => handleDelete(ledger.id)}
-                                                            className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-                                                            title="Delete"
+                                                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+                                                            title="Delete Ledger"
                                                         >
                                                             <FiTrash2 size={14} />
                                                         </button>
@@ -435,22 +439,24 @@ export default function ChartOfAccounts() {
                     </div>
 
                     {/* Summary Footer */}
-                    <div className="bg-slate-50 border-t border-slate-300 px-4 py-3 flex justify-between items-center">
-                        <div className="text-sm text-slate-600">
-                            Showing <span className="font-semibold">{filteredLedgers.length}</span> of <span className="font-semibold">{ledgers.length}</span> ledgers
+                    <div className="bg-slate-50/80 border-t border-slate-200 px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            Showing <span className="text-slate-800">{filteredLedgers.length}</span> of <span className="text-slate-800">{ledgers.length}</span> ledgers
                         </div>
-                        <div className="flex gap-6 text-sm">
-                            <div>
-                                <span className="text-slate-500">Total Opening Balance: </span>
-                                <span className="font-bold text-slate-800">
+                        <div className="flex flex-wrap justify-center md:justify-end gap-x-8 gap-y-2">
+                            <div className="flex items-center gap-3">
+                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-tight">Total Opening</span>
+                                <span className="font-mono text-sm font-bold text-slate-700">
                                     ₹{ledgers.reduce((sum, l) => sum + parseFloat(l.openingBalance), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </span>
                             </div>
-                            <div>
-                                <span className="text-slate-500">Total Current Balance: </span>
-                                <span className="font-bold text-primary">
-                                    ₹{ledgers.reduce((sum, l) => sum + parseFloat(l.currentBalance || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                </span>
+                            <div className="flex items-center gap-3">
+                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-tight">Total Current</span>
+                                <div className="bg-primary/5 px-3 py-1 rounded-lg border border-primary/10">
+                                    <span className="font-mono text-sm font-bold text-primary">
+                                        ₹{ledgers.reduce((sum, l) => sum + parseFloat(l.currentBalance || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>

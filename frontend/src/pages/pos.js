@@ -52,6 +52,7 @@ export default function NewPOS() {
     const [branches, setBranches] = useState([]);
     const [transactionTypes, setTransactionTypes] = useState([]);
     const [products, setProducts] = useState([]);
+    const [metalPrices, setMetalPrices] = useState([]);
     const [headerCollapsed, setHeaderCollapsed] = useState(false);
 
     // Bill Header Data
@@ -295,13 +296,14 @@ export default function NewPOS() {
                 console.log("POS: Starting to fetch master data...");
                 console.log("POS: API Base URL:", api.defaults.baseURL);
 
-                const [custRes, userRes, branchRes, typeRes, prodRes, companyRes] = await Promise.all([
+                const [custRes, userRes, branchRes, typeRes, prodRes, companyRes, metalPriceRes] = await Promise.all([
                     api.get('/customers?global=true').then(r => { console.log("POS: Customers loaded globally"); return r; }),
                     api.get('/users?role=salesman').then(r => { console.log("POS: Salesmen loaded"); return r; }),
                     api.get('/branches').then(r => { console.log("POS: Branches loaded"); return r; }),
                     api.get('/new-pos/transaction-types').then(r => { console.log("POS: Transaction Types loaded"); return r; }),
                     api.get('/products').then(r => { console.log("POS: Products loaded"); return r; }),
-                    api.get('/company').then(r => { console.log("POS: Company loaded"); return r; })
+                    api.get('/company').then(r => { console.log("POS: Company loaded"); return r; }),
+                    api.get('/metal-prices').then(r => { console.log("POS: Metal Prices loaded"); return r; })
                 ]);
                 console.log("POS: All master data loaded successfully");
 
@@ -313,6 +315,7 @@ export default function NewPOS() {
                 setProducts(prodRes.data);
                 const companyData = companyRes.data;
                 setCompany(companyData);
+                setMetalPrices(metalPriceRes.data || []);
 
                 // Pre-fill boardRate and conv from company settings if empty
                 setHeaderData(prev => ({
@@ -827,6 +830,47 @@ export default function NewPOS() {
 
         // Focus back to start
         if (barcodeInputRef.current) barcodeInputRef.current.focus();
+
+        // Silent Auto-Save to backend for "Perfect Stock Tracking"
+        handleAutoSave([{
+            ...liveItem,
+            product: products.find(p => p.id === liveItem.productId)
+        }, ...items]);
+    };
+
+    const isAutoSaving = useRef(false);
+    const handleAutoSave = async (updatedItems) => {
+        // Only auto-save if we have a customer and salesman (basic requirements for Draft)
+        if (!headerData.customerId || !headerData.salesmanId || updatedItems.length === 0) return;
+        if (isAutoSaving.current) return;
+
+        try {
+            isAutoSaving.current = true;
+            const payload = {
+                ...headerData,
+                items: updatedItems,
+                status: 'DRAFT',
+                id: headerData.id,
+                otherCharges: otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0),
+                otherChargeDetails: otherCharges,
+                oldGoldData: oldGoldItems,
+                oldGoldAmount: totals.oldGoldAmount
+            };
+
+            const res = await api.post('/new-pos/sales', payload);
+            
+            // Update the local ID so subsequent auto-saves (or manual saves) update the same record
+            if (!headerData.id && res.data.id) {
+                setHeaderData(prev => ({ ...prev, id: res.data.id }));
+            }
+            
+            // Refresh stock to reflect the "Global Hold"
+            fetchNonBarcodeStock(headerData.branchId);
+        } catch (error) {
+            console.error("Auto-save failed:", error);
+        } finally {
+            isAutoSaving.current = false;
+        }
     };
 
     const handleGridItemChange = (index, e) => {
@@ -874,7 +918,9 @@ export default function NewPOS() {
                 stoneCharge: calc.stoneCharge
             };
 
-            return newItems;
+            const finalItems = newItems;
+            handleAutoSave(finalItems);
+            return finalItems;
         });
     };
 
@@ -888,7 +934,9 @@ export default function NewPOS() {
                 console.error("Failed to unlock barcode:", item.barcode, err);
             }
         }
-        setItems(prev => prev.filter((_, i) => i !== index));
+        const updatedItems = items.filter((_, i) => i !== index);
+        setItems(updatedItems);
+        handleAutoSave(updatedItems);
     };
 
     const handleRemoveOtherCharge = (index) => {
@@ -948,9 +996,11 @@ export default function NewPOS() {
                 customerAddress: '',
                 customerCity: '',
                 customerGstin: '',
-                id: null // Reset ID
+                id: null // Reset ID for new session
             }));
             lastLoadedId.current = null;
+            // Refresh stock data
+            fetchNonBarcodeStock(headerData.branchId);
         } catch (error) {
             console.error(error);
             toast.error(error.response?.data?.error || "Save Failed");
@@ -1129,7 +1179,11 @@ export default function NewPOS() {
                     barcode: data.barcodeNo
                 };
 
-                setItems(prev => [...prev, newItem]);
+                setItems(prev => {
+                    const updated = [...prev, newItem];
+                    handleAutoSave(updated);
+                    return updated;
+                });
                 e.target.value = '';
                 toast.success("Item Added");
 
@@ -2185,6 +2239,7 @@ export default function NewPOS() {
                     productOptions={productOptions}
                     aggregatedStock={aggregatedStock}
                     headerData={headerData}
+                    metalPrices={metalPrices}
                 />
             )}
         </div >
