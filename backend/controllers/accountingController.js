@@ -1100,7 +1100,8 @@ exports.getVouchers = async (req, res) => {
           include: {
             ledger: true
           }
-        }
+        },
+        branch: true
       },
       orderBy: { date: 'desc' }
     });
@@ -1136,7 +1137,8 @@ exports.getVoucher = async (req, res) => {
           include: {
             ledger: true
           }
-        }
+        },
+        branch: true
       }
     });
 

@@ -120,7 +120,7 @@ model Branch {
   insuranceLimit            Decimal?              @default(0) @db.Decimal(15, 2)
   barcodePrinter            String?
   insuranceLogoUrl          String?
-  planetTaxEnabled          Boolean?              @default(false)
+  planetTaxEnabled          Boolean               @default(false)
   oldAutoCalculation        Boolean?              @default(false)
   settlementApproval        Boolean               @default(true)
   

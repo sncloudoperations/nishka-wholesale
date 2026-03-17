@@ -86,7 +86,7 @@ export default function ProfitLoss() {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [dateRange, setDateRange] = useState({
-        startDate: '',
+        startDate: new Date().toISOString().split('T')[0],
         endDate: new Date().toISOString().split('T')[0]
     });
     const [branches, setBranches] = useState([]);

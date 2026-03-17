@@ -1,3 +1,6 @@
 backend/logs/
 backend/uploads/
 node_modules/
+node_modules/
+generated/
+.prisma/

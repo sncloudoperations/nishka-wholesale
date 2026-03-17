@@ -23,8 +23,7 @@ export default function LedgerReport() {
     const [user, setUser] = useState(null);
 
     // Date Filtering (Default to current month)
-    const date = new Date();
-    const [startDate, setStartDate] = useState(new Date(date.getFullYear(), date.getMonth(), 1).toISOString().split('T')[0]);
+    const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
     const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
 
     useEffect(() => {

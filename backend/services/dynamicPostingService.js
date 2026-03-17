@@ -159,7 +159,7 @@ async function postTransaction(tx, transactionType, data, userId, reference = ''
         'RECEIPT': 'RECEIPT',
         'EXPENSE': 'PAYMENT',
         'VENDOR_INVOICE': 'VENDOR_INVOICE',
-        'CUSTOMER_ADVANCE': 'RECEIPT',
+        'CUSTOMER_ADVANCE': 'JOURNAL',
         'CUSTOMER_ADVANCE_RECEIPT': 'RECEIPT'
     };
     const voucherType = vTypeMap[transactionType] || 'JOURNAL';
@@ -173,6 +173,7 @@ async function postTransaction(tx, transactionType, data, userId, reference = ''
             narration: narration || `Auto-posted ${transactionType} #${reference}`,
             reference: reference,
             createdBy: userId || 1,
+            branchId: data.branchId || null,
             entries: {
                 create: entries.map(e => ({
                     debitLedgerId: e.side === 'DEBIT' ? e.ledgerId : null,

@@ -109,8 +109,8 @@ export default function ReceivablesReport() {
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [dateRange, setDateRange] = useState({
-        startDate: '',
-        endDate: ''
+        startDate: new Date().toISOString().split('T')[0],
+        endDate: new Date().toISOString().split('T')[0]
     });
     const [branches, setBranches] = useState([]);
     const [selectedBranch, setSelectedBranch] = useState('');
