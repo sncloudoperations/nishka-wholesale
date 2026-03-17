@@ -121,7 +121,7 @@ model Branch {
   barcodePrinter            String?
   insuranceLogoUrl          String?
   planetTaxEnabled          Boolean               @default(false)
-  oldAutoCalculation        Boolean?              @default(false)
+  oldAutoCalculation        Boolean               @default(false)
   settlementApproval        Boolean               @default(true)
   
   calculationProfile        CalculationProfile?   @relation(fields: [calculationProfileId], references: [id])

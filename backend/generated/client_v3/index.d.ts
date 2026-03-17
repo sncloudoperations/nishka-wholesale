@@ -20919,7 +20919,7 @@ export namespace Prisma {
     barcodePrinter: string | null
     insuranceLogoUrl: string | null
     planetTaxEnabled: boolean
-    oldAutoCalculation: boolean | null
+    oldAutoCalculation: boolean
     settlementApproval: boolean
     _count: BranchCountAggregateOutputType | null
     _avg: BranchAvgAggregateOutputType | null
@@ -21239,7 +21239,7 @@ export namespace Prisma {
       barcodePrinter: string | null
       insuranceLogoUrl: string | null
       planetTaxEnabled: boolean
-      oldAutoCalculation: boolean | null
+      oldAutoCalculation: boolean
       settlementApproval: boolean
     }, ExtArgs["result"]["branch"]>
     composites: {}
@@ -195708,7 +195708,7 @@ export namespace Prisma {
     barcodePrinter?: StringNullableFilter<"Branch"> | string | null
     insuranceLogoUrl?: StringNullableFilter<"Branch"> | string | null
     planetTaxEnabled?: BoolFilter<"Branch"> | boolean
-    oldAutoCalculation?: BoolNullableFilter<"Branch"> | boolean | null
+    oldAutoCalculation?: BoolFilter<"Branch"> | boolean
     settlementApproval?: BoolFilter<"Branch"> | boolean
     calculationProfile?: XOR<CalculationProfileNullableRelationFilter, CalculationProfileWhereInput> | null
     advancePlans?: AdvancePlanMasterListRelationFilter
@@ -195805,7 +195805,7 @@ export namespace Prisma {
     barcodePrinter?: SortOrderInput | SortOrder
     insuranceLogoUrl?: SortOrderInput | SortOrder
     planetTaxEnabled?: SortOrder
-    oldAutoCalculation?: SortOrderInput | SortOrder
+    oldAutoCalculation?: SortOrder
     settlementApproval?: SortOrder
     calculationProfile?: CalculationProfileOrderByWithRelationInput
     advancePlans?: AdvancePlanMasterOrderByRelationAggregateInput
@@ -195905,7 +195905,7 @@ export namespace Prisma {
     barcodePrinter?: StringNullableFilter<"Branch"> | string | null
     insuranceLogoUrl?: StringNullableFilter<"Branch"> | string | null
     planetTaxEnabled?: BoolFilter<"Branch"> | boolean
-    oldAutoCalculation?: BoolNullableFilter<"Branch"> | boolean | null
+    oldAutoCalculation?: BoolFilter<"Branch"> | boolean
     settlementApproval?: BoolFilter<"Branch"> | boolean
     calculationProfile?: XOR<CalculationProfileNullableRelationFilter, CalculationProfileWhereInput> | null
     advancePlans?: AdvancePlanMasterListRelationFilter
@@ -196002,7 +196002,7 @@ export namespace Prisma {
     barcodePrinter?: SortOrderInput | SortOrder
     insuranceLogoUrl?: SortOrderInput | SortOrder
     planetTaxEnabled?: SortOrder
-    oldAutoCalculation?: SortOrderInput | SortOrder
+    oldAutoCalculation?: SortOrder
     settlementApproval?: SortOrder
     _count?: BranchCountOrderByAggregateInput
     _avg?: BranchAvgOrderByAggregateInput
@@ -196043,7 +196043,7 @@ export namespace Prisma {
     barcodePrinter?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     insuranceLogoUrl?: StringNullableWithAggregatesFilter<"Branch"> | string | null
     planetTaxEnabled?: BoolWithAggregatesFilter<"Branch"> | boolean
-    oldAutoCalculation?: BoolNullableWithAggregatesFilter<"Branch"> | boolean | null
+    oldAutoCalculation?: BoolWithAggregatesFilter<"Branch"> | boolean
     settlementApproval?: BoolWithAggregatesFilter<"Branch"> | boolean
   }
 
@@ -213112,7 +213112,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -213209,7 +213209,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -213299,7 +213299,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -213396,7 +213396,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -213490,7 +213490,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
   }
 
@@ -213519,7 +213519,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -213552,7 +213552,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -232772,11 +232772,6 @@ export namespace Prisma {
     not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
   }
 
-  export type BoolNullableFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
-  }
-
   export type CalculationProfileNullableRelationFilter = {
     is?: CalculationProfileWhereInput | null
     isNot?: CalculationProfileWhereInput | null
@@ -233184,14 +233179,6 @@ export namespace Prisma {
     _sum?: NestedDecimalNullableFilter<$PrismaModel>
     _min?: NestedDecimalNullableFilter<$PrismaModel>
     _max?: NestedDecimalNullableFilter<$PrismaModel>
-  }
-
-  export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedBoolNullableFilter<$PrismaModel>
-    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
   export type ModuleFormulaListRelationFilter = {
@@ -236080,6 +236067,11 @@ export namespace Prisma {
     basicSalary?: SortOrder
   }
 
+  export type BoolNullableFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
+  }
+
   export type BiometricMachineCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
@@ -236129,6 +236121,14 @@ export namespace Prisma {
     id?: SortOrder
     port?: SortOrder
     branchId?: SortOrder
+  }
+
+  export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedBoolNullableFilter<$PrismaModel>
+    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
   export type BiometricMachineRelationFilter = {
@@ -248583,10 +248583,6 @@ export namespace Prisma {
     divide?: Decimal | DecimalJsLike | number | string
   }
 
-  export type NullableBoolFieldUpdateOperationsInput = {
-    set?: boolean | null
-  }
-
   export type CalculationProfileUpdateOneWithoutBranchesNestedInput = {
     create?: XOR<CalculationProfileCreateWithoutBranchesInput, CalculationProfileUncheckedCreateWithoutBranchesInput>
     connectOrCreate?: CalculationProfileCreateOrConnectWithoutBranchesInput
@@ -254509,6 +254505,10 @@ export namespace Prisma {
     connectOrCreate?: BiometricLogCreateOrConnectWithoutMachineInput | BiometricLogCreateOrConnectWithoutMachineInput[]
     createMany?: BiometricLogCreateManyMachineInputEnvelope
     connect?: BiometricLogWhereUniqueInput | BiometricLogWhereUniqueInput[]
+  }
+
+  export type NullableBoolFieldUpdateOperationsInput = {
+    set?: boolean | null
   }
 
   export type BiometricLogUpdateManyWithoutMachineNestedInput = {
@@ -262500,11 +262500,6 @@ export namespace Prisma {
     not?: NestedDecimalNullableFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string | null
   }
 
-  export type NestedBoolNullableFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
-  }
-
   export type NestedDecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel> | null
     in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel> | null
@@ -262519,14 +262514,6 @@ export namespace Prisma {
     _sum?: NestedDecimalNullableFilter<$PrismaModel>
     _min?: NestedDecimalNullableFilter<$PrismaModel>
     _max?: NestedDecimalNullableFilter<$PrismaModel>
-  }
-
-  export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedBoolNullableFilter<$PrismaModel>
-    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
   export type NestedJsonFilter<$PrismaModel = never> = 
     | PatchUndefined<
@@ -262565,6 +262552,19 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
+  }
+
+  export type NestedBoolNullableFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
+  }
+
+  export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
+    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedBoolNullableFilter<$PrismaModel>
+    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
   export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -264518,7 +264518,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -264614,7 +264614,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -266851,7 +266851,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -266947,7 +266947,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -272568,7 +272568,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -272663,7 +272663,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -272814,7 +272814,7 @@ export namespace Prisma {
     barcodePrinter?: StringNullableFilter<"Branch"> | string | null
     insuranceLogoUrl?: StringNullableFilter<"Branch"> | string | null
     planetTaxEnabled?: BoolFilter<"Branch"> | boolean
-    oldAutoCalculation?: BoolNullableFilter<"Branch"> | boolean | null
+    oldAutoCalculation?: BoolFilter<"Branch"> | boolean
     settlementApproval?: BoolFilter<"Branch"> | boolean
   }
 
@@ -272897,7 +272897,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -272993,7 +272993,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -273087,7 +273087,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -273183,7 +273183,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -273311,7 +273311,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -273407,7 +273407,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -273507,7 +273507,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -273603,7 +273603,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -274458,7 +274458,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -274554,7 +274554,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -275449,7 +275449,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -275545,7 +275545,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -276982,7 +276982,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -277078,7 +277078,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -277832,7 +277832,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -277928,7 +277928,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -279002,7 +279002,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -279098,7 +279098,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -280094,7 +280094,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -280190,7 +280190,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -280423,7 +280423,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -280519,7 +280519,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -280853,7 +280853,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -280949,7 +280949,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -281298,7 +281298,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -281394,7 +281394,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -282759,7 +282759,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -282855,7 +282855,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -283452,7 +283452,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -283548,7 +283548,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -286027,7 +286027,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -286123,7 +286123,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -286556,7 +286556,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -286652,7 +286652,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -286741,7 +286741,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -286837,7 +286837,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -286942,7 +286942,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -287038,7 +287038,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -287127,7 +287127,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -287223,7 +287223,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -287815,7 +287815,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -287911,7 +287911,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -288572,7 +288572,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -288668,7 +288668,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -288894,7 +288894,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -288990,7 +288990,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -289845,7 +289845,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -289941,7 +289941,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -290193,7 +290193,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -290289,7 +290289,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -290777,7 +290777,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -290873,7 +290873,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -291137,7 +291137,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -291233,7 +291233,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -291706,7 +291706,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -291802,7 +291802,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -291907,7 +291907,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -292003,7 +292003,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -292527,7 +292527,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -292623,7 +292623,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -292744,7 +292744,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -292840,7 +292840,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -295169,7 +295169,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -295265,7 +295265,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -295560,7 +295560,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -295656,7 +295656,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -296001,7 +296001,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -296097,7 +296097,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -296460,7 +296460,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -296556,7 +296556,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -296905,7 +296905,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -297001,7 +297001,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -297358,7 +297358,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -297454,7 +297454,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -300021,7 +300021,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -300117,7 +300117,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -300264,7 +300264,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -300360,7 +300360,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -300825,7 +300825,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -300921,7 +300921,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -301284,7 +301284,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -301380,7 +301380,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -302005,7 +302005,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -302100,7 +302100,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -302216,7 +302216,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -302312,7 +302312,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -302514,7 +302514,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -302610,7 +302610,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -303153,7 +303153,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -303248,7 +303248,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -303545,7 +303545,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -303641,7 +303641,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -303746,7 +303746,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -303842,7 +303842,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -304060,7 +304060,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -304156,7 +304156,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -304435,7 +304435,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -304531,7 +304531,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -305838,7 +305838,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -305934,7 +305934,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -306104,7 +306104,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -306200,7 +306200,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -306623,7 +306623,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -306719,7 +306719,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -307438,7 +307438,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -307534,7 +307534,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -307727,7 +307727,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -307823,7 +307823,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -308179,7 +308179,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -308275,7 +308275,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -308520,7 +308520,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -308616,7 +308616,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -309211,7 +309211,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -309307,7 +309307,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -309565,7 +309565,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -309661,7 +309661,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -310238,7 +310238,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -310334,7 +310334,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -310606,7 +310606,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -310702,7 +310702,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -311140,7 +311140,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -311236,7 +311236,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -312449,7 +312449,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -312545,7 +312545,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -313681,7 +313681,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -313777,7 +313777,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -314112,7 +314112,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -314208,7 +314208,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -316450,7 +316450,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -316546,7 +316546,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -316651,7 +316651,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -316747,7 +316747,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -317282,7 +317282,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -317378,7 +317378,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -317704,7 +317704,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -317800,7 +317800,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -321712,7 +321712,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -321808,7 +321808,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -321913,7 +321913,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -322009,7 +322009,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -322357,7 +322357,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -322453,7 +322453,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -322907,7 +322907,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -323003,7 +323003,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -323806,7 +323806,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -323902,7 +323902,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -324208,7 +324208,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -324304,7 +324304,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -324917,7 +324917,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     barcodes?: BarcodeMasterCreateNestedManyWithoutBranchInput
@@ -325013,7 +325013,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodeReversals?: BarcodeReversalUncheckedCreateNestedManyWithoutBranchInput
@@ -325107,7 +325107,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -325203,7 +325203,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -325365,7 +325365,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -325461,7 +325461,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodeReversals?: BarcodeReversalUncheckedUpdateManyWithoutBranchNestedInput
@@ -325612,7 +325612,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -325708,7 +325708,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -326128,7 +326128,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -326224,7 +326224,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -326571,7 +326571,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -326667,7 +326667,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -327133,7 +327133,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -327229,7 +327229,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -327508,7 +327508,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -327604,7 +327604,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -328001,7 +328001,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -328097,7 +328097,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -328880,7 +328880,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -328976,7 +328976,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -329348,7 +329348,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -329444,7 +329444,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -330145,7 +330145,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -330241,7 +330241,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -330575,7 +330575,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -330671,7 +330671,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -331332,7 +331332,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -331428,7 +331428,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -331737,7 +331737,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -331833,7 +331833,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -332138,7 +332138,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -332234,7 +332234,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -332543,7 +332543,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -332639,7 +332639,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -332944,7 +332944,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -333040,7 +333040,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -333220,7 +333220,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -333316,7 +333316,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -333511,7 +333511,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -333607,7 +333607,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -334022,7 +334022,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -334118,7 +334118,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -335512,7 +335512,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -335608,7 +335608,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -336225,7 +336225,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -336321,7 +336321,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -336946,7 +336946,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -337042,7 +337042,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -337136,7 +337136,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -337232,7 +337232,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -337656,7 +337656,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -337752,7 +337752,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -337852,7 +337852,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -337948,7 +337948,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -339335,7 +339335,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -339431,7 +339431,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -339683,7 +339683,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -339779,7 +339779,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -340267,7 +340267,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -340363,7 +340363,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -340627,7 +340627,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -340723,7 +340723,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -341196,7 +341196,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -341292,7 +341292,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -341386,7 +341386,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -341482,7 +341482,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -341906,7 +341906,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -342002,7 +342002,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -342102,7 +342102,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -342198,7 +342198,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -343341,7 +343341,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -343437,7 +343437,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -343817,7 +343817,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -343913,7 +343913,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -344201,7 +344201,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -344297,7 +344297,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -344716,7 +344716,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -344812,7 +344812,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -345359,7 +345359,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -345455,7 +345455,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -345877,7 +345877,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -345973,7 +345973,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -346600,7 +346600,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -346696,7 +346696,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -346801,7 +346801,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -346897,7 +346897,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -347058,7 +347058,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     calculationProfile?: CalculationProfileCreateNestedOneWithoutBranchesInput
     advancePlans?: AdvancePlanMasterCreateNestedManyWithoutBranchInput
@@ -347154,7 +347154,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
     advancePlans?: AdvancePlanMasterUncheckedCreateNestedManyWithoutBranchInput
     barcodes?: BarcodeMasterUncheckedCreateNestedManyWithoutBranchInput
@@ -347653,7 +347653,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -347749,7 +347749,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -356856,7 +356856,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
   }
 
@@ -356908,7 +356908,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUpdateManyWithoutBranchNestedInput
@@ -357003,7 +357003,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -357096,7 +357096,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -359725,7 +359725,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -359821,7 +359821,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -359914,7 +359914,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -364845,7 +364845,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
   }
 
@@ -364874,7 +364874,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -364969,7 +364969,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -365062,7 +365062,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -365125,7 +365125,7 @@ export namespace Prisma {
     barcodePrinter?: string | null
     insuranceLogoUrl?: string | null
     planetTaxEnabled?: boolean
-    oldAutoCalculation?: boolean | null
+    oldAutoCalculation?: boolean
     settlementApproval?: boolean
   }
 
@@ -365202,7 +365202,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -365297,7 +365297,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -365390,7 +365390,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -366381,7 +366381,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -366477,7 +366477,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -366570,7 +366570,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
@@ -369963,7 +369963,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     calculationProfile?: CalculationProfileUpdateOneWithoutBranchesNestedInput
     advancePlans?: AdvancePlanMasterUpdateManyWithoutBranchNestedInput
@@ -370059,7 +370059,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
     advancePlans?: AdvancePlanMasterUncheckedUpdateManyWithoutBranchNestedInput
     barcodes?: BarcodeMasterUncheckedUpdateManyWithoutBranchNestedInput
@@ -370152,7 +370152,7 @@ export namespace Prisma {
     barcodePrinter?: NullableStringFieldUpdateOperationsInput | string | null
     insuranceLogoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     planetTaxEnabled?: BoolFieldUpdateOperationsInput | boolean
-    oldAutoCalculation?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    oldAutoCalculation?: BoolFieldUpdateOperationsInput | boolean
     settlementApproval?: BoolFieldUpdateOperationsInput | boolean
   }
 
