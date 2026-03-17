@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { toast } from 'react-toastify';
 import { getApiUrl } from '../utils/env';
 
 const api = axios.create({
@@ -43,6 +44,15 @@ api.interceptors.response.use((response) => {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';
+    }
+  } else if (!error.response) {
+    // Network Error Catch (e.g. ERR_INTERNET_DISCONNECTED)
+    if (error.message === 'Network Error' || error.code === 'ERR_NETWORK') {
+       if (typeof window !== 'undefined' && navigator.onLine) {
+           toast.error('Connection to server lost. The server might be down or restarting.');
+       } else {
+           toast.error('You are offline. Please check your internet connection.');
+       }
     }
   }
   return Promise.reject(error);

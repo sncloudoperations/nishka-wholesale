@@ -3,7 +3,7 @@ import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiRefreshCw, FiSave, FiList, FiPlus, FiTrash2, FiEdit2, FiSearch, FiCalendar, FiPrinter } from 'react-icons/fi';
 import ProfessionalModal from '@/components/ProfessionalModal';
-import VoucherPrint from '@/components/VoucherPrint';
+import AccountingVoucherPrint from '@/components/AccountingVoucherPrint';
 import SearchableSelect from '@/components/SearchableSelect';
 import { showDeleteConfirm, showConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
@@ -190,7 +190,7 @@ export default function ContraEntry() {
     return (
         <div className="w-full p-4 md:p-6 animate-in fade-in duration-500">
             {printVoucher && (
-                <VoucherPrint
+                <AccountingVoucherPrint
                     voucher={printVoucher}
                     onClose={() => setPrintVoucher(null)}
                 />

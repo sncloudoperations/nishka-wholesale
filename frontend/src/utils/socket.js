@@ -8,7 +8,14 @@ let socket;
 export const initSocket = (userId) => {
     if (socket) return socket;
 
-    socket = io(SOCKET_URL);
+    socket = io(SOCKET_URL, {
+        transports: ["websocket"],         // Force native WS to bypass HTTP polling proxy drops
+        reconnectionAttempts: 7,           // Stop endlessly attempting if completely down
+        reconnectionDelay: 1000,
+        reconnectionDelayMax: 10000,
+        timeout: 20000,
+        autoConnect: true,
+    });
 
     socket.on("connect", () => {
         console.log("Connected to Socket.io server");

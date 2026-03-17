@@ -794,6 +794,8 @@ const calculateStockData = async (date, branchId) => {
   processBatch(transfersOut, 'SUBTRACT');
   processBatch(challans, 'SUBTRACT');
 
+  return { value: totalValue, weight: totalWeight, branches };
+
   } catch (err) {
     console.error('[calculateStockData] Error:', err);
     return { value: 0, weight: 0, branches: {} };
@@ -1069,21 +1071,94 @@ exports.getBalanceSheet = async (req, res) => {
       orderBy: { name: 'asc' }
     });
 
+    // 1.1 Fetch All Ledgers with Branch Balances for Opening Calculation
+    const allLedgerIds = groups.flatMap(g => g.ledgers.map(l => l.id));
+    const allLedgersWithBranches = await prisma.ledger.findMany({
+      where: { id: { in: allLedgerIds } },
+      include: { branchBalances: true }
+    });
+    const ledgerBranchMap = allLedgersWithBranches.reduce((acc, l) => {
+      acc[l.id] = l;
+      return acc;
+    }, {});
+
+    // 1.2 Fetch Bulk Movements
+    const periodMoves = await fetchLedgerMovements(null, date);
+
     // 2. Calculate Ledger Balances
     const ledgerBalances = {};
-    const allLedgers = groups.flatMap(g => g.ledgers);
 
-    for (const ledger of allLedgers) {
-      const result = await exports.calculateClosingBalance(ledger.id, date, branch);
-      // result = { total, branches: { '1': 100, ... } }
+    for (const lId of allLedgerIds) {
+      const ledger = ledgerBranchMap[lId];
+      if (!ledger) continue;
+
+      let totalDr = 0;
+      let totalCr = 0;
+      let branchClosing = {};
+
+      const data = periodMoves[ledger.id];
+      if (data) {
+        if (branch) {
+           const bId = branch.toString();
+           const bData = data.branches[bId] || { debit: 0, credit: 0 };
+           totalDr = bData.debit;
+           totalCr = bData.credit;
+        } else {
+           totalDr = data.total.debit;
+           totalCr = data.total.credit;
+        }
+      }
+
+      const calcBal = (dr, cr, type) => type === 'DEBIT' ? (dr - cr) : (cr - dr);
+      let movement = calcBal(totalDr, totalCr, ledger.balanceType);
+
+      // Determine static opening balance for this ledger/branch
+      let staticOp = 0;
+      if (branch) {
+        const branchOp = ledger.branchBalances.find(b => b.branchId === branch);
+        if (branchOp) {
+          staticOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingBalance) : -parseFloat(branchOp.openingBalance);
+        }
+        branchClosing[branch] = staticOp + movement;
+      } else {
+        // Global view: Sum of all branch-specific openings + Global legacy opening
+        const branchOpeningsSum = ledger.branchBalances.reduce((sum, bb) => {
+          const amt = (bb.balanceType === ledger.balanceType) ? parseFloat(bb.openingBalance) : -parseFloat(bb.openingBalance);
+          return sum + amt;
+        }, 0);
+        staticOp = parseFloat(ledger.openingBalance || 0) + branchOpeningsSum;
+        
+        // Build branch breakdown
+        const allKeys = new Set([...Object.keys(data?.branches || {}), ...ledger.branchBalances.map(b => b.branchId.toString())]);
+        allKeys.forEach(k => {
+          const bId = parseInt(k);
+          const bPerDr = data?.branches[k]?.debit || 0;
+          const bPerCr = data?.branches[k]?.credit || 0;
+
+          // Branch static opening
+          const bBranchOp = ledger.branchBalances.find(b => b.branchId === bId);
+          let bStaticOp = 0;
+          if (bBranchOp) {
+            bStaticOp = (bBranchOp.balanceType === ledger.balanceType) ? parseFloat(bBranchOp.openingBalance) : -parseFloat(bBranchOp.openingBalance);
+          }
+          const bPer = calcBal(bPerDr, bPerCr, ledger.balanceType);
+          branchClosing[k] = bStaticOp + bPer;
+        });
+
+        if (parseFloat(ledger.openingBalance) !== 0) {
+          branchClosing['null'] = (branchClosing['null'] || 0) + parseFloat(ledger.openingBalance);
+        }
+      }
+
+      const clBal = staticOp + movement;
 
       ledgerBalances[ledger.id] = {
         id: ledger.id,
         name: ledger.name,
-        groupName: '', // Filled later
+        groupName: '', 
         groupType: '',
-        amount: result.total,
-        branches: result.branches || {},
+        amount: clBal,
+        branches: branchClosing,
         type: 'LEDGER',
         level: 0
       };
@@ -1626,33 +1701,45 @@ async function getProfitLossData(asOfDate, branchId) {
 
     let totalIncome = 0;
     let totalExpenses = 0;
-
-    // Branch-wise accumulation
     const branchNP = {};
 
-    // Start from epoch
     const start = new Date(0);
+    const periodMoves = await fetchLedgerMovements(start, asOfDate);
 
     for (const ledger of ledgers) {
-      // Net change (Debit - Credit)
-      const change = await calculateNetChange(ledger.id, start, asOfDate, branchId);
+      let totalDr = 0;
+      let totalCr = 0;
+      let branches = {};
+      
+      const data = periodMoves[ledger.id];
+      if (data) {
+        if (branch) {
+           const bId = branch.toString();
+           totalDr = data.branches[bId]?.debit || 0;
+           totalCr = data.branches[bId]?.credit || 0;
+           branches[bId] = totalDr - totalCr;
+        } else {
+           totalDr = data.total.debit;
+           totalCr = data.total.credit;
+           Object.keys(data.branches).forEach(bId => {
+             branches[bId] = (data.branches[bId]?.debit || 0) - (data.branches[bId]?.credit || 0);
+           });
+        }
+      }
+      
+      const changeTotal = totalDr - totalCr;
 
-      // Total Logic
       if (ledger.group.groupType === 'INCOME') {
-        totalIncome += Math.abs(change.total);
+        totalIncome += Math.abs(changeTotal);
       } else {
-        totalExpenses += Math.abs(change.total);
+        totalExpenses += Math.abs(changeTotal);
       }
 
-      // Branch Logic
-      if (change.branches) {
-        Object.entries(change.branches).forEach(([bId, val]) => {
-          const contribution = -parseFloat(val || 0);
-
-          if (!branchNP[bId]) branchNP[bId] = 0;
-          branchNP[bId] += contribution;
-        });
-      }
+      Object.entries(branches).forEach(([bId, val]) => {
+         const contribution = -parseFloat(val || 0);
+         if (!branchNP[bId]) branchNP[bId] = 0;
+         branchNP[bId] += contribution;
+      });
     }
 
     // Include Closing Stock for Balance Sheet Asset recognition

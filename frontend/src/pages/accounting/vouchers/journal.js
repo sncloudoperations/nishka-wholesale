@@ -3,7 +3,7 @@ import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { FiBook, FiPlus, FiTrash2, FiSave, FiList, FiEdit2, FiSearch, FiCalendar, FiPrinter, FiX } from 'react-icons/fi';
 import ProfessionalModal from '@/components/ProfessionalModal';
-import VoucherPrint from '@/components/VoucherPrint';
+import AccountingVoucherPrint from '@/components/AccountingVoucherPrint';
 import SearchableSelect from '@/components/SearchableSelect';
 import { showDeleteConfirm, showConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 
@@ -230,7 +230,7 @@ export default function JournalEntry() {
     return (
         <div className="w-full p-4 md:p-6 min-h-screen bg-slate-50/50">
             {printVoucher && (
-                <VoucherPrint
+                <AccountingVoucherPrint
                     voucher={printVoucher}
                     onClose={() => setPrintVoucher(null)}
                 />

@@ -38,6 +38,23 @@ export default function App({ Component, pageProps }) {
     }
   }, [router.pathname]);
 
+  useEffect(() => {
+    const handleOnline = () => {
+      toast.success('Internet connection restored.');
+    };
+    const handleOffline = () => {
+      toast.error('You are offline. Please check your internet connection.');
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
   if (!mounted) return null; // Prevent hydration mismatch
 
   // Use the layout defined at the page level, if available

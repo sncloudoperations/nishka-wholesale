@@ -1,0 +1,1 @@
+{"level":"info","message":"[dotenv@17.2.3] injecting env (3) from backend\\.env -- tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit","service":"erp-backend","timestamp":"2026-03-17 15:19:43"}

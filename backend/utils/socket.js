@@ -10,12 +10,16 @@ const initSocket = (server) => {
                 const allowedOrigins = [
                     'http://localhost:3000',
                     'http://127.0.0.1:3000',
-                    process.env.FRONTEND_URL
+                    process.env.FRONTEND_URL || ''
                 ].filter(Boolean);
 
-                if (!origin || allowedOrigins.indexOf(origin) !== -1 || !process.env.FRONTEND_URL) {
+                if (!origin || allowedOrigins.includes(origin)) {
                     callback(null, true);
+                } else if (!process.env.FRONTEND_URL) {
+                     // Development Fallback
+                     callback(null, true);
                 } else {
+                    console.error(`Socket CORS rejected origin: ${origin}`);
                     callback(new Error('Not allowed by CORS'));
                 }
             },
@@ -24,6 +28,7 @@ const initSocket = (server) => {
         },
         pingTimeout: 60000,
         pingInterval: 25000,
+        // DevOps Parity: Force websockets first to prevent Nginx 502/Drop polling errors 
         transports: ['websocket', 'polling']
     });
 

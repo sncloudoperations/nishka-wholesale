@@ -12,16 +12,23 @@ const requiredEnvVars = [
 ];
 
 const validateEnv = () => {
-    const missing = requiredEnvVars.filter(envVar => !process.env[envVar]);
-
-    if (missing.length > 0) {
-        logger.error('❌ Missing required environment variables:');
-        missing.forEach(m => logger.error(`   - ${m}`));
-        process.exit(1);
+    // 1. Auto-inject FRONTEND_URL in dev if missing
+    if (!process.env.FRONTEND_URL && process.env.NODE_ENV !== 'production') {
+        process.env.FRONTEND_URL = 'http://localhost:3000';
     }
 
-    if (!process.env.FRONTEND_URL) {
-        logger.warn('⚠️  FRONTEND_URL is not set. CORS will allow all origins (*).');
+    const missing = requiredEnvVars.filter(envVar => !process.env[envVar]);
+    
+    // 2. FrontEnd URL is strictly required in production
+    if (!process.env.FRONTEND_URL && process.env.NODE_ENV === 'production') {
+        missing.push('FRONTEND_URL');
+    }
+
+    if (missing.length > 0) {
+        logger.error('🔥 CRITICAL: Missing required environment variables:');
+        missing.forEach(m => logger.error(`   - ${m}`));
+        logger.error('Cannot secure application without all variables. Exiting.');
+        process.exit(1);
     }
 
     logger.info('✅ Environment variables validated.');

@@ -2,3 +2,11 @@
 [2026-03-13T05:40:32.632Z] Finding root group...
 [2026-03-13T05:40:32.637Z] Root Group found: 11
 [2026-03-13T05:40:32.669Z] Sending response
+[2026-03-17T09:27:19.316Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-03-17T09:27:19.322Z] Finding root group...
+[2026-03-17T09:27:19.326Z] Root Group found: 11
+[2026-03-17T09:27:19.335Z] Sending response
+[2026-03-17T09:27:26.811Z] getGroupReport called for group: Sundry Creditors, branch: undefined, start: undefined, end: undefined
+[2026-03-17T09:27:26.814Z] Finding root group...
+[2026-03-17T09:27:26.826Z] Root Group found: 11
+[2026-03-17T09:27:26.841Z] Sending response

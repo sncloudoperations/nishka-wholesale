@@ -98,6 +98,11 @@ app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const server = http.createServer(app);
+
+// Prevent Node.js from silently dropping idle React/Proxy HTTP connections
+server.keepAliveTimeout = 120000; // 120 seconds
+server.headersTimeout = 121000; // slightly higher than keepAliveTimeout
+
 initSocket(server);
 
 // Routes
@@ -235,18 +240,29 @@ app.use('/api/aml', require('./routes/amlRoutes'));
 app.use('/api/ai', require('./routes/aiRoutes'));
 app.use('/api/planet', require('./routes/planetRoutes'));
 
-// 5. Global Error Handler
+// 5. Global API Error Handler (DevOps Parity Enforced)
 app.use((err, req, res, next) => {
   logger.error(`❌ Standard Error Handler: ${req.method} ${req.url}`, err);
 
-  const statusCode = err.statusCode || 500;
-  const message = process.env.NODE_ENV === 'production' && statusCode === 500
-    ? 'Internal Server Error'
-    : err.message || 'Something went wrong';
+  let statusCode = err.statusCode || 500;
+  let message = err.message || 'Internal Server Error';
 
+  // Specific Error Formatting (Prisma, JWT, etc.)
+  if (err.name === 'PrismaClientKnownRequestError') {
+    statusCode = 400; // Bad Request for Prisma constraints
+    message = 'Database operation failed due to a constraint violation.';
+  } else if (err.name === 'TokenExpiredError' || err.name === 'JsonWebTokenError') {
+    statusCode = 401; // Unauthorized
+    message = 'Invalid or expired authentication token.';
+  } else if (statusCode === 500 && process.env.NODE_ENV === 'production') {
+    message = 'An unexpected internal error occurred.'; 
+  }
+
+  // Always return clean JSON, never HTML stack traces
   res.status(statusCode).json({
     success: false,
     message: message,
+    // Only leak stack traces in pure local development
     error: process.env.NODE_ENV === 'development' ? err.message : undefined,
     stack: process.env.NODE_ENV === 'development' ? err.stack : undefined
   });
