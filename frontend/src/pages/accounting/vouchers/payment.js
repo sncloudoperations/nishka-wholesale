@@ -14,7 +14,8 @@ export default function PaymentVoucher() {
     const [branches, setBranches] = useState([]);
     const [selectedBranch, setSelectedBranch] = useState('');
     const [user, setUser] = useState(null);
-    const [activeTab, setActiveTab] = useState('create');
+    const [activeTab, setActiveTab] = useState('history');
+    const [searchTerm, setSearchTerm] = useState('');
     const [formData, setFormData] = useState({
         date: new Date().toISOString().split('T')[0],
         paymentAccount: '',
@@ -203,8 +204,16 @@ export default function PaymentVoucher() {
 
     const isGlobal = user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE');
 
+    // Filter vouchers based on search
+    const filteredVouchers = vouchers.filter(v =>
+        v.voucherNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        v.reference?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        v.narration?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        v.entries?.some(e => e.debitLedger?.name?.toLowerCase().includes(searchTerm.toLowerCase()) || e.creditLedger?.name?.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+
     return (
-        <div className="max-w-6xl mx-auto p-4 md:p-6 animate-in fade-in duration-500">
+        <div className="w-full p-4 md:p-6 animate-in fade-in duration-500">
             {printVoucher && (
                 <VoucherPrint
                     voucher={printVoucher}
@@ -214,22 +223,18 @@ export default function PaymentVoucher() {
 
             <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <div>
-                    <h1 className="text-xl font-bold text-slate-800 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-red-500 flex items-center justify-center shadow-md">
-                            <FiDollarSign className="text-white" size={20} />
-                        </div>
+                    <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-3">
                         Payment Voucher
                     </h1>
-                    <p className="text-slate-500 text-xs font-medium mt-1 uppercase tracking-wider">Record cash or bank payments</p>
+                    <p className="text-slate-500 text-sm mt-1">{filteredVouchers.length} vouchers</p>
                 </div>
 
-                <div className="flex flex-col md:flex-row gap-3">
-                    {/* Branch Selection */}
+                <div className="flex gap-3">
                     <select
                         value={selectedBranch}
                         onChange={(e) => setSelectedBranch(e.target.value)}
                         disabled={!isGlobal}
-                        className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold shadow-sm focus:ring-2 focus:ring-primary focus:border-primary placeholder-slate-400 disabled:opacity-70"
+                        className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-50 transition-all shadow-sm disabled:opacity-70"
                     >
                         <option value="">Select Branch</option>
                         {branches.map(b => (
@@ -237,25 +242,40 @@ export default function PaymentVoucher() {
                         ))}
                     </select>
 
-                    <div className="flex bg-slate-100 p-1 rounded-lg w-fit shadow-inner">
-                        <button
-                            onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
-                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
-                        >
-                            <FiPlus /> {editId ? 'EDIT ENTRY' : 'NEW ENTRY'}
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('history')}
-                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
-                        >
-                            <FiList /> HISTORY
-                        </button>
-                    </div>
+                    <button
+                        onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
+                        className="bg-primary text-white px-5 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-primary-dark transition-all shadow-sm"
+                    >
+                        <FiPlus size={16} /> Add Payment
+                    </button>
                 </div>
             </header>
 
+            {activeTab === 'history' && (
+                <div className="mb-4">
+                    <div className="relative max-w-md">
+                        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                        <input
+                            type="text"
+                            placeholder="Search payments by number, reference, or ledger..."
+                            className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                </div>
+            )}
+
             {activeTab === 'create' ? (
                 <div className="space-y-4">
+                    <div className="flex justify-between items-center mb-4">
+                        <button
+                            onClick={() => { setActiveTab('history'); resetForm(); }}
+                            className="text-slate-500 hover:text-slate-800 font-semibold text-sm flex items-center gap-2"
+                        >
+                            ← Back to Payments List
+                        </button>
+                    </div>
                     <div className="bg-white rounded-xl shadow-md border border-slate-200">
                         {/* Status / Header Bar */}
                         <div className={`px-6 py-2 flex justify-between items-center ${editId ? 'bg-primary-dark/90' : 'bg-primary'} transition-colors`}>
@@ -410,18 +430,18 @@ export default function PaymentVoucher() {
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
+                            <table className="table-modern">
                                 <thead>
-                                    <tr className="bg-slate-50 border-b border-slate-200">
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[12%]">Date</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[10%]">Branch</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[15%] text-center">Voucher No</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[38%]">Transaction Detail</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount (₹)</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-center w-[10%]">Actions</th>
+                                    <tr>
+                                        <th style={{ width: '12%' }} className="px-4">Date</th>
+                                        <th style={{ width: '10%' }} className="px-4">Branch</th>
+                                        <th style={{ width: '15%' }} className="text-center px-4">Voucher No</th>
+                                        <th style={{ width: '38%' }} className="px-4">Transaction Detail</th>
+                                        <th style={{ width: '15%' }} className="text-right px-4">Amount (₹)</th>
+                                        <th style={{ width: '10%' }} className="text-center px-4">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100">
+                                <tbody>
                                     {historyLoading ? (
                                         <tr>
                                             <td colSpan="6" className="px-6 py-16 text-center text-slate-400">
@@ -458,19 +478,26 @@ export default function PaymentVoucher() {
                                                         <span className="text-sm font-bold text-slate-900 font-mono bg-slate-100 px-2 py-1 rounded border border-slate-200">{v.voucherNumber}</span>
                                                     </td>
                                                     <td className="px-6 py-4">
-                                                        <div className="flex flex-col gap-2">
-                                                            <div className="flex items-center gap-3">
-                                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-100 uppercase tracking-wider w-12 text-center">DEBIT</span>
-                                                                <span className="text-sm font-bold text-slate-800">{debitEntry?.debitLedger?.name || 'Unknown'}</span>
-                                                            </div>
-                                                            <div className="flex items-center gap-3">
-                                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary-light/10 text-primary border border-primary/20 uppercase tracking-wider w-12 text-center">CREDIT</span>
-                                                                <span className="text-sm font-bold text-slate-800">{creditEntry?.creditLedger?.name || 'Unknown'}</span>
-                                                            </div>
+                                                        <div className="flex flex-col gap-1.5 min-w-[320px]">
+                                                            {v.entries.map((e, idx) => (
+                                                                <div key={idx} className="flex items-start gap-3">
+                                                                    <span className={`text-[10px] font-bold px-2 py-1 rounded border uppercase tracking-widest w-16 text-center flex-shrink-0 ${e.debitLedgerId ? 'bg-primary-light/10 text-primary border-primary/20' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
+                                                                        {e.debitLedgerId ? 'DEBIT' : 'CREDIT'}
+                                                                    </span>
+                                                                    <span className="text-sm font-semibold text-slate-800 mt-0.5 truncate max-w-[180px]" title={e.debitLedger?.name || e.creditLedger?.name || 'Unknown'}>
+                                                                        {e.debitLedger?.name || e.creditLedger?.name || 'Unknown'}
+                                                                    </span>
+                                                                    <span className="text-xs font-bold text-slate-500 mt-0.5 ml-auto font-mono whitespace-nowrap">
+                                                                        ₹{parseFloat(e.amount || v.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                                    </span>
+                                                                </div>
+                                                            ))}
                                                             {v.narration && (
-                                                                <p className="text-[11px] font-medium text-slate-500 italic truncate max-w-sm mt-1 bg-slate-50 p-1 rounded" title={v.narration}>
-                                                                    "{v.narration}"
-                                                                </p>
+                                                                <div className="mt-1 bg-slate-50/80 p-2 rounded border border-slate-100">
+                                                                    <p className="text-[11px] font-medium text-slate-500 italic line-clamp-2" title={v.narration}>
+                                                                        "{v.narration}"
+                                                                    </p>
+                                                                </div>
                                                             )}
                                                         </div>
                                                     </td>

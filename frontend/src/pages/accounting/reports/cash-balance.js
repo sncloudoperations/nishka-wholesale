@@ -231,7 +231,7 @@ export default function CashBalanceReport() {
                     <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-white shadow-2xl rounded-sm p-12 max-w-5xl mx-auto print:shadow-none print:p-0"
+                        className="bg-white shadow-2xl rounded-sm p-12 w-full print:shadow-none print:p-0"
                     >
                         {/* Report Header */}
                         <div className="flex justify-between items-start mb-8 border-b pb-6">

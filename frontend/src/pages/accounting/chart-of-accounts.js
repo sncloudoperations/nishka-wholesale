@@ -276,7 +276,7 @@ export default function ChartOfAccounts() {
     };
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto">
+        <div className="p-6 w-full">
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
                 <div>

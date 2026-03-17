@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiBook, FiPlus, FiTrash2, FiSave, FiList, FiEdit2, FiCalendar, FiPrinter, FiX } from 'react-icons/fi';
+import { FiBook, FiPlus, FiTrash2, FiSave, FiList, FiEdit2, FiSearch, FiCalendar, FiPrinter, FiX } from 'react-icons/fi';
 import ProfessionalModal from '@/components/ProfessionalModal';
 import VoucherPrint from '@/components/VoucherPrint';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -9,7 +9,8 @@ import { showDeleteConfirm, showConfirm, showSuccess, showError } from '@/utils/
 
 export default function JournalEntry() {
     const [ledgers, setLedgers] = useState([]);
-    const [activeTab, setActiveTab] = useState('create');
+    const [activeTab, setActiveTab] = useState('history');
+    const [searchTerm, setSearchTerm] = useState('');
     const [formData, setFormData] = useState({
         date: new Date().toISOString().split('T')[0],
         narration: '',
@@ -218,8 +219,16 @@ export default function JournalEntry() {
         }
     };
 
+    // Filter vouchers based on search
+    const filteredVouchers = vouchers.filter(v =>
+        v.voucherNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        v.reference?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        v.narration?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        v.entries?.some(e => e.debitLedger?.name?.toLowerCase().includes(searchTerm.toLowerCase()) || e.creditLedger?.name?.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+
     return (
-        <div className="max-w-[1600px] mx-auto p-4 md:p-6 min-h-screen bg-slate-50/50">
+        <div className="w-full p-4 md:p-6 min-h-screen bg-slate-50/50">
             {printVoucher && (
                 <VoucherPrint
                     voucher={printVoucher}
@@ -246,35 +255,49 @@ export default function JournalEntry() {
                 </div>
             </div>
 
-            <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-lg transform -rotate-1">
-                            <FiBook className="text-white" size={20} />
-                        </div>
                         Journal Voucher
                     </h1>
-                    <p className="text-slate-500 text-[10px] font-medium mt-1 ml-13 uppercase tracking-wider">Double-entry accounting console</p>
+                    <p className="text-slate-500 text-sm mt-1">{filteredVouchers.length} vouchers</p>
                 </div>
 
-                <div className="flex bg-white/80 backdrop-blur-sm p-1 rounded-xl border border-slate-200 shadow-sm w-fit">
+                <div className="flex gap-3">
                     <button
                         onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
+                        className="bg-primary text-white px-5 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-primary-dark transition-all shadow-sm"
                     >
-                        <FiPlus size={14} /> {editId ? 'EDIT VOUCHER' : 'NEW VOUCHER'}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('history')}
-                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
-                    >
-                        <FiList size={14} /> HISTORY
+                        <FiPlus size={16} /> Add Journal
                     </button>
                 </div>
             </header>
 
+            {activeTab === 'history' && (
+                <div className="mb-4">
+                    <div className="relative max-w-md">
+                        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                        <input
+                            type="text"
+                            placeholder="Search journals by number, reference, or ledger..."
+                            className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                </div>
+            )}
+
             {activeTab === 'create' ? (
                 <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="flex justify-between items-center mb-4">
+                        <button
+                            onClick={() => { setActiveTab('history'); resetForm(); }}
+                            className="text-slate-500 hover:text-slate-800 font-semibold text-sm flex items-center gap-2"
+                        >
+                            ← Back to Journals List
+                        </button>
+                    </div>
                     <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
                         {/* Status Bar */}
                         <div className={`px-6 py-2 flex justify-between items-center ${isBalanced ? 'bg-primary' : 'bg-red-600'} transition-colors duration-500`}>
@@ -499,18 +522,18 @@ export default function JournalEntry() {
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
+                            <table className="table-modern">
                                 <thead>
-                                    <tr className="bg-slate-50 border-b border-slate-200">
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[12%]">Date</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[10%] text-center">Branch</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[15%] text-center">Voucher No</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[43%]">Particulars / Narration</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount (₹)</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider text-center w-[5%]">Actions</th>
+                                    <tr>
+                                        <th style={{ width: '12%' }} className="px-4">Date</th>
+                                        <th style={{ width: '10%' }} className="text-center px-4">Branch</th>
+                                        <th style={{ width: '15%' }} className="text-center px-4">Voucher No</th>
+                                        <th style={{ width: '43%' }} className="px-4">Particulars / Narration</th>
+                                        <th style={{ width: '15%' }} className="text-right px-4">Amount (₹)</th>
+                                        <th style={{ width: '5%' }} className="text-center px-4">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100">
+                                <tbody>
                                     {historyLoading ? (
                                         <tr>
                                             <td colSpan="6" className="px-6 py-16 text-center text-slate-400">

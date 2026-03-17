@@ -143,7 +143,7 @@ export default function CashBookReport() {
     if (loading && !ledgerInfo) return <div className="p-8 text-center text-slate-500">Loading Cash Book...</div>;
 
     return (
-        <div id="printable-report" className="p-8 max-w-[1200px] mx-auto print:p-0 print:max-w-none bg-white min-h-screen">
+        <div id="printable-report" className="p-8 w-full print:p-0 print:max-w-none bg-white min-h-screen">
             <Head>
                 <title>Cash Book | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>

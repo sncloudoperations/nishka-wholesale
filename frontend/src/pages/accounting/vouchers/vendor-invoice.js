@@ -252,7 +252,7 @@ export default function VendorInvoice() {
     return (
         <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
             {/* Header */}
-            <div className="max-w-7xl mx-auto mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="w-full mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
                         <div className="p-2.5 rounded-2xl shadow-xl" style={{ backgroundColor: theme.primaryColor, shadowColor: `${theme.primaryColor}20` }}>
@@ -281,7 +281,7 @@ export default function VendorInvoice() {
                 </div>
             </div>
 
-            <div className="max-w-7xl mx-auto">
+            <div className="w-full">
                 {activeTab === 'create' ? (
                     <form onSubmit={handleSubmit} className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                         {/* Basic Details */}

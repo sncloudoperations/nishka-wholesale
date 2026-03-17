@@ -194,7 +194,7 @@ export default function DebitCreditNoteEntry() {
     const selectedParty = ledgers.find(l => l.id == formData.partyId);
 
     return (
-        <div className="max-w-[1600px] mx-auto p-2 bg-white min-h-screen text-[#003f5c]">
+        <div className="w-full p-2 bg-white min-h-screen text-[#003f5c]">
             {printVoucher && (
                 <VoucherPrint voucher={printVoucher} onClose={() => setPrintVoucher(null)} />
             )}
