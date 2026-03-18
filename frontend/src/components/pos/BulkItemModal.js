@@ -346,7 +346,7 @@ const BulkItemModal = ({
                         {[
                             { label: 'Applied Rate', value: liveItem?.metalRate },
                             { label: 'Metal Value', value: liveItem?.metalValue, highlight: true },
-                            { label: 'Making Charge', value: liveItem?.mcPerGramValue },
+                            { label: 'Making Charge', value: liveItem?.makingChargeAmount },
                             { label: 'Taxable', value: liveItem?.finalAmount },
                             { label: 'GST', value: liveItem?.gstAmount },
                             { label: 'Total', value: liveItem?.grandTotal, highlight: true },

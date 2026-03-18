@@ -1779,6 +1779,7 @@ exports.Prisma.WholesaleInvoiceScalarFieldEnum = {
   dueDate: 'dueDate',
   currency: 'currency',
   remarks: 'remarks',
+  rate995: 'rate995',
   totalGrossWeight: 'totalGrossWeight',
   totalNetWeight: 'totalNetWeight',
   totalItems: 'totalItems',
@@ -1820,6 +1821,7 @@ exports.Prisma.WholesaleInvoiceItemScalarFieldEnum = {
   taxPercent: 'taxPercent',
   taxAmount: 'taxAmount',
   finalAmount: 'finalAmount',
+  rate995: 'rate995',
   sku: 'sku',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

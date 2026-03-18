@@ -264,7 +264,7 @@ export default function SalesDashboard() {
             </div>
 
             {/* Top KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                 <div className="bg-slate-900 rounded-3xl p-4 md:p-6 relative overflow-hidden group shadow-2xl transition-all hover:-translate-y-1">
                     <div className="relative z-10">
                         <div className="flex justify-between items-start mb-4">
@@ -327,6 +327,40 @@ export default function SalesDashboard() {
                     <h3 className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">{metrics.avgMakingChargePercent}<span className="text-xs ml-1 text-slate-400">%</span></h3>
                     <p className="mt-4 text-[10px] font-bold text-slate-400 uppercase">Collection Efficiency</p>
                 </div>
+
+                {/* Advance Metrics */}
+                <div className="bg-white rounded-3xl p-4 md:p-6 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 group">
+                    <div className="flex justify-between items-start mb-4">
+                        <div className="p-2 bg-cyan-50 rounded-lg text-cyan-500 group-hover:bg-cyan-500 group-hover:text-white transition-all">
+                            <FiDollarSign size={20} />
+                        </div>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Advance Amount</span>
+                    </div>
+                    <h3 className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">{activeCurrency}{metrics.advanceAmount?.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</h3>
+                    <p className="mt-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Customer Bookings</p>
+                </div>
+
+                <div className="bg-white rounded-3xl p-4 md:p-6 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 group">
+                    <div className="flex justify-between items-start mb-4">
+                        <div className="p-2 bg-blue-50 rounded-lg text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-all">
+                            <FiBox size={20} />
+                        </div>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Booking Weight</span>
+                    </div>
+                    <h3 className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">{metrics.bookingWeight?.toFixed(3)}<span className="text-xs ml-1 text-slate-400">g</span></h3>
+                    <p className="mt-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Booked Metal</p>
+                </div>
+
+                <div className="bg-white rounded-3xl p-4 md:p-6 border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:-translate-y-1 group">
+                    <div className="flex justify-between items-start mb-4">
+                        <div className="p-2 bg-violet-50 rounded-lg text-violet-500 group-hover:bg-violet-500 group-hover:text-white transition-all">
+                            <FiActivity size={20} />
+                        </div>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Actual Weight</span>
+                    </div>
+                    <h3 className="text-2xl md:text-3xl font-black text-slate-900 tabular-nums">{metrics.actualWeight?.toFixed(3)}<span className="text-xs ml-1 text-slate-400">g</span></h3>
+                    <p className="mt-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Metal to be Delivered</p>
+                </div>
             </div>
 
 
@@ -367,6 +401,16 @@ export default function SalesDashboard() {
                                                 <p className="text-[10px] text-emerald-500 font-bold uppercase tracking-wide flex items-center gap-1">
                                                     <FiActivity className="text-[8px]" /> NW: {b.weight.toFixed(2)}g
                                                 </p>
+                                                {b.advanceAmount > 0 && (
+                                                    <p className="text-[10px] text-indigo-500 font-bold uppercase tracking-wide flex items-center gap-1">
+                                                        <FiDollarSign className="text-[8px]" /> Adv: {activeCurrency}{(b.advanceAmount / 1000).toFixed(1)}K
+                                                    </p>
+                                                )}
+                                                {b.bookingWeight > 0 && (
+                                                    <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wide flex items-center gap-1">
+                                                        <FiBox className="text-[8px]" /> BW: {b.bookingWeight.toFixed(2)}g
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
                                         <div className="text-right">

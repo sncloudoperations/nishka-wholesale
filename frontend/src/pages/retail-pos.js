@@ -49,10 +49,10 @@ export default function NewPOS() {
         const s2 = (p2 || '').toString().trim().toUpperCase();
         if (s1 && s2 && s1 === s2) return true;
 
-        const norm = (s) => (s || '').toString().replace(/[^0-9.]/g, '');
+        const norm = (s) => (s || '').toString().trim().replace(/[^0-9.]/g, '');
         const m1 = norm(s1 || touch1);
         const m2 = norm(s2 || touch2);
-        if (m1 && m2 && parseFloat(m1) === parseFloat(m2)) return true;
+        if (m1 && m2 && parseFloat(m1) === parseFloat(m2) && m1 !== '') return true;
 
         const has22 = (str) => str.includes('22') || str.includes('916') || str.includes('91.6');
         const has18 = (str) => str.includes('18') || str.includes('750') || str.includes('75');
@@ -194,6 +194,12 @@ export default function NewPOS() {
     const [showOldGoldModal, setShowOldGoldModal] = useState(false);
     const [showVoucherModal, setShowVoucherModal] = useState(false);
     const [redeemedVouchers, setRedeemedVouchers] = useState({ advances: [], schemes: [] });
+    const [vouchersPreFetch, setVouchersPreFetch] = useState({ 
+        customerId: null, 
+        advances: [], 
+        schemes: [], 
+        loading: false 
+    });
 
     const [company, setCompany] = useState(null);
     const [printData, setPrintData] = useState(null);
@@ -598,6 +604,35 @@ export default function NewPOS() {
             handleUnload();
         };
     }, [items]);
+    // Pre-fetch Voucher Data when customer changes
+    useEffect(() => {
+        if (!headerData.customerId || !headerData.branchId) {
+            setVouchersPreFetch({ customerId: null, advances: [], schemes: [], loading: false });
+            return;
+        }
+
+        const fetchVouchers = async () => {
+            setVouchersPreFetch(prev => ({ ...prev, loading: true, customerId: headerData.customerId }));
+            try {
+                const [advRes, schRes] = await Promise.all([
+                    api.get(`/customer-advances?customerId=${headerData.customerId}&status=OPEN&branchId=${headerData.branchId}`),
+                    api.get(`/schemes/registrations?customerId=${headerData.customerId}&status=ACTIVE&branchId=${headerData.branchId}`)
+                ]);
+                setVouchersPreFetch({
+                    customerId: headerData.customerId,
+                    advances: advRes.data.filter(a => parseFloat(a.balanceAmount) > 0),
+                    schemes: schRes.data,
+                    loading: false
+                });
+            } catch (error) {
+                console.error("Voucher pre-fetch failed:", error);
+                setVouchersPreFetch(prev => ({ ...prev, loading: false }));
+            }
+        };
+
+        const timeout = setTimeout(fetchVouchers, 300); // Small debounce
+        return () => clearTimeout(timeout);
+    }, [headerData.customerId, headerData.branchId]);
 
     // --- Calculations ---
 
@@ -682,7 +717,7 @@ export default function NewPOS() {
             ...currentItem,
             boardRate: sanitizedBoardRate,
             useTouchCalculation: currentItem.useTouchCalculation,
-            specificMetalRate: currentItem.productName?.toUpperCase().includes('PLATINUM') ? platinumRate : effectiveRate,
+            specificMetalRate: effectiveRate,
             purity: currentItem.purity,
             platinumRate: platinumRate
         }, headerData.globalGstRate, isInterState, headerData.conv, moduleFormulas);
@@ -696,6 +731,7 @@ export default function NewPOS() {
             gstAmount: calc.gstAmount,
             grandTotal: calc.grandTotal,
             mcPerGramValue: calc.mcPerGramValue,
+            makingChargeAmount: calc.makingChargeAmount,
 
             // Tax Breakdown
             isInterState: calc.isInterState,
@@ -713,7 +749,7 @@ export default function NewPOS() {
             conv: headerData.conv,
             stoneCharge: calc.stoneCharge
         };
-    }, [currentItem, headerData.boardRate, headerData.globalGstRate, headerData.conv, branches, customers, headerData.branchId, headerData.customerId, metalPrices, redeemedVouchers]);
+    }, [items, currentItem, headerData.boardRate, headerData.globalGstRate, headerData.conv, branches, customers, headerData.branchId, headerData.customerId, metalPrices, redeemedVouchers]);
 
     const liveItem = calculatedCurrentItem();
 
@@ -774,7 +810,7 @@ export default function NewPOS() {
                 productTouch: item.productTouch,
                 boardRate: sanitizedBoardRate,
                 useTouchCalculation: item.useTouchCalculation,
-                specificMetalRate: (item.metalType || (item.productName?.toUpperCase().includes('PLATINUM') ? 'PLATINUM' : 'GOLD')) === 'GOLD' ? effectiveRate : (rateObj?.rate || marketRate)
+                specificMetalRate: effectiveRate,
             }, headerData.globalGstRate, isInterState, headerData.conv, moduleFormulas);
 
             return {
@@ -786,6 +822,7 @@ export default function NewPOS() {
                 gstAmount: calc.gstAmount,
                 grandTotal: calc.grandTotal,
                 mcPerGramValue: calc.mcPerGramValue,
+                makingChargeAmount: calc.makingChargeAmount,
 
                 isInterState: calc.isInterState,
                 cgstAmount: calc.cgstAmount,
@@ -802,7 +839,7 @@ export default function NewPOS() {
                 stoneCharge: calc.stoneCharge
             };
         }));
-    }, [headerData.customerId, headerData.branchId, headerData.boardRate, headerData.conv, headerData.globalGstRate, branches, customers, metalPrices, redeemedVouchers]); // Recalc on these changes
+    }, [items, headerData.customerId, headerData.branchId, headerData.boardRate, headerData.conv, headerData.globalGstRate, branches, customers, metalPrices, redeemedVouchers]); // Recalc on these changes
 
     // Recalculate Grid Totals
     useEffect(() => {
@@ -1159,6 +1196,7 @@ export default function NewPOS() {
                 gstAmount: calc.gstAmount,
                 grandTotal: calc.grandTotal,
                 mcPerGramValue: calc.mcPerGramValue,
+                makingChargeAmount: calc.makingChargeAmount,
 
                 // Tax Breakdown
                 isInterState: calc.isInterState,
@@ -1444,6 +1482,7 @@ export default function NewPOS() {
         localStorage.removeItem('pos_old_gold_draft');
         localStorage.removeItem('pos_redeemed_vouchers_draft');
         setRedeemedVouchers({ advances: [], schemes: [] });
+        setOtherCharges([]);
 
         toast.info("POS Session Cleared");
     };
@@ -1535,6 +1574,7 @@ export default function NewPOS() {
                     gstAmount: calc.gstAmount,
                     grandTotal: calc.grandTotal,
                     mcPerGramValue: calc.mcPerGramValue,
+                    makingChargeAmount: calc.makingChargeAmount,
                     stones: data.stones || [],
 
                     // New Detail Fields
@@ -2006,6 +2046,7 @@ export default function NewPOS() {
                                 <th className="px-2 w-24 text-center font-semibold text-[11px]">Price Spec</th>
                                 <th className="px-2 w-16 text-right font-semibold text-[11px]">Stone Chg</th>
                                 <th className="px-2 w-20 text-right font-semibold text-[11px]">N.Wt</th>
+                                <th className="px-2 w-20 text-right font-semibold text-[11px]">Metal Rate</th>
                                 <th className="px-2 w-20 text-right font-semibold text-[11px]">Taxable</th>
                                 <th className="px-2 w-16 text-right font-semibold text-[11px]">GST</th>
                                 <th className="px-2 w-28 text-right font-bold text-gray-800 text-[11px]">Total Amount</th>
@@ -2018,7 +2059,7 @@ export default function NewPOS() {
                                 style={{ backgroundColor: `${theme.primaryColor}08`, borderColor: `${theme.primaryColor}15` }}
                                 onClick={() => setShowBulkItemModal(true)}
                             >
-                                <td colSpan={11} className="py-2.5 px-4 relative">
+                                <td colSpan={12} className="py-2.5 px-4 relative">
                                     <div className="flex items-center gap-2" style={{ color: theme.primaryColor }}>
                                         <FaPlus size={10} className="font-black" />
                                         <span className="text-[10px] font-black uppercase tracking-widest">Add Item / From Stock</span>
@@ -2096,6 +2137,16 @@ export default function NewPOS() {
                                         </td>
                                         <td className="px-2 text-right font-mono text-orange-600 font-bold text-[10px]">{Number(item.stoneCharge || 0).toFixed(0)}</td>
                                         <td className="px-2 text-right font-mono font-bold text-[11px] text-gray-600">{Number(item.netWeight || 0).toFixed(3)}</td>
+                                        <td className="px-2 text-right font-mono">
+                                            <div className="flex flex-col items-end leading-none">
+                                                <span className={`text-[11px] font-bold ${Math.abs(parseSafe(item.metalRate) - parseSafe(headerData.boardRate)) > 1 ? 'text-green-600' : 'text-gray-600'}`}>
+                                                    {Number(item.metalRate || 0).toFixed(0)}
+                                                </span>
+                                                {Math.abs(parseSafe(item.metalRate) - parseSafe(headerData.boardRate)) > 1 && (
+                                                    <span className="text-[7px] font-black text-green-500 uppercase tracking-tighter mt-0.5">AVR</span>
+                                                )}
+                                            </div>
+                                        </td>
                                         <td className="px-2 text-right font-mono text-gray-800 text-[11px] font-semibold">{Number(item.finalAmount || 0).toFixed(0)}</td>
                                         <td className="px-2 text-right font-mono text-gray-500 text-[10px]">{Number(item.gstAmount || 0).toFixed(0)}</td>
                                         <td className="px-2 text-right font-mono font-bold text-[12px]" style={{ color: theme.primaryColor }}>
@@ -2103,7 +2154,7 @@ export default function NewPOS() {
                                         </td>
                                     </tr>                                    {expandedRows.has(index) && (
                                         <tr className="bg-slate-50 border-b border-gray-200">
-                                            <td colSpan="11" className="px-12 py-1.5 bg-slate-50/80 border-b border-gray-200">
+                                            <td colSpan="12" className="px-12 py-1.5 bg-slate-50/80 border-b border-gray-200">
                                                 <div className="flex flex-col gap-1.5">
                                                     {/* 3-Column Layout */}
                                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -2286,7 +2337,7 @@ export default function NewPOS() {
                                         {/* Benefit display removed as per user request (moved to OTP card) */}
                                         ---
                                     </td>
-                                    <td className="px-2 text-right font-mono text-gray-400">---</td>
+                                    <td className="px-2 text-right font-mono text-[11px] text-gray-800">{charge.weight ? Number(charge.weight).toFixed(3) : '---'}</td>
                                     <td className="px-2 text-right font-mono font-bold text-[11px]">{Number(charge.amount).toFixed(0)}</td>
                                     <td className="px-2 text-right font-mono text-[10px] text-gray-400">{Number(charge.gstAmount).toFixed(0)}</td>
                                     <td className="px-2 text-right font-mono font-black text-[12px] text-primary/80">{Number(charge.total).toFixed(0)}</td>
@@ -2712,6 +2763,7 @@ export default function NewPOS() {
                         requireApproval={branches.find(b => b.id.toString() === headerData.branchId?.toString())?.settlementApproval !== false}
                         boardRate={headerData.boardRate}
                         appliedRedemptions={redeemedVouchers}
+                        preFetchedData={vouchersPreFetch}
                         onSave={(redemptions) => {
                             setRedeemedVouchers(redemptions);
                             syncRedemptionsToOtherCharges(redemptions);

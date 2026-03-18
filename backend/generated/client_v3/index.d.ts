@@ -139700,6 +139700,7 @@ export namespace Prisma {
     priceLevelId: number | null
     rateMasterId: number | null
     creditDays: number | null
+    rate995: Decimal | null
     totalGrossWeight: Decimal | null
     totalNetWeight: Decimal | null
     totalItems: number | null
@@ -139720,6 +139721,7 @@ export namespace Prisma {
     priceLevelId: number | null
     rateMasterId: number | null
     creditDays: number | null
+    rate995: Decimal | null
     totalGrossWeight: Decimal | null
     totalNetWeight: Decimal | null
     totalItems: number | null
@@ -139746,6 +139748,7 @@ export namespace Prisma {
     dueDate: Date | null
     currency: string | null
     remarks: string | null
+    rate995: Decimal | null
     totalGrossWeight: Decimal | null
     totalNetWeight: Decimal | null
     totalItems: number | null
@@ -139775,6 +139778,7 @@ export namespace Prisma {
     dueDate: Date | null
     currency: string | null
     remarks: string | null
+    rate995: Decimal | null
     totalGrossWeight: Decimal | null
     totalNetWeight: Decimal | null
     totalItems: number | null
@@ -139804,6 +139808,7 @@ export namespace Prisma {
     dueDate: number
     currency: number
     remarks: number
+    rate995: number
     totalGrossWeight: number
     totalNetWeight: number
     totalItems: number
@@ -139829,6 +139834,7 @@ export namespace Prisma {
     priceLevelId?: true
     rateMasterId?: true
     creditDays?: true
+    rate995?: true
     totalGrossWeight?: true
     totalNetWeight?: true
     totalItems?: true
@@ -139849,6 +139855,7 @@ export namespace Prisma {
     priceLevelId?: true
     rateMasterId?: true
     creditDays?: true
+    rate995?: true
     totalGrossWeight?: true
     totalNetWeight?: true
     totalItems?: true
@@ -139875,6 +139882,7 @@ export namespace Prisma {
     dueDate?: true
     currency?: true
     remarks?: true
+    rate995?: true
     totalGrossWeight?: true
     totalNetWeight?: true
     totalItems?: true
@@ -139904,6 +139912,7 @@ export namespace Prisma {
     dueDate?: true
     currency?: true
     remarks?: true
+    rate995?: true
     totalGrossWeight?: true
     totalNetWeight?: true
     totalItems?: true
@@ -139933,6 +139942,7 @@ export namespace Prisma {
     dueDate?: true
     currency?: true
     remarks?: true
+    rate995?: true
     totalGrossWeight?: true
     totalNetWeight?: true
     totalItems?: true
@@ -140049,6 +140059,7 @@ export namespace Prisma {
     dueDate: Date | null
     currency: string
     remarks: string | null
+    rate995: Decimal
     totalGrossWeight: Decimal
     totalNetWeight: Decimal
     totalItems: number
@@ -140097,6 +140108,7 @@ export namespace Prisma {
     dueDate?: boolean
     currency?: boolean
     remarks?: boolean
+    rate995?: boolean
     totalGrossWeight?: boolean
     totalNetWeight?: boolean
     totalItems?: boolean
@@ -140133,6 +140145,7 @@ export namespace Prisma {
     dueDate?: boolean
     currency?: boolean
     remarks?: boolean
+    rate995?: boolean
     totalGrossWeight?: boolean
     totalNetWeight?: boolean
     totalItems?: boolean
@@ -140183,6 +140196,7 @@ export namespace Prisma {
       dueDate: Date | null
       currency: string
       remarks: string | null
+      rate995: Prisma.Decimal
       totalGrossWeight: Prisma.Decimal
       totalNetWeight: Prisma.Decimal
       totalItems: number
@@ -140614,6 +140628,7 @@ export namespace Prisma {
     readonly dueDate: FieldRef<"WholesaleInvoice", 'DateTime'>
     readonly currency: FieldRef<"WholesaleInvoice", 'String'>
     readonly remarks: FieldRef<"WholesaleInvoice", 'String'>
+    readonly rate995: FieldRef<"WholesaleInvoice", 'Decimal'>
     readonly totalGrossWeight: FieldRef<"WholesaleInvoice", 'Decimal'>
     readonly totalNetWeight: FieldRef<"WholesaleInvoice", 'Decimal'>
     readonly totalItems: FieldRef<"WholesaleInvoice", 'Int'>
@@ -141057,6 +141072,7 @@ export namespace Prisma {
     taxPercent: Decimal | null
     taxAmount: Decimal | null
     finalAmount: Decimal | null
+    rate995: Decimal | null
   }
 
   export type WholesaleInvoiceItemSumAggregateOutputType = {
@@ -141080,6 +141096,7 @@ export namespace Prisma {
     taxPercent: Decimal | null
     taxAmount: Decimal | null
     finalAmount: Decimal | null
+    rate995: Decimal | null
   }
 
   export type WholesaleInvoiceItemMinAggregateOutputType = {
@@ -141107,6 +141124,7 @@ export namespace Prisma {
     taxPercent: Decimal | null
     taxAmount: Decimal | null
     finalAmount: Decimal | null
+    rate995: Decimal | null
     sku: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -141137,6 +141155,7 @@ export namespace Prisma {
     taxPercent: Decimal | null
     taxAmount: Decimal | null
     finalAmount: Decimal | null
+    rate995: Decimal | null
     sku: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -141167,6 +141186,7 @@ export namespace Prisma {
     taxPercent: number
     taxAmount: number
     finalAmount: number
+    rate995: number
     sku: number
     createdAt: number
     updatedAt: number
@@ -141195,6 +141215,7 @@ export namespace Prisma {
     taxPercent?: true
     taxAmount?: true
     finalAmount?: true
+    rate995?: true
   }
 
   export type WholesaleInvoiceItemSumAggregateInputType = {
@@ -141218,6 +141239,7 @@ export namespace Prisma {
     taxPercent?: true
     taxAmount?: true
     finalAmount?: true
+    rate995?: true
   }
 
   export type WholesaleInvoiceItemMinAggregateInputType = {
@@ -141245,6 +141267,7 @@ export namespace Prisma {
     taxPercent?: true
     taxAmount?: true
     finalAmount?: true
+    rate995?: true
     sku?: true
     createdAt?: true
     updatedAt?: true
@@ -141275,6 +141298,7 @@ export namespace Prisma {
     taxPercent?: true
     taxAmount?: true
     finalAmount?: true
+    rate995?: true
     sku?: true
     createdAt?: true
     updatedAt?: true
@@ -141305,6 +141329,7 @@ export namespace Prisma {
     taxPercent?: true
     taxAmount?: true
     finalAmount?: true
+    rate995?: true
     sku?: true
     createdAt?: true
     updatedAt?: true
@@ -141422,6 +141447,7 @@ export namespace Prisma {
     taxPercent: Decimal
     taxAmount: Decimal
     finalAmount: Decimal
+    rate995: Decimal | null
     sku: string | null
     createdAt: Date
     updatedAt: Date
@@ -141471,6 +141497,7 @@ export namespace Prisma {
     taxPercent?: boolean
     taxAmount?: boolean
     finalAmount?: boolean
+    rate995?: boolean
     sku?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -141503,6 +141530,7 @@ export namespace Prisma {
     taxPercent?: boolean
     taxAmount?: boolean
     finalAmount?: boolean
+    rate995?: boolean
     sku?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -141545,6 +141573,7 @@ export namespace Prisma {
       taxPercent: Prisma.Decimal
       taxAmount: Prisma.Decimal
       finalAmount: Prisma.Decimal
+      rate995: Prisma.Decimal | null
       sku: string | null
       createdAt: Date
       updatedAt: Date
@@ -141969,6 +141998,7 @@ export namespace Prisma {
     readonly taxPercent: FieldRef<"WholesaleInvoiceItem", 'Decimal'>
     readonly taxAmount: FieldRef<"WholesaleInvoiceItem", 'Decimal'>
     readonly finalAmount: FieldRef<"WholesaleInvoiceItem", 'Decimal'>
+    readonly rate995: FieldRef<"WholesaleInvoiceItem", 'Decimal'>
     readonly sku: FieldRef<"WholesaleInvoiceItem", 'String'>
     readonly createdAt: FieldRef<"WholesaleInvoiceItem", 'DateTime'>
     readonly updatedAt: FieldRef<"WholesaleInvoiceItem", 'DateTime'>
@@ -194339,6 +194369,7 @@ export namespace Prisma {
     dueDate: 'dueDate',
     currency: 'currency',
     remarks: 'remarks',
+    rate995: 'rate995',
     totalGrossWeight: 'totalGrossWeight',
     totalNetWeight: 'totalNetWeight',
     totalItems: 'totalItems',
@@ -194383,6 +194414,7 @@ export namespace Prisma {
     taxPercent: 'taxPercent',
     taxAmount: 'taxAmount',
     finalAmount: 'finalAmount',
+    rate995: 'rate995',
     sku: 'sku',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -206856,6 +206888,7 @@ export namespace Prisma {
     dueDate?: DateTimeNullableFilter<"WholesaleInvoice"> | Date | string | null
     currency?: StringFilter<"WholesaleInvoice"> | string
     remarks?: StringNullableFilter<"WholesaleInvoice"> | string | null
+    rate995?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalItems?: IntFilter<"WholesaleInvoice"> | number
@@ -206891,6 +206924,7 @@ export namespace Prisma {
     dueDate?: SortOrderInput | SortOrder
     currency?: SortOrder
     remarks?: SortOrderInput | SortOrder
+    rate995?: SortOrder
     totalGrossWeight?: SortOrder
     totalNetWeight?: SortOrder
     totalItems?: SortOrder
@@ -206929,6 +206963,7 @@ export namespace Prisma {
     dueDate?: DateTimeNullableFilter<"WholesaleInvoice"> | Date | string | null
     currency?: StringFilter<"WholesaleInvoice"> | string
     remarks?: StringNullableFilter<"WholesaleInvoice"> | string | null
+    rate995?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalItems?: IntFilter<"WholesaleInvoice"> | number
@@ -206964,6 +206999,7 @@ export namespace Prisma {
     dueDate?: SortOrderInput | SortOrder
     currency?: SortOrder
     remarks?: SortOrderInput | SortOrder
+    rate995?: SortOrder
     totalGrossWeight?: SortOrder
     totalNetWeight?: SortOrder
     totalItems?: SortOrder
@@ -207001,6 +207037,7 @@ export namespace Prisma {
     dueDate?: DateTimeNullableWithAggregatesFilter<"WholesaleInvoice"> | Date | string | null
     currency?: StringWithAggregatesFilter<"WholesaleInvoice"> | string
     remarks?: StringNullableWithAggregatesFilter<"WholesaleInvoice"> | string | null
+    rate995?: DecimalWithAggregatesFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalWithAggregatesFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalWithAggregatesFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalItems?: IntWithAggregatesFilter<"WholesaleInvoice"> | number
@@ -207045,6 +207082,7 @@ export namespace Prisma {
     taxPercent?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
+    rate995?: DecimalNullableFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string | null
     sku?: StringNullableFilter<"WholesaleInvoiceItem"> | string | null
     createdAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
     updatedAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
@@ -207077,6 +207115,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    rate995?: SortOrderInput | SortOrder
     sku?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -207112,6 +207151,7 @@ export namespace Prisma {
     taxPercent?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
+    rate995?: DecimalNullableFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string | null
     sku?: StringNullableFilter<"WholesaleInvoiceItem"> | string | null
     createdAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
     updatedAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
@@ -207144,6 +207184,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    rate995?: SortOrderInput | SortOrder
     sku?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -207182,6 +207223,7 @@ export namespace Prisma {
     taxPercent?: DecimalWithAggregatesFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalWithAggregatesFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalWithAggregatesFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
+    rate995?: DecimalNullableWithAggregatesFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string | null
     sku?: StringNullableWithAggregatesFilter<"WholesaleInvoiceItem"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"WholesaleInvoiceItem"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"WholesaleInvoiceItem"> | Date | string
@@ -225214,6 +225256,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -225248,6 +225291,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -225273,6 +225317,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -225307,6 +225352,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -225337,6 +225383,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -225361,6 +225408,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -225389,6 +225437,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -225427,6 +225476,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    rate995?: Decimal | DecimalJsLike | number | string | null
     sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -225459,6 +225509,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    rate995?: Decimal | DecimalJsLike | number | string | null
     sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -225486,6 +225537,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    rate995?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -225518,6 +225570,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    rate995?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -225548,6 +225601,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    rate995?: Decimal | DecimalJsLike | number | string | null
     sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -225575,6 +225629,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    rate995?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -225605,6 +225660,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    rate995?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -241079,6 +241135,7 @@ export namespace Prisma {
     dueDate?: SortOrder
     currency?: SortOrder
     remarks?: SortOrder
+    rate995?: SortOrder
     totalGrossWeight?: SortOrder
     totalNetWeight?: SortOrder
     totalItems?: SortOrder
@@ -241102,6 +241159,7 @@ export namespace Prisma {
     priceLevelId?: SortOrder
     rateMasterId?: SortOrder
     creditDays?: SortOrder
+    rate995?: SortOrder
     totalGrossWeight?: SortOrder
     totalNetWeight?: SortOrder
     totalItems?: SortOrder
@@ -241128,6 +241186,7 @@ export namespace Prisma {
     dueDate?: SortOrder
     currency?: SortOrder
     remarks?: SortOrder
+    rate995?: SortOrder
     totalGrossWeight?: SortOrder
     totalNetWeight?: SortOrder
     totalItems?: SortOrder
@@ -241157,6 +241216,7 @@ export namespace Prisma {
     dueDate?: SortOrder
     currency?: SortOrder
     remarks?: SortOrder
+    rate995?: SortOrder
     totalGrossWeight?: SortOrder
     totalNetWeight?: SortOrder
     totalItems?: SortOrder
@@ -241180,6 +241240,7 @@ export namespace Prisma {
     priceLevelId?: SortOrder
     rateMasterId?: SortOrder
     creditDays?: SortOrder
+    rate995?: SortOrder
     totalGrossWeight?: SortOrder
     totalNetWeight?: SortOrder
     totalItems?: SortOrder
@@ -241223,6 +241284,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    rate995?: SortOrder
     sku?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -241249,6 +241311,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    rate995?: SortOrder
   }
 
   export type WholesaleInvoiceItemMaxOrderByAggregateInput = {
@@ -241276,6 +241339,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    rate995?: SortOrder
     sku?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -241306,6 +241370,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    rate995?: SortOrder
     sku?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -241332,6 +241397,7 @@ export namespace Prisma {
     taxPercent?: SortOrder
     taxAmount?: SortOrder
     finalAmount?: SortOrder
+    rate995?: SortOrder
   }
 
   export type PosLegacySaleItemCountOrderByAggregateInput = {
@@ -265251,6 +265317,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -265283,6 +265350,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -267576,6 +267644,7 @@ export namespace Prisma {
     dueDate?: DateTimeNullableFilter<"WholesaleInvoice"> | Date | string | null
     currency?: StringFilter<"WholesaleInvoice"> | string
     remarks?: StringNullableFilter<"WholesaleInvoice"> | string | null
+    rate995?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFilter<"WholesaleInvoice"> | Decimal | DecimalJsLike | number | string
     totalItems?: IntFilter<"WholesaleInvoice"> | number
@@ -270154,6 +270223,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -270187,6 +270257,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -275671,6 +275742,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -275703,6 +275775,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -279365,6 +279438,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    rate995?: Decimal | DecimalJsLike | number | string | null
     sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -279395,6 +279469,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    rate995?: Decimal | DecimalJsLike | number | string | null
     sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -280368,6 +280443,7 @@ export namespace Prisma {
     taxPercent?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string
+    rate995?: DecimalNullableFilter<"WholesaleInvoiceItem"> | Decimal | DecimalJsLike | number | string | null
     sku?: StringNullableFilter<"WholesaleInvoiceItem"> | string | null
     createdAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
     updatedAt?: DateTimeFilter<"WholesaleInvoiceItem"> | Date | string
@@ -322957,6 +323033,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -322989,6 +323066,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -323056,6 +323134,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -323088,6 +323167,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -323631,6 +323711,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    rate995?: Decimal | DecimalJsLike | number | string | null
     sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -323661,6 +323742,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    rate995?: Decimal | DecimalJsLike | number | string | null
     sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -324208,6 +324290,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -324241,6 +324324,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -324409,6 +324493,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -324442,6 +324527,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -350232,6 +350318,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -352708,6 +352795,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -352740,6 +352828,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -352769,6 +352858,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -354222,6 +354312,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -356835,6 +356926,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -356868,6 +356960,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -356897,6 +356990,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -358764,6 +358858,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -359522,6 +359617,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -359554,6 +359650,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -359583,6 +359680,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -361970,6 +362068,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    rate995?: Decimal | DecimalJsLike | number | string | null
     sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -362761,6 +362860,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    rate995?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -362791,6 +362891,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    rate995?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -362820,6 +362921,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    rate995?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -370889,6 +370991,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -371006,6 +371109,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -371038,6 +371142,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -371067,6 +371172,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -371095,6 +371201,7 @@ export namespace Prisma {
     dueDate?: Date | string | null
     currency?: string
     remarks?: string | null
+    rate995?: Decimal | DecimalJsLike | number | string
     totalGrossWeight?: Decimal | DecimalJsLike | number | string
     totalNetWeight?: Decimal | DecimalJsLike | number | string
     totalItems?: number
@@ -371119,6 +371226,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -371151,6 +371259,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -371180,6 +371289,7 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     currency?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    rate995?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalGrossWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalNetWeight?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     totalItems?: IntFieldUpdateOperationsInput | number
@@ -371220,6 +371330,7 @@ export namespace Prisma {
     taxPercent?: Decimal | DecimalJsLike | number | string
     taxAmount?: Decimal | DecimalJsLike | number | string
     finalAmount?: Decimal | DecimalJsLike | number | string
+    rate995?: Decimal | DecimalJsLike | number | string | null
     sku?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -371247,6 +371358,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    rate995?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -371277,6 +371389,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    rate995?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -371306,6 +371419,7 @@ export namespace Prisma {
     taxPercent?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     taxAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     finalAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    rate995?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     sku?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

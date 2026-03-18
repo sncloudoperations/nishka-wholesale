@@ -216,7 +216,6 @@ exports.login = async (req, res) => {
         branchName: user.branch?.name,
         branchType: user.branch?.type,
         profileImage: user.profileImage,
-        profileImage: user.profileImage,
         allowedModules: user.allowedModules,
         themeColor: user.themeColor
       }

@@ -104,9 +104,9 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
         currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
     } else {
         // Manual Making Charge logic - ADDITIVE (Standard industry behavior)
-        if (item.makingChargeFixed && parseFloat(item.makingChargeFixed) > 0) {
+        if ((item.makingChargeFixed || item.pieceRate) && parseFloat(item.makingChargeFixed || item.pieceRate) > 0) {
             // Piece Rate / Fixed
-            mcPerGramValue = mcPerGramValue.plus(item.makingChargeFixed);
+            mcPerGramValue = mcPerGramValue.plus(item.makingChargeFixed || item.pieceRate);
         }
         
         if (item.makingChargePercent && parseFloat(item.makingChargePercent) > 0) {
@@ -147,6 +147,7 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
         metalRate: metalRate.toDecimalPlaces(2).toNumber(),
         mcPerGramValue: mcPerGramValue.toDecimalPlaces(2).toNumber(),
         finalAmount: finalAmount.toDecimalPlaces(2).toNumber(),
+        makingChargeAmount: mcPerGramValue.toDecimalPlaces(2).toNumber(),
         gstAmount: gstAmount.toDecimalPlaces(2).toNumber(),
         grandTotal: grandTotal.toDecimalPlaces(2).toNumber(),
 

@@ -2212,6 +2212,7 @@ model WholesaleInvoice {
   dueDate          DateTime?
   currency         String                 @default("INR")
   remarks          String?
+  rate995          Decimal                @default(0) @db.Decimal(15, 2)
   totalGrossWeight Decimal                @default(0) @db.Decimal(15, 3)
   totalNetWeight   Decimal                @default(0) @db.Decimal(15, 3)
   totalItems       Int                    @default(0)
@@ -2259,6 +2260,7 @@ model WholesaleInvoiceItem {
   taxPercent         Decimal          @default(0) @db.Decimal(5, 2)
   taxAmount          Decimal          @default(0) @db.Decimal(15, 2)
   finalAmount        Decimal          @default(0) @db.Decimal(15, 2)
+  rate995            Decimal?         @db.Decimal(15, 2)
   sku                String?
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt

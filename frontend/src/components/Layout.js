@@ -240,8 +240,8 @@ export default function Layout({ children }) {
                     </div>
                   )}
                   <div className={`${isFullscreen ? 'w-8 h-8' : 'w-10 h-10'} rounded-full bg-gradient-to-br from-slate-700 to-slate-900 border-2 border-white shadow-lg flex items-center justify-center overflow-hidden transform transition-all group-hover:scale-110`}>
-                    {user?.image ? (
-                      <img src={getServerUrl(user.image)} alt={user.name} className="w-full h-full object-cover" />
+                    {user?.profileImage ? (
+                      <img src={getServerUrl(user.profileImage)} alt={user.name} className="w-full h-full object-cover" />
                     ) : (
                       <span className={`${isFullscreen ? 'text-xs' : 'text-sm'} text-white font-black uppercase tracking-widest`}>{user?.name?.charAt(0) || 'A'}</span>
                     )}

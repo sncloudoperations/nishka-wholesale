@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiBook, FiPlus, FiTrash2, FiSave, FiList, FiCalendar, FiShoppingCart, FiX, FiCheckSquare, FiPrinter } from 'react-icons/fi';
+import { FiBook, FiPlus, FiTrash2, FiSave, FiList, FiCalendar, FiShoppingCart, FiX, FiCheckSquare, FiPrinter, FiEye } from 'react-icons/fi';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import ProfessionalModal from '@/components/ProfessionalModal';
 import VoucherPrint from '@/components/VoucherPrint';
@@ -194,12 +194,12 @@ export default function DebitCreditNoteEntry() {
     const selectedParty = ledgers.find(l => l.id == formData.partyId);
 
     return (
-        <div className="w-full p-2 bg-white min-h-screen text-[#003f5c]">
+        <div className="w-full p-2 bg-slate-50 min-h-screen text-[#003f5c]">
             {printVoucher && (
                 <VoucherPrint voucher={printVoucher} onClose={() => setPrintVoucher(null)} />
             )}
 
-            <header className="flex justify-between items-center mb-6 px-6 py-4 bg-white rounded-2xl shadow-sm border border-slate-200/60 transition-all duration-300">
+            <header className="flex justify-between items-center mb-6 px-6 py-4 bg-white rounded-2xl shadow-md border border-slate-200 transition-all duration-300">
                 <div className="flex items-center gap-4">
                     <div
                         className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg transform -rotate-1 transition-transform hover:rotate-0"
@@ -208,21 +208,21 @@ export default function DebitCreditNoteEntry() {
                         <FiBook className="text-white" size={20} />
                     </div>
                     <div>
-                        <h1 className="text-xl font-black text-slate-800 tracking-tight uppercase">Debit & Credit Note</h1>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-0.5">Voucher Entry Control</p>
+                        <h1 className="text-xl font-semibold text-slate-800 tracking-tight uppercase">DEBIT & CREDIT NOTE</h1>
+                        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mt-0.5">Voucher Entry Control</p>
                     </div>
                 </div>
-                <div className="flex bg-slate-100/80 backdrop-blur-sm p-1.5 rounded-xl border border-slate-200 shadow-inner">
+                <div className="flex bg-slate-100/80 backdrop-blur-sm p-1 rounded-xl border border-slate-200 shadow-inner">
                     <button
                         onClick={() => setActiveTab('create')}
-                        className={`px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all duration-300 flex items-center gap-2 ${activeTab === 'create' ? 'bg-white text-indigo-600 shadow-md border border-slate-200' : 'text-slate-400 hover:text-slate-600'}`}
+                        className={`px-6 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-widest transition-all duration-300 flex items-center gap-2 ${activeTab === 'create' ? 'bg-white shadow-md border border-slate-200' : 'text-slate-400 hover:text-slate-600'}`}
                         style={activeTab === 'create' ? { color: theme.primaryColor, borderColor: `${theme.primaryColor}22` } : {}}
                     >
                         <FiPlus size={14} /> ENTRY
                     </button>
                     <button
                         onClick={() => setActiveTab('history')}
-                        className={`px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all duration-300 flex items-center gap-2 ${activeTab === 'history' ? 'bg-white text-indigo-600 shadow-md border border-slate-200' : 'text-slate-400 hover:text-slate-600'}`}
+                        className={`px-6 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-widest transition-all duration-300 flex items-center gap-2 ${activeTab === 'history' ? 'bg-white shadow-md border border-slate-200' : 'text-slate-400 hover:text-slate-600'}`}
                         style={activeTab === 'history' ? { color: theme.primaryColor, borderColor: `${theme.primaryColor}22` } : {}}
                     >
                         <FiList size={14} /> HISTORY
@@ -234,12 +234,12 @@ export default function DebitCreditNoteEntry() {
                 <div className="px-4">
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {/* Reference Image Layout - Row 1 */}
-                        <div className="grid grid-cols-4 gap-6 bg-white p-6 rounded-2xl border border-slate-200/60 shadow-sm relative overflow-hidden">
+                        <div className="grid grid-cols-4 gap-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-md relative overflow-hidden">
                             <div className="absolute top-0 left-0 w-full h-1" style={{ background: theme.primaryColor }}></div>
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Party / Vendor</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">PARTY / VENDOR</label>
                                 <SearchableSelect
-                                    options={ledgers.map(l => ({ value: l.id, label: `${l.name} (${l.group?.name || 'Ledger'})` }))}
+                                    options={ledgers.map(l => ({ value: l.id, label: `${l.name} (${l.group?.name || 'LEDGER'})` }))}
                                     value={formData.partyId}
                                     onChange={(val) => {
                                         const ledger = ledgers.find(l => l.id == val);
@@ -256,79 +256,79 @@ export default function DebitCreditNoteEntry() {
                                         }
                                         setFormData(prev => ({ ...prev, ...extra }));
                                     }}
-                                    placeholder="Select Party..."
-                                    className="h-[42px] text-xs font-bold"
+                                    placeholder="SELECT PARTY..."
+                                    className="h-[42px] text-[11px] font-semibold uppercase"
                                 />
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Entry Date</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">ENTRY DATE</label>
                                 <input
                                     type="date"
-                                    className="w-full h-[42px] px-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all"
+                                    className="w-full h-[42px] px-4 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-primary/10 transition-all"
                                     value={formData.date}
                                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                                 />
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Reverse Charge</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">REVERSE CHARGE</label>
                                 <select
-                                    className="w-full h-[42px] px-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all"
+                                    className="w-full h-[42px] px-4 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-primary/10 transition-all"
                                     value={formData.isReverseCharge ? 'Yes' : 'No'}
                                     onChange={(e) => setFormData({ ...formData, isReverseCharge: e.target.value === 'Yes' })}
                                 >
-                                    <option value="No">No</option>
-                                    <option value="Yes">Yes</option>
+                                    <option value="No">NO</option>
+                                    <option value="Yes">YES</option>
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Entry Type</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">ENTRY TYPE</label>
                                 <select
-                                    className="w-full h-[42px] px-4 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all uppercase"
+                                    className="w-full h-[42px] px-4 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-primary/10 transition-all"
                                     value={formData.voucherType}
                                     onChange={(e) => setFormData({ ...formData, voucherType: e.target.value })}
                                 >
-                                    <option value="DEBIT_NOTE">Debit Note</option>
-                                    <option value="CREDIT_NOTE">Credit Note</option>
+                                    <option value="DEBIT_NOTE">DEBIT NOTE</option>
+                                    <option value="CREDIT_NOTE">CREDIT NOTE</option>
                                 </select>
                             </div>
                         </div>
 
                         {/* Row 2 */}
-                        <div className="grid grid-cols-4 gap-6 bg-white p-6 rounded-2xl border border-slate-200/60 shadow-sm">
+                        <div className="grid grid-cols-4 gap-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-md">
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Voucher No</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">VOUCHER NO</label>
                                 <input
                                     type="text"
                                     disabled
                                     placeholder="AUTO-GENERATED"
-                                    className="w-full h-[42px] px-4 bg-slate-100 border border-slate-200 rounded-xl text-xs font-black text-slate-400 outline-none"
+                                    className="w-full h-[42px] px-4 bg-slate-100 border border-slate-200 rounded-xl text-[11px] font-semibold text-slate-400 outline-none uppercase"
                                 />
                             </div>
                             <div className="flex flex-col">
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Credit Note</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">CREDIT NOTE</label>
                                 <div className="flex items-center h-[42px]">
                                     <input
                                         type="checkbox"
-                                        className="w-5 h-5 cursor-pointer accent-indigo-600"
+                                        className="w-5 h-5 cursor-pointer accent-primary"
                                         checked={formData.voucherType === 'CREDIT_NOTE'}
                                         onChange={(e) => setFormData({ ...formData, voucherType: e.target.checked ? 'CREDIT_NOTE' : 'DEBIT_NOTE' })}
                                     />
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Org. Invoice No</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">ORG. INVOICE NO</label>
                                 <input
                                     type="text"
-                                    className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all"
+                                    className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all"
                                     value={formData.orgInvoiceNo}
                                     onChange={(e) => setFormData({ ...formData, orgInvoiceNo: e.target.value })}
                                 />
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Pin Code</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">PIN CODE</label>
                                 <input
                                     type="text"
-                                    className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all"
+                                    className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all"
                                     value={formData.pinCode}
                                     onChange={(e) => setFormData({ ...formData, pinCode: e.target.value })}
                                 />
@@ -336,39 +336,39 @@ export default function DebitCreditNoteEntry() {
                         </div>
 
                         {/* Row 3 */}
-                        <div className="grid grid-cols-4 gap-6 bg-white p-6 rounded-2xl border border-slate-200/60 shadow-sm">
+                        <div className="grid grid-cols-4 gap-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-md">
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Address</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">ADDRESS</label>
                                 <textarea
                                     rows="1"
-                                    className="w-full h-[42px] px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all resize-none"
+                                    className="w-full h-[42px] px-4 py-2 bg-white border border-slate-200 rounded-xl text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all resize-none"
                                     value={formData.partyAddress}
                                     onChange={(e) => setFormData({ ...formData, partyAddress: e.target.value })}
                                 />
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Party GSTIN</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">PARTY GSTIN</label>
                                 <input
                                     type="text"
-                                    className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none uppercase focus:ring-2 focus:ring-indigo-500/10 transition-all"
+                                    className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all"
                                     value={formData.partyGstin}
                                     onChange={(e) => setFormData({ ...formData, partyGstin: e.target.value })}
                                 />
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Narration / Notes</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">NARRATION / NOTES</label>
                                 <textarea
                                     rows="1"
-                                    className="w-full h-[42px] px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all resize-none italic text-slate-500"
+                                    className="w-full h-[42px] px-4 py-2 bg-white border border-slate-200 rounded-xl text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all resize-none italic text-slate-500"
                                     value={formData.narration}
                                     onChange={(e) => setFormData({ ...formData, narration: e.target.value })}
                                 />
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Org. Invoice Date</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">ORG. INVOICE DATE</label>
                                 <input
                                     type="date"
-                                    className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500/10 transition-all"
+                                    className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-primary/10 transition-all"
                                     value={formData.orgInvoiceDate}
                                     onChange={(e) => setFormData({ ...formData, orgInvoiceDate: e.target.value })}
                                 />
@@ -376,55 +376,55 @@ export default function DebitCreditNoteEntry() {
                         </div>
 
                         {/* Item Entry Row */}
-                        <div className="mt-8 pt-8 bg-slate-50/50 p-6 rounded-2xl border border-slate-200 shadow-inner">
+                        <div className="mt-8 pt-8 bg-slate-100/50 p-6 rounded-2xl border border-slate-200 shadow-inner">
                             <div className="grid grid-cols-6 gap-4 items-end">
                                 <div className="col-span-2 space-y-2">
-                                    <label className="block text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-1 px-1">Charge / Service Item</label>
+                                    <label className="block text-[11px] font-semibold text-primary uppercase tracking-widest mb-1 px-1">CHARGE / SERVICE ITEM</label>
                                     <SearchableSelect
-                                        options={charges.map(c => ({ value: c.id, label: `${c.name} (${c.hsnCode || 'No HSN'})` }))}
+                                        options={charges.map(c => ({ value: c.id, label: `${c.name} (${c.hsnCode || 'NO HSN'})` }))}
                                         value={tempItem.otherChargeId}
                                         onChange={(val) => handleTempItemChange('otherChargeId', val)}
-                                        className="h-[42px] text-xs font-bold bg-white"
-                                        placeholder="Search Service..."
+                                        className="h-[42px] text-[11px] font-semibold uppercase bg-white"
+                                        placeholder="SEARCH SERVICE..."
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">HSN/SAC</label>
+                                    <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">HSN/SAC</label>
                                     <input
                                         type="text"
                                         readOnly
-                                        className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-400 focus:ring-2 focus:ring-indigo-500/10 outline-none transition-all"
+                                        className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-[11px] font-semibold uppercase text-slate-400 focus:ring-2 focus:ring-primary/10 outline-none transition-all"
                                         value={tempItem.hsnCode}
                                         placeholder="HSN/SAC"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Taxable Amount</label>
+                                    <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">TAXABLE AMOUNT</label>
                                     <input
                                         type="number"
-                                        className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-xs font-black text-indigo-700 focus:ring-2 focus:ring-indigo-500/10 outline-none transition-all"
+                                        className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-[11px] font-semibold uppercase text-primary focus:ring-2 focus:ring-primary/10 outline-none transition-all"
                                         value={tempItem.amount}
                                         onChange={(e) => handleTempItemChange('amount', e.target.value)}
                                         placeholder="0.00"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">GST %</label>
-                                    <div className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-xs font-black flex items-center text-slate-600">
+                                    <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">GST %</label>
+                                    <div className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-[11px] font-semibold uppercase flex items-center text-slate-600">
                                         {tempItem.gstPercent}%
                                     </div>
                                 </div>
                                 <div className="flex gap-2">
                                     <div className="flex-1">
-                                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 px-1">Grand Total</label>
-                                        <div className="w-full h-[42px] px-4 bg-white border border-slate-200 rounded-xl text-xs font-black flex items-center text-indigo-700 shadow-sm border-indigo-100">
+                                        <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2 px-1">GRAND TOTAL</label>
+                                        <div className="w-full h-[42px] px-4 bg-white border border-primary/20 rounded-xl text-[11px] font-semibold uppercase flex items-center text-primary shadow-sm">
                                             ₹{tempItem.totalAmount.toFixed(2)}
                                         </div>
                                     </div>
                                     <button
                                         type="button"
                                         onClick={addItemToGrid}
-                                        className="text-white rounded-xl px-4 h-[42px] flex items-center gap-2 text-[10px] font-black uppercase tracking-widest self-end shadow-md transition-all hover:scale-[1.02] active:scale-95"
+                                        className="text-white rounded-xl px-4 h-[42px] flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest self-end shadow-lg transition-all hover:scale-[1.02] active:scale-95"
                                         style={{ background: theme.primaryColor }}
                                     >
                                         <FiPlus size={16} /> ADD
@@ -434,35 +434,35 @@ export default function DebitCreditNoteEntry() {
                         </div>
 
                         {/* Grid Table */}
-                        <div className="mt-4 border border-slate-100 rounded overflow-hidden">
+                        <div className="mt-4 border border-slate-200 rounded-xl overflow-hidden shadow-md">
                             <table className="w-full text-left">
-                                <thead>
-                                    <tr className="bg-[#003f5c] text-white text-[10px] font-bold uppercase tracking-wider">
-                                        <th className="px-4 py-2 w-[50%] text-white">Description</th>
-                                        <th className="px-4 py-2 text-right text-white">Amount</th>
-                                        <th className="px-4 py-2 text-right text-white">GST %</th>
-                                        <th className="px-4 py-2 text-right text-white">GST Amount</th>
-                                        <th className="px-4 py-2 text-right text-white">Grand Total</th>
-                                        <th className="px-4 py-2 text-center text-white">#</th>
+                                <thead className="bg-primary-dark">
+                                    <tr className="text-white text-[11px] font-semibold uppercase tracking-widest">
+                                        <th className="px-4 py-4 w-[50%] text-white">DESCRIPTION</th>
+                                        <th className="px-4 py-4 text-right text-white">AMOUNT</th>
+                                        <th className="px-4 py-4 text-right text-white">GST %</th>
+                                        <th className="px-4 py-4 text-right text-white">GST AMOUNT</th>
+                                        <th className="px-4 py-4 text-right text-white">GRAND TOTAL</th>
+                                        <th className="px-4 py-4 text-center text-white border-l border-white/10">#</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {items.length === 0 ? (
                                         <tr>
-                                            <td colSpan="6" className="px-4 py-16 text-center text-slate-300 text-xs italic">
+                                            <td colSpan="6" className="px-4 py-16 text-center text-slate-300 text-[11px] font-semibold uppercase italic tracking-widest">
                                                 No items added to the list
                                             </td>
                                         </tr>
                                     ) : (
                                         items.map((item, idx) => (
-                                            <tr key={idx} className="text-xs hover:bg-slate-50">
-                                                <td className="px-4 py-2 font-medium">{item.description}</td>
-                                                <td className="px-4 py-2 text-right font-mono">{item.amount.toFixed(2)}</td>
-                                                <td className="px-4 py-2 text-right font-mono">{item.gstPercent}%</td>
-                                                <td className="px-4 py-2 text-right font-mono text-indigo-600">{item.gstAmount.toFixed(2)}</td>
-                                                <td className="px-4 py-2 text-right font-bold font-mono">{item.totalAmount.toFixed(2)}</td>
-                                                <td className="px-4 py-2 text-center">
-                                                    <button onClick={() => removeItem(idx)} className="text-red-400 hover:text-red-600">
+                                            <tr key={idx} className="text-[11px] font-semibold uppercase hover:bg-slate-50 transition-colors">
+                                                <td className="px-4 py-3">{item.description}</td>
+                                                <td className="px-4 py-3 text-right tabular-nums">{item.amount.toFixed(2)}</td>
+                                                <td className="px-4 py-3 text-right tabular-nums">{item.gstPercent}%</td>
+                                                <td className="px-4 py-3 text-right tabular-nums text-primary">{item.gstAmount.toFixed(2)}</td>
+                                                <td className="px-4 py-3 text-right font-bold tabular-nums">{item.totalAmount.toFixed(2)}</td>
+                                                <td className="px-4 py-3 text-center">
+                                                    <button onClick={() => removeItem(idx)} className="text-slate-300 hover:text-red-600 transition-colors">
                                                         <FiTrash2 size={14} />
                                                     </button>
                                                 </td>
@@ -475,19 +475,19 @@ export default function DebitCreditNoteEntry() {
 
                         {/* Footer */}
                         <div
-                            className="p-4 flex justify-between items-center text-white rounded-2xl shadow-xl transform transition-all duration-500 hover:scale-[1.01]"
+                            className="p-6 flex justify-between items-center text-white rounded-2xl shadow-2xl transform transition-all duration-500 hover:scale-[1.005]"
                             style={{ background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor || theme.primaryColor}dd)` }}
                         >
                             <div className="flex items-center gap-6 px-4">
                                 <div className="flex flex-col">
-                                    <span className="text-[9px] font-black uppercase tracking-[0.2em] opacity-80">Row Items</span>
-                                    <span className="text-2xl font-black">{items.length}</span>
+                                    <span className="text-[10px] font-semibold uppercase tracking-widest opacity-80">Row Items</span>
+                                    <span className="text-2xl font-semibold">{items.length}</span>
                                 </div>
                             </div>
                             <div className="flex items-center gap-8 px-4 border-l border-white/20">
                                 <div className="flex flex-col items-end">
-                                    <span className="text-[9px] font-black uppercase tracking-[0.2em] opacity-80">Total Grand Amount</span>
-                                    <span className="text-3xl font-black tracking-tighter">₹{totalGrandAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                    <span className="text-[10px] font-semibold uppercase tracking-widest opacity-80">Total Grand Amount</span>
+                                    <span className="text-3xl font-semibold tracking-tighter">₹{totalGrandAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                 </div>
                             </div>
                         </div>
@@ -496,7 +496,7 @@ export default function DebitCreditNoteEntry() {
                             <button
                                 type="submit"
                                 disabled={isSubmitting || items.length === 0}
-                                className="text-white px-12 py-4 rounded-xl font-black text-xs uppercase tracking-[0.2em] shadow-2xl transition-all flex items-center gap-3 active:scale-95 disabled:opacity-50"
+                                className="text-white px-12 py-5 rounded-xl font-semibold text-[11px] uppercase tracking-widest shadow-2xl transition-all flex items-center gap-3 active:scale-95 disabled:opacity-50"
                                 style={{ background: theme.primaryColor, boxShadow: `0 20px 40px -15px ${theme.primaryColor}55` }}
                             >
                                 <FiSave size={20} />
@@ -507,31 +507,31 @@ export default function DebitCreditNoteEntry() {
                 </div>
             ) : (
                 <div className="px-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <div className="bg-white rounded-2xl shadow-xl border border-slate-200/60 overflow-hidden">
+                    <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="bg-slate-800">
-                                    <th className="px-6 py-4 text-[9px] font-black text-white/60 uppercase tracking-widest w-[12%]">Date</th>
-                                    <th className="px-6 py-4 text-[9px] font-black text-white/60 uppercase tracking-widest w-[12%] text-center">Type</th>
-                                    <th className="px-6 py-4 text-[9px] font-black text-white/60 uppercase tracking-widest w-[15%]">Voucher No</th>
-                                    <th className="px-6 py-4 text-[9px] font-black text-white/60 uppercase tracking-widest w-[30%]">Party / Vendor</th>
-                                    <th className="px-6 py-4 text-[9px] font-black text-white/60 uppercase tracking-widest text-right w-[15%]">Amount</th>
-                                    <th className="px-6 py-4 text-[9px] font-black text-white/60 uppercase tracking-widest text-center w-[16%]">Actions</th>
+                                <tr className="bg-primary-dark">
+                                    <th className="px-6 py-5 text-[11px] font-semibold text-white uppercase tracking-widest w-[12%]">DATE</th>
+                                    <th className="px-6 py-5 text-[11px] font-semibold text-white uppercase tracking-widest w-[12%] text-center">TYPE</th>
+                                    <th className="px-6 py-5 text-[11px] font-semibold text-white uppercase tracking-widest w-[15%]">VOUCHER NO</th>
+                                    <th className="px-6 py-5 text-[11px] font-semibold text-white uppercase tracking-widest w-[30%]">PARTY / VENDOR</th>
+                                    <th className="px-6 py-5 text-[11px] font-semibold text-white uppercase tracking-widest text-right w-[15%]">AMOUNT</th>
+                                    <th className="px-6 py-5 text-[11px] font-semibold text-white uppercase tracking-widest text-center w-[16%] border-l border-white/10">ACTIONS</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
                                 {loading ? (
                                     <tr>
                                         <td colSpan="6" className="px-6 py-12 text-center">
-                                            <FiRefreshCw className="animate-spin mx-auto text-indigo-600 mb-2" size={24} style={{ color: theme.primaryColor }} />
-                                            <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest text-center">Querying History Registry...</p>
+                                            <FiRefreshCw className="animate-spin mx-auto text-primary mb-2" size={24} style={{ color: theme.primaryColor }} />
+                                            <p className="text-[11px] font-semibold uppercase text-slate-400 tracking-widest text-center">Querying History Registry...</p>
                                         </td>
                                     </tr>
                                 ) : vouchers.length === 0 ? (
                                     <tr>
                                         <td colSpan="6" className="px-6 py-20 text-center">
                                             <FiBook className="mx-auto text-slate-200 mb-4" size={48} />
-                                            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">No advanced notes found in history</p>
+                                            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">No advanced notes found in history</p>
                                         </td>
                                     </tr>
                                 ) : (
@@ -539,45 +539,45 @@ export default function DebitCreditNoteEntry() {
                                         const partyName = v.entries.find(e => v.voucherType === 'DEBIT_NOTE' ? e.debitLedgerId : e.creditLedgerId)?.debitLedger?.name ||
                                             v.entries.find(e => v.voucherType === 'DEBIT_NOTE' ? e.debitLedgerId : e.creditLedgerId)?.creditLedger?.name || '---';
                                         return (
-                                            <tr key={v.id} className="group hover:bg-slate-50 transition-colors">
-                                                <td className="px-6 py-4 text-xs font-bold text-slate-500">
+                                            <tr key={v.id} className="group hover:bg-slate-50 transition-all duration-300 antialiased">
+                                                <td className="px-6 py-5 text-[11px] font-semibold text-slate-500 uppercase">
                                                     {new Date(v.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                                                 </td>
-                                                <td className="px-6 py-4 text-center">
-                                                    <span className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-tight ${v.voucherType === 'DEBIT_NOTE' ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`}>
+                                                <td className="px-6 py-5 text-center">
+                                                    <span className={`px-2 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-tight ${v.voucherType === 'DEBIT_NOTE' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}`}>
                                                         {v.voucherType.replace('_', ' ')}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4">
-                                                    <span className="text-[10px] font-black text-slate-800 uppercase tracking-tight">{v.voucherNumber}</span>
+                                                <td className="px-6 py-5">
+                                                    <span className="text-[11px] font-semibold text-slate-800 uppercase tracking-tight">{v.voucherNumber}</span>
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td className="px-6 py-5">
                                                     <div className="flex flex-col">
-                                                        <span className="text-xs font-black text-slate-900 uppercase tracking-tight">{partyName}</span>
-                                                        <span className="text-[9px] font-bold text-slate-400 italic">REF: {v.orgInvoiceNo || 'N/A'}</span>
+                                                        <span className="text-[11px] font-semibold text-slate-900 uppercase tracking-tight">{partyName}</span>
+                                                        <span className="text-[10px] font-semibold text-slate-400 uppercase mt-0.5">REF: {v.orgInvoiceNo || 'N/A'}</span>
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 text-right">
-                                                    <span className="text-xs font-black text-slate-900 tabular-nums">₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                <td className="px-6 py-5 text-right">
+                                                    <span className="text-[11px] font-semibold text-slate-900 tabular-nums uppercase">₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                                 </td>
-                                                <td className="px-6 py-4">
-                                                    <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <td className="px-6 py-5">
+                                                    <div className="flex items-center justify-center gap-2">
                                                         <button
                                                             onClick={() => setPrintVoucher(v)}
-                                                            className="p-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all shadow-sm"
+                                                            className="p-2.5 rounded-lg bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-800 hover:text-white transition-all shadow-sm"
                                                             title="Print Detailed Note"
                                                         >
-                                                            <FiPrinter size={14} />
+                                                            <FiPrinter size={16} />
                                                         </button>
                                                         <button
                                                             onClick={() => {
                                                                 setDeleteId(v.id);
                                                                 setIsDeleteModalOpen(true);
                                                             }}
-                                                            className="p-2 rounded-lg bg-red-50 text-red-400 hover:bg-red-500 hover:text-white transition-all shadow-sm"
+                                                            className="p-2.5 rounded-lg bg-rose-50 text-rose-500 border border-rose-100 hover:bg-rose-500 hover:text-white transition-all shadow-sm"
                                                             title="Void Transaction"
                                                         >
-                                                            <FiTrash2 size={14} />
+                                                            <FiTrash2 size={16} />
                                                         </button>
                                                     </div>
                                                 </td>
@@ -602,7 +602,7 @@ export default function DebitCreditNoteEntry() {
                     } catch (err) { toast.error('Failed to delete'); }
                     finally { setIsDeleteModalOpen(false); }
                 }}
-                title="Delete Voucher"
+                title="DELETE VOUCHER"
                 message="Are you sure you want to delete this note?"
             />
         </div>

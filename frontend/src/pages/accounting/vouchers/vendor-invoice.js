@@ -254,29 +254,29 @@ export default function VendorInvoice() {
             {/* Header */}
             <div className="w-full mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
-                        <div className="p-2.5 rounded-2xl shadow-xl" style={{ backgroundColor: theme.primaryColor, shadowColor: `${theme.primaryColor}20` }}>
+                    <h1 className="text-2xl font-semibold text-slate-800 tracking-tight flex items-center gap-3">
+                        <div className="p-2.5 rounded-2xl shadow-xl transform -rotate-1" style={{ backgroundColor: theme.primaryColor, shadowColor: `${theme.primaryColor}20` }}>
                             <FiBook className="text-white" size={24} />
                         </div>
                         VENDOR INVOICING
                     </h1>
-                    <p className="text-slate-500 font-medium mt-1 ml-14">Record expense and service bills from vendors</p>
+                    <p className="text-slate-500 text-[11px] font-semibold mt-1 ml-14 uppercase tracking-wider">Record expense and service bills from vendors</p>
                 </div>
 
-                <div className="flex bg-white p-1.5 rounded-2xl shadow-sm border border-slate-100">
+                <div className="flex bg-white/80 backdrop-blur-sm p-1 rounded-xl border border-slate-200 shadow-sm w-fit">
                     <button
                         onClick={() => setActiveTab('create')}
-                        className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'create' ? 'text-white shadow-lg' : 'text-slate-500 hover:bg-slate-50'}`}
-                        style={activeTab === 'create' ? { backgroundColor: theme.primaryColor, shadowColor: `${theme.primaryColor}40` } : {}}
+                        className={`flex items-center gap-2 px-6 py-2.5 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all ${activeTab === 'create' ? 'text-white shadow-md' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'}`}
+                        style={activeTab === 'create' ? { backgroundColor: theme.primaryColor } : {}}
                     >
-                        <FiPlus /> New Invoice
+                        <FiPlus /> NEW INVOICE
                     </button>
                     <button
                         onClick={() => setActiveTab('history')}
-                        className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${activeTab === 'history' ? 'text-white shadow-lg' : 'text-slate-500 hover:bg-slate-50'}`}
-                        style={activeTab === 'history' ? { backgroundColor: theme.primaryColor, shadowColor: `${theme.primaryColor}40` } : {}}
+                        className={`flex items-center gap-2 px-6 py-2.5 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all ${activeTab === 'history' ? 'text-white shadow-md' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'}`}
+                        style={activeTab === 'history' ? { backgroundColor: theme.primaryColor } : {}}
                     >
-                        <FiList /> History
+                        <FiList /> HISTORY
                     </button>
                 </div>
             </div>
@@ -285,7 +285,7 @@ export default function VendorInvoice() {
                 {activeTab === 'create' ? (
                     <form onSubmit={handleSubmit} className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                         {/* Basic Details */}
-                        <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
+                        <div className="bg-white rounded-xl p-6 md:p-8 shadow-md border border-slate-200">
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                                 <SearchableSelect
                                     label="VENDOR / SUPPLIER"
@@ -293,46 +293,46 @@ export default function VendorInvoice() {
                                     value={formData.partyId}
                                     onChange={(val) => handleVendorChange(val)}
                                     placeholder="Search vendor..."
-                                    className="md:col-span-2"
+                                    className="md:col-span-2 text-[11px] font-semibold uppercase"
                                     required
                                     icon={<FiPlus style={{ color: theme.primaryColor }} />}
                                 />
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-2">
+                                    <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-2">
                                         <FiCalendar style={{ color: theme.primaryColor }} /> DATE
                                     </label>
                                     <input
                                         type="date"
                                         value={formData.date}
                                         onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                        className="w-full bg-slate-50 border-none rounded-2xl px-5 py-3.5 text-slate-700 font-bold focus:ring-2 transition-all outline-none"
+                                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-5 py-3.5 text-slate-700 text-[11px] font-semibold uppercase focus:ring-2 transition-all outline-none"
                                         style={{ '--tw-ring-color': `${theme.primaryColor}30` }}
                                         required
                                     />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-2">
+                                    <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-2">
                                         <FiBook style={{ color: theme.primaryColor }} /> BILL NUMBER
                                     </label>
                                     <input
                                         type="text"
                                         value={formData.orgInvoiceNo}
                                         onChange={(e) => setFormData({ ...formData, orgInvoiceNo: e.target.value })}
-                                        className="w-full bg-slate-50 border-none rounded-2xl px-5 py-3.5 text-slate-700 font-bold focus:ring-2 transition-all uppercase placeholder:text-slate-300 outline-none"
+                                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-5 py-3.5 text-slate-700 text-[11px] font-semibold uppercase focus:ring-2 transition-all placeholder:text-slate-300 outline-none"
                                         style={{ '--tw-ring-color': `${theme.primaryColor}30` }}
-                                        placeholder="e.g., BILL/123"
+                                        placeholder="E.G. BILL/123"
                                     />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">INTERSTATE INVOICE</label>
+                                    <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1">INTERSTATE INVOICE</label>
                                     <div
                                         onClick={() => setFormData({ ...formData, isInterstate: !formData.isInterstate })}
-                                        className={`w-full bg-slate-50 rounded-2xl px-5 py-3.5 flex items-center justify-between cursor-pointer transition-all border-2 ${formData.isInterstate ? 'border-emerald-500 bg-emerald-50/30' : 'border-transparent'}`}
+                                        className={`w-full bg-slate-50 rounded-xl px-5 py-3.5 flex items-center justify-between cursor-pointer transition-all border-2 ${formData.isInterstate ? 'border-emerald-500 bg-emerald-50/30' : 'border-transparent bg-slate-100'}`}
                                     >
-                                        <span className={`text-sm font-bold ${formData.isInterstate ? 'text-emerald-700' : 'text-slate-400'}`}>
+                                        <span className={`text-[11px] font-semibold uppercase ${formData.isInterstate ? 'text-emerald-700' : 'text-slate-400'}`}>
                                             {formData.isInterstate ? 'YES (IGST)' : 'NO (CGST+SGST)'}
                                         </span>
                                         <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${formData.isInterstate ? 'bg-indigo-600 border-indigo-600' : 'border-slate-300'}`}>
@@ -344,31 +344,31 @@ export default function VendorInvoice() {
 
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-6">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">GSTIN</label>
+                                    <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1">GSTIN</label>
                                     <input
                                         type="text"
                                         value={formData.partyGstin}
                                         onChange={(e) => setFormData({ ...formData, partyGstin: e.target.value })}
-                                        className="w-full bg-slate-50 border-none rounded-2xl px-5 py-3.5 text-slate-700 font-bold focus:ring-2 focus:ring-indigo-500/20 transition-all uppercase outline-none"
-                                        placeholder="Party GSTIN"
+                                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-5 py-3.5 text-slate-700 text-[11px] font-semibold uppercase focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
+                                        placeholder="PARTY GSTIN"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">ADDRESS</label>
+                                    <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1">ADDRESS</label>
                                     <input
                                         type="text"
                                         value={formData.partyAddress}
                                         onChange={(e) => setFormData({ ...formData, partyAddress: e.target.value })}
-                                        className="w-full bg-slate-50 border-none rounded-2xl px-5 py-3.5 text-slate-700 font-bold focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
-                                        placeholder="Vendor Address"
+                                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-5 py-3.5 text-slate-700 text-[11px] font-semibold uppercase focus:ring-2 focus:ring-indigo-500/20 transition-all outline-none"
+                                        placeholder="VENDOR ADDRESS"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">PAYMENT MODE</label>
+                                    <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1">PAYMENT MODE</label>
                                     <select
                                         value={formData.paymentMode}
                                         onChange={(e) => setFormData({ ...formData, paymentMode: e.target.value })}
-                                        className="w-full bg-slate-50 border-none rounded-2xl px-5 py-3.5 text-slate-700 font-bold focus:ring-2 transition-all outline-none"
+                                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-5 py-3.5 text-slate-700 text-[11px] font-semibold uppercase focus:ring-2 transition-all outline-none"
                                         style={{ '--tw-ring-color': `${theme.primaryColor}30` }}
                                     >
                                         <option value="CASH">CASH</option>
@@ -378,52 +378,52 @@ export default function VendorInvoice() {
                                     </select>
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">PAYMENT REF / ACC NO</label>
+                                    <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1">PAYMENT REF / ACC NO</label>
                                     <input
                                         type="text"
                                         value={formData.paymentRef}
                                         onChange={(e) => setFormData({ ...formData, paymentRef: e.target.value })}
-                                        className="w-full bg-slate-50 border-none rounded-2xl px-5 py-3.5 text-slate-700 font-bold focus:ring-2 transition-all outline-none"
+                                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-5 py-3.5 text-slate-700 text-[11px] font-semibold uppercase focus:ring-2 transition-all outline-none"
                                         style={{ '--tw-ring-color': `${theme.primaryColor}30` }}
-                                        placeholder="Acc No / Reference"
+                                        placeholder="ACC NO / REFERENCE"
                                     />
                                 </div>
                             </div>
                         </div>
 
                         {/* Charges Table */}
-                        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-                            <div className="flex items-center justify-between p-6 border-b border-slate-50 bg-slate-50/30">
-                                <h3 className="text-sm font-black text-slate-700 flex items-center gap-2 uppercase tracking-wider">
-                                    <div className="w-2 h-2 rounded-full bg-indigo-500"></div>
-                                    Bill Items
+                        <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
+                            <div className="flex items-center justify-between p-6 border-b border-slate-100 bg-slate-50/30">
+                                <h3 className="text-[11px] font-semibold text-slate-700 flex items-center gap-2 uppercase tracking-wider">
+                                    <div className="w-2 h-2 rounded-full bg-primary"></div>
+                                    BILL ITEMS
                                 </h3>
                                 <button
                                     type="button"
                                     onClick={addItem}
-                                    className="flex items-center gap-2 text-xs font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all hover:scale-105 active:scale-95"
+                                    className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest px-4 py-2 rounded-lg transition-all hover:scale-105 active:scale-95"
                                     style={{ color: theme.primaryColor, backgroundColor: `${theme.primaryColor}10` }}
                                 >
-                                    <FiPlus /> Add Item
+                                    <FiPlus /> ADD ITEM
                                 </button>
                             </div>
 
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left">
-                                    <thead className="bg-slate-100/80 border-b-2 border-slate-200">
-                                        <tr>
-                                            <th className="px-4 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Description / Service</th>
-                                            <th className="px-4 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest w-20">HSN</th>
-                                            <th className="px-4 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest w-16 text-center">Qty</th>
-                                            <th className="px-4 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest w-28 text-center">Rate</th>
-                                            <th className="px-4 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest w-16 text-center">GST%</th>
-                                            <th className="px-4 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest w-40">Posting Ledger</th>
-                                            <th className="px-4 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest w-24">TDS Sec</th>
-                                            <th className="px-4 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest w-36 text-right">Row Total</th>
-                                            <th className="px-4 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest w-10"></th>
+                                    <thead className="bg-primary-dark">
+                                        <tr className="border-b border-white/10">
+                                            <th className="px-4 py-4 text-[11px] font-semibold text-white uppercase tracking-widest">Description / Service</th>
+                                            <th className="px-4 py-4 text-[11px] font-semibold text-white uppercase tracking-widest w-20">HSN</th>
+                                            <th className="px-4 py-4 text-[11px] font-semibold text-white uppercase tracking-widest w-16 text-center">Qty</th>
+                                            <th className="px-4 py-4 text-[11px] font-semibold text-white uppercase tracking-widest w-28 text-center">Rate</th>
+                                            <th className="px-4 py-4 text-[11px] font-semibold text-white uppercase tracking-widest w-16 text-center">GST%</th>
+                                            <th className="px-4 py-4 text-[11px] font-semibold text-white uppercase tracking-widest w-40">Posting Ledger</th>
+                                            <th className="px-4 py-4 text-[11px] font-semibold text-white uppercase tracking-widest w-24">TDS Sec</th>
+                                            <th className="px-4 py-4 text-[11px] font-semibold text-white uppercase tracking-widest w-36 text-right">Row Total</th>
+                                            <th className="px-4 py-4 text-[11px] font-semibold text-white uppercase tracking-widest w-10"></th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-50">
+                                    <tbody className="divide-y divide-slate-100">
                                         {items.map((item, idx) => (
                                             <tr key={idx} className="group hover:bg-slate-50/50 transition-all duration-300">
                                                 <td className="px-4 py-3 border-r border-slate-100">
@@ -431,7 +431,7 @@ export default function VendorInvoice() {
                                                         <select
                                                             value={item.otherChargeId}
                                                             onChange={(e) => updateItem(idx, 'otherChargeId', e.target.value)}
-                                                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500/10 outline-none"
+                                                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-[11px] font-semibold text-slate-800 uppercase focus:ring-2 focus:ring-indigo-500/10 outline-none"
                                                         >
                                                             <option value="">-- PREDEFINED SERVICES --</option>
                                                             {charges.map(c => (
@@ -442,8 +442,8 @@ export default function VendorInvoice() {
                                                             type="text"
                                                             value={item.description}
                                                             onChange={(e) => updateItem(idx, 'description', e.target.value)}
-                                                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 focus:border-indigo-400 transition-all outline-none"
-                                                            placeholder="Manual description..."
+                                                            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-[11px] font-semibold text-slate-600 uppercase focus:border-indigo-400 transition-all outline-none"
+                                                            placeholder="MANUAL DESCRIPTION..."
                                                         />
                                                     </div>
                                                 </td>
@@ -452,7 +452,7 @@ export default function VendorInvoice() {
                                                         type="text"
                                                         value={item.hsnCode}
                                                         onChange={(e) => updateItem(idx, 'hsnCode', e.target.value)}
-                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-center text-slate-700 outline-none"
+                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-center text-slate-700 outline-none"
                                                     />
                                                 </td>
                                                 <td className="px-4 py-3 border-r border-slate-100">
@@ -460,7 +460,7 @@ export default function VendorInvoice() {
                                                         type="number"
                                                         value={item.quantity}
                                                         onChange={(e) => updateItem(idx, 'quantity', e.target.value)}
-                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-center text-slate-700 outline-none"
+                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-center text-slate-700 outline-none"
                                                     />
                                                 </td>
                                                 <td className="px-4 py-3 border-r border-slate-100">
@@ -468,7 +468,7 @@ export default function VendorInvoice() {
                                                         type="number"
                                                         value={item.rate}
                                                         onChange={(e) => updateItem(idx, 'rate', e.target.value)}
-                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-center text-slate-700 outline-none"
+                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-center text-slate-700 outline-none"
                                                     />
                                                 </td>
                                                 <td className="px-4 py-3 border-r border-slate-100">
@@ -476,16 +476,16 @@ export default function VendorInvoice() {
                                                         type="number"
                                                         value={item.gstPercent}
                                                         onChange={(e) => updateItem(idx, 'gstPercent', e.target.value)}
-                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-center text-slate-700 outline-none"
+                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-center text-slate-700 outline-none"
                                                     />
                                                 </td>
                                                 <td className="px-4 py-3 border-r border-slate-100">
                                                     <select
                                                         value={item.ledgerId}
                                                         onChange={(e) => updateItem(idx, 'ledgerId', e.target.value)}
-                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[10px] font-bold text-indigo-700 outline-none"
+                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-indigo-700 uppercase outline-none"
                                                     >
-                                                        <option value="">Select Ledger...</option>
+                                                        <option value="">SELECT LEDGER...</option>
                                                         {ledgers.map(l => (
                                                             <option key={l.id} value={l.id}>{l.name}</option>
                                                         ))}
@@ -495,7 +495,7 @@ export default function VendorInvoice() {
                                                     <select
                                                         value={item.tdsId}
                                                         onChange={(e) => updateItem(idx, 'tdsId', e.target.value)}
-                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[10px] font-bold text-slate-700 outline-none"
+                                                        className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-slate-700 uppercase outline-none"
                                                     >
                                                         <option value="">N/A</option>
                                                         {tdsRules.map(r => (
@@ -505,10 +505,10 @@ export default function VendorInvoice() {
                                                 </td>
                                                 <td className="px-4 py-3 text-right bg-slate-50/50">
                                                     <div className="flex flex-col items-end">
-                                                        <span className="text-xs font-black text-slate-900 tabular-nums">₹{item.totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                        <span className="text-[11px] font-semibold text-slate-900 tabular-nums uppercase">₹{item.totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                                         <div className="flex gap-1.5">
-                                                            <span className="text-[9px] font-bold text-slate-400 tabular-nums">Tax: ₹{item.gstAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                                                            {item.tdsAmount > 0 && <span className="text-[9px] font-bold text-red-500 tabular-nums">TDS: ₹{item.tdsAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>}
+                                                            <span className="text-[9px] font-semibold text-slate-400 tabular-nums uppercase">Tax: ₹{item.gstAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                            {item.tdsAmount > 0 && <span className="text-[9px] font-semibold text-red-500 tabular-nums uppercase">TDS: ₹{item.tdsAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>}
                                                         </div>
                                                     </div>
                                                 </td>
@@ -530,34 +530,34 @@ export default function VendorInvoice() {
 
                             <div className="bg-slate-50/50 p-6 flex justify-end">
                                 <div className="w-full md:w-80 space-y-3">
-                                    <div className="flex justify-between text-sm">
-                                        <span className="font-bold text-slate-500 uppercase tracking-wider">Sub Total</span>
-                                        <span className="font-black text-slate-700 tabular-nums">₹{totalTaxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                    <div className="flex justify-between text-[11px] font-semibold">
+                                        <span className="text-slate-500 uppercase tracking-wider">Sub Total</span>
+                                        <span className="text-slate-700 tabular-nums">₹{totalTaxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                     </div>
                                     {formData.isInterstate ? (
-                                        <div className="flex justify-between text-sm border-b border-slate-100 pb-2">
-                                            <span className="font-bold text-slate-500 uppercase tracking-wider">IGST Amount</span>
-                                            <span className="font-black tabular-nums" style={{ color: theme.primaryColor }}>₹{totalGst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                        <div className="flex justify-between text-[11px] font-semibold border-b border-slate-100 pb-2">
+                                            <span className="text-slate-500 uppercase tracking-wider">IGST Amount</span>
+                                            <span className="tabular-nums font-bold" style={{ color: theme.primaryColor }}>₹{totalGst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                         </div>
                                     ) : (
                                         <>
-                                            <div className="flex justify-between text-sm pb-1">
-                                                <span className="font-bold text-slate-500 uppercase tracking-wider">CGST Amount</span>
-                                                <span className="font-black tabular-nums" style={{ color: theme.primaryColor }}>₹{(totalGst / 2).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                            <div className="flex justify-between text-[11px] font-semibold pb-1">
+                                                <span className="text-slate-500 uppercase tracking-wider">CGST Amount</span>
+                                                <span className="tabular-nums font-bold" style={{ color: theme.primaryColor }}>₹{(totalGst / 2).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                             </div>
-                                            <div className="flex justify-between text-sm border-b border-slate-100 pb-2">
-                                                <span className="font-bold text-slate-500 uppercase tracking-wider">SGST Amount</span>
-                                                <span className="font-black tabular-nums" style={{ color: theme.primaryColor }}>₹{(totalGst / 2).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                            <div className="flex justify-between text-[11px] font-semibold border-b border-slate-100 pb-2">
+                                                <span className="text-slate-500 uppercase tracking-wider">SGST Amount</span>
+                                                <span className="tabular-nums font-bold" style={{ color: theme.primaryColor }}>₹{(totalGst / 2).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                             </div>
                                         </>
                                     )}
-                                    <div className="flex justify-between text-sm pt-1">
-                                        <span className="font-bold text-red-500 uppercase tracking-wider">Total TDS Deduction</span>
-                                        <span className="font-black text-red-500 tabular-nums">- ₹{totalTdsAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                    <div className="flex justify-between text-[11px] font-semibold pt-1">
+                                        <span className="text-red-500 uppercase tracking-wider">Total TDS Deduction</span>
+                                        <span className="font-bold text-red-500 tabular-nums">- ₹{totalTdsAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                     </div>
-                                    <div className="pt-3 border-t-2 border-slate-100 flex justify-between">
-                                        <span className="font-black text-slate-800 uppercase tracking-widest text-lg">Net Payable</span>
-                                        <span className="font-black text-2xl tabular-nums" style={{ color: theme.primaryColor }}>₹{netPayable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                    <div className="pt-3 border-t-2 border-slate-200 flex justify-between">
+                                        <span className="font-semibold text-slate-800 uppercase tracking-widest text-base">Net Payable</span>
+                                        <span className="font-semibold text-xl tabular-nums" style={{ color: theme.primaryColor }}>₹{netPayable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                     </div>
                                 </div>
                             </div>
@@ -565,31 +565,31 @@ export default function VendorInvoice() {
 
                         {/* Narration & Actions */}
                         <div className="flex flex-col md:flex-row items-start gap-6">
-                            <div className="flex-1 w-full bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 block mb-2">Narration / Remarks</label>
+                            <div className="flex-1 w-full bg-white rounded-xl p-6 shadow-md border border-slate-200">
+                                <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1 block mb-2">Narration / Remarks</label>
                                 <textarea
                                     value={formData.narration}
                                     onChange={(e) => setFormData({ ...formData, narration: e.target.value })}
-                                    className="w-full bg-slate-50 border-none rounded-2xl px-5 py-4 text-slate-700 font-bold focus:ring-2 focus:ring-indigo-500/20 transition-all min-h-[100px] outline-none"
-                                    placeholder="Enter any additional details here..."
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-5 py-4 text-slate-700 text-[11px] font-semibold uppercase focus:ring-2 focus:ring-indigo-500/20 transition-all min-h-[100px] outline-none"
+                                    placeholder="ENTER ANY ADDITIONAL DETAILS HERE..."
                                 ></textarea>
                             </div>
                             <div className="w-full md:w-64 space-y-4">
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="w-full text-white font-black uppercase tracking-[0.2em] py-5 rounded-3xl shadow-xl flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-50"
-                                    style={{ backgroundColor: theme.primaryColor, shadowColor: `${theme.primaryColor}20` }}
+                                    className="w-full text-white font-semibold uppercase tracking-widest py-5 rounded-xl shadow-lg flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-50"
+                                    style={{ backgroundColor: theme.primaryColor }}
                                 >
                                     <FiSave size={20} />
-                                    {isSubmitting ? 'Posting...' : 'Post Invoice'}
+                                    {isSubmitting ? 'POSTING...' : 'POST INVOICE'}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={resetForm}
-                                    className="w-full bg-white hover:bg-slate-50 text-slate-500 font-black uppercase tracking-[0.2em] py-5 rounded-3xl border border-slate-100 transition-all active:scale-95"
+                                    className="w-full bg-white hover:bg-slate-50 text-slate-500 font-semibold uppercase tracking-widest py-5 rounded-xl border border-slate-200 transition-all active:scale-95"
                                 >
-                                    Reset Form
+                                    RESET FORM
                                 </button>
                             </div>
                         </div>
@@ -597,40 +597,40 @@ export default function VendorInvoice() {
                 ) : (
                     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                         {/* Filters */}
-                        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 mb-6 flex flex-wrap gap-4 items-end">
+                        <div className="bg-white rounded-xl p-6 shadow-md border border-slate-200 mb-6 flex flex-wrap gap-4 items-end">
                             <div className="flex-grow">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 block mb-2">Search Invoices</label>
+                                <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1 block mb-2">SEARCH INVOICES</label>
                                 <div className="relative">
                                     <input
                                         type="text"
-                                        placeholder="Voucher #, or vendor name..."
+                                        placeholder="VOUCHER #, OR VENDOR NAME..."
                                         value={filters.search}
                                         onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-                                        className="w-full bg-slate-50 border-none rounded-2xl px-5 py-3.5 text-slate-700 font-bold outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-inner"
+                                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-5 py-3.5 text-slate-700 text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-indigo-500/20"
                                     />
                                 </div>
                             </div>
                             <div className="w-48">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 block mb-2">Start Date</label>
+                                <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1 block mb-2">START DATE</label>
                                 <input
                                     type="date"
                                     value={filters.startDate}
                                     onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-                                    className="w-full bg-slate-50 border-none rounded-2xl px-5 py-3 text-slate-700 font-bold outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-5 py-3 text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-indigo-500/20"
                                 />
                             </div>
                             <div className="w-48">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 block mb-2">End Date</label>
+                                <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest ml-1 block mb-2">END DATE</label>
                                 <input
                                     type="date"
                                     value={filters.endDate}
                                     onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-                                    className="w-full bg-slate-50 border-none rounded-2xl px-5 py-3 text-slate-700 font-bold outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-5 py-3 text-[11px] font-semibold uppercase outline-none focus:ring-2 focus:ring-indigo-500/20"
                                 />
                             </div>
                             <button
                                 onClick={fetchHistory}
-                                className="bg-slate-100 hover:bg-slate-200 text-slate-600 p-3.5 rounded-2xl transition-all"
+                                className="bg-slate-100 hover:bg-slate-200 text-slate-600 p-3.5 rounded-lg transition-all border border-slate-200 shadow-sm"
                                 title="Refresh History"
                             >
                                 <FiRefreshCw className={loading ? 'animate-spin' : ''} />
@@ -638,49 +638,49 @@ export default function VendorInvoice() {
                         </div>
 
                         {/* History Table */}
-                        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left">
                                     <thead>
-                                        <tr className="bg-slate-50/50">
-                                            <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Voucher Details</th>
-                                            <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Branch</th>
-                                            <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Reference</th>
-                                            <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Amount</th>
-                                            <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Actions</th>
+                                        <tr className="bg-slate-50 border-b border-slate-200">
+                                            <th className="px-6 py-5 text-[11px] font-semibold text-slate-500 uppercase tracking-widest">VOUCHER DETAILS</th>
+                                            <th className="px-6 py-5 text-[11px] font-semibold text-slate-500 uppercase tracking-widest">BRANCH</th>
+                                            <th className="px-6 py-5 text-[11px] font-semibold text-slate-500 uppercase tracking-widest">REFERENCE</th>
+                                            <th className="px-6 py-5 text-[11px] font-semibold text-slate-500 uppercase tracking-widest text-right">AMOUNT</th>
+                                            <th className="px-6 py-5 text-[11px] font-semibold text-slate-500 uppercase tracking-widest text-center">ACTIONS</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-50">
+                                    <tbody className="divide-y divide-slate-100">
                                         {filteredVouchers.map((v) => (
-                                            <tr key={v.id} className="group hover:bg-slate-50/20 transition-all duration-300">
+                                            <tr key={v.id} className="group hover:bg-slate-50/50 transition-all duration-300">
                                                 <td className="px-6 py-5">
                                                     <div className="flex flex-col">
-                                                        <span className="text-sm font-black text-slate-800">{v.voucherNumber}</span>
-                                                        <span className="text-xs font-bold text-slate-400">{new Date(v.date).toLocaleDateString('en-GB')}</span>
-                                                        <span className="text-[10px] font-black mt-1 uppercase tracking-tight truncate max-w-[250px]" style={{ color: theme.primaryColor }}>{v.narration || 'No narration'}</span>
+                                                        <span className="text-[11px] font-semibold text-slate-800 uppercase">{v.voucherNumber}</span>
+                                                        <span className="text-[11px] font-semibold text-slate-400 uppercase">{new Date(v.date).toLocaleDateString('en-GB')}</span>
+                                                        <span className="text-[11px] font-semibold mt-1 uppercase tracking-tight truncate max-w-[250px] p-1 bg-slate-50 rounded italic" style={{ color: theme.primaryColor }}>{v.narration || 'NO NARRATION'}</span>
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-5">
-                                                    <span className="text-sm font-bold text-slate-700">{v.branch?.name || '-'}</span>
+                                                    <span className="text-[11px] font-semibold text-slate-700 uppercase">{v.branch?.name || '-'}</span>
                                                 </td>
                                                 <td className="px-6 py-5">
                                                     <div className="flex flex-col">
-                                                        <span className="text-sm font-bold text-slate-600 uppercase">{v.orgInvoiceNo || '-'}</span>
-                                                        <span className="text-[10px] font-bold text-slate-400">Bill Ref</span>
+                                                        <span className="text-[11px] font-semibold text-slate-600 uppercase">{v.orgInvoiceNo || '-'}</span>
+                                                        <span className="text-[11px] font-semibold text-slate-400 uppercase">BILL REF</span>
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-5 text-right">
                                                     <div className="flex flex-col items-end">
-                                                        <span className="text-sm font-black text-slate-800 tabular-nums">₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                                                        <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Posted</span>
+                                                        <span className="text-base font-semibold text-slate-800 tabular-nums uppercase">₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                        <span className="text-[11px] font-semibold text-emerald-500 uppercase tracking-wider">Posted</span>
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-5">
-                                                    <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
+                                                <td className="px-6 py-5 text-center">
+                                                    <div className="flex items-center justify-center gap-2">
                                                         <button
                                                             onClick={() => { setAutoPrint(false); setPrintVoucher(v); }}
-                                                            className="p-2.5 rounded-xl hover:text-white transition-all shadow-sm"
-                                                            style={{ color: theme.primaryColor, backgroundColor: `${theme.primaryColor}10`, '--tw-bg-opacity': '1' }}
+                                                            className="p-2.5 rounded-lg hover:text-white transition-all shadow-sm border border-slate-100"
+                                                            style={{ color: theme.primaryColor, backgroundColor: `${theme.primaryColor}10` }}
                                                             onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = theme.primaryColor; e.currentTarget.style.color = 'white'; }}
                                                             onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = `${theme.primaryColor}10`; e.currentTarget.style.color = theme.primaryColor; }}
                                                             title="View / Details"
@@ -689,14 +689,14 @@ export default function VendorInvoice() {
                                                         </button>
                                                         <button
                                                             onClick={() => { setAutoPrint(true); setPrintVoucher(v); }}
-                                                            className="p-2.5 bg-slate-50 text-slate-600 rounded-xl hover:bg-slate-800 hover:text-white transition-all shadow-sm"
+                                                            className="p-2.5 bg-slate-50 text-slate-600 rounded-lg border border-slate-200 hover:bg-slate-800 hover:text-white transition-all shadow-sm"
                                                             title="Direct Print"
                                                         >
                                                             <FiPrinter size={18} />
                                                         </button>
                                                         <button
                                                             onClick={() => { setDeleteId(v.id); setIsDeleteModalOpen(true); }}
-                                                            className="p-2.5 bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all shadow-sm"
+                                                            className="p-2.5 bg-red-50 text-red-500 rounded-lg border border-red-100 hover:bg-red-500 hover:text-white transition-all shadow-sm"
                                                             title="Delete"
                                                         >
                                                             <FiTrash2 size={18} />
@@ -710,7 +710,7 @@ export default function VendorInvoice() {
                                                 <td colSpan="5" className="px-6 py-20 text-center">
                                                     <div className="flex flex-col items-center justify-center text-slate-300">
                                                         <FiAlertCircle size={48} className="mb-4 opacity-20" />
-                                                        <p className="text-lg font-black uppercase tracking-widest opacity-30">No invoices found</p>
+                                                        <p className="text-lg font-semibold uppercase tracking-widest opacity-30">No invoices found</p>
                                                     </div>
                                                 </td>
                                             </tr>

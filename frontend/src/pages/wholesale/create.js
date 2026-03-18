@@ -23,6 +23,7 @@ export default function CreateWholesaleInvoice() {
     const [priceLevelId, setPriceLevelId] = useState(null);
     const [creditDays, setCreditDays] = useState(0);
     const [remarks, setRemarks] = useState('');
+    const [rate995, setRate995] = useState(0);
     const [branchId, setBranchId] = useState(null);
 
     // Master Data
@@ -163,6 +164,77 @@ export default function CreateWholesaleInvoice() {
         setCurrentItem(prev => ({ ...prev, [name]: value }));
     };
 
+    const handleCalculate = (currentItems = items) => {
+        const calculatedItems = currentItems.map(item => {
+            const gWt = parseFloat(item.grossWeight) || 0;
+            const sWt = parseFloat(item.stoneWeightPS || item.stoneWeight || 0);
+            const nWt = gWt - sWt;
+            
+            const touch = parseFloat(item.purity) || 91.6;
+            const pureWt = nWt * (touch / 100);
+            
+            // Wholesale Logic: metalRate = 99.5 Rate * (Touch / 99.5)
+            const calculatedRate = rate995 > 0 ? (rate995 * (touch / 99.5)) : (parseFloat(item.metalRate) || 0);
+            const metalValue = nWt * calculatedRate;
+
+            const vaPct = parseFloat(item.wastagePercent) || 0;
+            const vaWt = nWt * (vaPct / 100);
+            const vaValue = vaWt * calculatedRate;
+
+            const mcRate = parseFloat(item.makingChargeRate) || 0;
+            const mcType = item.makingChargeType || 'PER_GRAM';
+            let mcAmount = 0;
+            if (mcType === 'PER_GRAM') mcAmount = nWt * mcRate;
+            else if (mcType === 'PER_PIECE') mcAmount = (parseFloat(item.qty) || 1) * mcRate;
+            else mcAmount = mcRate;
+
+            const totalBeforeDiscount = metalValue + vaValue + mcAmount;
+            const discPct = parseFloat(item.discountPercent) || 0;
+            const discAmount = totalBeforeDiscount * (discPct / 100);
+            const taxable = totalBeforeDiscount - discAmount;
+            const taxPct = parseFloat(item.taxPercent) || 3;
+            const taxAmount = taxable * (taxPct / 100);
+            const finalAmount = taxable + taxAmount;
+
+            return {
+                ...item,
+                netWeight: nWt,
+                pureWeight: pureWt,
+                wastageWeight: vaWt,
+                metalRate: calculatedRate, // Store the calculated rate
+                metalValue: metalValue,
+                wastageValue: vaValue,
+                makingChargeAmount: mcAmount,
+                itemTotalBeforeDiscount: totalBeforeDiscount,
+                discountAmount: discAmount,
+                taxableAmount: taxable,
+                taxAmount: taxAmount,
+                finalAmount: finalAmount
+            };
+        });
+
+        // Invoice Totals
+        const totalGross = calculatedItems.reduce((sum, i) => sum + (parseFloat(i.grossWeight) || 0), 0);
+        const totalNet = calculatedItems.reduce((sum, i) => sum + (parseFloat(i.netWeight) || 0), 0);
+        const subTotal = calculatedItems.reduce((sum, i) => sum + (parseFloat(i.itemTotalBeforeDiscount) || 0), 0);
+        const itemDiscounts = calculatedItems.reduce((sum, i) => sum + (parseFloat(i.discountAmount) || 0), 0);
+        const totalTax = calculatedItems.reduce((sum, i) => sum + (parseFloat(i.taxAmount) || 0), 0);
+        
+        const totalDiscount = itemDiscounts + (parseFloat(billDiscount) || 0);
+        const grandTotal = subTotal - totalDiscount + totalTax + (parseFloat(roundOff) || 0);
+
+        setItems(calculatedItems);
+        setTotals({
+            totalGrossWeight: totalGross,
+            totalNetWeight: totalNet,
+            subTotal: subTotal,
+            totalDiscount: totalDiscount,
+            totalTax: totalTax,
+            grandTotal: grandTotal,
+            totalItems: calculatedItems.length
+        });
+    };
+
     const handleAddItem = () => {
         if (!currentItem.productName) return toast.warning("Select Product");
         const newItem = {
@@ -170,7 +242,7 @@ export default function CreateWholesaleInvoice() {
             qty: parseFloat(currentItem.quantity) || 1,
             grossWeight: parseFloat(currentItem.grossWeight) || 0,
             stoneWeightPS: parseFloat(currentItem.stoneWeight) || 0,
-            netWeight: parseFloat(liveItem.netWeight) || 0,
+            netWeight: (parseFloat(currentItem.grossWeight) || 0) - (parseFloat(currentItem.stoneWeight) || 0),
             purity: currentItem.purity || '916',
             metalRate: parseFloat(liveItem.metalRate) || 0,
             wastagePercent: 0,
@@ -178,12 +250,11 @@ export default function CreateWholesaleInvoice() {
             makingChargeType: 'PER_GRAM',
             taxPercent: 3,
             productName: currentItem.productName,
-            taxableAmount: parseFloat(liveItem.finalAmount) || 0,
-            finalAmount: (parseFloat(liveItem.finalAmount) || 0) * 1.03
+            discountPercent: 0
         };
-        setItems(prev => [...prev, newItem]);
+        const newItems = [...items, newItem];
+        handleCalculate(newItems);
         setShowBulkItemModal(false);
-        handleCalculate([...items, newItem]);
     };
 
     // Effect to recalculate when bill totals change
@@ -205,6 +276,7 @@ export default function CreateWholesaleInvoice() {
                 creditDays,
                 remarks,
                 items,
+                rate995,
                 billDiscount,
                 roundOff,
                 branchId: parseInt(branchId), // Ensure integer
@@ -299,6 +371,16 @@ export default function CreateWholesaleInvoice() {
                                 onChange={val => setBranchId(val)}
                                 placeholder="Select Branch"
                                 disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">99.5 Rate</label>
+                            <input
+                                type="number"
+                                className="w-full mt-1 p-2 border rounded font-bold text-blue-700"
+                                value={rate995}
+                                onChange={e => setRate995(parseFloat(e.target.value) || 0)}
+                                onBlur={() => handleCalculate()}
                             />
                         </div>
                     </div>

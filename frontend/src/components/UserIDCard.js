@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { FiMail, FiPhone, FiMapPin, FiCalendar, FiBriefcase, FiDownload, FiX, FiPrinter } from 'react-icons/fi';
 import { getServerUrl } from '@/lib/api';
+import html2canvas from 'html2canvas';
 
 const UserIDCard = ({ user, branches = [], onClose, theme }) => {
     if (!user) return null;
@@ -11,6 +12,29 @@ const UserIDCard = ({ user, branches = [], onClose, theme }) => {
     const designation = user.employeeProfile?.designation?.name || 'Staff';
     const department = user.employeeProfile?.department?.name || 'General';
     const joiningDate = user.employeeProfile?.joiningDate;
+    const cardRef = useRef(null);
+
+    const handleDownload = async () => {
+        if (!cardRef.current) return;
+        try {
+            const canvas = await html2canvas(cardRef.current, {
+                useCORS: true,
+                scale: 3,
+                backgroundColor: '#ffffff',
+                logging: false,
+                onclone: (clonedDoc) => {
+                    const el = clonedDoc.getElementById('id-card-container');
+                    if (el) el.style.boxShadow = 'none';
+                }
+            });
+            const link = document.createElement('a');
+            link.download = `ID_Card_${user.name.replace(/\s+/g, '_')}.png`;
+            link.href = canvas.toDataURL('image/png', 1.0);
+            link.click();
+        } catch (error) {
+            console.error('Download failed:', error);
+        }
+    };
 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 text-left">
@@ -39,7 +63,7 @@ const UserIDCard = ({ user, branches = [], onClose, theme }) => {
 
                 <div className="p-8 flex flex-col items-center">
                     {/* ID Card Wrapper */}
-                    <div className="w-[320px] h-[500px] bg-white rounded-3xl shadow-2xl border border-slate-100 relative overflow-hidden flex flex-col">
+                    <div id="id-card-container" ref={cardRef} className="w-[320px] h-[500px] bg-white rounded-3xl shadow-2xl border border-slate-100 relative overflow-hidden flex flex-col">
                         {/* Header Background */}
                         <div className="h-32 w-full relative overflow-hidden" style={{ backgroundColor: theme.primaryColor }}>
                              <div className="absolute inset-0 opacity-20" style={{ 
@@ -68,7 +92,7 @@ const UserIDCard = ({ user, branches = [], onClose, theme }) => {
                         {/* Card Details */}
                         <div className="mt-24 px-6 pb-8 flex flex-col flex-1">
                             <div className="text-center mb-6">
-                                <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase leading-tight mb-1">{user.name}</h3>
+                                <h3 className="text-xl font-black text-slate-800 uppercase leading-tight mb-1 break-words px-2">{user.name}</h3>
                                 <div className="inline-block px-3 py-1 rounded-full text-[10px] font-black tracking-[0.15em] uppercase text-white shadow-sm" style={{ backgroundColor: theme.primaryColor }}>
                                     {designation}
                                 </div>
@@ -133,6 +157,7 @@ const UserIDCard = ({ user, branches = [], onClose, theme }) => {
                         Close Preview
                     </button>
                     <button
+                        onClick={handleDownload}
                         className="flex-[2] py-3 text-white font-black uppercase tracking-widest text-[10px] rounded-xl shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all flex items-center justify-center gap-2"
                         style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}40` }}
                     >

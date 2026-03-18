@@ -15,8 +15,17 @@ class WholesaleBillingCalculator {
         const netWeight = grossWeight.minus(totalStoneWeight);
 
         // 2. Metal Value
-        const purity = item.purity || '916'; // For info
-        const metalRate = new Decimal(item.metalRate || 0);
+        const purity = new Decimal(item.purity || 91.6); // Default touch (Stock Touch)
+        const pureWeight = netWeight.times(purity).dividedBy(100);
+        
+        let metalRate;
+        if (item.rate995 && item.rate995 > 0) {
+            // Wholesale Logic: 99.5 Rate * (Touch / 99.5)
+            metalRate = new Decimal(item.rate995).times(purity).dividedBy(99.5);
+        } else {
+            metalRate = new Decimal(item.metalRate || 0);
+        }
+        
         const metalValue = netWeight.times(metalRate);
 
         // 3. Wastage (VA)
@@ -73,6 +82,7 @@ class WholesaleBillingCalculator {
             stoneWeightPS: parseFloat(stoneWeightPS.toFixed(3)),
             stoneWeightCS: parseFloat(stoneWeightCS.toFixed(3)),
             netWeight: parseFloat(netWeight.toFixed(3)),
+            pureWeight: parseFloat(pureWeight.toFixed(3)),
             wastageWeight: parseFloat(wastageWeight.toFixed(3)),
             metalValue: parseFloat(metalValue.toFixed(2)),
             wastageValue: parseFloat(wastageValue.toFixed(2)),
@@ -103,10 +113,12 @@ class WholesaleBillingCalculator {
 
         let totalItemDiscount = new Decimal(0);
         let totalTax = new Decimal(0);
+        let totalPureWeight = new Decimal(0);
 
         items.forEach(item => {
             totalGrossWeight = totalGrossWeight.plus(item.grossWeight);
             totalNetWeight = totalNetWeight.plus(item.netWeight);
+            totalPureWeight = totalPureWeight.plus(item.pureWeight || 0);
             subTotal = subTotal.plus(item.itemTotalBeforeDiscount);
             totalItemDiscount = totalItemDiscount.plus(item.discountAmount);
             totalTax = totalTax.plus(item.taxAmount);
@@ -133,6 +145,7 @@ class WholesaleBillingCalculator {
         return {
             totalGrossWeight: parseFloat(totalGrossWeight.toFixed(3)),
             totalNetWeight: parseFloat(totalNetWeight.toFixed(3)),
+            totalPureWeight: parseFloat(totalPureWeight.toFixed(3)),
             subTotal: parseFloat(subTotal.toFixed(2)),
             totalDiscount: parseFloat(totalDiscount.toFixed(2)),
             totalTax: parseFloat(totalTax.toFixed(2)),

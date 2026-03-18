@@ -17,8 +17,8 @@ async function generateInvoiceNumber(tx) {
 
 exports.previewCalculation = async (req, res) => {
     try {
-        const { items, ...extras } = req.body;
-        const calculatedItems = items.map(item => WholesaleBillingCalculator.calculateLineItem(item));
+        const { items, rate995, ...extras } = req.body;
+        const calculatedItems = items.map(item => WholesaleBillingCalculator.calculateLineItem({ ...item, rate995 }));
         const totals = WholesaleBillingCalculator.calculateInvoiceTotals(calculatedItems, extras);
 
         res.json({
@@ -41,6 +41,7 @@ exports.createInvoice = async (req, res) => {
             dueDate,
             remarks,
             items, // Array of raw items
+            rate995,
             billDiscount,
             roundOff,
             branchId,
@@ -59,9 +60,9 @@ exports.createInvoice = async (req, res) => {
             // 1. Generate Invoice Number
             const invoiceNo = await generateInvoiceNumber(tx);
 
-            // 2. Calculate All Items Backend-Side (Trust but verify)
+            const { items, rate995, billDiscount, roundOff } = req.body;
             const calculatedItems = items.map(item => ({
-                ...WholesaleBillingCalculator.calculateLineItem(item),
+                ...WholesaleBillingCalculator.calculateLineItem({ ...item, rate995 }),
                 originalItemId: item.itemId,
                 designCode: item.designCode,
                 barcode: item.barcode,
@@ -99,6 +100,7 @@ exports.createInvoice = async (req, res) => {
                     totalTax: totals.totalTax,
                     roundOff: parseFloat(roundOff || 0),
                     grandTotal: totals.grandTotal,
+                    rate995: rate995 ? parseFloat(rate995) : 0,
                     oldGoldAmount: oldGoldAmount ? parseFloat(oldGoldAmount) : 0,
                     status: 'SAVED'
                 },
@@ -133,7 +135,8 @@ exports.createInvoice = async (req, res) => {
                         taxPercent: item.taxPercent,
                         taxAmount: item.taxAmount,
                         finalAmount: item.finalAmount,
-                        taxableAmount: item.taxableAmount
+                        taxableAmount: item.taxableAmount,
+                        rate995: rate995 ? parseFloat(rate995) : 0
                     }
                 });
 

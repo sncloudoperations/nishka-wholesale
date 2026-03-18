@@ -97,7 +97,7 @@ const ProfessionalModal = ({
 
                 {/* Footer Tip */}
                 <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Secure cloud transaction</span>
                 </div>
             </div>

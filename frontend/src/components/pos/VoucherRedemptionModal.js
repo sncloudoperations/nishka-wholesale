@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FiX, FiCheckCircle, FiInfo } from 'react-icons/fi';
 import { FaTicketAlt, FaPiggyBank, FaAward, FaUserCircle } from 'react-icons/fa';
 import { useTheme } from '@/context/ThemeContext';
@@ -7,7 +7,17 @@ import api, { getServerUrl } from '@/lib/api';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function VoucherRedemptionModal({ isOpen, onClose, onSave, customerId, branchId, requireApproval = true, boardRate = 0, appliedRedemptions = { advances: [], schemes: [] } }) {
+export default function VoucherRedemptionModal({ 
+    isOpen, 
+    onClose, 
+    onSave, 
+    customerId, 
+    branchId, 
+    requireApproval = true, 
+    boardRate = 0, 
+    appliedRedemptions = { advances: [], schemes: [] },
+    preFetchedData = null 
+}) {
     const { theme } = useTheme();
     const primary = theme?.primaryColor || '#2563eb';
 
@@ -63,9 +73,24 @@ export default function VoucherRedemptionModal({ isOpen, onClose, onSave, custom
         }
     }, [forceManagement, branchId]);
 
+    const lastFetchRef = useRef(null);
+
     useEffect(() => {
-        if (isOpen && customerId) {
+        if (preFetchedData && preFetchedData.customerId === customerId) {
+            setAdvances(preFetchedData.advances || []);
+            setSchemes(preFetchedData.schemes || []);
+            setLoading(false);
+            return;
+        }
+
+        const fetchKey = `${isOpen}-${customerId}`;
+        if (isOpen && customerId && lastFetchRef.current !== fetchKey) {
+            lastFetchRef.current = fetchKey;
             fetchData();
+        }
+        
+        if (!isOpen) {
+            lastFetchRef.current = null;
         }
     }, [isOpen, customerId]);
 
@@ -101,6 +126,7 @@ export default function VoucherRedemptionModal({ isOpen, onClose, onSave, custom
     };
 
     const fetchData = async () => {
+        if (loading) return;
         setLoading(true);
         try {
             const [advRes, schRes] = await Promise.all([
@@ -128,6 +154,7 @@ export default function VoucherRedemptionModal({ isOpen, onClose, onSave, custom
             }
         }));
     };
+
 
     const handleSchemeChange = (scheme, isSelected) => {
         if (isSelected) {
@@ -160,12 +187,23 @@ export default function VoucherRedemptionModal({ isOpen, onClose, onSave, custom
                 .filter(([_, amt]) => amt > 0)
                 .map(([id, amt]) => {
                     const adv = advances.find(a => a.id === parseInt(id));
+                    const advanceAmount = parseSafe(adv?.advanceAmount || 0);
+                    const balanceAmount = parseSafe(adv?.balanceAmount || adv?.paidAmount || advanceAmount);
+                    const bookingWeight = parseSafe(adv?.bookingWeight || 0);
+                    const redeemedAmt = parseSafe(amt);
+
+                    // Calculate the weight proportional to how much of the advance is being redeemed.
+                    // If redeeming full balance, use full booking weight. If partial, scale proportionally.
+                    const weight = balanceAmount > 0
+                        ? (redeemedAmt / balanceAmount) * bookingWeight
+                        : (adv?.goldRate > 0 ? redeemedAmt / adv.goldRate : 0);
+
                     return {
                         id: parseInt(id),
-                        amount: amt,
+                        amount: redeemedAmt,
                         advanceNumber: adv?.advanceNumber,
                         goldRate: adv?.goldRate || 0,
-                        weight: adv?.goldRate > 0 ? (amt / adv.goldRate) : 0,
+                        weight,
                         purity: adv?.purity
                     };
                 }),
@@ -445,10 +483,9 @@ export default function VoucherRedemptionModal({ isOpen, onClose, onSave, custom
                                             <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Actual Wt</span>
                                             <p className="text-xs font-bold text-slate-700">{parseFloat(adv.actualWeight || 0).toFixed(3)}g</p>
                                         </div>
-                                    </div>
-
-                                            <div className="flex items-center gap-3">
-                                                <div className="flex-1 relative">
+                                                                               <div className="flex flex-col gap-2">
+                                                <div className="relative">
+                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] font-black text-slate-400 uppercase">Amount</span>
                                                     <input 
                                                         type="number" 
                                                         value={selectedRedemptions.advances[adv.id] || ''}
@@ -461,8 +498,8 @@ export default function VoucherRedemptionModal({ isOpen, onClose, onSave, custom
                                                                 handleAdvanceChange(adv.id, e.target.value, currentBalance);
                                                             }
                                                         }}
-                                                        placeholder="Enter Amount"
-                                                        className={`w-full border rounded-lg px-3 py-2 text-sm font-bold focus:ring-2 outline-none transition-all placeholder:font-medium placeholder:text-slate-300 ${selectedRedemptions.advances[adv.id] > 0 ? '' : 'border-slate-200'}`}
+                                                        placeholder="0.00"
+                                                        className={`w-full border rounded-lg pl-14 pr-3 py-2 text-sm font-bold focus:ring-2 outline-none transition-all placeholder:font-medium placeholder:text-slate-300 ${selectedRedemptions.advances[adv.id] > 0 ? '' : 'border-slate-200'}`}
                                                         style={{ 
                                                             '--tw-ring-color': `${primary}40`,
                                                             borderColor: selectedRedemptions.advances[adv.id] > 0 ? primary : undefined,
@@ -470,13 +507,17 @@ export default function VoucherRedemptionModal({ isOpen, onClose, onSave, custom
                                                         }}
                                                     />
                                                 </div>
-                                                <button 
-                                                    onClick={() => handleAdvanceChange(adv.id, currentBalance, currentBalance)}
-                                                    className="px-3 py-2 text-[9px] font-black uppercase tracking-wider rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 transition-colors"
-                                                >
-                                                    Full
-                                                </button>
-                                            </div>
+                                                <div className="flex justify-between items-center text-[8px] font-bold text-slate-400 uppercase tracking-tighter px-1">
+                                                    <span>Available: ₹{currentBalance.toLocaleString()} (Approx. {(currentBalance / (adv.goldRate || boardRate || 1)).toFixed(3)}g)</span>
+                                                    <button 
+                                                        onClick={() => handleAdvanceChange(adv.id, currentBalance, currentBalance)}
+                                                        className="text-primary hover:underline"
+                                                    >
+                                                        Max Value
+                                                    </button>
+                                                </div>
+                                             </div>
+     </div>
                                         </div>
                                     );
                                 })}

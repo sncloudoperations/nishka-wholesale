@@ -235,13 +235,13 @@ export default function DebitNote() {
 
             <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-3">
+                    <h1 className="text-2xl font-semibold text-slate-800 flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg transform -rotate-1">
                             <FiBook className="text-white" size={20} />
                         </div>
                         Debit Note (Purchase Return)
                     </h1>
-                    <p className="text-slate-500 text-[10px] font-medium mt-1 ml-13 uppercase tracking-wider">Manual Adjustment Console</p>
+                    <p className="text-slate-500 text-[11px] font-semibold mt-1 ml-13 uppercase tracking-wider">Manual Adjustment Console</p>
                 </div>
 
                 <div className="flex flex-col md:flex-row gap-3">
@@ -250,7 +250,7 @@ export default function DebitNote() {
                         value={formData.branchId}
                         onChange={e => setFormData({ ...formData, branchId: e.target.value })}
                         disabled={!isGlobal}
-                        className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold shadow-sm focus:ring-2 focus:ring-primary focus:border-primary placeholder-slate-400 disabled:opacity-70"
+                        className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-[11px] font-semibold uppercase shadow-sm focus:ring-2 focus:ring-primary focus:border-primary placeholder-slate-400 disabled:opacity-70"
                     >
                         <option value="">Select Branch</option>
                         {branches.map(b => (
@@ -261,13 +261,13 @@ export default function DebitNote() {
                     <div className="flex bg-white/80 backdrop-blur-sm p-1 rounded-xl border border-slate-200 shadow-sm w-fit">
                         <button
                             onClick={() => { setActiveTab('create'); if (!editId) resetForm(); }}
-                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
+                            className={`px-5 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'create' ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
                         >
                             <FiPlus size={14} /> {editId ? 'EDIT NOTE' : 'NEW DEBIT NOTE'}
                         </button>
                         <button
                             onClick={() => setActiveTab('history')}
-                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
+                            className={`px-5 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${activeTab === 'history' ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
                         >
                             <FiList size={14} /> HISTORY
                         </button>
@@ -281,13 +281,13 @@ export default function DebitNote() {
                         {/* Status Bar */}
                         <div className={`px-6 py-2 flex justify-between items-center ${isBalanced ? 'bg-primary' : 'bg-red-600'} transition-colors duration-500`}>
                             <div className="flex items-center gap-4">
-                                <span className="text-[10px] font-bold text-white/70 uppercase tracking-widest">Transaction Status:</span>
-                                <span className="text-xs font-bold text-white uppercase tracking-wider">
+                                <span className="text-[11px] font-semibold text-white/70 uppercase tracking-widest">Transaction Status:</span>
+                                <span className="text-[11px] font-semibold text-white uppercase tracking-wider">
                                     {isBalanced ? 'READY TO POST (BALANCED)' : `UNBALANCED (DIFF: ₹${difference.toFixed(2)})`}
                                 </span>
                             </div>
                             {editId && (
-                                <button onClick={resetForm} className="text-[10px] font-bold text-white uppercase tracking-wider hover:underline flex items-center gap-1">
+                                <button onClick={resetForm} className="text-[11px] font-semibold text-white uppercase tracking-wider hover:underline flex items-center gap-1">
                                     <FiX size={14} /> Cancel Editing
                                 </button>
                             )}
@@ -297,7 +297,7 @@ export default function DebitNote() {
                             {/* Meta Grid */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                                 <div>
-                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Note Date</label>
+                                    <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Note Date</label>
                                     <div className="relative group">
                                         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none group-focus-within:text-primary transition-colors">
                                             <FiCalendar size={18} className="text-slate-400 group-focus-within:text-primary" />
@@ -305,42 +305,42 @@ export default function DebitNote() {
                                         <input
                                             required
                                             type="date"
-                                            className="w-full pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-sm font-semibold transition-all"
+                                            className="w-full pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-[11px] font-semibold uppercase transition-all"
                                             value={formData.date}
                                             onChange={e => setFormData({ ...formData, date: e.target.value })}
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Reference / Invoice No.</label>
+                                    <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Reference / Invoice No.</label>
                                     <input
                                         type="text"
-                                        className="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-sm font-semibold transition-all"
+                                        className="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-[11px] font-semibold uppercase transition-all"
                                         value={formData.reference}
                                         onChange={e => setFormData({ ...formData, reference: e.target.value })}
                                         placeholder="Ex: PINV-2024-001"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Note Serial</label>
+                                    <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Note Serial</label>
                                     <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200 h-[46px]">
-                                        <div className="w-6 h-6 rounded bg-white border border-slate-200 flex items-center justify-center font-bold text-xs text-slate-800">
+                                        <div className="w-6 h-6 rounded bg-white border border-slate-200 flex items-center justify-center font-semibold text-xs text-slate-800">
                                             DN
                                         </div>
-                                        <span className="text-xs font-semibold text-slate-400 italic">Auto-generated</span>
+                                        <span className="text-[11px] font-semibold text-slate-400 italic uppercase">Auto-generated</span>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Entry Table Grid */}
-                            <div className="border border-primary-light rounded-lg mb-6 shadow-sm">
+                            <div className="border border-primary-light rounded-lg mb-6 shadow-sm overflow-hidden">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="bg-primary-dark">
-                                            <th className="px-5 py-3 text-[10px] font-bold text-white uppercase tracking-wider w-[40%]">Account Particulars</th>
-                                            <th className="px-5 py-3 text-[10px] font-bold text-white uppercase tracking-wider w-[18%] text-right bg-primary-dark/80">Debit (Dr)</th>
-                                            <th className="px-5 py-3 text-[10px] font-bold text-white uppercase tracking-wider w-[18%] text-right bg-primary-dark/80">Credit (Cr)</th>
-                                            <th className="px-5 py-3 text-[10px] font-bold text-white uppercase tracking-wider w-[18%]">Line Narration</th>
+                                            <th className="px-5 py-3 text-[11px] font-semibold text-white uppercase tracking-wider w-[40%]">Account Particulars</th>
+                                            <th className="px-5 py-3 text-[11px] font-semibold text-white uppercase tracking-wider w-[18%] text-right bg-primary-dark/80">Debit (Dr)</th>
+                                            <th className="px-5 py-3 text-[11px] font-semibold text-white uppercase tracking-wider w-[18%] text-right bg-primary-dark/80">Credit (Cr)</th>
+                                            <th className="px-5 py-3 text-[11px] font-semibold text-white uppercase tracking-wider w-[18%]">Line Narration</th>
                                             <th className="px-5 py-3 text-center w-[6%] text-white/40">#</th>
                                         </tr>
                                     </thead>
@@ -361,7 +361,7 @@ export default function DebitNote() {
                                                             {selectedLedger && (
                                                                 <div className="flex items-center gap-2 pl-2">
                                                                     <div className={`w-1.5 h-1.5 rounded-full ${selectedLedger.currentBalance >= 0 ? 'bg-primary' : 'bg-red-500'}`} />
-                                                                    <span className="text-[10px] font-semibold text-slate-400">
+                                                                    <span className="text-[11px] font-semibold text-slate-400 uppercase">
                                                                         Balance: ₹{Math.abs(selectedLedger.currentBalance).toFixed(2)} {selectedLedger.currentBalance >= 0 ? 'Dr' : 'Cr'}
                                                                     </span>
                                                                 </div>
@@ -370,11 +370,11 @@ export default function DebitNote() {
                                                     </td>
                                                     <td className="px-3 py-2 bg-red-50/10 group-hover:bg-red-50/30 transition-colors">
                                                         <div className="relative">
-                                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-red-300">₹</span>
+                                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-red-300">₹</span>
                                                             <input
                                                                 type="number"
                                                                 step="0.01"
-                                                                className="w-full pl-5 pr-2 py-2 bg-transparent border border-transparent focus:border-red-500 focus:ring-0 rounded-lg text-sm font-bold text-red-600 text-right tabular-nums transition-all outline-none"
+                                                                className="w-full pl-5 pr-2 py-2 bg-transparent border border-transparent focus:border-red-500 focus:ring-0 rounded-lg text-[11px] font-semibold text-red-600 text-right tabular-nums transition-all outline-none"
                                                                 value={entry.debitAmount}
                                                                 onChange={e => updateEntry(idx, 'debitAmount', e.target.value)}
                                                                 placeholder="0.00"
@@ -383,11 +383,11 @@ export default function DebitNote() {
                                                     </td>
                                                     <td className="px-3 py-2 bg-primary-light/10 group-hover:bg-primary-light/30 transition-colors">
                                                         <div className="relative">
-                                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-primary-light">₹</span>
+                                                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-primary-light">₹</span>
                                                             <input
                                                                 type="number"
                                                                 step="0.01"
-                                                                className="w-full pl-5 pr-2 py-2 bg-transparent border border-transparent focus:border-primary focus:ring-0 rounded-lg text-sm font-bold text-primary text-right tabular-nums transition-all outline-none"
+                                                                className="w-full pl-5 pr-2 py-2 bg-transparent border border-transparent focus:border-primary focus:ring-0 rounded-lg text-[11px] font-semibold text-primary text-right tabular-nums transition-all outline-none"
                                                                 value={entry.creditAmount}
                                                                 onChange={e => updateEntry(idx, 'creditAmount', e.target.value)}
                                                                 placeholder="0.00"
@@ -397,7 +397,7 @@ export default function DebitNote() {
                                                     <td className="px-3 py-2 border-x border-slate-100">
                                                         <input
                                                             type="text"
-                                                            className="w-full bg-white border border-slate-200 focus:ring-2 focus:ring-primary focus:border-primary rounded-lg text-[11px] font-medium text-slate-600 p-2 transition-all outline-none italic"
+                                                            className="w-full bg-white border border-slate-200 focus:ring-2 focus:ring-primary focus:border-primary rounded-lg text-[11px] font-semibold uppercase text-slate-600 p-2 transition-all outline-none italic"
                                                             value={entry.description}
                                                             onChange={e => updateEntry(idx, 'description', e.target.value)}
                                                             placeholder="Line narration..."
@@ -423,27 +423,27 @@ export default function DebitNote() {
                                                 <button
                                                     type="button"
                                                     onClick={addRow}
-                                                    className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition-all border border-white/10"
+                                                    className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition-all border border-white/10"
                                                 >
                                                     <FiPlus size={12} /> Add Line Item
                                                 </button>
                                             </td>
                                             <td className="px-5 py-3 text-right bg-primary-dark/80">
                                                 <div className="flex flex-col text-right">
-                                                    <span className="text-[9px] font-bold text-white/50 uppercase tracking-widest">Total DR</span>
-                                                    <span className="text-sm font-bold tabular-nums">₹{totalDebit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                    <span className="text-[9px] font-semibold text-white/50 uppercase tracking-widest">Total DR</span>
+                                                    <span className="text-sm font-semibold tabular-nums">₹{totalDebit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                                 </div>
                                             </td>
                                             <td className="px-5 py-3 text-right bg-primary-dark/80">
                                                 <div className="flex flex-col text-right">
-                                                    <span className="text-[9px] font-bold text-white/50 uppercase tracking-widest">Total CR</span>
-                                                    <span className="text-sm font-bold tabular-nums">₹{totalCredit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                    <span className="text-[9px] font-semibold text-white/50 uppercase tracking-widest">Total CR</span>
+                                                    <span className="text-sm font-semibold tabular-nums">₹{totalCredit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                                 </div>
                                             </td>
                                             <td colSpan="2" className="px-5 py-3 bg-primary-darker/20">
                                                 <div className="flex flex-col items-center">
-                                                    <span className="text-[9px] font-bold text-white/50 uppercase tracking-widest">Difference</span>
-                                                    <span className={`text-sm font-bold tabular-nums ${difference === 0 ? 'text-primary' : 'text-orange-400'}`}>
+                                                    <span className="text-[9px] font-semibold text-white/50 uppercase tracking-widest">Difference</span>
+                                                    <span className={`text-sm font-semibold tabular-nums ${difference === 0 ? 'text-primary' : 'text-orange-400'}`}>
                                                         ₹{difference.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                     </span>
                                                 </div>
@@ -455,11 +455,11 @@ export default function DebitNote() {
 
                             {/* Narration */}
                             <div className="mb-8">
-                                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Main Narration / Remarks</label>
+                                <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Main Narration / Remarks</label>
                                 <textarea
                                     required
                                     rows="2"
-                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-sm font-semibold text-slate-800 transition-all resize-none italic"
+                                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-[11px] font-semibold uppercase text-slate-800 transition-all resize-none italic"
                                     value={formData.narration}
                                     onChange={e => setFormData({ ...formData, narration: e.target.value })}
                                     placeholder="Enter the overall purpose or description of this debit note..."
@@ -471,7 +471,7 @@ export default function DebitNote() {
                                 <button
                                     type="submit"
                                     disabled={isSubmitting || !isBalanced}
-                                    className="w-full md:w-auto px-8 py-4 bg-primary text-white rounded-xl font-bold text-sm uppercase tracking-widest hover:bg-primary-dark hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                    className="w-full md:w-auto px-8 py-4 bg-primary text-white rounded-xl font-semibold text-[11px] uppercase tracking-widest hover:bg-primary-dark hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                 >
                                     <FiSave size={18} />
                                     {isSubmitting ? 'PROCESSING...' : (editId ? 'UPDATE NOTE' : 'POST DEBIT NOTE')}
@@ -481,7 +481,7 @@ export default function DebitNote() {
 
                                 <div className="flex items-center gap-2">
                                     <div className={`w-2 h-2 rounded-full ${isBalanced ? 'bg-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.3)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.3)]'}`} />
-                                    <span className={`text-[10px] font-bold uppercase tracking-wider ${isBalanced ? 'text-primary' : 'text-red-500'}`}>
+                                    <span className={`text-[11px] font-semibold uppercase tracking-wider ${isBalanced ? 'text-primary' : 'text-red-500'}`}>
                                         {isBalanced ? 'Integrity Check Passed' : 'Manual Balancing Required'}
                                     </span>
                                 </div>
@@ -490,9 +490,9 @@ export default function DebitNote() {
                     </div>
 
                     {/* Pro Tip */}
-                    <div className="bg-primary-dark rounded-xl p-3 flex items-center gap-3 border-l-4 border-primary shadow-sm">
-                        <div className="w-6 h-6 rounded bg-primary/10 flex items-center justify-center text-primary font-bold text-xs ring-1 ring-primary/20">!</div>
-                        <p className="text-[10px] font-semibold text-primary-light uppercase tracking-wider">
+                    <div className="bg-slate-800 rounded-xl p-3 flex items-center gap-3 border-l-4 border-primary shadow-sm">
+                        <div className="w-6 h-6 rounded bg-primary/20 flex items-center justify-center text-primary font-bold text-xs ring-1 ring-primary/20">!</div>
+                        <p className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">
                             Debit notes are usually used for purchase returns or to decrease payables to a supplier.
                         </p>
                     </div>
@@ -504,12 +504,12 @@ export default function DebitNote() {
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-slate-50 border-b border-slate-200">
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Date</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[10%]">Branch</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[15%]">Voucher No</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider w-[40%]">Particulars</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount</th>
-                                        <th className="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center w-[10%]">Actions</th>
+                                        <th className="px-6 py-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider w-[10%]">Date</th>
+                                        <th className="px-6 py-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider w-[10%]">Branch</th>
+                                        <th className="px-6 py-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider w-[15%]">Voucher No</th>
+                                        <th className="px-6 py-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider w-[40%]">Particulars</th>
+                                        <th className="px-6 py-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider text-right w-[15%]">Amount</th>
+                                        <th className="px-6 py-4 text-[11px] font-semibold text-slate-500 uppercase tracking-wider text-center w-[10%]">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -517,54 +517,54 @@ export default function DebitNote() {
                                         <tr>
                                             <td colSpan="6" className="px-6 py-12 text-center text-slate-400">
                                                 <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent mx-auto mb-3"></div>
-                                                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Syncing Registry...</span>
+                                                <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Syncing Registry...</span>
                                             </td>
                                         </tr>
                                     ) : vouchers.length === 0 ? (
                                         <tr>
-                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
+                                            <td colSpan="6" className="px-6 py-12 text-center text-slate-400 font-semibold uppercase tracking-widest text-[11px]">
                                                 No debit note activity found
                                             </td>
                                         </tr>
                                     ) : (
                                         vouchers.map(v => (
-                                            <tr key={v.id} className="hover:bg-slate-50/50 transition-colors">
+                                            <tr key={v.id} className="hover:bg-slate-50/50 transition-colors border-b border-slate-100 last:border-0 group">
                                                 <td className="px-6 py-4">
                                                     <div className="flex flex-col">
-                                                        <span className="text-sm font-semibold text-slate-800 tracking-tight">
+                                                        <span className="text-[11px] font-semibold text-slate-800 tracking-tight uppercase">
                                                             {new Date(v.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                                                         </span>
-                                                        <span className="text-[10px] font-medium text-slate-400 uppercase">
+                                                        <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-tighter">
                                                             {v.reference || '-'}
                                                         </span>
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <span className="text-sm font-bold text-slate-700">{v.branch?.name || '-'}</span>
+                                                    <span className="text-[11px] font-semibold text-slate-700 uppercase">{v.branch?.name || '-'}</span>
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <span className="text-sm font-bold text-slate-900">{v.voucherNumber}</span>
+                                                    <span className="text-[11px] font-semibold text-slate-900 uppercase font-mono bg-slate-100 px-2 py-1 rounded border border-slate-200">{v.voucherNumber}</span>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex flex-col gap-1 max-w-sm">
                                                         <div className="flex flex-wrap gap-1">
                                                             {v.entries.map((e, idx) => (
-                                                                <span key={idx} className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${e.debitLedgerId ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-primary-light/10 text-primary border border-primary/20'}`}>
+                                                                <span key={idx} className={`text-[11px] font-semibold px-2 py-0.5 rounded uppercase border ${e.debitLedgerId ? 'bg-red-50 text-red-600 border-red-100' : 'bg-primary-light/10 text-primary border-primary/20'}`}>
                                                                     {e.debitLedger?.name || e.creditLedger?.name}
                                                                 </span>
                                                             ))}
                                                         </div>
-                                                        <p className="text-[10px] font-medium text-slate-500 italic truncate" title={v.narration}>
+                                                        <p className="text-[11px] font-semibold text-slate-500 italic truncate uppercase bg-slate-50 p-1 rounded" title={v.narration}>
                                                             {v.narration}
                                                         </p>
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4 text-right">
-                                                    <span className="text-sm font-bold text-slate-900 tabular-nums">
+                                                    <span className="text-base font-semibold text-slate-900 tabular-nums font-mono">
                                                         ₹{parseFloat(v.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td className="px-6 py-4 text-center">
                                                     <div className="flex items-center justify-center gap-2">
                                                         <button
                                                             onClick={() => setPrintVoucher(v)}

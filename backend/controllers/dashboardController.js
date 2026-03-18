@@ -215,6 +215,21 @@ exports.getSalesDashboardStats = async (req, res) => {
             _count: { id: true }, _avg: { totalAmount: true }
         });
 
+        const advanceWhere = { status: { not: 'CANCELLED' } };
+        if (parsedBranchId) advanceWhere.branchId = parsedBranchId;
+        if (startDate && endDate) {
+            advanceWhere.advanceDate = { gte: new Date(startDate), lte: new Date(endDate) };
+        } else {
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            advanceWhere.advanceDate = { gte: thirtyDaysAgo };
+        }
+
+        const advanceOverall = await prisma.customerAdvance.aggregate({
+            where: advanceWhere,
+            _sum: { advanceAmount: true, bookingWeight: true, actualWeight: true }
+        });
+
         const salesTrendRaw = await prisma.sale.findMany({
             where,
             select: { saleDate: true, totalAmount: true, netWeight: true },
@@ -465,7 +480,10 @@ exports.getSalesDashboardStats = async (req, res) => {
                 stoneWeight: Number(overall._sum.stoneWeight) || 0,
                 invoiceCount: overall._count.id,
                 averageInvoice: Number(overall._avg.totalAmount) || 0,
-                avgMakingChargePercent: Number(avgMakingChargePercent.toFixed(2))
+                avgMakingChargePercent: Number(avgMakingChargePercent.toFixed(2)),
+                advanceAmount: Number(advanceOverall._sum.advanceAmount) || 0,
+                bookingWeight: Number(advanceOverall._sum.bookingWeight) || 0,
+                actualWeight: Number(advanceOverall._sum.actualWeight) || 0
             },
             trends: salesTrend,
             categories: categoryBreakdown,
@@ -484,16 +502,30 @@ exports.getBranchPerformanceStats = async (req, res) => {
     const { startDate, endDate } = req.query;
     try {
         const where = { status: 'COMPLETED' };
+        const advanceWhere = { status: { not: 'CANCELLED' } };
+        
         if (startDate && endDate) {
-            where.saleDate = { gte: new Date(startDate), lte: new Date(endDate) };
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            where.saleDate = { gte: start, lte: end };
+            advanceWhere.advanceDate = { gte: start, lte: end };
         }
 
-        const branchPerformanceRaw = await prisma.sale.groupBy({
-            by: ['branchId'],
-            where,
-            _sum: { totalAmount: true, netWeight: true, grossWeight: true },
-            _count: { id: true }
-        });
+        const [branchPerformanceRaw, branchAdvanceRaw] = await Promise.all([
+            prisma.sale.groupBy({
+                by: ['branchId'],
+                where,
+                _sum: { totalAmount: true, netWeight: true, grossWeight: true },
+                _count: { id: true }
+            }),
+            prisma.customerAdvance.groupBy({
+                by: ['branchId'],
+                where: advanceWhere,
+                _sum: { advanceAmount: true, bookingWeight: true, actualWeight: true }
+            })
+        ]);
+
+        const advanceMap = new Map(branchAdvanceRaw.map(a => [a.branchId, a]));
 
         const branchIds = branchPerformanceRaw.map(b => b.branchId).filter(Boolean);
         const branches = await prisma.branch.findMany({
@@ -504,6 +536,7 @@ exports.getBranchPerformanceStats = async (req, res) => {
 
         const branchPerformance = branchPerformanceRaw.map(b => {
             const branch = b.branchId ? branchMap.get(b.branchId) : null;
+            const advances = advanceMap.get(b.branchId);
             return {
                 id: b.branchId,
                 name: branch?.name || 'Unknown Branch',
@@ -511,11 +544,34 @@ exports.getBranchPerformanceStats = async (req, res) => {
                 revenue: Number(b._sum.totalAmount) || 0,
                 weight: Number(b._sum.netWeight) || 0,
                 grossWeight: Number(b._sum.grossWeight) || 0,
-                invoices: b._count.id
+                invoices: b._count.id,
+                advanceAmount: Number(advances?._sum?.advanceAmount) || 0,
+                bookingWeight: Number(advances?._sum?.bookingWeight) || 0,
+                actualWeight: Number(advances?._sum?.actualWeight) || 0
             };
-        }).sort((a, b) => b.revenue - a.revenue);
+        });
 
-        res.json(branchPerformance);
+        // Add branches that have advances but no sales
+        const salesBranchIds = new Set(branchPerformanceRaw.map(b => b.branchId));
+        branchAdvanceRaw.forEach(adv => {
+            if (!salesBranchIds.has(adv.branchId)) {
+                const branch = adv.branchId ? branchMap.get(adv.branchId) : null;
+                branchPerformance.push({
+                    id: adv.branchId,
+                    name: branch?.name || 'Unknown Branch',
+                    location: branch?.address || 'N/A',
+                    revenue: 0,
+                    weight: 0,
+                    grossWeight: 0,
+                    invoices: 0,
+                    advanceAmount: Number(adv._sum.advanceAmount) || 0,
+                    bookingWeight: Number(adv._sum.bookingWeight) || 0,
+                    actualWeight: Number(adv._sum.actualWeight) || 0
+                });
+            }
+        });
+
+        res.json(branchPerformance.sort((a, b) => b.revenue - a.revenue));
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

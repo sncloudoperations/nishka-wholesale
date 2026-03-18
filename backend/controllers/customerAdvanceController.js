@@ -243,3 +243,76 @@ exports.updateAdvanceStatus = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
+exports.updateAdvance = async (req, res) => {
+    const { id } = req.params;
+    const {
+        customerId, salesmanId, advancePlanId, purity, goldRate,
+        bookingWeight, actualWeight, bookingPercentage, advanceAmount,
+        paidAmount, balanceAmount, remarks, advanceDate, dueDate
+    } = req.body;
+
+    try {
+        const advance = await prisma.customerAdvance.update({
+            where: { id: parseInt(id) },
+            data: {
+                customerId: customerId ? parseInt(customerId) : undefined,
+                salesmanId: salesmanId ? parseInt(salesmanId) : undefined,
+                advancePlanId: advancePlanId ? parseInt(advancePlanId) : undefined,
+                purity,
+                goldRate: goldRate ? parseFloat(goldRate) : undefined,
+                bookingWeight: bookingWeight ? parseFloat(bookingWeight) : undefined,
+                actualWeight: actualWeight ? parseFloat(actualWeight) : undefined,
+                bookingPercentage: bookingPercentage ? parseFloat(bookingPercentage) : undefined,
+                advanceAmount: advanceAmount ? parseFloat(advanceAmount) : undefined,
+                paidAmount: paidAmount ? parseFloat(paidAmount) : undefined,
+                balanceAmount: balanceAmount ? parseFloat(balanceAmount) : undefined,
+                remarks,
+                advanceDate: advanceDate ? new Date(advanceDate) : undefined,
+                dueDate: dueDate ? new Date(dueDate) : undefined,
+            }
+        });
+        res.json(advance);
+    } catch (error) {
+        console.error('Update Advance Error:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.cancelAdvance = async (req, res) => {
+    const { id } = req.params;
+    try {
+        const result = await prisma.$transaction(async (tx) => {
+            const advance = await tx.customerAdvance.findUnique({
+                where: { id: parseInt(id) }
+            });
+
+            if (!advance) throw new Error('Advance record not found');
+            if (advance.status === 'CANCELLED') throw new Error('Advance is already cancelled');
+
+            // 1. Update status to CANCELLED
+            const updated = await tx.customerAdvance.update({
+                where: { id: parseInt(id) },
+                data: { status: 'CANCELLED' }
+            });
+
+            // 2. Remove financial records
+            await tx.payment.deleteMany({
+                where: { customerAdvanceId: parseInt(id) }
+            });
+
+            // 3. Cancel associated accounting vouchers
+            await tx.voucher.updateMany({
+                where: { reference: advance.advanceNumber },
+                data: { status: 'CANCELLED' }
+            });
+
+            return updated;
+        });
+
+        res.json({ message: 'Advance cancelled successfully', data: result });
+    } catch (error) {
+        console.error('Cancel Advance Error:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
