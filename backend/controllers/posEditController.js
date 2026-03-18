@@ -1,5 +1,4 @@
-const { PrismaClient } = require('../generated/client_v3');
-const prisma = new PrismaClient();
+const prisma = require('../utils/prismaClient');
 const { getIO } = require('../utils/socket');
 
 // POST /api/pos/edit-request/create

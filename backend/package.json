@@ -19,7 +19,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@prisma/client": "5.10.2",
+    "@prisma/client": "^6.19.2",
     "axios": "^1.13.4",
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.1",
@@ -34,7 +34,7 @@
     "morgan": "^1.10.1",
     "multer": "^2.0.2",
     "node-cache": "^5.1.2",
-    "prisma": "5.10.2",
+    "prisma": "^6.19.2",
     "socket.io": "^4.8.3",
     "winston": "^3.19.0",
     "zkteco-js": "^1.7.1"

@@ -1,4 +1,4 @@
-const { PrismaClient } = require('../generated/client_v3');
+const { PrismaClient } = require('@prisma/client');
 const logger = require('./logger');
 
 let prisma;

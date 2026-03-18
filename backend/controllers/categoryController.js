@@ -61,7 +61,7 @@ exports.createCategory = async (req, res) => {
                 labelTemplateId: labelTemplateId ? parseInt(labelTemplateId) : null,
                 allowedBranches: allowedBranchesConnect
             },
-            include: { user: false, allowedBranches: true } // allowedBranches might fail if schema not ready? No, we validated it.
+            include: { allowedBranches: true }
         });
         res.status(201).json(category);
     } catch (error) {

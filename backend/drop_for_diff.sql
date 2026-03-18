@@ -1,3 +1,0 @@
-ALTER TABLE "ProductModel" DROP COLUMN IF EXISTS "imageUrl2";
-ALTER TABLE "ProductModel" DROP COLUMN IF EXISTS "imageUrl3";
-ALTER TABLE "Branch" DROP COLUMN IF EXISTS "oldAutoCalculation";

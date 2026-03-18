@@ -1,3 +1,6 @@
+-- CreateSchema
+CREATE SCHEMA IF NOT EXISTS "public";
+
 -- CreateEnum
 CREATE TYPE "SchemeEMIType" AS ENUM ('FIXED', 'FLEXIBLE', 'MULTIPLIER');
 
@@ -40,7 +43,7 @@ CREATE TABLE "Branch" (
     "refundLimit" DECIMAL(15,2) NOT NULL DEFAULT 0,
     "state" TEXT,
     "country" TEXT DEFAULT 'India',
-    "currencySymbol" TEXT DEFAULT '₹',
+    "currencySymbol" TEXT DEFAULT 'â‚¹',
     "defaultBankId" INTEGER,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -56,6 +59,9 @@ CREATE TABLE "Branch" (
     "insuranceLimit" DECIMAL(15,2) DEFAULT 0,
     "barcodePrinter" TEXT,
     "insuranceLogoUrl" TEXT,
+    "planetTaxEnabled" BOOLEAN NOT NULL DEFAULT false,
+    "oldAutoCalculation" BOOLEAN NOT NULL DEFAULT false,
+    "settlementApproval" BOOLEAN NOT NULL DEFAULT true,
 
     CONSTRAINT "Branch_pkey" PRIMARY KEY ("id")
 );
@@ -128,7 +134,7 @@ CREATE TABLE "CompanyProfile" (
     "dashboardImageUrl" TEXT,
     "showOnlyLogoOnDashboard" BOOLEAN NOT NULL DEFAULT true,
     "currencyCode" TEXT NOT NULL DEFAULT 'INR',
-    "currencySymbol" TEXT NOT NULL DEFAULT '₹',
+    "currencySymbol" TEXT NOT NULL DEFAULT 'â‚¹',
     "country" TEXT NOT NULL DEFAULT 'India',
     "taxSystem" TEXT NOT NULL DEFAULT 'GST',
     "primaryColor" TEXT NOT NULL DEFAULT '#0f172a',
@@ -143,6 +149,37 @@ CREATE TABLE "CompanyProfile" (
     "defaultConv" DECIMAL(5,2) NOT NULL DEFAULT 99.5,
 
     CONSTRAINT "CompanyProfile_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "TaxFreeTransaction" (
+    "id" SERIAL NOT NULL,
+    "invoiceId" INTEGER NOT NULL,
+    "touristId" INTEGER NOT NULL,
+    "totalAmount" DECIMAL(15,2) NOT NULL,
+    "vatAmount" DECIMAL(15,2) NOT NULL,
+    "refundEligibleAmount" DECIMAL(15,2) NOT NULL,
+    "planetReferenceNumber" TEXT,
+    "status" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "TaxFreeTransaction_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "PlanetConfig" (
+    "id" SERIAL NOT NULL,
+    "merchantId" TEXT NOT NULL,
+    "terminalId" TEXT NOT NULL,
+    "apiKey" TEXT NOT NULL,
+    "outletId" TEXT NOT NULL,
+    "countryCode" TEXT NOT NULL,
+    "vatRate" DECIMAL(5,2) NOT NULL,
+    "serviceFee" DECIMAL(10,2),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "PlanetConfig_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -180,12 +217,31 @@ CREATE TABLE "Customer" (
     "gstin" TEXT,
     "partyType" TEXT NOT NULL DEFAULT 'B2C',
     "area" TEXT,
+    "nationality" TEXT,
+    "community" TEXT,
+    "language" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "branchId" INTEGER,
     "priceLevelId" INTEGER,
 
     CONSTRAINT "Customer_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "TouristCustomer" (
+    "id" SERIAL NOT NULL,
+    "fullName" TEXT NOT NULL,
+    "nationality" TEXT NOT NULL,
+    "passportNumber" TEXT NOT NULL,
+    "passportExpiry" TIMESTAMP(3),
+    "dateOfBirth" TIMESTAMP(3),
+    "gender" TEXT,
+    "email" TEXT,
+    "phone" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "TouristCustomer_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -331,6 +387,7 @@ CREATE TABLE "PurchaseItem" (
     "grossWeight" DECIMAL(10,3),
     "stoneWeight" DECIMAL(10,3),
     "netWeight" DECIMAL(10,3),
+    "platinumWeight" DECIMAL(10,3) DEFAULT 0,
     "purity" DECIMAL(10,3),
     "pureWeight" DECIMAL(10,3),
     "makingCharges" DECIMAL(10,2),
@@ -379,6 +436,7 @@ CREATE TABLE "Sale" (
     "salesmanId" INTEGER,
     "incentiveAmount" DECIMAL(10,2) NOT NULL DEFAULT 0,
     "oldGoldAmount" DECIMAL(15,2) NOT NULL DEFAULT 0,
+    "redeemedVouchers" JSONB,
     "transactionTypeId" INTEGER,
     "taxableAmount" DECIMAL(10,2) NOT NULL DEFAULT 0,
     "cgstAmount" DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -463,6 +521,23 @@ CREATE TABLE "SaleEditRequest" (
 );
 
 -- CreateTable
+CREATE TABLE "PosEditRequest" (
+    "id" SERIAL NOT NULL,
+    "barcodeNo" TEXT NOT NULL,
+    "requestedById" INTEGER NOT NULL,
+    "adminId" INTEGER NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'PENDING',
+    "reason" TEXT,
+    "proposedRate" DECIMAL(10,2),
+    "proposedMaking" JSONB,
+    "branchId" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "PosEditRequest_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Expense" (
     "id" SERIAL NOT NULL,
     "title" TEXT NOT NULL,
@@ -492,8 +567,10 @@ CREATE TABLE "Payment" (
     "saleId" INTEGER,
     "supplierId" INTEGER,
     "branchId" INTEGER NOT NULL,
+    "bankId" INTEGER,
     "quotationId" INTEGER,
     "customerAdvanceId" INTEGER,
+    "schemeRegistrationId" INTEGER,
 
     CONSTRAINT "Payment_pkey" PRIMARY KEY ("id")
 );
@@ -797,6 +874,7 @@ CREATE TABLE "Lead" (
     "address" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    "branchId" INTEGER,
 
     CONSTRAINT "Lead_pkey" PRIMARY KEY ("id")
 );
@@ -827,6 +905,7 @@ CREATE TABLE "Deal" (
     "assignedTo" INTEGER,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    "branchId" INTEGER,
 
     CONSTRAINT "Deal_pkey" PRIMARY KEY ("id")
 );
@@ -844,6 +923,7 @@ CREATE TABLE "CRMTask" (
     "assignedTo" INTEGER,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    "branchId" INTEGER,
 
     CONSTRAINT "CRMTask_pkey" PRIMARY KEY ("id")
 );
@@ -1101,6 +1181,10 @@ CREATE TABLE "WhatsAppSetting" (
     "isSchemeRegistrationActive" BOOLEAN NOT NULL DEFAULT true,
     "emiReceiptTemplate" TEXT,
     "isEmiReceiptActive" BOOLEAN NOT NULL DEFAULT true,
+    "schemeCloseOtpTemplate" TEXT,
+    "isSchemeCloseOtpActive" BOOLEAN NOT NULL DEFAULT true,
+    "managementPhone" TEXT,
+    "branchId" INTEGER,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -1271,8 +1355,45 @@ CREATE TABLE "OldGoldItem" (
     "pureWeight" DECIMAL(10,3) NOT NULL,
     "rate" DECIMAL(10,2) NOT NULL,
     "amount" DECIMAL(15,2) NOT NULL,
+    "categoryId" INTEGER,
 
     CONSTRAINT "OldGoldItem_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "OldGoldSale" (
+    "id" SERIAL NOT NULL,
+    "invoiceNumber" TEXT NOT NULL,
+    "customerId" INTEGER,
+    "supplierId" INTEGER,
+    "saleDate" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "totalAmount" DECIMAL(15,2) NOT NULL,
+    "totalPureWeight" DECIMAL(10,3) NOT NULL,
+    "remarks" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'COMPLETED',
+    "branchId" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "OldGoldSale_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "OldGoldSaleItem" (
+    "id" SERIAL NOT NULL,
+    "oldGoldSaleId" INTEGER NOT NULL,
+    "barcodeId" INTEGER,
+    "description" TEXT,
+    "grossWeight" DECIMAL(10,3) NOT NULL,
+    "stoneWeight" DECIMAL(10,3) NOT NULL DEFAULT 0,
+    "netWeight" DECIMAL(10,3) NOT NULL,
+    "touch" DECIMAL(5,2) NOT NULL,
+    "pureWeight" DECIMAL(10,3) NOT NULL,
+    "rate" DECIMAL(10,2) NOT NULL,
+    "amount" DECIMAL(15,2) NOT NULL,
+    "categoryId" INTEGER,
+
+    CONSTRAINT "OldGoldSaleItem_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -1366,11 +1487,22 @@ CREATE TABLE "BarcodeMaster" (
     "grossWeight" DECIMAL(10,3) NOT NULL,
     "stoneWeight" DECIMAL(10,3) NOT NULL DEFAULT 0,
     "netWeight" DECIMAL(10,3) NOT NULL,
+    "platinumWeight" DECIMAL(10,3) NOT NULL DEFAULT 0,
     "purchaseCost" DECIMAL(15,2),
     "touch" DECIMAL(10,3),
     "touchCode" TEXT,
     "stoneCharge" DECIMAL(10,2) DEFAULT 0,
+    "metalCost" DECIMAL(15,2) DEFAULT 0,
+    "makingCost" DECIMAL(15,2) DEFAULT 0,
+    "stoneCost" DECIMAL(15,2) DEFAULT 0,
+    "platinumCost" DECIMAL(15,2) DEFAULT 0,
+    "otherCost" DECIMAL(15,2) DEFAULT 0,
     "priceSpec" TEXT,
+    "mcPercent" DECIMAL(5,2) DEFAULT 0,
+    "mcPerGram" DECIMAL(10,2) DEFAULT 0,
+    "pieceRate" DECIMAL(10,2) DEFAULT 0,
+    "mrp" DECIMAL(10,2) DEFAULT 0,
+    "isMrpTaxInclusive" BOOLEAN NOT NULL DEFAULT true,
     "tagWeight" DECIMAL(10,3) DEFAULT 0,
     "isTagWeightSet" BOOLEAN NOT NULL DEFAULT false,
     "status" TEXT NOT NULL DEFAULT 'Draft',
@@ -1691,6 +1823,38 @@ CREATE TABLE "SaleItemStone" (
 );
 
 -- CreateTable
+CREATE TABLE "PurchaseItemPlatinum" (
+    "id" SERIAL NOT NULL,
+    "purchaseItemId" INTEGER NOT NULL,
+    "pieces" INTEGER NOT NULL DEFAULT 0,
+    "weight" DECIMAL(10,3) NOT NULL DEFAULT 0,
+    "rate" DECIMAL(10,2) NOT NULL DEFAULT 0,
+    "amount" DECIMAL(10,2) NOT NULL DEFAULT 0,
+    "purity" TEXT NOT NULL DEFAULT 'PT950',
+    "description" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "PurchaseItemPlatinum_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "BarcodePlatinum" (
+    "id" SERIAL NOT NULL,
+    "barcodeId" INTEGER NOT NULL,
+    "pieces" INTEGER NOT NULL DEFAULT 0,
+    "weight" DECIMAL(10,3) NOT NULL DEFAULT 0,
+    "rate" DECIMAL(10,2) NOT NULL DEFAULT 0,
+    "amount" DECIMAL(10,2) NOT NULL DEFAULT 0,
+    "purity" TEXT NOT NULL DEFAULT 'PT950',
+    "description" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "BarcodePlatinum_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "OtherCharge" (
     "id" SERIAL NOT NULL,
     "name" TEXT NOT NULL,
@@ -1837,6 +2001,7 @@ CREATE TABLE "WholesaleInvoice" (
     "dueDate" TIMESTAMP(3),
     "currency" TEXT NOT NULL DEFAULT 'INR',
     "remarks" TEXT,
+    "rate995" DECIMAL(15,2) NOT NULL DEFAULT 0,
     "totalGrossWeight" DECIMAL(15,3) NOT NULL DEFAULT 0,
     "totalNetWeight" DECIMAL(15,3) NOT NULL DEFAULT 0,
     "totalItems" INTEGER NOT NULL DEFAULT 0,
@@ -1881,6 +2046,7 @@ CREATE TABLE "WholesaleInvoiceItem" (
     "taxPercent" DECIMAL(5,2) NOT NULL DEFAULT 0,
     "taxAmount" DECIMAL(15,2) NOT NULL DEFAULT 0,
     "finalAmount" DECIMAL(15,2) NOT NULL DEFAULT 0,
+    "rate995" DECIMAL(15,2),
     "sku" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -2514,6 +2680,8 @@ CREATE TABLE "SchemeRegistration" (
     "nomineePhone" TEXT,
     "nomineeRelation" TEXT,
     "customerPhotoUrl" TEXT,
+    "closeOtp" TEXT,
+    "closeOtpExpiresAt" TIMESTAMP(3),
 
     CONSTRAINT "SchemeRegistration_pkey" PRIMARY KEY ("id")
 );
@@ -2564,6 +2732,7 @@ CREATE TABLE "CustomerFeedback" (
     "feedback" TEXT,
     "source" TEXT NOT NULL DEFAULT 'CALL',
     "collectedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "branchId" INTEGER,
 
     CONSTRAINT "CustomerFeedback_pkey" PRIMARY KEY ("id")
 );
@@ -2875,27 +3044,149 @@ CREATE TABLE "CustomerRepairItem" (
 );
 
 -- CreateTable
+CREATE TABLE "ExternalIntegration" (
+    "id" SERIAL NOT NULL,
+    "provider" TEXT NOT NULL,
+    "branchId" INTEGER NOT NULL,
+    "title" TEXT NOT NULL,
+    "iconUrl" TEXT,
+    "clientId" TEXT,
+    "clientSecret" TEXT,
+    "terminalCode" TEXT,
+    "merchandiseCode" TEXT,
+    "isSandbox" BOOLEAN NOT NULL DEFAULT false,
+    "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "config" JSONB,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "ExternalIntegration_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "CustomerKYC" (
+    "id" SERIAL NOT NULL,
+    "customerId" INTEGER NOT NULL,
+    "fullName" TEXT NOT NULL,
+    "nationality" TEXT NOT NULL,
+    "emiratesId" TEXT,
+    "passportNumber" TEXT,
+    "dateOfBirth" TIMESTAMP(3),
+    "riskLevel" TEXT NOT NULL DEFAULT 'LOW',
+    "pepFlag" BOOLEAN NOT NULL DEFAULT false,
+    "sanctionsStatus" TEXT NOT NULL DEFAULT 'CLEAN',
+    "verified" BOOLEAN NOT NULL DEFAULT false,
+    "verifiedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "CustomerKYC_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "AMLTransactionCheck" (
+    "id" SERIAL NOT NULL,
+    "transactionId" INTEGER NOT NULL,
+    "transactionType" TEXT NOT NULL,
+    "customerId" INTEGER,
+    "transactionAmount" DECIMAL(20,2) NOT NULL,
+    "riskScore" INTEGER NOT NULL,
+    "flagged" BOOLEAN NOT NULL DEFAULT false,
+    "reason" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'PENDING',
+    "approvedBy" INTEGER,
+    "approvedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "AMLTransactionCheck_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "SuspiciousTransactionReport" (
+    "id" SERIAL NOT NULL,
+    "transactionId" INTEGER NOT NULL,
+    "customerId" INTEGER,
+    "reportReason" TEXT NOT NULL,
+    "reported" BOOLEAN NOT NULL DEFAULT false,
+    "reportedAt" TIMESTAMP(3),
+    "status" TEXT NOT NULL DEFAULT 'DRAFT',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SuspiciousTransactionReport_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "AMLAuditLog" (
+    "id" SERIAL NOT NULL,
+    "action" TEXT NOT NULL,
+    "userId" INTEGER NOT NULL,
+    "details" TEXT,
+    "ipAddress" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "AMLAuditLog_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "VoucherOtpRequest" (
+    "id" SERIAL NOT NULL,
+    "customerId" INTEGER NOT NULL,
+    "branchId" INTEGER NOT NULL,
+    "requestedById" INTEGER NOT NULL,
+    "verifiedById" INTEGER,
+    "status" TEXT NOT NULL DEFAULT 'PENDING',
+    "otp" TEXT NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "amount" DECIMAL(15,2),
+    "weight" DECIMAL(10,3),
+    "metalRate" DECIMAL(15,2),
+    "dueDate" TIMESTAMP(3),
+    "planName" TEXT,
+    "identifiers" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "VoucherOtpRequest_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "_CategoryAllowedBranches" (
     "A" INTEGER NOT NULL,
-    "B" INTEGER NOT NULL
+    "B" INTEGER NOT NULL,
+
+    CONSTRAINT "_CategoryAllowedBranches_AB_pkey" PRIMARY KEY ("A","B")
 );
 
 -- CreateTable
 CREATE TABLE "_ModelAllowedBranches" (
     "A" INTEGER NOT NULL,
-    "B" INTEGER NOT NULL
+    "B" INTEGER NOT NULL,
+
+    CONSTRAINT "_ModelAllowedBranches_AB_pkey" PRIMARY KEY ("A","B")
 );
 
 -- CreateTable
 CREATE TABLE "_ProductModelsToProducts" (
     "A" INTEGER NOT NULL,
-    "B" INTEGER NOT NULL
+    "B" INTEGER NOT NULL,
+
+    CONSTRAINT "_ProductModelsToProducts_AB_pkey" PRIMARY KEY ("A","B")
 );
 
 -- CreateTable
 CREATE TABLE "_TerminalToUser" (
     "A" INTEGER NOT NULL,
-    "B" INTEGER NOT NULL
+    "B" INTEGER NOT NULL,
+
+    CONSTRAINT "_TerminalToUser_AB_pkey" PRIMARY KEY ("A","B")
+);
+
+-- CreateTable
+CREATE TABLE "_AdvancePlanAllowedBranches" (
+    "A" INTEGER NOT NULL,
+    "B" INTEGER NOT NULL,
+
+    CONSTRAINT "_AdvancePlanAllowedBranches_AB_pkey" PRIMARY KEY ("A","B")
 );
 
 -- CreateIndex
@@ -3019,7 +3310,16 @@ CREATE UNIQUE INDEX "Designation_name_key" ON "Designation"("name");
 CREATE UNIQUE INDEX "Department_name_key" ON "Department"("name");
 
 -- CreateIndex
+CREATE INDEX "Lead_branchId_idx" ON "Lead"("branchId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "CRMStage_name_key" ON "CRMStage"("name");
+
+-- CreateIndex
+CREATE INDEX "Deal_branchId_idx" ON "Deal"("branchId");
+
+-- CreateIndex
+CREATE INDEX "CRMTask_branchId_idx" ON "CRMTask"("branchId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "AccountGroup_name_key" ON "AccountGroup"("name");
@@ -3055,6 +3355,9 @@ CREATE UNIQUE INDEX "DeliveryChallan_challanNumber_key" ON "DeliveryChallan"("ch
 CREATE UNIQUE INDEX "Bank_name_key" ON "Bank"("name");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "WhatsAppSetting_branchId_key" ON "WhatsAppSetting"("branchId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Terminal_terminalCode_key" ON "Terminal"("terminalCode");
 
 -- CreateIndex
@@ -3071,6 +3374,9 @@ CREATE UNIQUE INDEX "TransactionType_name_key" ON "TransactionType"("name");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "OldGoldPurchase_invoiceNumber_key" ON "OldGoldPurchase"("invoiceNumber");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "OldGoldSale_invoiceNumber_key" ON "OldGoldSale"("invoiceNumber");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "StockApproval_approvalNumber_key" ON "StockApproval"("approvalNumber");
@@ -3214,6 +3520,9 @@ CREATE INDEX "CustomerFeedback_customerId_idx" ON "CustomerFeedback"("customerId
 CREATE INDEX "CustomerFeedback_saleId_idx" ON "CustomerFeedback"("saleId");
 
 -- CreateIndex
+CREATE INDEX "CustomerFeedback_branchId_idx" ON "CustomerFeedback"("branchId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Module_key_key" ON "Module"("key");
 
 -- CreateIndex
@@ -3235,28 +3544,34 @@ CREATE UNIQUE INDEX "HallmarkIssue_issueNo_key" ON "HallmarkIssue"("issueNo");
 CREATE UNIQUE INDEX "HallmarkReceipt_receiptNo_key" ON "HallmarkReceipt"("receiptNo");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "_CategoryAllowedBranches_AB_unique" ON "_CategoryAllowedBranches"("A", "B");
+CREATE UNIQUE INDEX "ExternalIntegration_provider_branchId_key" ON "ExternalIntegration"("provider", "branchId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "CustomerKYC_customerId_key" ON "CustomerKYC"("customerId");
+
+-- CreateIndex
+CREATE INDEX "VoucherOtpRequest_customerId_idx" ON "VoucherOtpRequest"("customerId");
+
+-- CreateIndex
+CREATE INDEX "VoucherOtpRequest_branchId_idx" ON "VoucherOtpRequest"("branchId");
+
+-- CreateIndex
+CREATE INDEX "VoucherOtpRequest_status_idx" ON "VoucherOtpRequest"("status");
 
 -- CreateIndex
 CREATE INDEX "_CategoryAllowedBranches_B_index" ON "_CategoryAllowedBranches"("B");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "_ModelAllowedBranches_AB_unique" ON "_ModelAllowedBranches"("A", "B");
-
--- CreateIndex
 CREATE INDEX "_ModelAllowedBranches_B_index" ON "_ModelAllowedBranches"("B");
-
--- CreateIndex
-CREATE UNIQUE INDEX "_ProductModelsToProducts_AB_unique" ON "_ProductModelsToProducts"("A", "B");
 
 -- CreateIndex
 CREATE INDEX "_ProductModelsToProducts_B_index" ON "_ProductModelsToProducts"("B");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "_TerminalToUser_AB_unique" ON "_TerminalToUser"("A", "B");
+CREATE INDEX "_TerminalToUser_B_index" ON "_TerminalToUser"("B");
 
 -- CreateIndex
-CREATE INDEX "_TerminalToUser_B_index" ON "_TerminalToUser"("B");
+CREATE INDEX "_AdvancePlanAllowedBranches_B_index" ON "_AdvancePlanAllowedBranches"("B");
 
 -- AddForeignKey
 ALTER TABLE "User" ADD CONSTRAINT "User_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -3290,6 +3605,12 @@ ALTER TABLE "CompanyProfile" ADD CONSTRAINT "CompanyProfile_bankId_fkey" FOREIGN
 
 -- AddForeignKey
 ALTER TABLE "CompanyProfile" ADD CONSTRAINT "CompanyProfile_defaultLabelTemplateId_fkey" FOREIGN KEY ("defaultLabelTemplateId") REFERENCES "LabelTemplate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "TaxFreeTransaction" ADD CONSTRAINT "TaxFreeTransaction_touristId_fkey" FOREIGN KEY ("touristId") REFERENCES "TouristCustomer"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "TaxFreeTransaction" ADD CONSTRAINT "TaxFreeTransaction_invoiceId_fkey" FOREIGN KEY ("invoiceId") REFERENCES "Sale"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Customer" ADD CONSTRAINT "Customer_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -3376,13 +3697,28 @@ ALTER TABLE "SaleEditRequest" ADD CONSTRAINT "SaleEditRequest_requestedById_fkey
 ALTER TABLE "SaleEditRequest" ADD CONSTRAINT "SaleEditRequest_saleId_fkey" FOREIGN KEY ("saleId") REFERENCES "Sale"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "PosEditRequest" ADD CONSTRAINT "PosEditRequest_adminId_fkey" FOREIGN KEY ("adminId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "PosEditRequest" ADD CONSTRAINT "PosEditRequest_requestedById_fkey" FOREIGN KEY ("requestedById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "PosEditRequest" ADD CONSTRAINT "PosEditRequest_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "Expense" ADD CONSTRAINT "Expense_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Payment" ADD CONSTRAINT "Payment_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "Payment" ADD CONSTRAINT "Payment_bankId_fkey" FOREIGN KEY ("bankId") REFERENCES "Bank"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "Payment" ADD CONSTRAINT "Payment_customerAdvanceId_fkey" FOREIGN KEY ("customerAdvanceId") REFERENCES "CustomerAdvance"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Payment" ADD CONSTRAINT "Payment_schemeRegistrationId_fkey" FOREIGN KEY ("schemeRegistrationId") REFERENCES "SchemeRegistration"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Payment" ADD CONSTRAINT "Payment_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -3469,7 +3805,13 @@ ALTER TABLE "Payroll" ADD CONSTRAINT "Payroll_userId_fkey" FOREIGN KEY ("userId"
 ALTER TABLE "Payroll" ADD CONSTRAINT "Payroll_voucherId_fkey" FOREIGN KEY ("voucherId") REFERENCES "Voucher"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "Lead" ADD CONSTRAINT "Lead_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "Lead" ADD CONSTRAINT "Lead_assignedTo_fkey" FOREIGN KEY ("assignedTo") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Deal" ADD CONSTRAINT "Deal_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Deal" ADD CONSTRAINT "Deal_assignedTo_fkey" FOREIGN KEY ("assignedTo") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -3479,6 +3821,9 @@ ALTER TABLE "Deal" ADD CONSTRAINT "Deal_leadId_fkey" FOREIGN KEY ("leadId") REFE
 
 -- AddForeignKey
 ALTER TABLE "Deal" ADD CONSTRAINT "Deal_stageId_fkey" FOREIGN KEY ("stageId") REFERENCES "CRMStage"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "CRMTask" ADD CONSTRAINT "CRMTask_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "CRMTask" ADD CONSTRAINT "CRMTask_assignedTo_fkey" FOREIGN KEY ("assignedTo") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -3556,6 +3901,9 @@ ALTER TABLE "DeliveryChallanItem" ADD CONSTRAINT "DeliveryChallanItem_challanId_
 ALTER TABLE "DeliveryChallanItem" ADD CONSTRAINT "DeliveryChallanItem_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "WhatsAppSetting" ADD CONSTRAINT "WhatsAppSetting_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "Terminal" ADD CONSTRAINT "Terminal_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -3586,7 +3934,28 @@ ALTER TABLE "OldGoldPurchase" ADD CONSTRAINT "OldGoldPurchase_branchId_fkey" FOR
 ALTER TABLE "OldGoldPurchase" ADD CONSTRAINT "OldGoldPurchase_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "OldGoldItem" ADD CONSTRAINT "OldGoldItem_categoryId_fkey" FOREIGN KEY ("categoryId") REFERENCES "Category"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "OldGoldItem" ADD CONSTRAINT "OldGoldItem_oldGoldPurchaseId_fkey" FOREIGN KEY ("oldGoldPurchaseId") REFERENCES "OldGoldPurchase"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "OldGoldSale" ADD CONSTRAINT "OldGoldSale_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "OldGoldSale" ADD CONSTRAINT "OldGoldSale_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "OldGoldSale" ADD CONSTRAINT "OldGoldSale_supplierId_fkey" FOREIGN KEY ("supplierId") REFERENCES "Supplier"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "OldGoldSaleItem" ADD CONSTRAINT "OldGoldSaleItem_categoryId_fkey" FOREIGN KEY ("categoryId") REFERENCES "Category"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "OldGoldSaleItem" ADD CONSTRAINT "OldGoldSaleItem_oldGoldSaleId_fkey" FOREIGN KEY ("oldGoldSaleId") REFERENCES "OldGoldSale"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "OldGoldSaleItem" ADD CONSTRAINT "OldGoldSaleItem_barcodeId_fkey" FOREIGN KEY ("barcodeId") REFERENCES "BarcodeMaster"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "StockApproval" ADD CONSTRAINT "StockApproval_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -3734,6 +4103,12 @@ ALTER TABLE "SaleItemStone" ADD CONSTRAINT "SaleItemStone_saleItemId_fkey" FOREI
 
 -- AddForeignKey
 ALTER TABLE "SaleItemStone" ADD CONSTRAINT "SaleItemStone_stoneId_fkey" FOREIGN KEY ("stoneId") REFERENCES "StoneMaster"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "PurchaseItemPlatinum" ADD CONSTRAINT "PurchaseItemPlatinum_purchaseItemId_fkey" FOREIGN KEY ("purchaseItemId") REFERENCES "PurchaseItem"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "BarcodePlatinum" ADD CONSTRAINT "BarcodePlatinum_barcodeId_fkey" FOREIGN KEY ("barcodeId") REFERENCES "BarcodeMaster"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "OtherCharge" ADD CONSTRAINT "OtherCharge_ledgerId_fkey" FOREIGN KEY ("ledgerId") REFERENCES "Ledger"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -3919,6 +4294,9 @@ ALTER TABLE "SchemeCancellationRequest" ADD CONSTRAINT "SchemeCancellationReques
 ALTER TABLE "SchemeCancellationRequest" ADD CONSTRAINT "SchemeCancellationRequest_emiId_fkey" FOREIGN KEY ("emiId") REFERENCES "SchemeEMI"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "CustomerFeedback" ADD CONSTRAINT "CustomerFeedback_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "CustomerFeedback" ADD CONSTRAINT "CustomerFeedback_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -4054,6 +4432,30 @@ ALTER TABLE "HallmarkReceiptItem" ADD CONSTRAINT "HallmarkReceiptItem_hallmarkIs
 ALTER TABLE "CustomerRepairItem" ADD CONSTRAINT "CustomerRepairItem_repairId_fkey" FOREIGN KEY ("repairId") REFERENCES "CustomerRepair"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "ExternalIntegration" ADD CONSTRAINT "ExternalIntegration_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "CustomerKYC" ADD CONSTRAINT "CustomerKYC_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AMLTransactionCheck" ADD CONSTRAINT "AMLTransactionCheck_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "SuspiciousTransactionReport" ADD CONSTRAINT "SuspiciousTransactionReport_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "VoucherOtpRequest" ADD CONSTRAINT "VoucherOtpRequest_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "VoucherOtpRequest" ADD CONSTRAINT "VoucherOtpRequest_branchId_fkey" FOREIGN KEY ("branchId") REFERENCES "Branch"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "VoucherOtpRequest" ADD CONSTRAINT "VoucherOtpRequest_requestedById_fkey" FOREIGN KEY ("requestedById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "VoucherOtpRequest" ADD CONSTRAINT "VoucherOtpRequest_verifiedById_fkey" FOREIGN KEY ("verifiedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "_CategoryAllowedBranches" ADD CONSTRAINT "_CategoryAllowedBranches_A_fkey" FOREIGN KEY ("A") REFERENCES "Branch"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -4076,3 +4478,10 @@ ALTER TABLE "_TerminalToUser" ADD CONSTRAINT "_TerminalToUser_A_fkey" FOREIGN KE
 
 -- AddForeignKey
 ALTER TABLE "_TerminalToUser" ADD CONSTRAINT "_TerminalToUser_B_fkey" FOREIGN KEY ("B") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_AdvancePlanAllowedBranches" ADD CONSTRAINT "_AdvancePlanAllowedBranches_A_fkey" FOREIGN KEY ("A") REFERENCES "AdvancePlanMaster"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "_AdvancePlanAllowedBranches" ADD CONSTRAINT "_AdvancePlanAllowedBranches_B_fkey" FOREIGN KEY ("B") REFERENCES "Branch"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+

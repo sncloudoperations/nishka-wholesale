@@ -1238,8 +1238,8 @@ export default function ModelMaster() {
             {
                 isModalOpen && (
                     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200">
-                        <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden animate-in zoom-in-95 duration-200">
-                            <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                        <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[95vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+                            <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
                                 <h2 className="text-lg font-bold text-slate-800 tracking-tight">
                                     {isStaff ? 'Model Details (View Only)' : (editingModel ? 'Update Model Details' : 'Register New Model')}
                                 </h2>
@@ -1252,7 +1252,7 @@ export default function ModelMaster() {
                             </div>
 
                             {/* Wizard Progress Indicator */}
-                            <div className="px-5 py-6 bg-slate-50/30">
+                            <div className="px-5 py-6 bg-slate-50/30 shrink-0">
                                 <div className="flex items-center justify-between relative">
                                     {wizardSteps.map((step, index) => (
                                         <div
@@ -1302,7 +1302,8 @@ export default function ModelMaster() {
                                 </div>
                             </div>
 
-                            <form onSubmit={handleSubmit} className="p-1 space-y-4">
+                            <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
+                                <div className="flex-1 overflow-y-auto p-5 custom-scrollbar">
                                 {/* GENERAL TAB */}
                                 {/* GENERAL TAB */}
                                 {/* GENERAL TAB */}
@@ -1778,6 +1779,7 @@ export default function ModelMaster() {
                                         </div>
                                     </div>
                                 )}
+                                </div>
                                 <div className="flex gap-3 pt-6 border-t border-slate-100 bg-slate-50/50 p-5 shrink-0">
                                     <button
                                         type="button"
