@@ -164,6 +164,7 @@ app.get('/api/ping', (req, res) => res.json({ message: 'pong', time: new Date() 
 app.use('/api/auth', authRoutes);
 app.use('/api/company', require('./routes/companyRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
+app.use('/api/purchases', require('./routes/purchaseRoutes'));
 app.use('/api/wholesale/purchase-entry', require('./routes/wholesalePurchaseRoutes'));
 app.use('/api/wholesale/purchase-return', require('./routes/wholesalePurchaseReturnRoutes'));
 app.use('/api/retail/purchase-entry', require('./routes/retailPurchaseRoutes'));
