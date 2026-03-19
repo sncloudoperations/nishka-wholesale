@@ -552,11 +552,53 @@ async function processPurchasePosting(tx, purchase, userId, cache = null) {
   }
 }
 
+/**
+ * Centralized logic for Retail Purchase posting.
+ */
+async function processRetailPurchasePosting(tx, purchase, userId, cache = null) {
+  const localCache = cache || {};
+  const reference = purchase.invoiceNumber || `RETP-${purchase.id}`;
+  
+  // 1. Dynamic Posting based on setup (Retail Purchase, Taxes, Round Off, Supplier)
+  const { postTransaction } = require('../services/dynamicPostingService');
+  await postTransaction(tx, 'RETAIL_PURCHASE', purchase, userId, reference, `Retail Purchase Bill #${reference}`, localCache);
+
+  // 2. Handle Payment if paid
+  if (parseFloat(purchase.paidAmount) > 0) {
+    const payMethod = purchase.paymentMethod || 'Cash';
+    let role = 'CASH';
+    let defaultLedger = 'Cash';
+    let defaultGroup = 'Cash-in-Hand';
+
+    if (payMethod.toLowerCase().includes('online') || payMethod.toLowerCase().includes('bank') || payMethod.toLowerCase().includes('card')) {
+      role = 'BANK';
+      defaultLedger = 'Bank Account';
+      defaultGroup = 'Bank Accounts';
+    }
+
+    const assetLedger = await getLedgerByRole(tx, 'PAYMENT', role, defaultLedger, defaultGroup, localCache);
+    const supplierLedger = await ensureLedger(tx, purchase.supplier ? purchase.supplier.name : 'Unknown Supplier', 'Sundry Creditors', localCache);
+
+    await postVoucher(tx, {
+      type: 'PAYMENT',
+      date: purchase.purchaseDate ? new Date(purchase.purchaseDate) : new Date(),
+      amount: parseFloat(purchase.paidAmount),
+      narration: `Payment for Retail Purchase #${reference}`,
+      reference: reference,
+      createdBy: userId
+    }, [
+      { ledgerId: supplierLedger.id, type: 'DEBIT', amount: parseFloat(purchase.paidAmount) },
+      { ledgerId: assetLedger.id, type: 'CREDIT', amount: parseFloat(purchase.paidAmount) }
+    ]);
+  }
+}
+
 module.exports = {
   ensureLedger,
   postVoucher,
   getLedgerByRole,
   evaluateFormula,
   processSalePosting,
-  processPurchasePosting
+  processPurchasePosting,
+  processRetailPurchasePosting
 };

@@ -25,7 +25,7 @@ const numberToWords = (num) => {
     return str + ' Only';
 };
 
-export default function PurchaseReturnInvoice({ purchase, onClose }) {
+export default function RetailPurchaseReturnInvoice({ purchase, onClose }) {
     const [company, setCompany] = useState(null);
 
     useEffect(() => {
@@ -129,7 +129,7 @@ export default function PurchaseReturnInvoice({ purchase, onClose }) {
 
                 {/* Document Title */}
                 <div className="text-center mb-6 border-y-2 border-slate-800 py-1.5 bg-slate-50">
-                    <span className="text-xl font-black uppercase tracking-[0.4em] text-slate-800">Debit Note / Purchase Return</span>
+                    <span className="text-xl font-black uppercase tracking-[0.4em] text-slate-800">Retail Debit Note / Purchase Return</span>
                 </div>
 
                 {/* Party & Invoice Info Section */}

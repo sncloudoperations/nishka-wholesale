@@ -115,8 +115,10 @@ export const MENU_STRUCTURE = [
       {
         name: 'Transactions', icon: FiActivity,
         items: [
-          { name: 'Purchase Entry', icon: FiShoppingBag, path: '/purchase' },
-          { name: 'Purchase Return', icon: FiTruck, path: '/purchase-return' },
+          { name: 'Wholesale Purchase Entry', icon: FiShoppingBag, path: '/wholesale-purchase' },
+          { name: 'Wholesale Purchase Return', icon: FiTruck, path: '/wholesale-purchase-return' },
+          { name: 'Retail Purchase Entry', icon: FiShoppingBag, path: '/retail-purchase' },
+          { name: 'Retail Purchase Return', icon: FiTruck, path: '/retail-purchase-return' },
           { name: 'Stock Receipt', icon: FiPackage, path: '/stock-receipt' },
           { name: 'Stock Transfer', icon: FiTruck, path: '/stock-transfer' },
           { name: 'Approval Issue', icon: FiArrowUpRight, path: '/inventory/approval-issue' },
@@ -287,8 +289,8 @@ export const MENU_STRUCTURE = [
         items: [
           { name: 'Sales GST Report', icon: FiPercent, path: '/reports/sales-gst' },
           { name: 'Sales Return GST', icon: FiPercent, path: '/reports/sales-return-gst' },
-          { name: 'Purchase GST', icon: FiPercent, path: '/reports/purchase-gst' },
-          { name: 'Purchase Return GST', icon: FiPercent, path: '/reports/purchase-return-gst' },
+          { name: 'Wholesale Purchase GST', icon: FiPercent, path: '/reports/purchase-gst' },
+          { name: 'Wholesale Purchase Return GST', icon: FiPercent, path: '/reports/purchase-return-gst' },
           { name: 'GSTR-1', icon: FiFileText, path: '/reports/gstr-1' },
           { name: 'GSTR-2', icon: FiFileText, path: '/reports/gstr-2' },
           { name: 'GSTR-3B', icon: FiPieChart, path: '/reports/gstr-3b' },

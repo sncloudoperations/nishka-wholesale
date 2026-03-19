@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const purchaseReturnController = require('../controllers/purchaseReturnController');
+const purchaseReturnController = require('../controllers/wholesalePurchaseReturnController');
 const protect = require('../middleware/authMiddleware');
 
 router.use(protect);

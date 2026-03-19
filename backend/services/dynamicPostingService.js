@@ -159,6 +159,8 @@ async function postTransaction(tx, transactionType, data, userId, reference = ''
         'RECEIPT': 'RECEIPT',
         'EXPENSE': 'PAYMENT',
         'VENDOR_INVOICE': 'VENDOR_INVOICE',
+        'RETAIL_PURCHASE': 'PURCHASE',
+        'RETAIL_PURCHASE_RETURN': 'PURCHASE_RETURN',
         'CUSTOMER_ADVANCE': 'JOURNAL',
         'CUSTOMER_ADVANCE_RECEIPT': 'RECEIPT'
     };

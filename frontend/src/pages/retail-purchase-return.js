@@ -2,9 +2,9 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { Resizable } from 'react-resizable';
 import api from '@/lib/api';
-import JewelleryPurchaseCalculationEngine from '../utils/jewelleryPurchaseCalculationEngine';
+import JewelleryRetailPurchaseCalculationEngine from '../utils/jewelleryRetailPurchaseCalculationEngine';
 import StoneSplitupModal from '@/components/StoneSplitupModal';
-import PurchaseReturnInvoice from '@/components/PurchaseReturnInvoice';
+import RetailPurchaseReturnInvoice from '@/components/RetailPurchaseReturnInvoice';
 import { useReactToPrint } from 'react-to-print';
 import { 
     FiPlus, FiTrash, FiSave, FiTruck, FiRefreshCw, FiPlusCircle, FiSearch, FiEye, 
@@ -22,7 +22,7 @@ import useFullScreen from '@/hooks/useFullScreen';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 
-export default function PurchaseReturn() {
+export default function RetailPurchaseReturn() {
     const { theme } = useTheme();
 
     // Resizable Grid State
@@ -180,7 +180,7 @@ export default function PurchaseReturn() {
         }
 
         // Load Persisted State
-        const savedState = localStorage.getItem('purchaseReturnState');
+        const savedState = localStorage.getItem('retailPurchaseReturnState');
         if (savedState) {
             try {
                 const parsed = JSON.parse(savedState);
@@ -233,7 +233,7 @@ export default function PurchaseReturn() {
             costCenter,
             selectedBranch
         };
-        localStorage.setItem('purchaseReturnState', JSON.stringify(stateToSave));
+        localStorage.setItem('retailPurchaseReturnState', JSON.stringify(stateToSave));
     }, [supplier, returnDate, rows, paymentMethod, costCenter, selectedBranch]);
 
     const fetchData = async (user) => {
@@ -321,7 +321,7 @@ export default function PurchaseReturn() {
 
     const fetchHistory = async () => {
         try {
-            const res = await api.get('/purchase-returns', { params: { branchId: selectedBranch === 'all' ? undefined : selectedBranch } });
+            const res = await api.get('/retail/purchase-return', { params: { branchId: selectedBranch === 'all' ? undefined : selectedBranch } });
             setReturns(res.data);
         } catch (err) {
             toast.error("Failed to fetch returns history");
@@ -587,10 +587,10 @@ export default function PurchaseReturn() {
         try {
             let res;
             if (editMode && editId) {
-                res = await api.put(`/purchase-returns/${editId}`, payload);
+                res = await api.put(`/retail/purchase-return/${editId}`, payload);
                 toast.success(`Return Updated: ${res.data.returnNumber} [${status}]`);
             } else {
-                res = await api.post('/purchase-returns', payload);
+                res = await api.post('/retail/purchase-return', payload);
                 toast.success(`Return Created: ${res.data.returnNumber} [${status}]`);
             }
 
@@ -619,12 +619,12 @@ export default function PurchaseReturn() {
                         </div>
                         <div>
                             <h1 className="text-xl font-black tracking-tight text-slate-800 uppercase">
-                                {editMode ? 'Edit Return' : 'Purchase Return'}
+                                {editMode ? 'Edit Return' : 'Retail Purchase Return'}
                             </h1>
                             <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-1.5 py-0.5 rounded">Inventory</span>
                                 <span className="w-1 h-1 rounded-full bg-slate-300"></span>
-                                <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Wholesale Return</span>
+                                <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Retail Return</span>
                             </div>
                         </div>
                     </div>
@@ -1007,7 +1007,7 @@ export default function PurchaseReturn() {
                         <div className="p-5 border-b flex justify-between items-center bg-slate-50 shrink-0">
                             <div>
                                 <h3 className="text-xl font-bold text-slate-800 uppercase tracking-tight flex items-center gap-2">
-                                    <FiList className="text-primary" /> Purchase Return #{selectedReturn.returnNumber}
+                                    <FiList className="text-primary" /> Retail Purchase Return #{selectedReturn.returnNumber}
                                 </h3>
                                 <div className="flex items-center gap-3 mt-1">
                                     <span className="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded uppercase tracking-wider">{new Date(selectedReturn.returnDate).toLocaleDateString()}</span>
@@ -1173,7 +1173,7 @@ export default function PurchaseReturn() {
                     </div>
 
                     <div className="w-full max-w-[900px] max-h-[85vh] overflow-auto bg-slate-800/50 p-8 rounded-3xl shadow-inner scrollbar-hide">
-                        <PurchaseReturnInvoice
+                        <RetailPurchaseReturnInvoice
                             ref={printRef}
                             purchase={{
                                 ...selectedReturn,

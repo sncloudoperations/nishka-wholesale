@@ -11,16 +11,16 @@ import useFullScreen from '@/hooks/useFullScreen';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import OtherChargesModal from '@/components/OtherChargesModal';
-import JewelleryPurchaseCalculationEngine from '../utils/jewelleryPurchaseCalculationEngine';
+import JewelleryRetailPurchaseCalculationEngine from '../utils/jewelleryRetailPurchaseCalculationEngine';
 import StoneSplitupModal from '@/components/StoneSplitupModal';
-import PurchaseInvoice from '@/components/PurchaseInvoice';
+import RetailPurchaseInvoice from '@/components/RetailPurchaseInvoice';
 import DynamicInvoice from '@/components/DynamicInvoice';
 import PlatinumSplitupModal from '@/components/PlatinumSplitupModal';
 import { useReactToPrint } from 'react-to-print';
 import { useRef } from 'react';
 
 
-export default function Purchase() {
+export default function RetailPurchase() {
   const { theme } = useTheme();
   const { isFullscreen, toggleFullScreen } = useFullScreen();
   const moduleRef = useRef(null);
@@ -279,7 +279,7 @@ export default function Purchase() {
     }
 
     // Load Persisted State
-    const savedState = localStorage.getItem('purchaseEntryState');
+    const savedState = localStorage.getItem('retailPurchaseEntryState');
     if (savedState) {
       try {
         const parsed = JSON.parse(savedState);
@@ -322,7 +322,7 @@ export default function Purchase() {
       manualRoundOff,
       otherCharges
     };
-    localStorage.setItem('purchaseEntryState', JSON.stringify(stateToSave));
+    localStorage.setItem('retailPurchaseEntryState', JSON.stringify(stateToSave));
   }, [supplier, date, rows, paymentMethod, invoiceNo, invoiceDate, costCenter, selectedBranch, purchaseTypeId, transactionType, boardRate, manualRoundOff, isLoaded]);
 
   useEffect(() => {
@@ -406,7 +406,7 @@ export default function Purchase() {
       // Use selectedBranch if available (for admins filtering), else user branch (default)
       // For history, we want to see ALL if admin selects 'all'
       const queryBranchId = selectedBranch === 'all' ? undefined : selectedBranch;
-      const res = await api.get('/purchases', { params: { branchId: queryBranchId } });
+      const res = await api.get('/retail/purchase-entry', { params: { branchId: queryBranchId } });
       setPurchases(res.data);
     } catch (err) {
       toast.error("Failed to load history");
@@ -480,7 +480,7 @@ export default function Purchase() {
     const purchaseFormulas = activeBranch?.calculationProfile?.formulas?.find(f => f.moduleName === 'PURCHASE')?.formulas || null;
 
     // Use centralized calculation engine
-    const results = JewelleryPurchaseCalculationEngine.calculateRow({
+    const results = JewelleryRetailPurchaseCalculationEngine.calculateRow({
       netWeight: net,
       baseTouch: entry.baseTouch,
       touch: entry.purity,
@@ -688,7 +688,7 @@ export default function Purchase() {
         }))
       };
 
-      const response = await api.post('/purchases', payload);
+      const response = await api.post('/retail/purchase-entry', payload);
 
       toast.success(`Purchase Saved! Number: ${response.data.invoiceNumber || response.data.voucherNumber || 'N/A'}`);
 
@@ -778,7 +778,7 @@ export default function Purchase() {
     const result = await showDeleteConfirm('Cancel Purchase?', 'Are you sure you want to cancel this purchase? This action cannot be undone.');
     if (result.isConfirmed) {
       try {
-        await api.delete(`/purchases/${id}`);
+        await api.delete(`/retail/purchase-entry/${id}`);
         showSuccess('Cancelled!', 'Purchase cancelled successfully');
         fetchHistory();
       } catch (err) {
@@ -809,7 +809,7 @@ export default function Purchase() {
     <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
       <div className="flex-none flex justify-between items-center mb-6 px-1">
         <div>
-          <h1 className="text-xl font-semibold tracking-tighter text-primary uppercase">Purchase Entry</h1>
+          <h1 className="text-xl font-semibold tracking-tighter text-primary uppercase">Retail Purchase Entry</h1>
           <p className="text-slate-500 text-[11px] mt-1 font-semibold tracking-wide uppercase opacity-70">Inventory Management System</p>
         </div>
 
@@ -2120,7 +2120,7 @@ export default function Purchase() {
             </div>
           </div>
         ) : (
-          <PurchaseInvoice
+          <RetailPurchaseInvoice
             purchase={selectedPurchase}
             onClose={() => setShowPrintInvoice(false)}
           />
