@@ -543,6 +543,8 @@ model Purchase {
   boardRate          Decimal          @default(0) @db.Decimal(10, 2)
   otherCharges       Decimal          @default(0) @db.Decimal(10, 2)
   otherChargeDetails Json?
+  touchwise          Boolean          @default(false)
+  taxFree            Boolean          @default(false)
   branchId           Int
   purchaseTypeId     Int?
   transactionTypeId  Int?
@@ -580,6 +582,10 @@ model PurchaseItem {
   unitCost            Decimal             @db.Decimal(10, 2)
   boardRate           Decimal             @default(0) @db.Decimal(10, 2)
   totalCost           Decimal             @db.Decimal(10, 2)
+  makingPercentage    Float?
+  makingGram          Float?
+  pieceRate           Float?
+  mrpRateType         String? // "INCLUSIVE" | "EXCLUSIVE"
   barcodedQty         Int                 @default(0)
   barcodedWeight      Decimal             @default(0) @db.Decimal(10, 3)
   barcodedGrossWeight Decimal             @default(0) @db.Decimal(10, 3)
@@ -616,6 +622,8 @@ model RetailPurchase {
   boardRate          Decimal          @default(0) @db.Decimal(10, 2)
   otherCharges       Decimal          @default(0) @db.Decimal(10, 2)
   otherChargeDetails Json?
+  touchwise          Boolean          @default(false)
+  taxFree            Boolean          @default(false)
   branchId           Int
   purchaseTypeId     Int?
   transactionTypeId  Int?
@@ -653,6 +661,10 @@ model RetailPurchaseItem {
   unitCost            Decimal             @db.Decimal(10, 2)
   boardRate           Decimal             @default(0) @db.Decimal(10, 2)
   totalCost           Decimal             @db.Decimal(10, 2)
+  makingPercentage    Float?
+  makingGram          Float?
+  pieceRate           Float?
+  mrpRateType         String? // "INCLUSIVE" | "EXCLUSIVE"
   barcodedQty         Int                 @default(0)
   barcodedWeight      Decimal             @default(0) @db.Decimal(10, 3)
   barcodedGrossWeight Decimal             @default(0) @db.Decimal(10, 3)

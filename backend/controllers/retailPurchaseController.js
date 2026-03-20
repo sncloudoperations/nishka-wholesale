@@ -110,7 +110,12 @@ exports.createPurchase = async (req, res) => {
           boardRate: item.boardRate,
           gstPercent: item.taxPercent,
           stoneAmount: item.stoneAmount,
-          otherCharges: item.otherCharges
+          otherCharges: item.otherCharges,
+          taxFree: req.body.taxFree,
+          makingPercentage: item.makingPercentage,
+          makingGram: item.makingGram,
+          pieceRate: item.pieceRate,
+          mrpRateType: item.mrpRateType
         });
 
         totals.metal += row.metalAmount;
@@ -144,6 +149,10 @@ exports.createPurchase = async (req, res) => {
           unitCost: row.finalRate,
           boardRate: parseFloat(item.boardRate) || 0,
           totalCost: row.taxableAmount,
+          makingPercentage: item.makingPercentage ? parseFloat(item.makingPercentage) : null,
+          makingGram: item.makingGram ? parseFloat(item.makingGram) : null,
+          pieceRate: item.pieceRate ? parseFloat(item.pieceRate) : null,
+          mrpRateType: item.mrpRateType || null,
           stones: {
             create: (item.stones || []).map(s => ({
               stoneId: parseInt(s.stoneId),
@@ -209,6 +218,8 @@ exports.createPurchase = async (req, res) => {
           branchId,
           otherCharges: parseFloat(req.body.otherCharges) || 0,
           otherChargeDetails: req.body.otherChargeDetails || [], // Store details as JSON
+          touchwise: req.body.touchwise === true,
+          taxFree: req.body.taxFree === true,
           items: { create: processedItems }
         },
         include: { supplier: true }

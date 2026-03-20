@@ -50,6 +50,10 @@ export default function WholesalePurchase() {
     pure: 100,
     board: 110,
     rate995: 110,
+    mrpType: 80,
+    mkgPct: 80,
+    mkgGram: 80,
+    pcRate: 80,
     margin: 100,
     conv: 90,
     final: 110,
@@ -151,6 +155,8 @@ export default function WholesalePurchase() {
   const [manualRoundOff, setManualRoundOff] = useState(''); // Allow manual override
   const [otherCharges, setOtherCharges] = useState([]); // Array of additional charges
   const [showOtherChargesModal, setShowOtherChargesModal] = useState(false);
+  const [taxFree, setTaxFree] = useState(false);
+  const [touchwise, setTouchwise] = useState(false);
 
   // Line Item Entry State
   const [entry, setEntry] = useState({
@@ -184,6 +190,10 @@ export default function WholesalePurchase() {
     tdsPercent: 0,
     platinumAmount: 0,
     totalAmount: 0,
+    makingPercentage: '',
+    makingGram: '',
+    pieceRate: '',
+    mrpRateType: 'EXCLUSIVE',
     stones: [], // Array of stone details
     platinum: [] // Array of platinum details
   });
@@ -491,6 +501,11 @@ export default function WholesalePurchase() {
       platinumAmount: entry.platinumAmount, // Manual platinum amount
       platinumWeight: entry.platinumWeight,
       otherCharges: entry.otherCharges, // Line-level other charges
+      taxFree,
+      makingPercentage: entry.makingPercentage,
+      makingGram: entry.makingGram,
+      pieceRate: entry.pieceRate,
+      mrpRateType: entry.mrpRateType,
       formulas: purchaseFormulas
     });
 
@@ -508,7 +523,7 @@ export default function WholesalePurchase() {
       taxableAmount: results.taxableAmount,
       tdsAmount: results.tdsAmount
     }));
-  }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch, entry.otherCharges, entry.tdsPercent]);
+  }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch, entry.otherCharges, entry.tdsPercent, taxFree, entry.makingPercentage, entry.makingGram, entry.pieceRate, entry.mrpRateType]);
 
 
   // Fix: Auto-select branch for staff/managers based on their assigned branch
@@ -550,7 +565,11 @@ export default function WholesalePurchase() {
       boardRate: entry.boardRate || boardRate,
       conversionFactor: entry.conversionFactor || 99.5,
       taxPercent: entry.taxPercent || 3,
-      tdsPercent: entry.tdsPercent || 0
+      tdsPercent: entry.tdsPercent || 0,
+      makingPercentage: entry.makingPercentage || 0,
+      makingGram: entry.makingGram || 0,
+      pieceRate: entry.pieceRate || 0,
+      mrpRateType: entry.mrpRateType || 'EXCLUSIVE'
     };
     setRows([...rows, newRow]);
 
@@ -561,7 +580,8 @@ export default function WholesalePurchase() {
       quantity: 1, grossWeight: 0, stoneWeight: 0, platinumWeight: 0, netWeight: 0, pureWeight: 0,
       metalRate: 0, rate995: 0, metalAmount: 0,
       makingChargePerGram: 0, makingTotal: 0, stoneValue: 0, platinumAmount: 0,
-      taxAmount: 0, taxableAmount: 0, totalAmount: 0, stones: [], platinum: []
+      taxAmount: 0, taxableAmount: 0, totalAmount: 0, stones: [], platinum: [],
+      makingPercentage: '', makingGram: '', pieceRate: '', mrpRateType: 'EXCLUSIVE'
     }));
   };
 
@@ -643,6 +663,8 @@ export default function WholesalePurchase() {
         purchaseDate: date ? new Date(date) : new Date(),
         paymentMethod: paymentMethod,
         roundOffAmount: parseFloat(finalRoundOff) || 0,
+        touchwise,
+        taxFree,
 
         // Other Charges
         // Other Charges
@@ -678,6 +700,10 @@ export default function WholesalePurchase() {
           stoneRate: parseFloat(r.stoneRate) || 0,
           metalRate: parseFloat(r.metalRate) || 0, // This is unitCost
           makingCharges: parseFloat(r.makingTotal) || 0,
+          makingPercentage: r.makingPercentage ? parseFloat(r.makingPercentage) : null,
+          makingGram: r.makingGram ? parseFloat(r.makingGram) : null,
+          pieceRate: r.pieceRate ? parseFloat(r.pieceRate) : null,
+          mrpRateType: r.mrpRateType,
           taxPercent: parseFloat(r.taxPercent) || 0,
           taxAmount: parseFloat(r.taxAmount) || 0,
           tdsPercent: parseFloat(r.tdsPercent) || 0,
@@ -873,7 +899,15 @@ export default function WholesalePurchase() {
               </button>
             </div>
             <div className="flex gap-4 items-center">
-              <div className="flex flex-col items-end mr-4">
+              <label className="flex items-center gap-2 cursor-pointer text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <input type="checkbox" className="form-checkbox text-primary rounded border-slate-300 focus:ring-primary/20" checked={touchwise} onChange={e => setTouchwise(e.target.checked)} />
+                Touchwise
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <input type="checkbox" className="form-checkbox text-primary rounded border-slate-300 focus:ring-primary/20" checked={taxFree} onChange={e => setTaxFree(e.target.checked)} />
+                Tax Free
+              </label>
+              <div className="flex flex-col items-end mr-4 border-l pl-4 border-slate-200">
                 <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-0.5">Global Rate (Inc. Tax)</span>
                 <div className="flex items-center gap-1">
                   <span className="text-primary font-semibold text-[11px]">₹</span>
@@ -1066,6 +1100,10 @@ export default function WholesalePurchase() {
                     <ResizableHeader colKey="pure" title="PURE" align="right" />
                     <ResizableHeader colKey="board" title="RATE" align="right" />
                     <ResizableHeader colKey="rate995" title="995 RATE" align="right" />
+                    <ResizableHeader colKey="mrpType" title="MRP TYPE" align="center" />
+                    <ResizableHeader colKey="mkgPct" title="MKG %" align="right" />
+                    <ResizableHeader colKey="mkgGram" title="MKG/G" align="right" />
+                    <ResizableHeader colKey="pcRate" title="PC RATE" align="right" />
                     <ResizableHeader colKey="margin" title="MARGIN" align="right" />
                     <ResizableHeader colKey="conv" title="CONV%" align="right" />
                     <ResizableHeader colKey="final" title="FINAL" align="right" />
@@ -1206,6 +1244,15 @@ export default function WholesalePurchase() {
                       />
                     </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.rate995 || 0} disabled /></td>
+                    <td className="border-r border-slate-100 p-0 text-center flex justify-center items-center h-full">
+                      <select className="w-full h-7 px-1 text-[10px] border-0 bg-transparent font-semibold text-center outline-none" value={entry.mrpRateType} onChange={e => handleEntryChange('mrpRateType', e.target.value)}>
+                        <option value="EXCLUSIVE">EXCL</option>
+                        <option value="INCLUSIVE">INCL</option>
+                      </select>
+                    </td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.makingPercentage || ''} onChange={e => handleEntryChange('makingPercentage', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.makingGram || ''} onChange={e => handleEntryChange('makingGram', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.pieceRate || ''} onChange={e => handleEntryChange('pieceRate', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.marginPerGram || 0} onChange={e => handleEntryChange('marginPerGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.conversionFactor || 99.5} onChange={e => handleEntryChange('conversionFactor', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.metalRate ? parseFloat(entry.metalRate).toFixed(2) : '0.00'} disabled /></td>
@@ -1294,6 +1341,10 @@ export default function WholesalePurchase() {
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.pureWeight) || 0).toFixed(3)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{(parseFloat(row.boardRate) || 0).toLocaleString()}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.rate995) || 0).toLocaleString()}</td>
+                          <td className="border-r border-slate-100 text-center px-2 py-1 text-[10px] text-slate-600 font-bold uppercase">{row.mrpRateType === 'INCLUSIVE' ? 'INCL' : 'EXCL'}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{row.makingPercentage ? `${row.makingPercentage}%` : '-'}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{row.makingGram ? row.makingGram : '-'}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{row.pieceRate ? row.pieceRate : '-'}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{(parseFloat(row.marginPerGram) || 0).toFixed(2)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[10px] text-slate-400 italic">{(parseFloat(row.conversionFactor) || 0).toFixed(1)}%</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.metalRate) || 0).toLocaleString()}</td>

@@ -31,6 +31,11 @@ const JewelleryPurchaseCalculationEngine = {
         platinumWeight = 0,
         platinumAmount = 0,
         otherCharges = 0,
+        taxFree = false,
+        makingPercentage = 0,
+        makingGram = 0,
+        pieceRate = 0,
+        mrpRateType = null,
         formulas = null
     }) {
         // Validation
@@ -93,8 +98,24 @@ const JewelleryPurchaseCalculationEngine = {
             scope.makingPerGram = evaluateFormula(formulas.makingCharge, scope);
             scope.makingAmount = scope.makingPerGram * nWt;
         } else {
-            scope.makingPerGram = rate995 * (touchDifference / 100);
-            scope.makingAmount = scope.makingPerGram * nWt;
+            // Custom Making Logic
+             let calculatedMakingAmount = 0;
+             let makingPerGram = rate995 * (touchDifference / 100);
+     
+             if (parseFloat(makingGram) > 0) {
+                 makingPerGram = parseFloat(makingGram);
+                 calculatedMakingAmount = makingPerGram * nWt;
+             } else if (parseFloat(makingPercentage) > 0) {
+                 makingPerGram = finalRate * (parseFloat(makingPercentage) / 100);
+                 calculatedMakingAmount = makingPerGram * nWt;
+             } else if (parseFloat(pieceRate) > 0) {
+                 calculatedMakingAmount = parseFloat(pieceRate);
+             } else {
+                 calculatedMakingAmount = makingPerGram * nWt;
+             }
+
+            scope.makingPerGram = makingPerGram;
+            scope.makingAmount = calculatedMakingAmount;
         }
 
         // 8. Stone Amount 
@@ -115,7 +136,21 @@ const JewelleryPurchaseCalculationEngine = {
         if (formulas?.taxAmount) {
             scope.gstAmount = evaluateFormula(formulas.taxAmount, scope);
         } else {
-            scope.gstAmount = scope.taxableAmount * (gP / 100);
+            if (mrpRateType === 'INCLUSIVE') {
+                const grossAmount = scope.taxableAmount;
+                scope.taxableAmount = grossAmount / (1 + (gP / 100));
+                scope.gstAmount = grossAmount - scope.taxableAmount;
+            } else {
+                scope.gstAmount = scope.taxableAmount * (gP / 100);
+            }
+        }
+        
+        // Tax Free Override
+        if (taxFree) {
+            scope.gstAmount = 0;
+            if (mrpRateType === 'INCLUSIVE' && !formulas?.taxAmount) {
+                scope.taxableAmount = metalAmount + scope.makingAmount + scope.stoneAmount + pA + oC;
+            }
         }
 
         // 11. TDS Calculation

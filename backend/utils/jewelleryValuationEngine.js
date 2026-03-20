@@ -51,7 +51,12 @@ const JewelleryValuationEngine = {
         boardRate = 0,
         gstPercent = 3,
         stoneAmount = 0,
-        otherCharges = 0
+        otherCharges = 0,
+        taxFree = false,
+        makingPercentage = 0,
+        makingGram = 0,
+        pieceRate = 0,
+        mrpRateType = null
     }) {
         const rate995 = this.getRate995(boardRate, gstPercent);
         const pureWeight = this.getPureWeight(netWeight, touch);
@@ -61,21 +66,51 @@ const JewelleryValuationEngine = {
         const metalAmount = this.round(parseFloat(finalRate) * parseFloat(netWeight), 2);
 
         // Touch Difference (Actual vs Base)
-        // If received 92 but product is 91.6, difference is 0.4
-        // Making Amount = Rate995 * Difference% * NetWeight
         const touchDiff = Math.max(0, parseFloat(touch) - parseFloat(baseTouch));
-        const makingPerGram = this.round(parseFloat(rate995) * (touchDiff / 100), 2);
-        const makingAmount = this.round(makingPerGram * parseFloat(netWeight), 2);
+        let makingPerGram = this.round(parseFloat(rate995) * (touchDiff / 100), 2);
+        
+        let calculatedMakingAmount = 0;
 
-        const taxableAmount = this.round(parseFloat(metalAmount) + parseFloat(makingAmount) + parseFloat(stoneAmount) + parseFloat(otherCharges), 2);
-        const gstAmount = this.round(taxableAmount * (parseFloat(gstPercent) / 100), 2);
+        // Custom making logic
+        if (parseFloat(makingGram) > 0) {
+            makingPerGram = parseFloat(makingGram);
+            calculatedMakingAmount = this.round(makingPerGram * parseFloat(netWeight), 2);
+        } else if (parseFloat(makingPercentage) > 0) {
+            makingPerGram = this.round(parseFloat(finalRate) * (parseFloat(makingPercentage) / 100), 2);
+            calculatedMakingAmount = this.round(makingPerGram * parseFloat(netWeight), 2);
+        } else if (parseFloat(pieceRate) > 0) {
+            calculatedMakingAmount = parseFloat(pieceRate); // Assuming piece rate covers the row making
+        } else {
+            // Default touch difference making
+            calculatedMakingAmount = this.round(makingPerGram * parseFloat(netWeight), 2);
+        }
+
+        let taxableAmount = this.round(parseFloat(metalAmount) + parseFloat(calculatedMakingAmount) + parseFloat(stoneAmount) + parseFloat(otherCharges), 2);
+        let gstAmount = 0;
+
+        // MRP Inclusive Logic
+        if (mrpRateType === 'INCLUSIVE') {
+            const grossAmount = taxableAmount;
+            taxableAmount = this.round(grossAmount / (1 + (parseFloat(gstPercent) / 100)), 2);
+            gstAmount = this.round(grossAmount - taxableAmount, 2);
+        } else {
+            gstAmount = this.round(taxableAmount * (parseFloat(gstPercent) / 100), 2);
+        }
+
+        // Tax Free Override
+        if (taxFree) {
+            gstAmount = 0;
+            if (mrpRateType === 'INCLUSIVE') {
+                taxableAmount = this.round(parseFloat(metalAmount) + parseFloat(calculatedMakingAmount) + parseFloat(stoneAmount) + parseFloat(otherCharges), 2);
+            }
+        }
 
         return {
             pureWeight: parseFloat(pureWeight),
             rate995: parseFloat(rate995),
             finalRate: parseFloat(finalRate),
             metalAmount: parseFloat(metalAmount),
-            makingAmount: parseFloat(makingAmount),
+            makingAmount: parseFloat(calculatedMakingAmount),
             stoneAmount: parseFloat(stoneAmount),
             otherCharges: parseFloat(otherCharges),
             taxableAmount: parseFloat(taxableAmount),
@@ -83,7 +118,6 @@ const JewelleryValuationEngine = {
             grandTotal: this.round(parseFloat(taxableAmount) + parseFloat(gstAmount), 2)
         };
     },
-
     /**
      * Sales Valuation Logic.
      */
