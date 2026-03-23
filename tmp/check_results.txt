@@ -1,0 +1,4 @@
+Checking Rules...
+BOOTSTRAP ERROR: Cannot find module 'dotenv'
+Require stack:
+- D:\jewellery-\tmp\check_rules.js

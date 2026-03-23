@@ -215,28 +215,29 @@ async function main() {
             { type: 'SALES', role: 'ROUND_OFF', side: 'CREDIT', ledger: 'Round Off Expense' },
             { type: 'SALES', role: 'OLD_GOLD', side: 'DEBIT', ledger: 'Old Gold Sales' },
             
-            { type: 'PURCHASE', role: 'MAIN_ACCOUNT', side: 'CREDIT', ledger: 'Sundry Creditors' },
-            { type: 'PURCHASE', role: 'METAL_PURCHASE', side: 'DEBIT', ledger: 'Gold Purchase' },
-            { type: 'PURCHASE', role: 'MAKING_CHARGE', side: 'DEBIT', ledger: 'Making Charges Paid' },
-            { type: 'PURCHASE', role: 'TAX_CGST', side: 'DEBIT', ledger: 'Input CGST' },
-            { type: 'PURCHASE', role: 'TAX_SGST', side: 'DEBIT', ledger: 'Input SGST' },
-            { type: 'PURCHASE', role: 'TAX_IGST', side: 'DEBIT', ledger: 'Input IGST' },
-            { type: 'PURCHASE', role: 'TAX_CGST_INPUT', side: 'DEBIT', ledger: 'Input CGST' },
-            { type: 'PURCHASE', role: 'TAX_SGST_INPUT', side: 'DEBIT', ledger: 'Input SGST' },
-            { type: 'PURCHASE', role: 'TAX_IGST_INPUT', side: 'DEBIT', ledger: 'Input IGST' },
-            { type: 'PURCHASE', role: 'HUID', side: 'DEBIT', ledger: 'HUID Paid' },
-            { type: 'PURCHASE', role: 'OLD_GOLD', side: 'CREDIT', ledger: 'Old Gold Purchase' },
-            { type: 'PURCHASE', role: 'ROUND_OFF', side: 'DEBIT', ledger: 'Round Off Expense' },
+            // PURCHASE (Wholesale)
+            { type: 'PURCHASE', role: 'SUPPLIER',        side: 'CREDIT', ledger: 'Sundry Creditors',     amountField: 'totalAmount' },
+            { type: 'PURCHASE', role: 'METAL_PURCHASE',  side: 'DEBIT',  ledger: 'Gold Purchase',         amountField: 'metalAmt' },
+            { type: 'PURCHASE', role: 'MAKING_CHARGE',   side: 'DEBIT',  ledger: 'Making Charges Paid',   amountField: 'makingAmt' },
+            { type: 'PURCHASE', role: 'TAX_CGST',        side: 'DEBIT',  ledger: 'Input CGST',            amountField: 'taxAmt' },
+            { type: 'PURCHASE', role: 'TAX_SGST',        side: 'DEBIT',  ledger: 'Input SGST',            amountField: 'taxAmt' },
+            { type: 'PURCHASE', role: 'TAX_IGST',        side: 'DEBIT',  ledger: 'Input IGST',            amountField: 'taxAmt' },
+            { type: 'PURCHASE', role: 'TAX_CGST_INPUT',  side: 'DEBIT',  ledger: 'Input CGST',            amountField: 'taxAmt' },
+            { type: 'PURCHASE', role: 'TAX_SGST_INPUT',  side: 'DEBIT',  ledger: 'Input SGST',            amountField: 'taxAmt' },
+            { type: 'PURCHASE', role: 'TAX_IGST_INPUT',  side: 'DEBIT',  ledger: 'Input IGST',            amountField: 'taxAmt' },
+            { type: 'PURCHASE', role: 'HUID',            side: 'DEBIT',  ledger: 'HUID Paid',             amountField: 'huidAmt' },
+            { type: 'PURCHASE', role: 'OLD_GOLD',        side: 'CREDIT', ledger: 'Old Gold Purchase',     amountField: 'oldGoldAmt' },
+            { type: 'PURCHASE', role: 'ROUND_OFF',       side: 'DEBIT',  ledger: 'Round Off Expense',     amountField: 'roundOffAmount' },
             
-            { type: 'RETAIL_PURCHASE', role: 'MAIN_ACCOUNT', side: 'CREDIT', ledger: 'Sundry Creditors' },
-            { type: 'RETAIL_PURCHASE', role: 'METAL_PURCHASE', side: 'DEBIT', ledger: 'Gold Purchase' },
-            { type: 'RETAIL_PURCHASE', role: 'MAKING_CHARGE', side: 'DEBIT', ledger: 'Making Charges Paid' },
-            { type: 'RETAIL_PURCHASE', role: 'TAX_CGST_INPUT', side: 'DEBIT', ledger: 'Input CGST' },
-            { type: 'RETAIL_PURCHASE', role: 'TAX_SGST_INPUT', side: 'DEBIT', ledger: 'Input SGST' },
-            { type: 'RETAIL_PURCHASE', role: 'TAX_IGST_INPUT', side: 'DEBIT', ledger: 'Input IGST' },
-            { type: 'RETAIL_PURCHASE', role: 'HUID', side: 'DEBIT', ledger: 'HUID Paid' },
-            { type: 'RETAIL_PURCHASE', role: 'ROUND_OFF', side: 'DEBIT', ledger: 'Round Off Expense' },
-            { type: 'RETAIL_PURCHASE', role: 'SUPPLIER', side: 'CREDIT', ledger: 'Sundry Creditors' },
+            // RETAIL_PURCHASE
+            { type: 'RETAIL_PURCHASE', role: 'SUPPLIER',        side: 'CREDIT', ledger: 'Sundry Creditors',   amountField: 'totalAmount' },
+            { type: 'RETAIL_PURCHASE', role: 'METAL_PURCHASE',  side: 'DEBIT',  ledger: 'Gold Purchase',       amountField: 'metalAmt' },
+            { type: 'RETAIL_PURCHASE', role: 'MAKING_CHARGE',   side: 'DEBIT',  ledger: 'Making Charges Paid', amountField: 'makingAmt' },
+            { type: 'RETAIL_PURCHASE', role: 'TAX_CGST_INPUT',  side: 'DEBIT',  ledger: 'Input CGST',          amountField: 'taxAmt' },
+            { type: 'RETAIL_PURCHASE', role: 'TAX_SGST_INPUT',  side: 'DEBIT',  ledger: 'Input SGST',          amountField: 'taxAmt' },
+            { type: 'RETAIL_PURCHASE', role: 'TAX_IGST_INPUT',  side: 'DEBIT',  ledger: 'Input IGST',          amountField: 'taxAmt' },
+            { type: 'RETAIL_PURCHASE', role: 'HUID',            side: 'DEBIT',  ledger: 'HUID Paid',           amountField: 'huidAmt' },
+            { type: 'RETAIL_PURCHASE', role: 'ROUND_OFF',       side: 'DEBIT',  ledger: 'Round Off Expense',   amountField: 'roundOffAmount' },
 
             { type: 'RECEIPT', role: 'ADVANCE', side: 'CREDIT', ledger: 'Customer Advance' },
             { type: 'RECEIPT', role: 'CREDIT_SETTLE', side: 'CREDIT', ledger: 'Walk-in Customer' },
@@ -269,7 +270,7 @@ async function main() {
                 if (existing) {
                     await prisma.transactionPosting.update({
                         where: { id: existing.id },
-                        data: { ledgerId: ledger.id, side: r.side as any }
+                        data: { ledgerId: ledger.id, side: r.side as any, amountField: (r as any).amountField || null }
                     });
                 } else {
                     await prisma.transactionPosting.create({
@@ -278,6 +279,7 @@ async function main() {
                             role: r.role,
                             ledgerId: ledger.id,
                             side: r.side as any,
+                            amountField: (r as any).amountField || null,
                             isSystem: true,
                             label: r.role.replace(/_/g, ' ')
                         }
