@@ -343,8 +343,6 @@ exports.getPurchases = async (req, res) => {
     }));
 
     res.json(purchasesWithVouchers);
-
-    res.json(purchasesWithVouchers);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
