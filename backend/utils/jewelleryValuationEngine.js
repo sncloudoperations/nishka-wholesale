@@ -56,10 +56,18 @@ const JewelleryValuationEngine = {
         makingPercentage = 0,
         makingGram = 0,
         pieceRate = 0,
-        mrpRateType = null,
-        touchwise = false
+        touchwise = false,
+        conversionFactor = 99.5
     }) {
-        const rate995 = this.getRate995(boardRate, gstPercent);
+        let rate995;
+        const gstLessRate = (parseFloat(boardRate) / (100 + parseFloat(gstPercent))) * 100;
+
+        if (touchwise === true) {
+            const conv = parseFloat(conversionFactor) || 99.5;
+            rate995 = conv > 0 ? (gstLessRate / conv) * 100 : 0;
+        } else {
+            rate995 = gstLessRate / 0.995;
+        }
         const pureWeight = this.getPureWeight(netWeight, touch);
         
         // Final Metal Rate
@@ -98,23 +106,11 @@ const JewelleryValuationEngine = {
         }
 
         let taxableAmount = this.round(parseFloat(metalAmount) + parseFloat(calculatedMakingAmount) + parseFloat(stoneAmount) + parseFloat(otherCharges), 2);
-        let gstAmount = 0;
-
-        // MRP Inclusive Logic
-        if (mrpRateType === 'INCLUSIVE') {
-            const grossAmount = taxableAmount;
-            taxableAmount = this.round(grossAmount / (1 + (parseFloat(gstPercent) / 100)), 2);
-            gstAmount = this.round(grossAmount - taxableAmount, 2);
-        } else {
-            gstAmount = this.round(taxableAmount * (parseFloat(gstPercent) / 100), 2);
-        }
+        let gstAmount = this.round(taxableAmount * (parseFloat(gstPercent) / 100), 2);
 
         // Tax Free Override
         if (taxFree) {
             gstAmount = 0;
-            if (mrpRateType === 'INCLUSIVE') {
-                taxableAmount = this.round(parseFloat(metalAmount) + parseFloat(calculatedMakingAmount) + parseFloat(stoneAmount) + parseFloat(otherCharges), 2);
-            }
         }
 
         return {

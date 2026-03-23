@@ -1,5 +1,5 @@
 const prisma = require('../utils/prismaClient');
-const JewelleryRetailValuationEngine = require('../utils/jewelleryRetailValuationEngine');
+const JewelleryValuationEngine = require('../utils/jewelleryValuationEngine');
 const FinancePostingEngine = require('../utils/financePostingEngine');
 const VoucherPostingService = require('../services/voucherPostingService');
 const sequenceUtils = require('../utils/sequenceUtils');
@@ -115,7 +115,8 @@ exports.createPurchase = async (req, res) => {
           makingPercentage: item.makingPercentage,
           makingGram: item.makingGram,
           pieceRate: item.pieceRate,
-          mrpRateType: item.mrpRateType
+          touchwise: req.body.touchwise,
+          conversionFactor: item.conversionFactor
         });
 
         totals.metal += row.metalAmount;

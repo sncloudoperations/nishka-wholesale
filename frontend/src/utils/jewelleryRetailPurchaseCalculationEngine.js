@@ -35,7 +35,8 @@ const JewelleryRetailPurchaseCalculationEngine = {
         makingPercentage = 0,
         makingGram = 0,
         pieceRate = 0,
-        mrpRateType = null,
+        touchwise = false,
+        conversionFactor = 99.5,
         formulas = null
     }) {
         // Validation
@@ -67,7 +68,8 @@ const JewelleryRetailPurchaseCalculationEngine = {
             platinumWeight: pWt,
             platinumAmount: pA,
             otherCharges: oC,
-            tdsPercent: tP
+            tdsPercent: tP,
+            touchwise
         };
 
         // 1. Pure Weight
@@ -81,11 +83,24 @@ const JewelleryRetailPurchaseCalculationEngine = {
         const gstLessRate = (bR / (100 + gP)) * 100;
 
         // 3. Conversion to 995 Rate
-        const conversionFactor = 0.995;
-        const rate995 = gstLessRate / conversionFactor;
+        let rate995;
+        if (touchwise === true) {
+            const conv = parseFloat(conversionFactor) || 99.5;
+            rate995 = conv > 0 ? (gstLessRate / conv) * 100 : 0;
+        } else {
+            const defaultConv = 0.995;
+            rate995 = gstLessRate / defaultConv;
+        }
 
-        // 4. Final Metal Rate Based on Base Touch
-        const finalRate = rate995 * (bT / 100);
+        // 4. Final Metal Rate
+        let finalRate;
+        if (touchwise === false) {
+            // Case 2: touchwise = FALSE -> finalRate = boardRate (or Rate entered)
+            finalRate = bR;
+        } else {
+            // Case 1: touchwise = TRUE -> Existing logic
+            finalRate = rate995 * (bT / 100);
+        }
 
         // 5. Metal Amount
         const metalAmount = finalRate * nWt;
@@ -100,18 +115,29 @@ const JewelleryRetailPurchaseCalculationEngine = {
         } else {
             // Custom Making Logic
              let calculatedMakingAmount = 0;
-             let makingPerGram = rate995 * (touchDifference / 100);
+             let makingPerGram = 0;
      
-             if (parseFloat(makingGram) > 0) {
+             if (parseFloat(makingPercentage) > 0) {
+                 // Case 1: If makingPercentage is provided
+                 calculatedMakingAmount = metalAmount * (parseFloat(makingPercentage) / 100);
+                 makingPerGram = nWt > 0 ? calculatedMakingAmount / nWt : 0;
+             } else if (parseFloat(makingGram) > 0) {
+                 // Case 2: If makingGram is provided
                  makingPerGram = parseFloat(makingGram);
-                 calculatedMakingAmount = makingPerGram * nWt;
-             } else if (parseFloat(makingPercentage) > 0) {
-                 makingPerGram = finalRate * (parseFloat(makingPercentage) / 100);
-                 calculatedMakingAmount = makingPerGram * nWt;
+                 calculatedMakingAmount = nWt * makingPerGram;
              } else if (parseFloat(pieceRate) > 0) {
+                 // Case 3: If pieceRate is provided
                  calculatedMakingAmount = parseFloat(pieceRate);
+                 makingPerGram = nWt > 0 ? calculatedMakingAmount / nWt : 0;
              } else {
-                 calculatedMakingAmount = makingPerGram * nWt;
+                 // Case 4: Default (existing touch diff logic ONLY IF touchwise is true, otherwise 0)
+                 if (touchwise !== false) {
+                    makingPerGram = rate995 * (touchDifference / 100);
+                    calculatedMakingAmount = makingPerGram * nWt;
+                 } else {
+                    calculatedMakingAmount = 0;
+                    makingPerGram = 0;
+                 }
              }
 
             scope.makingPerGram = makingPerGram;
@@ -136,21 +162,12 @@ const JewelleryRetailPurchaseCalculationEngine = {
         if (formulas?.taxAmount) {
             scope.gstAmount = evaluateFormula(formulas.taxAmount, scope);
         } else {
-            if (mrpRateType === 'INCLUSIVE') {
-                const grossAmount = scope.taxableAmount;
-                scope.taxableAmount = grossAmount / (1 + (gP / 100));
-                scope.gstAmount = grossAmount - scope.taxableAmount;
-            } else {
-                scope.gstAmount = scope.taxableAmount * (gP / 100);
-            }
+            scope.gstAmount = scope.taxableAmount * (gP / 100);
         }
         
         // Tax Free Override
         if (taxFree) {
             scope.gstAmount = 0;
-            if (mrpRateType === 'INCLUSIVE' && !formulas?.taxAmount) {
-                scope.taxableAmount = metalAmount + scope.makingAmount + scope.stoneAmount + pA + oC;
-            }
         }
 
         // 11. TDS Calculation
@@ -217,3 +234,4 @@ const JewelleryRetailPurchaseCalculationEngine = {
 };
 
 export default JewelleryRetailPurchaseCalculationEngine;
+

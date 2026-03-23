@@ -83,26 +83,29 @@ export default function WholesalePurchase() {
   };
 
   /* Professional Resizable Header Component (Screenshot Style) */
-  const ResizableHeader = ({ colKey, title, align = 'left' }) => (
-    <Resizable
-      width={colWidths[colKey]}
-      height={0}
-      handle={
-        <span
-          className="react-resizable-handle group-hover:bg-primary/50 transition-colors"
-          onClick={(e) => e.stopPropagation()}
-          style={{ width: '4px', height: '100%', position: 'absolute', right: '0', bottom: 0, cursor: 'col-resize', zIndex: 10 }}
-        />
-      }
-      onResize={(e, data) => onResize(e, data, colKey)}
-      draggableOpts={{ enableUserSelectHack: false }}
-    >
-      <th className={`group relative h-7 px-2 text-[11px] font-semibold text-slate-500 uppercase tracking-widest border-b border-slate-200 bg-slate-50 select-none ${align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'}`} style={{ width: colWidths[colKey] }}>
+  const ResizableHeader = ({ colKey, title, align = 'left', hidden = false }) => {
+    if (hidden) return null;
+    return (
+      <Resizable
+        width={colWidths[colKey]}
+        height={0}
+        handle={
+          <span
+            className="react-resizable-handle group-hover:bg-primary/50 transition-colors"
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: '4px', height: '100%', position: 'absolute', right: '0', bottom: 0, cursor: 'col-resize', zIndex: 10 }}
+          />
+        }
+        onResize={(e, data) => onResize(e, data, colKey)}
+        draggableOpts={{ enableUserSelectHack: false }}
+      >
+        <th className={`group relative h-7 px-2 text-[11px] font-semibold text-slate-500 uppercase tracking-widest border-b border-slate-200 bg-slate-50 select-none ${align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'}`} style={{ width: colWidths[colKey] }}>
         <span className="truncate block w-full">{title}</span>
         <div className="absolute right-0 top-1 bottom-1 w-px bg-slate-200" />
       </th>
     </Resizable>
   );
+};
 
   // ... rest of component
   const [activeTab, setActiveTab] = useState('entry'); // 'entry' | 'history'
@@ -954,7 +957,19 @@ export default function WholesalePurchase() {
                   </div>
                 )}
               </div>
-              <div className="flex items-center gap-1 text-slate-400">
+              <div className="flex items-center gap-3 text-slate-400">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowOtherChargesModal(true);
+                  }}
+                  className="h-7 px-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg flex items-center justify-center transition-all border border-primary/10 gap-1.5"
+                  title="Add Other Charges"
+                >
+                  <FiPlusCircle size={14} />
+                  <span className="text-[9px] font-black uppercase tracking-widest">Charges</span>
+                </button>
+                <div className="w-px h-4 bg-slate-200 mx-1" />
                 <span className="text-[9px] font-bold uppercase tracking-widest mr-1">
                   {headerCollapsed ? 'Expand' : 'Collapse'}
                 </span>
@@ -1104,13 +1119,14 @@ export default function WholesalePurchase() {
                     <ResizableHeader colKey="pure" title="PURE" align="right" />
                     <ResizableHeader colKey="board" title="RATE" align="right" />
                     <ResizableHeader colKey="rate995" title="995 RATE" align="right" />
+                    <ResizableHeader colKey="mrpType" title="MRP TYPE" hidden />
                     <ResizableHeader colKey="mkgPct" title="MKG %" align="right" />
                     <ResizableHeader colKey="mkgGram" title="MKG/G" align="right" />
                     <ResizableHeader colKey="pcRate" title="PC RATE" align="right" />
                     <ResizableHeader colKey="margin" title="MARGIN" align="right" />
                     <ResizableHeader colKey="conv" title="CONV%" align="right" />
                     <ResizableHeader colKey="final" title="FINAL" align="right" />
-                    <ResizableHeader colKey="stRate" title="ST RATE" align="right" />
+                    <ResizableHeader colKey="stRate" title="ST RATE" align="right" hidden />
                     <ResizableHeader colKey="makeRate" title="MK/G" align="right" />
                     <ResizableHeader colKey="makeAmt" title="MK AMT" align="right" />
                     <ResizableHeader colKey="stValue" title="ST VAL" align="right" />
@@ -1254,7 +1270,7 @@ export default function WholesalePurchase() {
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.marginPerGram || 0} onChange={e => handleEntryChange('marginPerGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.conversionFactor || 99.5} onChange={e => handleEntryChange('conversionFactor', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.metalRate ? parseFloat(entry.metalRate).toFixed(2) : '0.00'} disabled /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.stoneRate || 0} onChange={e => handleEntryChange('stoneRate', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0 hidden"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.stoneRate || 0} onChange={e => handleEntryChange('stoneRate', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0.00" value={entry.makingChargePerGram || 0} onChange={e => handleEntryChange('makingChargePerGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={entry.makingTotal || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0.00" value={entry.stoneValue || 0} onChange={e => handleEntryChange('stoneValue', e.target.value)} /></td>
@@ -1339,14 +1355,14 @@ export default function WholesalePurchase() {
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.pureWeight) || 0).toFixed(3)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{(parseFloat(row.boardRate) || 0).toLocaleString()}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.rate995) || 0).toLocaleString()}</td>
-                          <td className="border-r border-slate-100 text-center px-2 py-1 text-[10px] text-slate-600 font-bold uppercase">{row.mrpRateType === 'INCLUSIVE' ? 'INCL' : 'EXCL'}</td>
+                          <td className="border-r border-slate-100 text-center px-2 py-1 text-[10px] text-slate-600 font-bold uppercase hidden">{row.mrpRateType === 'INCLUSIVE' ? 'INCL' : 'EXCL'}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{row.makingPercentage ? `${row.makingPercentage}%` : '-'}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{row.makingGram ? row.makingGram : '-'}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{row.pieceRate ? row.pieceRate : '-'}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{(parseFloat(row.marginPerGram) || 0).toFixed(2)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[10px] text-slate-400 italic">{(parseFloat(row.conversionFactor) || 0).toFixed(1)}%</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.metalRate) || 0).toLocaleString()}</td>
-                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{(parseFloat(row.stoneRate) || 0).toFixed(0)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium hidden">{(parseFloat(row.stoneRate) || 0).toFixed(0)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{(parseFloat(row.makingChargePerGram) || 0).toFixed(2)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-500 font-medium">{(parseFloat(row.makingTotal) || 0).toFixed(0)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-800 font-semibold">{(parseFloat(row.stoneValue) || 0).toFixed(0)}</td>
@@ -1456,13 +1472,7 @@ export default function WholesalePurchase() {
                 <div className="h-10 w-px bg-white/20 hidden sm:block" />
 
                 <div className="flex gap-2">
-                  <button
-                    onClick={() => setShowOtherChargesModal(true)}
-                    className="h-10 px-3 bg-white/10 hover:bg-white/20 rounded-lg flex items-center justify-center transition-all border border-white/10"
-                    title="Add Other Charges"
-                  >
-                    <FiPlus size={18} />
-                  </button>
+
                   <button
                     onClick={handleSubmit}
                     disabled={rows.length === 0}
