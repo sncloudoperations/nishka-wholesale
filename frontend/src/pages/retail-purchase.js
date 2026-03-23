@@ -58,6 +58,8 @@ export default function RetailPurchase() {
     margin: 100,
     conv: 90,
     final: 110,
+    hsn: 100,
+    itemPure: 100,
     itemPure: 100,
     pureDiff: 100,
     metalVal: 110,
@@ -172,6 +174,7 @@ export default function RetailPurchase() {
     productId: '',
     productName: '',
     productCode: '',
+    hsn: '',
     quantity: 1,
     grossWeight: 0,
     stoneWeight: 0,
@@ -922,7 +925,7 @@ export default function RetailPurchase() {
                 onChange={e => setTaxFree(e.target.checked)} 
               />
               <div className="flex flex-col items-end mr-4 border-l pl-4 border-slate-200">
-                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-0.5">Global Rate (Inc. Tax)</span>
+                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-0.5">Pure Rate</span>
                 <div className="flex items-center gap-1">
                   <span className="text-primary font-semibold text-[11px]">₹</span>
                   <input
@@ -1116,6 +1119,7 @@ export default function RetailPurchase() {
                     <ResizableHeader colKey="index" title="#" align="center" />
                     <ResizableHeader colKey="category" title="LEDGER NAME" />
                     <ResizableHeader colKey="product" title="PRODUCT" />
+                    <ResizableHeader colKey="hsn" title="HSN" align="center" />
                     <ResizableHeader colKey="qty" title="QTY" align="right" />
                     <ResizableHeader colKey="gross" title="GROSS" align="right" />
                     <ResizableHeader colKey="stone" title="STONE" align="right" />
@@ -1141,7 +1145,7 @@ export default function RetailPurchase() {
                     <ResizableHeader colKey="stValue" title="ST VAL" align="right" />
                     <ResizableHeader colKey="tax" title="TAX%" align="right" />
                     <ResizableHeader colKey="tds" title="TDS%" align="right" />
-                    <ResizableHeader colKey="otherChg" title="OTHER CHG" align="right" />
+                    <ResizableHeader colKey="otherChg" title="TAX AMOUNT" align="right" />
                     <ResizableHeader colKey="total" title="TOTAL" align="right" />
                     <ResizableHeader colKey="action" title="ACTIONS" align="center" />
                   </tr>
@@ -1169,6 +1173,7 @@ export default function RetailPurchase() {
                           const p = products.find(x => x.id == val);
                           setEntry(prev => ({
                             ...prev, productId: val, productName: p?.name, productCode: p?.barcode,
+                            hsn: p?.hsnCode || '',
                             categoryId: p?.categoryId || prev.categoryId,
                             baseTouch: p?.baseTouch ? parseFloat(p.baseTouch) : 0,
                             purity: p?.baseTouch ? parseFloat(p.baseTouch) : '92.000',
@@ -1179,6 +1184,15 @@ export default function RetailPurchase() {
                         }}
                         placeholder="Product"
                         className="h-7 text-[11px] font-semibold bg-white"
+                      />
+                    </td>
+                    <td className="border-r border-slate-100 p-0 shadow-inner">
+                      <input 
+                        type="text" 
+                        className="w-full h-7 px-2 text-center text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" 
+                        placeholder="HSN" 
+                        value={entry.hsn || ''} 
+                        onChange={e => handleEntryChange('hsn', e.target.value)} 
                       />
                     </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.quantity || 0} onChange={e => handleEntryChange('quantity', e.target.value)} /></td>
@@ -1287,7 +1301,7 @@ export default function RetailPurchase() {
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0.00" value={entry.stoneValue || 0} onChange={e => handleEntryChange('stoneValue', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-primary" placeholder="0.00" value={entry.taxPercent || 3} onChange={e => handleEntryChange('taxPercent', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-slate-800" placeholder="0.00" value={entry.tdsPercent || 0} onChange={e => handleEntryChange('tdsPercent', e.target.value)} /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-primary" placeholder="0.00" value={entry.otherCharges || 0} onChange={e => handleEntryChange('otherCharges', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" placeholder="0.00" value={entry.taxAmount || 0} disabled /></td>
                     <td className="border-r border-slate-100 text-right px-2 font-semibold text-slate-900 bg-slate-100/50 flex items-center justify-end h-7 text-[11px]">₹{(parseFloat(entry.totalAmount) || 0).toFixed(2)}</td>
                     <td className="p-0.5 text-center bg-slate-50">
                       <button
@@ -1307,18 +1321,36 @@ export default function RetailPurchase() {
                         return (
                           <tr key={index} className="hover:bg-primary/5 group border-b border-primary/10 transition-colors bg-primary/[0.02]">
                             <td className="border-r border-slate-100 text-center px-1 py-1 text-[11px] font-semibold text-slate-400">{index + 1}</td>
-                            <td className="border-r border-slate-100 px-2 py-1 flex items-center gap-2">
+                            <td className="border-r border-slate-100 px-2 py-1">
                               <span className="px-1.5 py-0.5 bg-primary text-white rounded text-[10px] font-black uppercase tracking-tighter">CHG</span>
                             </td>
-                            <td className="border-r border-slate-100 px-2 py-1 text-[11px] text-primary truncate font-black uppercase" colSpan={13}>
-                              {row.productName} <span className="text-[10px] text-slate-400 font-bold ml-2 italic">SERVICE / OTHER CHARGE</span>
-                              {row.hsn && <span className="ml-2 text-[9px] bg-slate-100 px-1 rounded text-slate-500 font-bold">HSN: {row.hsn}</span>}
+                            <td className="border-r border-slate-100 px-2 py-1 flex items-center gap-2 overflow-hidden">
+                              <span className="text-[11px] text-primary truncate font-black uppercase" title={row.productName}>{row.productName}</span>
                             </td>
+                            <td className="border-r border-slate-100 px-2 py-1 text-center text-[10px] text-slate-500 font-bold italic">{row.hsn || '-'}</td>
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{row.quantity}</td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-black">₹{(parseFloat(row.metalRate) || 0).toLocaleString()}</td>
-                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-500 font-medium whitespace-nowrap">₹{(parseFloat(row.taxableAmount) || 0).toLocaleString()}</td>
+                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">₹{(parseFloat(row.metalValue) || 0).toLocaleString()}</td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            <td className="border-r border-slate-100 bg-slate-50"></td>
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-800 font-bold">{row.taxPercent}%</td>
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">0%</td>
+                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">₹{(parseFloat(row.taxAmount) || 0).toLocaleString()}</td>
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] font-black text-primary bg-primary/5">₹{(parseFloat(row.totalAmount) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                             <td className="text-center py-1 px-1">
                               <button onClick={() => removeRow(index)} className="text-slate-300 hover:text-red-500 transition-all p-1 rounded-md hover:bg-red-50 active:scale-95 shadow-none">
@@ -1338,6 +1370,7 @@ export default function RetailPurchase() {
                             </span>
                           </td>
                           <td className="border-r border-slate-100 px-2 py-1 text-[11px] text-slate-900 truncate font-semibold">{row.productName}</td>
+                          <td className="border-r border-slate-100 text-center px-2 py-1 text-[11px] text-slate-500 font-medium italic">{row.hsn || '-'}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{row.quantity}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{(parseFloat(row.grossWeight) || 0).toFixed(3)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">
@@ -1381,7 +1414,7 @@ export default function RetailPurchase() {
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-800 font-semibold">{(parseFloat(row.stoneValue) || 0).toFixed(0)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{row.taxPercent}%</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{row.tdsPercent}%</td>
-                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">₹{(parseFloat(row.otherCharges) || 0).toLocaleString()}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">₹{(parseFloat(row.taxAmount) || 0).toLocaleString()}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] font-semibold text-slate-900 bg-slate-100/50">₹{(parseFloat(row.totalAmount) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                           <td className="text-center py-1 px-1">
                             <button onClick={() => removeRow(index)} className="text-slate-300 hover:text-red-500 transition-all p-1 rounded-md hover:bg-red-50 active:scale-95 shadow-none">
@@ -1393,7 +1426,7 @@ export default function RetailPurchase() {
                     }
                     )) : (
                     <tr>
-                      <td colSpan={27} className="py-8 text-center text-slate-400 italic text-sm">
+                      <td colSpan={28} className="py-8 text-center text-slate-400 italic text-sm">
                         No items added yet. Use the form above to add products.
                       </td>
                     </tr>
@@ -2437,6 +2470,7 @@ export default function RetailPurchase() {
               productName: c.name,
               quantity: c.quantity,
               metalRate: c.rate, // charge rate
+              metalValue: c.amount,
               taxableAmount: c.amount,
               taxPercent: c.gstPercent,
               taxAmount: c.gstAmount,

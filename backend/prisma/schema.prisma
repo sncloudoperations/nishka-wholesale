@@ -680,6 +680,7 @@ model RetailPurchaseItem {
   metalValue          Float?
   itemPureWeight      Float?
   pureDifference      Float?
+  hsn                 String?
 
   @@index([purchaseId])
   @@index([productId])

@@ -149,6 +149,7 @@ exports.createPurchase = async (req, res) => {
           taxAmount: row.gstAmount,
           unitCost: row.finalRate,
           boardRate: parseFloat(item.boardRate) || 0,
+          hsn: item.hsn || null,
           totalCost: row.taxableAmount,
           metalValue: row.metalValue,
           itemPureWeight: row.itemPureWeight,
