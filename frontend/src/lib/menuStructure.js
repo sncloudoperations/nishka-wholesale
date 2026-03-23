@@ -5,7 +5,7 @@ import {
   FiDatabase, FiTarget, FiShoppingCart, FiUsers as FiUserGroup, FiArchive, FiFileText,
   FiPieChart, FiClipboard, FiRefreshCw, FiList, FiActivity, FiCalendar, FiArrowDownLeft, FiArrowUpRight, FiKey, FiDroplet,
   FiLock, FiMessageSquare, FiMonitor, FiSearch, FiPercent, FiHexagon, FiTrendingUp, FiTrendingDown, FiServer,
-  FiZap, FiTool, FiGift, FiUserPlus, FiUser, FiGlobe
+  FiZap, FiTool, FiGift, FiUserPlus, FiUser, FiGlobe, FiBell
 } from 'react-icons/fi';
 import { TbBarcode, TbReportAnalytics, TbReceipt, TbHammer, TbChartInfographic, TbDiamond } from 'react-icons/tb';
 
@@ -404,6 +404,9 @@ export const MENU_STRUCTURE = [
           { name: 'Tax Free Report', icon: FiFileText, path: '/aml/tax-free-report' },
         ]
       }
+    ],
+    items: [
+      { name: 'Notifications', icon: FiBell, path: '/notifications' },
     ]
   }
 ];
