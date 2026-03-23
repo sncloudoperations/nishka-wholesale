@@ -1320,38 +1320,72 @@ export default function RetailPurchase() {
                       if (row.isCharge) {
                         return (
                           <tr key={index} className="hover:bg-primary/5 group border-b border-primary/10 transition-colors bg-primary/[0.02]">
+                            {/* 0: # */}
                             <td className="border-r border-slate-100 text-center px-1 py-1 text-[11px] font-semibold text-slate-400">{index + 1}</td>
+                            
+                            {/* 1: LEDGER NAME */}
                             <td className="border-r border-slate-100 px-2 py-1">
                               <span className="px-1.5 py-0.5 bg-primary text-white rounded text-[10px] font-black uppercase tracking-tighter">CHG</span>
                             </td>
+                            
+                            {/* 2: PRODUCT */}
                             <td className="border-r border-slate-100 px-2 py-1 flex items-center gap-2 overflow-hidden">
                               <span className="text-[11px] text-primary truncate font-black uppercase" title={row.productName}>{row.productName}</span>
                             </td>
+                            
+                            {/* 3: HSN */}
                             <td className="border-r border-slate-100 px-2 py-1 text-center text-[10px] text-slate-500 font-bold italic">{row.hsn || '-'}</td>
+                            
+                            {/* 4: QTY */}
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{row.quantity}</td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            
+                            {/* 5-13: Weight & Purity Columns (Empty for Charges) */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* GROSS */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* STONE */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* PLATINUM */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* NET */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* BASE T */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* TOUCH */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* PURE */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* ITEM PURE */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* PURE DIFF */}
+                            
+                            {/* 14: RATE */}
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-black">₹{(parseFloat(row.metalRate) || 0).toLocaleString()}</td>
+                            
+                            {/* 15-21: Additional Calculations (Empty for Charges) */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* 995 RATE */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* MKG % */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* MKG/G */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* PC RATE */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* MARGIN */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* CONV% */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* FINAL */}
+
+                            {/* 22: METAL VAL (Charge Amount) */}
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">₹{(parseFloat(row.metalValue) || 0).toLocaleString()}</td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
-                            <td className="border-r border-slate-100 bg-slate-50"></td>
+                            
+                            {/* 23: ST RATE (Hidden) */}
+                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium hidden"></td>
+
+                            {/* 24-26: Making & Stone (Empty for Charges) */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* MK/G */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* MK AMT */}
+                            <td className="border-r border-slate-100 bg-slate-50"></td> {/* ST VAL */}
+
+                            {/* 27: TAX% */}
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-800 font-bold">{row.taxPercent}%</td>
-                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">0%</td>
+                            
+                            {/* 28: TDS% */}
+                            <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{row.tdsPercent || 0}%</td>
+                            
+                            {/* 29: TAX AMOUNT */}
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">₹{(parseFloat(row.taxAmount) || 0).toLocaleString()}</td>
+                            
+                            {/* 30: TOTAL */}
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] font-black text-primary bg-primary/5">₹{(parseFloat(row.totalAmount) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                            
+                            {/* 31: ACTIONS */}
                             <td className="text-center py-1 px-1">
                               <button onClick={() => removeRow(index)} className="text-slate-300 hover:text-red-500 transition-all p-1 rounded-md hover:bg-red-50 active:scale-95 shadow-none">
                                 <FiTrash size={12} />
@@ -1426,7 +1460,7 @@ export default function RetailPurchase() {
                     }
                     )) : (
                     <tr>
-                      <td colSpan={28} className="py-8 text-center text-slate-400 italic text-sm">
+                      <td colSpan={32} className="py-8 text-center text-slate-400 italic text-sm">
                         No items added yet. Use the form above to add products.
                       </td>
                     </tr>
@@ -1619,7 +1653,7 @@ export default function RetailPurchase() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredPurchases.length === 0 ? (
-                  <tr><td colSpan="16" className="p-8 text-center text-slate-400 font-semibold text-[11px]">No purchase records match your search</td></tr>
+                  <tr><td colSpan="18" className="p-8 text-center text-slate-400 font-semibold text-[11px]">No purchase records match your search</td></tr>
                 ) : (
                   filteredPurchases.map(p => {
                     const grossWt = p.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0;
