@@ -5,7 +5,7 @@ exports.createLead = async (req, res) => {
     const { name, company, email, phone, source, assignedTo, notes,
         visitedDate, marriageDate, weightInGrams, religion, gender,
         customerType, dateNotFixed, sourceOfAddress, areaName,
-        locationName, response, address } = req.body;
+        locationName, response, address, priority, followUpDate } = req.body;
     try {
         const lead = await prisma.lead.create({
             data: {
@@ -28,6 +28,8 @@ exports.createLead = async (req, res) => {
                 locationName,
                 response,
                 address,
+                priority: priority || 'MEDIUM',
+                followUpDate: followUpDate ? new Date(followUpDate) : null,
                 status: 'NEW',
                 branchId: req.user.branchId
             }
@@ -68,6 +70,7 @@ exports.updateLead = async (req, res) => {
                 visitedDate: data.visitedDate ? new Date(data.visitedDate) : undefined,
                 marriageDate: data.marriageDate ? new Date(data.marriageDate) : undefined,
                 weightInGrams: data.weightInGrams ? parseFloat(data.weightInGrams) : undefined,
+                followUpDate: data.followUpDate ? new Date(data.followUpDate) : undefined
             }
         });
         res.json(lead);
@@ -138,7 +141,8 @@ exports.updateDeal = async (req, res) => {
                 value: data.value ? parseFloat(data.value) : undefined,
                 leadId: data.leadId ? parseInt(data.leadId) : undefined,
                 assignedTo: data.assignedTo ? parseInt(data.assignedTo) : undefined,
-                probability: data.probability ? parseInt(data.probability) : undefined
+                probability: data.probability ? parseInt(data.probability) : undefined,
+                closeDate: data.closeDate ? new Date(data.closeDate) : undefined
             }
         });
         res.json(deal);
@@ -159,7 +163,7 @@ exports.deleteDeal = async (req, res) => {
 
 // Tasks
 exports.createTask = async (req, res) => {
-    const { title, dueDate, priority, description, leadId, dealId, assignedTo } = req.body;
+    const { title, dueDate, priority, description, leadId, dealId, assignedTo, customerId, visitId, reminderDate } = req.body;
     try {
         const task = await prisma.cRMTask.create({
             data: {
@@ -170,6 +174,9 @@ exports.createTask = async (req, res) => {
                 leadId: leadId ? parseInt(leadId) : null,
                 dealId: dealId ? parseInt(dealId) : null,
                 assignedTo: assignedTo ? parseInt(assignedTo) : null,
+                customerId: customerId ? parseInt(customerId) : null,
+                visitId: visitId ? parseInt(visitId) : null,
+                reminderDate: reminderDate ? new Date(reminderDate) : null,
                 branchId: req.user.branchId
             }
         });
@@ -189,8 +196,10 @@ exports.getTasks = async (req, res) => {
         const tasks = await prisma.cRMTask.findMany({
             where,
             include: {
-                lead: { select: { name: true } },
-                deal: { select: { title: true } },
+                lead: { select: { id: true, name: true } },
+                deal: { select: { id: true, title: true } },
+                customer: { select: { id: true, name: true } },
+                visit: { select: { id: true, visitorName: true, createdAt: true } },
                 assignedUser: { select: { name: true, username: true } }
             },
             orderBy: { dueDate: 'asc' }
@@ -209,7 +218,10 @@ exports.updateTask = async (req, res) => {
             where: { id: parseInt(id) },
             data: {
                 ...data,
-                dueDate: data.dueDate ? new Date(data.dueDate) : undefined
+                dueDate: data.dueDate ? new Date(data.dueDate) : undefined,
+                reminderDate: data.reminderDate ? new Date(data.reminderDate) : undefined,
+                customerId: data.customerId ? parseInt(data.customerId) : undefined,
+                visitId: data.visitId ? parseInt(data.visitId) : undefined
             }
         });
         res.json(task);
@@ -327,6 +339,52 @@ exports.getDashboardStats = async (req, res) => {
                 })),
                 salesmanStats: salesmanData
             }
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.getCustomer360Data = async (req, res) => {
+    const { id } = req.params; // Customer ID
+    try {
+        const [customer, deals, visits, interactions, tasks, feedback] = await Promise.all([
+            prisma.customer.findUnique({
+                where: { id: parseInt(id) },
+                include: { branch: { select: { name: true } } }
+            }),
+            prisma.deal.findMany({
+                where: { OR: [{ lead: { customerId: parseInt(id) } }, { id: -1 }] }, // Simplified for now, should map properly
+                include: { assignedUser: { select: { name: true } } }
+            }),
+            prisma.cRMVisit.findMany({
+                where: { customerId: parseInt(id) },
+                include: { staff: { select: { name: true } } }
+            }),
+            prisma.cRMInteraction.findMany({
+                where: { customerId: parseInt(id) },
+                include: { staff: { select: { name: true } } }
+            }),
+            prisma.cRMTask.findMany({
+                where: { customerId: parseInt(id) },
+                include: { assignedUser: { select: { name: true } } }
+            }),
+            prisma.customerFeedback.findMany({
+                where: { customerId: parseInt(id) },
+                orderBy: { collectedAt: 'desc' }
+            })
+        ]);
+
+        // Note: Deals mapping might need a customerId directly in Deal model for better 360 view if leads are converted.
+        // For now, retrieving deals via relevant leads or direct relation if exists.
+
+        res.json({
+            customer,
+            deals,
+            visits,
+            interactions,
+            tasks,
+            feedback
         });
     } catch (error) {
         res.status(500).json({ error: error.message });

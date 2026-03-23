@@ -44,7 +44,7 @@ exports.getCustomers = async (req, res) => {
 
 // Create customer
 exports.createCustomer = async (req, res) => {
-  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language, panNumber, birthday, weddingDate } = req.body;
+  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language, panNumber, birthday, weddingDate, alternatePhone, whatsappNumber, customerType, preferredCategory, PanLink } = req.body;
   try {
     if (!panNumber) {
       return res.status(400).json({ error: "PAN Number is required." });
@@ -67,6 +67,11 @@ exports.createCustomer = async (req, res) => {
         nationality,
         community,
         language,
+        alternatePhone,
+        whatsappNumber,
+        customerType: customerType || 'regular',
+        preferredCategory,
+        PanLink,
         branchId: branchId ? parseInt(branchId) : (req.user.branchId || null)
       }
     });
@@ -100,7 +105,7 @@ exports.createCustomer = async (req, res) => {
 // Update customer
 exports.updateCustomer = async (req, res) => {
   const { id } = req.params;
-  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language, panNumber, birthday, weddingDate } = req.body;
+  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language, panNumber, birthday, weddingDate, alternatePhone, whatsappNumber, customerType, preferredCategory, PanLink } = req.body;
   try {
     if (panNumber === '') {
       return res.status(400).json({ error: "PAN Number is required." });
@@ -124,6 +129,11 @@ exports.updateCustomer = async (req, res) => {
         nationality,
         community,
         language,
+        alternatePhone,
+        whatsappNumber,
+        customerType,
+        preferredCategory,
+        PanLink,
         branchId: branchId ? parseInt(branchId) : null
       }
     });

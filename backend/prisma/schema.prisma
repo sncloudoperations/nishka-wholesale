@@ -85,6 +85,8 @@ model User {
   receivedHallmarks          HallmarkReceipt[]           @relation("HallmarkReceiver")
   voucherOtpRequestsRequested VoucherOtpRequest[]         @relation("OtpRequestedBy")
   voucherOtpRequestsVerified  VoucherOtpRequest[]         @relation("OtpVerifiedBy")
+  crmVisits                   CRMVisit[]                  @relation("VisitedStaff")
+  crmInteractions             CRMInteraction[]            @relation("InteractedStaff")
 }
 
 model Branch {
@@ -189,6 +191,8 @@ model Branch {
   customerFeedback          CustomerFeedback[]
   allowedAdvancePlans       AdvancePlanMaster[]   @relation("AdvancePlanAllowedBranches")
   voucherOtpRequests        VoucherOtpRequest[]
+  crmVisits                 CRMVisit[]
+  crmInteractions           CRMInteraction[]
 }
 
 model CalculationProfile {
@@ -332,9 +336,14 @@ model Customer {
   nationality         String?
   community           String?
   language            String?
+  PanLink             String?
   panNumber           String               @default("")
   birthday            DateTime?
   weddingDate         DateTime?
+  alternatePhone      String?
+  whatsappNumber      String?
+  customerType        String?              @default("regular")
+  preferredCategory   String?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   branchId            Int?
@@ -358,6 +367,9 @@ model Customer {
   kyc                 CustomerKYC?
   amlChecks           AMLTransactionCheck[]
   suspiciousReports   SuspiciousTransactionReport[]
+  crmVisits           CRMVisit[]
+  crmInteractions     CRMInteraction[]
+  crmTasks            CRMTask[]            @relation("CustomerTasks")
 
   @@index([branchId])
 }
@@ -1168,6 +1180,8 @@ model Lead {
   locationName    String?
   response        String?
   address         String?
+  priority        String?   @default("MEDIUM")
+  followUpDate    DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   tasks           CRMTask[]
@@ -1175,6 +1189,7 @@ model Lead {
   branchId        Int?
   branch          Branch?   @relation(fields: [branchId], references: [id])
   assignedUser    User?     @relation(fields: [assignedTo], references: [id])
+  crmInteractions CRMInteraction[]
 
   @@index([branchId])
 }
@@ -1207,7 +1222,8 @@ model Deal {
   branch       Branch?   @relation(fields: [branchId], references: [id])
   assignedUser User?     @relation(fields: [assignedTo], references: [id])
   lead         Lead?     @relation(fields: [leadId], references: [id])
-  crmStage     CRMStage? @relation(fields: [stageId], references: [id])
+  crmStage        CRMStage? @relation(fields: [stageId], references: [id])
+  crmInteractions CRMInteraction[]
 
   @@index([branchId])
 }
@@ -1222,6 +1238,9 @@ model CRMTask {
   leadId       Int?
   dealId       Int?
   assignedTo   Int?
+  customerId   Int?
+  visitId      Int?
+  reminderDate DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   branchId     Int?
@@ -1229,6 +1248,8 @@ model CRMTask {
   assignedUser User?     @relation(fields: [assignedTo], references: [id])
   deal         Deal?     @relation(fields: [dealId], references: [id])
   lead         Lead?     @relation(fields: [leadId], references: [id])
+  customer     Customer? @relation("CustomerTasks", fields: [customerId], references: [id])
+  visit        CRMVisit? @relation(fields: [visitId], references: [id])
 
   @@index([branchId])
 }
@@ -3602,4 +3623,47 @@ model VoucherOtpRequest {
   @@index([customerId])
   @@index([branchId])
   @@index([status])
+}
+
+model CRMVisit {
+  id            Int      @id @default(autoincrement())
+  customerId    Int?
+  visitorName   String?
+  visitorPhone  String?
+  purpose       String?
+  status        String   @default("PENDING") // PENDING, COMPLETED, CANCELLED
+  notes         String?
+  assignedTo    Int?
+  branchId      Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  customer     Customer? @relation(fields: [customerId], references: [id])
+  assignedUser User?     @relation("VisitedStaff", fields: [assignedTo], references: [id])
+  branch       Branch    @relation(fields: [branchId], references: [id])
+  tasks        CRMTask[]
+
+  @@index([customerId])
+  @@index([branchId])
+}
+
+model CRMInteraction {
+  id          Int      @id @default(autoincrement())
+  customerId  Int
+  leadId      Int?
+  dealId      Int?
+  type        String   // CALL, EMAIL, VISIT, WHATSAPP, OTHER
+  notes       String?
+  staffId     Int
+  branchId    Int
+  createdAt   DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id])
+  lead     Lead?    @relation(fields: [leadId], references: [id])
+  deal     Deal?    @relation(fields: [dealId], references: [id])
+  staff    User     @relation("InteractedStaff", fields: [staffId], references: [id])
+  branch   Branch   @relation(fields: [branchId], references: [id])
+
+  @@index([customerId])
+  @@index([branchId])
 }

@@ -3,6 +3,8 @@ const router = express.Router();
 const crmController = require('../controllers/crmController');
 const crmStageController = require('../controllers/crmStageController');
 const customerFeedbackController = require('../controllers/customerFeedbackController');
+const crmVisitController = require('../controllers/crmVisitController');
+const crmInteractionController = require('../controllers/crmInteractionController');
 const authMiddleware = require('../middleware/authMiddleware');
 
 router.use(authMiddleware);
@@ -36,7 +38,19 @@ router.post('/tasks', crmController.createTask);
 router.get('/tasks', crmController.getTasks);
 router.put('/tasks/:id', crmController.updateTask);
 
-// Dashboard
+// Dashboard & 360
 router.get('/dashboard', crmController.getDashboardStats);
+router.get('/customer-360/:id', crmController.getCustomer360Data);
+
+// Visits
+router.post('/visits', crmVisitController.createVisit);
+router.get('/visits', crmVisitController.getVisits);
+router.put('/visits/:id', crmVisitController.updateVisit);
+router.delete('/visits/:id', crmVisitController.deleteVisit);
+
+// Interactions
+router.post('/interactions', crmInteractionController.createInteraction);
+router.get('/interactions', crmInteractionController.getInteractions);
+router.delete('/interactions/:id', crmInteractionController.deleteInteraction);
 
 module.exports = router;
