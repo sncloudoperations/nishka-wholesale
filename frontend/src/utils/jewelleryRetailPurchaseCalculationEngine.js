@@ -85,21 +85,28 @@ const JewelleryRetailPurchaseCalculationEngine = {
         // 3. Conversion to 995 Rate
         let rate995;
         if (touchwise === true) {
-            const conv = parseFloat(conversionFactor) || 99.5;
-            rate995 = conv > 0 ? (gstLessRate / conv) * 100 : 0;
+            const conv = parseFloat(conversionFactor);
+            if (!conv || conv === 0) {
+                rate995 = 0;
+            } else {
+                rate995 = (bR / conv) * 100;
+                console.log("rate:", bR);
+                console.log("conv:", conv);
+                console.log("995:", rate995);
+            }
         } else {
             const defaultConv = 0.995;
             rate995 = gstLessRate / defaultConv;
         }
 
-        // 4. Final Metal Rate
+        // 4. Final Metal Rate (Enforced same as 995 if touchwise is true)
         let finalRate;
         if (touchwise === false) {
             // Case 2: touchwise = FALSE -> finalRate = boardRate (or Rate entered)
             finalRate = bR;
         } else {
-            // Case 1: touchwise = TRUE -> Existing logic
-            finalRate = rate995 * (bT / 100);
+            // Case 1: touchwise = TRUE -> finalRate = rate995 (MANDATORY FIX)
+            finalRate = rate995;
         }
 
         // 5. Metal Amount
@@ -180,6 +187,11 @@ const JewelleryRetailPurchaseCalculationEngine = {
             scope.grandTotal = scope.taxableAmount + scope.gstAmount;
         }
         const payableAmount = scope.grandTotal - scope.tdsAmount;
+        
+        // New calculation fields
+        const itemPureWeight = nWt * (bT / 100);
+        const pureDifference = scope.pureWeight - itemPureWeight;
+        const metalValue = metalAmount; 
 
         return {
             netWeight: this.round(nWt, 3),
@@ -199,6 +211,9 @@ const JewelleryRetailPurchaseCalculationEngine = {
             gstAmount: this.round(scope.gstAmount, 2),
             tdsPercent: this.round(tP, 2),
             tdsAmount: this.round(scope.tdsAmount, 2),
+            itemPureWeight: this.round(itemPureWeight, 3),
+            pureDifference: this.round(pureDifference, 3),
+            metalValue: this.round(metalValue, 2),
             grandTotal: this.round(scope.grandTotal, 2),
             payableAmount: this.round(payableAmount, 2)
         };
@@ -221,6 +236,9 @@ const JewelleryRetailPurchaseCalculationEngine = {
             otherCharges: '0.00',
             taxableAmount: '0.00',
             gstAmount: '0.00',
+            itemPureWeight: '0.000',
+            pureDifference: '0.000',
+            metalValue: '0.00',
             tdsPercent: '0.00',
             tdsAmount: '0.00',
             grandTotal: '0.00',

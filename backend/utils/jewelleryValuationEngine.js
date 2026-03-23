@@ -63,8 +63,12 @@ const JewelleryValuationEngine = {
         const gstLessRate = (parseFloat(boardRate) / (100 + parseFloat(gstPercent))) * 100;
 
         if (touchwise === true) {
-            const conv = parseFloat(conversionFactor) || 99.5;
-            rate995 = conv > 0 ? (gstLessRate / conv) * 100 : 0;
+            const conv = parseFloat(conversionFactor);
+            if (!conv || conv === 0) {
+                rate995 = 0;
+            } else {
+                rate995 = (parseFloat(boardRate) / conv) * 100;
+            }
         } else {
             rate995 = gstLessRate / 0.995;
         }
@@ -75,7 +79,8 @@ const JewelleryValuationEngine = {
         if (touchwise === false) {
             finalRate = parseFloat(boardRate);
         } else {
-            finalRate = this.getFinalMetalRate(rate995, baseTouch);
+            // Enforced same as 995 if touchwise is true (MANDATORY FIX)
+            finalRate = rate995;
         }
 
         // Metal Amount (Based on standard base touch if touchwise=true, else boardRate)
@@ -123,6 +128,9 @@ const JewelleryValuationEngine = {
             otherCharges: parseFloat(otherCharges),
             taxableAmount: parseFloat(taxableAmount),
             gstAmount: parseFloat(gstAmount),
+            itemPureWeight: parseFloat(this.round(parseFloat(netWeight) * (parseFloat(baseTouch) / 100), 3)),
+            metalValue: parseFloat(metalAmount),
+            pureDifference: parseFloat(this.round(parseFloat(pureWeight) - (parseFloat(netWeight) * (parseFloat(baseTouch) / 100)), 3)),
             grandTotal: this.round(parseFloat(taxableAmount) + parseFloat(gstAmount), 2)
         };
     },

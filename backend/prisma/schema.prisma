@@ -677,6 +677,9 @@ model RetailPurchaseItem {
   stones              RetailPurchaseItemStone[]
   platinum            RetailPurchaseItemPlatinum[]
   barcodes            BarcodeMaster[]
+  metalValue          Float?
+  itemPureWeight      Float?
+  pureDifference      Float?
 
   @@index([purchaseId])
   @@index([productId])

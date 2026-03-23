@@ -58,6 +58,9 @@ export default function RetailPurchase() {
     margin: 100,
     conv: 90,
     final: 110,
+    itemPure: 100,
+    pureDiff: 100,
+    metalVal: 110,
     stRate: 100,
     makeRate: 100,
     makeAmt: 110,
@@ -177,6 +180,9 @@ export default function RetailPurchase() {
     baseTouch: 0,
     purity: '92.000',
     pureWeight: 0,
+    itemPureWeight: 0,
+    pureDifference: 0,
+    metalValue: 0,
     boardRate: 0,
     rate995: 0,
     marginPerGram: 0,
@@ -508,7 +514,6 @@ export default function RetailPurchase() {
       makingPercentage: entry.makingPercentage,
       makingGram: entry.makingGram,
       pieceRate: entry.pieceRate,
-      mrpRateType: entry.mrpRateType,
       touchwise,
       conversionFactor: entry.conversionFactor,
       formulas: purchaseFormulas
@@ -526,9 +531,12 @@ export default function RetailPurchase() {
       rate995: results.rate995,
       metalAmount: results.metalAmount,
       taxableAmount: results.taxableAmount,
-      tdsAmount: results.tdsAmount
+      tdsAmount: results.tdsAmount,
+      itemPureWeight: results.itemPureWeight,
+      pureDifference: results.pureDifference,
+      metalValue: results.metalValue
     }));
-  }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch, entry.otherCharges, entry.tdsPercent, taxFree, entry.makingPercentage, entry.makingGram, entry.pieceRate, entry.mrpRateType, touchwise]);
+  }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch, entry.otherCharges, entry.tdsPercent, taxFree, entry.makingPercentage, entry.makingGram, entry.pieceRate, touchwise, entry.conversionFactor]);
 
 
   // Fix: Auto-select branch for staff/managers based on their assigned branch
@@ -1116,6 +1124,8 @@ export default function RetailPurchase() {
                     <ResizableHeader colKey="base" title="BASE T" align="right" />
                     <ResizableHeader colKey="touch" title="TOUCH" align="right" />
                     <ResizableHeader colKey="pure" title="PURE" align="right" />
+                    <ResizableHeader colKey="itemPure" title="ITEM PURE" align="right" />
+                    <ResizableHeader colKey="pureDiff" title="PURE DIFF" align="right" />
                     <ResizableHeader colKey="board" title="RATE" align="right" />
                     <ResizableHeader colKey="rate995" title="995 RATE" align="right" />
                     <ResizableHeader colKey="mkgPct" title="MKG %" align="right" />
@@ -1124,6 +1134,7 @@ export default function RetailPurchase() {
                     <ResizableHeader colKey="margin" title="MARGIN" align="right" />
                     <ResizableHeader colKey="conv" title="CONV%" align="right" />
                     <ResizableHeader colKey="final" title="FINAL" align="right" />
+                    <ResizableHeader colKey="metalVal" title="METAL VAL" align="right" />
                     <ResizableHeader colKey="stRate" title="ST RATE" align="right" hidden />
                     <ResizableHeader colKey="makeRate" title="MK/G" align="right" />
                     <ResizableHeader colKey="makeAmt" title="MK AMT" align="right" />
@@ -1251,6 +1262,8 @@ export default function RetailPurchase() {
                       )}
                     </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.pureWeight || 0} disabled /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.itemPureWeight || 0} disabled /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.pureDifference || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0">
                       <input
                         type="number"
@@ -1267,6 +1280,7 @@ export default function RetailPurchase() {
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.marginPerGram || 0} onChange={e => handleEntryChange('marginPerGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.conversionFactor || 99.5} onChange={e => handleEntryChange('conversionFactor', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.metalRate ? parseFloat(entry.metalRate).toFixed(2) : '0.00'} disabled /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.metalValue || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0 hidden"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.stoneRate || 0} onChange={e => handleEntryChange('stoneRate', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0.00" value={entry.makingChargePerGram || 0} onChange={e => handleEntryChange('makingChargePerGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={entry.makingTotal || 0} disabled /></td>
@@ -1350,6 +1364,8 @@ export default function RetailPurchase() {
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{row.baseTouch}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.purity) || 0).toFixed(3)}%</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.pureWeight) || 0).toFixed(3)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.itemPureWeight) || 0).toFixed(3)}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.pureDifference) || 0).toFixed(3)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{(parseFloat(row.boardRate) || 0).toLocaleString()}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.rate995) || 0).toLocaleString()}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{row.makingPercentage ? `${row.makingPercentage}%` : '-'}</td>
@@ -1358,6 +1374,7 @@ export default function RetailPurchase() {
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{(parseFloat(row.marginPerGram) || 0).toFixed(2)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[10px] text-slate-400 italic">{(parseFloat(row.conversionFactor) || 0).toFixed(1)}%</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.metalRate) || 0).toLocaleString()}</td>
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.metalValue) || 0).toLocaleString()}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium hidden">{(parseFloat(row.stoneRate) || 0).toFixed(0)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{(parseFloat(row.makingChargePerGram) || 0).toFixed(2)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-500 font-medium">{(parseFloat(row.makingTotal) || 0).toFixed(0)}</td>
@@ -1376,7 +1393,7 @@ export default function RetailPurchase() {
                     }
                     )) : (
                     <tr>
-                      <td colSpan={24} className="py-8 text-center text-slate-400 italic text-sm">
+                      <td colSpan={27} className="py-8 text-center text-slate-400 italic text-sm">
                         No items added yet. Use the form above to add products.
                       </td>
                     </tr>
