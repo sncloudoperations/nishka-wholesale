@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
-import { FiUsers, FiDollarSign, FiBriefcase, FiTrendingUp, FiStar, FiSmile, FiMessageSquare, FiClock } from 'react-icons/fi';
+import { FiUsers, FiDollarSign, FiBriefcase, FiTrendingUp, FiStar, FiSmile, FiMessageSquare, FiClock, FiMapPin } from 'react-icons/fi';
 import { Bar, Doughnut, Pie } from 'react-chartjs-2';
 import {
     Chart as ChartJS,
@@ -39,7 +39,8 @@ export default function CRMDashboard() {
             experienceDistribution: { HAPPY: 0, GOOD: 0, NEUTRAL: 0, UNHAPPY: 0 },
             recent: [],
             salesmanStats: []
-        }
+        },
+        recentVisits: []
     });
     const [loading, setLoading] = useState(true);
 
@@ -135,7 +136,7 @@ export default function CRMDashboard() {
     };
 
     return (
-        <div className="p-8 max-w-7xl mx-auto space-y-8">
+        <div className="p-8 w-full mx-auto space-y-8">
             <Head>
                 <title>CRM Dashboard | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
@@ -145,7 +146,7 @@ export default function CRMDashboard() {
             </header>
 
             {/* KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
                         <FiUsers />
@@ -185,6 +186,16 @@ export default function CRMDashboard() {
                         <h3 className="text-xl font-black text-slate-800">
                             {Object.entries(stats.dealStages).reduce((acc, [k, v]) => k !== 'LOST' && k !== 'WON' ? acc + v : acc, 0)}
                         </h3>
+                    </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                        <FiMapPin />
+                    </div>
+                    <div>
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Visits</p>
+                        <h3 className="text-xl font-black text-slate-800">{stats.recentVisits?.length || 0}</h3>
                     </div>
                 </div>
 
@@ -346,9 +357,19 @@ export default function CRMDashboard() {
                                 <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-emerald-600 shadow-sm border border-emerald-100">
                                     <FiStar />
                                 </div>
-                                <div>
+                                <div className="group-hover:translate-x-1 transition-transform">
                                     <div className="font-black text-emerald-800 text-xs uppercase tracking-tight">Customer Feed</div>
                                     <div className="text-[10px] text-emerald-600 mt-0.5">Launch feedback calls</div>
+                                </div>
+                            </a>
+
+                            <a href="/crm/visits" className="flex items-center gap-4 p-4 rounded-2xl bg-amber-50 border border-amber-100 hover:bg-amber-100 transition-all group">
+                                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-amber-600 shadow-sm border border-amber-100">
+                                    <FiMapPin />
+                                </div>
+                                <div>
+                                    <div className="font-black text-amber-800 text-xs uppercase tracking-tight">Visit Management</div>
+                                    <div className="text-[10px] text-amber-600 mt-0.5">Log store walk-ins</div>
                                 </div>
                             </a>
                         </div>

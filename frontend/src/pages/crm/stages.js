@@ -89,7 +89,7 @@ export default function CRMStages() {
     };
 
     return (
-        <div className="p-8 max-w-5xl mx-auto">
+        <div className="p-8 w-full mx-auto">
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-3xl font-black text-slate-800 tracking-tight">CRM Stage Master</h1>

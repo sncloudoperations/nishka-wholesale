@@ -3,7 +3,7 @@ import api from '@/lib/api';
 import { toast } from 'react-toastify';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 
-import { FiPlus, FiBriefcase, FiMail, FiPhone, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiBriefcase, FiMail, FiPhone, FiEdit2, FiTrash2, FiExternalLink } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 
 export default function Leads() {
@@ -25,7 +25,9 @@ export default function Leads() {
         locationName: '',
         response: '',
         address: '',
-        assignedTo: ''
+        assignedTo: '',
+        priority: 'MEDIUM',
+        followUpDate: ''
     });
     const [editingId, setEditingId] = useState(null);
     const [users, setUsers] = useState([]);
@@ -65,8 +67,8 @@ export default function Leads() {
             setForm({
                 name: '', company: '', email: '', phone: '', source: '', status: 'NEW', notes: '',
                 visitedDate: new Date().toISOString().split('T')[0], marriageDate: '', weightInGrams: '',
-                religion: '', gender: '', customerType: '', dateNotFixed: false,
-                sourceOfAddress: '', areaName: '', locationName: '', response: '', address: '', assignedTo: ''
+                sourceOfAddress: '', areaName: '', locationName: '', response: '', address: '', assignedTo: '',
+                priority: 'MEDIUM', followUpDate: ''
             });
             fetchLeads();
         } catch (err) {
@@ -79,7 +81,9 @@ export default function Leads() {
             ...lead,
             visitedDate: lead.visitedDate ? new Date(lead.visitedDate).toISOString().split('T')[0] : '',
             marriageDate: lead.marriageDate ? new Date(lead.marriageDate).toISOString().split('T')[0] : '',
-            assignedTo: lead.assignedTo || ''
+            assignedTo: lead.assignedTo || '',
+            priority: lead.priority || 'MEDIUM',
+            followUpDate: lead.followUpDate ? new Date(lead.followUpDate).toISOString().split('T')[0] : ''
         });
         setEditingId(lead.id);
         setShowModal(true);
@@ -105,9 +109,14 @@ export default function Leads() {
         'QUALIFIED': 'bg-primary-light/10',
         'LOST': 'bg-red-100 text-red-800'
     };
+    const priorityColors = {
+        'LOW': 'bg-slate-100 text-slate-800',
+        'MEDIUM': 'bg-blue-100 text-blue-800',
+        'HIGH': 'bg-rose-100 text-rose-800'
+    };
 
     return (
-        <div className="p-8 max-w-7xl mx-auto">
+        <div className="p-8 w-full mx-auto">
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-3xl font-black text-slate-800 tracking-tight">Leads</h1>
@@ -120,7 +129,8 @@ export default function Leads() {
                             name: '', company: '', email: '', phone: '', source: '', status: 'NEW', notes: '',
                             visitedDate: new Date().toISOString().split('T')[0], marriageDate: '', weightInGrams: '',
                             religion: '', gender: '', customerType: '', dateNotFixed: false,
-                            sourceOfAddress: '', areaName: '', locationName: '', response: '', address: '', assignedTo: ''
+                            sourceOfAddress: '', areaName: '', locationName: '', response: '', address: '', assignedTo: '',
+                            priority: 'MEDIUM', followUpDate: ''
                         });
                         setShowModal(true);
                     }}
@@ -137,8 +147,8 @@ export default function Leads() {
                         <tr>
                             <th className="px-6 py-5">Visited / Name</th>
                             <th className="px-6 py-5">Contact / Area</th>
-                            <th className="px-6 py-5">Status / Type</th>
-                            <th className="px-6 py-5">Owner</th>
+                            <th className="px-6 py-5">Status / Priority</th>
+                            <th className="px-6 py-5">Owner / Follow Up</th>
                             <th className="px-6 py-5 text-right">Actions</th>
                         </tr>
                     </thead>
@@ -159,20 +169,43 @@ export default function Leads() {
                                     <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${statusColors[lead.status] || 'bg-slate-100 text-slate-600'}`}>
                                         {lead.status}
                                     </span>
-                                    {lead.customerType && <div className="text-[10px] text-slate-400 mt-1 font-mono uppercase">{lead.customerType}</div>}
+                                    <div className="flex flex-wrap gap-1 mt-1">
+                                        <span className={`px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-tighter ${priorityColors[lead.priority] || 'bg-slate-100'}`}>
+                                            {lead.priority}
+                                        </span>
+                                        {lead.customerType && <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 text-[9px] font-black uppercase tracking-tighter">
+                                            {lead.customerType}
+                                        </span>}
+                                    </div>
                                 </td>
                                 <td className="px-6 py-4">
-                                    {lead.assignedUser ? (
-                                        <div className="flex items-center gap-2">
-                                            <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border" style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor, borderColor: `${theme.primaryColor}33` }}>
-                                                {lead.assignedUser.name?.[0] || 'U'}
+                                    <div className="flex flex-col gap-1">
+                                        {lead.assignedUser ? (
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold border" style={{ backgroundColor: `${theme.primaryColor}1a`, color: theme.primaryColor, borderColor: `${theme.primaryColor}33` }}>
+                                                    {lead.assignedUser.name?.[0] || 'U'}
+                                                </div>
+                                                <span className="text-slate-700 font-bold text-xs">{lead.assignedUser.name}</span>
                                             </div>
-                                            <span className="text-slate-700 font-medium text-xs">{lead.assignedUser.name}</span>
-                                        </div>
-                                    ) : <span className="text-slate-400 italic text-xs">Unassigned</span>}
+                                        ) : <span className="text-slate-400 italic text-xs">Unassigned</span>}
+                                        {lead.followUpDate && (
+                                            <div className="text-[10px] font-bold text-rose-500">
+                                                Follow up: {new Date(lead.followUpDate).toLocaleDateString()}
+                                            </div>
+                                        )}
+                                    </div>
                                 </td>
                                 <td className="px-6 py-4 text-right">
                                     <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        {lead.customerId && (
+                                            <button
+                                                onClick={() => router.push(`/crm/customer-360/${lead.customerId}`)}
+                                                className="p-2 text-primary hover:bg-primary-light/10 rounded-lg transition-colors"
+                                                title="View 360 Profile"
+                                            >
+                                                <FiExternalLink size={16} />
+                                            </button>
+                                        )}
                                         <button onClick={() => handleEdit(lead)} className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light/10 rounded-lg transition-colors"><FiEdit2 /></button>
                                         <button onClick={() => handleDelete(lead.id)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"><FiTrash2 /></button>
                                     </div>
@@ -241,6 +274,18 @@ export default function Leads() {
                                                 <option key={u.id} value={u.id}>{u.name || u.username}</option>
                                             ))}
                                         </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Priority</label>
+                                        <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })}>
+                                            <option value="LOW">Low</option>
+                                            <option value="MEDIUM">Medium</option>
+                                            <option value="HIGH">High</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Follow Up Date</label>
+                                        <input type="date" className="input w-full bg-slate-50 border-transparent focus:bg-white font-bold text-rose-600" value={form.followUpDate} onChange={e => setForm({ ...form, followUpDate: e.target.value })} />
                                     </div>
                                 </div>
 

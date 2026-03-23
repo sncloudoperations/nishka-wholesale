@@ -5,7 +5,7 @@ import {
   FiDatabase, FiTarget, FiShoppingCart, FiUsers as FiUserGroup, FiArchive, FiFileText,
   FiPieChart, FiClipboard, FiRefreshCw, FiList, FiActivity, FiCalendar, FiArrowDownLeft, FiArrowUpRight, FiKey, FiDroplet,
   FiLock, FiMessageSquare, FiMonitor, FiSearch, FiPercent, FiHexagon, FiTrendingUp, FiTrendingDown, FiServer,
-  FiZap, FiTool, FiGift, FiUserPlus, FiUser, FiGlobe, FiBell
+  FiZap, FiTool, FiGift, FiUserPlus, FiUser, FiGlobe, FiBell, FiMapPin
 } from 'react-icons/fi';
 import { TbBarcode, TbReportAnalytics, TbReceipt, TbHammer, TbChartInfographic, TbDiamond } from 'react-icons/tb';
 
@@ -67,6 +67,7 @@ export const MENU_STRUCTURE = [
       { name: 'Leads', icon: FiUsers, path: '/crm/leads' },
       { name: 'Customer Feed', icon: FiMessageSquare, path: '/crm/feedback' },
       { name: 'Tasks', icon: FiCheckCircle, path: '/crm/tasks' },
+      { name: 'Visit Management', icon: FiMapPin, path: '/crm/visits' },
     ]
   },
   {

@@ -9,16 +9,20 @@ export default function CRMTasks() {
     const [loading, setLoading] = useState(true);
     const [leads, setLeads] = useState([]);
     const [deals, setDeals] = useState([]);
+    const [customers, setCustomers] = useState([]);
+    const [visits, setVisits] = useState([]);
     const [users, setUsers] = useState([]);
     const { theme } = useTheme();
     const [showModal, setShowModal] = useState(false);
-    const [form, setForm] = useState({ title: '', dueDate: '', priority: 'MEDIUM', description: '', leadId: '', dealId: '', assignedTo: '', status: 'PENDING' });
+    const [form, setForm] = useState({ title: '', dueDate: '', priority: 'MEDIUM', description: '', leadId: '', dealId: '', customerId: '', visitId: '', reminderDate: '', assignedTo: '', status: 'PENDING' });
     const [editingId, setEditingId] = useState(null);
 
     useEffect(() => {
         fetchTasks();
         fetchLeads();
         fetchDeals();
+        fetchCustomers();
+        fetchVisits();
         fetchUsers();
     }, []);
 
@@ -51,6 +55,20 @@ export default function CRMTasks() {
         } catch (err) { console.error(err); }
     }
 
+    const fetchCustomers = async () => {
+        try {
+            const res = await api.get('/customers');
+            setCustomers(res.data);
+        } catch (err) { console.error(err); }
+    }
+
+    const fetchVisits = async () => {
+        try {
+            const res = await api.get('/crm/visits');
+            setVisits(res.data);
+        } catch (err) { console.error(err); }
+    }
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
@@ -63,7 +81,7 @@ export default function CRMTasks() {
             }
             setShowModal(false);
             setEditingId(null);
-            setForm({ title: '', dueDate: '', priority: 'MEDIUM', description: '', leadId: '', dealId: '', assignedTo: '', status: 'PENDING' });
+            setForm({ title: '', dueDate: '', priority: 'MEDIUM', description: '', leadId: '', dealId: '', customerId: '', visitId: '', reminderDate: '', assignedTo: '', status: 'PENDING' });
             fetchTasks();
         } catch (err) {
             toast.error("Failed to save task");
@@ -78,6 +96,9 @@ export default function CRMTasks() {
             description: task.description || '',
             leadId: task.leadId || '',
             dealId: task.dealId || '',
+            customerId: task.customerId || '',
+            visitId: task.visitId || '',
+            reminderDate: task.reminderDate ? new Date(task.reminderDate).toISOString().split('T')[0] : '',
             assignedTo: task.assignedTo || '',
             status: task.status
         });
@@ -103,7 +124,7 @@ export default function CRMTasks() {
     };
 
     return (
-        <div className="p-8 max-w-5xl mx-auto">
+        <div className="p-8 w-full mx-auto">
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-3xl font-black text-slate-800 tracking-tight">Tasks</h1>
@@ -112,7 +133,7 @@ export default function CRMTasks() {
                 <button
                     onClick={() => {
                         setEditingId(null);
-                        setForm({ title: '', dueDate: '', priority: 'MEDIUM', description: '', leadId: '', dealId: '', assignedTo: '', status: 'PENDING' });
+                        setForm({ title: '', dueDate: '', priority: 'MEDIUM', description: '', leadId: '', dealId: '', customerId: '', visitId: '', reminderDate: '', assignedTo: '', status: 'PENDING' });
                         setShowModal(true);
                     }}
                     className="flex items-center gap-2 text-white px-5 py-3 rounded-xl font-bold transition shadow-lg active:scale-95"
@@ -155,11 +176,16 @@ export default function CRMTasks() {
                                         <FiCalendar /> {new Date(task.dueDate).toLocaleDateString()}
                                     </div>
                                 )}
-
-                                {(task.lead || task.deal) && (
+                                {(task.lead || task.deal || task.customer) && (
                                     <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
                                         <FiLink />
-                                        {task.lead ? `Lead: ${task.lead.name}` : `Deal: ${task.deal.title}`}
+                                        {task.lead ? `Lead: ${task.lead.name}` : task.deal ? `Deal: ${task.deal.title}` : task.customer ? `Customer: ${task.customer.name}` : ''}
+                                    </div>
+                                )}
+
+                                {task.reminderDate && (
+                                    <div className="flex items-center gap-1.5 text-xs font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded">
+                                        Reminder: {new Date(task.reminderDate).toLocaleDateString()}
                                     </div>
                                 )}
 
@@ -209,20 +235,37 @@ export default function CRMTasks() {
                             <div>
                                 <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Related To</label>
                                 <div className="grid grid-cols-2 gap-4">
-                                    <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.leadId} onChange={e => setForm({ ...form, leadId: e.target.value, dealId: '' })}>
+                                    <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.leadId} onChange={e => setForm({ ...form, leadId: e.target.value, dealId: '', customerId: '' })}>
                                         <option value="">Select Lead</option>
                                         {leads.map(l => (
                                             <option key={l.id} value={l.id}>{l.name}</option>
                                         ))}
                                     </select>
-                                    <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.dealId} onChange={e => setForm({ ...form, dealId: e.target.value, leadId: '' })}>
+                                    <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.dealId} onChange={e => setForm({ ...form, dealId: e.target.value, leadId: '', customerId: '' })}>
                                         <option value="">Select Deal</option>
                                         {deals.map(d => (
                                             <option key={d.id} value={d.id}>{d.title}</option>
                                         ))}
                                     </select>
+                                    <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.customerId} onChange={e => setForm({ ...form, customerId: e.target.value, leadId: '', dealId: '' })}>
+                                        <option value="">Select Customer</option>
+                                        {customers.map(c => (
+                                            <option key={c.id} value={c.id}>{c.name}</option>
+                                        ))}
+                                    </select>
+                                    <select className="input w-full bg-slate-50 border-transparent focus:bg-white" value={form.visitId} onChange={e => setForm({ ...form, visitId: e.target.value })}>
+                                        <option value="">Link Visit (Optional)</option>
+                                        {visits.map(v => (
+                                            <option key={v.id} value={v.id}>{v.visitorName || v.customer?.name} ({new Date(v.createdAt).toLocaleDateString()})</option>
+                                        ))}
+                                    </select>
                                 </div>
-                                <p className="text-[10px] text-slate-400 mt-1">*Select either a Lead OR a Deal</p>
+                                <p className="text-[10px] text-slate-400 mt-1">*Select Lead, Deal, OR Customer</p>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-slate-400 uppercase mb-1">Reminder Date</label>
+                                <input type="date" className="input w-full bg-slate-50 border-transparent focus:bg-white text-rose-500 font-bold" value={form.reminderDate} onChange={e => setForm({ ...form, reminderDate: e.target.value })} />
                             </div>
 
                             <div>
