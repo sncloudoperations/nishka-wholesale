@@ -18,6 +18,7 @@ import DynamicInvoice from '@/components/DynamicInvoice';
 import PlatinumSplitupModal from '@/components/PlatinumSplitupModal';
 import { useReactToPrint } from 'react-to-print';
 import { useRef } from 'react';
+import Toggle from '@/components/Toggle';
 
 
 export default function RetailPurchase() {
@@ -899,14 +900,16 @@ export default function RetailPurchase() {
               </button>
             </div>
             <div className="flex gap-4 items-center">
-              <label className="flex items-center gap-2 cursor-pointer text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                <input type="checkbox" className="form-checkbox text-primary rounded border-slate-300 focus:ring-primary/20" checked={touchwise} onChange={e => setTouchwise(e.target.checked)} />
-                Touchwise
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                <input type="checkbox" className="form-checkbox text-primary rounded border-slate-300 focus:ring-primary/20" checked={taxFree} onChange={e => setTaxFree(e.target.checked)} />
-                Tax Free
-              </label>
+              <Toggle 
+                label="Touchwise" 
+                checked={touchwise} 
+                onChange={e => setTouchwise(e.target.checked)} 
+              />
+              <Toggle 
+                label="Tax Free" 
+                checked={taxFree} 
+                onChange={e => setTaxFree(e.target.checked)} 
+              />
               <div className="flex flex-col items-end mr-4 border-l pl-4 border-slate-200">
                 <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-0.5">Global Rate (Inc. Tax)</span>
                 <div className="flex items-center gap-1">

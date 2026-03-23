@@ -18,12 +18,20 @@ class WholesaleBillingCalculator {
         const purity = new Decimal(item.purity || 91.6); // Default touch (Stock Touch)
         const pureWeight = netWeight.times(purity).dividedBy(100);
         
+        const touchwise = item.touchwise === true;
         let metalRate;
-        if (item.rate995 && item.rate995 > 0) {
-            // Wholesale Logic: 99.5 Rate * (Touch / 99.5)
-            metalRate = new Decimal(item.rate995).times(purity).dividedBy(99.5);
+        
+        if (touchwise === false) {
+            // Case 2: touchwise = FALSE -> finalRate = boardRate (or metalRate provided)
+            metalRate = new Decimal(item.metalRate || item.boardRate || 0);
         } else {
-            metalRate = new Decimal(item.metalRate || 0);
+            // Case 1: touchwise = TRUE -> Existing logic
+            if (item.rate995 && item.rate995 > 0) {
+                // Wholesale Logic: 99.5 Rate * (Touch / 99.5)
+                metalRate = new Decimal(item.rate995).times(purity).dividedBy(99.5);
+            } else {
+                metalRate = new Decimal(item.metalRate || 0);
+            }
         }
         
         const metalValue = netWeight.times(metalRate);
@@ -35,17 +43,26 @@ class WholesaleBillingCalculator {
         const wastageValue = wastageWeight.times(metalRate);
 
         // 4. Making Charges (MC)
-        const mcType = item.makingChargeType || 'PER_GRAM';
-        const mcRate = new Decimal(item.makingChargeRate || 0);
         let mcAmount = new Decimal(0);
 
-        if (mcType === 'PER_GRAM') {
-            mcAmount = netWeight.times(mcRate);
-        } else if (mcType === 'PER_PIECE') {
-            const qty = new Decimal(item.qty || 1);
-            mcAmount = qty.times(mcRate);
-        } else if (mcType === 'FIXED') {
-            mcAmount = mcRate;
+        if (item.makingPercentage && parseFloat(item.makingPercentage) > 0) {
+            mcAmount = metalValue.times(new Decimal(item.makingPercentage).dividedBy(100));
+        } else if (item.makingGram && parseFloat(item.makingGram) > 0) {
+            mcAmount = netWeight.times(new Decimal(item.makingGram));
+        } else if (item.pieceRate && parseFloat(item.pieceRate) > 0) {
+            mcAmount = new Decimal(item.pieceRate);
+        } else {
+            // Default/Fallback logic
+            const mcType = item.makingChargeType || 'PER_GRAM';
+            const mcRate = new Decimal(item.makingChargeRate || 0);
+            if (mcType === 'PER_GRAM') {
+                mcAmount = netWeight.times(mcRate);
+            } else if (mcType === 'PER_PIECE') {
+                const qty = new Decimal(item.qty || 1);
+                mcAmount = qty.times(mcRate);
+            } else if (mcType === 'FIXED') {
+                mcAmount = mcRate;
+            }
         }
 
         // 5. Item Total Before Discount

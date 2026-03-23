@@ -24,7 +24,11 @@ const JewelleryPurchaseCalculationEngine = {
         touch = 0,
         boardRate = 0,
         gstPercent = 3,
-        stoneAmount = 0
+        stoneAmount = 0,
+        makingPercentage = 0,
+        makingGram = 0,
+        pieceRate = 0,
+        touchwise = false
     }) {
         // Validation
         if (netWeight <= 0) netWeight = 0;
@@ -37,58 +41,77 @@ const JewelleryPurchaseCalculationEngine = {
         // 2. GST Inclusive Rate Conversion
         // Board Rate is GST inclusive.
         // GSTLessRate = (BoardRate / (100 + GST%)) * 100
-        const gstLessRate = this.round((boardRate / (100 + gstPercent)) * 100, 2);
+        const gstLessRate = (boardRate / (100 + gstPercent)) * 100;
 
         // 3. Conversion to 995 Rate
         // ConversionFactor = 99.5%
         // Rate995 = GSTLessRate / ConversionFactor
         const conversionFactor = 0.995;
-        const rate995 = this.round(parseFloat(gstLessRate) / conversionFactor, 2);
+        const rate995 = gstLessRate / conversionFactor;
 
-        // 4. Final Metal Rate Based on Base Touch
-        // FinalRate = Rate995 * (BaseTouch / 100)
-        const finalRate = this.round(parseFloat(rate995) * (baseTouch / 100), 2);
+        // 4. Final Metal Rate
+        let finalRate;
+        if (touchwise === false) {
+             finalRate = boardRate;
+        } else {
+             finalRate = rate995 * (baseTouch / 100);
+        }
 
         // 5. Metal Amount
         // MetalAmount = FinalRate * NetWeight
-        const metalAmount = this.round(parseFloat(finalRate) * netWeight, 2);
+        const metalAmount = finalRate * netWeight;
 
         // 6. Touch Difference
         // TouchDifference = Touch - BaseTouch (Do not allow negative)
-        const touchDifference = this.round(Math.max(0, touch - baseTouch), 3);
+        const touchDifference = Math.max(0, touch - baseTouch);
 
         // 7. Making Amount Calculation (Margin/Making)
-        // USER Formula: MakingRate = Rate995 * TouchDifference / 100
-        const makingPerGram = this.round(parseFloat(rate995) * (parseFloat(touchDifference) / 100), 2);
-        const makingAmount = this.round(parseFloat(makingPerGram) * netWeight, 2);
+        let makingAmount = 0;
+        let makingPerGram = 0;
+
+        if (parseFloat(makingPercentage) > 0) {
+            makingAmount = metalAmount * (parseFloat(makingPercentage) / 100);
+            makingPerGram = netWeight > 0 ? makingAmount / netWeight : 0;
+        } else if (parseFloat(makingGram) > 0) {
+            makingPerGram = parseFloat(makingGram);
+            makingAmount = netWeight * makingPerGram;
+        } else if (parseFloat(pieceRate) > 0) {
+            makingAmount = parseFloat(pieceRate);
+            makingPerGram = netWeight > 0 ? makingAmount / netWeight : 0;
+        } else {
+            if (touchwise !== false) {
+                makingPerGram = rate995 * (touchDifference / 100);
+                makingAmount = makingPerGram * netWeight;
+            }
+        }
 
         // 8. Stone Amount (Manual entry) - already in params
 
         // 9. Taxable Amount
         // TaxableAmount = MetalAmount + MakingAmount + StoneAmount
-        const taxableAmount = this.round(parseFloat(metalAmount) + parseFloat(makingAmount) + stoneAmount, 2);
+        const taxableAmount = metalAmount + makingAmount + stoneAmount;
 
         // 10. GST Amount
         // GSTAmount = TaxableAmount * (GSTPercent / 100)
-        const gstAmount = this.round(parseFloat(taxableAmount) * (gstPercent / 100), 2);
+        const gstAmount = taxableAmount * (gstPercent / 100);
 
         // 11. Grand Total
         // GrandTotal = TaxableAmount + GSTAmount
-        const grandTotal = this.round(parseFloat(taxableAmount) + parseFloat(gstAmount), 2);
+        const grandTotal = taxableAmount + gstAmount;
 
         return {
-            pureWeight: pureWeight,
-            gstLessRate: gstLessRate,
-            rate995: rate995,
-            finalRate: finalRate,
-            metalAmount: metalAmount,
-            touchDifference: touchDifference,
-            makingPerGram: makingPerGram,
-            makingAmount: makingAmount,
+            pureWeight: this.round(pureWeight, 3),
+            gstLessRate: this.round(gstLessRate, 2),
+            rate995: this.round(rate995, 2),
+            finalRate: this.round(finalRate, 2),
+            metalAmount: this.round(metalAmount, 2),
+            touchDifference: this.round(touchDifference, 3),
+            makingPerGram: this.round(makingPerGram, 2),
+            makingAmount: this.round(makingAmount, 2),
             stoneAmount: this.round(stoneAmount, 2),
-            taxableAmount: taxableAmount,
-            gstAmount: gstAmount,
-            grandTotal: grandTotal
+            taxableAmount: this.round(taxableAmount, 2),
+            gstAmount: this.round(gstAmount, 2),
+            grandTotal: this.round(grandTotal, 2)
         };
     },
 

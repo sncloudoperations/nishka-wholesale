@@ -56,13 +56,21 @@ const JewelleryValuationEngine = {
         makingPercentage = 0,
         makingGram = 0,
         pieceRate = 0,
-        mrpRateType = null
+        mrpRateType = null,
+        touchwise = false
     }) {
         const rate995 = this.getRate995(boardRate, gstPercent);
         const pureWeight = this.getPureWeight(netWeight, touch);
-        const finalRate = this.getFinalMetalRate(rate995, baseTouch);
+        
+        // Final Metal Rate
+        let finalRate;
+        if (touchwise === false) {
+            finalRate = parseFloat(boardRate);
+        } else {
+            finalRate = this.getFinalMetalRate(rate995, baseTouch);
+        }
 
-        // Metal Amount (Based on standard base touch)
+        // Metal Amount (Based on standard base touch if touchwise=true, else boardRate)
         const metalAmount = this.round(parseFloat(finalRate) * parseFloat(netWeight), 2);
 
         // Touch Difference (Actual vs Base)
@@ -76,13 +84,17 @@ const JewelleryValuationEngine = {
             makingPerGram = parseFloat(makingGram);
             calculatedMakingAmount = this.round(makingPerGram * parseFloat(netWeight), 2);
         } else if (parseFloat(makingPercentage) > 0) {
-            makingPerGram = this.round(parseFloat(finalRate) * (parseFloat(makingPercentage) / 100), 2);
-            calculatedMakingAmount = this.round(makingPerGram * parseFloat(netWeight), 2);
+            // Priority: Piece > Gram > Percent. If percent, it's % of metal value
+            calculatedMakingAmount = this.round(parseFloat(metalAmount) * (parseFloat(makingPercentage) / 100), 2);
         } else if (parseFloat(pieceRate) > 0) {
             calculatedMakingAmount = parseFloat(pieceRate); // Assuming piece rate covers the row making
         } else {
             // Default touch difference making
-            calculatedMakingAmount = this.round(makingPerGram * parseFloat(netWeight), 2);
+            if (touchwise !== false) {
+                calculatedMakingAmount = this.round(makingPerGram * parseFloat(netWeight), 2);
+            } else {
+                calculatedMakingAmount = 0;
+            }
         }
 
         let taxableAmount = this.round(parseFloat(metalAmount) + parseFloat(calculatedMakingAmount) + parseFloat(stoneAmount) + parseFloat(otherCharges), 2);

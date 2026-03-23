@@ -18,6 +18,7 @@ import DynamicInvoice from '@/components/DynamicInvoice';
 import PlatinumSplitupModal from '@/components/PlatinumSplitupModal';
 import { useReactToPrint } from 'react-to-print';
 import { useRef } from 'react';
+import Toggle from '@/components/Toggle';
 
 
 export default function WholesalePurchase() {
@@ -506,6 +507,7 @@ export default function WholesalePurchase() {
       makingGram: entry.makingGram,
       pieceRate: entry.pieceRate,
       mrpRateType: entry.mrpRateType,
+      touchwise,
       formulas: purchaseFormulas
     });
 
@@ -523,7 +525,7 @@ export default function WholesalePurchase() {
       taxableAmount: results.taxableAmount,
       tdsAmount: results.tdsAmount
     }));
-  }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch, entry.otherCharges, entry.tdsPercent, taxFree, entry.makingPercentage, entry.makingGram, entry.pieceRate, entry.mrpRateType]);
+  }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch, entry.otherCharges, entry.tdsPercent, taxFree, entry.makingPercentage, entry.makingGram, entry.pieceRate, entry.mrpRateType, touchwise]);
 
 
   // Fix: Auto-select branch for staff/managers based on their assigned branch
@@ -899,14 +901,16 @@ export default function WholesalePurchase() {
               </button>
             </div>
             <div className="flex gap-4 items-center">
-              <label className="flex items-center gap-2 cursor-pointer text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                <input type="checkbox" className="form-checkbox text-primary rounded border-slate-300 focus:ring-primary/20" checked={touchwise} onChange={e => setTouchwise(e.target.checked)} />
-                Touchwise
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                <input type="checkbox" className="form-checkbox text-primary rounded border-slate-300 focus:ring-primary/20" checked={taxFree} onChange={e => setTaxFree(e.target.checked)} />
-                Tax Free
-              </label>
+              <Toggle 
+                label="Touchwise" 
+                checked={touchwise} 
+                onChange={e => setTouchwise(e.target.checked)} 
+              />
+              <Toggle 
+                label="Tax Free" 
+                checked={taxFree} 
+                onChange={e => setTaxFree(e.target.checked)} 
+              />
               <div className="flex flex-col items-end mr-4 border-l pl-4 border-slate-200">
                 <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-0.5">Global Rate (Inc. Tax)</span>
                 <div className="flex items-center gap-1">
@@ -1100,7 +1104,6 @@ export default function WholesalePurchase() {
                     <ResizableHeader colKey="pure" title="PURE" align="right" />
                     <ResizableHeader colKey="board" title="RATE" align="right" />
                     <ResizableHeader colKey="rate995" title="995 RATE" align="right" />
-                    <ResizableHeader colKey="mrpType" title="MRP TYPE" align="center" />
                     <ResizableHeader colKey="mkgPct" title="MKG %" align="right" />
                     <ResizableHeader colKey="mkgGram" title="MKG/G" align="right" />
                     <ResizableHeader colKey="pcRate" title="PC RATE" align="right" />
@@ -1244,15 +1247,10 @@ export default function WholesalePurchase() {
                       />
                     </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.rate995 || 0} disabled /></td>
-                    <td className="border-r border-slate-100 p-0 text-center flex justify-center items-center h-full">
-                      <select className="w-full h-7 px-1 text-[10px] border-0 bg-transparent font-semibold text-center outline-none" value={entry.mrpRateType} onChange={e => handleEntryChange('mrpRateType', e.target.value)}>
-                        <option value="EXCLUSIVE">EXCL</option>
-                        <option value="INCLUSIVE">INCL</option>
-                      </select>
-                    </td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.makingPercentage || ''} onChange={e => handleEntryChange('makingPercentage', e.target.value)} /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.makingGram || ''} onChange={e => handleEntryChange('makingGram', e.target.value)} /></td>
-                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.pieceRate || ''} onChange={e => handleEntryChange('pieceRate', e.target.value)} /></td>
+                    <td className="border-r border-slate-100 p-0 hidden"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0" value={entry.mrpRateType} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.makingPercentage || ''} onChange={e => handleEntryChange('makingPercentage', e.target.value)} disabled={parseFloat(entry.makingGram) > 0 || parseFloat(entry.pieceRate) > 0} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.makingGram || ''} onChange={e => handleEntryChange('makingGram', e.target.value)} disabled={parseFloat(entry.makingPercentage) > 0 || parseFloat(entry.pieceRate) > 0} /></td>
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.pieceRate || ''} onChange={e => handleEntryChange('pieceRate', e.target.value)} disabled={parseFloat(entry.makingPercentage) > 0 || parseFloat(entry.makingGram) > 0} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.marginPerGram || 0} onChange={e => handleEntryChange('marginPerGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.conversionFactor || 99.5} onChange={e => handleEntryChange('conversionFactor', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.metalRate ? parseFloat(entry.metalRate).toFixed(2) : '0.00'} disabled /></td>
