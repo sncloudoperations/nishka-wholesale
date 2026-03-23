@@ -332,6 +332,9 @@ model Customer {
   nationality         String?
   community           String?
   language            String?
+  panNumber           String               @default("")
+  birthday            DateTime?
+  weddingDate         DateTime?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   branchId            Int?

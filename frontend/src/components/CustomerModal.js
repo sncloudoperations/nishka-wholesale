@@ -11,7 +11,8 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
     const [formData, setFormData] = useState({
         name: '', phone: '', email: '', address: '',
         city: '', state: '', pincode: '', gstin: '', partyType: 'B2C',
-        nationality: '', community: '', language: ''
+        nationality: '', community: '', language: '',
+        panNumber: '', birthday: '', weddingDate: ''
     });
     const [verifyingGST, setVerifyingGST] = useState(false);
     const [gstVerified, setGstVerified] = useState(false);
@@ -33,13 +34,16 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
                     partyType: initialData.partyType || 'B2C',
                     nationality: initialData.nationality || '',
                     community: initialData.community || '',
-                    language: initialData.language || ''
+                    language: initialData.language || '',
+                    panNumber: initialData.panNumber || '',
+                    birthday: initialData.birthday ? new Date(initialData.birthday).toISOString().split('T')[0] : '',
+                    weddingDate: initialData.weddingDate ? new Date(initialData.weddingDate).toISOString().split('T')[0] : ''
                 });
                 setGstVerified(!!initialData.gstin);
             } else {
                 setFormData({ 
                     name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', gstin: '', partyType: 'B2C',
-                    nationality: '', community: '', language: ''
+                    nationality: '', community: '', language: '', panNumber: '', birthday: '', weddingDate: ''
                 });
                 setGstVerified(false);
             }
@@ -308,6 +312,35 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
                                 value={formData.language}
                                 onChange={e => setFormData({ ...formData, language: e.target.value })}
                                 placeholder="Enter primary language"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">PAN Number <span className="text-red-500">*</span></label>
+                            <input
+                                required
+                                className="w-full border border-slate-300 rounded-md h-9 px-3 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-mono uppercase"
+                                value={formData.panNumber}
+                                onChange={e => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })}
+                                placeholder="ABCDE1234F"
+                                maxLength={10}
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Birthday</label>
+                            <input
+                                type="date"
+                                className="w-full border border-slate-300 rounded-md h-9 px-3 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-mono"
+                                value={formData.birthday}
+                                onChange={e => setFormData({ ...formData, birthday: e.target.value })}
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Wedding Date</label>
+                            <input
+                                type="date"
+                                className="w-full border border-slate-300 rounded-md h-9 px-3 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-mono"
+                                value={formData.weddingDate}
+                                onChange={e => setFormData({ ...formData, weddingDate: e.target.value })}
                             />
                         </div>
                     </div>

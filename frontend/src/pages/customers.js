@@ -17,7 +17,7 @@ export default function Customers() {
   const [showModal, setShowModal] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [currentId, setCurrentId] = useState(null);
-  const [formData, setFormData] = useState({ name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', gstin: '', partyType: 'B2C' });
+  const [formData, setFormData] = useState({ name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', gstin: '', partyType: 'B2C', panNumber: '', birthday: '', weddingDate: '' });
   const [searchQuery, setSearchQuery] = useState('');
   const [verifyingGST, setVerifyingGST] = useState(false);
   const [gstVerified, setGstVerified] = useState(false);
@@ -94,7 +94,10 @@ export default function Customers() {
       state: customer.state || '',
       pincode: customer.pincode || '',
       gstin: customer.gstin || '',
-      partyType: customer.partyType || 'B2C'
+      partyType: customer.partyType || 'B2C',
+      panNumber: customer.panNumber || '',
+      birthday: customer.birthday ? new Date(customer.birthday).toISOString().split('T')[0] : '',
+      weddingDate: customer.weddingDate ? new Date(customer.weddingDate).toISOString().split('T')[0] : ''
     });
     setCurrentId(customer.id);
     setIsEdit(true);
@@ -103,7 +106,7 @@ export default function Customers() {
   };
 
   const resetForm = () => {
-    setFormData({ name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', gstin: '', partyType: 'B2C' });
+    setFormData({ name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', gstin: '', partyType: 'B2C', panNumber: '', birthday: '', weddingDate: '' });
     setIsEdit(false);
     setCurrentId(null);
     setGstVerified(false);
@@ -170,6 +173,7 @@ export default function Customers() {
     c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     (c.phone && c.phone.includes(searchQuery)) ||
     (c.gstin && c.gstin.includes(searchQuery.toUpperCase())) ||
+    (c.panNumber && c.panNumber.includes(searchQuery.toUpperCase())) ||
     (c.address && c.address.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
@@ -534,6 +538,35 @@ export default function Customers() {
                     <option value="B2B">B2B (Business)</option>
                     <option value="Unregistered">Unregistered</option>
                   </select>
+                </div>
+                <div>
+                  <label className="label">PAN Number <span className="text-red-500">*</span></label>
+                  <input
+                    required
+                    className="input font-mono uppercase"
+                    value={formData.panNumber}
+                    onChange={e => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })}
+                    placeholder="ABCDE1234F"
+                    maxLength={10}
+                  />
+                </div>
+                <div>
+                  <label className="label">Birthday</label>
+                  <input
+                    type="date"
+                    className="input"
+                    value={formData.birthday}
+                    onChange={e => setFormData({ ...formData, birthday: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="label">Wedding Date</label>
+                  <input
+                    type="date"
+                    className="input"
+                    value={formData.weddingDate}
+                    onChange={e => setFormData({ ...formData, weddingDate: e.target.value })}
+                  />
                 </div>
               </div>
               <div className="flex justify-end gap-3 mt-6">
