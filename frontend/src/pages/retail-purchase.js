@@ -847,7 +847,7 @@ export default function RetailPurchase() {
   const grandTotal = rows.reduce((acc, row) => acc + (parseFloat(row.totalAmount) || 0), 0);
 
   return (
-    <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
+    <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
       <div className="flex-none flex justify-between items-center mb-6 px-1">
         <div>
           <h1 className="text-xl font-semibold tracking-tighter text-primary uppercase">Retail Purchase Entry</h1>
@@ -892,7 +892,7 @@ export default function RetailPurchase() {
       </div>
 
       {activeTab === 'entry' ? (
-        <div className={`flex-1 flex flex-col overflow-hidden ${isFullscreen ? 'min-h-[calc(100vh-200px)]' : ''}`}>
+        <div className={`flex-1 flex flex-col overflow-y-auto pr-1 ${isFullscreen ? 'min-h-0' : ''} thin-scrollbar`}>
           {/* Top Toolbar */}
           <div className="bg-white p-2 rounded-xl border-slate-200 border shadow-sm mb-3 flex items-center justify-between">
             <div className="flex gap-2">
@@ -989,11 +989,11 @@ export default function RetailPurchase() {
 
             {/* Collapsible Content */}
             <div className={`transition-all duration-300 ease-in-out ${headerCollapsed ? 'max-h-0 overflow-hidden opacity-0 py-0' : 'max-h-[600px] opacity-100 p-5'}`}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
 
-                {/* Supplier Selection */}
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Supplier</label>
+                {/* Row 1: Supplier (4), Invoice No (4), Date (2), Payment (2) */}
+                <div className="md:col-span-4">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Supplier</label>
                   <div className="flex gap-2">
                     <div className="flex-1">
                       <TableSearchableSelect
@@ -1007,49 +1007,46 @@ export default function RetailPurchase() {
                           { label: 'Name', key: 'name' },
                           { label: 'Contact', key: 'phone' }
                         ]}
-                        className="h-8 text-[11px] border-slate-200 rounded-lg bg-slate-50 focus:bg-white transition-all font-semibold"
+                        className="h-10 text-[11px] border-slate-200 rounded-lg bg-slate-50 focus:bg-white transition-all font-semibold shadow-sm focus:ring-2 focus:ring-primary/10"
                       />
                     </div>
                     <button
                       onClick={() => setShowSupplierModal(true)}
-                      className="h-8 w-8 bg-primary text-white rounded-lg hover:opacity-90 transition-colors flex items-center justify-center shadow-sm"
+                      className="h-10 w-10 bg-primary text-white rounded-lg hover:opacity-90 transition-all flex items-center justify-center shadow-md active:scale-95"
                       title="Add New Supplier"
                     >
-                      <FiPlusCircle size={16} />
+                      <FiPlusCircle size={20} />
                     </button>
                   </div>
                 </div>
 
-                {/* Invoice Number */}
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Invoice Number</label>
+                <div className="md:col-span-4">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Invoice Number</label>
                   <input
-                    className="w-full h-8 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all font-semibold text-slate-700 bg-slate-50 focus:bg-white"
+                    className="w-full h-10 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none transition-all font-bold text-slate-700 bg-slate-50 focus:bg-white shadow-sm"
                     value={invoiceNo}
                     onChange={e => setInvoiceNo(e.target.value)}
                     placeholder="Enter Invoice No"
                   />
                 </div>
 
-                {/* Invoice Date */}
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Invoice Date</label>
+                <div className="md:col-span-2">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Invoice Date</label>
                   <div className="relative">
                     <DatePicker
                       selected={invoiceDate ? new Date(invoiceDate) : null}
                       onChange={(date) => setInvoiceDate(date ? date.toISOString().split('T')[0] : '')}
-                      className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white"
+                      className="w-full h-10 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none transition-all text-slate-700 font-bold text-[11px] bg-slate-50 focus:bg-white shadow-sm"
                       placeholderText="Select Date"
                       dateFormat="dd-MM-yyyy"
                     />
                   </div>
                 </div>
 
-                {/* Payment Method */}
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Payment Method</label>
+                <div className="md:col-span-2">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Payment Method</label>
                   <select
-                    className="w-full h-8 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/5 focus:border-primary outline-none transition-all text-slate-700 font-semibold text-[11px] bg-slate-50 focus:bg-white appearance-none cursor-pointer"
+                    className="w-full h-10 px-3 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none transition-all text-slate-700 font-bold text-[11px] bg-slate-50 focus:bg-white appearance-none cursor-pointer shadow-sm"
                     value={paymentMethod}
                     onChange={e => setPaymentMethod(e.target.value)}
                   >
@@ -1057,9 +1054,9 @@ export default function RetailPurchase() {
                   </select>
                 </div>
 
-                {/* Second Row of Header (Branch / Types) */}
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Branch / Store</label>
+                {/* Row 2: Branch (4), Purchase Type (4), Transaction Setup (4) */}
+                <div className="md:col-span-4">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Branch / Store</label>
                   <SearchableSelect
                     options={branches
                       .filter(b => user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' || b.id === user?.branchId)
@@ -1071,13 +1068,13 @@ export default function RetailPurchase() {
                       if (br) setSelectedBranch(br.id.toString());
                     }}
                     placeholder="Select Branch"
-                    className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
+                    className="h-10 text-[11px] border-slate-200 rounded-lg font-bold bg-slate-50 shadow-sm"
                     disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Purchase Type</label>
+                <div className="md:col-span-4">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Purchase Type</label>
                   <SearchableSelect
                     options={purchaseTypes.map(pt => ({ value: pt.id, label: pt.name }))}
                     value={purchaseTypeId}
@@ -1087,12 +1084,12 @@ export default function RetailPurchase() {
                       if (pt) setPurchaseType(pt.name);
                     }}
                     placeholder="Select Type"
-                    className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
+                    className="h-10 text-[11px] border-slate-200 rounded-lg font-bold bg-slate-50 shadow-sm"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-1">Transaction Setup</label>
+                <div className="md:col-span-4">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Transaction Setup</label>
                   <SearchableSelect
                     options={transactionTypes.map(tt => ({ value: tt.id, label: tt.name }))}
                     value={selectedTransactionType?.id}
@@ -1102,7 +1099,7 @@ export default function RetailPurchase() {
                       setTransactionType(type?.name || '');
                     }}
                     placeholder="Select Transaction"
-                    className="h-8 text-[11px] border-slate-200 rounded-lg font-semibold bg-slate-50"
+                    className="h-10 text-[11px] border-slate-200 rounded-lg font-bold bg-slate-50 shadow-sm"
                   />
                 </div>
               </div>
@@ -1473,7 +1470,7 @@ export default function RetailPurchase() {
           </div>
 
           {/* Horizontal Footer Summary Bar - Aligned with POS */}
-          <div className="flex-none bg-white border-t border-slate-300 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+          <div className="flex-none bg-white border-t border-slate-300 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] sticky bottom-0 z-50">
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between px-4 py-3 gap-4" style={{ backgroundColor: theme.primaryColor, color: 'white' }}>
               
               <div className="flex flex-wrap gap-3 items-center">
@@ -1569,7 +1566,7 @@ export default function RetailPurchase() {
           </div>
         </div>
       ) : (
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-y-auto pr-1 thin-scrollbar">
           {/* Filters */}
           <div className="card mb-4 border-0 shadow-sm bg-white p-4 rounded-xl flex flex-wrap gap-4 items-end">
             <div className="min-w-[150px]">
