@@ -227,6 +227,16 @@ async function main() {
             { type: 'PURCHASE', role: 'HUID', side: 'DEBIT', ledger: 'HUID Paid' },
             { type: 'PURCHASE', role: 'OLD_GOLD', side: 'CREDIT', ledger: 'Old Gold Purchase' },
             { type: 'PURCHASE', role: 'ROUND_OFF', side: 'DEBIT', ledger: 'Round Off Expense' },
+            
+            { type: 'RETAIL_PURCHASE', role: 'MAIN_ACCOUNT', side: 'CREDIT', ledger: 'Sundry Creditors' },
+            { type: 'RETAIL_PURCHASE', role: 'METAL_PURCHASE', side: 'DEBIT', ledger: 'Gold Purchase' },
+            { type: 'RETAIL_PURCHASE', role: 'MAKING_CHARGE', side: 'DEBIT', ledger: 'Making Charges Paid' },
+            { type: 'RETAIL_PURCHASE', role: 'TAX_CGST_INPUT', side: 'DEBIT', ledger: 'Input CGST' },
+            { type: 'RETAIL_PURCHASE', role: 'TAX_SGST_INPUT', side: 'DEBIT', ledger: 'Input SGST' },
+            { type: 'RETAIL_PURCHASE', role: 'TAX_IGST_INPUT', side: 'DEBIT', ledger: 'Input IGST' },
+            { type: 'RETAIL_PURCHASE', role: 'HUID', side: 'DEBIT', ledger: 'HUID Paid' },
+            { type: 'RETAIL_PURCHASE', role: 'ROUND_OFF', side: 'DEBIT', ledger: 'Round Off Expense' },
+            { type: 'RETAIL_PURCHASE', role: 'SUPPLIER', side: 'CREDIT', ledger: 'Sundry Creditors' },
 
             { type: 'RECEIPT', role: 'ADVANCE', side: 'CREDIT', ledger: 'Customer Advance' },
             { type: 'RECEIPT', role: 'CREDIT_SETTLE', side: 'CREDIT', ledger: 'Walk-in Customer' },

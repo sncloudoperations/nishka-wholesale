@@ -518,7 +518,11 @@ async function processPurchasePosting(tx, purchase, userId, cache = null) {
   const reference = purchase.invoiceNumber || `PUR-${purchase.id}`;
   
   // 1. Dynamic Posting based on setup (Purchase, Taxes, Round Off, Supplier)
-  await postTransaction(tx, 'PURCHASE', purchase, userId, reference, `Purchase Bill #${reference}`, localCache);
+  const voucher = await postTransaction(tx, 'PURCHASE', purchase, userId, reference, `Purchase Bill #${reference}`, localCache);
+
+  if (!voucher) {
+    throw new Error(`Accounting Posting failed for Purchase #${reference}. Please verify Transaction Posting Rules for 'PURCHASE'.`);
+  }
 
   // 2. Handle Payment if paid (immediate cash/bank purchase)
   if (parseFloat(purchase.paidAmount) > 0) {
@@ -550,6 +554,8 @@ async function processPurchasePosting(tx, purchase, userId, cache = null) {
       { ledgerId: assetLedger.id, type: 'CREDIT', amount: parseFloat(purchase.paidAmount) }
     ]);
   }
+
+  return voucher;
 }
 
 /**
@@ -561,7 +567,11 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
   
   // 1. Dynamic Posting based on setup (Retail Purchase, Taxes, Round Off, Supplier)
   const { postTransaction } = require('../services/dynamicPostingService');
-  await postTransaction(tx, 'RETAIL_PURCHASE', purchase, userId, reference, `Retail Purchase Bill #${reference}`, localCache);
+  const voucher = await postTransaction(tx, 'RETAIL_PURCHASE', purchase, userId, reference, `Retail Purchase Bill #${reference}`, localCache);
+
+  if (!voucher) {
+    throw new Error(`Accounting Posting failed for Retail Purchase #${reference}. Please verify Transaction Posting Rules for 'RETAIL_PURCHASE'.`);
+  }
 
   // 2. Handle Payment if paid
   if (parseFloat(purchase.paidAmount) > 0) {
@@ -591,6 +601,8 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
       { ledgerId: assetLedger.id, type: 'CREDIT', amount: parseFloat(purchase.paidAmount) }
     ]);
   }
+
+  return voucher;
 }
 
 module.exports = {

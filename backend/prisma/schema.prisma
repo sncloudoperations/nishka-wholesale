@@ -556,6 +556,8 @@ model Purchase {
   purchaseType       PurchaseType?    @relation(fields: [purchaseTypeId], references: [id])
   supplier           Supplier?        @relation(fields: [supplierId], references: [id])
   transactionType    TransactionType? @relation(fields: [transactionTypeId], references: [id])
+  voucherId          Int?
+  voucher            Voucher?         @relation(fields: [voucherId], references: [id])
   items              PurchaseItem[]
   purchaseReturns    PurchaseReturn[]
 
@@ -634,6 +636,8 @@ model RetailPurchase {
   purchaseType       PurchaseType?    @relation(fields: [purchaseTypeId], references: [id])
   supplier           Supplier?        @relation(fields: [supplierId], references: [id])
   transactionType    TransactionType? @relation(fields: [transactionTypeId], references: [id])
+  voucherId          Int?
+  voucher            Voucher?         @relation(fields: [voucherId], references: [id])
   items              RetailPurchaseItem[]
   purchaseReturns    RetailPurchaseReturn[]
   barcodes           BarcodeMaster[]
@@ -1366,6 +1370,8 @@ model Voucher {
   noteItems       NoteItem[]
   payrolls        Payroll[]
   salaryAdvances  SalaryAdvance[]
+  purchases       Purchase[]
+  retailPurchases RetailPurchase[]
   branch          Branch?         @relation(fields: [branchId], references: [id])
   creator         User            @relation(fields: [createdBy], references: [id])
   tdsRule         TDS?            @relation(fields: [tdsId], references: [id])

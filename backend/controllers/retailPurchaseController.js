@@ -3,7 +3,7 @@ const JewelleryValuationEngine = require('../utils/jewelleryValuationEngine');
 const FinancePostingEngine = require('../utils/financePostingEngine');
 const VoucherPostingService = require('../services/voucherPostingService');
 const sequenceUtils = require('../utils/sequenceUtils');
-const { ensureLedger, processPurchasePosting } = require('../utils/accountingHelper');
+const { ensureLedger, processPurchasePosting, processRetailPurchasePosting } = require('../utils/accountingHelper');
 
 // Create Purchase (Inward Stock)
 exports.createPurchase = async (req, res) => {
@@ -25,16 +25,7 @@ exports.createPurchase = async (req, res) => {
 
 
   try {
-    // 0. Pre-verification: Check if Posting Rules are configured
-    const requiredRoles = ['METAL_PURCHASE', 'SUPPLIER'];
-    const rules = await prisma.transactionPosting.findMany({
-      where: {
-        transactionType: 'RETAIL_PURCHASE',
-        role: { in: requiredRoles }
-      }
-    });
-
-    const skipFinancePosting = rules.length < requiredRoles.length;
+    // Finance posting is now enforced in the accounting helper
 
     const result = await prisma.$transaction(async (tx) => {
       // 1. Resolve Company and effective date
@@ -259,31 +250,29 @@ exports.createPurchase = async (req, res) => {
       }
 
 
-      // 6. FINANCIAL POSTING (only if posting rules are configured)
-      if (!skipFinancePosting) {
-        const postingCache = {}; // Local cache for ledger lookups
-        await processRetailPurchasePosting(tx, { 
-          ...purchase, 
-          metalAmt: totals.metal, 
-          makingAmt: totals.making, 
-          stoneAmt: totals.stone,
-          taxAmt: totals.tax 
-        }, user.id, postingCache);
+      // 6. FINANCIAL POSTING
+      const postingCache = {}; // Local cache for ledger lookups
+      const voucher = await processRetailPurchasePosting(tx, { 
+        ...purchase, 
+        metalAmt: totals.metal, 
+        makingAmt: totals.making, 
+        stoneAmt: totals.stone,
+        taxAmt: totals.tax 
+      }, user.id, postingCache);
 
-        // Re-fetch the voucher to return its number
-        const ref = purchase.invoiceNumber || `RETP-${purchase.id}`;
-        const mainVoucher = await tx.voucher.findFirst({
-          where: { reference: ref, voucherType: 'RETAIL_PURCHASE' },
-          select: { voucherNumber: true }
+      // Link voucher to purchase
+      if (voucher && voucher.id) {
+        await tx.retailPurchase.update({
+          where: { id: purchase.id },
+          data: { voucherId: voucher.id }
         });
-
-        return {
-          ...purchase,
-          voucherNumber: mainVoucher ? mainVoucher.voucherNumber : null
-        };
       }
 
-      return { ...purchase, voucherNumber: null };
+      return {
+        ...purchase,
+        voucherId: voucher ? voucher.id : null,
+        voucherNumber: voucher ? voucher.voucherNumber : null
+      };
     });
 
     res.status(201).json(result);
@@ -338,7 +327,8 @@ exports.getPurchases = async (req, res) => {
             stones: { include: { stone: true } },
             createdBy: true
           }
-        }
+        },
+        voucher: true
       },
       orderBy: [
         { purchaseDate: 'desc' },
@@ -347,28 +337,12 @@ exports.getPurchases = async (req, res) => {
       take: 100 // Limit for performance in SKU selection
     });
 
-    // Fetch and map Voucher Numbers
-    const invoiceNumbers = purchases.map(p => p.invoiceNumber).filter(Boolean);
-    const idReferences = purchases.map(p => `RETP-${p.id}`);
-    const allRefs = [...invoiceNumbers, ...idReferences];
+    const purchasesWithVouchers = purchases.map(p => ({
+      ...p,
+      voucherNumber: p.voucher ? p.voucher.voucherNumber : null
+    }));
 
-    const vouchers = await prisma.voucher.findMany({
-      where: {
-        voucherType: 'RETAIL_PURCHASE',
-        reference: { in: allRefs }
-      },
-      select: { id: true, voucherNumber: true, reference: true }
-    });
-
-    const purchasesWithVouchers = purchases.map(p => {
-      const v = vouchers.find(v => v.reference === p.invoiceNumber) ||
-        vouchers.find(v => v.reference === `RETP-${p.id}`);
-      return {
-        ...p,
-        voucherNumber: v ? v.voucherNumber : null,
-        voucherId: v ? v.id : null
-      };
-    });
+    res.json(purchasesWithVouchers);
 
     res.json(purchasesWithVouchers);
   } catch (error) {
@@ -402,7 +376,8 @@ exports.getPurchaseById = async (req, res) => {
             stones: { include: { stone: true } },
             createdBy: true
           }
-        }
+        },
+        voucher: true
       }
     });
 
@@ -415,22 +390,9 @@ exports.getPurchaseById = async (req, res) => {
       return res.status(403).json({ error: 'Unauthorized source branch' });
     }
 
-    // Fetch Voucher Number
-    const v = await prisma.voucher.findFirst({
-      where: {
-        voucherType: 'RETAIL_PURCHASE',
-        OR: [
-          { reference: purchase.invoiceNumber },
-          { reference: `RETP-${purchase.id}` }
-        ]
-      },
-      select: { id: true, voucherNumber: true }
-    });
-
     res.json({
       ...purchase,
-      voucherNumber: v ? v.voucherNumber : null,
-      voucherId: v ? v.id : null
+      voucherNumber: purchase.voucher ? purchase.voucher.voucherNumber : null
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
