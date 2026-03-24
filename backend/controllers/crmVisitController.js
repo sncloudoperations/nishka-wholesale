@@ -4,12 +4,12 @@ const notificationController = require('./notificationController');
 exports.createVisit = async (req, res) => {
     const { customerId, visitorName, visitorPhone, purpose, assignedTo, staffId, categoryId, notes } = req.body;
     try {
-        // Standardize assignedTo (handle legacy staffId if any)
+        // Standardize assignedTo
         const finalStaffId = assignedTo ? parseInt(assignedTo) : (staffId ? parseInt(staffId) : null);
 
         // Validation: Employee assignment is mandatory
         if (!finalStaffId) {
-            return res.status(400).json({ error: "Please assign an employee" });
+            return res.status(400).json({ error: "Please assign an employee before creating visit" });
         }
 
         // Validation: Identity is mandatory
@@ -18,19 +18,17 @@ exports.createVisit = async (req, res) => {
         }
 
         let finalCustomerId = customerId ? parseInt(customerId) : null;
-        const visitorPhoneRaw = visitorPhone ? visitorPhone.toString().trim() : null;
-        const normalizedPhone = visitorPhoneRaw ? visitorPhoneRaw.replace(/\D/g, '') : null; // Remove all non-digits
+        const rawPhone = visitorPhone ? visitorPhone.toString().trim() : null;
+        const normalizedPhone = rawPhone ? rawPhone.replace(/\D/g, '') : null;
 
-        // Smart Customer Linking: If no customerId but phone is provided, check if customer exists
-        if (!finalCustomerId && visitorPhoneRaw) {
-            // Search for exact match or normalized match
+        // STEP 1: RESOLVE CUSTOMER (Link or Create)
+        if (!finalCustomerId && rawPhone) {
+            // Check if phone exists (Check both raw and normalized)
             const existingCustomer = await prisma.customer.findFirst({
                 where: {
                     OR: [
-                        { phone: visitorPhoneRaw },
-                        { phone: normalizedPhone },
-                        // Also handle case where DB has spaces but we have none
-                        { phone: { contains: normalizedPhone } } 
+                        { phone: rawPhone },
+                        { phone: normalizedPhone }
                     ]
                 }
             });
@@ -38,26 +36,28 @@ exports.createVisit = async (req, res) => {
             if (existingCustomer) {
                 finalCustomerId = existingCustomer.id;
             } else if (visitorName) {
-                // Create new customer if not found
-                // We save it as provided by the user, but we've checked for duplicates
+                // Create new customer in Sales module
                 const newCustomer = await prisma.customer.create({
                     data: {
                         name: visitorName,
-                        phone: visitorPhoneRaw,
+                        phone: rawPhone,
                         branchId: req.user.branchId
                     }
                 });
                 finalCustomerId = newCustomer.id;
             } else {
-                return res.status(400).json({ error: "Customer name is required for new customers" });
+                return res.status(400).json({ error: "Customer name is required for new registration" });
             }
         }
 
+        if (!finalCustomerId) {
+            return res.status(400).json({ error: "Failed to resolve customer link" });
+        }
+
+        // STEP 2: CREATE VISIT (Must have customerId)
         const visit = await prisma.cRMVisit.create({
             data: {
                 customerId: finalCustomerId,
-                visitorName: visitorName || undefined,
-                visitorPhone: normalizedPhone || undefined,
                 purpose,
                 assignedTo: finalStaffId,
                 categoryId: categoryId ? parseInt(categoryId) : null,
@@ -85,7 +85,7 @@ exports.createVisit = async (req, res) => {
                 await notificationController.createNotification(
                     visit.assignedTo,
                     'New Visit Assigned',
-                    `You have been assigned a new visit: ${visit.visitorName || visit.customer?.name} for ${visit.purpose}`,
+                    `You have been assigned a new visit: ${visit.customer?.name} for ${visit.purpose}`,
                     'CRM_VISIT',
                     `/crm/visits`
                 );
@@ -125,10 +125,13 @@ exports.getVisits = async (req, res) => {
 
 exports.updateVisit = async (req, res) => {
     const { id } = req.params;
-    const { customerId, status, purpose, staffId, categoryId, notes, remarks } = req.body;
+    const { customerId, status, purpose, assignedTo, staffId, categoryId, notes, remarks } = req.body;
     try {
         const visitId = parseInt(id);
-        const oldVisit = await prisma.cRMVisit.findUnique({ where: { id: visitId } });
+        const oldVisit = await prisma.cRMVisit.findUnique({ 
+            where: { id: visitId },
+            include: { customer: true }
+        });
 
         if (!oldVisit) return res.status(404).json({ error: 'Visit not found' });
 

@@ -108,8 +108,8 @@ export default function CRMVisits() {
     const handleEdit = (visit) => {
         setForm({
             customerId: visit.customerId || '',
-            visitorName: visit.visitorName || '',
-            visitorPhone: visit.visitorPhone || '',
+            visitorName: visit.visitorName || visit.customer?.name || '',
+            visitorPhone: visit.visitorPhone || visit.customer?.phone || '',
             purpose: visit.purpose || '',
             status: visit.status,
             notes: visit.notes || '',
@@ -290,70 +290,83 @@ export default function CRMVisits() {
                         <div className="p-10 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
                             <div>
                                 <h2 className="text-3xl font-black text-slate-900 italic uppercase tracking-tighter">
-                                    {editingId ? 'Update Prospect' : 'New Visit Log'}
+                                    {editingId ? 'Reassign / Update Visit' : 'New Visit Log'}
                                 </h2>
-                                <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">Visit Information & Assignment</p>
+                                <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mt-1">
+                                    {editingId ? 'Change assignment or status' : 'Visit Information & Assignment'}
+                                </p>
                             </div>
                             <button onClick={() => setShowModal(false)} className="w-12 h-12 rounded-2xl bg-white shadow-lg flex items-center justify-center text-slate-400 hover:text-rose-600 transition-all hover:rotate-90">×</button>
                         </div>
                         <form onSubmit={handleSubmit} className="p-10 space-y-8 overflow-y-auto max-h-[70vh] custom-scrollbar">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                <div className="space-y-6">
-                                    <div>
-                                        <label className="block text-[10px] font-black text-primary uppercase tracking-[0.2em] ml-1 mb-2" style={{ color: theme.primaryColor }}>Link Existing Customer</label>
-                                        <SearchableSelect
-                                            apiEndpoint="/crm/customers/search"
-                                            searchParam="q"
-                                            placeholder="Search by Name or Phone"
-                                            value={form.customerId}
-                                            onChange={(val, opt) => {
-                                                setForm({ 
-                                                    ...form, 
-                                                    customerId: val,
-                                                    // Only keep visitorName/Phone if no customer selected
-                                                    visitorName: val ? '' : (opt ? opt.name : form.visitorName),
-                                                    visitorPhone: val ? '' : (opt ? opt.phone : form.visitorPhone)
-                                                });
-                                            }}
-                                            labelField="label"
-                                            className="w-full"
-                                            valueField="id"
-                                        />
-                                    </div>
-
-                                    {!form.customerId && (
-                                        <div className="space-y-6 animate-in slide-in-from-top-4 duration-300 bg-blue-50/30 p-4 rounded-[1.5rem] border border-blue-100/50">
-                                            <div>
-                                                <label className="block text-[10px] font-black text-blue-500 uppercase tracking-widest ml-1 mb-1">New Visitor Name</label>
-                                                <input 
-                                                    required 
-                                                    className="w-full px-6 py-4 bg-white border border-slate-200 rounded-[1.5rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-sm" 
-                                                    value={form.visitorName} 
-                                                    onChange={e => setForm({ ...form, visitorName: e.target.value })} 
-                                                    placeholder="Enter Full Name" 
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-[10px] font-black text-blue-500 uppercase tracking-widest ml-1 mb-1">New Visitor Phone</label>
-                                                <input 
-                                                    required 
-                                                    className="w-full px-6 py-4 bg-white border border-slate-200 rounded-[1.5rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-sm" 
-                                                    value={form.visitorPhone} 
-                                                    onChange={e => setForm({ ...form, visitorPhone: e.target.value })} 
-                                                    placeholder="Contact Number" 
-                                                />
-                                            </div>
-                                            <p className="text-[9px] font-bold text-blue-400 px-2 leading-tight">* This will create a new customer record in the Sales module.</p>
+                                {editingId ? (
+                                    <div className="col-span-full bg-slate-50 p-6 rounded-[2rem] border border-slate-100 flex items-center justify-between">
+                                        <div>
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-1">Customer / Visitor</label>
+                                            <h4 className="text-xl font-black text-slate-800">{form.visitorName || 'Linked Customer'}</h4>
+                                            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-0.5">{form.visitorPhone}</p>
                                         </div>
-                                    )}
-                                </div>
+                                        <div className="px-4 py-2 bg-white rounded-xl shadow-sm border border-slate-100 text-[10px] font-black uppercase text-slate-400">Locked for Reassignment</div>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-6">
+                                        <div>
+                                            <label className="block text-[10px] font-black text-primary uppercase tracking-[0.2em] ml-1 mb-2" style={{ color: theme.primaryColor }}>Link Existing Customer</label>
+                                            <SearchableSelect
+                                                apiEndpoint="/crm/customers/search"
+                                                searchParam="q"
+                                                placeholder="Search by Name or Phone"
+                                                value={form.customerId}
+                                                onChange={(val, opt) => {
+                                                    setForm({ 
+                                                        ...form, 
+                                                        customerId: val,
+                                                        // Only keep visitorName/Phone if no customer selected
+                                                        visitorName: val ? '' : (opt ? opt.name : form.visitorName),
+                                                        visitorPhone: val ? '' : (opt ? opt.phone : form.visitorPhone)
+                                                    });
+                                                }}
+                                                labelField="label"
+                                                className="w-full"
+                                                valueField="id"
+                                            />
+                                        </div>
 
-                                <div className="space-y-6">
+                                        {!form.customerId && (
+                                            <div className="space-y-6 animate-in slide-in-from-top-4 duration-300 bg-blue-50/30 p-4 rounded-[1.5rem] border border-blue-100/50">
+                                                <div>
+                                                    <label className="block text-[10px] font-black text-blue-500 uppercase tracking-widest ml-1 mb-1">New Visitor Name</label>
+                                                    <input 
+                                                        required 
+                                                        className="w-full px-6 py-4 bg-white border border-slate-200 rounded-[1.5rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-sm" 
+                                                        value={form.visitorName} 
+                                                        onChange={e => setForm({ ...form, visitorName: e.target.value })} 
+                                                        placeholder="Enter Full Name" 
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-[10px] font-black text-blue-500 uppercase tracking-widest ml-1 mb-1">New Visitor Phone</label>
+                                                    <input 
+                                                        required 
+                                                        className="w-full px-6 py-4 bg-white border border-slate-200 rounded-[1.5rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-sm" 
+                                                        value={form.visitorPhone} 
+                                                        onChange={e => setForm({ ...form, visitorPhone: e.target.value })} 
+                                                        placeholder="Contact Number" 
+                                                    />
+                                                </div>
+                                                <p className="text-[9px] font-bold text-blue-400 px-2 leading-tight">* This will create a new customer record in the Sales module.</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                 <div className={editingId ? "grid grid-cols-1 md:grid-cols-2 gap-8 col-span-full w-full" : "space-y-6"}>
                                     <div>
                                         <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2">Requirement Category</label>
                                         <select 
                                             required
-                                            className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[1.5rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700" 
+                                            className="w-full px-6 py-4 bg-slate-100 border border-slate-200 rounded-[1.5rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700" 
                                             value={form.categoryId} 
                                             onChange={e => setForm({ ...form, categoryId: e.target.value })}
                                         >
