@@ -1643,7 +1643,7 @@ export default function BarcodeGeneration() {
                                                                 <div className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mb-2">Weights & Charges</div>
                                                                 <div className="space-y-1 text-xs">
                                                                     <div className="flex justify-between"><span>PLT Wt:</span> <span className="font-bold text-slate-700">{parseFloat(b.platinumWeight || 0).toFixed(3)}g</span></div>
-                                                                    <div className="flex justify-between"><span>Stone Charge:</span> <span className="font-bold text-slate-700">₹{parseFloat(b.stoneCharge || 0).toLocaleString()}</span></div>
+                                                                    <div className="flex justify-between"><span>Stone Charge:</span> <span className="font-bold text-slate-700">₹{parseFloat(b.barcodeStoneValue || 0).toLocaleString()}</span></div>
                                                                     <div className="flex justify-between"><span>Purity (Pure):</span> <span className="font-bold text-emerald-600">
                                                                         {(() => {
                                                                             const nw = parseFloat(b.netWeight || 0);
@@ -1678,9 +1678,12 @@ export default function BarcodeGeneration() {
                                                                 </div>
                                                             </div>
                                                             <div className="border-l border-slate-100 pl-6 bg-slate-50/50 rounded-r-xl flex flex-col justify-center">
-                                                                <div className="text-[9px] text-primary font-black uppercase tracking-widest mb-1">Grand Total</div>
+                                                                <div className="mb-2">
+                                                                    <div className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-0.5">Total Cost</div>
+                                                                    <div className="text-sm font-bold text-slate-700">₹{parseFloat(b.purchaseCost || 0).toLocaleString()}</div>
+                                                                </div>
+                                                                <div className="text-[9px] text-primary font-black uppercase tracking-widest mb-0.5">Grand Total</div>
                                                                 <div className="text-xl font-black text-slate-800">₹{parseFloat(b.grandTotal || 0).toLocaleString()}</div>
-                                                                <div className="text-[9px] text-slate-400 font-bold mt-1">(Base: ₹{parseFloat(b.purchaseCost || 0).toLocaleString()})</div>
                                                             </div>
                                                         </div>
                                                     </td>
