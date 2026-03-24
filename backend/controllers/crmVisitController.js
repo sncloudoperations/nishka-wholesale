@@ -62,14 +62,14 @@ exports.createVisit = async (req, res) => {
                 assignedTo: finalStaffId,
                 categoryId: categoryId ? parseInt(categoryId) : null,
                 notes,
-                status: 'ASSIGNED',
+                status: 'PENDING',
                 branchId: req.user.branchId,
                 counterId: counterId || null,
                 visitDate: visitDate ? new Date(visitDate) : new Date(),
                 logs: {
                     create: {
                         action: 'CREATED',
-                        notes: `Visit logged and assigned to staff ID: ${finalStaffId}`
+                        notes: `Visit logged. Status: PENDING`
                     }
                 }
             },
@@ -177,10 +177,37 @@ exports.updateVisit = async (req, res) => {
 
         const finalStaffId = assignedTo ? parseInt(assignedTo) : (staffId ? parseInt(staffId) : undefined);
 
-        // RULE: Restrict reassignment for COMPLETED or LOST visits
+        // RULE: Restrict reassignment for CONVERTED, COMPLETED or LOST visits
         if (finalStaffId && oldVisit.assignedTo && parseInt(finalStaffId) !== oldVisit.assignedTo) {
-            if (['COMPLETED', 'LOST'].includes(oldVisit.status)) {
-                return res.status(400).json({ error: "Cannot reassign closed visit (COMPLETED or LOST)" });
+            if (['CONVERTED', 'COMPLETED', 'LOST'].includes(oldVisit.status)) {
+                return res.status(400).json({ error: "Cannot reassign closed visit (CONVERTED, COMPLETED or LOST)" });
+            }
+        }
+
+        // RULE: Closed visits are locked for any data updates
+        if (['CONVERTED', 'COMPLETED', 'LOST'].includes(oldVisit.status)) {
+            // Only allow remarks/status update if it's not a reassignment
+            if (finalStaffId && parseInt(finalStaffId) !== oldVisit.assignedTo) {
+                return res.status(400).json({ error: "Visit is closed and locked" });
+            }
+        }
+
+        // RULE: Validate Status Transitions
+        if (status && status !== oldVisit.status) {
+            const validTransitions = {
+                'PENDING': ['ASSIGNED'],
+                'ASSIGNED': ['ACCEPTED', 'PENDING'],
+                'ACCEPTED': ['IN_PROGRESS', 'ASSIGNED'],
+                'IN_PROGRESS': ['CONVERTED', 'LOST', 'ACCEPTED'],
+                'CONVERTED': [],
+                'LOST': [],
+                'COMPLETED': []
+            };
+
+            if (!validTransitions[oldVisit.status]?.includes(status)) {
+                return res.status(400).json({ 
+                    error: `Invalid status transition from ${oldVisit.status} to ${status}` 
+                });
             }
         }
 

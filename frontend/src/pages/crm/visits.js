@@ -161,11 +161,13 @@ export default function CRMVisits() {
     }
 
     const statusColors = {
+        'PENDING': 'bg-slate-50 text-slate-700 border-slate-200',
         'ASSIGNED': 'bg-blue-50 text-blue-700 border-blue-200',
         'ACCEPTED': 'bg-indigo-50 text-indigo-700 border-indigo-200',
         'IN_PROGRESS': 'bg-amber-50 text-amber-700 border-amber-200',
         'CONVERTED': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        'LOST': 'bg-rose-50 text-rose-700 border-rose-200'
+        'LOST': 'bg-rose-50 text-rose-700 border-rose-200',
+        'COMPLETED': 'bg-emerald-50 text-emerald-700 border-emerald-200'
     };
 
     const StatusBadge = ({ status }) => (
@@ -337,31 +339,47 @@ export default function CRMVisits() {
                         </div>
 
                         <div className="flex gap-2 items-center justify-between pt-3 border-t border-slate-100">
-                            <div className="flex gap-1.5">
+                            <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                                {visit.status === 'PENDING' && (
+                                    <button 
+                                        onClick={() => updateStatus(visit.id, 'ASSIGNED')} 
+                                        className="btn px-2.5 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-blue-700 transition shadow-sm whitespace-nowrap"
+                                    >
+                                        <FiUser size={10} className="mr-1" /> Assign Staff
+                                    </button>
+                                )}
                                 {visit.status === 'ASSIGNED' && (
                                     <button 
                                         onClick={() => updateStatus(visit.id, 'ACCEPTED')} 
-                                        className="btn px-2.5 py-1.5 bg-indigo-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-indigo-700 transition shadow-sm"
+                                        className="btn px-2.5 py-1.5 bg-indigo-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-indigo-700 transition shadow-sm whitespace-nowrap"
                                     >
-                                        <FiPlay size={10} /> Accept
+                                        <FiPlay size={10} className="mr-1" /> Accept Visit
                                     </button>
                                 )}
-                                {(visit.status === 'ACCEPTED' || visit.status === 'IN_PROGRESS') && (
+                                {visit.status === 'ACCEPTED' && (
+                                    <button 
+                                        onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
+                                        className="btn px-2.5 py-1.5 bg-amber-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-amber-700 transition shadow-sm whitespace-nowrap"
+                                    >
+                                        <FiActivity size={10} className="mr-1" /> Start Work
+                                    </button>
+                                )}
+                                {visit.status === 'IN_PROGRESS' && (
                                     <>
                                         <button 
                                             onClick={() => updateStatus(visit.id, 'CONVERTED')} 
-                                            className="btn px-2.5 py-1.5 bg-emerald-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-emerald-700 transition shadow-sm"
+                                            className="btn px-2.5 py-1.5 bg-emerald-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-emerald-700 transition shadow-sm whitespace-nowrap"
                                         >
-                                            <FiCheckCircle size={10} /> Win
+                                            <FiCheckCircle size={10} className="mr-1" /> Won / Save
                                         </button>
                                         <button 
                                             onClick={() => {
                                                 setActiveVisitId(visit.id);
                                                 setShowLostModal(true);
                                             }} 
-                                            className="btn px-2.5 py-1.5 bg-rose-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-rose-700 transition shadow-sm"
+                                            className="btn px-2.5 py-1.5 bg-rose-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-rose-700 transition shadow-sm whitespace-nowrap"
                                         >
-                                            <FiXCircle size={10} /> Lost
+                                            <FiXCircle size={10} className="mr-1" /> Mark Lost
                                         </button>
                                     </>
                                 )}
@@ -376,11 +394,11 @@ export default function CRMVisits() {
                                 </button>
                                 <button 
                                     onClick={() => handleEdit(visit)}
-                                    disabled={['COMPLETED', 'LOST'].includes(visit.status)}
-                                    className={`p-1.5 rounded-lg transition border border-transparent ${['COMPLETED', 'LOST'].includes(visit.status) 
+                                    disabled={['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status)}
+                                    className={`p-1.5 rounded-lg transition border border-transparent ${['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) 
                                         ? 'text-slate-200 cursor-not-allowed' 
                                         : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'}`} 
-                                    title={['COMPLETED', 'LOST'].includes(visit.status) ? "Reassignment not allowed after completion or loss" : "Edit / Reassign Visit"}
+                                    title={['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) ? "Cannot reassign a closed visit" : "Edit / Reassign Visit"}
                                 >
                                     <FiCornerUpRight size={14} />
                                 </button>
@@ -407,163 +425,176 @@ export default function CRMVisits() {
                         <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
                             <div>
                                 <h2 className="text-xl font-bold text-slate-800 uppercase">
-                                    {editingId ? 'Modify Visit Log' : 'New Visit Log'}
+                                    {editingId ? 'Reassign Visit' : 'New Visit Log'}
                                 </h2>
                                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
-                                    Master Data Control
+                                    {editingId ? 'Change assigned staff' : 'Master Data Control'}
                                 </p>
                             </div>
                             <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-lg bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-400 hover:text-rose-600 transition-all">×</button>
                         </div>
                         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto max-h-[80vh] custom-scrollbar">
-                            {/* ROW 1: Existing Customer & Visit Date */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="md:col-span-1">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Link Existing Customer</label>
-                                    <SearchableSelect
-                                        apiEndpoint="/crm/customers/search"
-                                        searchParam="q"
-                                        placeholder="Search by Name or Phone"
-                                        value={form.customerId}
-                                        onChange={(val, opt) => {
-                                            setForm({ 
-                                                ...form, 
-                                                customerId: val,
-                                                visitorName: val ? '' : (opt ? opt.name : form.visitorName),
-                                                visitorPhone: val ? '' : (opt ? opt.phone : form.visitorPhone)
-                                            });
-                                        }}
-                                        labelField="label"
-                                        className="w-full"
-                                        valueField="id"
-                                    />
-                                </div>
-                                <div className="md:col-span-1">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Visit Date</label>
-                                    <input
-                                        type="date"
-                                        required
-                                        className="input"
-                                        value={form.visitDate}
-                                        onChange={e => setForm({ ...form, visitDate: e.target.value })}
-                                    />
-                                </div>
-                            </div>
+                            {/* IF REASSIGNING: Show simple view */}
+                            {editingId ? (
+                                <div className="space-y-4 animate-in fade-in duration-300">
+                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Selected Visit</label>
+                                        <h4 className="font-bold text-slate-800">{form.visitorName || 'Linked Customer'}</h4>
+                                        <p className="text-xs text-slate-500">{form.visitorPhone}</p>
+                                    </div>
 
-                            {/* ROW 2: New Visitor Name & Phone (Conditional) */}
-                            {!form.customerId && (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in duration-300">
-                                    <div className="md:col-span-1">
-                                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">New Visitor Name</label>
-                                        <input 
-                                            required 
-                                            className="input" 
-                                            value={form.visitorName} 
-                                            onChange={e => setForm({ ...form, visitorName: e.target.value })} 
-                                            placeholder="Enter Full Name" 
-                                        />
-                                    </div>
-                                    <div className="md:col-span-1">
-                                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">New Visitor Phone</label>
-                                        <input 
-                                            required 
-                                            className="input" 
-                                            value={form.visitorPhone} 
-                                            onChange={e => setForm({ ...form, visitorPhone: e.target.value })} 
-                                            placeholder="Contact Number" 
+                                    <div className="space-y-1">
+                                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Reassign to Sales Staff</label>
+                                        <SearchableSelect
+                                            apiEndpoint="/hrms/employees/search"
+                                            searchParam="q"
+                                            placeholder="Search Staff by Name or Code"
+                                            value={form.assignedTo}
+                                            onChange={(val) => setForm({ ...form, assignedTo: val })}
+                                            labelField="label"
+                                            className="w-full"
+                                            valueField="id"
                                         />
                                     </div>
                                 </div>
+                            ) : (
+                                <>
+                                    {/* ROW 1: Existing Customer & Visit Date */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="md:col-span-1">
+                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Link Existing Customer</label>
+                                            <SearchableSelect
+                                                apiEndpoint="/crm/customers/search"
+                                                searchParam="q"
+                                                placeholder="Search by Name or Phone"
+                                                value={form.customerId}
+                                                onChange={(val, opt) => {
+                                                    setForm({ 
+                                                        ...form, 
+                                                        customerId: val,
+                                                        visitorName: val ? '' : (opt ? opt.name : form.visitorName),
+                                                        visitorPhone: val ? '' : (opt ? opt.phone : form.visitorPhone)
+                                                    });
+                                                }}
+                                                labelField="label"
+                                                className="w-full"
+                                                valueField="id"
+                                            />
+                                        </div>
+                                        <div className="md:col-span-1">
+                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Visit Date</label>
+                                            <input
+                                                type="date"
+                                                required
+                                                className="input"
+                                                value={form.visitDate}
+                                                onChange={e => setForm({ ...form, visitDate: e.target.value })}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* ROW 2: New Visitor Name & Phone */}
+                                    {!form.customerId && (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in duration-300">
+                                            <div className="md:col-span-1">
+                                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">New Visitor Name</label>
+                                                <input 
+                                                    required 
+                                                    className="input" 
+                                                    value={form.visitorName} 
+                                                    onChange={e => setForm({ ...form, visitorName: e.target.value })} 
+                                                    placeholder="Enter Full Name" 
+                                                />
+                                            </div>
+                                            <div className="md:col-span-1">
+                                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">New Visitor Phone</label>
+                                                <input 
+                                                    required 
+                                                    className="input" 
+                                                    value={form.visitorPhone} 
+                                                    onChange={e => setForm({ ...form, visitorPhone: e.target.value })} 
+                                                    placeholder="Contact Number" 
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* ROW 3: Counter & Category */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="md:col-span-1">
+                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Counter</label>
+                                            <select
+                                                required
+                                                className="input"
+                                                value={form.counterId}
+                                                onChange={e => setForm({ ...form, counterId: e.target.value })}
+                                            >
+                                                <option value="">Select Counter</option>
+                                                {counters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                            </select>
+                                        </div>
+                                        <div className="md:col-span-1">
+                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Requirement Category</label>
+                                            <select 
+                                                required
+                                                className="input" 
+                                                value={form.categoryId} 
+                                                onChange={e => setForm({ ...form, categoryId: e.target.value })}
+                                            >
+                                                <option value="">Select Category</option>
+                                                {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    {/* ROW 4: Staff & Purpose */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="md:col-span-1">
+                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Assign to Sales Staff</label>
+                                            <SearchableSelect
+                                                apiEndpoint="/hrms/employees/search"
+                                                searchParam="q"
+                                                placeholder="Search Staff by Name or Code"
+                                                value={form.assignedTo}
+                                                onChange={(val) => setForm({ ...form, assignedTo: val })}
+                                                labelField="label"
+                                                className="w-full"
+                                                valueField="id"
+                                            />
+                                        </div>
+                                        <div className="md:col-span-1">
+                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Purpose / Details</label>
+                                            <input 
+                                                required 
+                                                className="input" 
+                                                value={form.purpose} 
+                                                onChange={e => setForm({ ...form, purpose: e.target.value })} 
+                                                placeholder="e.g. Bangles Purchase" 
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* ROW 5: Notes */}
+                                    <div>
+                                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Internal Notes</label>
+                                        <textarea 
+                                            className="input h-24" 
+                                            value={form.notes} 
+                                            onChange={e => setForm({ ...form, notes: e.target.value })} 
+                                            placeholder="Customer preferences..."
+                                        ></textarea>
+                                    </div>
+                                </>
                             )}
-
-                            {/* ROW 3: Counter & Category */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="md:col-span-1">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Counter</label>
-                                    <select
-                                        required
-                                        className="input"
-                                        value={form.counterId}
-                                        onChange={e => setForm({ ...form, counterId: e.target.value })}
-                                    >
-                                        <option value="">Select Counter</option>
-                                        {counters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                    </select>
-                                </div>
-                                <div className="md:col-span-1">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Requirement Category</label>
-                                    <select 
-                                        required
-                                        className="input" 
-                                        value={form.categoryId} 
-                                        onChange={e => setForm({ ...form, categoryId: e.target.value })}
-                                    >
-                                        <option value="">Select Category</option>
-                                        {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                    </select>
-                                </div>
-                            </div>
-
-                            {/* ROW 4: Staff & Status */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="md:col-span-1">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Assign to Sales Staff</label>
-                                    <SearchableSelect
-                                        apiEndpoint="/hrms/employees/search"
-                                        searchParam="q"
-                                        placeholder="Search Staff by Name or Code"
-                                        value={form.assignedTo}
-                                        onChange={(val) => setForm({ ...form, assignedTo: val })}
-                                        labelField="label"
-                                        className="w-full"
-                                        valueField="id"
-                                    />
-                                </div>
-                                <div className="md:col-span-1">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Initial Status</label>
-                                    <select
-                                        className="input"
-                                        value={form.status}
-                                        onChange={e => setForm({ ...form, status: e.target.value })}
-                                    >
-                                        <option value="ASSIGNED">ASSIGNED</option>
-                                        <option value="ACCEPTED">ACCEPTED</option>
-                                        <option value="IN_PROGRESS">IN_PROGRESS</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            {/* Purpose (Required separately but structured) */}
-                            <div>
-                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Purpose / Requirment Details</label>
-                                <input 
-                                    required 
-                                    className="input" 
-                                    value={form.purpose} 
-                                    onChange={e => setForm({ ...form, purpose: e.target.value })} 
-                                    placeholder="e.g. Bangles Purchase - 22K Gold" 
-                                />
-                            </div>
-
-                            {/* ROW 5: Notes */}
-                            <div>
-                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Internal Notes (Full Width)</label>
-                                <textarea 
-                                    className="input h-24" 
-                                    value={form.notes} 
-                                    onChange={e => setForm({ ...form, notes: e.target.value })} 
-                                    placeholder="Add any specific details or customer preferences..."
-                                ></textarea>
-                            </div>
 
                             <button 
                                 type="submit" 
-                                disabled={!form.assignedTo || (!form.customerId && (!form.visitorName || !form.visitorPhone)) || !form.purpose}
+                                disabled={!form.assignedTo || (!editingId && (!form.customerId && (!form.visitorName || !form.visitorPhone))) || (!editingId && !form.purpose)}
                                 className="w-full btn shadow-lg text-white font-bold py-3 mt-4" 
                                 style={{ backgroundColor: theme.primaryColor }}
                             >
                                 <FiCheckCircle size={18} className="mr-2" /> 
-                                {editingId ? 'Update Visit Log' : 'Save & Assign Visit'}
+                                {editingId ? 'Confirm Reassignment' : 'Save & Assign Visit'}
                             </button>
                         </form>
                     </div>
