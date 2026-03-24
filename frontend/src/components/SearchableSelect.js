@@ -312,7 +312,7 @@ const SearchableSelect = ({
                             </div>
                         )}
                     </div>
-                </div>, document.body
+                </div>, document.fullscreenElement || document.body
             )}
         </div>
     );
