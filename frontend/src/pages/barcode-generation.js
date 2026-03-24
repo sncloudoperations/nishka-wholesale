@@ -75,6 +75,7 @@ export default function BarcodeGeneration() {
     const [showStoneModal, setShowStoneModal] = useState(false);
     const [viewingPlatinum, setViewingPlatinum] = useState(null);
     const [showPlatinumModal, setShowPlatinumModal] = useState(false);
+    const [expandedRows, setExpandedRows] = useState(new Set());
     const grossWeightRef = useRef(null);
 
     const isInitialMount = useRef(true);
@@ -639,6 +640,15 @@ export default function BarcodeGeneration() {
         });
         toast.info(`Editing barcode ${b.barcodeNo}`);
     };
+
+    const toggleRowExpansion = (id) => {
+        setExpandedRows(prev => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    };
     
     const updateDraftField = (id, field, value) => {
         setGeneratedBarcodes(prev => prev.map(b => {
@@ -1158,39 +1168,41 @@ export default function BarcodeGeneration() {
                                     </div>
                                 )}
 
-                                <div className="grid grid-cols-6 gap-3">
+                                <div className="grid grid-cols-6 gap-3 items-end">
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Gross Wt</label>
-                                        <input
-                                            ref={grossWeightRef}
-                                            type="number"
-                                            step="0.001"
-                                            placeholder="0.000"
-                                            className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'grossWeight' ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'}`}
-                                            value={entry.grossWeight}
-                                            onChange={e => setEntry({ ...entry, grossWeight: e.target.value })}
-                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
-                                            onBlur={e => {
-                                                const val = parseFloat(e.target.value);
-                                                if (!isNaN(val)) setEntry({ ...entry, grossWeight: val.toFixed(3) });
-                                            }}
-                                        />
+                                        <div className="relative">
+                                            <input
+                                                ref={grossWeightRef}
+                                                type="number"
+                                                step="0.001"
+                                                placeholder="0.000"
+                                                className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'grossWeight' ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'}`}
+                                                value={entry.grossWeight}
+                                                onChange={e => setEntry({ ...entry, grossWeight: e.target.value })}
+                                                onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
+                                            />
+                                            {scale.isConnected && (
+                                                <button onClick={captureWeight} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary transition-colors"><FiActivity size={10} /></button>
+                                            )}
+                                        </div>
                                     </div>
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Stone Wt</label>
-                                        <input
-                                            type="number"
-                                            step="0.001"
-                                            placeholder="0.000"
-                                            className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'stoneWeight' ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'}`}
-                                            value={entry.stoneWeight}
-                                            onChange={e => setEntry({ ...entry, stoneWeight: e.target.value })}
-                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
-                                            onBlur={e => {
-                                                const val = parseFloat(e.target.value);
-                                                if (!isNaN(val)) setEntry({ ...entry, stoneWeight: val.toFixed(3) });
-                                            }}
-                                        />
+                                        <div className="relative">
+                                            <input
+                                                type="number"
+                                                step="0.001"
+                                                placeholder="0.000"
+                                                className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                value={entry.stoneWeight}
+                                                onChange={e => setEntry({ ...entry, stoneWeight: e.target.value })}
+                                                onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
+                                            />
+                                            {entry.productId && (
+                                                <button className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary transition-colors" onClick={() => setShowStoneModal(true)}><FiPlus size={10} /></button>
+                                            )}
+                                        </div>
                                     </div>
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Stone Chg</label>
@@ -1206,19 +1218,18 @@ export default function BarcodeGeneration() {
                                     </div>
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Plt Wt</label>
-                                        <input
-                                            type="number"
-                                            step="0.001"
-                                            placeholder="0.000"
-                                            className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
-                                            value={entry.platinumWeight}
-                                            onChange={e => setEntry({ ...entry, platinumWeight: e.target.value })}
-                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
-                                            onBlur={e => {
-                                                const val = parseFloat(e.target.value);
-                                                if (!isNaN(val)) setEntry({ ...entry, platinumWeight: val.toFixed(3) });
-                                            }}
-                                        />
+                                        <div className="relative">
+                                            <input
+                                                type="number"
+                                                step="0.001"
+                                                placeholder="0.000"
+                                                className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                value={entry.platinumWeight}
+                                                onChange={e => setEntry({ ...entry, platinumWeight: e.target.value })}
+                                                onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
+                                            />
+                                            <button className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary transition-colors" onClick={() => setShowPlatinumModal(true)}><FiPlus size={10} /></button>
+                                        </div>
                                     </div>
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">HM Chg</label>
@@ -1539,136 +1550,145 @@ export default function BarcodeGeneration() {
                                         <th className="px-3 py-2">BARCODE No</th>
                                         <th className="px-3 py-2">PRODUCT</th>
                                         <th className="px-3 py-2 text-center">QTY</th>
-                                        <th className="px-3 py-2 text-right">GROSS WT</th>
-                                        <th className="px-3 py-2 text-right">STONE WT</th>
-                                        <th className="px-3 py-2 text-right">PLT WT</th>
-                                        <th className="px-3 py-2 text-right">STONE CHG</th>
+                                        <th className="px-3 py-2 text-right">GROSS</th>
+                                        <th className="px-3 py-2 text-right">STONE</th>
                                         <th className="px-3 py-2 text-right">NET WT</th>
                                         <th className="px-3 py-2 text-right">TOUCH</th>
-                                        <th className="px-3 py-2 text-right">COST BREAKDOWN</th>
-                                        <th className="px-3 py-2 text-right">TOTAL COST</th>
-                                        <th className="px-3 py-2 text-right">HM</th>
-                                        <th className="px-3 py-2 text-right">CERT</th>
-                                        <th className="px-3 py-2 text-right">GRAND TOTAL</th>
                                         <th className="px-3 py-2 text-center">STATUS</th>
                                         <th className="px-3 py-2 text-center">ACTION</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {generatedBarcodes.length > 0 ? [...generatedBarcodes].reverse().map((b) => (
-                                        <tr key={b.id} className="transition-all" style={{ backgroundColor: editingId === b.id ? `${theme.primaryColor}08` : (selectedBarcodeIds.includes(b.id) ? '#fffbeb' : 'transparent'), borderLeft: editingId === b.id ? `2px solid ${theme.primaryColor}` : 'none' }}>
-                                            <td className="px-3 py-2">
-                                                <input
-                                                    type="checkbox"
-                                                    className="rounded-full border-slate-300 h-3.5 w-3.5 cursor-pointer appearance-none checked:bg-primary border-2"
-                                                    style={{ accentColor: theme.primaryColor, borderRadius: '50%' }}
-                                                    checked={selectedBarcodeIds.includes(b.id)}
-                                                    onChange={() => {
-                                                        if (selectedBarcodeIds.includes(b.id)) {
-                                                            setSelectedBarcodeIds(selectedBarcodeIds.filter(id => id !== b.id));
-                                                        } else {
-                                                            setSelectedBarcodeIds([...selectedBarcodeIds, b.id]);
-                                                        }
-                                                    }}
-                                                />
-                                            </td>
-                                            <td className="px-3 py-2 font-bold text-slate-900 tracking-wider font-mono text-[10px]">{b.barcodeNo}</td>
-                                            <td className="px-3 py-2 font-semibold text-slate-700 max-w-[200px] truncate leading-tight" title={b.productName}>{b.productName}</td>
-                                            <td className="px-3 py-2 text-center font-bold text-slate-800">{b.quantity}</td>
-                                            <td className="px-3 py-2 text-right font-medium text-slate-600">{parseFloat(b.grossWeight).toFixed(3)}</td>
-                                            <td className="px-3 py-2 text-right font-medium text-slate-600">
-                                                <div className="flex items-center justify-end gap-1.5 group/wt">
-                                                    {parseFloat(b.stoneWeight).toFixed(3)}
-                                                    {b.stones && b.stones.length > 0 && (
-                                                        <button
-                                                            onClick={() => setViewingStones(b.stones)}
-                                                            className="text-slate-300 hover:text-primary transition-colors"
-                                                            title="View Stone Breakdown"
+                                        <React.Fragment key={b.id}>
+                                            <tr className="transition-all hover:bg-slate-50/50" style={{ backgroundColor: editingId === b.id ? `${theme.primaryColor}08` : (selectedBarcodeIds.includes(b.id) ? '#fffbeb' : 'transparent'), borderLeft: editingId === b.id ? `2px solid ${theme.primaryColor}` : 'none' }}>
+                                                <td className="px-3 py-2">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="rounded-full border-slate-300 h-3.5 w-3.5 cursor-pointer appearance-none checked:bg-primary border-2"
+                                                        style={{ accentColor: theme.primaryColor, borderRadius: '50%' }}
+                                                        checked={selectedBarcodeIds.includes(b.id)}
+                                                        onChange={() => {
+                                                            if (selectedBarcodeIds.includes(b.id)) {
+                                                                setSelectedBarcodeIds(selectedBarcodeIds.filter(id => id !== b.id));
+                                                            } else {
+                                                                setSelectedBarcodeIds([...selectedBarcodeIds, b.id]);
+                                                            }
+                                                        }}
+                                                    />
+                                                </td>
+                                                <td className="px-3 py-2 font-bold text-slate-900 tracking-wider font-mono text-[10px]">{b.barcodeNo}</td>
+                                                <td className="px-3 py-2 font-semibold text-slate-700 max-w-[200px] truncate leading-tight" title={b.productName}>{b.productName}</td>
+                                                <td className="px-3 py-2 text-center font-bold text-slate-800">{b.quantity}</td>
+                                                <td className="px-3 py-2 text-right font-medium text-slate-600">{parseFloat(b.grossWeight).toFixed(3)}</td>
+                                                <td className="px-3 py-2 text-right font-medium text-slate-600">
+                                                    <div className="flex items-center justify-end gap-1.5 group/wt">
+                                                        {parseFloat(b.stoneWeight).toFixed(3)}
+                                                        {b.stones && b.stones.length > 0 && (
+                                                            <button
+                                                                onClick={() => setViewingStones(b.stones)}
+                                                                className="text-slate-300 hover:text-primary transition-colors"
+                                                                title="View Stone Breakdown"
+                                                            >
+                                                                <FiInfo size={11} />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                                <td className="px-3 py-2 text-right font-bold text-rose-600">{parseFloat(b.netWeight).toFixed(3)}</td>
+                                                <td className="px-3 py-2 text-right">
+                                                    <div className="text-[10px] font-bold text-slate-700">
+                                                        {(() => {
+                                                            const t = parseFloat(b.touch || 0);
+                                                            return t > 100 ? (t / 10).toFixed(2) : t.toFixed(2);
+                                                        })()}%
+                                                    </div>
+                                                </td>
+                                                <td className="px-3 py-2 text-center">
+                                                    <span className="px-1.5 py-0.5 bg-amber-50 text-amber-600 border border-amber-100 rounded text-[9px] font-bold uppercase tracking-wider">Draft</span>
+                                                </td>
+                                                <td className="px-3 py-2 text-center">
+                                                    <div className="flex justify-center gap-1">
+                                                        <button 
+                                                            className={`p-1.5 rounded-lg transition-all ${expandedRows.has(b.id) ? 'bg-primary/20 text-primary' : 'text-slate-400 hover:text-primary hover:bg-primary/5'}`}
+                                                            onClick={() => toggleRowExpansion(b.id)}
+                                                            title="Toggle Details"
                                                         >
-                                                            <FiInfo size={11} />
+                                                            {expandedRows.has(b.id) ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
                                                         </button>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="px-3 py-2 text-right font-medium text-slate-600">
-                                                <div className="flex items-center justify-end gap-1.5 group/wt">
-                                                    {parseFloat(b.platinumWeight || 0).toFixed(3)}
-                                                    {b.platinum && b.platinum.length > 0 && (
-                                                        <button
-                                                            onClick={() => setViewingPlatinum(b.platinum)}
-                                                            className="text-slate-300 hover:text-primary transition-colors"
-                                                            title="View Platinum Breakdown"
-                                                        >
-                                                            <FiInfo size={11} />
+                                                        <button className={`p-1.5 rounded-lg transition-all ${editingId === b.id ? 'text-white bg-primary shadow-md' : 'text-slate-400 hover:text-primary hover:bg-primary/5'}`} title="Edit Piece" onClick={() => handleEditDraft(b)}>
+                                                            <FiEdit3 size={14} />
                                                         </button>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="px-3 py-2 text-right font-bold text-slate-600">{parseFloat(b.barcodeStoneValue || 0).toFixed(2)}</td>
-                                            <td className="px-3 py-2 text-right font-bold text-rose-600">{parseFloat(b.netWeight).toFixed(3)}</td>
-                                            <td className="px-3 py-2 text-right">
-                                                <div className="text-[10px] font-bold text-slate-700">
-                                                    {(() => {
-                                                        const t = parseFloat(b.touch || 0);
-                                                        return t > 100 ? (t / 10).toFixed(2) : t.toFixed(2);
-                                                    })()}%
-                                                </div>
-                                            </td>
-                                            <td className="px-3 py-2 text-right">
-                                                <div className="text-[8px] font-medium text-slate-400 leading-tight">
-                                                    <div className="flex justify-between gap-2"><span>Metal:</span> <span className="font-bold text-slate-600">₹{parseFloat(b.metalCost || 0).toLocaleString()}</span></div>
-                                                    <div className="flex justify-between gap-2"><span>Making:</span> <span className="font-bold text-slate-600">₹{parseFloat(b.makingCost || 0).toLocaleString()}</span></div>
-                                                    {parseFloat(b.stoneCost || 0) > 0 && <div className="flex justify-between gap-2"><span>Stones:</span> <span className="font-bold text-slate-600">₹{parseFloat(b.stoneCost).toLocaleString()}</span></div>}
-                                                    {parseFloat(b.platinumCost || 0) > 0 && <div className="flex justify-between gap-2"><span>Plt:</span> <span className="font-bold text-slate-600">₹{parseFloat(b.platinumCost).toLocaleString()}</span></div>}
-                                                    {parseFloat(b.otherCost || 0) > 0 && <div className="flex justify-between gap-2"><span>Other:</span> <span className="font-bold text-slate-600">₹{parseFloat(b.otherCost).toLocaleString()}</span></div>}
-                                                </div>
-                                            </td>
-                                            <td className="px-3 py-2 text-right">
-                                                <div className="text-[11px] font-black text-primary">₹{parseFloat(b.purchaseCost).toLocaleString()}</div>
-                                                <div className="text-[8px] text-slate-400 font-bold">
-                                                    ({(() => {
-                                                        const nw = parseFloat(b.netWeight || 0);
-                                                        const t = parseFloat(b.touch || 0);
-                                                        const pure = t > 100 ? (nw * (t / 1000)) : (nw * (t / 100));
-                                                        return pure.toFixed(3);
-                                                    })()}g Pure)
-                                                </div>
-                                            </td>
-                                            <td className="px-3 py-2 text-right">
-                                                <input
-                                                    type="number"
-                                                    className="w-16 h-7 px-1.5 border border-slate-200 rounded text-right font-bold text-[10px] focus:border-primary outline-none transition-all"
-                                                    value={b.hmCharge}
-                                                    onChange={e => updateDraftField(b.id, 'hmCharge', e.target.value)}
-                                                />
-                                            </td>
-                                            <td className="px-3 py-2 text-right">
-                                                <input
-                                                    type="number"
-                                                    className="w-16 h-7 px-1.5 border border-slate-200 rounded text-right font-bold text-[10px] focus:border-primary outline-none transition-all"
-                                                    value={b.certificationCharge}
-                                                    onChange={e => updateDraftField(b.id, 'certificationCharge', e.target.value)}
-                                                />
-                                            </td>
-                                            <td className="px-3 py-2 text-right">
-                                                <div className="text-[11px] font-black text-emerald-600">₹{parseFloat(b.grandTotal || 0).toLocaleString()}</div>
-                                            </td>
-                                            <td className="px-3 py-2 text-center">
-                                                <span className="px-1.5 py-0.5 bg-amber-50 text-amber-600 border border-amber-100 rounded text-[9px] font-bold uppercase tracking-wider">Draft</span>
-                                            </td>
-                                            <td className="px-3 py-2 text-center">
-                                                <div className="flex justify-center gap-1.5">
-                                                    <button className={`p-1.5 rounded-lg transition-all ${editingId === b.id ? 'text-white bg-primary shadow-md' : 'text-slate-400 hover:text-primary hover:bg-primary/5'}`} title="Edit Piece" onClick={() => handleEditDraft(b)}>
-                                                        <FiEdit3 size={14} />
-                                                    </button>
-                                                    <button className="p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all" title="Delete Piece" onClick={() => setGeneratedBarcodes(generatedBarcodes.filter(x => x.id !== b.id))}>
-                                                        <FiTrash size={14} />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
+                                                        <button className="p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all" title="Delete Piece" onClick={() => setGeneratedBarcodes(generatedBarcodes.filter(x => x.id !== b.id))}>
+                                                            <FiTrash size={14} />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {expandedRows.has(b.id) && (
+                                                <tr className="bg-slate-50/50">
+                                                    <td colSpan={10} className="px-6 py-4">
+                                                        <div className="grid grid-cols-4 gap-6 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                                            <div>
+                                                                <div className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mb-2">Cost Breakdown</div>
+                                                                <div className="space-y-1 text-xs">
+                                                                    <div className="flex justify-between"><span>Metal Cost:</span> <span className="font-bold text-slate-700">₹{parseFloat(b.metalCost || 0).toLocaleString()}</span></div>
+                                                                    <div className="flex justify-between"><span>Making Cost:</span> <span className="font-bold text-slate-700">₹{parseFloat(b.makingCost || 0).toLocaleString()}</span></div>
+                                                                    {parseFloat(b.stoneCost || 0) > 0 && <div className="flex justify-between"><span>Stone Cost:</span> <span className="font-bold text-slate-700">₹{parseFloat(b.stoneCost).toLocaleString()}</span></div>}
+                                                                    {parseFloat(b.platinumCost || 0) > 0 && <div className="flex justify-between"><span>Platinum Cost:</span> <span className="font-bold text-slate-700">₹{parseFloat(b.platinumCost).toLocaleString()}</span></div>}
+                                                                    {parseFloat(b.otherCost || 0) > 0 && <div className="flex justify-between"><span>Other Cost:</span> <span className="font-bold text-slate-700">₹{parseFloat(b.otherCost).toLocaleString()}</span></div>}
+                                                                </div>
+                                                            </div>
+                                                            <div className="border-l border-slate-100 pl-6">
+                                                                <div className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mb-2">Weights & Charges</div>
+                                                                <div className="space-y-1 text-xs">
+                                                                    <div className="flex justify-between"><span>PLT Wt:</span> <span className="font-bold text-slate-700">{parseFloat(b.platinumWeight || 0).toFixed(3)}g</span></div>
+                                                                    <div className="flex justify-between"><span>Stone Charge:</span> <span className="font-bold text-slate-700">₹{parseFloat(b.stoneCharge || 0).toLocaleString()}</span></div>
+                                                                    <div className="flex justify-between"><span>Purity (Pure):</span> <span className="font-bold text-emerald-600">
+                                                                        {(() => {
+                                                                            const nw = parseFloat(b.netWeight || 0);
+                                                                            const t = parseFloat(b.touch || 0);
+                                                                            const pure = t > 100 ? (nw * (t / 1000)) : (nw * (t / 100));
+                                                                            return pure.toFixed(3);
+                                                                        })()}g
+                                                                    </span></div>
+                                                                </div>
+                                                            </div>
+                                                            <div className="border-l border-slate-100 pl-6">
+                                                                <div className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mb-2">Additional Charges</div>
+                                                                <div className="space-y-3">
+                                                                    <div className="flex items-center justify-between">
+                                                                        <span className="text-xs text-slate-500">HM Charge:</span>
+                                                                        <input
+                                                                            type="number"
+                                                                            className="w-20 h-8 px-2 border border-slate-200 rounded text-right font-bold text-xs focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none"
+                                                                            value={b.hmCharge}
+                                                                            onChange={e => updateDraftField(b.id, 'hmCharge', e.target.value)}
+                                                                        />
+                                                                    </div>
+                                                                    <div className="flex items-center justify-between">
+                                                                        <span className="text-xs text-slate-500">Cert Charge:</span>
+                                                                        <input
+                                                                            type="number"
+                                                                            className="w-20 h-8 px-2 border border-slate-200 rounded text-right font-bold text-xs focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none"
+                                                                            value={b.certificationCharge}
+                                                                            onChange={e => updateDraftField(b.id, 'certificationCharge', e.target.value)}
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div className="border-l border-slate-100 pl-6 bg-slate-50/50 rounded-r-xl flex flex-col justify-center">
+                                                                <div className="text-[9px] text-primary font-black uppercase tracking-widest mb-1">Grand Total</div>
+                                                                <div className="text-xl font-black text-slate-800">₹{parseFloat(b.grandTotal || 0).toLocaleString()}</div>
+                                                                <div className="text-[9px] text-slate-400 font-bold mt-1">(Base: ₹{parseFloat(b.purchaseCost || 0).toLocaleString()})</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </React.Fragment>
                                     )) : (
-                                        <tr><td colSpan={17} className="p-16 text-center text-slate-400 font-medium tracking-wide">No pieces generated yet. Select a purchase line to begin.</td></tr>
+                                        <tr><td colSpan={10} className="p-16 text-center text-slate-400 font-medium tracking-wide">No pieces generated yet. Select a purchase line to begin.</td></tr>
                                     )}
                                 </tbody>
                             </table>
@@ -1698,6 +1718,19 @@ export default function BarcodeGeneration() {
                                             <div className="bg-white/20 px-3 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white">Net</div>
                                             <div className="px-4 flex items-center text-sm font-black font-mono">{generatedBarcodes.reduce((sum, b) => sum + (parseFloat(b.netWeight) || 0), 0).toFixed(3)}g</div>
                                         </div>
+
+                                        {(() => {
+                                            const totalCarat = generatedBarcodes.reduce((sum, b) => {
+                                                const hasCarats = b.stones?.some(s => s.unit?.toLowerCase() === 'ct');
+                                                return hasCarats ? sum + (parseFloat(b.stoneWeight) || 0) : sum;
+                                            }, 0);
+                                            return totalCarat > 0 ? (
+                                                <div className="flex border border-white/20 rounded overflow-hidden h-10 shadow-inner bg-black/5">
+                                                    <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">Stone</div>
+                                                    <div className="px-4 flex items-center text-sm font-black font-mono">{totalCarat.toFixed(3)} ct</div>
+                                                </div>
+                                            ) : null;
+                                        })()}
 
 
                                     </div>
