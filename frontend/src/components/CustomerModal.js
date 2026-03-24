@@ -315,9 +315,8 @@ const CustomerModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">PAN Number <span className="text-red-500">*</span></label>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">PAN Number</label>
                             <input
-                                required
                                 className="w-full border border-slate-300 rounded-md h-9 px-3 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-mono uppercase"
                                 value={formData.panNumber}
                                 onChange={e => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })}

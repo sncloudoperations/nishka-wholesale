@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Customer" ALTER COLUMN "panNumber" DROP NOT NULL,
+ALTER COLUMN "panNumber" DROP DEFAULT;

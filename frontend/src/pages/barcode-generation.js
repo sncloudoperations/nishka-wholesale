@@ -23,6 +23,7 @@ export default function BarcodeGeneration() {
     const [purchases, setPurchases] = useState([]);
     const [selectedPurchaseId, setSelectedPurchaseId] = useState('');
     const [purchaseDetails, setPurchaseDetails] = useState(null);
+    const [purchaseType, setPurchaseType] = useState('wholesale');
     const [purchaseLines, setPurchaseLines] = useState([]);
     const [selectedLine, setSelectedLine] = useState(null);
     const [selectedBarcodeIds, setSelectedBarcodeIds] = useState([]);
@@ -84,10 +85,11 @@ export default function BarcodeGeneration() {
             const savedSession = localStorage.getItem('sku_gen_session');
             if (savedSession) {
                 try {
-                    const { purchaseId, lineId, barcodes } = JSON.parse(savedSession);
+                    const { purchaseId, lineId, barcodes, purchaseType: savedType } = JSON.parse(savedSession);
                     if (purchaseId) {
                         setSelectedPurchaseId(purchaseId);
-                        await handlePurchaseSelect(purchaseId, lineId);
+                        if (savedType) setPurchaseType(savedType);
+                        await handlePurchaseSelect(purchaseId, lineId, savedType);
                     }
                     if (barcodes) setGeneratedBarcodes(barcodes);
                 } catch (e) {
@@ -181,6 +183,7 @@ export default function BarcodeGeneration() {
         const session = {
             purchaseId: selectedPurchaseId,
             lineId: selectedLine?.id,
+            purchaseType,
             barcodes: generatedBarcodes
         };
         localStorage.setItem('sku_gen_session', JSON.stringify(session));
@@ -238,12 +241,17 @@ export default function BarcodeGeneration() {
         }
     };
 
-    const handlePurchaseSelect = async (id, autoSelectLineId = null) => {
+    const handlePurchaseSelect = async (id, autoSelectLineId = null, typeOverride = null) => {
         if (!id) return;
+
+        // Find type from the list of purchases
+        const p = purchases.find(x => x.id === parseInt(id));
+        const activeType = typeOverride || p?.purchaseType || 'wholesale';
+        setPurchaseType(activeType);
 
         // Unlock previous if changing purchase
         if (selectedLine) {
-            await unlockLine(selectedLine.id);
+            await unlockLine(selectedLine.id, activeType);
         }
 
         setSelectedPurchaseId(id);
@@ -253,9 +261,10 @@ export default function BarcodeGeneration() {
             localStorage.removeItem('sku_gen_session');
         }
         try {
-            const res = await api.get(`/barcodes/purchase-lines/${id}`);
+            const res = await api.get(`/barcodes/purchase-lines/${id}?type=${activeType}`);
             setPurchaseDetails(res.data);
             setPurchaseLines(res.data.lines);
+            if (res.data.purchaseType) setPurchaseType(res.data.purchaseType);
 
             // Auto-restore selected line if valid
             if (autoSelectLineId) {
@@ -270,10 +279,10 @@ export default function BarcodeGeneration() {
         }
     };
 
-    const unlockLine = async (lineId) => {
+    const unlockLine = async (lineId, type = purchaseType) => {
         if (!lineId) return;
         try {
-            await api.post(`/barcodes/unlock-line/${lineId}`);
+            await api.post(`/barcodes/unlock-line/${lineId}?type=${type}`);
         } catch (e) { console.error("Unlock failed", e); }
     };
 
@@ -288,7 +297,7 @@ export default function BarcodeGeneration() {
 
         // Attempt Lock
         try {
-            await api.post(`/barcodes/lock-line/${line.id}`);
+            await api.post(`/barcodes/lock-line/${line.id}?type=${purchaseType}`);
         } catch (err) {
             if (err.response?.status === 409) {
                 // Locked by another
@@ -296,7 +305,7 @@ export default function BarcodeGeneration() {
                 toast.error(`Item is currently locked by ${locker}`);
                 // Refresh lines to update lock status UI
                 if (selectedPurchaseId) {
-                    const res = await api.get(`/barcodes/purchase-lines/${selectedPurchaseId}`);
+                    const res = await api.get(`/barcodes/purchase-lines/${selectedPurchaseId}?type=${purchaseType}`);
                     setPurchaseLines(res.data.lines);
                 }
                 return;
@@ -349,7 +358,7 @@ export default function BarcodeGeneration() {
                 const id = selectedLineRef.current.id;
                 // Use sendBeacon for reliable exit or just fire and forget api
                 // React cleanup is sync, but api is async. 
-                api.post(`/barcodes/unlock-line/${id}`).catch(err => console.error(err));
+                api.post(`/barcodes/unlock-line/${id}?type=${purchaseType}`).catch(err => console.error(err));
             }
         };
     }, []);
@@ -647,6 +656,7 @@ export default function BarcodeGeneration() {
             // 1. Create Drafts on Server first
             const draftRes = await api.post('/barcodes/drafts', {
                 purchaseId: selectedPurchaseId,
+                purchaseType: purchaseType,
                 lineId: selectedLine?.id,
                 barcodes: generatedBarcodes.map(b => ({
                     barcodeNo: b.barcodeNo,

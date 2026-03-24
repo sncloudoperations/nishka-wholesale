@@ -482,6 +482,13 @@ export default function WholesalePurchase() {
     };
   }, { gross: 0, stoneWt: 0, platinumWt: 0, net: 0, metalVal: 0, making: 0, stoneAmt: 0, platinumAmt: 0, otherChg: 0, tds: 0, tax: 0, total: 0 });
 
+  const grandTotal = (() => {
+    const baseTotal = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0);
+    const tdsTotal = rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0);
+    const rOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(baseTotal - tdsTotal) - (baseTotal - tdsTotal));
+    return (baseTotal - tdsTotal + rOff);
+  })();
+
   // Calculation Logic
   useEffect(() => {
     // Basic weight calculation
@@ -1459,12 +1466,7 @@ export default function WholesalePurchase() {
                 <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4 mr-2">
                   <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-white/60 whitespace-nowrap">Net Balance Due</span>
                   <span className="text-xl sm:text-2xl font-bold tracking-tight font-mono leading-none drop-shadow-sm">
-                    ₹{(() => {
-                      const baseTotal = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0);
-                      const tdsTotal = rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0);
-                      const rOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(baseTotal - tdsTotal) - (baseTotal - tdsTotal));
-                      return (baseTotal - tdsTotal + rOff).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                    })()}
+                    ₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
 

@@ -540,9 +540,8 @@ export default function Customers() {
                   </select>
                 </div>
                 <div>
-                  <label className="label">PAN Number <span className="text-red-500">*</span></label>
+                  <label className="label">PAN Number</label>
                   <input
-                    required
                     className="input font-mono uppercase"
                     value={formData.panNumber}
                     onChange={e => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })}

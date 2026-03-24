@@ -341,7 +341,7 @@ model Customer {
   community           String?
   language            String?
   PanLink             String?
-  panNumber           String               @default("")
+  panNumber           String?
   birthday            DateTime?
   weddingDate         DateTime?
   alternatePhone      String?

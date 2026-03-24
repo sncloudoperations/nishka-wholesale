@@ -46,9 +46,7 @@ exports.getCustomers = async (req, res) => {
 exports.createCustomer = async (req, res) => {
   const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language, panNumber, birthday, weddingDate, alternatePhone, whatsappNumber, customerType, preferredCategory, PanLink } = req.body;
   try {
-    if (!panNumber) {
-      return res.status(400).json({ error: "PAN Number is required." });
-    }
+    // panNumber is now optional
 
     const customer = await prisma.customer.create({
       data: {
@@ -107,9 +105,7 @@ exports.updateCustomer = async (req, res) => {
   const { id } = req.params;
   const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language, panNumber, birthday, weddingDate, alternatePhone, whatsappNumber, customerType, preferredCategory, PanLink } = req.body;
   try {
-    if (panNumber === '') {
-      return res.status(400).json({ error: "PAN Number is required." });
-    }
+    // panNumber is now optional
 
     const customer = await prisma.customer.update({
       where: { id: parseInt(id) },

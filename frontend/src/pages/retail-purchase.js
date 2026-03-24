@@ -844,7 +844,12 @@ export default function RetailPurchase() {
     }
   };
 
-  const grandTotal = rows.reduce((acc, row) => acc + (parseFloat(row.totalAmount) || 0), 0);
+  const grandTotal = (() => {
+    const baseTotal = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0);
+    const tdsTotal = rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0);
+    const rOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(baseTotal - tdsTotal) - (baseTotal - tdsTotal));
+    return (baseTotal - tdsTotal + rOff);
+  })();
 
   return (
     <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
@@ -1537,12 +1542,7 @@ export default function RetailPurchase() {
                 <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4 mr-2">
                   <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-white/60 whitespace-nowrap">Net Balance Due</span>
                   <span className="text-xl sm:text-2xl font-bold tracking-tight font-mono leading-none drop-shadow-sm">
-                    ₹{(() => {
-                      const baseTotal = rows.reduce((sum, r) => sum + (parseFloat(r.totalAmount) || 0), 0) + otherCharges.reduce((sum, c) => sum + (parseFloat(c.total) || 0), 0);
-                      const tdsTotal = rows.reduce((sum, r) => sum + (parseFloat(r.tdsAmount) || 0), 0);
-                      const rOff = manualRoundOff !== '' ? parseFloat(manualRoundOff) : (Math.round(baseTotal - tdsTotal) - (baseTotal - tdsTotal));
-                      return (baseTotal - tdsTotal + rOff).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                    })()}
+                    ₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
 

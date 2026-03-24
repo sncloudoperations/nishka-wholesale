@@ -22,27 +22,50 @@ const recordBarcodeHistory = async (tx, barcodeId, action, details, userId) => {
 // Get barcodable lines for a purchase
 exports.getBarcodablePurchaseLines = async (req, res) => {
     const { purchaseId } = req.params;
+    const { type } = req.query; // Optional type hint
 
     try {
-        const purchase = await prisma.purchase.findUnique({
-            where: { id: parseInt(purchaseId) },
-            include: {
-                supplier: true,
-                items: {
-                    include: {
-                        product: {
-                            include: { category: true }
+        let purchase = null;
+        let isRetail = false;
+
+        // 1. Try Wholesale if no type or type is wholesale
+        if (!type || type === 'wholesale') {
+            purchase = await prisma.purchase.findUnique({
+                where: { id: parseInt(purchaseId) },
+                include: {
+                    supplier: true,
+                    items: {
+                        include: {
+                            product: { include: { category: true } },
+                            lockedBy: { select: { id: true, name: true, username: true } },
+                            stones: { include: { stone: true } },
+                            platinum: true
                         },
-                        lockedBy: { // Include user who locked it
-                            select: { id: true, name: true, username: true }
-                        },
-                        stones: { include: { stone: true } },
-                        platinum: true
-                    },
-                    orderBy: { id: 'asc' }
+                        orderBy: { id: 'asc' }
+                    }
                 }
-            }
-        });
+            });
+        }
+
+        // 2. Try Retail if not found and allowed
+        if (!purchase && (!type || type === 'retail')) {
+            purchase = await prisma.retailPurchase.findUnique({
+                where: { id: parseInt(purchaseId) },
+                include: {
+                    supplier: true,
+                    items: {
+                        include: {
+                            product: { include: { category: true } },
+                            lockedBy: { select: { id: true, name: true, username: true } },
+                            stones: { include: { stone: true } },
+                            platinum: true
+                        },
+                        orderBy: { id: 'asc' }
+                    }
+                }
+            });
+            if (purchase) isRetail = true;
+        }
 
         if (!purchase) {
             return res.status(404).json({ error: 'Purchase not found' });
@@ -109,9 +132,10 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
             }));
 
         res.json({
-            purchaseNumber: purchase.invoiceNumber,
+            purchaseNumber: purchase.invoiceNumber || purchase.voucher?.voucherNumber,
             supplierName: purchase.supplier?.name,
             totalQty: purchase.items.reduce((sum, item) => sum + item.quantity, 0),
+            purchaseType: isRetail ? 'retail' : 'wholesale',
             lines: barcodableLines
         });
     } catch (error) {
@@ -154,11 +178,17 @@ exports.getNextBarcodeNumber = async (req, res) => {
 
 // Create Barcode Drafts
 exports.createBarcodeDrafts = async (req, res) => {
-    const { purchaseId, lineId, barcodes } = req.body;
+    const { purchaseId, lineId, barcodes, purchaseType } = req.body;
 
     try {
         // 0. Check for duplicates within this branch
-        const purchase = await prisma.purchase.findUnique({ where: { id: parseInt(purchaseId) }, select: { branchId: true } });
+        let purchase;
+        if (purchaseType === 'retail') {
+            purchase = await prisma.retailPurchase.findUnique({ where: { id: parseInt(purchaseId) }, select: { branchId: true, invoiceNumber: true } });
+        } else {
+            purchase = await prisma.purchase.findUnique({ where: { id: parseInt(purchaseId) }, select: { branchId: true, invoiceNumber: true } });
+        }
+        
         if (!purchase) throw new Error('Purchase not found');
 
         const barcodeNumbers = barcodes.map(b => b.barcodeNo);
@@ -176,9 +206,12 @@ exports.createBarcodeDrafts = async (req, res) => {
         }
 
         const result = await prisma.$transaction(async (tx) => {
-            const line = await tx.purchaseItem.findUnique({
-                where: { id: parseInt(lineId) }
-            });
+            let line;
+            if (purchaseType === 'retail') {
+                line = await tx.retailPurchaseItem.findUnique({ where: { id: parseInt(lineId) } });
+            } else {
+                line = await tx.purchaseItem.findUnique({ where: { id: parseInt(lineId) } });
+            }
 
             if (!line) throw new Error('Purchase line not found');
 
@@ -193,8 +226,10 @@ exports.createBarcodeDrafts = async (req, res) => {
                 const barcode = await tx.barcodeMaster.create({
                     data: {
                         barcodeNo: b.barcodeNo,
-                        purchaseId: parseInt(purchaseId),
-                        purchaseItemId: line.id,
+                        purchaseId: purchaseType !== 'retail' ? parseInt(purchaseId) : null,
+                        purchaseItemId: purchaseType !== 'retail' ? line.id : null,
+                        retailPurchaseId: purchaseType === 'retail' ? parseInt(purchaseId) : null,
+                        retailPurchaseItemId: purchaseType === 'retail' ? line.id : null,
                         productId: b.productId ? parseInt(b.productId) : line.productId,
                         branchId: purchase.branchId, // Scoped to Branch
                         designId: designId,
@@ -283,7 +318,6 @@ exports.addToStock = async (req, res) => {
                 });
 
                 // 2. Reduce Purchase Line Balance
-                // Fix: Use the specific purchaseItemId from the barcode record
                 if (barcode.purchaseItemId) {
                     await tx.purchaseItem.update({
                         where: { id: barcode.purchaseItemId },
@@ -294,14 +328,20 @@ exports.addToStock = async (req, res) => {
                             barcodedWeight: { increment: barcode.netWeight }
                         }
                     });
-                } else {
-                    // Fallback to legacy productId search if purchaseItemId is missing
-                    const purchaseLine = await tx.purchaseItem.findFirst({
-                        where: {
-                            purchaseId: barcode.purchaseId,
-                            productId: barcode.productId
+                } else if (barcode.retailPurchaseItemId) {
+                    await tx.retailPurchaseItem.update({
+                        where: { id: barcode.retailPurchaseItemId },
+                        data: {
+                            barcodedQty: { increment: barcode.quantity || 1 },
+                            barcodedGrossWeight: { increment: barcode.grossWeight },
+                            barcodedStoneWeight: { increment: barcode.stoneWeight },
+                            barcodedWeight: { increment: barcode.netWeight }
                         }
                     });
+                } else {
+                    // Fallback to legacy productId search if purchaseItemId is missing
+                    // Note: This logic might need refinement for retail if no ID is present, 
+                    // but usually modern barcodes have the ID linked.
 
                     if (purchaseLine) {
                         await tx.purchaseItem.update({
@@ -362,40 +402,44 @@ exports.deleteBarcode = async (req, res) => {
 // Lock a Purchase Line for processing
 exports.lockPurchaseLine = async (req, res) => {
     const { id } = req.params;
+    const { type } = req.query; // wholesale or retail
     const userId = req.user.id;
-    const LOCK_TIMEOUT_MINUTES = 60; // Auto-unlock after 60 mins
+    const LOCK_TIMEOUT_MINUTES = 60;
 
     try {
-        const line = await prisma.purchaseItem.findUnique({
-            where: { id: parseInt(id) },
-            include: { lockedBy: true }
-        });
+        let line = null;
+        if (type === 'retail') {
+            line = await prisma.retailPurchaseItem.findUnique({
+                where: { id: parseInt(id) },
+                include: { lockedBy: true }
+            });
+        } else {
+            line = await prisma.purchaseItem.findUnique({
+                where: { id: parseInt(id) },
+                include: { lockedBy: true }
+            });
+        }
 
         if (!line) return res.status(404).json({ error: 'Purchase line not found' });
 
-        // Check if already locked by another user
         if (line.lockedById && line.lockedById !== userId) {
             const lockTime = new Date(line.lockedAt);
             const now = new Date();
             const diffMinutes = (now - lockTime) / 1000 / 60;
-
             if (diffMinutes < LOCK_TIMEOUT_MINUTES) {
                 return res.status(409).json({
                     error: `Item is currently locked by ${line.lockedBy?.name || 'another user'}`,
                     lockedBy: line.lockedBy
                 });
             }
-            // If timeout exceeded, we can steal the lock (fall through)
         }
 
-        // Lock the line
-        await prisma.purchaseItem.update({
-            where: { id: line.id },
-            data: {
-                lockedById: userId,
-                lockedAt: new Date()
-            }
-        });
+        const updateData = { lockedById: userId, lockedAt: new Date() };
+        if (type === 'retail') {
+            await prisma.retailPurchaseItem.update({ where: { id: line.id }, data: updateData });
+        } else {
+            await prisma.purchaseItem.update({ where: { id: line.id }, data: updateData });
+        }
 
         res.json({ message: 'Line locked successfully' });
     } catch (error) {
@@ -406,31 +450,29 @@ exports.lockPurchaseLine = async (req, res) => {
 // Unlock a Purchase Line
 exports.unlockPurchaseLine = async (req, res) => {
     const { id } = req.params;
+    const { type } = req.query;
     const userId = req.user.id;
 
     try {
-        const line = await prisma.purchaseItem.findUnique({
-            where: { id: parseInt(id) }
-        });
+        let line = null;
+        if (type === 'retail') {
+            line = await prisma.retailPurchaseItem.findUnique({ where: { id: parseInt(id) } });
+        } else {
+            line = await prisma.purchaseItem.findUnique({ where: { id: parseInt(id) } });
+        }
 
         if (!line) return res.status(404).json({ error: 'Purchase line not found' });
 
-        // Only allow unlocking if locked by same user (or if forced by admin - simplistic check for now)
         if (line.lockedById && line.lockedById !== userId) {
-            // Optional: Allow unlocking if lock is expired? 
-            // For now, let's just say "You didn't lock this" to be safe, 
-            // but if the frontend calls this on cleanup, we might want to be lenient or silent.
-            // Let's return success if it's already unlocked or locked by someone else to avoid blocking frontend cleanup flow.
             return res.json({ message: 'Line unlocked (or was not locked by you)' });
         }
 
-        await prisma.purchaseItem.update({
-            where: { id: line.id },
-            data: {
-                lockedById: null,
-                lockedAt: null
-            }
-        });
+        const updateData = { lockedById: null, lockedAt: null };
+        if (type === 'retail') {
+            await prisma.retailPurchaseItem.update({ where: { id: line.id }, data: updateData });
+        } else {
+            await prisma.purchaseItem.update({ where: { id: line.id }, data: updateData });
+        }
 
         res.json({ message: 'Line unlocked successfully' });
     } catch (error) {
