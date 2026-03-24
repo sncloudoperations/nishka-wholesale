@@ -428,7 +428,14 @@ exports.searchCustomers = async (req, res) => {
             take: 20
         });
 
-        res.json(customers);
+        const formattedCustomers = customers.map(c => ({
+            id: c.id,
+            name: c.name,
+            phone: c.phone,
+            label: `${c.name} - ${c.phone}`
+        }));
+
+        res.json(formattedCustomers);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

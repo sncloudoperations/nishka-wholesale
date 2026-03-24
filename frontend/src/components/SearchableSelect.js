@@ -89,10 +89,14 @@ const SearchableSelect = ({
     // Handle API Search
     const fetchApiOptions = React.useCallback(async (query = '') => {
         if (!apiEndpoint) return;
+        console.log(`[SearchableSelect] Fetching: ${apiEndpoint}, query: "${query}", searchParam: "${searchParam}"`);
         setLoading(true);
         try {
             const separator = apiEndpoint.includes('?') ? '&' : '?';
-            const res = await api.get(`${apiEndpoint}${separator}${searchParam}=${query}`);
+            const url = `${apiEndpoint}${separator}${searchParam}=${query}`;
+            console.log(`[SearchableSelect] API Call URL: ${url}`);
+            const res = await api.get(url);
+            console.log(`[SearchableSelect] Response Status: ${res.status}, Data Count: ${res.data?.length || 0}`);
             setApiOptions(res.data);
         } catch (error) {
             console.error('SearchableSelect error:', error);

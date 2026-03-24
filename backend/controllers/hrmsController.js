@@ -747,7 +747,14 @@ exports.searchEmployees = async (req, res) => {
             take: 20
         });
 
-        res.json(employees);
+        const formattedEmployees = employees.map(e => ({
+            id: e.id,
+            name: e.name,
+            employeeProfile: e.employeeProfile,
+            label: `${e.name} (${e.employeeProfile?.employeeCode || 'N/A'})`
+        }));
+
+        res.json(formattedEmployees);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

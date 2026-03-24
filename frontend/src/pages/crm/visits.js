@@ -302,7 +302,7 @@ export default function CRMVisits() {
                                     <div>
                                         <label className="block text-[10px] font-black text-primary uppercase tracking-[0.2em] ml-1 mb-2" style={{ color: theme.primaryColor }}>Link Existing Customer</label>
                                         <SearchableSelect
-                                            apiEndpoint="/api/crm/customers/search"
+                                            apiEndpoint="/crm/customers/search"
                                             searchParam="q"
                                             placeholder="Search by Name or Phone"
                                             value={form.customerId}
@@ -314,8 +314,7 @@ export default function CRMVisits() {
                                                     visitorPhone: opt ? opt.phone : form.visitorPhone
                                                 });
                                             }}
-                                            labelField="name"
-                                            subLabelField="phone"
+                                            labelField="label"
                                             className="w-full"
                                             valueField="id"
                                         />
@@ -363,13 +362,12 @@ export default function CRMVisits() {
                                     <div>
                                         <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2">Assign to Sales Staff</label>
                                         <SearchableSelect
-                                            apiEndpoint="/api/hrms/employees/search"
+                                            apiEndpoint="/hrms/employees/search"
                                             searchParam="q"
                                             placeholder="Search Staff by Name or Code"
                                             value={form.assignedTo}
                                             onChange={(val) => setForm({ ...form, assignedTo: val })}
-                                            labelField="name"
-                                            subLabelField="employeeProfile.employeeCode"
+                                            labelField="label"
                                             className="w-full"
                                             valueField="id"
                                         />
