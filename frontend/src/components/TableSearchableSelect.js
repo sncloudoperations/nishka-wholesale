@@ -1,5 +1,6 @@
 import React from 'react';
 import { FiSearch, FiChevronDown, FiX, FiLoader } from 'react-icons/fi';
+import { createPortal } from 'react-dom';
 import api from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -109,7 +110,7 @@ const TableSearchableSelect = ({
     };
 
     const updateDropdownPosition = React.useCallback(() => {
-        if (isOpen && (variant === 'grid' || fixed) && wrapperRef.current) {
+        if (isOpen && wrapperRef.current) {
             const rect = wrapperRef.current.getBoundingClientRect();
             setDropdownPosition(prev => {
                 // Use Math.round to avoid sub-pixel jitter during scrolling
@@ -123,7 +124,7 @@ const TableSearchableSelect = ({
                 return { top, left, width };
             });
         }
-    }, [isOpen, variant, fixed]);
+    }, [isOpen]);
 
     React.useEffect(() => {
         const handleClickOutside = (event) => {
@@ -200,11 +201,11 @@ const TableSearchableSelect = ({
                 {variant !== 'grid' && <FiChevronDown className={`ml-2 flex-shrink-0 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} size={variant === 'compact' ? 14 : 16} />}
             </div>
 
-            {isOpen && (
+            {isOpen && typeof document !== 'undefined' && createPortal(
                 <div
                     ref={dropdownRef}
-                    className={`${(variant === 'grid' || fixed) ? 'fixed' : 'absolute'} z-[99999] ${(variant === 'grid' || fixed) ? '' : 'top-full left-0'} w-full bg-white border border-slate-200 shadow-2xl rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
-                    style={(variant === 'grid' || fixed) ? {
+                    className={`fixed z-[99999] w-full bg-white border border-slate-200 shadow-2xl rounded-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
+                    style={{
                         top: `${dropdownPosition.top + 2}px`,
                         left: `${dropdownPosition.left}px`,
                         width: dropdownWidth === 'auto' ? `${dropdownPosition.width}px` : `${Math.max(dropdownPosition.width, parseInt(dropdownWidth))}px`,
@@ -214,10 +215,6 @@ const TableSearchableSelect = ({
                         border: '1px solid #e2e8f0',
                         opacity: 1,
                         visibility: 'visible',
-                        pointerEvents: 'auto'
-                    } : {
-                        width: dropdownWidth === 'auto' ? '100%' : dropdownWidth,
-                        maxWidth: 'calc(100vw - 20px)',
                         pointerEvents: 'auto'
                     }}
                 >
@@ -292,7 +289,7 @@ const TableSearchableSelect = ({
                             </div>
                         )}
                     </div>
-                </div>
+                </div>, document.body
             )}
         </div>
     );
