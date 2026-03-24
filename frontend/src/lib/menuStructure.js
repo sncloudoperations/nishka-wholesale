@@ -60,21 +60,56 @@ export const MENU_STRUCTURE = [
   {
     title: 'CRM',
     icon: FiTarget,
-    items: [
-      { name: 'CRM Dashboard', icon: FiBarChart2, path: '/crm' },
-      { name: 'Deals Pipeline', icon: FiBriefcase, path: '/crm/deals' },
-      { name: 'Stage Master', icon: FiSettings, path: '/crm/stages' },
-      { name: 'Leads', icon: FiUsers, path: '/crm/leads' },
-      { name: 'Customer Intelligence (360)', icon: FiActivity, path: '/crm/customer-360' },
-      { name: 'Interaction Logs', icon: FiMessageSquare, path: '/crm/interactions' },
-      { name: 'Reminder Center', icon: FiBell, path: '/crm/reminders' },
-      { name: 'Customer Segmentation', icon: FiTarget, path: '/crm/segmentation' },
-      { name: 'Campaign Manager', icon: FiPackage, path: '/crm/campaigns' },
-      { name: 'Sales Performance', icon: FiTrendingUp, path: '/crm/performance' },
-      { name: 'CRM Analytics', icon: TbChartInfographic, path: '/crm/analytics' },
-      { name: 'Customer Feed', icon: FiMessageSquare, path: '/crm/feedback' },
-      { name: 'Tasks', icon: FiCheckCircle, path: '/crm/tasks' },
-      { name: 'Visit Management', icon: FiMapPin, path: '/crm/visits' },
+    subGroups: [
+      {
+        name: 'DASHBOARD', icon: FiGrid,
+        items: [
+          { name: 'CRM Dashboard', icon: FiBarChart2, path: '/crm' },
+        ]
+      },
+      {
+        name: 'SALES PIPELINE', icon: FiTrendingUp,
+        items: [
+          { name: 'Leads', icon: FiUsers, path: '/crm/leads' },
+          { name: 'Deals Pipeline', icon: FiBriefcase, path: '/crm/deals' },
+          { name: 'Stage Master', icon: FiSettings, path: '/crm/stages' },
+        ]
+      },
+      {
+        name: 'CUSTOMER MANAGEMENT', icon: FiUsers,
+        items: [
+          { name: 'Customer Intelligence (360)', icon: FiActivity, path: '/crm/customer-360' },
+          { name: 'Interaction Logs', icon: FiMessageSquare, path: '/crm/interactions' },
+          { name: 'Customer Segmentation', icon: FiTarget, path: '/crm/segmentation' },
+        ]
+      },
+      {
+        name: 'ENGAGEMENT', icon: FiZap,
+        items: [
+          { name: 'Reminder Center', icon: FiBell, path: '/crm/reminders' },
+          { name: 'Campaign Manager', icon: FiPackage, path: '/crm/campaigns' },
+        ]
+      },
+      {
+        name: 'PERFORMANCE & ANALYTICS', icon: TbChartInfographic,
+        items: [
+          { name: 'Sales Performance', icon: FiTrendingUp, path: '/crm/performance' },
+          { name: 'CRM Analytics', icon: TbChartInfographic, path: '/crm/analytics' },
+        ]
+      },
+      {
+        name: 'ACTIVITY', icon: FiActivity,
+        items: [
+          { name: 'Customer Feed', icon: FiMessageSquare, path: '/crm/feedback' },
+          { name: 'Tasks', icon: FiCheckCircle, path: '/crm/tasks' },
+        ]
+      },
+      {
+        name: 'VISITS', icon: FiMapPin,
+        items: [
+          { name: 'Visit Management', icon: FiMapPin, path: '/crm/visits' },
+        ]
+      }
     ]
   },
   {
