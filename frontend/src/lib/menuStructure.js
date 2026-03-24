@@ -241,6 +241,7 @@ export const MENU_STRUCTURE = [
         items: [
           { name: 'Company Profile', icon: FiSettings, path: '/company' },
           { name: 'Branches', icon: FiHome, path: '/branches' },
+          { name: 'Counter Master', icon: FiLayers, path: '/master/counter' },
           { name: 'Users', icon: FiUsers, path: '/users' },
           { name: 'State Master', icon: FiArrowUpRight, path: '/master/states' },
         ]

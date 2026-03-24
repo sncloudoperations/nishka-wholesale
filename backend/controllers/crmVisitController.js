@@ -2,7 +2,7 @@ const prisma = require('../utils/prismaClient');
 const notificationController = require('./notificationController');
 
 exports.createVisit = async (req, res) => {
-    const { customerId, visitorName, visitorPhone, purpose, assignedTo, staffId, categoryId, notes } = req.body;
+    const { customerId, visitorName, visitorPhone, purpose, assignedTo, staffId, categoryId, notes, counterId, visitDate } = req.body;
     try {
         // Standardize assignedTo
         const finalStaffId = assignedTo ? parseInt(assignedTo) : (staffId ? parseInt(staffId) : null);
@@ -64,6 +64,8 @@ exports.createVisit = async (req, res) => {
                 notes,
                 status: 'ASSIGNED',
                 branchId: req.user.branchId,
+                counterId: counterId || null,
+                visitDate: visitDate ? new Date(visitDate) : new Date(),
                 logs: {
                     create: {
                         action: 'CREATED',
@@ -75,6 +77,7 @@ exports.createVisit = async (req, res) => {
                 customer: true,
                 assignedUser: true,
                 category: true,
+                counter: true,
                 logs: true
             }
         });
@@ -102,10 +105,46 @@ exports.createVisit = async (req, res) => {
 };
 
 exports.getVisits = async (req, res) => {
+    const { fromDate, toDate, employeeId, status, counterId, customerSearch, visitType } = req.query;
     try {
         const where = {};
         if (req.user.role !== 'admin' && req.user.branchId) {
             where.branchId = req.user.branchId;
+        }
+
+        if (fromDate || toDate) {
+            where.visitDate = {};
+            if (fromDate) where.visitDate.gte = new Date(fromDate);
+            if (toDate) {
+                const end = new Date(toDate);
+                end.setHours(23, 59, 59, 999);
+                where.visitDate.lte = end;
+            }
+        }
+
+        if (employeeId) {
+            where.assignedTo = parseInt(employeeId);
+        }
+
+        if (status) {
+            where.status = status;
+        }
+
+        if (counterId) {
+            where.counterId = counterId;
+        }
+
+        if (customerSearch) {
+            where.OR = [
+                { visitorName: { contains: customerSearch, mode: 'insensitive' } },
+                { visitorPhone: { contains: customerSearch } },
+                { customer: { name: { contains: customerSearch, mode: 'insensitive' } } },
+                { customer: { phone: { contains: customerSearch } } }
+            ];
+        }
+
+        if (visitType) {
+            where.purpose = { contains: visitType, mode: 'insensitive' };
         }
 
         const visits = await prisma.cRMVisit.findMany({
@@ -113,9 +152,10 @@ exports.getVisits = async (req, res) => {
             include: {
                 customer: { select: { name: true, phone: true } },
                 assignedUser: { select: { id: true, name: true, username: true } },
-                category: { select: { id: true, name: true } }
+                category: { select: { id: true, name: true } },
+                counter: { select: { id: true, name: true } }
             },
-            orderBy: { createdAt: 'desc' }
+            orderBy: { visitDate: 'desc' }
         });
         res.json(visits);
     } catch (error) {
@@ -125,17 +165,24 @@ exports.getVisits = async (req, res) => {
 
 exports.updateVisit = async (req, res) => {
     const { id } = req.params;
-    const { customerId, status, purpose, assignedTo, staffId, categoryId, notes, remarks } = req.body;
+    const { customerId, status, purpose, assignedTo, staffId, categoryId, notes, remarks, counterId, visitDate } = req.body;
     try {
         const visitId = parseInt(id);
-        const oldVisit = await prisma.cRMVisit.findUnique({ 
+        const oldVisit = await prisma.cRMVisit.findUnique({
             where: { id: visitId },
-            include: { customer: true }
+            include: { customer: true, assignedUser: true }
         });
 
         if (!oldVisit) return res.status(404).json({ error: 'Visit not found' });
 
         const finalStaffId = assignedTo ? parseInt(assignedTo) : (staffId ? parseInt(staffId) : undefined);
+
+        // RULE: Restrict reassignment for COMPLETED or LOST visits
+        if (finalStaffId && oldVisit.assignedTo && parseInt(finalStaffId) !== oldVisit.assignedTo) {
+            if (['COMPLETED', 'LOST'].includes(oldVisit.status)) {
+                return res.status(400).json({ error: "Cannot reassign closed visit (COMPLETED or LOST)" });
+            }
+        }
 
         const updateData = {
             customerId: customerId ? parseInt(customerId) : undefined,
@@ -144,12 +191,15 @@ exports.updateVisit = async (req, res) => {
             assignedTo: finalStaffId,
             categoryId: categoryId ? parseInt(categoryId) : undefined,
             notes,
-            remarks
+            remarks,
+            counterId: counterId !== undefined ? counterId : undefined,
+            visitDate: visitDate ? new Date(visitDate) : undefined
         };
 
         const visit = await prisma.cRMVisit.update({
             where: { id: visitId },
-            data: updateData
+            data: updateData,
+            include: { counter: true, assignedUser: true, customer: true }
         });
 
         // Log significant changes
@@ -166,11 +216,17 @@ exports.updateVisit = async (req, res) => {
         }
 
         if (finalStaffId && parseInt(finalStaffId) !== oldVisit.assignedTo) {
+            const newUser = await prisma.user.findUnique({ where: { id: parseInt(finalStaffId) } });
+            const oldUserName = oldVisit.assignedUser?.name || `user ID ${oldVisit.assignedTo}`;
+            const newUserName = newUser?.name || `user ID ${finalStaffId}`;
+
             await prisma.cRMVisitLog.create({
                 data: {
                     visitId,
                     action: 'REASSIGNED',
-                    notes: `Reassigned from user ID ${oldVisit.assignedTo} to ${finalStaffId}`
+                    from: oldUserName,
+                    to: newUserName,
+                    notes: `Reassigned from ${oldUserName} to ${newUserName}`
                 }
             });
 
@@ -179,11 +235,11 @@ exports.updateVisit = async (req, res) => {
                 await notificationController.createNotification(
                     parseInt(finalStaffId),
                     'Visit Reassigned to You',
-                    `A visit has been reassigned to you: ${visit.visitorName || 'Customer'}`,
+                    `A visit has been reassigned to you: ${visit.customer?.name || visit.visitorName || 'Customer'}`,
                     'CRM_VISIT',
                     `/crm/visits`
                 );
-            } catch (notifyErr) {}
+            } catch (notifyErr) { }
         }
 
         res.json(visit);

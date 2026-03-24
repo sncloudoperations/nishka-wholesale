@@ -197,6 +197,7 @@ model Branch {
   voucherOtpRequests        VoucherOtpRequest[]
   crmVisits                 CRMVisit[]
   crmInteractions           CRMInteraction[]
+  counters                  Counter[]
 }
 
 model CalculationProfile {
@@ -3649,6 +3650,8 @@ model CRMVisit {
   assignedTo    Int?
   categoryId    Int?
   branchId      Int
+  counterId     String?
+  visitDate     DateTime @default(now())
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -3656,11 +3659,23 @@ model CRMVisit {
   assignedUser User?     @relation("VisitedStaff", fields: [assignedTo], references: [id])
   category     Category? @relation(fields: [categoryId], references: [id])
   branch       Branch    @relation(fields: [branchId], references: [id])
+  counter      Counter?  @relation(fields: [counterId], references: [id])
   tasks        CRMTask[]
   logs         CRMVisitLog[]
 
   @@index([customerId])
   @@index([branchId])
+}
+
+model Counter {
+  id        String   @id @default(cuid())
+  name      String
+  code      String?
+  branchId  Int?
+  createdAt DateTime @default(now())
+
+  branch    Branch?  @relation(fields: [branchId], references: [id])
+  crmVisits CRMVisit[]
 }
 
 model CRMVisitLog {
