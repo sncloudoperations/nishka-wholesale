@@ -11,10 +11,27 @@ export default function Customer360() {
     const { theme } = useTheme();
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [showInteractionModal, setShowInteractionModal] = useState(false);
+    const [staff, setStaff] = useState([]);
+    const [interactionForm, setInteractionForm] = useState({
+        type: 'CALL',
+        notes: '',
+        staffId: ''
+    });
 
     useEffect(() => {
-        if (id) fetchCustomerData();
+        if (id) {
+            fetchCustomerData();
+            fetchStaff();
+        }
     }, [id]);
+
+    const fetchStaff = async () => {
+        try {
+            const res = await api.get('/users');
+            setStaff(res.data);
+        } catch (err) { console.error(err); }
+    };
 
     const fetchCustomerData = async () => {
         try {
@@ -24,6 +41,23 @@ export default function Customer360() {
             console.error(err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleLogInteraction = async (e) => {
+        e.preventDefault();
+        try {
+            await api.post('/crm/interactions', {
+                ...interactionForm,
+                customerId: parseInt(id),
+                staffId: parseInt(interactionForm.staffId)
+            });
+            import('react-toastify').then(({ toast }) => toast.success('Interaction logged'));
+            setShowInteractionModal(false);
+            setInteractionForm({ type: 'CALL', notes: '', staffId: '' });
+            fetchCustomerData(); // Refresh history
+        } catch (err) {
+            import('react-toastify').then(({ toast }) => toast.error('Failed to log interaction'));
         }
     };
 
@@ -66,6 +100,15 @@ export default function Customer360() {
                             </p>
                         </div>
                     </div>
+                </div>
+                <div className="mt-8 flex justify-end">
+                    <button 
+                        onClick={() => setShowInteractionModal(true)}
+                        className="px-6 py-3 bg-slate-900 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-primary transition-all shadow-xl shadow-slate-900/10 active:scale-95 flex items-center gap-2"
+                        style={{ backgroundColor: theme.primaryColor }}
+                    >
+                        <FiMessageSquare /> Quick Log Interaction
+                    </button>
                 </div>
             </div>
 
@@ -189,6 +232,76 @@ export default function Customer360() {
                     </div>
                 </div>
             </div>
+
+            {/* Interaction Modal */}
+            {showInteractionModal && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+                    <motion.div 
+                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100"
+                    >
+                        <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                            <div>
+                                <h2 className="text-2xl font-black text-slate-900 tracking-tight">Log Interaction</h2>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Record contact with {customer.name}</p>
+                            </div>
+                            <button onClick={() => setShowInteractionModal(false)} className="text-slate-400 font-black">X</button>
+                        </div>
+                        
+                        <form onSubmit={handleLogInteraction} className="p-8 space-y-6">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Channel</label>
+                                    <select 
+                                        required 
+                                        className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700"
+                                        value={interactionForm.type}
+                                        onChange={e => setInteractionForm({ ...interactionForm, type: e.target.value })}
+                                    >
+                                        <option value="CALL">Call</option>
+                                        <option value="EMAIL">Email</option>
+                                        <option value="WHATSAPP">WhatsApp</option>
+                                        <option value="VISIT">Store Visit</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Logged By</label>
+                                    <select 
+                                        required 
+                                        className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700"
+                                        value={interactionForm.staffId}
+                                        onChange={e => setInteractionForm({ ...interactionForm, staffId: e.target.value })}
+                                    >
+                                        <option value="">Select Staff</option>
+                                        {staff.map(s => (
+                                            <option key={s.id} value={s.id}>{s.name || s.username}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Notes</label>
+                                <textarea 
+                                    required 
+                                    className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 h-32"
+                                    value={interactionForm.notes}
+                                    onChange={e => setInteractionForm({ ...interactionForm, notes: e.target.value })}
+                                ></textarea>
+                            </div>
+
+                            <button 
+                                type="submit" 
+                                className="w-full py-5 text-white rounded-2xl font-black uppercase text-xs tracking-[0.3em]"
+                                style={{ backgroundColor: theme.primaryColor }}
+                            >
+                                Save Log
+                            </button>
+                        </form>
+                    </motion.div>
+                </div>
+            )}
         </div>
     );
 }

@@ -9,6 +9,16 @@ export default function CustomerSegmentation() {
     const { theme } = useTheme();
     const [segments, setSegments] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [showModal, setShowModal] = useState(false);
+    const [form, setForm] = useState({
+        name: '',
+        description: '',
+        criteria: {
+            minPurchase: '',
+            minVisits: '',
+            customerType: ''
+        }
+    });
 
     useEffect(() => {
         fetchSegments();
@@ -22,6 +32,19 @@ export default function CustomerSegmentation() {
             toast.error('Failed to fetch segments');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            await api.post('/crm/segments', form);
+            toast.success('Segment defined successfully');
+            setShowModal(false);
+            setForm({ name: '', description: '', criteria: { minPurchase: '', minVisits: '', customerType: '' } });
+            fetchSegments();
+        } catch (err) {
+            toast.error('Failed to create segment');
         }
     };
 
@@ -43,7 +66,10 @@ export default function CustomerSegmentation() {
                     </p>
                 </div>
                 
-                <button className="flex items-center gap-3 px-8 py-4 bg-indigo-600 shadow-xl shadow-indigo-200 text-white rounded-[1.5rem] font-black uppercase text-[10px] tracking-widest hover:bg-indigo-700 transition-all hover:scale-105 active:scale-95">
+                <button 
+                    onClick={() => setShowModal(true)}
+                    className="flex items-center gap-3 px-8 py-4 bg-indigo-600 shadow-xl shadow-indigo-200 text-white rounded-[1.5rem] font-black uppercase text-[10px] tracking-widest hover:bg-indigo-700 transition-all hover:scale-105 active:scale-95"
+                >
                     <FiLayers /> Define New Segment
                 </button>
             </header>
@@ -142,6 +168,103 @@ export default function CustomerSegmentation() {
                     </div>
                 </div>
             </div>
+
+            {/* Modal */}
+            <AnimatePresence>
+                {showModal && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+                        <motion.div 
+                            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                            className="bg-white rounded-[3rem] shadow-2xl w-full max-w-xl overflow-hidden border border-slate-100"
+                        >
+                            <div className="p-10 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                                <div>
+                                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">Define Segment</h2>
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Create a dynamic customer cohort</p>
+                                </div>
+                                <button onClick={() => setShowModal(false)} className="w-12 h-12 rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-500 transition-all shadow-sm font-black text-sm">
+                                    X
+                                </button>
+                            </div>
+                            
+                            <form onSubmit={handleSubmit} className="p-10 space-y-8 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="space-y-6">
+                                        <div>
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Segment Name</label>
+                                            <input 
+                                                required 
+                                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/5 transition-all"
+                                                placeholder="e.g. High Value Shoppers"
+                                                value={form.name}
+                                                onChange={e => setForm({ ...form, name: e.target.value })}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Description</label>
+                                            <textarea 
+                                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 h-24"
+                                                placeholder="Describe the purpose of this segment..."
+                                                value={form.description}
+                                                onChange={e => setForm({ ...form, description: e.target.value })}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-indigo-50/30 rounded-[2rem] p-6 border border-indigo-100/50 space-y-6">
+                                        <h3 className="text-indigo-600 font-black text-[10px] uppercase tracking-[0.3em] flex items-center gap-2">
+                                            <FiFilter /> Filter Criteria
+                                        </h3>
+                                        
+                                        <div>
+                                            <label className="text-[9px] font-black text-slate-400 uppercase mb-2 block">Min Purchase Value (₹)</label>
+                                            <input 
+                                                type="number"
+                                                className="w-full bg-white border border-indigo-100 rounded-xl p-3 font-bold text-slate-700 text-sm"
+                                                value={form.criteria.minPurchase}
+                                                onChange={e => setForm({ ...form, criteria: { ...form.criteria, minPurchase: e.target.value } })}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="text-[9px] font-black text-slate-400 uppercase mb-2 block">Min Visit Frequency</label>
+                                            <input 
+                                                type="number"
+                                                className="w-full bg-white border border-indigo-100 rounded-xl p-3 font-bold text-slate-700 text-sm"
+                                                value={form.criteria.minVisits}
+                                                onChange={e => setForm({ ...form, criteria: { ...form.criteria, minVisits: e.target.value } })}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="text-[9px] font-black text-slate-400 uppercase mb-2 block">Customer Type</label>
+                                            <select 
+                                                className="w-full bg-white border border-indigo-100 rounded-xl p-3 font-bold text-slate-700 text-sm"
+                                                value={form.criteria.customerType}
+                                                onChange={e => setForm({ ...form, criteria: { ...form.criteria, customerType: e.target.value } })}
+                                            >
+                                                <option value="">Any Type</option>
+                                                <option value="REGULAR">Regular</option>
+                                                <option value="VIP">VIP</option>
+                                                <option value="WHOLESALE">Wholesale</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button 
+                                    type="submit" 
+                                    className="w-full py-6 bg-indigo-600 text-white rounded-[1.5rem] font-black uppercase text-xs tracking-[0.3em] shadow-2xl shadow-indigo-200 hover:bg-indigo-700 transition-all active:scale-95"
+                                >
+                                    Generate behavioral cohort
+                                </button>
+                            </form>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }

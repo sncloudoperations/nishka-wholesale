@@ -63,7 +63,10 @@ export default function BarcodeGeneration() {
         mcPerGram: 0,
         pieceRate: 0,
         mrp: 0,
-        isMrpTaxInclusive: true
+        isMrpTaxInclusive: true,
+        hmCharge: 0,
+        certificationCharge: 0,
+        grandTotal: 0
     });
     const [showPricingSection, setShowPricingSection] = useState(false);
     const [showModelCard, setShowModelCard] = useState(false);
@@ -489,12 +492,18 @@ export default function BarcodeGeneration() {
         const platinumCost = (entry.platinum || []).reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
 
         const skuPurchaseCost = metalCost + makingCost + otherCost + stoneCost + platinumCost;
+        const hmCharge = parseFloat(entry.hmCharge) || 0;
+        const certCharge = parseFloat(entry.certificationCharge) || 0;
+        const grandTotal = skuPurchaseCost + hmCharge + certCharge;
 
         const newBarcode = {
             ...entry,
             id: editingId || Date.now(), // Use existing ID if editing
             tempLineId: selectedLine.id,
             purchaseCost: skuPurchaseCost.toFixed(2),
+            hmCharge: hmCharge.toFixed(2),
+            certificationCharge: certCharge.toFixed(2),
+            grandTotal: grandTotal.toFixed(2),
             metalCost: metalCost.toFixed(2),
             makingCost: makingCost.toFixed(2),
             otherCost: otherCost.toFixed(2),
@@ -563,7 +572,10 @@ export default function BarcodeGeneration() {
             })),
             platinumWeight: 0,
             platinum: [],
-            priceSpec: selectedLine?.priceSpec || ''
+            priceSpec: selectedLine?.priceSpec || '',
+            hmCharge: 0,
+            certificationCharge: 0,
+            grandTotal: 0
             // Keep mcPercent, mcPerGram, pieceRate, mrp from previous entry
         }));
 
@@ -620,9 +632,27 @@ export default function BarcodeGeneration() {
             mrp: b.mrp || 0,
             stoneCharge: b.stoneCharge || 0,
             barcodeStoneValue: b.barcodeStoneValue || 0,
-            isMrpTaxInclusive: b.isMrpTaxInclusive !== undefined ? b.isMrpTaxInclusive : true
+            isMrpTaxInclusive: b.isMrpTaxInclusive !== undefined ? b.isMrpTaxInclusive : true,
+            hmCharge: b.hmCharge || 0,
+            certificationCharge: b.certificationCharge || 0,
+            grandTotal: b.grandTotal || 0
         });
         toast.info(`Editing barcode ${b.barcodeNo}`);
+    };
+    
+    const updateDraftField = (id, field, value) => {
+        setGeneratedBarcodes(prev => prev.map(b => {
+            if (b.id === id) {
+                const updated = { ...b, [field]: value === '' ? 0 : parseFloat(value) };
+                // Recalculate Grand Total
+                const base = parseFloat(updated.purchaseCost) || 0;
+                const hm = parseFloat(updated.hmCharge) || 0;
+                const cert = parseFloat(updated.certificationCharge) || 0;
+                updated.grandTotal = (base + hm + cert).toFixed(2);
+                return updated;
+            }
+            return b;
+        }));
     };
 
     const cancelEdit = () => {
@@ -685,7 +715,10 @@ export default function BarcodeGeneration() {
                     mcPerGram: parseFloat(b.mcPerGram) || 0,
                     pieceRate: parseFloat(b.pieceRate) || 0,
                     mrp: parseFloat(b.mrp) || 0,
-                    isMrpTaxInclusive: b.isMrpTaxInclusive
+                    isMrpTaxInclusive: b.isMrpTaxInclusive,
+                    hmCharge: b.hmCharge,
+                    certificationCharge: b.certificationCharge,
+                    grandTotal: b.grandTotal
                 }))
             });
 
@@ -1125,7 +1158,7 @@ export default function BarcodeGeneration() {
                                     </div>
                                 )}
 
-                                <div className="grid grid-cols-4 gap-3">
+                                <div className="grid grid-cols-6 gap-3">
                                     <div>
                                         <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Gross Wt</label>
                                         <input
@@ -1185,6 +1218,30 @@ export default function BarcodeGeneration() {
                                                 const val = parseFloat(e.target.value);
                                                 if (!isNaN(val)) setEntry({ ...entry, platinumWeight: val.toFixed(3) });
                                             }}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">HM Chg</label>
+                                        <input
+                                            type="number"
+                                            step="1"
+                                            placeholder="0"
+                                            className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                            value={entry.hmCharge}
+                                            onChange={e => setEntry({ ...entry, hmCharge: e.target.value })}
+                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Cert Chg</label>
+                                        <input
+                                            type="number"
+                                            step="1"
+                                            placeholder="0"
+                                            className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                            value={entry.certificationCharge}
+                                            onChange={e => setEntry({ ...entry, certificationCharge: e.target.value })}
+                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
                                         />
                                     </div>
                                 </div>
@@ -1490,6 +1547,9 @@ export default function BarcodeGeneration() {
                                         <th className="px-3 py-2 text-right">TOUCH</th>
                                         <th className="px-3 py-2 text-right">COST BREAKDOWN</th>
                                         <th className="px-3 py-2 text-right">TOTAL COST</th>
+                                        <th className="px-3 py-2 text-right">HM</th>
+                                        <th className="px-3 py-2 text-right">CERT</th>
+                                        <th className="px-3 py-2 text-right">GRAND TOTAL</th>
                                         <th className="px-3 py-2 text-center">STATUS</th>
                                         <th className="px-3 py-2 text-center">ACTION</th>
                                     </tr>
@@ -1574,6 +1634,25 @@ export default function BarcodeGeneration() {
                                                     })()}g Pure)
                                                 </div>
                                             </td>
+                                            <td className="px-3 py-2 text-right">
+                                                <input
+                                                    type="number"
+                                                    className="w-16 h-7 px-1.5 border border-slate-200 rounded text-right font-bold text-[10px] focus:border-primary outline-none transition-all"
+                                                    value={b.hmCharge}
+                                                    onChange={e => updateDraftField(b.id, 'hmCharge', e.target.value)}
+                                                />
+                                            </td>
+                                            <td className="px-3 py-2 text-right">
+                                                <input
+                                                    type="number"
+                                                    className="w-16 h-7 px-1.5 border border-slate-200 rounded text-right font-bold text-[10px] focus:border-primary outline-none transition-all"
+                                                    value={b.certificationCharge}
+                                                    onChange={e => updateDraftField(b.id, 'certificationCharge', e.target.value)}
+                                                />
+                                            </td>
+                                            <td className="px-3 py-2 text-right">
+                                                <div className="text-[11px] font-black text-emerald-600">₹{parseFloat(b.grandTotal || 0).toLocaleString()}</div>
+                                            </td>
                                             <td className="px-3 py-2 text-center">
                                                 <span className="px-1.5 py-0.5 bg-amber-50 text-amber-600 border border-amber-100 rounded text-[9px] font-bold uppercase tracking-wider">Draft</span>
                                             </td>
@@ -1589,7 +1668,7 @@ export default function BarcodeGeneration() {
                                             </td>
                                         </tr>
                                     )) : (
-                                        <tr><td colSpan={12} className="p-16 text-center text-slate-400 font-medium tracking-wide">No pieces generated yet. Select a purchase line to begin.</td></tr>
+                                        <tr><td colSpan={17} className="p-16 text-center text-slate-400 font-medium tracking-wide">No pieces generated yet. Select a purchase line to begin.</td></tr>
                                     )}
                                 </tbody>
                             </table>
@@ -1629,7 +1708,7 @@ export default function BarcodeGeneration() {
                                         <div className="flex items-baseline gap-2">
                                             <span className="text-[14px] font-bold text-white/60">₹</span>
                                             <span className="text-3xl font-black text-white tabular-nums">
-                                                {generatedBarcodes.reduce((sum, b) => sum + (parseFloat(b.purchaseCost) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                {generatedBarcodes.reduce((sum, b) => sum + (parseFloat(b.grandTotal || b.purchaseCost) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </span>
                                         </div>
                                     </div>

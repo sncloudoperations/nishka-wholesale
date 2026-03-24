@@ -9,10 +9,28 @@ export default function CampaignManager() {
     const { theme } = useTheme();
     const [campaigns, setCampaigns] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [showModal, setShowModal] = useState(false);
+    const [segments, setSegments] = useState([]);
+    const [form, setForm] = useState({
+        name: '',
+        description: '',
+        type: 'WHATSAPP',
+        scheduledAt: '',
+        segmentId: '',
+        status: 'DRAFT'
+    });
 
     useEffect(() => {
         fetchCampaigns();
+        fetchSegments();
     }, []);
+
+    const fetchSegments = async () => {
+        try {
+            const res = await api.get('/crm/segments');
+            setSegments(res.data);
+        } catch (err) { console.error(err); }
+    };
 
     const fetchCampaigns = async () => {
         try {
@@ -22,6 +40,22 @@ export default function CampaignManager() {
             toast.error('Failed to fetch campaigns');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            await api.post('/crm/campaigns', {
+                ...form,
+                segmentId: form.segmentId ? parseInt(form.segmentId) : null
+            });
+            toast.success('Campaign created successfully');
+            setShowModal(false);
+            setForm({ name: '', description: '', type: 'WHATSAPP', scheduledAt: '', segmentId: '', status: 'DRAFT' });
+            fetchCampaigns();
+        } catch (err) {
+            toast.error('Failed to create campaign');
         }
     };
 
@@ -143,6 +177,101 @@ export default function CampaignManager() {
                     </div>
                 </div>
             </div>
+
+            {/* Modal */}
+            <AnimatePresence>
+                {showModal && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+                        <motion.div 
+                            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            className="bg-white rounded-[3rem] shadow-2xl w-full max-w-xl overflow-hidden border border-slate-100"
+                        >
+                            <div className="p-10 border-b border-slate-100 bg-rose-50/30 flex justify-between items-center">
+                                <div>
+                                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">New Campaign</h2>
+                                    <p className="text-[10px] font-black text-rose-600 uppercase tracking-widest mt-1">Design a new marketing engagement</p>
+                                </div>
+                                <button onClick={() => setShowModal(false)} className="w-12 h-12 rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-500 transition-all shadow-sm font-black text-sm">
+                                    X
+                                </button>
+                            </div>
+                            
+                            <form onSubmit={handleSubmit} className="p-10 space-y-8">
+                                <div className="space-y-6">
+                                    <div>
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Campaign Name</label>
+                                        <input 
+                                            required 
+                                            className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-rose-500/5 transition-all"
+                                            placeholder="e.g. Diwali Special Offers"
+                                            value={form.name}
+                                            onChange={e => setForm({ ...form, name: e.target.value })}
+                                        />
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Channel</label>
+                                            <select 
+                                                required 
+                                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700"
+                                                value={form.type}
+                                                onChange={e => setForm({ ...form, type: e.target.value })}
+                                            >
+                                                <option value="WHATSAPP">WhatsApp</option>
+                                                <option value="EMAIL">Email</option>
+                                                <option value="SMS">SMS</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Target Segment</label>
+                                            <select 
+                                                required 
+                                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 text-sm"
+                                                value={form.segmentId}
+                                                onChange={e => setForm({ ...form, segmentId: e.target.value })}
+                                            >
+                                                <option value="">Select Segment</option>
+                                                {segments.map(s => (
+                                                    <option key={s.id} value={s.id}>{s.name} ({s._count?.customers || 0} members)</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Schedule Date</label>
+                                        <input 
+                                            type="date"
+                                            className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700"
+                                            value={form.scheduledAt}
+                                            onChange={e => setForm({ ...form, scheduledAt: e.target.value })}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Content Description</label>
+                                        <textarea 
+                                            className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 h-24"
+                                            placeholder="Outline the campaign message..."
+                                            value={form.description}
+                                            onChange={e => setForm({ ...form, description: e.target.value })}
+                                        />
+                                    </div>
+                                </div>
+
+                                <button 
+                                    type="submit" 
+                                    className="w-full py-6 bg-rose-600 text-white rounded-[1.5rem] font-black uppercase text-xs tracking-[0.3em] shadow-2xl shadow-rose-200 hover:bg-rose-700 transition-all active:scale-95"
+                                >
+                                    Launch Campaign
+                                </button>
+                            </form>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
