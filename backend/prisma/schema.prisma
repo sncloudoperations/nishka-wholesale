@@ -86,6 +86,7 @@ model User {
   voucherOtpRequestsRequested VoucherOtpRequest[]         @relation("OtpRequestedBy")
   voucherOtpRequestsVerified  VoucherOtpRequest[]         @relation("OtpVerifiedBy")
   crmVisits                   CRMVisit[]                  @relation("VisitedStaff")
+  crmVisitLogs                CRMVisitLog[]               @relation("LogPerformer")
   crmInteractions             CRMInteraction[]            @relation("InteractedStaff")
   crmReminders                CRMReminder[]               @relation("AssignedReminders")
 }
@@ -3679,15 +3680,20 @@ model Counter {
 }
 
 model CRMVisitLog {
-  id        Int      @id @default(autoincrement())
-  visitId   Int
-  action    String   // CREATED, ASSIGNED, ACCEPTED, REASSIGNED, STATUS_CHANGE
-  from      String?  // e.g., Previous Employee Name
-  to        String?  // e.g., New Employee Name
-  notes     String?
-  timestamp DateTime @default(now())
+  id           Int      @id @default(autoincrement())
+  visitId      Int
+  action       String   
+  actionType   String?  // CREATED, ASSIGNED, ACCEPTED, REASSIGNED, STATUS_CHANGE, WON, LOST
+  performedBy  Int?     // User ID of the person who performed the action
+  fromStatus   String?
+  toStatus     String?
+  from         String?  // For readable names (Legacy/Friendly)
+  to           String?  // For readable names (Legacy/Friendly)
+  notes        String?
+  timestamp    DateTime @default(now())
 
-  visit     CRMVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  visit        CRMVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  performer    User?    @relation("LogPerformer", fields: [performedBy], references: [id])
 }
 
 model CRMInteraction {

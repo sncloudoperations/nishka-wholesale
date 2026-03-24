@@ -24,6 +24,12 @@ export default function CRMVisits() {
     const [selectedVisitLogs, setSelectedVisitLogs] = useState([]);
     const [activeVisitId, setActiveVisitId] = useState(null);
     const [lostReason, setLostReason] = useState('');
+    const [currentUser, setCurrentUser] = useState(null);
+
+    useEffect(() => {
+        const userData = localStorage.getItem('user');
+        if (userData) setCurrentUser(JSON.parse(userData));
+    }, []);
     const [filters, setFilters] = useState({
         fromDate: '',
         toDate: '',
@@ -162,10 +168,10 @@ export default function CRMVisits() {
     }
 
     const statusColors = {
-        'PENDING': 'bg-slate-50 text-slate-700 border-slate-200',
-        'ASSIGNED': 'bg-blue-50 text-blue-700 border-blue-200',
-        'ACCEPTED': 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        'IN_PROGRESS': 'bg-amber-50 text-amber-700 border-amber-200',
+        'PENDING': 'bg-amber-50 text-amber-700 border-amber-200',
+        'ASSIGNED': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'ACCEPTED': 'bg-blue-50 text-blue-700 border-blue-200',
+        'IN_PROGRESS': 'bg-blue-50 text-blue-700 border-blue-200',
         'CONVERTED': 'bg-emerald-50 text-emerald-700 border-emerald-200',
         'LOST': 'bg-rose-50 text-rose-700 border-rose-200',
         'COMPLETED': 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -341,31 +347,15 @@ export default function CRMVisits() {
 
                         <div className="flex gap-2 items-center justify-between pt-3 border-t border-slate-100">
                             <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                                {visit.status === 'PENDING' && (
+                                {visit.status === 'PENDING' && (currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && (
                                     <button 
-                                        onClick={() => updateStatus(visit.id, 'ASSIGNED')} 
+                                        onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
                                         className="btn px-2.5 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-blue-700 transition shadow-sm whitespace-nowrap"
-                                    >
-                                        <FiUser size={10} className="mr-1" /> Assign Staff
-                                    </button>
-                                )}
-                                {visit.status === 'ASSIGNED' && (
-                                    <button 
-                                        onClick={() => updateStatus(visit.id, 'ACCEPTED')} 
-                                        className="btn px-2.5 py-1.5 bg-indigo-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-indigo-700 transition shadow-sm whitespace-nowrap"
                                     >
                                         <FiPlay size={10} className="mr-1" /> Accept Visit
                                     </button>
                                 )}
-                                {visit.status === 'ACCEPTED' && (
-                                    <button 
-                                        onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
-                                        className="btn px-2.5 py-1.5 bg-amber-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-amber-700 transition shadow-sm whitespace-nowrap"
-                                    >
-                                        <FiActivity size={10} className="mr-1" /> Start Work
-                                    </button>
-                                )}
-                                {visit.status === 'IN_PROGRESS' && (
+                                {visit.status === 'IN_PROGRESS' && (currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && (
                                     <>
                                         <button 
                                             onClick={() => updateStatus(visit.id, 'CONVERTED')} 
@@ -616,22 +606,43 @@ export default function CRMVisits() {
                                     {idx !== selectedVisitLogs.length - 1 && (
                                         <div className="absolute left-[11px] top-6 bottom-0 w-[2px] bg-slate-100" />
                                     )}
-                                    <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-slate-100 flex items-center justify-center z-10 shadow-sm" style={{ borderColor: idx === 0 ? theme.primaryColor : '#f1f5f9' }}>
-                                        <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: idx === 0 ? theme.primaryColor : '#94a3b8' }} />
+                                    <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-slate-100 flex items-center justify-center z-10 shadow-sm" 
+                                         style={{ borderColor: log.actionType === 'CREATED' ? '#3b82f6' : log.toStatus === 'CONVERTED' ? '#10b981' : log.toStatus === 'LOST' ? '#f43f5e' : '#f1f5f9' }}>
+                                        <div className="w-1.5 h-1.5 rounded-full" 
+                                             style={{ backgroundColor: log.actionType === 'CREATED' ? '#3b82f6' : log.toStatus === 'CONVERTED' ? '#10b981' : log.toStatus === 'LOST' ? '#f43f5e' : '#94a3b8' }} />
                                     </div>
-                                    <div className="flex justify-between items-center bg-slate-50/50 p-4 rounded-2xl border border-slate-100 translate-x-1 group hover:border-primary/20 transition-all">
-                                        <div className="min-w-0">
-                                            <p className="text-[10px] font-black text-slate-400 tracking-widest uppercase mb-1">{log.action}</p>
-                                            <p className="text-sm font-bold text-slate-700 leading-snug">{log.notes}</p>
-                                            {log.from && log.to && (
-                                                <p className="text-[10px] text-slate-400 font-bold mt-1">
-                                                    {log.from} <FiCornerUpRight className="inline mx-1" /> {log.to}
-                                                </p>
-                                            )}
+                                    <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 translate-x-1 group hover:border-slate-200 transition-all shadow-sm">
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-[10px] font-black text-slate-400 tracking-widest uppercase mb-0.5">{log.actionType?.replace('_', ' ') || 'ACTION'}</p>
+                                                <p className="text-sm font-bold text-slate-800 leading-snug">{log.action}</p>
+                                            </div>
+                                            <div className="text-[9px] font-black text-slate-400 text-right whitespace-nowrap ml-4">
+                                                {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                <span className="block opacity-60 font-medium">{new Date(log.timestamp).toLocaleDateString()}</span>
+                                            </div>
                                         </div>
-                                        <div className="text-[9px] font-black text-slate-400 text-right whitespace-nowrap ml-4">
-                                            {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                            <span className="block">{new Date(log.timestamp).toLocaleDateString()}</span>
+                                        
+                                        <div className="flex flex-wrap gap-3 mt-2 pt-2 border-t border-slate-100">
+                                            {log.fromStatus && (
+                                                <div className="flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
+                                                    <span className="text-[8px] font-black text-slate-400 uppercase">From</span>
+                                                    <span className="text-[10px] font-black text-slate-600">{log.fromStatus}</span>
+                                                </div>
+                                            )}
+                                            {log.toStatus && (
+                                                <div className="flex items-center gap-1 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+                                                    <span className="text-[8px] font-black text-blue-400 uppercase">To</span>
+                                                    <span className="text-[10px] font-black text-blue-700">{log.toStatus}</span>
+                                                </div>
+                                            )}
+                                            {log.notes && (
+                                                <div className="w-full mt-1">
+                                                    <p className="text-[11px] text-slate-500 italic bg-white/50 p-2 rounded-xl border border-slate-100/50">
+                                                        "{log.notes}"
+                                                    </p>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
