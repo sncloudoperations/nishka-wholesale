@@ -562,8 +562,16 @@ export default function Branches() {
 
                 <h3 className="text-lg font-bold text-slate-800 mb-1">{branch.name}</h3>
                 <div className="flex gap-2 mb-4">
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded border inline-block ${branch.type === 'HEAD_OFFICE' ? 'bg-purple-50 text-purple-700 border-purple-100' : 'bg-blue-50 text-blue-700 border-blue-100'}`}>
-                    {branch.type === 'HEAD_OFFICE' ? 'HEAD OFFICE' : 'BRANCH'}
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded border inline-block ${
+                    branch.type === 'HEAD_OFFICE' ? 'bg-purple-50 text-purple-700 border-purple-100' : 
+                    branch.type === 'WHOLESALE' ? 'bg-orange-50 text-orange-700 border-orange-100' :
+                    branch.type === 'PRODUCTION' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
+                    'bg-blue-50 text-blue-700 border-blue-100'
+                  }`}>
+                    {branch.type === 'HEAD_OFFICE' ? 'HEAD OFFICE' : 
+                     branch.type === 'WHOLESALE' ? 'WHOLESALE' : 
+                     branch.type === 'PRODUCTION' ? 'PRODUCTION' : 
+                     'REGULAR BRANCH'}
                   </span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded border inline-block bg-amber-50 text-amber-700 border-amber-100">
                     {branch.currencySymbol || '₹'}
@@ -800,16 +808,19 @@ export default function Branches() {
 
                   <div className="col-span-2">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Branch Type</label>
-                    <div className="flex gap-3">
-                      {['BRANCH', 'HEAD_OFFICE'].map(t => (
+                    <div className="flex flex-nowrap gap-2 overflow-x-auto pb-2 custom-scrollbar-horizontal whitespace-nowrap">
+                      {['BRANCH', 'HEAD_OFFICE', 'WHOLESALE', 'PRODUCTION'].map(t => (
                         <button
                           key={t}
                           type="button"
                           onClick={() => setFormData({ ...formData, type: t })}
-                          className={`flex-1 py-3 px-4 rounded-xl border-2 transition-all font-bold text-xs ${formData.type === t ? '' : 'border-slate-100 bg-slate-50 text-slate-400 hover:border-slate-200'}`}
+                          className={`flex-1 py-3 px-2 rounded-xl border-2 transition-all font-bold text-xs ${formData.type === t ? '' : 'border-slate-100 bg-slate-50 text-slate-400 hover:border-slate-200'}`}
                           style={formData.type === t ? { borderColor: theme.primaryColor, color: theme.primaryColor, backgroundColor: `${theme.primaryColor}0d` } : {}}
                         >
-                          {t === 'HEAD_OFFICE' ? 'Head Office' : 'Regular Branch'}
+                          {t === 'HEAD_OFFICE' ? 'Head Office' : 
+                           t === 'WHOLESALE' ? 'Wholesale' : 
+                           t === 'PRODUCTION' ? 'Production' : 
+                           'Regular Branch'}
                         </button>
                       ))}
                     </div>

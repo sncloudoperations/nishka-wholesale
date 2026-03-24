@@ -56,3 +56,60 @@ exports.getPurchaseById = async (req, res) => {
     res.status(500).json({ error: 'Internal server error' });
   }
 };
+exports.getPurchases = async (req, res) => {
+  const { branchId, pendingBarcodes } = req.query;
+  const where = {};
+
+  if (branchId) {
+    where.branchId = parseInt(branchId);
+  } else if (req.user.role !== 'admin' && req.user.branchId) {
+    where.branchId = req.user.branchId;
+  }
+
+  try {
+    const [retailPurchases, wholesalePurchases] = await Promise.all([
+      prisma.retailPurchase.findMany({
+        where,
+        include: { 
+          supplier: true, 
+          items: true,
+          voucher: { select: { voucherNumber: true } }
+        },
+        orderBy: { createdAt: 'desc' }
+      }),
+      prisma.purchase.findMany({
+        where,
+        include: { 
+          supplier: true, 
+          items: true,
+          voucher: { select: { voucherNumber: true } }
+        },
+        orderBy: { createdAt: 'desc' }
+      })
+    ]);
+
+    let combined = [
+      ...retailPurchases.map(p => ({ 
+        ...p, 
+        purchaseType: 'retail',
+        voucherNumber: p.voucher?.voucherNumber // Flatten for frontend
+      })),
+      ...wholesalePurchases.map(p => ({ 
+        ...p, 
+        purchaseType: 'wholesale',
+        voucherNumber: p.voucher?.voucherNumber // Flatten for frontend
+      }))
+    ];
+
+    if (pendingBarcodes === 'true') {
+      combined = combined.filter(p => 
+        p.items.some(item => (item.barcodedQty || 0) < item.quantity)
+      );
+    }
+
+    res.json(combined);
+  } catch (error) {
+    console.error('Error in getPurchases:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};

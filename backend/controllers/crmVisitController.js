@@ -9,7 +9,7 @@ exports.createVisit = async (req, res) => {
                 visitorName,
                 visitorPhone,
                 purpose,
-                staffId: staffId ? parseInt(staffId) : null,
+                assignedTo: staffId ? parseInt(staffId) : null,
                 status: status || 'PENDING',
                 branchId: req.user.branchId
             }
@@ -31,7 +31,7 @@ exports.getVisits = async (req, res) => {
             where,
             include: {
                 customer: { select: { name: true, phone: true } },
-                staff: { select: { name: true, username: true } }
+                assignedUser: { select: { name: true, username: true } }
             },
             orderBy: { createdAt: 'desc' }
         });
@@ -51,7 +51,7 @@ exports.updateVisit = async (req, res) => {
                 customerId: customerId ? parseInt(customerId) : undefined,
                 status,
                 purpose,
-                staffId: staffId ? parseInt(staffId) : undefined
+                assignedTo: staffId ? parseInt(staffId) : undefined
             }
         });
         res.json(visit);

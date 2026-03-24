@@ -328,6 +328,67 @@ export default function Layout({ children }) {
       </main>
 
       <AIWidget isOpen={isAIWidgetOpen} onClose={() => setIsAIWidgetOpen(false)} />
+
+      {/* Mobile Menu Overlay */}
+      <Transition show={isMobileMenuOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-[100] lg:hidden" onClose={setIsMobileMenuOpen}>
+          <Transition.Child
+            as={Fragment}
+            enter="transition-opacity ease-linear duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="transition-opacity ease-linear duration-300"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" />
+          </Transition.Child>
+
+          <div className="fixed inset-0 flex">
+            <Transition.Child
+              as={Fragment}
+              enter="transition ease-in-out duration-300 transform"
+              enterFrom="-translate-x-full"
+              enterTo="translate-x-0"
+              leave="transition ease-in-out duration-300 transform"
+              leaveFrom="translate-x-0"
+              leaveTo="-translate-x-full"
+            >
+              <Dialog.Panel className="relative flex w-full max-w-xs flex-1 flex-col bg-white pt-5 pb-4 shadow-2xl">
+                <div className="absolute top-0 right-0 -mr-12 pt-4">
+                  <button
+                    type="button"
+                    className="ml-1 flex h-10 w-10 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    <span className="sr-only">Close sidebar</span>
+                    <FiX className="h-6 w-6 text-white" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="px-4 flex items-center gap-3 mb-8">
+                  <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-white font-black">
+                    {(theme.companyProfile?.companyName || 'J').charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight line-clamp-1">{theme.companyProfile?.companyName}</h2>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{user?.role || 'Admin'}</p>
+                  </div>
+                </div>
+                <div className="mt-5 flex-1 h-0 overflow-y-auto px-2 thin-scrollbar">
+                  <TopNavigation isMobile={true} onClose={() => setIsMobileMenuOpen(false)} />
+                </div>
+                <div className="border-t border-slate-100 p-4 space-y-3">
+                   <button onClick={handleLogout} className="flex items-center gap-3 w-full px-4 py-3 text-sm font-black text-rose-500 bg-rose-50 rounded-xl hover:bg-rose-100 transition-colors">
+                      <FiLogOut size={18} />
+                      Sign Out
+                   </button>
+                </div>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </Dialog>
+      </Transition>
+
       {showNavigation && (
         <>
           <QuickAccess />

@@ -348,18 +348,18 @@ exports.getDashboardStats = async (req, res) => {
 exports.getCustomer360Data = async (req, res) => {
     const { id } = req.params; // Customer ID
     try {
-        const [customer, deals, visits, interactions, tasks, feedback] = await Promise.all([
+        const [customer, deals, visits, interactions, tasks, feedback, reminders, campaigns, segments] = await Promise.all([
             prisma.customer.findUnique({
                 where: { id: parseInt(id) },
                 include: { branch: { select: { name: true } } }
             }),
             prisma.deal.findMany({
-                where: { OR: [{ lead: { customerId: parseInt(id) } }, { id: -1 }] }, // Simplified for now, should map properly
+                where: { OR: [{ lead: { customerId: parseInt(id) } }, { customerId: parseInt(id) }] },
                 include: { assignedUser: { select: { name: true } } }
             }),
             prisma.cRMVisit.findMany({
                 where: { customerId: parseInt(id) },
-                include: { staff: { select: { name: true } } }
+                include: { assignedUser: { select: { name: true } } }
             }),
             prisma.cRMInteraction.findMany({
                 where: { customerId: parseInt(id) },
@@ -372,19 +372,30 @@ exports.getCustomer360Data = async (req, res) => {
             prisma.customerFeedback.findMany({
                 where: { customerId: parseInt(id) },
                 orderBy: { collectedAt: 'desc' }
+            }),
+            prisma.cRMReminder.findMany({
+                where: { customerId: parseInt(id) },
+                include: { staff: { select: { name: true } } }
+            }),
+            prisma.cRMCampaign.findMany({
+                where: { segment: { customers: { some: { id: parseInt(id) } } } }
+            }),
+            prisma.cRMSegment.findMany({
+                where: { customers: { some: { id: parseInt(id) } } }
             })
         ]);
 
-        // Note: Deals mapping might need a customerId directly in Deal model for better 360 view if leads are converted.
-        // For now, retrieving deals via relevant leads or direct relation if exists.
-
         res.json({
             customer,
+            leads: [], // leads are often converted to deals, keeping it for backward compatibility
             deals,
             visits,
             interactions,
             tasks,
-            feedback
+            feedback,
+            reminders,
+            campaigns,
+            segments
         });
     } catch (error) {
         res.status(500).json({ error: error.message });

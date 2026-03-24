@@ -30,7 +30,7 @@ export default function Customer360() {
     if (loading) return <div className="p-20 text-center font-bold text-slate-400">Loading Sales Intelligence...</div>;
     if (!data) return <div className="p-20 text-center font-bold text-rose-400">Customer profile not found.</div>;
 
-    const { customer, leads, deals, tasks, visits, interactions } = data;
+    const { customer, leads, deals, tasks, visits, interactions, reminders, campaigns } = data;
 
     return (
         <div className="p-8 w-full mx-auto">
@@ -55,12 +55,12 @@ export default function Customer360() {
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 text-center">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Lifetime Value</p>
+                        <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 text-center shadow-inner">
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">LT Value</p>
                             <p className="text-2xl font-black text-slate-900">₹{deals.reduce((acc, d) => acc + (d.status === 'WON' ? parseFloat(d.value) : 0), 0).toLocaleString()}</p>
                         </div>
-                        <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 text-center">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Conversion Rate</p>
+                        <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 text-center shadow-inner">
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Conversion</p>
                             <p className="text-2xl font-black text-primary">
                                 {deals.length ? Math.round((deals.filter(d => d.status === 'WON').length / deals.length) * 100) : 0}%
                             </p>
@@ -73,11 +73,12 @@ export default function Customer360() {
                 {/* Left Column: Timeline & Interactions */}
                 <div className="lg:col-span-8 space-y-8">
                     {/* Interaction Timeline */}
-                    <div className="bg-white rounded-[2.5rem] p-8 shadow-xl border border-slate-100">
-                        <h2 className="text-xl font-black text-slate-900 mb-8 flex items-center gap-3 italic uppercase tracking-tighter">
+                    <div className="bg-white rounded-[2.5rem] p-8 shadow-xl border border-slate-100 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -mr-12 -mt-12 blur-2xl"></div>
+                        <h2 className="text-xl font-black text-slate-900 mb-8 flex items-center gap-3 italic uppercase tracking-tighter relative z-10">
                             <FiClock className="text-primary" /> Interaction History
                         </h2>
-                        <div className="space-y-8 relative before:absolute before:left-[17px] before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-100">
+                        <div className="space-y-8 relative before:absolute before:left-[17px] before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-100 relative z-10">
                             {interactions.map((ix, idx) => (
                                 <div key={ix.id} className="relative pl-12">
                                     <div className="absolute left-0 top-1 w-9 h-9 rounded-full bg-white border-4 border-primary shadow-sm flex items-center justify-center z-10">
@@ -91,7 +92,7 @@ export default function Customer360() {
                                             <span className="text-[10px] font-bold text-slate-400">{new Date(ix.createdAt).toLocaleString()}</span>
                                         </div>
                                         <p className="text-slate-700 font-bold mb-2">{ix.notes || 'No notes recorded.'}</p>
-                                        <div className="text-[10px] font-bold text-slate-400">Logged by: {ix.staff?.name || 'System'}</div>
+                                        <div className="text-[10px] font-bold text-slate-400">Logged by: {ix.staff?.name || 'System Analyst'}</div>
                                     </div>
                                 </div>
                             ))}
@@ -101,49 +102,47 @@ export default function Customer360() {
                         </div>
                     </div>
 
-                    {/* Active Deals / Opportunities */}
+                    {/* Campaigns Targeted */}
                     <div className="bg-white rounded-[2.5rem] p-8 shadow-xl border border-slate-100">
                         <h2 className="text-xl font-black text-slate-900 mb-8 flex items-center gap-3 italic uppercase tracking-tighter">
-                            <FiTrendingUp className="text-emerald-500" /> Opportunities
+                            <FiMessageSquare className="text-rose-500" /> Campaign Engagement
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {deals.map(deal => (
-                                <div key={deal.id} className="p-6 rounded-3xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:shadow-lg transition-all">
-                                    <div className="flex justify-between items-start mb-4">
-                                        <h3 className="font-black text-slate-800 tracking-tight">{deal.title}</h3>
-                                        <span className="text-lg font-black text-primary">₹{parseFloat(deal.value).toLocaleString()}</span>
+                            {campaigns?.map(camp => (
+                                <div key={camp.id} className="p-6 rounded-3xl border border-slate-100 bg-slate-50/50 flex flex-col justify-between">
+                                    <div>
+                                        <span className="text-[8px] font-black px-2 py-0.5 rounded bg-white border border-slate-100 uppercase tracking-widest mb-2 inline-block text-rose-500">{camp.type}</span>
+                                        <h3 className="font-black text-slate-800 tracking-tight mb-2">{camp.name}</h3>
                                     </div>
-                                    <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest">
-                                        <span className="text-slate-400">Stage: {deal.stage}</span>
-                                        <span className={`px-2 py-0.5 rounded-full ${deal.status === 'WON' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
-                                            {deal.status}
-                                        </span>
+                                    <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest border-t border-slate-100 pt-4 mt-2">
+                                        <span className="text-slate-400">{camp.status}</span>
+                                        <FiExternalLink className="text-slate-300" />
                                     </div>
                                 </div>
                             ))}
-                            {deals.length === 0 && (
-                                <div className="col-span-full text-center py-6 text-slate-400 font-bold italic">No opportunities found.</div>
+                            {campaigns?.length === 0 && (
+                                <div className="col-span-full text-center py-6 text-slate-400 font-bold italic border border-dashed border-slate-100 rounded-3xl">No campaign records.</div>
                             )}
                         </div>
                     </div>
                 </div>
 
-                {/* Right Column: Preferences, Tasks & Visits */}
+                {/* Right Column: Reminders, Tasks & Insights */}
                 <div className="lg:col-span-4 space-y-8">
                     {/* Insights & Preferences */}
                     <div className="bg-slate-900 rounded-[2.5rem] p-8 shadow-2xl text-white">
                         <h2 className="text-lg font-black mb-6 italic uppercase tracking-tighter flex items-center gap-3">
-                            <FiTrendingUp className="text-primary" /> Sales Intelligence
+                            <FiTrendingUp className="text-primary" /> Intelligence Index
                         </h2>
                         <div className="space-y-6">
                             <div>
                                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Preferred Category</label>
                                 <div className="text-xl font-bold bg-white/5 border border-white/10 p-4 rounded-2xl">
-                                    {customer.preferredCategory || 'Not specified'}
+                                    {customer.preferredCategory || 'Unclassified'}
                                 </div>
                             </div>
                             <div>
-                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Customer Segment</label>
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Behavioral Segment</label>
                                 <div className="inline-block px-4 py-2 rounded-2xl bg-primary text-white font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-primary/20">
                                     {customer.customerType === 'VIP' ? 'Platinum Tier' : 'Regular Tier'}
                                 </div>
@@ -151,34 +150,34 @@ export default function Customer360() {
                         </div>
                     </div>
 
-                    {/* Pending Tasks */}
-                    <div className="bg-white rounded-[2.5rem] p-8 shadow-xl border border-slate-100">
-                        <h2 className="text-xl font-black text-slate-900 mb-6 italic uppercase tracking-tighter flex items-center gap-3">
-                            <FiBriefcase className="text-rose-500" /> Pending Actions
+                    {/* Reminders & Follow-ups */}
+                    <div className="bg-amber-50 rounded-[2.5rem] p-8 shadow-xl border border-amber-100">
+                        <h2 className="text-xl font-black text-amber-600 mb-6 italic uppercase tracking-tighter flex items-center gap-3">
+                            <FiClock className="text-amber-500" /> Next Follow-ups
                         </h2>
                         <div className="space-y-4">
-                            {tasks.filter(t => t.status === 'PENDING').map(task => (
-                                <div key={task.id} className="p-4 rounded-2xl border border-slate-50 bg-slate-50 hover:bg-white hover:shadow-md transition-all">
-                                    <h4 className="font-bold text-slate-800 text-sm">{task.title}</h4>
-                                    <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 mt-2">
-                                        <FiCalendar /> {new Date(task.dueDate).toLocaleDateString()}
+                            {reminders?.filter(r => r.status === 'PENDING').map(rem => (
+                                <div key={rem.id} className="p-4 rounded-2xl border border-amber-200 bg-white hover:shadow-md transition-all">
+                                    <h4 className="font-bold text-slate-800 text-sm mb-1">{rem.title}</h4>
+                                    <div className="flex items-center gap-2 text-[10px] font-black text-amber-500 uppercase tracking-widest">
+                                        <FiCalendar /> {new Date(rem.dueDate).toLocaleDateString()}
                                     </div>
                                 </div>
                             ))}
-                            {tasks.filter(t => t.status === 'PENDING').length === 0 && (
-                                <p className="text-xs text-slate-400 italic">No pending follow-ups.</p>
+                            {reminders?.filter(r => r.status === 'PENDING').length === 0 && (
+                                <p className="text-xs text-slate-400 italic">Zero pending reminders.</p>
                             )}
                         </div>
                     </div>
 
-                    {/* Recent Store Visits */}
+                    {/* Store Activities */}
                     <div className="bg-white rounded-[2.5rem] p-8 shadow-xl border border-slate-100">
                         <h2 className="text-xl font-black text-slate-900 mb-6 italic uppercase tracking-tighter flex items-center gap-3">
-                            <FiMapPin className="text-blue-500" /> In-Store Visits
+                            <FiMapPin className="text-blue-500" /> Visit Log
                         </h2>
                         <div className="space-y-4">
                             {visits.slice(0, 3).map(visit => (
-                                <div key={visit.id} className="p-4 rounded-2xl border border-slate-50 bg-slate-50">
+                                <div key={visit.id} className="p-4 rounded-2xl border border-slate-50 bg-slate-50 group hover:bg-white hover:shadow-lg transition-all">
                                     <div className="flex justify-between items-center mb-1">
                                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(visit.createdAt).toLocaleDateString()}</span>
                                         <span className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase ${visit.status === 'COMPLETED' ? 'text-emerald-500' : 'text-amber-500'}`}>{visit.status}</span>

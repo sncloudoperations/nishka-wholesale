@@ -87,12 +87,13 @@ model User {
   voucherOtpRequestsVerified  VoucherOtpRequest[]         @relation("OtpVerifiedBy")
   crmVisits                   CRMVisit[]                  @relation("VisitedStaff")
   crmInteractions             CRMInteraction[]            @relation("InteractedStaff")
+  crmReminders                CRMReminder[]               @relation("AssignedReminders")
 }
 
 model Branch {
   id                        Int                   @id @default(autoincrement())
   name                      String
-  type                      String                @default("BRANCH")
+  type                      String                @default("BRANCH") // BRANCH, HEAD_OFFICE, WHOLESALE, PRODUCTION
   address                   String?
   phone                     String?
   email                     String?
@@ -148,6 +149,9 @@ model Branch {
   polishingVouchers         PolishingVoucher[]    @relation("BranchPolishing")
   models                    ProductModel[]
   productStocks             ProductStock[]
+  crmSegments               CRMSegment[]
+  crmCampaigns              CRMCampaign[]
+  crmReminders              CRMReminder[]
   productionIssues          ProductionIssue[]     @relation("BranchProductionIssues")
   productionReceipts        ProductionReceipt[]   @relation("BranchProductionReceipts")
   purchases                 Purchase[]
@@ -370,6 +374,8 @@ model Customer {
   crmVisits           CRMVisit[]
   crmInteractions     CRMInteraction[]
   crmTasks            CRMTask[]            @relation("CustomerTasks")
+  crmReminders        CRMReminder[]
+  crmSegments         CRMSegment[]         @relation("CustomerSegments")
 
   @@index([branchId])
 }
@@ -3666,4 +3672,60 @@ model CRMInteraction {
 
   @@index([customerId])
   @@index([branchId])
+}
+
+model CRMSegment {
+  id          Int        @id @default(autoincrement())
+  name        String
+  description String?
+  criteria    Json?      // Filters like { minPurchase: 5000, category: 'Gold' }
+  branchId    Int
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  
+  branch      Branch     @relation(fields: [branchId], references: [id])
+  customers   Customer[] @relation("CustomerSegments")
+  campaigns   CRMCampaign[]
+
+  @@index([branchId])
+}
+
+model CRMCampaign {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  type        String      // SMS, EMAIL, WHATSAPP
+  status      String      @default("DRAFT") // DRAFT, SCHEDULED, SENT, CANCELLED
+  scheduledAt DateTime?
+  segmentId   Int?
+  branchId    Int
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  branch      Branch      @relation(fields: [branchId], references: [id])
+  segment     CRMSegment? @relation(fields: [segmentId], references: [id])
+
+  @@index([branchId])
+  @@index([segmentId])
+}
+
+model CRMReminder {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  dueDate     DateTime
+  status      String    @default("PENDING") // PENDING, COMPLETED
+  customerId  Int?
+  staffId     Int?
+  branchId    Int
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  branch      Branch    @relation(fields: [branchId], references: [id])
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  staff       User?     @relation("AssignedReminders", fields: [staffId], references: [id])
+
+  @@index([branchId])
+  @@index([customerId])
+  @@index([staffId])
 }

@@ -5,9 +5,37 @@ const crmStageController = require('../controllers/crmStageController');
 const customerFeedbackController = require('../controllers/customerFeedbackController');
 const crmVisitController = require('../controllers/crmVisitController');
 const crmInteractionController = require('../controllers/crmInteractionController');
+const crmSegmentController = require('../controllers/crmSegmentController');
+const crmCampaignController = require('../controllers/crmCampaignController');
+const crmReminderController = require('../controllers/crmReminderController');
+const crmAnalyticsController = require('../controllers/crmAnalyticsController');
+
 const authMiddleware = require('../middleware/authMiddleware');
 
 router.use(authMiddleware);
+
+// Segments
+router.get('/segments', crmSegmentController.getSegments);
+router.post('/segments', crmSegmentController.createSegment);
+router.put('/segments/:id', crmSegmentController.updateSegment);
+router.delete('/segments/:id', crmSegmentController.deleteSegment);
+router.get('/segments/:id/customers', crmSegmentController.getSegmentCustomers);
+
+// Campaigns
+router.get('/campaigns', crmCampaignController.getCampaigns);
+router.post('/campaigns', crmCampaignController.createCampaign);
+router.put('/campaigns/:id', crmCampaignController.updateCampaign);
+router.delete('/campaigns/:id', crmCampaignController.deleteCampaign);
+
+// Reminders
+router.get('/reminders', crmReminderController.getReminders);
+router.post('/reminders', crmReminderController.createReminder);
+router.put('/reminders/:id', crmReminderController.updateReminder);
+router.delete('/reminders/:id', crmReminderController.deleteReminder);
+
+// Analytics & Performance
+router.get('/analytics', crmAnalyticsController.getCRMAnalytics);
+router.get('/performance', crmAnalyticsController.getPerformanceStats);
 
 // Feedback
 router.get('/feedback/feed', customerFeedbackController.getDailyFeedbackFeed);

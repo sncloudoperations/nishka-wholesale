@@ -1,11 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const purchaseController = require('../controllers/purchaseController');
+const authMiddleware = require('../middleware/authMiddleware');
 
-// This route can be public if it's for QR code viewing, 
-// but it's safer to have it partially protected or at least read-only.
-// In this case, view-purchase/[id].js doesn't seem to pass a token currently?
-// Let's check view-purchase/[id].js again.
+// Unified purchase routes
+router.get('/', authMiddleware, purchaseController.getPurchases);
 router.get('/:id', purchaseController.getPurchaseById);
 
 module.exports = router;
