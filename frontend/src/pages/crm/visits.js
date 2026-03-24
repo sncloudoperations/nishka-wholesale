@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import { 
     FiPlus, FiUser, FiCalendar, FiClock, FiCheckCircle, 
     FiXCircle, FiPlay, FiBriefcase, FiAlertCircle, 
-    FiHistory, FiCornerUpRight, FiSearch 
+    FiRotateCcw, FiCornerUpRight, FiSearch 
 } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -255,7 +255,7 @@ export default function CRMVisits() {
                                     className="p-2.5 text-slate-400 hover:text-primary hover:bg-white rounded-xl transition shadow-sm border border-transparent hover:border-slate-100" 
                                     title="View History"
                                 >
-                                    <FiHistory size={16} />
+                                    <FiRotateCcw size={16} />
                                 </button>
                                 <button 
                                     onClick={() => handleEdit(visit)}
