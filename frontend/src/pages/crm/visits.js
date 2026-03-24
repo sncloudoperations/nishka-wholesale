@@ -302,7 +302,8 @@ export default function CRMVisits() {
                                     <div>
                                         <label className="block text-[10px] font-black text-primary uppercase tracking-[0.2em] ml-1 mb-2" style={{ color: theme.primaryColor }}>Link Existing Customer</label>
                                         <SearchableSelect
-                                            apiEndpoint="/api/customers"
+                                            apiEndpoint="/api/crm/customers/search"
+                                            searchParam="q"
                                             placeholder="Search by Name or Phone"
                                             value={form.customerId}
                                             onChange={(val, opt) => {
@@ -316,6 +317,7 @@ export default function CRMVisits() {
                                             labelField="name"
                                             subLabelField="phone"
                                             className="w-full"
+                                            valueField="id"
                                         />
                                     </div>
 
@@ -361,13 +363,15 @@ export default function CRMVisits() {
                                     <div>
                                         <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2">Assign to Sales Staff</label>
                                         <SearchableSelect
-                                            apiEndpoint="/api/users"
-                                            placeholder="Search Staff by Name"
+                                            apiEndpoint="/api/hrms/employees/search"
+                                            searchParam="q"
+                                            placeholder="Search Staff by Name or Code"
                                             value={form.assignedTo}
                                             onChange={(val) => setForm({ ...form, assignedTo: val })}
                                             labelField="name"
-                                            subLabelField="role"
+                                            subLabelField="employeeProfile.employeeCode"
                                             className="w-full"
+                                            valueField="id"
                                         />
                                     </div>
                                 </div>

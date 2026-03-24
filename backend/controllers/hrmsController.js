@@ -716,3 +716,39 @@ exports.updateEmployeeProfile = async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 }
+
+exports.searchEmployees = async (req, res) => {
+    const { q } = req.query;
+    try {
+        const where = {
+            isActive: true
+        };
+
+        if (q) {
+            where.OR = [
+                { name: { contains: q, mode: 'insensitive' } },
+                { employeeProfile: { employeeCode: { contains: q, mode: 'insensitive' } } }
+            ];
+        }
+
+        if (req.user.role !== 'admin' && req.user.branchId) {
+            where.branchId = req.user.branchId;
+        }
+
+        const employees = await prisma.user.findMany({
+            where,
+            include: {
+                employeeProfile: {
+                    select: {
+                        employeeCode: true
+                    }
+                }
+            },
+            take: 20
+        });
+
+        res.json(employees);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};

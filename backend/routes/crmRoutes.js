@@ -69,6 +69,7 @@ router.put('/tasks/:id', crmController.updateTask);
 // Dashboard & 360
 router.get('/dashboard', crmController.getDashboardStats);
 router.get('/customer-360/:id', crmController.getCustomer360Data);
+router.get('/customers/search', crmController.searchCustomers);
 
 // Visits
 router.post('/visits', crmVisitController.createVisit);

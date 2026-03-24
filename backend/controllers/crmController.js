@@ -401,3 +401,35 @@ exports.getCustomer360Data = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
+exports.searchCustomers = async (req, res) => {
+    const { q } = req.query;
+    try {
+        const where = {};
+        
+        if (q) {
+            where.OR = [
+                { name: { contains: q, mode: 'insensitive' } },
+                { phone: { contains: q, mode: 'insensitive' } }
+            ];
+        }
+
+        if (req.user.role !== 'admin' && req.user.branchId) {
+            where.branchId = req.user.branchId;
+        }
+
+        const customers = await prisma.customer.findMany({
+            where,
+            select: {
+                id: true,
+                name: true,
+                phone: true
+            },
+            take: 20
+        });
+
+        res.json(customers);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};

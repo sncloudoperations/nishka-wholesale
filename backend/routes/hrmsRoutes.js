@@ -35,6 +35,7 @@ router.delete('/payroll/:id', hrmsController.deletePayroll);
 // Profile
 router.get('/profile/:userId', hrmsController.getEmployeeProfile);
 router.post('/profile/:userId', hrmsController.updateEmployeeProfile);
+router.get('/employees/search', hrmsController.searchEmployees);
 
 // Settings - Designations & Departments
 router.get('/designations', hrmsSettingsController.getDesignations);
