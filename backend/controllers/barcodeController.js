@@ -262,8 +262,10 @@ exports.createBarcodeDrafts = async (req, res) => {
                                 pieces: parseInt(s.pieces) || 0,
                                 weight: parseFloat(s.weight) || 0,
                                 unit: s.unit || 'ct',
-                                rate: parseFloat(s.rate) || 0,
-                                amount: parseFloat(s.amount) || 0,
+                                rate: parseFloat(s.rate) || 0, // Barcoding Rate
+                                purchaseStoneRate: parseFloat(s.purchaseStoneRate) || 0,
+                                amount: parseFloat(s.amount) || 0, // This is already cost (weight * purchaseRate) from frontend
+                                barcodeStoneAmount: parseFloat(s.barcodeStoneAmount) || 0, // Reference for UI
                                 description: s.description
                             }))
                         },
@@ -796,7 +798,9 @@ exports.updateBarcodeDetails = async (req, res) => {
                             weight: parseFloat(s.weight) || 0,
                             unit: s.unit || 'ct',
                             rate: parseFloat(s.rate) || 0,
+                            purchaseStoneRate: parseFloat(s.purchaseStoneRate) || 0,
                             amount: parseFloat(s.amount) || 0,
+                            barcodeStoneAmount: parseFloat(s.barcodeStoneAmount) || 0,
                             description: s.description || null
                         }))
                     });

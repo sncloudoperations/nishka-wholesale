@@ -499,6 +499,7 @@ export default function BarcodeGeneration() {
             makingCost: makingCost.toFixed(2),
             otherCost: otherCost.toFixed(2),
             stoneCost: stoneCost.toFixed(2),
+            barcodeStoneValue: (parseFloat(entry.barcodeStoneValue) || 0).toFixed(2),
             platinumCost: platinumCost.toFixed(2),
             touch: entry.touch,
             touchCode: entry.touchCode,
@@ -551,6 +552,7 @@ export default function BarcodeGeneration() {
             otherWeight: 0,
             netWeight: latestEff.net > 0 ? latestEff.net.toFixed(3) : 0,
             stoneCharge: 0,
+            barcodeStoneValue: 0,
             quantity: 1,
             isManual: false,
             stones: (selectedLine?.stones || []).map(s => ({
@@ -617,6 +619,7 @@ export default function BarcodeGeneration() {
             pieceRate: b.pieceRate || 0,
             mrp: b.mrp || 0,
             stoneCharge: b.stoneCharge || 0,
+            barcodeStoneValue: b.barcodeStoneValue || 0,
             isMrpTaxInclusive: b.isMrpTaxInclusive !== undefined ? b.isMrpTaxInclusive : true
         });
         toast.info(`Editing barcode ${b.barcodeNo}`);
@@ -635,6 +638,7 @@ export default function BarcodeGeneration() {
                 otherWeight: 0,
                 netWeight: 0,
                 stoneCharge: 0,
+                barcodeStoneValue: 0,
                 isManual: false,
                 stones: (selectedLine.stones || []).map(s => ({
                     ...s,
@@ -674,6 +678,7 @@ export default function BarcodeGeneration() {
                     templateId: b.templateId,
                     quantity: b.quantity,
                     stones: b.stones,
+                    barcodeStoneValue: b.barcodeStoneValue,
                     platinum: b.platinum,
                     priceSpec: b.priceSpec,
                     mcPercent: parseFloat(b.mcPercent) || 0,
@@ -1313,12 +1318,13 @@ export default function BarcodeGeneration() {
                                     initialStones={viewingStones || entry.stones}
                                     purchaseStones={selectedLine?.stones || []}
                                     sessionUsedStones={sessionUsedStones}
-                                    onSave={(stones, totalWt, totalVal) => {
+                                    onSave={(stones, totalWt, totalVal, totalBVal) => {
                                         setEntry(prev => ({
                                             ...prev,
                                             stones: stones,
                                             stoneWeight: totalWt,
-                                            stoneCharge: totalVal,
+                                            stoneCharge: totalVal, // Purchase Cost
+                                            barcodeStoneValue: totalBVal, // Barcoding Value
                                             netWeight: (parseFloat(prev.grossWeight) || 0) - totalWt - (parseFloat(prev.otherWeight) || 0)
                                         }));
                                     }}
@@ -1538,7 +1544,7 @@ export default function BarcodeGeneration() {
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="px-3 py-2 text-right font-bold text-slate-600">{parseFloat(b.stoneCharge || 0).toFixed(2)}</td>
+                                            <td className="px-3 py-2 text-right font-bold text-slate-600">{parseFloat(b.barcodeStoneValue || 0).toFixed(2)}</td>
                                             <td className="px-3 py-2 text-right font-bold text-rose-600">{parseFloat(b.netWeight).toFixed(3)}</td>
                                             <td className="px-3 py-2 text-right">
                                                 <div className="text-[10px] font-bold text-slate-700">

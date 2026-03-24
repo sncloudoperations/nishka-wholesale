@@ -45,8 +45,10 @@ export default function StoneSplitupModal({
             pieces: 0,
             weight: 0,
             unit: 'ct',
-            rate: 0,
-            amount: 0
+            rate: 0, // Barcoding Rate
+            purchaseStoneRate: 0,
+            amount: 0, // Cost Amount (weight * purchaseStoneRate)
+            barcodeStoneAmount: 0 // Display Amount (weight * rate)
         }]);
     };
 
@@ -69,11 +71,18 @@ export default function StoneSplitupModal({
             }
         }
 
-        // Auto-calculate amount
+        // Auto-calculate amount and barcodeStoneAmount
         if (field === 'weight' || field === 'rate' || field === 'pieces' || field === 'stoneId' || field === 'unit') {
             const weight = parseFloat(field === 'weight' ? value : row.weight) || 0;
-            const rate = parseFloat(field === 'rate' ? value : row.rate) || 0;
-            row.amount = (weight * rate).toFixed(2);
+            const barcodeRate = parseFloat(field === 'rate' ? value : row.rate) || 0;
+            
+            // Get purchase rate from reference
+            const pStone = purchaseStones.find(ps => ps.stoneId == row.stoneId);
+            const purchaseRate = pStone ? parseFloat(pStone.rate) : (stoneMasterList.find(s => s.id == row.stoneId)?.defaultRate || 0);
+            
+            row.purchaseStoneRate = purchaseRate;
+            row.amount = (weight * purchaseRate).toFixed(2);
+            row.barcodeStoneAmount = (weight * barcodeRate).toFixed(2);
         }
 
         newStones[index] = row;
@@ -124,8 +133,9 @@ export default function StoneSplitupModal({
         }, 0);
 
         const totalValue = validStones.reduce((sum, s) => sum + (parseFloat(s.amount) || 0), 0);
+        const totalBarcodingValue = validStones.reduce((sum, s) => sum + (parseFloat(s.barcodeStoneAmount) || 0), 0);
 
-        onSave(validStones, totalWeightGrams, totalValue);
+        onSave(validStones, totalWeightGrams, totalValue, totalBarcodingValue);
         onClose();
     };
 
@@ -210,10 +220,11 @@ export default function StoneSplitupModal({
                                     <th className="px-6 py-4 w-[18%] text-[11px] font-bold uppercase tracking-wider text-slate-400">Stone Type</th>
                                     <th className="px-6 py-4 w-[10%] text-[11px] font-bold uppercase tracking-wider text-slate-400">Range</th>
                                     <th className="px-6 py-4 w-[12%] text-center text-[11px] font-bold uppercase tracking-wider text-slate-400">Unit</th>
-                                    <th className="px-6 py-4 w-[10%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Quantity</th>
-                                    <th className="px-6 py-4 w-[14%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Weight</th>
-                                    <th className="px-6 py-4 w-[16%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Rate</th>
-                                    <th className="px-6 py-4 w-[20%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Amount</th>
+                                    <th className="px-6 py-4 w-[10%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Qty</th>
+                                    <th className="px-6 py-4 w-[12%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Weight</th>
+                                    <th className="px-6 py-4 w-[12%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">P. Rate</th>
+                                    <th className="px-6 py-4 w-[12%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">B. Rate</th>
+                                    <th className="px-6 py-4 w-[14%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">B. Amount</th>
                                     {!isReadOnly && <th className="px-4 w-12"></th>}
                                 </tr>
                             </thead>
@@ -321,6 +332,11 @@ export default function StoneSplitupModal({
                                                 />
                                             </td>
                                             <td className="px-6 py-4">
+                                                <div className="h-10 flex items-center justify-end px-3 bg-slate-50 border border-slate-100 rounded-xl text-slate-500 text-xs font-bold">
+                                                    ₹{parseFloat(stone.purchaseStoneRate || 0).toFixed(2)}
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
                                                 <input
                                                     type="number"
                                                     readOnly={isReadOnly}
@@ -332,7 +348,10 @@ export default function StoneSplitupModal({
                                             <td className="px-6 py-4">
                                                 <div className="flex flex-col items-end">
                                                     <span className="text-sm font-bold text-primary tabular-nums">
-                                                        ₹{parseFloat(stone.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                                        ₹{parseFloat(stone.barcodeStoneAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                                    </span>
+                                                    <span className="text-[9px] text-slate-400 font-medium">
+                                                        Cost: ₹{parseFloat(stone.amount || 0).toFixed(2)}
                                                     </span>
                                                 </div>
                                             </td>
@@ -424,10 +443,13 @@ export default function StoneSplitupModal({
                         </div>
                         <div className="w-px h-10 bg-slate-100" />
                         <div>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-none mb-1.5">Aggregate Value</p>
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-none mb-1.5">Aggregate Val (B)</p>
                             <p className="text-xl font-bold text-primary tabular-nums">
                                 <span className="text-sm mr-0.5 opacity-60">₹</span>
-                                {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                {stones.reduce((sum, s) => sum + (parseFloat(s.barcodeStoneAmount) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </p>
+                            <p className="text-[10px] text-slate-400 font-bold mt-1 tracking-tighter">
+                                Total Cost: ₹{totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                             </p>
                         </div>
                     </div>
