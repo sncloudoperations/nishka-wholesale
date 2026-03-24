@@ -4,7 +4,8 @@ import { toast } from 'react-toastify';
 import { 
     FiPlus, FiUser, FiCalendar, FiClock, FiCheckCircle, 
     FiXCircle, FiPlay, FiBriefcase, FiAlertCircle, 
-    FiRotateCcw, FiCornerUpRight, FiSearch, FiMapPin
+    FiRotateCcw, FiCornerUpRight, FiSearch, FiMapPin,
+    FiActivity
 } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 import SearchableSelect from '@/components/SearchableSelect';
