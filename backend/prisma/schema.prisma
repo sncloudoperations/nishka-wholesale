@@ -440,6 +440,7 @@ model Category {
   approvalItems    ApprovalVoucherItem[]
   oldGoldItems     OldGoldItem[]        @relation("OldGoldCategories")
   oldGoldSaleItems OldGoldSaleItem[]    @relation("OldGoldSaleCategories")
+  crmVisits        CRMVisit[]
 }
 
 model SubCategory {
@@ -3642,20 +3643,36 @@ model CRMVisit {
   visitorName   String?
   visitorPhone  String?
   purpose       String?
-  status        String   @default("PENDING") // PENDING, COMPLETED, CANCELLED
+  status        String   @default("ASSIGNED") // ASSIGNED, ACCEPTED, IN_PROGRESS, CONVERTED, LOST
   notes         String?
+  remarks       String?  // For LOST reason
   assignedTo    Int?
+  categoryId    Int?
   branchId      Int
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   customer     Customer? @relation(fields: [customerId], references: [id])
   assignedUser User?     @relation("VisitedStaff", fields: [assignedTo], references: [id])
+  category     Category? @relation(fields: [categoryId], references: [id])
   branch       Branch    @relation(fields: [branchId], references: [id])
   tasks        CRMTask[]
+  logs         CRMVisitLog[]
 
   @@index([customerId])
   @@index([branchId])
+}
+
+model CRMVisitLog {
+  id        Int      @id @default(autoincrement())
+  visitId   Int
+  action    String   // CREATED, ASSIGNED, ACCEPTED, REASSIGNED, STATUS_CHANGE
+  from      String?  // e.g., Previous Employee Name
+  to        String?  // e.g., New Employee Name
+  notes     String?
+  timestamp DateTime @default(now())
+
+  visit     CRMVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
 }
 
 model CRMInteraction {
