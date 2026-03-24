@@ -841,7 +841,6 @@ export default function WholesalePurchase() {
     }
   };
 
-  const grandTotal = rows.reduce((acc, row) => acc + (parseFloat(row.totalAmount) || 0), 0);
 
   return (
     <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
