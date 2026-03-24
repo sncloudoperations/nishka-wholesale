@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Fragment } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import api from '@/lib/api';
 import { FiPlus, FiTrash, FiEdit3, FiSave, FiRefreshCw, FiPrinter, FiCheckCircle, FiSearch, FiHash, FiLock, FiActivity, FiHexagon, FiInfo, FiMaximize, FiMinimize, FiEye, FiEyeOff, FiDollarSign, FiChevronDown, FiChevronUp } from 'react-icons/fi';
@@ -1560,7 +1560,7 @@ export default function BarcodeGeneration() {
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {generatedBarcodes.length > 0 ? [...generatedBarcodes].reverse().map((b) => (
-                                        <React.Fragment key={b.id}>
+                                        <Fragment key={b.id}>
                                             <tr className="transition-all hover:bg-slate-50/50" style={{ backgroundColor: editingId === b.id ? `${theme.primaryColor}08` : (selectedBarcodeIds.includes(b.id) ? '#fffbeb' : 'transparent'), borderLeft: editingId === b.id ? `2px solid ${theme.primaryColor}` : 'none' }}>
                                                 <td className="px-3 py-2">
                                                     <input
@@ -1686,7 +1686,7 @@ export default function BarcodeGeneration() {
                                                     </td>
                                                 </tr>
                                             )}
-                                        </React.Fragment>
+                                        </Fragment>
                                     )) : (
                                         <tr><td colSpan={10} className="p-16 text-center text-slate-400 font-medium tracking-wide">No pieces generated yet. Select a purchase line to begin.</td></tr>
                                     )}

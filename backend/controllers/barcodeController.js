@@ -1367,3 +1367,48 @@ exports.getReversalHistory = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
+exports.lockPurchaseLine = async (req, res) => {
+    const { id } = req.params;
+    const { type } = req.query;
+    const userId = req.user.id;
+
+    try {
+        if (type === 'retail') {
+            await prisma.retailPurchaseItem.update({
+                where: { id: parseInt(id) },
+                data: { lockedById: userId, lockedAt: new Date() }
+            });
+        } else {
+            await prisma.purchaseItem.update({
+                where: { id: parseInt(id) },
+                data: { lockedById: userId, lockedAt: new Date() }
+            });
+        }
+        res.json({ message: 'Line locked successfully' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.unlockPurchaseLine = async (req, res) => {
+    const { id } = req.params;
+    const { type } = req.query;
+
+    try {
+        if (type === 'retail') {
+            await prisma.retailPurchaseItem.update({
+                where: { id: parseInt(id) },
+                data: { lockedById: null, lockedAt: null }
+            });
+        } else {
+            await prisma.purchaseItem.update({
+                where: { id: parseInt(id) },
+                data: { lockedById: null, lockedAt: null }
+            });
+        }
+        res.json({ message: 'Line unlocked successfully' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
