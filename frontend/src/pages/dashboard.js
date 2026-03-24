@@ -44,15 +44,29 @@ export default function Dashboard() {
     fetchDashboardData();
     fetchCompanyData();
     fetchBranches();
+
     const interval = setInterval(() => {
-      fetchDashboardData();
-    }, 30000);
-    return () => clearInterval(interval);
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        fetchDashboardData();
+      }
+    }, 60000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchDashboardData();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [selectedBranch]);
 
   const fetchBranches = async () => {
     try {
-      const res = await api.get('/branches');
+      const res = await api.getWithCache('/branches');
       setBranches(res.data);
     } catch (err) {
       console.error('Failed to fetch branches:', err.message || err);

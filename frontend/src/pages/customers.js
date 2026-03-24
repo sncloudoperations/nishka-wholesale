@@ -34,7 +34,7 @@ export default function Customers() {
 
   const fetchStates = async () => {
     try {
-      const { data } = await api.get('/states');
+      const { data } = await api.getWithCache('/states');
       setStates(data.map(s => ({ value: s.name, label: s.name })));
     } catch (err) {
       console.error('Failed to fetch states', err);
@@ -43,7 +43,7 @@ export default function Customers() {
 
   const fetchCustomers = async () => {
     try {
-      const { data } = await api.get('/customers');
+      const { data } = await api.getWithCache('/customers');
       setCustomers(data);
     } catch (err) {
       console.error(err);
@@ -63,6 +63,7 @@ export default function Customers() {
         await api.post('/customers', formData);
         toast.success('Customer added');
       }
+      api.clearCache('/customers');
       setShowModal(false);
       resetForm();
       fetchCustomers();
@@ -77,6 +78,7 @@ export default function Customers() {
 
     try {
       await api.delete(`/customers/${id}`);
+      api.clearCache('/customers');
       toast.success('Customer deleted');
       fetchCustomers();
     } catch (err) {

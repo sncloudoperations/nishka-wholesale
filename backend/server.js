@@ -91,8 +91,14 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev', { str
 // Rate Limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5000, // Increased to 5000 to allow multiple dashboard widgets polling
-  message: 'Too many requests from this IP, please try again after 15 minutes'
+  max: 5000,
+  message: {
+    success: false,
+    message: 'Too many requests from this IP, please try again after 15 minutes',
+    retryAfter: '15m'
+  },
+  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
+  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
 });
 app.use('/api/', limiter);
 

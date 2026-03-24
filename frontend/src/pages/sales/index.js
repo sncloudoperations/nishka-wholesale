@@ -76,12 +76,12 @@ export default function SalesEstimate() {
                 if (storedUser?.branchId) setSelectedBranch(storedUser.branchId.toString());
 
                 const [custRes, userRes, branchRes, typeRes, prodRes, companyRes] = await Promise.all([
-                    api.get('/customers'),
-                    api.get('/users?role=salesman'),
-                    api.get('/branches'),
-                    api.get('/new-pos/transaction-types'),
-                    api.get('/products'),
-                    api.get('/company')
+                    api.getWithCache('/customers'),
+                    api.getWithCache('/users?role=salesman'),
+                    api.getWithCache('/branches'),
+                    api.getWithCache('/new-pos/transaction-types'),
+                    api.getWithCache('/products'),
+                    api.getWithCache('/company')
                 ]);
 
                 setCustomers(custRes.data);

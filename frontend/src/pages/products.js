@@ -49,13 +49,17 @@ export default function Products() {
       const storedUser = localStorage.getItem('user');
       if (storedUser) setUser(JSON.parse(storedUser));
 
-      const [prodRes, compRes, catRes, branchRes] = await Promise.all([
-        api.get('/products'),
-        api.get('/company'),
-        api.get('/categories'),
-        api.get('/branches')
-      ]);
+      // Load critical data first
+      const prodRes = await api.getWithCache('/products');
       setProducts(prodRes.data);
+      setLoading(false); // Show products as soon as they are ready
+
+      // Load other data in background or cached
+      const [compRes, catRes, branchRes] = await Promise.all([
+        api.getWithCache('/company'),
+        api.getWithCache('/categories'),
+        api.getWithCache('/branches')
+      ]);
       setCompanyProfile(compRes.data);
       setCategories(catRes.data);
       setBranches(branchRes.data);
@@ -137,6 +141,7 @@ export default function Products() {
         await api.post('/products', payload);
       }
 
+      api.clearCache('/products');
       setShowModal(false);
       fetchProducts();
       toast.success('Product saved successfully!');
@@ -154,6 +159,7 @@ export default function Products() {
     if (!productToDelete) return;
     try {
       await api.delete(`/products/${productToDelete.id}`);
+      api.clearCache('/products');
       fetchProducts();
       toast.success('Product removed successfully');
     } catch (err) {

@@ -158,9 +158,9 @@ export default function ApprovalReceipt() {
   const fetchDependencies = async () => {
     try {
       const [supRes, catRes, prodRes] = await Promise.all([
-        api.get('/suppliers'),
-        api.get('/categories'),
-        api.get('/products')
+        api.getWithCache('/suppliers'),
+        api.getWithCache('/categories'),
+        api.getWithCache('/products')
       ]);
       setSuppliers(supRes.data.map(s => ({ 
         value: s.id, 

@@ -37,13 +37,24 @@ const NotificationBell = ({ variant = 'default', celebrations = [] }) => {
 
         document.addEventListener('mousedown', handleClickOutside);
 
-        // Polling fallback (every 30 seconds)
-        // Checks are now inside fetchNotifications
-        const interval = setInterval(fetchNotifications, 30000);
+        // Polling fallback (every 60 seconds) with Visibility API
+        const interval = setInterval(() => {
+            if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+                fetchNotifications();
+            }
+        }, 60000);
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                fetchNotifications();
+            }
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
 
         return () => {
             if (socket) socket.off('new_notification');
             document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
             clearInterval(interval);
         };
     }, []);
