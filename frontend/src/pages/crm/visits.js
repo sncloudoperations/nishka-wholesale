@@ -310,8 +310,9 @@ export default function CRMVisits() {
                                                 setForm({ 
                                                     ...form, 
                                                     customerId: val,
-                                                    visitorName: opt ? opt.name : form.visitorName,
-                                                    visitorPhone: opt ? opt.phone : form.visitorPhone
+                                                    // Only keep visitorName/Phone if no customer selected
+                                                    visitorName: val ? '' : (opt ? opt.name : form.visitorName),
+                                                    visitorPhone: val ? '' : (opt ? opt.phone : form.visitorPhone)
                                                 });
                                             }}
                                             labelField="label"
@@ -321,27 +322,28 @@ export default function CRMVisits() {
                                     </div>
 
                                     {!form.customerId && (
-                                        <div className="space-y-6 animate-in slide-in-from-top-4 duration-300">
+                                        <div className="space-y-6 animate-in slide-in-from-top-4 duration-300 bg-blue-50/30 p-4 rounded-[1.5rem] border border-blue-100/50">
                                             <div>
-                                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-1">Visitor Name</label>
+                                                <label className="block text-[10px] font-black text-blue-500 uppercase tracking-widest ml-1 mb-1">New Visitor Name</label>
                                                 <input 
                                                     required 
-                                                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[1.5rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 placeholder:text-slate-300" 
+                                                    className="w-full px-6 py-4 bg-white border border-slate-200 rounded-[1.5rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-sm" 
                                                     value={form.visitorName} 
                                                     onChange={e => setForm({ ...form, visitorName: e.target.value })} 
                                                     placeholder="Enter Full Name" 
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-1">Visitor Phone</label>
+                                                <label className="block text-[10px] font-black text-blue-500 uppercase tracking-widest ml-1 mb-1">New Visitor Phone</label>
                                                 <input 
                                                     required 
-                                                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[1.5rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 placeholder:text-slate-300" 
+                                                    className="w-full px-6 py-4 bg-white border border-slate-200 rounded-[1.5rem] focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-sm" 
                                                     value={form.visitorPhone} 
                                                     onChange={e => setForm({ ...form, visitorPhone: e.target.value })} 
                                                     placeholder="Contact Number" 
                                                 />
                                             </div>
+                                            <p className="text-[9px] font-bold text-blue-400 px-2 leading-tight">* This will create a new customer record in the Sales module.</p>
                                         </div>
                                     )}
                                 </div>
@@ -396,13 +398,15 @@ export default function CRMVisits() {
                                 ></textarea>
                             </div>
 
-                            <button 
-                                type="submit" 
-                                className="w-full text-white py-6 rounded-[2rem] font-black text-xs uppercase tracking-[0.3em] transition-all shadow-2xl active:scale-[0.98] mt-6 flex items-center justify-center gap-2" 
-                                style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 30px -10px ${theme.primaryColor}55` }}
-                            >
-                                <FiCheckCircle size={18} /> {editingId ? 'Update Information' : 'Confirm & Assign Visit'}
-                            </button>
+                             <button 
+                                 type="submit" 
+                                 disabled={!form.assignedTo || (!form.customerId && (!form.visitorName || !form.visitorPhone)) || !form.purpose}
+                                 className="w-full text-white py-6 rounded-[2rem] font-black text-xs uppercase tracking-[0.3em] transition-all shadow-2xl active:scale-[0.98] mt-6 flex items-center justify-center gap-2 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed" 
+                                 style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 30px -10px ${theme.primaryColor}55` }}
+                             >
+                                 <FiCheckCircle size={18} /> 
+                                 {!form.assignedTo ? 'Select Employee First' : (editingId ? 'Update Information' : 'Confirm & Assign Visit')}
+                             </button>
                         </form>
                     </div>
                 </div>
