@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
 import { useTheme } from '@/context/ThemeContext';
+import { useTabs } from '@/context/TabContext';
 import { FiChevronDown, FiGrid, FiSearch, FiSettings, FiChevronLeft, FiMoreHorizontal } from 'react-icons/fi';
 
 export default function TopNavigation({ isMobile = false, onClose = () => { } }) {

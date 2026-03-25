@@ -77,7 +77,7 @@ export default function OMSDashboard() {
     ];
 
     return (
-        <div className="p-8 max-w-7xl mx-auto space-y-8">
+        <div className="px-6 py-5 w-full space-y-6">
             <Head>
                 <title>OMS Dashboard | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
@@ -138,7 +138,7 @@ export default function OMSDashboard() {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="table-modern">
+                        <table className="table-modern w-full">
                             <thead>
                                 <tr>
                                     <th>Order #</th>

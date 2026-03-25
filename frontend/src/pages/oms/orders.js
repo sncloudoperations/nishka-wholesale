@@ -97,30 +97,28 @@ export default function OrderProcessing() {
     const isTargetBranch = (order) => currentUser?.branchId === order.targetBranchId;
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto">
-            <div className="flex justify-between items-center mb-8">
+        <div className="px-6 py-5 w-full">
+            <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800">Order Processing</h1>
                     <p className="text-slate-500 text-sm mt-1">Manage and process incoming orders</p>
                 </div>
-                <div className="flex gap-3">
-                    <button
-                        onClick={() => fetchOrders()}
-                        className="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-lg font-bold text-sm hover:bg-slate-50 transition-all shadow-sm"
-                    >
-                        Refresh
-                    </button>
-                </div>
+                <button
+                    onClick={() => fetchOrders()}
+                    className="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-lg font-bold text-sm hover:bg-slate-50 transition-all shadow-sm flex items-center gap-2"
+                >
+                    <FiActivity size={14} /> Refresh
+                </button>
             </div>
 
-            <div className="card shadow-md border border-slate-200 overflow-hidden mb-6">
-                <div className="p-4 bg-slate-50 border-b border-slate-100 flex flex-wrap gap-4 justify-between items-center">
-                    <div className="flex gap-2 text-xs">
+            <div className="bg-white border border-slate-200 rounded-xl shadow-sm mb-4">
+                <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap gap-3 items-center">
+                    <div className="flex flex-wrap gap-2 text-xs flex-1 min-w-0">
                         {['ALL', 'PENDING', 'CONFIRMED', 'IN_PRODUCTION', 'READY', 'SHIPPED'].map(status => (
                             <button
                                 key={status}
                                 onClick={() => setFilter(status)}
-                                className={`px-3 py-1.5 rounded-lg font-bold transition-all ${filter === status
+                                className={`px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap ${filter === status
                                     ? 'bg-slate-800 text-white shadow-md'
                                     : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                                     }`}
@@ -129,12 +127,12 @@ export default function OrderProcessing() {
                             </button>
                         ))}
                     </div>
-                    <div className="relative">
-                        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <div className="relative w-64 flex-shrink-0">
+                        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
                         <input
                             type="text"
-                            placeholder="Search Order #"
-                            className="pl-9 pr-4 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            placeholder="Search order # or branch..."
+                            className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -142,7 +140,7 @@ export default function OrderProcessing() {
                 </div>
             </div>
 
-            <div className="card shadow-md border border-slate-200 overflow-hidden">
+            <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
                 {loading ? (
                     <div className="p-12 text-center text-slate-400 font-medium">Loading orders...</div>
                 ) : filteredOrders.length === 0 ? (
@@ -151,7 +149,7 @@ export default function OrderProcessing() {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="table-modern">
+                        <table className="table-modern w-full">
                             <thead>
                                 <tr>
                                     <th>Order #</th>

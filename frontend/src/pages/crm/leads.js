@@ -9,7 +9,6 @@ import {
     FiFilter, FiCalendar, FiUser, FiCheck, FiX
 } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
-import { useAuth } from '@/context/AuthContext';
 
 const EMPTY_FORM = {
     name: '', company: '', email: '', phone: '', source: '', notes: '',
@@ -22,7 +21,6 @@ const EMPTY_FORM = {
 
 export default function Leads() {
     const { theme } = useTheme();
-    const { user } = useAuth();
 
     // Lead list
     const [leads, setLeads] = useState([]);
@@ -31,6 +29,14 @@ export default function Leads() {
     // Reference data
     const [users, setUsers] = useState([]);
     const [stages, setStages] = useState([]);
+    const [currentUser, setCurrentUser] = useState(null);
+
+    useEffect(() => {
+        const userData = localStorage.getItem('user');
+        if (userData) setCurrentUser(JSON.parse(userData));
+    }, []);
+
+    const isAdmin = currentUser?.role === 'admin';
 
     // Create/Edit Modal
     const [showModal, setShowModal] = useState(false);
@@ -58,8 +64,6 @@ export default function Leads() {
     const [filterStaff, setFilterStaff] = useState('');
     const [filterDueDateType, setFilterDueDateType] = useState(''); // TODAY, OVERDUE, UPCOMING
     const [showFilters, setShowFilters] = useState(false);
-
-    const isAdmin = user?.role === 'admin';
 
     useEffect(() => {
         fetchLeads();

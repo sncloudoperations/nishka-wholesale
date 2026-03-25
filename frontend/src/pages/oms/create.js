@@ -87,7 +87,7 @@ export default function CreateOrder() {
     );
 
     return (
-        <div className="p-6 max-w-[1200px] mx-auto">
+        <div className="px-6 py-5 w-full">
             <div className="flex items-center gap-4 mb-8">
                 <button
                     onClick={() => router.back()}

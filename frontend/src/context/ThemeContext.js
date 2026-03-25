@@ -153,6 +153,12 @@ export function ThemeProvider({ children }) {
     root.style.setProperty('--primary-light', `${themeData.primaryColor}20`);
   };
 
+  const updateTheme = (newTheme) => {
+    const merged = { ...theme, ...newTheme };
+    setTheme(merged);
+    localStorage.setItem('app_theme', JSON.stringify({ ...merged, isUserTheme: true }));
+  };
+
   return (
     <ThemeContext.Provider value={{ theme, updateTheme, refreshTheme: fetchTheme }}>
       {!loading || theme.primaryColor ? children : null}
