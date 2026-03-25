@@ -89,12 +89,13 @@ exports.getDailyFeedbackFeed = async (req, res) => {
  * Save new customer feedback.
  */
 exports.createFeedback = async (req, res) => {
-    const { customerId, saleId, salesmanId, rating, experience, feedback, source } = req.body;
+    const { customerId, saleId, salesmanId, visitId, rating, experience, feedback, source } = req.body;
     try {
         const result = await prisma.customerFeedback.create({
             data: {
                 customerId: parseInt(customerId),
                 saleId: saleId ? parseInt(saleId) : null,
+                visitId: visitId ? parseInt(visitId) : null,
                 salesmanId: salesmanId ? parseInt(salesmanId) : null,
                 userId: req.user.id,
                 rating: parseInt(rating),
@@ -158,6 +159,23 @@ exports.updateFeedback = async (req, res) => {
             }
         });
         res.json(result);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+/**
+ * Get latest visit info for a customer to auto-assign staff.
+ */
+exports.getLatestVisitStaff = async (req, res) => {
+    const { customerId } = req.params;
+    try {
+        const latestVisit = await prisma.cRMVisit.findFirst({
+            where: { customerId: parseInt(customerId) },
+            orderBy: { visitDate: 'desc' },
+            select: { id: true, assignedTo: true }
+        });
+        res.json(latestVisit);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

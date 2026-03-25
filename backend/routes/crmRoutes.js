@@ -41,6 +41,7 @@ router.get('/performance', crmAnalyticsController.getPerformanceStats);
 router.get('/feedback/feed', customerFeedbackController.getDailyFeedbackFeed);
 router.post('/feedback', customerFeedbackController.createFeedback);
 router.put('/feedback/:id', customerFeedbackController.updateFeedback);
+router.get('/feedback/latest-visit/:customerId', customerFeedbackController.getLatestVisitStaff);
 router.get('/feedback/history', customerFeedbackController.getFeedbackHistory);
 
 // Stages (Master)

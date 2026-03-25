@@ -5,7 +5,7 @@ import {
     FiPlus, FiUser, FiCalendar, FiClock, FiCheckCircle, 
     FiXCircle, FiPlay, FiBriefcase, FiAlertCircle, 
     FiRotateCcw, FiCornerUpRight, FiSearch, FiMapPin,
-    FiActivity
+    FiActivity, FiMaximize, FiMinimize
 } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -25,14 +25,29 @@ export default function CRMVisits() {
     const [activeVisitId, setActiveVisitId] = useState(null);
     const [lostReason, setLostReason] = useState('');
     const [currentUser, setCurrentUser] = useState(null);
+    const [viewMode, setViewMode] = useState('card'); // 'card' or 'grid'
+    const [expandedVisitId, setExpandedVisitId] = useState(null);
+    const [actionNotes, setActionNotes] = useState({}); // id-based notes
+    const [isFullScreen, setIsFullScreen] = useState(false);
+
+    const today = new Date().toISOString().split('T')[0];
+
+    useEffect(() => {
+        const savedView = localStorage.getItem('visitViewMode');
+        if (savedView) setViewMode(savedView);
+    }, []);
+
+    useEffect(() => {
+        localStorage.setItem('visitViewMode', viewMode);
+    }, [viewMode]);
 
     useEffect(() => {
         const userData = localStorage.getItem('user');
         if (userData) setCurrentUser(JSON.parse(userData));
     }, []);
     const [filters, setFilters] = useState({
-        fromDate: '',
-        toDate: '',
+        fromDate: today,
+        toDate: today,
         employeeId: '',
         status: '',
         counterId: '',
@@ -157,11 +172,18 @@ export default function CRMVisits() {
 
     const updateStatus = async (id, newStatus, remarks = '') => {
         try {
-            await api.put(`/crm/visits/${id}`, { status: newStatus, remarks });
+            const finalRemarks = remarks || actionNotes[id] || '';
+            await api.put(`/crm/visits/${id}`, { status: newStatus, remarks: finalRemarks });
             toast.success(`Visit ${newStatus.replace('_', ' ')}`);
             fetchVisits();
             setShowLostModal(false);
             setLostReason('');
+            setExpandedVisitId(null);
+            setActionNotes(prev => {
+                const next = { ...prev };
+                delete next[id];
+                return next;
+            });
         } catch (err) {
             toast.error("Failed to update status");
         }
@@ -178,9 +200,26 @@ export default function CRMVisits() {
     };
 
     const StatusBadge = ({ status }) => (
-        <span className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase tracking-wider ${statusColors[status] || 'bg-slate-50 text-slate-700 border-slate-200'}`}>
+        <span className={`px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-widest shadow-sm ${statusColors[status] || 'bg-slate-50 text-slate-700 border-slate-200'}`}>
             {status?.replace('_', ' ')}
         </span>
+    );
+
+    const ViewToggle = () => (
+        <div className="flex bg-slate-100 p-1 rounded-xl items-center">
+            <button 
+                onClick={() => setViewMode('card')}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'card' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+                Card
+            </button>
+            <button 
+                onClick={() => setViewMode('grid')}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'grid' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+                Grid
+            </button>
+        </div>
     );
 
     const FilterSection = () => (
@@ -262,7 +301,7 @@ export default function CRMVisits() {
                 {/* Reset Button */}
                 <div className="md:col-span-1 flex items-end">
                     <button
-                        onClick={() => setFilters({ fromDate: '', toDate: '', employeeId: '', status: '', counterId: '', customerSearch: '', visitType: '' })}
+                        onClick={() => setFilters({ fromDate: today, toDate: today, employeeId: '', status: '', counterId: '', customerSearch: '', visitType: '' })}
                         className="btn w-full px-4 py-2 border border-slate-200 text-[11px] font-bold uppercase tracking-widest text-slate-500 bg-slate-50 hover:bg-slate-100 transition-all rounded-xl h-[38px]"
                     >
                         Reset Filters
@@ -273,140 +312,232 @@ export default function CRMVisits() {
     );
 
     return (
-        <div className="p-6 w-full mx-auto max-w-full bg-slate-50 min-h-screen">
+        <div className={`p-6 w-full mx-auto max-w-full bg-slate-50 min-h-screen ${isFullScreen ? 'fixed inset-0 z-[1000] overflow-y-auto' : ''}`}>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Visit Pipeline</h1>
-                    <p className="text-slate-500 text-sm mt-1">Manage customer walk-ins and sales conversions</p>
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight">Visit Pipeline</h1>
+                    <p className="text-slate-500 text-sm font-medium">Manage walk-ins and conversions in real-time</p>
                 </div>
-                <button
-                    onClick={() => {
-                        resetForm();
-                        setShowModal(true);
-                    }}
-                    className="btn shadow-lg text-white"
-                    style={{ backgroundColor: theme.primaryColor }}
-                >
-                    <FiPlus size={18} /> Log New Visit
-                </button>
+                <div className="flex items-center gap-3">
+                    <button 
+                        onClick={() => setIsFullScreen(!isFullScreen)}
+                        className="p-3 bg-white border border-slate-200 rounded-xl text-slate-500 hover:text-primary transition shadow-sm"
+                        title={isFullScreen ? "Exit Full Screen" : "Enter Full Screen"}
+                    >
+                        {isFullScreen ? <FiMinimize size={20} /> : <FiMaximize size={20} />}
+                    </button>
+                    <ViewToggle />
+                    <button
+                        onClick={() => {
+                            resetForm();
+                            setShowModal(true);
+                        }}
+                        className="btn shadow-lg text-white font-bold"
+                        style={{ backgroundColor: theme.primaryColor }}
+                    >
+                        <FiPlus size={18} /> New Visit
+                    </button>
+                </div>
             </div>
 
             <FilterSection />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {visits.map(visit => (
-                    <div key={visit.id} className="card p-4 hover:shadow-md transition-shadow group relative overflow-hidden bg-white border border-slate-200 rounded-xl">
-                        <div className="flex justify-between items-start mb-4">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg bg-slate-100 text-slate-600 border border-slate-200 uppercase">
-                                    {(visit.visitorName || visit.customer?.name)?.[0] || 'V'}
+            {viewMode === 'card' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {visits.map(visit => (
+                        <div key={visit.id} id={`visit-card-${visit.id}`} className="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group">
+                            <div className="p-4 flex-1">
+                                <div className="flex justify-between items-start mb-3">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-2xl bg-slate-900 flex items-center justify-center text-white text-sm font-black shadow-lg">
+                                            {(visit.visitorName || visit.customer?.name)?.[0] || 'V'}
+                                        </div>
+                                        <div className="min-w-0">
+                                            <h3 className="font-black text-slate-900 text-sm truncate tracking-tight">{visit.visitorName || visit.customer?.name}</h3>
+                                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{visit.visitorPhone || visit.customer?.phone}</p>
+                                        </div>
+                                    </div>
+                                    <StatusBadge status={visit.status} />
                                 </div>
-                                <div className="min-w-0">
-                                    <h3 className="font-bold text-slate-800 text-sm truncate leading-tight">{visit.visitorName || visit.customer?.name}</h3>
-                                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{visit.visitorPhone || visit.customer?.phone}</p>
-                                </div>
-                            </div>
-                            <StatusBadge status={visit.status} />
-                        </div>
 
-                        <div className="grid grid-cols-2 gap-3 mb-4">
-                            <div className="bg-slate-50 p-2 rounded-lg border border-slate-100">
-                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Counter</p>
-                                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
-                                    <FiMapPin className="text-slate-400" size={10} />
-                                    {visit.counter?.name || 'Main Counter'}
+                                <div className="grid grid-cols-2 gap-2 mb-3">
+                                    <div className="bg-slate-50/50 p-2 rounded-xl border border-slate-100 col-span-2">
+                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Assigned Staff</p>
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-[9px] font-black text-primary uppercase">
+                                                {visit.assignedUser?.name?.[0]}
+                                            </div>
+                                            <p className="text-xs font-black text-slate-700 truncate">{visit.assignedUser?.name || 'Unassigned'}</p>
+                                        </div>
+                                    </div>
+                                    <div className="bg-slate-50/50 p-2 rounded-xl border border-slate-100">
+                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Category</p>
+                                        <p className="text-[11px] font-bold text-slate-700 truncate">{visit.category?.name || 'N/A'}</p>
+                                    </div>
+                                    <div className="bg-slate-50/50 p-2 rounded-xl border border-slate-100">
+                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Counter</p>
+                                        <p className="text-[11px] font-bold text-slate-700 truncate">{visit.counter?.name || 'Main'}</p>
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="bg-slate-50 p-2 rounded-lg border border-slate-100">
-                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Staff</p>
-                                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 truncate">
-                                    <FiUser className="text-slate-400" size={10} />
-                                    {visit.assignedUser?.name || 'Unassigned'}
-                                </div>
-                            </div>
-                            <div className="bg-slate-50 p-2 rounded-lg border border-slate-100">
-                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Category</p>
-                                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
-                                    <FiBriefcase className="text-slate-400" size={10} />
-                                    {visit.category?.name || 'N/A'}
-                                </div>
-                            </div>
-                            <div className="bg-slate-50 p-2 rounded-lg border border-slate-100">
-                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Visit Date</p>
-                                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
-                                    <FiCalendar className="text-slate-400" size={10} />
-                                    {new Date(visit.visitDate || visit.createdAt).toLocaleDateString()}
-                                </div>
-                            </div>
-                        </div>
 
-                        <div className="mb-4">
-                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Purpose</p>
-                            <p className="text-xs text-slate-600 font-medium leading-relaxed bg-slate-50 p-2 rounded-lg border border-slate-100">{visit.purpose}</p>
-                        </div>
+                                <div className="mb-3">
+                                    <p className="text-xs text-slate-600 font-medium line-clamp-2 bg-slate-50 p-2 rounded-xl border border-slate-100">
+                                        {visit.purpose}
+                                    </p>
+                                </div>
 
-                        <div className="flex gap-2 items-center justify-between pt-3 border-t border-slate-100">
-                            <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                                {visit.status === 'PENDING' && (currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && (
+                                {/* Inline Notes Input (Shows when active) */}
+                                {(visit.status === 'PENDING' || visit.status === 'IN_PROGRESS' || visit.status === 'ACCEPTED') && (currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && (
+                                    <div className="mb-4 animate-in fade-in slide-in-from-top-1 duration-300">
+                                        <textarea 
+                                            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all h-16 placeholder:text-slate-400 font-medium"
+                                            placeholder="Add notes for this interaction..."
+                                            value={actionNotes[visit.id] || ''}
+                                            onFocus={() => {
+                                                setExpandedVisitId(visit.id);
+                                            }}
+                                            onChange={(e) => setActionNotes({ ...actionNotes, [visit.id]: e.target.value })}
+                                        ></textarea>
+                                    </div>
+                                )}
+
+                                <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
+                                    <div className="flex items-center gap-1.5"><FiCalendar /> {new Date(visit.visitDate || visit.createdAt).toLocaleDateString()}</div>
+                                    {visit.lastInteraction && <div className="flex items-center gap-1.5 text-blue-400 italic">Last {new Date(visit.lastInteraction).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>}
+                                </div>
+                            </div>
+
+                            {/* Direct Actions Footer */}
+                            <div className="px-4 py-3 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
+                                <div className="flex gap-0.5">
+                                    <button onClick={() => fetchLogs(visit.id)} className="p-2 text-slate-400 hover:text-slate-600 rounded-xl transition" title="History"><FiRotateCcw size={14} /></button>
+                                    {visit.customerId && (
+                                        <button onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')} className="p-2 text-blue-500 rounded-xl transition" title="Customer 360"><FiActivity size={14} /></button>
+                                    )}
                                     <button 
-                                        onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
-                                        className="btn px-2.5 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-blue-700 transition shadow-sm whitespace-nowrap"
+                                        onClick={() => handleEdit(visit)}
+                                        disabled={['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status)}
+                                        className={`p-2 rounded-xl transition ${['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) ? 'text-slate-200 cursor-not-allowed' : 'text-slate-400 hover:text-primary'}`}
                                     >
-                                        <FiPlay size={10} className="mr-1" /> Accept Visit
+                                        <FiCornerUpRight size={14} />
                                     </button>
-                                )}
-                                {visit.status === 'IN_PROGRESS' && (currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && (
-                                    <>
-                                        <button 
-                                            onClick={() => updateStatus(visit.id, 'CONVERTED')} 
-                                            className="btn px-2.5 py-1.5 bg-emerald-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-emerald-700 transition shadow-sm whitespace-nowrap"
-                                        >
-                                            <FiCheckCircle size={10} className="mr-1" /> Won / Save
-                                        </button>
-                                        <button 
-                                            onClick={() => {
-                                                setActiveVisitId(visit.id);
-                                                setShowLostModal(true);
-                                            }} 
-                                            className="btn px-2.5 py-1.5 bg-rose-600 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-rose-700 transition shadow-sm whitespace-nowrap"
-                                        >
-                                            <FiXCircle size={10} className="mr-1" /> Mark Lost
-                                        </button>
-                                    </>
-                                )}
-                            </div>
-                            <div className="flex gap-1">
-                                <button 
-                                    onClick={() => fetchLogs(visit.id)}
-                                    className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition" 
-                                    title="View History"
-                                >
-                                    <FiRotateCcw size={14} />
-                                </button>
-                                {visit.customerId && (
-                                    <button 
-                                        onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')}
-                                        className="p-1.5 text-blue-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" 
-                                        title="View Customer 360"
-                                    >
-                                        <FiActivity size={14} />
-                                    </button>
-                                )}
-                                <button 
-                                    onClick={() => handleEdit(visit)}
-                                    disabled={['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status)}
-                                    className={`p-1.5 rounded-lg transition border border-transparent ${['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) 
-                                        ? 'text-slate-200 cursor-not-allowed' 
-                                        : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'}`} 
-                                    title={['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) ? "Cannot reassign a closed visit" : "Edit / Reassign Visit"}
-                                >
-                                    <FiCornerUpRight size={14} />
-                                </button>
+                                </div>
+
+                                <div className="flex gap-2">
+                                    {(currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && (
+                                        <>
+                                            {visit.status === 'PENDING' && (
+                                                <button 
+                                                    onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
+                                                    className="btn btn-sm px-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-2"
+                                                >
+                                                    <FiPlay /> Accept
+                                                </button>
+                                            )}
+                                            {(visit.status === 'IN_PROGRESS' || visit.status === 'ACCEPTED') && (
+                                                <div className="flex gap-1.5">
+                                                    <button 
+                                                        onClick={() => updateStatus(visit.id, 'CONVERTED')} 
+                                                        className="px-3 py-2 bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-1.5"
+                                                    >
+                                                        <FiCheckCircle /> Won
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => {
+                                                            setActiveVisitId(visit.id);
+                                                            setShowLostModal(true);
+                                                        }} 
+                                                        className="px-3 py-2 bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-1.5"
+                                                    >
+                                                        <FiXCircle /> Lost
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
                             </div>
                         </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-slate-50 border-b border-slate-100">
+                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Customer</th>
+                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Phone</th>
+                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Staff</th>
+                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Category</th>
+                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date</th>
+                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</th>
+                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-50">
+                                {visits.map(visit => (
+                                    <tr key={visit.id} className="hover:bg-slate-50/50 transition-colors group">
+                                        <td className="px-6 py-4">
+                                            <div className="font-bold text-slate-800">{visit.visitorName || visit.customer?.name}</div>
+                                            <div className="text-[10px] text-slate-400">{visit.counter?.name}</div>
+                                        </td>
+                                        <td className="px-6 py-4 text-sm font-bold text-slate-600">{visit.visitorPhone || visit.customer?.phone}</td>
+                                        <td className="px-6 py-4 text-sm font-bold text-slate-600">{visit.assignedUser?.name || 'Unassigned'}</td>
+                                        <td className="px-6 py-4">
+                                            <span className="text-[10px] font-black bg-slate-100 px-2 py-1 rounded text-slate-500 uppercase">{visit.category?.name || 'N/A'}</span>
+                                        </td>
+                                        <td className="px-6 py-4 text-sm font-bold text-slate-600">{new Date(visit.visitDate || visit.createdAt).toLocaleDateString()}</td>
+                                        <td className="px-6 py-4"><StatusBadge status={visit.status} /></td>
+                                        <td className="px-6 py-4 text-right">
+                                            <div className="flex justify-end gap-1">
+                                                {(currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && !['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) && (
+                                                    <div className="flex gap-1">
+                                                        {visit.status === 'PENDING' && (
+                                                            <button 
+                                                                onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
+                                                                className="p-2 text-slate-800 hover:bg-slate-100 rounded-xl"
+                                                                title="Accept Visit"
+                                                            >
+                                                                <FiPlay size={14} />
+                                                            </button>
+                                                        )}
+                                                        {(visit.status === 'IN_PROGRESS' || visit.status === 'ACCEPTED') && (
+                                                            <>
+                                                                <button 
+                                                                    onClick={() => updateStatus(visit.id, 'CONVERTED')} 
+                                                                    className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-xl"
+                                                                    title="Mark Won"
+                                                                >
+                                                                    <FiCheckCircle size={14} />
+                                                                </button>
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        setActiveVisitId(visit.id);
+                                                                        setShowLostModal(true);
+                                                                    }} 
+                                                                    className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl"
+                                                                    title="Mark Lost"
+                                                                >
+                                                                    <FiXCircle size={14} />
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                )}
+                                                <button onClick={() => fetchLogs(visit.id)} className="p-2 text-slate-400 hover:text-slate-600 rounded-xl" title="History"><FiRotateCcw size={14} /></button>
+                                                {visit.customerId && (
+                                                    <button onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')} className="p-2 text-blue-400 hover:text-blue-600 rounded-xl" title="View 360"><FiActivity size={14} /></button>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
-                ))}
-            </div>
+                </div>
+            )}
 
             {visits.length === 0 && !loading && (
                 <div className="py-32 bg-slate-50 rounded-[3rem] border-4 border-dashed border-slate-200 text-center flex flex-col items-center">

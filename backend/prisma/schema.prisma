@@ -3212,6 +3212,8 @@ model CustomerFeedback {
   sale        Sale?    @relation(fields: [saleId], references: [id])
   employee    User?    @relation("FeedbackCollector", fields: [userId], references: [id])
   salesman    User?    @relation("SalesmanFeedback", fields: [salesmanId], references: [id])
+  visitId     Int?
+  visit       CRMVisit? @relation(fields: [visitId], references: [id])
 
   @@index([customerId])
   @@index([saleId])
@@ -3668,6 +3670,7 @@ model CRMVisit {
   counter      Counter?  @relation(fields: [counterId], references: [id])
   tasks        CRMTask[]
   logs         CRMVisitLog[]
+  customerFeedback CustomerFeedback[]
 
   @@index([customerId])
   @@index([branchId])

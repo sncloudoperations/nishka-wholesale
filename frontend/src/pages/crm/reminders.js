@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import { FiBell, FiCalendar, FiUser, FiCheckCircle, FiClock, FiPlus, FiFilter, FiSearch, FiAlertCircle } from 'react-icons/fi';
+import { 
+    FiBell, FiCalendar, FiUser, FiCheckCircle, FiClock, FiPlus, FiFilter, FiSearch, FiAlertCircle,
+    FiMaximize, FiMinimize
+} from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-toastify';
@@ -9,7 +12,17 @@ export default function ReminderCenter() {
     const { theme } = useTheme();
     const [reminders, setReminders] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [filter, setFilter] = useState('PENDING');
+    const [viewMode, setViewMode] = useState('card');
+    const [isFullScreen, setIsFullScreen] = useState(false);
+    
+    const today = new Date().toISOString().split('T')[0];
+    const [filters, setFilters] = useState({
+        fromDate: today,
+        toDate: today,
+        staffId: '',
+        status: 'PENDING'
+    });
+
     const [showModal, setShowModal] = useState(false);
     const [customers, setCustomers] = useState([]);
     const [staff, setStaff] = useState([]);
@@ -23,9 +36,18 @@ export default function ReminderCenter() {
     });
 
     useEffect(() => {
-        fetchReminders();
+        const savedView = localStorage.getItem('reminderViewMode');
+        if (savedView) setViewMode(savedView);
         fetchMetadata();
     }, []);
+
+    useEffect(() => {
+        fetchReminders();
+    }, [filters]);
+
+    useEffect(() => {
+        localStorage.setItem('reminderViewMode', viewMode);
+    }, [viewMode]);
 
     const fetchMetadata = async () => {
         try {
@@ -40,7 +62,8 @@ export default function ReminderCenter() {
 
     const fetchReminders = async () => {
         try {
-            const res = await api.get('/crm/reminders');
+            setLoading(true);
+            const res = await api.get('/crm/reminders', { params: filters });
             setReminders(res.data);
         } catch (err) {
             toast.error('Failed to fetch reminders');
@@ -77,116 +100,223 @@ export default function ReminderCenter() {
         }
     };
 
-    const filtered = reminders.filter(r => filter === 'ALL' || r.status === filter);
+    const StatusBadge = ({ status }) => (
+        <span className={`px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-widest shadow-sm ${status === 'COMPLETED' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>
+            {status}
+        </span>
+    );
 
     const isOverdue = (date) => {
-        return new Date(date) < new Date() && filter === 'PENDING';
+        return new Date(date) < new Date() && filters.status === 'PENDING';
     };
 
-    return (
-        <div className="p-8 w-full max-w-[1920px] mx-auto min-h-screen bg-[#f8fafc]">
-            <header className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div>
-                    <div className="flex items-center gap-3 mb-2">
-                        <div className="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600">
-                            <FiBell className="text-xl" />
-                        </div>
-                        <span className="text-[10px] font-black text-amber-600 uppercase tracking-[0.4em]">Action Center</span>
-                    </div>
-                    <h1 className="text-5xl font-black text-slate-900 tracking-tightest mb-4">
-                        Reminder <span className="text-amber-500 italic font-light">Hub</span>
-                    </h1>
-                    <p className="text-slate-400 font-bold text-xs uppercase tracking-widest max-w-2xl">
-                        Intelligent follow-up scheduling and notification system to ensure zero customer touchpoint leakage.
-                    </p>
-                </div>
-                
-                <div className="flex gap-2 p-1.5 bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100">
-                    {['PENDING', 'COMPLETED', 'ALL'].map(f => (
-                        <button
-                            key={f}
-                            onClick={() => setFilter(f)}
-                            className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${filter === f ? 'bg-amber-500 text-white shadow-lg shadow-amber-200' : 'text-slate-400 hover:bg-slate-50'}`}
-                        >
-                            {f}
-                        </button>
-                    ))}
-                </div>
+    const ViewToggle = () => (
+        <div className="flex bg-slate-100 p-1 rounded-xl items-center">
+            <button 
+                onClick={() => setViewMode('card')}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'card' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+                Card
+            </button>
+            <button 
+                onClick={() => setViewMode('grid')}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'grid' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+                Grid
+            </button>
+        </div>
+    );
 
-                <button 
-                    onClick={() => setShowModal(true)}
-                    className="flex items-center gap-3 px-8 py-4 bg-slate-900 border border-slate-800 text-white rounded-[1.5rem] font-black uppercase text-[10px] tracking-widest hover:bg-amber-500 hover:border-amber-400 transition-all shadow-xl active:scale-95"
-                >
-                    <FiPlus /> New Reminder
-                </button>
-            </header>
+    const FilterSection = () => (
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                <div>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">From Date</label>
+                    <input type="date" className="w-full bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-xs font-bold" value={filters.fromDate} onChange={e => setFilters({ ...filters, fromDate: e.target.value })} />
+                </div>
+                <div>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">To Date</label>
+                    <input type="date" className="w-full bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-xs font-bold" value={filters.toDate} onChange={e => setFilters({ ...filters, toDate: e.target.value })} />
+                </div>
+                <div>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Staff</label>
+                    <select className="w-full bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-xs font-bold" value={filters.staffId} onChange={e => setFilters({ ...filters, staffId: e.target.value })}>
+                        <option value="">All Staff</option>
+                        {staff.map(s => <option key={s.id} value={s.id}>{s.name || s.username}</option>)}
+                    </select>
+                </div>
+                <div>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Status</label>
+                    <select className="w-full bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-xs font-bold" value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}>
+                        <option value="ALL">All Status</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="COMPLETED">Completed</option>
+                    </select>
+                </div>
+                <div className="flex gap-2">
+                    <button onClick={() => setFilters({ fromDate: today, toDate: today, staffId: '', status: 'PENDING' })} className="flex-1 px-4 py-2.5 bg-slate-50 text-slate-400 hover:bg-slate-100 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">Reset</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    return (
+        <div className={`p-6 w-full mx-auto max-w-full bg-slate-50 min-h-screen ${isFullScreen ? 'fixed inset-0 z-[1000] overflow-y-auto' : ''}`}>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight">Reminder Center</h1>
+                    <p className="text-slate-500 text-sm font-medium">Follow-up scheduling and action tracking</p>
+                </div>
+                <div className="flex items-center gap-3">
+                    <button 
+                        onClick={() => setIsFullScreen(!isFullScreen)}
+                        className="p-3 bg-white border border-slate-200 rounded-xl text-slate-500 hover:text-primary transition shadow-sm"
+                    >
+                        {isFullScreen ? <FiMinimize size={20} /> : <FiMaximize size={20} />}
+                    </button>
+                    <ViewToggle />
+                    <button
+                        onClick={() => setShowModal(true)}
+                        className="btn shadow-lg text-white font-bold"
+                        style={{ backgroundColor: theme.primaryColor }}
+                    >
+                        <FiPlus size={18} /> New Reminder
+                    </button>
+                </div>
+            </div>
+
+            <FilterSection />
 
             {loading ? (
-                <div className="py-20 text-center font-black text-slate-300 uppercase tracking-widest animate-pulse">Syncing Scheduled Follow-ups...</div>
+                <div className="py-20 text-center font-black text-slate-300 uppercase tracking-widest animate-pulse">Syncing reminders...</div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <AnimatePresence>
-                        {filtered.map((reminder, idx) => (
-                            <motion.div
-                                key={reminder.id}
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.95 }}
-                                transition={{ delay: idx * 0.05 }}
-                                className={`bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-xl shadow-slate-200/40 relative overflow-hidden group hover:border-amber-200 transition-all ${reminder.status === 'COMPLETED' ? 'opacity-60' : ''}`}
-                            >
-                                <div className={`absolute top-0 right-0 w-24 h-24 rounded-full -mr-12 -mt-12 blur-2xl transition-all ${isOverdue(reminder.dueDate) ? 'bg-rose-500/10' : 'bg-amber-500/10'}`}></div>
-                                
-                                <div className="flex justify-between items-start mb-6">
-                                    <div className={`p-3 rounded-2xl ${isOverdue(reminder.dueDate) ? 'bg-rose-50 text-rose-500' : 'bg-amber-50 text-amber-500'}`}>
-                                        {isOverdue(reminder.dueDate) ? <FiAlertCircle size={20} /> : <FiClock size={20} />}
+                <>
+                    {viewMode === 'card' ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            {reminders.map((reminder, idx) => (
+                                <motion.div
+                                    key={reminder.id}
+                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    className={`bg-white rounded-[1.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col ${reminder.status === 'COMPLETED' ? 'opacity-75' : ''}`}
+                                >
+                                    <div className="p-4 flex-1">
+                                        <div className="flex justify-between items-start mb-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-white text-sm font-black shadow-lg ${isOverdue(reminder.dueDate) ? 'bg-rose-500' : 'bg-amber-500'}`}>
+                                                    <FiBell />
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <h3 className={`font-black text-slate-900 text-sm truncate tracking-tight ${reminder.status === 'COMPLETED' ? 'line-through' : ''}`}>{reminder.title}</h3>
+                                                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest truncate">{reminder.customer?.name || 'Quick Reminder'}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col items-end gap-1">
+                                                <StatusBadge status={reminder.status} />
+                                                {isOverdue(reminder.dueDate) && <span className="text-[8px] font-black text-rose-500 uppercase tracking-tighter">Overdue</span>}
+                                            </div>
+                                        </div>
+
+                                        <p className="text-xs text-slate-600 font-medium line-clamp-2 bg-slate-50 p-2 rounded-xl border border-slate-100 mb-4">
+                                            {reminder.description || 'No description provided.'}
+                                        </p>
+
+                                        <div className="space-y-2">
+                                            <div className="flex items-center justify-between">
+                                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Assigned To</p>
+                                                <p className="text-[10px] font-bold text-slate-700">{reminder.staff?.name || 'System'}</p>
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Due Date</p>
+                                                <p className={`text-[10px] font-bold ${isOverdue(reminder.dueDate) ? 'text-rose-500' : 'text-slate-700'}`}>
+                                                    {new Date(reminder.dueDate).toLocaleDateString([], { day: '2-digit', month: 'short' })}
+                                                </p>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <button 
-                                        onClick={() => handleToggleStatus(reminder)}
-                                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${reminder.status === 'COMPLETED' ? 'bg-emerald-500 text-white' : 'bg-slate-50 text-slate-300 hover:text-emerald-500 hover:bg-emerald-50 shadow-inner'}`}
-                                    >
-                                        <FiCheckCircle size={20} />
-                                    </button>
-                                </div>
 
-                                <div className="mb-6">
-                                    <h3 className={`font-black text-xl tracking-tight leading-tight mb-2 ${reminder.status === 'COMPLETED' ? 'line-through text-slate-400' : 'text-slate-900'}`}>{reminder.title}</h3>
-                                    <p className="text-slate-500 font-bold text-sm line-clamp-2">{reminder.description || 'Quick follow-up reminder for assigned staff.'}</p>
-                                </div>
-
-                                <div className="flex flex-col gap-4 pt-6 border-t border-slate-50">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                                    <div className="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                                        <button 
+                                            onClick={() => reminder.customerId && window.open(`/crm/customer-360/${reminder.customerId}`, '_blank')}
+                                            disabled={!reminder.customerId}
+                                            className={`p-2 rounded-xl transition ${reminder.customerId ? 'text-blue-500 hover:bg-blue-50' : 'text-slate-200 cursor-not-allowed'}`}
+                                            title="View 360"
+                                        >
                                             <FiUser size={14} />
-                                        </div>
-                                        <div>
-                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Customer</p>
-                                            <p className="text-xs font-black text-slate-700">{reminder.customer?.name || 'Unassigned Customer'}</p>
-                                        </div>
+                                        </button>
+                                        
+                                        <button 
+                                            onClick={() => handleToggleStatus(reminder)}
+                                            className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${reminder.status === 'COMPLETED' ? 'bg-slate-200 text-slate-500' : 'bg-slate-900 text-white shadow-lg active:scale-95'}`}
+                                        >
+                                            {reminder.status === 'COMPLETED' ? 'Re-open' : <><FiCheckCircle /> Complete</>}
+                                        </button>
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${isOverdue(reminder.dueDate) ? 'bg-rose-50 text-rose-500' : 'bg-slate-100 text-slate-400'}`}>
-                                            <FiCalendar size={14} />
-                                        </div>
-                                        <div>
-                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Due Date</p>
-                                            <p className={`text-xs font-black ${isOverdue(reminder.dueDate) ? 'text-rose-500' : 'text-slate-700'}`}>
-                                                {new Date(reminder.dueDate).toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' })}
-                                                {isOverdue(reminder.dueDate) && <span className="ml-2 text-[9px] uppercase tracking-tighter">Overdue</span>}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </AnimatePresence>
-                    {!loading && filtered.length === 0 && (
-                        <div className="col-span-full py-40 text-center">
-                            <FiBell className="mx-auto text-7xl text-slate-100 mb-6" />
-                            <p className="font-black text-slate-300 uppercase tracking-[0.3em]">No {filter.toLowerCase()} reminders</p>
+                                </motion.div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl overflow-hidden">
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr className="bg-slate-50 border-b border-slate-100">
+                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Reminder</th>
+                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Customer</th>
+                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Assigned Staff</th>
+                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Due Date</th>
+                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</th>
+                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-50">
+                                        {reminders.map(reminder => (
+                                            <tr key={reminder.id} className="hover:bg-slate-50/50 transition-colors group">
+                                                <td className="px-6 py-4">
+                                                    <div className={`font-bold text-slate-800 ${reminder.status === 'COMPLETED' ? 'line-through opacity-50' : ''}`}>{reminder.title}</div>
+                                                    <div className="text-[10px] text-slate-400 truncate max-w-[200px]">{reminder.description}</div>
+                                                </td>
+                                                <td className="px-6 py-4 text-sm font-bold text-slate-600">{reminder.customer?.name || 'N/A'}</td>
+                                                <td className="px-6 py-4 text-sm font-bold text-slate-600">{reminder.staff?.name || 'System'}</td>
+                                                <td className="px-6 py-4">
+                                                    <div className={`text-sm font-bold ${isOverdue(reminder.dueDate) ? 'text-rose-500' : 'text-slate-600'}`}>
+                                                        {new Date(reminder.dueDate).toLocaleDateString()}
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4"><StatusBadge status={reminder.status} /></td>
+                                                <td className="px-6 py-4 text-right">
+                                                    <div className="flex justify-end gap-2">
+                                                        <button 
+                                                            onClick={() => handleToggleStatus(reminder)}
+                                                            className={`p-2 rounded-xl transition ${reminder.status === 'COMPLETED' ? 'text-amber-500 hover:bg-amber-50' : 'text-emerald-500 hover:bg-emerald-50'}`}
+                                                        >
+                                                            {reminder.status === 'COMPLETED' ? <FiClock size={16} /> : <FiCheckCircle size={16} />}
+                                                        </button>
+                                                        {reminder.customerId && (
+                                                            <button 
+                                                                onClick={() => window.open(`/crm/customer-360/${reminder.customerId}`, '_blank')}
+                                                                className="p-2 text-blue-400 hover:text-blue-600 rounded-xl"
+                                                            >
+                                                                <FiUser size={16} />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     )}
-                </div>
+                    
+                    {reminders.length === 0 && (
+                        <div className="py-40 text-center">
+                            <FiBell className="mx-auto text-7xl text-slate-100 mb-6" />
+                            <p className="font-black text-slate-300 uppercase tracking-[0.3em]">No target reminders found</p>
+                        </div>
+                    )}
+                </>
             )}
 
             {/* Modal */}

@@ -346,22 +346,101 @@ exports.getDashboardStats = async (req, res) => {
 };
 
 exports.getCustomer360Data = async (req, res) => {
-    const { id } = req.params; // Customer ID
+    let { id } = req.params;
+    let customerId = parseInt(id);
+
     try {
-        const [customer, deals, visits, interactions, tasks, feedback, reminders, campaigns, segments] = await Promise.all([
-            prisma.customer.findUnique({
-                where: { id: parseInt(id) },
-                include: { 
-                    branch: { select: { name: true } },
-                    accountManager: { select: { name: true, username: true } }
+        let customer = await prisma.customer.findUnique({
+            where: { id: customerId },
+            include: { 
+                branch: { select: { name: true } },
+                accountManager: { select: { name: true, username: true } }
+            }
+        });
+
+        // FALLBACK: If customer not found by ID, try resolving via Visit or Phone
+        if (!customer) {
+            // Check if 'id' might be a phone number or if we can find a visit with this 'id' as a fallback search
+            const visitFallback = await prisma.cRMVisit.findFirst({
+                where: { 
+                    OR: [
+                        { id: customerId || -1 }, 
+                        { visitorPhone: id }, 
+                        { customerId: customerId || -1 }
+                    ] 
+                },
+                orderBy: { createdAt: 'desc' }
+            });
+
+            if (visitFallback) {
+                const phone = visitFallback.visitorPhone;
+                // Try finding customer by phone if we have one
+                if (phone) {
+                    customer = await prisma.customer.findFirst({
+                        where: { phone: phone },
+                        include: { 
+                            branch: { select: { name: true } },
+                            accountManager: { select: { name: true, username: true } }
+                        }
+                    });
                 }
-            }),
+
+                // If still not found, AUTO-CREATE from Visit Data
+                if (!customer) {
+                    customer = await prisma.customer.create({
+                        data: {
+                            name: visitFallback.visitorName || 'Unknown Customer',
+                            phone: phone || '0000000000',
+                            category: visitFallback.categoryId ? { connect: { id: visitFallback.categoryId } } : undefined,
+                            branch: visitFallback.branchId ? { connect: { id: visitFallback.branchId } } : undefined,
+                            accountManager: visitFallback.assignedTo ? { connect: { id: visitFallback.assignedTo } } : undefined,
+                            notes: visitFallback.purpose,
+                            status: 'Active'
+                        },
+                        include: { 
+                            branch: { select: { name: true } },
+                            accountManager: { select: { name: true, username: true } }
+                        }
+                    });
+
+                    // Link the visit (and any other visits with same phone) to the new customer
+                    await prisma.cRMVisit.updateMany({
+                        where: { OR: [{ id: visitFallback.id }, { visitorPhone: phone }] },
+                        data: { customerId: customer.id }
+                    });
+                }
+            }
+        }
+
+        if (!customer) {
+            // Last resort: If still no customer, and no visit, but we have a phone-like ID, create a placeholder
+            if (id.length >= 10 && !isNaN(id)) {
+                customer = await prisma.customer.create({
+                    data: {
+                        name: 'New Customer',
+                        phone: id,
+                        status: 'Active',
+                        branch: req.user.branchId ? { connect: { id: req.user.branchId } } : undefined
+                    },
+                    include: { 
+                        branch: { select: { name: true } },
+                        accountManager: { select: { name: true, username: true } }
+                    }
+                });
+            } else {
+                return res.status(404).json({ error: "Customer profile not found and could not be resolved." });
+            }
+        }
+
+        const actualId = customer.id;
+
+        const [deals, visits, interactions, tasks, feedback, reminders, campaigns, segments] = await Promise.all([
             prisma.deal.findMany({
-                where: { OR: [{ lead: { customerId: parseInt(id) } }, { customerId: parseInt(id) }] },
+                where: { OR: [{ lead: { customerId: actualId } }, { customerId: actualId }] },
                 include: { assignedUser: { select: { name: true } } }
             }),
             prisma.cRMVisit.findMany({
-                where: { customerId: parseInt(id) },
+                where: { customerId: actualId },
                 include: { 
                     assignedUser: { select: { name: true } },
                     logs: {
@@ -372,26 +451,26 @@ exports.getCustomer360Data = async (req, res) => {
                 orderBy: { visitDate: 'desc' }
             }),
             prisma.cRMInteraction.findMany({
-                where: { customerId: parseInt(id) },
+                where: { customerId: actualId },
                 include: { staff: { select: { name: true } } }
             }),
             prisma.cRMTask.findMany({
-                where: { customerId: parseInt(id) },
+                where: { customerId: actualId },
                 include: { assignedUser: { select: { name: true } } }
             }),
             prisma.customerFeedback.findMany({
-                where: { customerId: parseInt(id) },
+                where: { customerId: actualId },
                 orderBy: { collectedAt: 'desc' }
             }),
             prisma.cRMReminder.findMany({
-                where: { customerId: parseInt(id) },
+                where: { customerId: actualId },
                 include: { staff: { select: { name: true } } }
             }),
             prisma.cRMCampaign.findMany({
-                where: { segment: { customers: { some: { id: parseInt(id) } } } }
+                where: { segment: { customers: { some: { id: actualId } } } }
             }),
             prisma.cRMSegment.findMany({
-                where: { customers: { some: { id: parseInt(id) } } }
+                where: { customers: { some: { id: actualId } } }
             })
         ]);
 
