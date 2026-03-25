@@ -1190,6 +1190,7 @@ model Lead {
   weightInGrams   Decimal?  @db.Decimal(10, 3)
   religion        String?
   gender          String?
+  brideGroom      String? // Bride, Groom
   customerType    String?
   dateNotFixed    Boolean   @default(false)
   sourceOfAddress String?

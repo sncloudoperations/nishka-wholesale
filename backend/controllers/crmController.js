@@ -3,7 +3,7 @@ const prisma = require('../utils/prismaClient');
 // Leads
 exports.createLead = async (req, res) => {
     const { name, company, email, phone, source, assignedTo, notes,
-        visitedDate, marriageDate, weightInGrams, religion, gender,
+        visitedDate, marriageDate, weightInGrams, religion, gender, brideGroom,
         customerType, dateNotFixed, sourceOfAddress, areaName,
         locationName, response, address, priority, followUpDate } = req.body;
     try {
@@ -49,6 +49,9 @@ exports.createLead = async (req, res) => {
             where: { isActive: true },
             orderBy: { order: 'asc' }
         });
+        if (!firstStage) {
+            return res.status(400).json({ error: 'No active stages found in Stage Master. Please configure CRM stages first.' });
+        }
 
         const lead = await prisma.lead.create({
             data: {
@@ -64,6 +67,7 @@ exports.createLead = async (req, res) => {
                 weightInGrams: weightInGrams ? parseFloat(weightInGrams) : null,
                 religion,
                 gender,
+                brideGroom,
                 customerType,
                 dateNotFixed: !!dateNotFixed,
                 sourceOfAddress,
@@ -139,22 +143,26 @@ exports.validateLeadPhone = async (req, res) => {
 
 exports.getLeads = async (req, res) => {
     try {
-        const { startDate, endDate, stageId, status, staffId, priority, dueDateType } = req.query;
+        const { startDate, endDate, stageId, status, staffId, priority, dueDateType, page = 1, limit = 10 } = req.query;
         const where = {};
+        
+        // Date Range Filter
+        // Default to Today if not specified
+        let start = startDate ? new Date(startDate) : new Date();
+        start.setHours(0, 0, 0, 0);
+        
+        let end = endDate ? new Date(endDate) : new Date();
+        end.setHours(23, 59, 59, 999);
+
+        where.createdAt = {
+            gte: start,
+            lte: end
+        };
         if (req.user.role !== 'admin' && req.user.branchId) {
             where.branchId = req.user.branchId;
         }
 
-        // Filters
-        if (startDate || endDate) {
-            where.createdAt = {};
-            if (startDate) where.createdAt.gte = new Date(startDate);
-            if (endDate) {
-                const end = new Date(endDate);
-                end.setHours(23, 59, 59, 999);
-                where.createdAt.lte = end;
-            }
-        }
+        // Removed old date filter logic as it's handled above with defaults
 
         if (stageId) where.stageId = parseInt(stageId);
         if (status) where.status = status;
@@ -188,16 +196,48 @@ exports.getLeads = async (req, res) => {
                     break;
             }
         }
-
+        const total = await prisma.lead.count({ where });
         const leads = await prisma.lead.findMany({
             where,
-            include: { 
-                assignedUser: { select: { name: true, username: true } },
-                stage: true 
+            include: {
+                assignedUser: true,
+                branch: true,
+                stage: true,
+                customer: true,
+                history: {
+                    select: {
+                        id: true,
+                        toStageId: true,
+                        notes: true,
+                        action: true
+                    }
+                }
             },
-            orderBy: { createdAt: 'desc' }
+            orderBy: { updatedAt: 'desc' },
+            skip: (parseInt(page) - 1) * parseInt(limit),
+            take: parseInt(limit)
         });
-        res.json(leads);
+
+        // Add hasCurrentStageNote flag
+        const enhancedLeads = leads.map(lead => {
+            const hasNote = lead.history.some(h => 
+                h.toStageId === lead.stageId && 
+                h.notes && 
+                h.notes.trim() !== '' &&
+                (h.action === 'NOTE_ADDED' || h.action === 'CREATED' || h.action === 'STAGE_CHANGE')
+            );
+            return { ...lead, hasCurrentStageNote: hasNote };
+        });
+
+        res.json({
+            leads: enhancedLeads,
+            pagination: {
+                total,
+                page: parseInt(page),
+                limit: parseInt(limit),
+                totalPages: Math.ceil(total / parseInt(limit))
+            }
+        });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -214,6 +254,7 @@ exports.updateLead = async (req, res) => {
                 assignedTo: data.assignedTo ? parseInt(data.assignedTo) : undefined,
                 visitedDate: data.visitedDate ? new Date(data.visitedDate) : undefined,
                 marriageDate: data.marriageDate ? new Date(data.marriageDate) : undefined,
+                brideGroom: data.brideGroom,
                 weightInGrams: data.weightInGrams ? parseFloat(data.weightInGrams) : undefined,
                 followUpDate: data.followUpDate ? new Date(data.followUpDate) : undefined
             }
@@ -234,12 +275,54 @@ exports.deleteLead = async (req, res) => {
     }
 };
 
+exports.addLeadNote = async (req, res) => {
+    const { id } = req.params;
+    const { notes } = req.body;
+
+    if (!notes || !notes.trim()) {
+        return res.status(400).json({ error: 'Note content is required' });
+    }
+
+    try {
+        const leadId = parseInt(id);
+        const lead = await prisma.lead.findUnique({ where: { id: leadId } });
+        if (!lead) return res.status(404).json({ error: 'Lead not found' });
+
+        // ONE NOTE PER STAGE CHECK
+        const existingNote = await prisma.leadHistory.findFirst({
+            where: {
+                leadId,
+                toStageId: lead.stageId,
+                action: 'NOTE_ADDED',
+                notes: { not: null, not: '' }
+            }
+        });
+
+        if (existingNote) {
+            return res.status(400).json({ error: 'Note already added for this stage' });
+        }
+
+        const history = await prisma.leadHistory.create({
+            data: {
+                leadId,
+                action: 'NOTE_ADDED',
+                toStageId: lead.stageId,
+                notes,
+                performedBy: req.user.id
+            }
+        });
+
+        res.json(history);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
 exports.updateLeadStage = async (req, res) => {
     const { id } = req.params;
-    const { stageId, dueDate, notes, status } = req.body; // status optional, used for COMPLETED/LOST
+    const { stageId, dueDate } = req.body;
 
-    if (!stageId && !status) return res.status(400).json({ error: 'Stage or Status is required' });
-    if (!notes) return res.status(400).json({ error: 'Notes are mandatory for stage change' });
+    if (!stageId) return res.status(400).json({ error: 'Stage is required' });
     if (!dueDate) return res.status(400).json({ error: 'Due Date is mandatory for stage change' });
 
     try {
@@ -247,23 +330,38 @@ exports.updateLeadStage = async (req, res) => {
         const oldLead = await prisma.lead.findUnique({ where: { id: leadId } });
         if (!oldLead) return res.status(404).json({ error: 'Lead not found' });
 
-        // Role-Based Validation
-        if (status === 'COMPLETED' || status === 'LOST') {
-            if (req.user.role !== 'admin') {
-                return res.status(403).json({ error: 'Only administrators can mark leads as COMPLETED or LOST' });
+        // 1. Mandatory Notes Check: Must have at least one note in current stage
+        const existingNotes = await prisma.leadHistory.findFirst({
+            where: {
+                leadId,
+                toStageId: oldLead.stageId,
+                notes: { not: null, not: '' }
             }
+        });
+
+        if (!existingNotes) {
+            return res.status(400).json({ error: 'Please add notes for the current stage before moving to the next stage' });
         }
 
-        const nextStageId = stageId ? parseInt(stageId) : undefined;
-        const nextStatus = status || oldLead.status;
+        // 2. Sequential Flow Check
+        const allStages = await prisma.cRMStage.findMany({
+            where: { isActive: true },
+            orderBy: { order: 'asc' }
+        });
 
+        const currentIndex = allStages.findIndex(s => s.id === oldLead.stageId);
+        const nextStage = allStages[currentIndex + 1];
+
+        if (!nextStage || parseInt(stageId) !== nextStage.id) {
+            return res.status(400).json({ error: `Sequential flow enforced: Must move to ${nextStage?.name || 'the next stage'}` });
+        }
+
+        const nextStageId = parseInt(stageId);
         const updatedLead = await prisma.lead.update({
             where: { id: leadId },
             data: {
                 stageId: nextStageId,
-                status: nextStatus,
-                dueDate: new Date(dueDate),
-                notes: notes // Add to notes or overwrite? Overwriting lead main notes often used for current status
+                dueDate: new Date(dueDate)
             }
         });
 
@@ -271,14 +369,55 @@ exports.updateLeadStage = async (req, res) => {
         await prisma.leadHistory.create({
             data: {
                 leadId,
-                action: status === 'COMPLETED' ? 'COMPLETED' : status === 'LOST' ? 'LOST' : 'STAGE_CHANGE',
+                action: 'STAGE_CHANGE',
                 fromStageId: oldLead.stageId,
                 toStageId: nextStageId,
                 fromStatus: oldLead.status,
-                toStatus: nextStatus,
-                notes,
+                toStatus: oldLead.status,
                 dueDate: new Date(dueDate),
                 performedBy: req.user.id
+            }
+        });
+
+        res.json(updatedLead);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.updateLeadStatus = async (req, res) => {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    if (!status || !['COMPLETED', 'LOST'].includes(status)) {
+        return res.status(400).json({ error: 'Status must be COMPLETED or LOST' });
+    }
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Only administrators can update lead status' });
+    }
+    try {
+        const leadId = parseInt(id);
+        const oldLead = await prisma.lead.findUnique({ where: { id: leadId } });
+        if (!oldLead) return res.status(404).json({ error: 'Lead not found' });
+        if (oldLead.status !== 'PENDING') {
+            return res.status(400).json({ error: `Lead is already ${oldLead.status}` });
+        }
+
+        const updatedLead = await prisma.lead.update({
+            where: { id: leadId },
+            data: { status }
+        });
+
+        await prisma.leadHistory.create({
+            data: {
+                leadId,
+                action: status === 'COMPLETED' ? 'COMPLETED' : 'LOST',
+                fromStatus: oldLead.status,
+                toStatus: status,
+                fromStageId: oldLead.stageId,
+                toStageId: oldLead.stageId,
+                performedBy: req.user.id,
+                notes: `Status marked as ${status} by admin`
             }
         });
 
