@@ -515,12 +515,23 @@ async function processStockAndLedger(tx, sale, items, transType, userId, payment
 exports.finalizeSale = async (req, res) => {
     try {
         const { saleId, paymentMethod, paidAmount, paymentDetails, payments, discountAmount, items } = req.body;
+        console.log(`[Finalize] Starting finalization for Sale ID: ${saleId}`);
 
         const result = await prisma.$transaction(async (tx) => {
             const sale = await tx.sale.findUnique({
                 where: { id: parseInt(saleId) },
                 include: { items: true, transactionType: true }
             });
+
+            if (!sale) {
+                console.error(`[Finalize] Sale not found: ${saleId}`);
+                throw new Error("Sale record not found");
+            }
+
+            if (sale.status === 'COMPLETED') {
+                console.warn(`[Finalize] Sale ${saleId} is already COMPLETED.`);
+                throw new Error("This sale has already been finalized/completed");
+            }
 
             const finalDiscount = parseFloat(discountAmount || 0);
 
@@ -548,11 +559,28 @@ exports.finalizeSale = async (req, res) => {
             }
 
             // Calculate total paid from multi-payment or single
-            let totalPaid = parseFloat(paidAmount || 0);
+            let totalPaid = 0;
             if (payments && Array.isArray(payments)) {
                 totalPaid = payments
                     .filter(p => (p.mode || '').toUpperCase() !== 'CREDIT')
                     .reduce((acc, p) => acc + parseFloat(p.amount || 0), 0);
+            } else {
+                totalPaid = parseFloat(paidAmount || 0);
+            }
+
+            // Validation: Ensure total paid matches expected amount (after discount)
+            // Note: We use a small epsilon for float comparison
+            const expectedTotal = Number(sale.totalAmount) - finalDiscount;
+            console.log(`[Finalize] Expected: ${expectedTotal}, Received: ${totalPaid}`);
+            
+            // If totalReceived is less than expected, throw error (unless it's a CREDIT sale which we skip here)
+            // But usually Cash Counter is for immediate settlement.
+            if (totalPaid < expectedTotal - 0.01) {
+                 // Check if there is any CREDIT mode in payments
+                 const hasCredit = payments?.some(p => (p.mode || '').toUpperCase() === 'CREDIT');
+                 if (!hasCredit) {
+                    throw new Error(`Insufficient payment amount. Expected: ${expectedTotal}, Received: ${totalPaid}`);
+                 }
             }
 
             // Generate final invoice number if it was a draft
@@ -563,6 +591,7 @@ exports.finalizeSale = async (req, res) => {
             else if (isOldGold) seqType = 'OLDGOLD';
 
             const finalInvoiceNumber = await sequenceUtils.getNextVoucherNumber(tx, sale.branchId, seqType, new Date());
+            console.log(`[Finalize] Generated Invoice Number: ${finalInvoiceNumber}`);
 
             // Update Items with pro-rata discount if provided
             let calculatedSubTotal = 0;
@@ -717,6 +746,7 @@ exports.finalizeSale = async (req, res) => {
             if (isReturnSub) seqTypeSub = 'CREDIT_NOTE';
             else if (isOldGoldSub) seqTypeSub = 'OLDGOLD';
 
+            console.log(`[Finalize] Processing Stock and Ledger for ${finalInvoiceNumber}`);
             await processStockAndLedger(tx, updatedSale, sale.items, sale.transactionType, req.user?.id || 1, payments);
 
             // Fetch the final sale with all relations for printing
@@ -754,8 +784,10 @@ exports.finalizeSale = async (req, res) => {
             return { sale: finalSale, amlFlagged: amlCheck.flagged, amlCheckId: amlCheck.id };
         });
 
+        console.log(`[Finalize] Successfully finalized Sale ID: ${saleId}`);
         res.json(result);
     } catch (error) {
+        console.error(`[Finalize] Error finalizing Sale ID: ${req.body?.saleId}:`, error.message);
         res.status(500).json({ error: error.message });
     }
 };

@@ -170,8 +170,16 @@ export default function CashCounter() {
     };
 
     const processFinalize = async (autoPrint = false) => {
-        if (!selectedDraft) return;
+        if (!selectedDraft || processing) return;
         if (totalReceived <= 0) return toast.warning("Enter valid payment amounts");
+
+        const result = await showConfirm(
+            'Finalize Transaction?',
+            `Confirm payment of ₹${totalReceived.toLocaleString()} and generate invoice.`,
+            'Yes, Finalize',
+            'question'
+        );
+        if (!result.isConfirmed) return;
 
         setProcessing(true);
         try {
@@ -232,7 +240,14 @@ export default function CashCounter() {
             fetchDrafts();
         } catch (error) {
             console.error(error);
-            toast.error(error.response?.data?.error || "Finalize Failed");
+            const errorMsg = error.response?.data?.error || "Finalize Failed";
+            toast.error(errorMsg);
+            
+            // If the error indicates it's already completed, we should refresh the UI
+            if (errorMsg.toLowerCase().includes("already completed") || errorMsg.toLowerCase().includes("already finalized")) {
+                setSelectedDraft(null);
+                fetchDrafts();
+            }
         } finally {
             setProcessing(false);
         }
